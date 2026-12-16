@@ -1,19 +1,20 @@
 # Zylafaun
 
-Zylafaun is a **compositional playground** — a workbench for generating, auditioning, and assembling music from idiom-specific *generators* rather than by drawing every event one at a time. You describe the kind of material you want, the system produces musically well-formed assets, and you audition, judge, refine, and arrange them into a finished composition.
+Zylafaun is a program that aids the composer. Its aim is to give you **complete aesthetic control, at whatever level of detail you wish to work**: the form of a whole piece, the plan of a passage, the shape of one line, or a single note.
 
-Crucially, generators are not fire-and-forget. Although a generator *can* run on its own, it is meant to be **configured and parametrized**, and much of the actual composing happens inside that process. Depending on the idiom you can supply concrete melodies and motifs, specify chord progressions and cadences, constrain rhythm, and otherwise steer the output — so the generator becomes an instrument of your intent rather than a slot machine.
+Where you want help, the program offers it. Assistants that know an idiom's practice — its modes, clausulae, voice-leading and rhythm — can propose material: a chant phrase, a passage of polyphony, a rhythm. You accept it, steer it, edit it or throw it away. Nothing proposed is final and nothing is imposed; every aesthetic decision stays with you. If you want to write every note by hand, you can do that too.
 
-The first idiom built into Zylafaun is **Gregorian chant** (the Modal Chant Generator). The architecture is deliberately idiom-agnostic, so other styles — tonal, modal, serial, gamelan, and beyond — can be added over time without rebuilding the foundation. And an idiom need not be built on pitch at all: its basis can be any class of sounds an idiom organizes — for example, the wide range of distinct timbres obtainable from a single woodblock, as exploited in some Chinese musical traditions.
+The idioms the assistants know so far are **Gregorian chant** and **Renaissance polyphony in the style of Palestrina**, with an experimental studio for **Byzantine chant**. The design is idiom-neutral, so other idioms — tonal, serial, gamelan, and beyond — can be added over time without rebuilding the foundation. And an idiom need not be built on pitch at all: its basis can be any class of sounds an idiom organizes — for example, the wide range of distinct timbres obtainable from a single woodblock, as exploited in some Chinese musical traditions.
 
 ---
 
 ## Goals
 
-- **Generate, don't draw.** A composition is built from *assets* produced by both the user, and agents and generators that already understand the rules of their idiom (mode, cadence, voice-leading, rhythm), instead of being hand-entered event by event.
-- **Compose inside the generator.** Generators are configurable and parametrized. You don't just press *go* — you feed in concrete melodies, motifs, progressions, and cadences (as the idiom allows), so a large part of the composing is the act of shaping the generator's input.
-- **Audition and judge.** Material is meant to be heard and evaluated. You keep what convinces you, send back what doesn't, and ask for variations.
-- **Stay reproducible.** Every generated asset is reproducible from its *recipe* plus its *seed*. The same recipe and seed always yield the same result.
+- **You have the last word.** Every note can be entered, changed or removed by hand. The assistants propose; you decide. A hand edit is kept as an **override**, and nothing regenerates over it until you clear it.
+- **Work at any level of detail.** The form of the piece in the **Sketch**, its deep structure in the **Navigator**, its voices and notes in the **Piano Roll** and in **Notation**. Work at one level or move freely between them; a change at one level carries through to the others.
+- **Assistants work within your limits.** The generators and agents are configured and steered by you: you can supply melodies, motifs, clausulae and rhythmic constraints for them to work within. A composition is assembled from *assets* — melodies, rhythms, rows, motifs, passages — written by you or generated on request.
+- **Audition and judge.** Material is meant to be heard and evaluated. You keep what convinces you, change or discard what doesn't, and ask for variations.
+- **Stay reproducible.** Every generated asset is reproducible from its *recipe* plus its *seed*. The same recipe and seed always yield the same result, so a proposal can be recalled, and varied one input at a time to hear what each choice does.
 - **Don't hardcode a theory — or even pitch.** Zylafaun is not limited to common-practice tonality. The organizational model is pluggable so that different systems can coexist, and an idiom's basis need not be pitch at all; it can be any class of sounds the idiom organizes.
 
 ---
@@ -59,7 +60,7 @@ The menu bar across the top gives you everything. Each menu drops with its left 
 ### Working views
 
 - **Navigator** — a 3-D view of the composition's **deep structure** (above) as a tree of nested musical units, and the place where you read and reshape that structure. It has its own help (the **?** button inside the Navigator).
-- **Assets** — the library of generated material you've kept and can reuse.
+- **Assets** — the library of material, written or generated, that you've kept and can reuse.
 - **Blackboard** — where whole assets are commissioned, integrated, and judged. It hands a generator a recipe and a seed, receives a finished asset, and can reject one (carrying a handle to ask for a variation). It treats deterministic generators as sealed black boxes. It is not one of the side panels: **View ▸ Blackboard** opens it in a window of its own, over the main window, and brings that window forward when it is already open. Its **X** closes the window; what the Blackboard has gathered is kept, and while the program runs the window opens again where it stood, at the size it had. The audit trail of the goal stack is kept from launch on, even while no window shows it. Like the Notation window, it switches to a docking window and back: the button left of its **X** turns it into a floating docking window, with a tab, which can be docked at an edge of the main window, beside the side panels or in the Piano Roll's tab row, or left floating; the button left of that docking window's **X**, or holding **Ctrl** while pressing its title bar or tab, turns it back. The Blackboard keeps everything it holds through each change. The docking Blackboard's **X** closes it, and **View ▸ Blackboard** then opens the window again. Neither form comes back by itself at the next launch.
 - **Inspector** — diagnostics and a running event log; the place to see *why* the system did what it did.
 - **Piano Roll** — a surface view of the notes and rests themselves.
@@ -82,18 +83,19 @@ While a process that takes a while is running — today, opening a file, and a c
 
 ## A typical workflow
 
-1. Set up a composition and its idiom context.
-2. Configure and run an **Asset Generator** (today, the Modal Chant Generator), supplying the melodies, motifs, progressions, or cadences the idiom lets you specify.
-3. **Audition** the result and keep what works; ask for variations on what doesn't.
-4. Use the **Navigator** to see and reshape the deep structure — the theoretical scaffolding that drives and coordinates the surface — and the **Blackboard** to commission and integrate whole assets.
-5. Hand-edit the surface where you want something specific; those edits become span-bounded **overrides**.
-6. Save. Incomplete compositions are fully saveable — this is meant to be picked up across many sessions.
+1. Begin a composition with **File ▸ New** and set its idiom context.
+2. Work at the level you choose: lay out the form in the **Sketch**, or write notes directly in the **Piano Roll**.
+3. Where you want help, ask an assistant from the **Asset Creation** menu — a counterpoint agent, the chant studio, a rhythm generator — for material, supplying the melodies, motifs, clausulae or rhythmic limits it should work within.
+4. **Audition** what it proposes; keep it, change it, discard it, or ask for a variation.
+5. Use the **Navigator** to see and reshape the deep structure — the theoretical scaffolding that coordinates the surface — and the **Blackboard** to commission and integrate whole assets.
+6. Edit anything by hand; your edits become span-bounded **overrides** that nothing regenerates over.
+7. Save. Incomplete compositions are fully saveable — this is meant to be picked up across many sessions.
 
 ---
 
 ## Where Zylafaun is headed
 
-The current release centers on Gregorian chant because it is a complete, self-contained idiom with strict, well-documented rules — an ideal first test of the generator-and-assets approach. As further idioms are added, the same window, the same idiom/span/asset machinery, and the same audition-and-judge workflow will carry over. These descriptions will be refined as those idioms arrive.
+Gregorian chant came first because it is a complete, self-contained idiom with strict, well-documented rules; Renaissance polyphony, simulated in Palestrina's style, followed. As further idioms are added — tonal ones among them — the same windows, the same idiom/span/asset machinery, and the same way of working, with you deciding and the assistants proposing, will carry over. These descriptions will be refined as those idioms arrive.
 
 ---
 
