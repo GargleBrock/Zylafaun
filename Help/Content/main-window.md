@@ -12,7 +12,7 @@ The idioms the assistants know so far are **Gregorian chant** and **Renaissance 
 
 - **You have the last word.** Every note can be entered, changed or removed by hand. The assistants propose; you decide. A hand edit is kept as an **override**, and nothing regenerates over it until you clear it.
 - **Work at any level of detail.** The form of the piece in the **Sketch**, its deep structure in the **Navigator**, its voices and notes in the **Piano Roll** and in **Notation**. Work at one level or move freely between them; a change at one level carries through to the others.
-- **Assistants work within your limits.** The generators and agents are configured and steered by you: you can supply melodies, motifs, clausulae and rhythmic constraints for them to work within. A composition is assembled from *assets* — melodies, rhythms, rows, motifs, passages — written by you or generated on request.
+- **Assistants work within your limits.** The generators and agents are configured and steered by you: you can supply melodies, motifs and rhythmic constraints for them to work within. A composition is assembled from *assets* — melodies, rhythms, rows, motifs, passages — written by you or generated on request.
 - **Audition and judge.** Material is meant to be heard and evaluated. You keep what convinces you, change or discard what doesn't, and ask for variations.
 - **Stay reproducible.** Every generated asset is reproducible from its *recipe* plus its *seed*. The same recipe and seed always yield the same result, so a proposal can be recalled, and varied one input at a time to hear what each choice does.
 - **Don't hardcode a theory — or even pitch.** Zylafaun is not limited to common-practice tonality. The organizational model is pluggable so that different systems can coexist, and an idiom's basis need not be pitch at all; it can be any class of sounds the idiom organizes.
@@ -87,7 +87,7 @@ While a process that takes a while is running — today, opening a file, and a c
 2. Build **palettes** of your material: **Asset Creation ▸ Palettes** opens the Palette Creation Studio, where each asset becomes a button. A palette saved to **System** is there for every composition. Cadences can be made there too, with **New Attribute**, for an idiom that leaves them to you; in chant, and for the most part in modal polyphony, the mode prescribes them and the assistants follow it.
 3. Begin a composition with **File ▸ New** and set its idiom context.
 4. Lay out the form in the **Sketch**, dragging asset buttons from its palette onto the timeline, or write notes directly in the **Piano Roll**.
-5. Where you want more, ask an assistant from the **Asset Creation** menu — a counterpoint agent, a chant studio, the rhythm generator — supplying the melodies, motifs, clausulae or rhythmic limits it should work within.
+5. Where you want more, ask an assistant from the **Asset Creation** menu — a counterpoint agent, a chant studio, the rhythm generator — supplying the melodies, motifs or rhythmic limits it should work within.
 6. **Audition** what it proposes; keep it, change it, discard it, or ask for a variation.
 7. Use the **Navigator** to see and reshape the deep structure — the theoretical scaffolding that coordinates the surface — and the **Blackboard** to commission and integrate whole assets.
 8. Edit anything by hand; your edits become span-bounded **overrides** that nothing regenerates over.

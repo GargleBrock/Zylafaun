@@ -66,8 +66,8 @@ These run through the whole program. The reasoning behind them is set out in
   composer can work at one level or move freely between them, and a change at one level
   carries through to the others.
 - **Assistants work within the composer's limits.** The generators and agents are
-  configured and steered by the composer, who can supply melodies, motifs, clausulae and
-  rhythmic constraints for them to work within. A composition is assembled from *assets*
+  configured and steered by the composer, who can supply melodies, motifs and rhythmic
+  constraints for them to work within. A composition is assembled from *assets*
   (melodies, rhythms, rows, motifs, passages), written by the composer or generated on
   request.
 - **Reproducible proposals, open-ended composition.** A generator's recipe plus its
