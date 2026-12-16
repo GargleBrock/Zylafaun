@@ -83,13 +83,15 @@ While a process that takes a while is running — today, opening a file, and a c
 
 ## A typical workflow
 
-1. Begin a composition with **File ▸ New** and set its idiom context.
-2. Work at the level you choose: lay out the form in the **Sketch**, or write notes directly in the **Piano Roll**.
-3. Where you want help, ask an assistant from the **Asset Creation** menu — a counterpoint agent, the chant studio, a rhythm generator — for material, supplying the melodies, motifs, clausulae or rhythmic limits it should work within.
-4. **Audition** what it proposes; keep it, change it, discard it, or ask for a variation.
-5. Use the **Navigator** to see and reshape the deep structure — the theoretical scaffolding that coordinates the surface — and the **Blackboard** to commission and integrate whole assets.
-6. Edit anything by hand; your edits become span-bounded **overrides** that nothing regenerates over.
-7. Save. Incomplete compositions are fully saveable — this is meant to be picked up across many sessions.
+1. Make the material first — motifs, melodies, rhythms, meters, rows — from the **Asset Creation** menu: melodies in the chant studios (**Melodies**), rhythms in the Rhythm Studio (**Rhythms**), meters (**Meters**), twelve-tone rows (**Musica Semina ▸ Rows**). Each is kept as an asset, whether you wrote it or an assistant generated it. Motifs have their place on the **Musica Semina** menu, but the window that makes them is still to come.
+2. Choose the cadences the piece will use, and gather your material into **palettes**: **Asset Creation ▸ Palettes** opens the Palette Creation Studio, where each asset becomes a button and **New Attribute** makes further attributes, cadences among them. A palette saved to **System** is there for every composition.
+3. Begin a composition with **File ▸ New** and set its idiom context.
+4. Lay out the form in the **Sketch**, dragging asset buttons from its palette onto the timeline, or write notes directly in the **Piano Roll**.
+5. Where you want more, ask an assistant from the **Asset Creation** menu — a counterpoint agent, a chant studio, the rhythm generator — supplying the melodies, motifs, clausulae or rhythmic limits it should work within.
+6. **Audition** what it proposes; keep it, change it, discard it, or ask for a variation.
+7. Use the **Navigator** to see and reshape the deep structure — the theoretical scaffolding that coordinates the surface — and the **Blackboard** to commission and integrate whole assets.
+8. Edit anything by hand; your edits become span-bounded **overrides** that nothing regenerates over.
+9. Save. Incomplete compositions are fully saveable — this is meant to be picked up across many sessions.
 
 ---
 
