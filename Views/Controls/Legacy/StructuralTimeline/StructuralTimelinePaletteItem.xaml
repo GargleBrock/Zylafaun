@@ -1,0 +1,18 @@
+<UserControl x:Class="Zylafaun.Views.Controls.StructuralTimeline.StructuralTimelinePaletteItem"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Zylafaun.Views.Controls.StructuralTimeline"
+             Width="24"
+             Height="24"
+             Cursor="Hand"
+             ToolTipService.InitialShowDelay="400">
+
+    <!-- Square draggable palette block - right-angle corners, 1px border -->
+    <Border x:Name="ItemBorder"
+            Background="Black"
+            BorderBrush="#5A5A5A"
+            BorderThickness="1"
+            CornerRadius="0">
+        <ContentControl x:Name="LetterContent" Content="M" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Old English Text MT" Foreground="White" FontSize="16"/>
+    </Border>
+</UserControl>

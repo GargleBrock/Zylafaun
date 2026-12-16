@@ -1,0 +1,2 @@
+movements 1319; first slice not at tick 0: 0
+motet blocks 15, with an attack in both windows 14

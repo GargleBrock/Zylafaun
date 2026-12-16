@@ -1,0 +1,198 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.HarmonicAnalyzerStudioWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+    xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+    xmlns:help="clr-namespace:Zylafaun.Views.Help"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    Width="810" Height="590"
+    Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+    DialogTitle="Harmonic Analyzer Studio"
+    CornerButtonMode="Close">
+
+    <!-- Hover tooltips for the readout rows. Each string is shared by the row's label
+         and its value, so hovering either shows the same explanation. -->
+    <dialogs:DialogLiteWindow.Resources>
+        <sys:String x:Key="TipChordName">The chord's name, looked up from the interval chord code of the stacked-thirds arrangement. A question mark means the code has no name in the dictionary. A tone the stack cannot seat (two notes wanting one chord degree) is named as an added tone: Minor Seventh + Ab.</sys:String>
+        <sys:String x:Key="TipRootHindemith">The root found by Hindemith's interval-ranking method: every two-note interval in the chord asserts a root with a strength set in the Root Finder table, and the note earning the best (lowest) rank is the root. No stacking of thirds is involved. This row shows in the teal highlight color when this method's root is the one the analysis used (both root rows light when the two methods agree).</sys:String>
+        <sys:String x:Key="TipRootThirds">The root of the stacked-thirds arrangement the analyzer judged strongest — the traditional tertian root. This row shows in the teal highlight color when this method's root is the one the analysis used (both root rows light when the two methods agree).</sys:String>
+        <sys:String x:Key="TipTurbulence">The chord's total dissonance: the sum of the interval dissonance weights over every pair of notes, damped by octave spread and tilted by the register slope. Measures roughness between the sounding tones; it does not depend on the root.</sys:String>
+        <sys:String x:Key="TipResonance">How far the tones stand from the selected root's overtone series: 0 = every tone lies among the root's low partials (an octave, fifth, or major third above the root); larger values mark tones foreign to the root's series (a minor third above the root, for example — this is what separates a minor triad from a major one). Tuned by the Resonance table at the bottom.</sys:String>
+        <sys:String x:Key="TipTotalTension">Turbulence plus Resonance: the roughness between the sounding tones plus their departure from the root's overtone series — the one number to compare sonorities by.</sys:String>
+        <sys:String x:Key="TipRootPosition">The chord's own notes arranged from the selected root — the root the Root method chose, Hindemith by default. Only pitch classes the chord contains are listed; the stacking machinery's synthetic in-between tones are not. A tone the stack cannot seat is listed after the arrangement as an added tone; it keeps the key's spelling.</sys:String>
+        <sys:String x:Key="TipChordCode">A compact code for the intervals above the root in the stacked-thirds arrangement: +3.5 = major third and perfect fifth, -3.5 = minor third and perfect fifth, a trailing +7 or -7 = major or minor seventh, and so on.</sys:String>
+        <sys:String x:Key="TipRankings">Each chord note with its root-assertion rank from the interval-ranking method. Lower is stronger; the note with the lowest rank is the Hindemith root.</sys:String>
+        <sys:String x:Key="TipTritones">The tritone pairs present in the chord, each pitch-class pair named once.</sys:String>
+        <sys:String x:Key="TipTritoneCounts">unique = distinct tritone pitch-class pairs; simple = tritones between adjacent chord notes; total = every tritone pairing counted across octaves.</sys:String>
+        <sys:String x:Key="TipStackedThirds">Each pitch class of the chord as a candidate root, with the highest filled slot number of its stack of thirds (a complete triad shows 2, a seventh chord 3).</sys:String>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>   <!-- key picker + notation display -->
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>      <!-- readouts -->
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>     <!-- name / save lane -->
+                <RowDefinition Height="Auto"/>     <!-- key picker + staff | readouts -->
+                <RowDefinition Height="Auto"/>     <!-- horizontal chord keyboard -->
+                <RowDefinition Height="Auto"/>     <!-- parameter drop bars -->
+            </Grid.RowDefinitions>
+
+            <!-- Name / save lane -->
+            <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Analyzer" Foreground="#FFB0B0B0" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="NameBox" Grid.Column="1" Tag="Interactive"
+                         Background="#FF1D1D1D" Foreground="#FFDDDDDD" BorderBrush="#FF6A6A6A"
+                         CaretBrush="#FFDDDDDD" Padding="3,2" VerticalContentAlignment="Center"
+                         ToolTip="The name this analyzer is saved under."
+                         help:ElementExplanation.Label="Analyzer name"
+                         help:ElementExplanation.Text="The name this harmonic-analyzer evaluator is saved under. Saving under an existing name overwrites that analyzer; the Default analyzer cannot be overwritten under a different meaning — pick a new name for a variant."/>
+                <Button x:Name="SaveButton" Grid.Column="2" Content="Save" Padding="12,3" Margin="8,0,0,0"
+                        Click="Save_Click"
+                        ToolTip="Saves the current parameters as a Harmonic Analyzer asset under the name at left."
+                        help:ElementExplanation.Label="Save analyzer"
+                        help:ElementExplanation.Text="Saves the current parameters as a Harmonic Analyzer asset under the name at left. It then appears in the Assets panel under Harmonic Analyzers."/>
+                <TextBlock x:Name="StatusText" Grid.Column="3" Foreground="#FF8FC7A0"
+                           VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+
+            <!-- Key picker with the notation display below it. -->
+            <StackPanel Grid.Row="1" Grid.Column="0">
+                <!-- Key lane, left-justified above the piano roll -->
+                <Grid Margin="0,0,0,6" HorizontalAlignment="Left">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Key" Foreground="#FFB0B0B0" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="ToneCombo" Grid.Column="1" Width="35" Tag="Interactive"
+                              Style="{StaticResource ChevronComboBox}"
+                              SelectionChanged="Key_SelectionChanged"
+                              ToolTip="The tonic letter of the key the chord is spelled and analyzed against."
+                              help:ElementExplanation.Label="Key tone"
+                              help:ElementExplanation.Text="The tonic letter of the diatonic key the chord is spelled and analyzed against."/>
+                    <ComboBox x:Name="AccidentalCombo" Grid.Column="2" Width="31" Margin="6,0,0,0" Tag="Interactive"
+                              Style="{StaticResource ChevronComboBox}"
+                              SelectionChanged="Key_SelectionChanged"
+                              ToolTip="The tonic's accidental: blank = natural, &#x266F; = sharp, &#x266D; = flat."
+                              help:ElementExplanation.Label="Key accidental"
+                              help:ElementExplanation.Text="The accidental applied to the key tonic: blank for natural (no accidental), &#x266F; for sharp, or &#x266D; for flat."/>
+                    <ComboBox x:Name="ModeCombo" Grid.Column="3" Width="128" Margin="6,0,0,0" Tag="Interactive"
+                              Style="{StaticResource ChevronComboBox}"
+                              SelectionChanged="Key_SelectionChanged"
+                              ToolTip="The diatonic mode of the key (Major, Minor, Dorian, and so on)."
+                              help:ElementExplanation.Label="Key mode"
+                              help:ElementExplanation.Text="The diatonic mode of the key (Major, Minor, Dorian, and so on). The analyzer requires a seven-tone diatonic key."/>
+                </Grid>
+
+                <controls:GrandStaffChordControl x:Name="ChordStaff" Width="150" VerticalAlignment="Top" HorizontalAlignment="Left"
+                    ToolTip="The chord in standard notation, spelled for the selected key. The translucent teal noteheads are the chord's own tones arranged from the selected root — the root the Root method chose, Hindemith by default."
+                    help:ElementExplanation.Label="Chord notation display"
+                    help:ElementExplanation.Text="The keyboard's chord in standard notation on a grand staff (a treble and a bass staff joined by a brace). Notes from middle C upward sit on the treble staff, notes below it on the bass staff. The selected key's signature is drawn after each clef, and spellings follow the analyzer under that key — the same spellings the readout shows — so changing the key respells the display. Accidentals are signature-relative: a note the signature already covers draws a bare head, and a note contradicting the signature draws its accidental (a natural sign when the note is natural). The translucent teal noteheads in the second column are the analyzer's root-position arrangement of the same chord; they appear only when a full analysis runs (three or more pitch classes) and carry accidentals like a chord following the first one in the same measure — an accidental already shown on the same line or space is not repeated."/>
+            </StackPanel>
+
+            <!-- The chord keyboard: a horizontal strip below the readouts — piano keys along
+                 the bottom edge, one note lane rising above each key, C2 at the left. -->
+            <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,12,0,0"
+                    BorderBrush="#FF6A6A6A" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <controls:ChordKeyboardControl x:Name="ChordBoard" Width="432" Height="82"
+                    ToolTip="Click a note lane or its key to add that pitch to the chord; click it again to remove it. C2 at the left, B5 at the right. The chord is analyzed as you build it."
+                    help:ElementExplanation.Label="Chord keyboard"
+                    help:ElementExplanation.Text="A horizontal piano-roll spanning four octaves (C2 at the left to B5 at the right), with the piano keys along its bottom edge and a note lane rising above each key. Click a lane or its key to add that pitch to the chord; click it again to remove it. Each chord note's lane is labeled with the analyzer's spelling for the selected key — the same name the readout and the staff show (B♭ in a flat key, not A#). The chord is analyzed as you build it."/>
+            </Border>
+
+            <!-- The analysis readout. -->
+            <StackPanel Grid.Row="1" Grid.Column="2">
+                <!-- Readout -->
+                <Grid help:ElementExplanation.Label="Analysis readout"
+                      help:ElementExplanation.Text="The harmonic analysis of the entered interval or chord under the current key and parameters: its name, both computed roots, the turbulence (pairwise roughness), the resonance (departure from the root's overtone series), their sum as the total tension, the notes in root position, the interval chord code, the per-note root-assertion rankings, the tritones and their counts, and the stacked-thirds count. Two different pitches analyze as an interval (the chord-only rows stay blank); an octave is a valid interval rooted on its lower tone. The root row shown in the teal highlight color is the method whose root the analysis used — both light when the two methods agree. Notes are written as letter + accidental + octave number (Bb3); hovering any row shows an explanation of that value.">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Chord name" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipChordName}"/>
+                    <TextBlock x:Name="ChordNameValue" Grid.Row="0" Grid.Column="1" Foreground="White" FontWeight="Bold" Margin="0,3" ToolTip="{StaticResource TipChordName}"/>
+
+                    <TextBlock x:Name="RootHindemithLabel" Grid.Row="1" Grid.Column="0" Text="Root (Hindemith)" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipRootHindemith}"/>
+                    <TextBlock x:Name="RootHindemithValue" Grid.Row="1" Grid.Column="1" Foreground="White" Margin="0,3" ToolTip="{StaticResource TipRootHindemith}"/>
+
+                    <TextBlock x:Name="RootThirdsLabel" Grid.Row="2" Grid.Column="0" Text="Root (by thirds)" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipRootThirds}"/>
+                    <TextBlock x:Name="RootThirdsValue" Grid.Row="2" Grid.Column="1" Foreground="White" Margin="0,3" ToolTip="{StaticResource TipRootThirds}"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Turbulence" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipTurbulence}"/>
+                    <TextBlock x:Name="TurbulenceValue" Grid.Row="3" Grid.Column="1" Foreground="White" FontFamily="Consolas" Margin="0,3" ToolTip="{StaticResource TipTurbulence}"/>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Resonance" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipResonance}"/>
+                    <TextBlock x:Name="ResonanceValue" Grid.Row="4" Grid.Column="1" Foreground="White" FontFamily="Consolas" Margin="0,3" ToolTip="{StaticResource TipResonance}"/>
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Total tension" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipTotalTension}"/>
+                    <TextBlock x:Name="TotalTensionValue" Grid.Row="5" Grid.Column="1" Foreground="White" FontFamily="Consolas" FontWeight="Bold" Margin="0,3" ToolTip="{StaticResource TipTotalTension}"/>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Notes in root position" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipRootPosition}"/>
+                    <TextBlock x:Name="RootPositionValue" Grid.Row="6" Grid.Column="1" Foreground="White" TextWrapping="Wrap" Margin="0,3" ToolTip="{StaticResource TipRootPosition}"/>
+
+                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Interval chord code" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipChordCode}"/>
+                    <TextBlock x:Name="ChordCodeValue" Grid.Row="7" Grid.Column="1" Foreground="White" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,3" ToolTip="{StaticResource TipChordCode}"/>
+
+                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Note rankings" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipRankings}"/>
+                    <TextBlock x:Name="RankingsValue" Grid.Row="8" Grid.Column="1" Foreground="White" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,3" ToolTip="{StaticResource TipRankings}"/>
+
+                    <TextBlock Grid.Row="9" Grid.Column="0" Text="Tritones" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipTritones}"/>
+                    <TextBlock x:Name="TritonesValue" Grid.Row="9" Grid.Column="1" Foreground="White" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,3" ToolTip="{StaticResource TipTritones}"/>
+
+                    <TextBlock Grid.Row="10" Grid.Column="0" Text="Tritone counts" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipTritoneCounts}"/>
+                    <TextBlock x:Name="TritoneCountsValue" Grid.Row="10" Grid.Column="1" Foreground="White" FontFamily="Consolas" Margin="0,3" ToolTip="{StaticResource TipTritoneCounts}"/>
+
+                    <TextBlock Grid.Row="11" Grid.Column="0" Text="Stacked thirds" Foreground="#FFB0B0B0" Margin="0,3" ToolTip="{StaticResource TipStackedThirds}"/>
+                    <TextBlock x:Name="StackedThirdsValue" Grid.Row="11" Grid.Column="1" Foreground="White" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,3" ToolTip="{StaticResource TipStackedThirds}"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- The evaluator's tunable tables, three stacked drop bars (drawers built in code). -->
+            <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,12,0,0">
+                <TextBlock Text="Evaluator parameters" Foreground="#FF9A9A9A" FontSize="11" Margin="0,0,0,4"
+                           ToolTip="Tunable tables of this analyzer. Editing a value re-analyzes the current chord."/>
+                <controls:DropdownBar x:Name="WeightsBar" Title="Interval Dissonance Weights"
+                                      HelpTopic="dissonance-interval-weights"
+                                      ToolTip="How dissonant each interval class is (0 = perfectly consonant). The primary tuning table."/>
+                <controls:DropdownBar x:Name="SpreadBar" Title="Octave Spread &amp; Register Slope"
+                                      HelpTopic="dissonance-octave-spread"
+                                      ToolTip="Damping as the two notes of an interval move farther apart, and the register tilt of the whole model."/>
+                <controls:DropdownBar x:Name="RootBar" Title="Root Finder"
+                                      HelpTopic="dissonance-root-finder"
+                                      ToolTip="Root detection: analytic bias, enharmonic-third respelling, and the interval root-assertion ranking (Hindemith-style; lower asserts a root more strongly)."/>
+                <controls:DropdownBar x:Name="ResonanceBar" Title="Resonance"
+                                      HelpTopic="dissonance-resonance"
+                                      ToolTip="The Resonance table: each interval class's departure from the root's overtone series, measured above the selected root — 0 = in the series (perfect resonance); larger values penalize series-foreign tones."/>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</dialogs:DialogLiteWindow>

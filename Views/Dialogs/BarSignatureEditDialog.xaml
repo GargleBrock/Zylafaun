@@ -1,0 +1,207 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.BarSignatureEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Signatures"
+        CornerButtonMode="AcceptCancel"
+        SizeToContent="WidthAndHeight"
+        ContentMargin="0"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+
+    <!--
+        The bar-signatures editor (D399 and its amendments): one of the house dialogs,
+        opened by a click on a staff in the signatures window. At the top, the clef (label and
+        drop list), then on black the staff that was clicked, redrawn as the choices change
+        (and, while "Before the clicked note" is chosen, the measure itself on this channel,
+        whose notes can be clicked). Below: the meter as a drop list of all our meters, with
+        its switch To the next change / This measure only and the Start and End measures it
+        is written over (third amendment); the key as three joined drop lists — letter,
+        accidental, mode — with its own switch, Start and End (eleventh amendment) and, under
+        them, its switches This staff / All staves and Start of
+        the measure / Before the clicked note. At the foot, OK and Cancel in a lane of their own (tenth, eleventh).
+        OK and the green check write what changed; Cancel and the red X nothing.
+    -->
+    <!-- The lane at the foot reaches the window's edges (ContentMargin 0); the rest keeps the
+         usual 8 units by the inner panel. -->
+    <StackPanel>
+        <StackPanel Margin="8,8,8,0">
+            <StackPanel Orientation="Horizontal">
+                <!-- The clef lane, left of the staff (third amendment); as tall as the staff
+                     drawing, so it stands beside the staff and not beside the measure below it. -->
+                <StackPanel x:Name="ClefLane" Orientation="Horizontal" VerticalAlignment="Top"
+                            Margin="0,2,10,0" Height="{Binding ActualHeight, ElementName=Preview}">
+                    <TextBlock x:Name="ClefLabel" Text="Clef" Foreground="#D4D4D4"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <controls:DropList x:Name="ClefList" Width="73" Height="22" FontSize="11"
+                                       VerticalAlignment="Center"
+                                       SelectionChanged="ClefList_SelectionChanged"
+                                       help:HelpCard.Title="Clef"
+                                       help:HelpCard.Text="This staff's clef from this measure on."/>
+                </StackPanel>
+
+                <Border Background="Black" HorizontalAlignment="Left" Padding="0,2,6,2">
+                    <StackPanel>
+                        <controls:BarSignatureLaneControl x:Name="Preview"/>
+                        <Grid x:Name="MeasureHost" Visibility="Collapsed" Margin="6,0,0,4" HorizontalAlignment="Left">
+                            <!-- Tag Interactive: a press here must reach the staff, not start a window drag.
+                                 A FIXED height: the control fits its drawing to the size it is given, and
+                                 in a window sized to its content an open height grew without end. -->
+                            <controls:VoiceStaffControl x:Name="MeasureStaff" Height="91" Tag="Interactive"
+                                                        ShowBeatLevelLines="False" IncludeChordTones="True"
+                                                        PreviewMouseWheel="MeasureStaff_PreviewMouseWheel"
+                                                        MouseLeftButtonUp="MeasureStaff_MouseLeftButtonUp"
+                                                        help:HelpCard.Title="The measure"
+                                                        help:HelpCard.Text="This measure on this channel. Click a note: the key change will stand before it, and the note is outlined in teal."/>
+                            <Canvas x:Name="MeasureOverlay" IsHitTestVisible="False"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Grid Margin="0,8,0,0">
+                <!-- Labels; the drop lists; then each lane's switch and its Start and End, so that the
+                     key lane's stand under the meter lane's (D399 eleventh amendment). -->
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Meter: the drop list, its switch, and the measures it is written over. -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Meter" Foreground="#D4D4D4"
+                           VerticalAlignment="Center" Margin="0,0,10,8"/>
+                <controls:DropList x:Name="MeterList" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                   Width="62" Height="22" FontSize="11"
+                                   SelectionChanged="MeterList_SelectionChanged"
+                                   help:HelpCard.Title="Meter"
+                                   help:HelpCard.Text="All our meters: the meter library's, and the composition's own. The pick sets the time signature, with its accents, for every staff — one time signature serves all staves — over the measures from Start to End."/>
+                <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button x:Name="ScopeToggle" Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="To the next change"
+                            controls:WidestLabelWidth.SecondLabel="This measure only"
+                            Content="To the next change"
+                            Height="22" FontSize="11" Margin="8,0,0,0"
+                            Click="ScopeToggle_Click"
+                            help:HelpCard.Title="To the next change / This measure only"
+                            help:HelpCard.Text="Fills Start and End.&#10;&#10;To the next change (the starting state, top edge lit): Start is this measure and End the last measure before the meter already differs, as in a score.&#10;&#10;This measure only (bottom edge lit): Start and End are both this measure."/>
+                    <TextBlock Text="Start" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="12,0,6,0"/>
+                    <TextBox x:Name="StartBox" Width="36" Height="22" FontSize="11"
+                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                             Background="Black" Foreground="#D4D4D4" CaretBrush="#D4D4D4"
+                             BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+                             TextChanged="SpanBox_TextChanged"
+                             help:HelpCard.Title="Start"
+                             help:HelpCard.Text="The measure number where the meter begins. When the dialog opens: where the meter now in this measure begins. Once you pick another meter: this measure, unless you type a number. OK writes the meter in the list into every measure from Start to End."/>
+                    <TextBlock Text="End" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                    <TextBox x:Name="EndBox" Width="36" Height="22" FontSize="11"
+                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                             Background="Black" Foreground="#D4D4D4" CaretBrush="#D4D4D4"
+                             BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+                             TextChanged="SpanBox_TextChanged"
+                             help:HelpCard.Title="End"
+                             help:HelpCard.Text="The measure number where the meter ends, that measure included. When the dialog opens: where the meter now in this measure ends. Measures after End keep their meter."/>
+                </StackPanel>
+
+                <!-- Key: three joined drop lists — letter, accidental, mode. -->
+                <TextBlock x:Name="KeyLabel" Grid.Row="1" Grid.Column="0" Text="Key" Foreground="#D4D4D4"
+                           VerticalAlignment="Center" Margin="0,0,10,6"/>
+                <StackPanel x:Name="KeyLists" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,6">
+                    <controls:LeftEndDropList x:Name="LetterList" Width="16" Height="22" FontSize="11"
+                                              SelectionChanged="KeyList_SelectionChanged"
+                                              help:HelpCard.Title="Key letter"
+                                              help:HelpCard.Text="The letter of the key's tonic, A to G."/>
+                    <controls:CenterDropList x:Name="AccidentalList" Width="16" Height="22" FontSize="11"
+                                             SelectionChanged="KeyList_SelectionChanged"
+                                             help:HelpCard.Title="Key accidental"
+                                             help:HelpCard.Text="The tonic's accidental: natural, sharp or flat."/>
+                    <!-- D399 fourth amendment: Major, Minor and the six modes drawn as letters, each
+                         authentic and plagal; wide enough for "Hypomixolydian". -->
+                    <controls:RightEndDropList x:Name="ModeList" Width="94" Height="22" FontSize="11"
+                                               SelectionChanged="KeyList_SelectionChanged"
+                                               help:HelpCard.Title="Mode"
+                                               help:HelpCard.Text="Major, Minor, or a mode: Dorian, Phrygian, Lydian, Mixolydian, Aeolian or Ionian, each also in its plagal form (Hypo-). A mode goes on every staff, and the Notation shows it as its letter."/>
+                </StackPanel>
+                <!-- The key's own switch, Start and End, as the meter's (D399 eleventh amendment). -->
+                <StackPanel x:Name="KeySpan" Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button x:Name="KeyScopeToggle" Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="To the next change"
+                            controls:WidestLabelWidth.SecondLabel="This measure only"
+                            Content="To the next change"
+                            Height="22" FontSize="11" Margin="8,0,0,0"
+                            Click="KeyScopeToggle_Click"
+                            help:HelpCard.Title="To the next change / This measure only"
+                            help:HelpCard.Text="Fills Start and End.&#10;&#10;To the next change (the starting state, top edge lit): the key lasts until the staff's key changes again. On all staves, each staff until its own next change.&#10;&#10;This measure only (bottom edge lit): Start and End are both this measure."/>
+                    <TextBlock Text="Start" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="12,0,6,0"/>
+                    <TextBox x:Name="KeyStartBox" Width="36" Height="22" FontSize="11"
+                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                             Background="Black" Foreground="#D4D4D4" CaretBrush="#D4D4D4"
+                             BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+                             TextChanged="KeySpanBox_TextChanged"
+                             help:HelpCard.Title="Start"
+                             help:HelpCard.Text="The measure number where the key begins. Type another number to begin it there. With Before the clicked note, it is always this measure."/>
+                    <TextBlock Text="End" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                    <TextBox x:Name="KeyEndBox" Width="36" Height="22" FontSize="11"
+                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                             Background="Black" Foreground="#D4D4D4" CaretBrush="#D4D4D4"
+                             BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+                             TextChanged="KeySpanBox_TextChanged"
+                             help:HelpCard.Title="End"
+                             help:HelpCard.Text="The measure number where the key ends, that measure included. Type another number to end it there: key changes inside Start to End are replaced, and measures after End keep their key."/>
+                </StackPanel>
+
+                <!-- The key's other two switches. -->
+                <StackPanel x:Name="KeySwitches" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                    <Button x:Name="StavesToggle" Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="This staff"
+                            controls:WidestLabelWidth.SecondLabel="All staves"
+                            Content="This staff"
+                            Height="22" FontSize="11"
+                            Click="StavesToggle_Click"
+                            help:HelpCard.Title="This staff / All staves"
+                            help:HelpCard.Text="This staff (the starting state, top edge lit): the key signature goes on this staff only.&#10;&#10;All staves (bottom edge lit): it goes on every pitched staff of the piece.&#10;&#10;A mode always goes on all staves, and so does any key where the staves stand in a mode."/>
+                    <Button x:Name="AtToggle" Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="Start of the measure"
+                            controls:WidestLabelWidth.SecondLabel="Before the clicked note"
+                            Content="Start of the measure"
+                            Height="22" FontSize="11" Margin="8,0,0,0"
+                            Click="AtToggle_Click"
+                            help:HelpCard.Title="Start of the measure / Before the clicked note"
+                            help:HelpCard.Text="Start of the measure (the starting state, top edge lit): the key changes at the measure's beginning.&#10;&#10;Before the clicked note (bottom edge lit): the measure appears under the staff; click a note in it, and the key changes just before that note. On all staves, a staff in the middle of a note or a rest there takes the key at its next note or rest."/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <!-- The button lane: OK, then Cancel, as in the Channel Properties dialog (D399 tenth
+             amendment). It has a background of its own, unlike the black buttons and unlike the
+             window's, from side to side at the foot, and the pair stands at its right end
+             (eleventh amendment). A light grey: the black buttons stand out on it, and it from the window.
+             OK is no default button: a bare Enter presses nothing. -->
+        <Border x:Name="ButtonLane" Background="#FF454548"
+                BorderBrush="#FF555555" BorderThickness="0,1,0,0"
+                Padding="8,6" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="OkButton" Content="OK" Style="{StaticResource DarkActionButton}"
+                        Height="24" MinWidth="64" Click="Ok_Click"
+                        ToolTip="Writes what you changed, and closes."/>
+                <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource DarkActionButton}"
+                        Height="24" MinWidth="64" Margin="8,0,0,0"
+                        Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"
+                        ToolTip="Closes without writing anything."/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</dialogs:DialogLiteWindow>

@@ -1,0 +1,6 @@
+# build products of the native host — the committed binary lives in lib/ClapHost
+spike/spike.exe
+spike/*.obj
+spike/spike-out.wav
+spike/clap-service-audition.wav
+build/

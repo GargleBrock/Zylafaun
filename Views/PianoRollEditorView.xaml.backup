@@ -1,0 +1,582 @@
+<UserControl x:Class="Zylaphon2025.PianoRollEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+         xmlns:local="clr-namespace:Zylaphon2025"
+             mc:Ignorable="d"
+ d:DesignHeight="700" d:DesignWidth="1200"
+           Background="#FF2D2D30">
+    <Grid>
+        <Grid.RowDefinitions>
+     <RowDefinition Height="Auto"/>
+         <RowDefinition Height="Auto"/>
+    <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+ <!-- Toolbar -->
+        <Border Grid.Row="0" Background="#FF3E3E42" BorderBrush="#FF555555" BorderThickness="0,0,0,1" Padding="5">
+            <Grid>
+       <Grid.ColumnDefinitions>
+   <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+         <ColumnDefinition Width="*"/>
+           <ColumnDefinition Width="Auto"/>
+               <ColumnDefinition Width="Auto"/>
+    </Grid.ColumnDefinitions>
+
+    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+ <TextBlock Text="Mode : " Foreground="Black" FontWeight="SemiBold" Margin="5,0,0,0"/>
+        <TextBlock Text="{Binding CurrentMode, FallbackValue=Composition}" Foreground="#FF02D1D4" FontWeight="SemiBold"/>
+        </StackPanel>
+
+     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+  <TextBlock Text="Channel:" Foreground="#FF808080" VerticalAlignment="Center"/>
+  <ComboBox Width="220" ItemsSource="{Binding Channels}" 
+    SelectedValue="{Binding SelectedChannelIndex}" 
+      SelectedValuePath="ChannelIndex" 
+      DisplayMemberPath="Name" 
+      Margin="6,0,0,0"/>
+           </StackPanel>
+
+                <Grid Grid.Column="3" VerticalAlignment="Center">
+       <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+   </Grid.RowDefinitions>
+
+               <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <Button x:Name="btnBegin" Click="BtnBegin_Click" 
+         Style="{StaticResource IconButtonStyle}" 
+   ToolTip="Go to beginning" Margin="2">
+  <TextBlock Text="⏮" FontFamily="Segoe UI Symbol" FontSize="16"/>
+                </Button>
+            <Button x:Name="btnPrevMarker" Click="BtnPrevMarker_Click" 
+ Style="{StaticResource IconButtonStyle}" 
+             ToolTip="Previous marker" Margin="6,0,6,0">
+<TextBlock Text="◀" FontSize="16"/>
+         </Button>
+  <Button x:Name="btnPlay" Click="BtnPlay_Click" 
+   Style="{StaticResource IconButtonStyle}" 
+             ToolTip="Play / Stop" Margin="2">
+              <TextBlock Text="▶" FontFamily="Segoe UI Symbol" FontSize="16"/>
+       </Button>
+    <Button x:Name="btnStop" Click="BtnStop_Click" 
+  Style="{StaticResource IconButtonStyle}" 
+                ToolTip="Stop playback" Margin="2">
+              <TextBlock Text="⏹" FontFamily="Segoe UI Symbol" FontSize="16"/>
+   </Button>
+              <Button x:Name="btnNextMarker" Click="BtnNextMarker_Click" 
+     Style="{StaticResource IconButtonStyle}" 
+ ToolTip="Next marker" Margin="6,0,6,0">
+      <TextBlock Text="▶" FontSize="16"/>
+    </Button>
+    <Button x:Name="btnEnd" Click="BtnEnd_Click" 
+                   Style="{StaticResource IconButtonStyle}" 
+             ToolTip="Go to end" Margin="2">
+     <TextBlock Text="⏭" FontFamily="Segoe UI Symbol" FontSize="16"/>
+        </Button>
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" x:Name="txtTimeDisplay" 
+     Text="00:00 / 00:00" 
+          Foreground="#FF808080" 
+         FontSize="11" 
+     FontFamily="Consolas" 
+                HorizontalAlignment="Center" 
+       Margin="6,4,6,0"/>
+           </Grid>
+
+     <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+    <Button x:Name="btnHelp" Content="Help" Click="BtnHelp_Click" 
+        Style="{StaticResource UniformButtonStyle}" 
+        ToolTip="Open help documentation" 
+           Margin="0,0,10,0"/>
+          <Button x:Name="btnRest" Content="Reset..." Click="BtnRest_Click" 
+         Style="{StaticResource UniformButtonStyle}" 
+   ToolTip="Clear the piano roll and reset the view"/>
+             </StackPanel>
+   </Grid>
+   </Border>
+
+        <!-- Time markers bar (fixed at top) -->
+        <Border Grid.Row="1" Background="#FF2D2D2E" BorderBrush="#FF3E3E42" 
+         BorderThickness="0,0,0,1" Height="30" Panel.ZIndex="200">
+            <Canvas x:Name="canvasTimeMarkers" Background="Transparent" ClipToBounds="False"/>
+        </Border>
+
+        <!-- Piano Roll Area -->
+        <Grid Grid.Row="2" Margin="0,15,0,0">
+       <ScrollViewer x:Name="scrollViewerPianoRoll" 
+  HorizontalScrollBarVisibility="Auto" 
+          VerticalScrollBarVisibility="Auto" 
+      Background="#FF1E1E1E" 
+  Focusable="True" 
+         FocusVisualStyle="{x:Null}" 
+ PreviewMouseWheel="ScrollViewerPianoRoll_PreviewMouseWheel">
+        <Grid VerticalAlignment="Top" Margin="30,22,0,0">
+     <Canvas x:Name="canvasNotes" 
+        Width="{Binding CanvasWidth}" 
+ Height="{Binding CanvasHeight}" 
+        MinWidth="1920" 
+       MinHeight="1000" 
+         Background="#FF252526" 
+       ClipToBounds="False">
+
+   <Canvas x:Name="canvasPitchBackgrounds" 
+Width="{Binding CanvasWidth}" 
+            Height="{Binding CanvasHeight}" 
+                  MinWidth="1920" 
+          MinHeight="1000" 
+       Panel.ZIndex="1"/>
+
+        <Canvas x:Name="canvasGridLines" 
+    Width="{Binding CanvasWidth}" 
+             Height="{Binding CanvasHeight}" 
+     MinWidth="1920" 
+       MinHeight="1000" 
+     Panel.ZIndex="2" 
+      ClipToBounds="False"/>
+
+     <Canvas x:Name="canvasMeasureBar" 
+        Width="{Binding CanvasWidth}" 
+                Height="30" 
+    MinWidth="1920" 
+                Canvas.Left="0" 
+  Canvas.Top="0" 
+     Panel.ZIndex="400" 
+         Background="Transparent" 
+        IsHitTestVisible="True" 
+    ClipToBounds="False"/>
+
+ <Line x:Name="playbackCursor" 
+    X1="0" X2="0" 
+    Y1="0" Y2="{Binding CanvasHeight}" 
+ Stroke="#FFFF4444" 
+         StrokeThickness="2" 
+            Panel.ZIndex="100" 
+                Visibility="Collapsed" 
+     IsHitTestVisible="False"/>
+
+             <ItemsControl ItemsSource="{Binding FilteredVisibleNotes}" Panel.ZIndex="3">
+                   <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+     <Canvas/>
+        </ItemsPanelTemplate>
+       </ItemsControl.ItemsPanel>
+           <ItemsControl.ItemTemplate>
+       <DataTemplate>
+   <Rectangle Width="{Binding Width}" 
+     Height="{Binding Height}" 
+  Fill="{Binding Fill}" 
+    Stroke="{Binding Stroke}" 
+         StrokeThickness="{Binding StrokeThickness}" 
+               StrokeDashArray="{Binding StrokeDashArray}" 
+    Canvas.Left="{Binding X}" 
+             Canvas.Top="{Binding Y}" 
+           ToolTip="{Binding ChannelName}" 
+     Cursor="Hand" 
+        MouseLeftButtonDown="Note_MouseLeftButtonDown" 
+   MouseMove="Note_MouseMove" 
+         MouseLeftButtonUp="Note_MouseLeftButtonUp" 
+           Tag="{Binding}"/>
+        </DataTemplate>
+            </ItemsControl.ItemTemplate>
+               <ItemsControl.ItemContainerStyle>
+        <Style>
+        <Setter Property="Canvas.Left" Value="{Binding X}"/>
+        <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+       </Style>
+    </ItemsControl.ItemContainerStyle>
+       </ItemsControl>
+          </Canvas>
+    </Grid>
+       </ScrollViewer>
+
+   <Border x:Name="keyboardOverlay" 
+         Width="30" 
+               HorizontalAlignment="Left" 
+         VerticalAlignment="Stretch" 
+ Background="#FF2D2D30" 
+     BorderBrush="#FF555555" 
+ BorderThickness="0,0,1,0" 
+         Margin="0,22,0,0" 
+       IsHitTestVisible="False" 
+          Panel.ZIndex="500">
+         <Canvas x:Name="canvasPianoKeys" 
+   Width="30" 
+          Height="{Binding CanvasHeight}" 
+   VerticalAlignment="Top"/>
+       </Border>
+        </Grid>
+    </Grid>
+</UserControl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,29 @@
+entries 45297; flagged Imitative 26490; entries with no imitation_entries row: 1922
+   rule cluster size >= 2      flags  26331, agrees with the file on  43227 of 45297
+   rule cluster size >= 3      flags  19839, agrees with the file on  36735 of 45297
+   rule cluster size >= 4      flags  15618, agrees with the file on  32514 of 45297
+   rule cluster voices >= 2    flags  25788, agrees with the file on  42684 of 45297
+   rule cluster voices >= 3    flags  18570, agrees with the file on  35466 of 45297
+   rule cluster voices >= 4    flags  12230, agrees with the file on  29126 of 45297
+flag by cluster size (size => True/False):
+   no row  True     11  False   1911
+   1       True    148  False  16896
+   2       True   6492  False      0
+   3       True   4221  False      0
+   4       True   3548  False      0
+   5       True   3035  False      0
+   6       True   2286  False      0
+   7       True   1708  False      0
+   8       True   1256  False      0
+   9       True    972  False      0
+   10      True    730  False      0
+   11      True    638  False      0
+   12      True    420  False      0
+   13      True    312  False      0
+   14      True    182  False      0
+   15      True    195  False      0
+   16      True     32  False      0
+   17      True    153  False      0
+   20      True     60  False      0
+   21      True     63  False      0
+   28      True     28  False      0

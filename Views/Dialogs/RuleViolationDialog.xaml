@@ -1,0 +1,78 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.RuleViolationDialog"
+                          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+                          xmlns:help="clr-namespace:Zylafaun.Views.Help"
+                          Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+                          DialogTitle="Rule"
+                          CornerButtonMode="Close"
+                          ShowHelpButton="False"
+                          ContentBackground="#FF2D2D30"
+                          TitleBarBackground="#FF101010"
+                          SizeToContent="WidthAndHeight"
+                          MinWidth="300"
+                          MaxWidth="480"
+                          WindowStartupLocation="CenterOwner"
+                          ShowInTaskbar="False">
+    <!-- The rule box (D390 eleventh amendment, 2026-10-22): "an absolutely minimal
+         message box ... It explains why the operation was prohibited under the rules and
+         then gives you two options: a button for Follow Rule and Override Rule." One
+         line of text and the two buttons; Escape and the corner close are Follow Rule.
+         The checkbox (D390 seventeenth amendment, 2026-11-02): "a checkbox which allows
+         approval of such overwrites or deletions within the span being edited." -->
+    <Grid Margin="6,6,6,6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0"
+                   x:Name="MessageText"
+                   Foreground="#FFD0D0D0"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Margin="6,4,6,12"
+                   MinHeight="24"/>
+        <CheckBox Grid.Row="1"
+                  x:Name="AllowInSpanCheck"
+                  Foreground="White"
+                  Margin="6,0,6,12"
+                  Content="Allow such changes in this span until it is closed"
+                  help:HelpCard.Title="Allow such changes in this span until it is closed"
+                  help:HelpCard.Text="Acts on the span whose notes are on the rhythm staff now, and on the kind of change this box is asking about only: writing over a pitch class's only note, deleting it, or moving it with an arrow key. Checked when you press Override Rule — or Compensate Changed Notes, for a move — every later change of that kind in the span is done the same way without this box. Each kind is remembered on its own, with the button you pressed for it. Pressing Follow Rule with it checked does nothing more than Follow Rule.&#10;&#10;The permission ends when the span is closed in the spans lane (clicked again, or another span selected), when the span is deleted, when a span is given a rhythm, or when the tab is cleared. It is not saved: the span does not remember it."/>
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,0,4,2">
+            <Button x:Name="FollowButton"
+                    Content="Follow Rule"
+                    Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"
+                    IsDefault="True"
+                    IsCancel="True"
+                    ToolTip="Leaves the row as it is."
+                    MinWidth="92"
+                    Height="24"
+                    Margin="0,0,6,0"
+                    Padding="10,0"/>
+            <Button x:Name="OverrideButton"
+                    Content="Override Rule"
+                    Click="OverrideButton_Click"
+                    ToolTip="Does it anyway, this once."
+                    MinWidth="92"
+                    Height="24"
+                    Padding="10,0"/>
+            <!-- COMPENSATE CHANGED NOTES (his order 2026-11-02, D388 ninth amendment): shown
+                 only when an arrow key's move is what the box asks about. -->
+            <Button x:Name="CompensateButton"
+                    Content="Compensate Changed Notes"
+                    Click="CompensateButton_Click"
+                    Visibility="Collapsed"
+                    MinWidth="92"
+                    Height="24"
+                    Margin="6,0,0,0"
+                    Padding="10,0"
+                    help:HelpCard.Title="Compensate Changed Notes"
+                    help:HelpCard.Text="Acts on the note the arrow key is moving and on one other note: the nearest note, in time, that already has the pitch class the moved note is going to. Moves the selected note, and gives that other note the pitch class the moved note left, in the octave nearest where it stood, so every pitch class of the row is still present.&#10;&#10;While you go on pressing the arrow keys on the same note, each press does the same without asking: the note changed for the previous press goes back to its pitch, and the note holding the new pitch class takes the moved note's original one. Anything else you do on the staff ends this. Ctrl+Z takes back one press, the other note's change with it."/>
+        </StackPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

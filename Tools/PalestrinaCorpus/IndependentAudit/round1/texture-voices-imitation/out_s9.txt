@@ -1,0 +1,66 @@
+phrases: 45719; with >= 5 notes: 43753
+entries: 43753; (file,cluster) keys: 24589
+tie-break file order           order: ascending=1875, descending=1672, mixed=3783 | intervals: 4th 24.66%, 5th 23.71%, other 14.34%, unison/8ve 37.29%
+tie-break file order reversed  order: ascending=1894, descending=1633, mixed=3803 | intervals: 4th 24.66%, 5th 23.58%, other 14.46%, unison/8ve 37.30%
+tie-break rank asc             order: ascending=1756, descending=1776, mixed=3798 | intervals: 4th 24.53%, 5th 23.79%, other 14.42%, unison/8ve 37.26%
+tie-break rank desc            order: ascending=2015, descending=1531, mixed=3784 | intervals: 4th 24.78%, 5th 23.50%, other 14.48%, unison/8ve 37.24%
+order by name loose                   all same=768, ascending=1794, descending=1606, mixed=3162
+order by name strict                  ascending=1587, descending=1382, mixed=4361
+order by rank loose, file-order ties  all same=270, ascending=1935, descending=1749, mixed=3376
+
+points (clusters >= 2 entries): 7330; participating entries 26494 of 43753 = 60.55%; entries per point median 3, max 28; movements with a point 1296
+clusters with differing heads: 5395 of 7330
+lags (successive entries within a point): n 19164, median 12 q; lag vs first entry median 32 q; commonest: 4 x2829, 8 x2329, 12 x2198, 16 x2053, 20 x1303, 24 x1257, 0 x687, 6 x675, 28 x664, 10 x610, 14 x607, 18 x523
+lags at 4/8/12/16/20/24: 4=2829, 8=2329, 12=2198, 16=2053, 20=1303, 24=1257
+entry intervals (successive, ordered pc interval (p2-p1) mod 12): unison/8ve 37.26%, 4th-class 24.53%, 5th-class 23.79%, other 14.42%
+entry intervals (successive, |p2-p1| mod 12): unison/8ve 37.26%, 4th-class 17.67%, 5th-class 30.65%, other 14.42%
+entry intervals (vs first entry, ordered pc interval mod 12): unison/8ve 39.16%, 4th-class 22.62%, 5th-class 20.78%, other 17.43%
+rhythm preserved between paired entries (n 19164 pairs):
+  successive, all durations                          61.37%
+  successive, durations 2..4 (first tone ignored)    75.10%
+  successive, equal except first tone both >= minim  74.73%
+  successive, first 2                                75.42%
+  successive, first 3                                70.32%
+  successive, first 4 within 1 quarter each          67.09%
+  successive, same count of durations                100.00%
+  successive, same ratio pattern                     61.54%
+  vs first entry, all durations                      58.92%
+entry order within a point:
+  pitch loose    ascending register=1685, both (all equal)=716, descending register=1763, mixed=3166
+  pitch strict   ascending register=1524, descending register=1522, mixed=4284
+  rank loose     ascending register=1810, both (all equal)=270, descending register=1855, mixed=3395
+  rank strict    ascending register=1756, descending register=1776, mixed=3798
+
+SUBJECT CENSUS: rows 1296; points per movement median 4 (min 1, max 43); distinct subjects median 4 (min 1, max 39); rows with Points < 1: none
+rows with Points >= 1: 1296
+sum points 7330, sum distinct 6968, repeats 362 = 4.94%
+terciles: begin 3313/3281 repeats 32 (0.97%); middle 2577/2439 repeats 138 (5.36%); end 1440/1248 repeats 192 (13.33%); new-subject counts 3281 -> 2439 -> 1248
+opening subject returns in end tercile: 19 of 1296 = 1.47%
+
+HEAD SHAPES: rows 7330; intervals 43075
+  | 0| repeat     5912  13.72%   up 0 / down 0
+  | 1| half       9467  21.98%   up 4221 / down 5246
+  | 2| whole     18266  42.41%   up 9026 / down 9240
+  | 3| m3         4103  9.53%   up 1947 / down 2156
+  | 4| M3         1659  3.85%   up 455 / down 1204
+  | 5| P4         2149  4.99%   up 1501 / down 648
+  | 7| P5         1308  3.04%   up 508 / down 800
+  | 8| m6           35  0.08%   up 35 / down 0
+  | 9| M6            1  0.00%   up 1 / down 0
+  |12| 8ve         175  0.41%   up 125 / down 50
+  steps (1+2) 64.38%; tritones 0; sevenths 0
+first interval of head:
+  | 0| repeat    2328  31.76%  up 0 (0.00%)
+  | 1| half       827  11.28%  up 335 (40.51%)
+  | 2| whole     2380  32.47%  up 1338 (56.22%)
+  | 3| m3         738  10.07%  up 375 (50.81%)
+  | 4| M3         310  4.23%  up 167 (53.87%)
+  | 5| P4         445  6.07%  up 354 (79.55%)
+  | 7| P5         290  3.96%  up 166 (57.24%)
+  | 8| m6           2  0.03%  up 2 (100.00%)
+  |12| 8ve         10  0.14%  up 9 (90.00%)
+ambitus: median 5, p10 4, p90 9, max 16; exactly 5: 39.45%; exactly 7: 27.44%; 5 or 7: 66.89%; <=4: 11.91%; =12: 3.64%; 8 or 9 (a sixth): 895 = 12.21% (8: 473, 9: 422); =6 (tritone span): 127; 10 or 11: 254
+span histogram: 0 x6, 1 x39, 2 x39, 3 x452, 4 x337, 5 x2892, 6 x127, 7 x2011, 8 x473, 9 x422, 10 x238, 11 x16, 12 x267, 14 x10, 16 x1
+direction changes: 0=442 (6.03%), 1=1937 (26.43%), 2+=4951 (67.54%)
+first move: down=2256 (30.78%), repeat=2328 (31.76%), up=2746 (37.46%)
+first tone duration: median 4 q, mean 3.574; tones 2-4 mean 2.522 (n 21990); LongFirstOpening True 3904 = 53.26%; recomputed (first >= 2q and > second) 3904 = 53.26%

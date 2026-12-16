@@ -1,0 +1,14 @@
+rows 1805; reduced (ActiveCount < TotalVoices) 1805 (doc 1,803); DurQuarters != (End-Start)/192 on 0 rows
+median 20 quarters (doc 20), p90 33 (doc 33), max 224 (doc 224); in 4/2 bars of 8 quarters the median is 2.50 bars; in 3/2 bars 3.33; in old 4/4 transcription bars of 4 quarters 5.0
+boundaries multiples of 192: both=1805; multiples of 384: both=55/no=1750
+kinds: 4-of-5=353, 3-of-4=344, 2-of-4=224, 3-of-5=183, 5-of-6=177, 4-of-6=156, 4-of-8=95, 2-of-5=82, 3-of-6=63, 2-of-3=59, 2-of-6=19, 6-of-7=15, 2-of-8=9, 7-of-8=8, 3-of-8=6, 6-of-8=6, 5-of-7=4, 4-of-7=2
+motet rows 2: 4032-7104 = 16q, 3-of-4; 90048-94656 = 24q, 2-of-4
+without the motet: 1803 sections, median 20
+
+== activity grid re-derived from notes.csv ==
+grid 192 ticks: 480670 samples; full ensemble 80.76%, one resting 11.66%, two+ resting 7.57% (doc 80.8 / 11.7 / 7.6); sections 1805; file rows reproduced exactly 1805 of 1805 (bounds only 1805)
+grid 384 ticks: 240335 samples; full ensemble 79.34%, one resting 12.57%, two+ resting 8.09% (doc 80.8 / 11.7 / 7.6); sections 2080; file rows reproduced exactly 55 of 1805 (bounds only 55)
+
+bar lengths (ticks) over 1319 movements: 768=1, 1152=114, 1536=1204
+median reduced section in the movement's own bars: 2.625 bars (mean 2.977); sections in 3/2 movements: 44
+median in 4/2 bars (8 quarters) for every section: 2.50; share of reduced sections of 5 bars (40q) or longer: 5.8%

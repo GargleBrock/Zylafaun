@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Zylafaun.Models;
+
+namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
+{
+    /// <summary>One cadence of a piece: where it arrives, in which measure, and what it is.</summary>
+    public sealed record CompositionCadence(ulong Arrival, int MeasureNumber, NoteCadenceRecord Cadence,
+        CadenceSuspension? Suspension = null);
+
+    /// <summary>The suspension that prepares a cadence: the measure its dissonance begins in, and
+    /// its figure against the lowest voice ("4-3"); null where it is dissonant only against
+    /// another voice.</summary>
+    public sealed record CadenceSuspension(int MeasureNumber, string? Figure);
+
+    /// <summary>
+    /// C50 sixth amendment (his order 2026-12-15: "At each cadence's final events, place a small
+    /// square box"): the cadences of a composition, read from the notes struck at their arrivals
+    /// (<see cref="NoteCadenceRecord"/>). Nothing is stored beside the notes, so a cadence whose
+    /// notes are moved or deleted moves or goes with them.
+    /// </summary>
+    public static class CompositionCadences
+    {
+        /// <summary>The cadences in order of arrival.</summary>
+        public static List<CompositionCadence> Read(Composition? composition)
+        {
+            var found = new List<CompositionCadence>();
+            if (composition == null) return found;
+            var notes = composition.Measures.SelectMany(m => m.GetAllEvents()).OfType<ZyNote>().ToList();
+            var struck = notes
+                .Where(n => n.Annotation?.Cadence is { Place: NoteCadencePlace.Arrival } && !n.Tie.HasFlag(TieFlags.Left));
+            // One note of an arrival moved by hand is not a second cadence: the moment most of
+            // the arrival's notes stand at is the arrival. (Two pieces in one score may both
+            // have a first cadence; theirs lie further apart.)
+            ulong near = 2 * ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+            foreach (var group in struck.GroupBy(n => (n.AbsoluteStartTime, n.Annotation!.Cadence!.Number))
+                .OrderByDescending(g => g.Count()).ThenBy(g => g.Key.AbsoluteStartTime))
+            {
+                ulong at = group.Key.AbsoluteStartTime;
+                if (found.Any(c => c.Cadence.Number == group.Key.Number
+                    && (c.Arrival > at ? c.Arrival - at : at - c.Arrival) <= near)) continue;
+                var cadence = group.First().Annotation!.Cadence!;
+                found.Add(new CompositionCadence(at, group.First().MeasureNumber, cadence,
+                    cadence.Suspension ? SuspensionOf(notes, at, cadence) : null));
+            }
+            return found.OrderBy(c => c.Arrival).ToList();
+        }
+
+        /// <summary>The goal note held as a suspension in the voice that then rises onto it, read
+        /// where its dissonance begins; null when the note is no longer there.</summary>
+        private static CadenceSuspension? SuspensionOf(List<ZyNote> notes, ulong arrival, NoteCadenceRecord cadence)
+        {
+            static ulong End(ZyNote n) => n.AbsoluteStartTime + (n.MetricChronons ?? 0);
+            var last = notes.Where(n => n.AbsoluteStartTime < arrival
+                    && n.Annotation?.Cadence is { VoicePart: NoteCadenceVoicePart.RisesByStep } c && c.Number == cadence.Number
+                    && (n.MidiNoteNum - cadence.GoalPitchClass) % 12 == 0
+                    && CounterpointNoteRole.Read(n.Role)?.Dissonance is DissonanceRole.Suspension76
+                        or DissonanceRole.Suspension43 or DissonanceRole.Suspension23 or DissonanceRole.Suspension98)
+                .MaxBy(n => n.AbsoluteStartTime);
+            if (last == null) return null;
+
+            // The whole held note: a note tied over a bar line is stored in parts.
+            ulong from = last.AbsoluteStartTime;
+            var parts = notes.Where(n => n.Channel == last.Channel && n.MidiNoteNum == last.MidiNoteNum).ToList();
+            for (var part = last; part != null && part.Tie.HasFlag(TieFlags.Left);)
+            {
+                part = parts.FirstOrDefault(n => End(n) == from);
+                if (part != null) from = part.AbsoluteStartTime;
+            }
+
+            var others = notes.Where(n => n.Channel != last.Channel && n.AbsoluteStartTime < End(last) && End(n) > from).ToList();
+            CadenceSuspension? against = null, againstAny = null;   // the lowest voice; any voice
+            bool dissonant = false, dissonantAny = false;
+            // Heard at the half notes: a passing note between them begins no suspension.
+            foreach (ulong t in others.Select(n => n.AbsoluteStartTime).Append(from)
+                .Where(t => t >= from && t % (ChrononTime.CHRONONS_PER_WHOLE_NOTE / 2) == 0).Distinct().Order())
+            {
+                var sounding = others.Where(n => n.AbsoluteStartTime <= t && End(n) > t).ToList();
+                if (sounding.Count == 0) { dissonant = dissonantAny = false; continue; }
+                int measure = notes.First(n => n.AbsoluteStartTime <= t && End(n) > t).MeasureNumber;
+                string? figure = Figure(last.MidiNoteNum, sounding.Min(n => n.MidiNoteNum));
+                if (figure != null && !dissonant) against = new CadenceSuspension(measure, figure);
+                dissonant = figure != null;
+                bool any = sounding.Any(n => Figure(last.MidiNoteNum, n.MidiNoteNum) is { } f && f != "4-3");
+                if (any && !dissonantAny) againstAny = new CadenceSuspension(measure, null);
+                dissonantAny = any;
+            }
+            return against ?? againstAny ?? new CadenceSuspension(last.MeasureNumber, null);
+        }
+
+        /// <summary>The suspension's figure between the held note and another, or null where the
+        /// two are no suspension's dissonance.</summary>
+        private static string? Figure(int held, int other)
+        {
+            int apart = Math.Abs(held - other) % 12;
+            return held < other ? apart is 1 or 2 ? "2-3" : null : apart switch
+            {
+                10 or 11 => "7-6",
+                5 => "4-3",
+                1 or 2 => "9-8",
+                _ => null,
+            };
+        }
+
+        /// <summary>Whether any note of the piece belongs to a cadence.</summary>
+        public static bool Any(Composition? composition)
+            => composition != null && composition.Measures.SelectMany(m => m.GetAllEvents())
+                .Any(e => e is ZyNote { Annotation.Cadence: not null });
+    }
+}

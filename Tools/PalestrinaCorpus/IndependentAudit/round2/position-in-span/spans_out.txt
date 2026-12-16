@@ -1,0 +1,6 @@
+spans 9804; flagged below floor 365; DurQuarters < 8: 365; < one bar of own metre: 362 (bar 6q: 5 bar 8q: 357); < 4: 12
+motet: spans with 8 <= DurQuarters < 16 (would fall below an 8-quarter floor at half scale): 1; below 8 today: 0
+shares: 3.72% (flag), 3.69% (own metre)
+declamatory: flagged spans 2357; movements with a flagged span 315; opening spans 1276, opening+declamatory 315
+3/2 movements: flagged 8, shorter than their 6-quarter bar 5
+time after the last arrival (plus the 43 boundary-less movements): 9.33% of movement time

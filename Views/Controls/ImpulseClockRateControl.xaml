@@ -1,0 +1,24 @@
+<UserControl x:Class="Zylafaun.Views.Controls.ImpulseClockRateControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             mc:Ignorable="d" d:DesignWidth="120" d:DesignHeight="70">
+    <!-- One impulse clock's rate: a very large digit display, a margin, then the
+         knurled thumb wheel at the same height as the digits. -->
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+        <TextBlock x:Name="RateText"
+                   Text="1"
+                   Foreground="#FFEEEEEE"
+                   FontFamily="Consolas"
+                   FontSize="46"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   MinWidth="46"
+                   TextAlignment="Center" />
+        <controls:KnurledThumbWheel x:Name="Wheel"
+                                     Margin="10,0,0,0"
+                                     VerticalAlignment="Stretch" />
+    </StackPanel>
+</UserControl>

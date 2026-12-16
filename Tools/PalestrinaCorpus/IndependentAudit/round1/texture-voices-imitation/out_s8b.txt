@@ -1,0 +1,29 @@
+notes read: 670523
+adjacent     inverted 5.75%  unison 5.46%  episodes 11824  median episode length 4 q  median max depth 4 semis
+equal-named  inverted 35.98%  unison 9.45%  episodes 11937  median episode length 6 q  median max depth 5 semis
+non-adjacent inverted 1.34%  unison 2.12%  episodes 5761  median episode length 4 q  median max depth 4 semis
+
+named pairs:
+  non-adjacent: cant over tenor            inverted 0.17%  (shared 97509312, episodes 256)
+  non-adjacent: calto over bass            inverted 0.32%  (shared 66517952, episodes 343)
+  adjacent: cant over calto                inverted 2.99%  (shared 64932992, episodes 2680)
+  adjacent: calto over tenor               inverted 10.44%  (shared 62665088, episodes 6885)
+  non-adjacent: cant over bass             inverted 0.01%  (shared 58394688, episodes 4)
+  adjacent: tenor over bass                inverted 2.76%  (shared 47493888, episodes 1672)
+  non-adjacent: calto over tenor           inverted 6.93%  (shared 42756288, episodes 3585)
+  non-adjacent: tenor over bass            inverted 1.47%  (shared 31512384, episodes 676)
+  non-adjacent: cant over calto            inverted 1.95%  (shared 25411392, episodes 738)
+  equal-named: tenor over tenor            inverted 36.45%  (shared 25328256, episodes 6152)
+  equal-named: calto over calto            inverted 37.94%  (shared 11784960, episodes 3040)
+  equal-named: cant over cant              inverted 35.52%  (shared 10608960, episodes 2284)
+  non-adjacent: cant over barit            inverted 0.01%  (shared 3298368, episodes 1)
+  non-adjacent: calto over barit           inverted 1.14%  (shared 2934336, episodes 55)
+  adjacent: tenor over barit               inverted 12.25%  (shared 2625984, episodes 320)
+  equal-named: bass over bass              inverted 23.90%  (shared 2472192, episodes 461)
+  adjacent: barit over bass                inverted 4.25%  (shared 2350656, episodes 105)
+  non-adjacent: tenor over barit           inverted 8.00%  (shared 1056192, episodes 102)
+  adjacent: calto over barit               inverted 0.88%  (shared 87552, episodes 1)
+  adjacent: cant over barit                inverted 0.00%  (shared 43392, episodes 0)
+  adjacent: cant over bass                 inverted 0.00%  (shared 36864, episodes 0)
+  non-adjacent: barit over bass            inverted 1.15%  (shared 33408, episodes 1)
+  adjacent: bass over barit                inverted 0.00%  (shared 384, episodes 0)

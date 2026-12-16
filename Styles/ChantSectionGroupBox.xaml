@@ -1,0 +1,86 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Shared collapsible-section GroupBox used by the Diatonic Modal Monophony Studio.
+         Header shows a chevron toggle on the left, the header text, and a
+         horizontal accent line filling the remaining width. Toggling the
+         chevron collapses the GroupBox content. This is the button-less
+         counterpart of the inline style in ChantFormControl.xaml; that one
+         keeps a header-side action button (Click handler bound to the
+         control's code-behind) and therefore cannot be lifted into a
+         standalone resource dictionary. -->
+    <Style x:Key="ChantSectionGroupBox" TargetType="GroupBox">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Margin" Value="10,0,10,6"/>
+        <Setter Property="Padding" Value="8"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="GroupBox">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ToggleButton x:Name="HeaderToggle"
+                                      Grid.Row="0" Grid.Column="0"
+                                      IsChecked="True"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Focusable="False"
+                                      Padding="0"
+                                      Foreground="White"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <ContentPresenter HorizontalAlignment="Left"
+                                                      VerticalAlignment="Center"
+                                                      RecognizesAccessKey="True"/>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="Chevron" Text="▲" Foreground="#02D1D4"
+                                           Margin="0,0,8,0" FontSize="18" FontWeight="SemiBold"/>
+                                <ContentPresenter ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <Border x:Name="HeaderLine" Grid.Row="0" Grid.Column="1"
+                                Height="1"
+                                Background="White"
+                                VerticalAlignment="Center"
+                                Margin="6,0,8,0"/>
+
+                        <ContentPresenter x:Name="ContentHost"
+                                          Grid.Row="1" Grid.ColumnSpan="2"
+                                          Margin="0,6,0,0"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentStringFormat="{TemplateBinding ContentStringFormat}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger SourceName="HeaderToggle" Property="IsChecked" Value="False">
+                            <Setter TargetName="Chevron" Property="Text" Value="▼"/>
+                            <Setter TargetName="Chevron" Property="Foreground" Value="White"/>
+                            <Setter TargetName="HeaderLine" Property="Background" Value="White"/>
+                            <Setter TargetName="ContentHost" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger SourceName="HeaderToggle" Property="IsChecked" Value="True">
+                            <Setter TargetName="Chevron" Property="Foreground" Value="#02D1D4"/>
+                            <Setter TargetName="HeaderLine" Property="Background" Value="#02D1D4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

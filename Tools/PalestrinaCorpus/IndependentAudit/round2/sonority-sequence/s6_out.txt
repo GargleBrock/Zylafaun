@@ -1,0 +1,17 @@
+files: 1319
+
+slice_repeats.csv rows: 111
+variant                    hits  =file T =file T-W extra(T) missing(T)
+grid768                     103      103        0        0        8
+grid768-noattack           1098      103        0      995        8
+grid384                     113      111        0        2        0
+grid192                     124      111        0       13        0
+bounds                      111      111        0        0        0
+bounds-noattack             111      111        0        0        0
+bounds384                   111      111        0        0        0
+breve-grid1536                0        0        0        0      111
+breve-bounds                  0        0        0        0      111
+breve-bounds-noattack         0        0        0        0      111
+
+bounds hits not in the file (up to 10): 
+file rows missed by grid768 (tick mod 768): 384 384 384 384 384 384 384 384

@@ -1,0 +1,78 @@
+<Window x:Class="Zylafaun.MeasurePropertiesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Zylafaun"
+        mc:Ignorable="d"
+    Title="Measure Properties" 
+   Height="400" Width="500"
+        WindowStartupLocation="CenterOwner"
+   Background="#FF2D2D30">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <!-- Header -->
+        <TextBlock Grid.Row="0" 
+            FontSize="18" 
+     FontWeight="SemiBold" 
+     Foreground="#FF1DDDE0"
+          Margin="0,0,0,20">
+    <Run Text="Measure "/>
+  <Run x:Name="txtMeasureNumber" Text="1"/>
+            <Run Text=" Properties"/>
+</TextBlock>
+
+        <!-- Content Area (Stub) -->
+        <Border Grid.Row="1" 
+    Background="#FF1E1E1E" 
+    BorderBrush="#FF555555" 
+   BorderThickness="1" 
+   CornerRadius="3"
+       Padding="15">
+   <StackPanel>
+    <TextBlock Text="Measure Properties Editor" 
+          Foreground="White" 
+      FontSize="14" 
+               FontWeight="SemiBold"
+         Margin="0,0,0,10"/>
+      
+        <TextBlock Text="This dialog is a placeholder for measure property editing functionality." 
+        Foreground="#FFAAAAAA" 
+           TextWrapping="Wrap"
+       Margin="0,0,0,20"/>
+        
+   <TextBlock Text="Future features will include:" 
+            Foreground="White" 
+               FontWeight="SemiBold"
+   Margin="0,0,0,5"/>
+      
+     <TextBlock Foreground="#FFAAAAAA" TextWrapping="Wrap">
+                <Run Text="- Time signature"/>
+        <LineBreak/>
+ <Run Text="- Tempo"/>
+    <LineBreak/>
+  <Run Text="- Key signature"/>
+           <LineBreak/>
+        <Run Text="- Measure-level metadata"/>
+<LineBreak/>
+  <Run Text="- Deep structure channel parameters"/>
+        </TextBlock>
+        </StackPanel>
+  </Border>
+
+     <!-- Buttons -->
+        <StackPanel Grid.Row="2" 
+    Orientation="Horizontal" 
+     HorizontalAlignment="Right"
+    Margin="0,20,0,0">
+            <Button Content="Close" 
+        Click="BtnClose_Click"
+    Style="{StaticResource OpenUp}"/>
+ </StackPanel>
+    </Grid>
+</Window>

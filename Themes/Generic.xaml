@@ -1,0 +1,464 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Zylafaun.Views.Controls">
+
+    <!-- ====================================================================
+         ZySlider — the project's standard horizontal slider.
+           • black indicator rail
+           • highlight-colored (#FF1DDDE0) fill from the left to the value
+           • 1px-wide vertical magenta line terminating the fill
+           • small downward magenta triangle whose tip meets that line
+         Inherits all Slider behavior (drag, click-to-position, snapping).
+         ==================================================================== -->
+
+    <!-- Transparent repeat buttons that carry the track click-to-move behavior. -->
+    <Style x:Key="ZySliderRepeatButton" TargetType="{x:Type RepeatButton}">
+        <Setter Property="OverridesDefaultStyle" Value="true"/>
+        <Setter Property="Focusable" Value="false"/>
+        <Setter Property="IsTabStop" Value="false"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Border Background="Transparent"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The fill: a highlight-colored bar occupying the area left of the thumb,
+         capped at its right edge by a 1px vertical magenta line. -->
+    <Style x:Key="ZySliderFillButton" TargetType="{x:Type RepeatButton}">
+        <Setter Property="OverridesDefaultStyle" Value="true"/>
+        <Setter Property="Focusable" Value="false"/>
+        <Setter Property="IsTabStop" Value="false"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Grid Background="Transparent">
+                        <!-- Highlight fill (dimmed below the standard #FF1DDDE0 highlight). -->
+                        <Border Background="#FF16A6A8"
+                                Height="2"
+                                VerticalAlignment="Center"/>
+                        <!-- 2px magenta line terminating the fill on its right, aligned with
+                             the triangle thumb's point at the value position -->
+                        <Border Background="#FFFF00FF"
+                                Width="2"
+                                Height="2"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Right"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The thumb: a small downward-pointing magenta triangle OUTLINE (2px magenta
+         stroke, no fill). Its tip (bottom) meets the magenta terminating line at the
+         value position. -->
+    <Style x:Key="ZySliderThumb" TargetType="{x:Type Thumb}">
+        <Setter Property="OverridesDefaultStyle" Value="true"/>
+        <Setter Property="Height" Value="10"/>
+        <!-- Near-zero width so the highlight fill reaches the value position instead of
+             stopping a thumb-width short (which left a black tip at max). The triangle is
+             drawn outside these bounds via the Path's negative margin. -->
+        <Setter Property="Width" Value="1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <!-- A Canvas hosts the triangle so it renders at full size and is NOT
+                         clipped/constrained by the 1px-wide thumb. The thumb's left edge
+                         (Canvas origin) sits at the value position (the magenta line), so the
+                         triangle is placed at Left=-4 to put its BOTTOM apex on that line, and
+                         Top=-3 so the apex touches the TOP of the 2px rail. Outline only —
+                         1px magenta stroke, no fill; the stroke is drawn on the closed path
+                         so all three edges of the triangle are outlined. -->
+                    <Canvas Background="Transparent" ClipToBounds="False">
+                        <Path Stroke="#FFFF00FF"
+                              StrokeThickness="1"
+                              StrokeLineJoin="Round"
+                              Canvas.Left="-4"
+                              Canvas.Top="-3"
+                              Data="M 0,0 L 8,0 L 4,6 Z"/>
+                    </Canvas>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type controls:ZySlider}">
+        <Setter Property="Focusable" Value="true"/>
+        <!-- Click the rail to jump the value straight to the pointer, rather than
+             paging toward an end. -->
+        <Setter Property="IsMoveToPointEnabled" Value="True"/>
+        <Setter Property="MinHeight" Value="22"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ZySlider}">
+                    <!-- Transparent (but hit-testable) background across the full control
+                         bounds, so grabbing anywhere on the slider's row registers on the
+                         slider — not the DialogLite background underneath (move mode). -->
+                    <Grid x:Name="Root" Background="Transparent">
+                        <!-- Black indicator rail spanning the full width. -->
+                        <Border Background="Black"
+                                Height="2"
+                                VerticalAlignment="Center"/>
+
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource ZySliderFillButton}"
+                                              Command="Slider.DecreaseLarge"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource ZySliderRepeatButton}"
+                                              Command="Slider.IncreaseLarge"/>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource ZySliderThumb}"/>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- A disabled ZySlider must LOOK disabled: without this the
+                             teal/magenta visuals render at full strength and an inert
+                             slider is indistinguishable from a live one (user report,
+                             2026-07-08: grayed-by-code rows read as broken sliders). -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.35"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ====================================================================
+         DropList — the house drop list (rulings D35 and D80).
+         A combo box WITHOUT the open/close chevron: one black rectangle with
+         the current selection in it, blank until something is selected. The
+         list drops open the moment the POINTER ENTERS the box (D80 amendment
+         4, 2026-08-25, reversing the click-to-open of amendment 2); it closes
+         on a pick, on a click outside, or when the pointer leaves both the box
+         and the open list. The entry under the pointer shows its text in the highlight
+         colour on an unchanged black (D80 amendment 8, 2026-11-14) —
+         the stock blue selection never shows, because the highlight the user
+         reads is the one under the pointer.
+         SIZING: the text gets 4px on each side, so make a DropList at least
+         8px wider than its longest entry (the chevron-carrying house combo,
+         ChevronComboBox, needs 20px). The open list is EXACTLY as wide as
+         the box (D80 amendment 5), so an entry wider than that clips —
+         the width rule is now load-bearing, not advisory.
+         ==================================================================== -->
+
+    <!-- The entries' style, keyed (DropList.EntryStyleKey) so a drop list that adds
+         triggers of its own to its entries can take it as BasedOn — the piano roll's
+         Mode list greys two entries until a composition is loaded (D420 third
+         amendment). A drop list that set ItemContainerStyle without it would lose this
+         template and its pass-over highlight. -->
+    <Style x:Key="{x:Static controls:DropList.EntryStyleKey}" TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="Foreground" Value="#FFE6E6E6"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <!-- 4px, matching the closed box's own text inset, so
+                         under the equal-width list (D80 amendment 5) the
+                         entries stand exactly under the displayed value. -->
+                    <Border x:Name="EntryBackground" Background="Transparent"
+                            Padding="4,2" SnapsToDevicePixels="True">
+                        <DockPanel x:Name="EntryText" LastChildFill="True">
+                            <!-- An entry that opens a submenu (a DropListSubmenu,
+                                 ruling D422) carries ▸ at its right end. -->
+                            <TextBlock x:Name="SubmenuMark" DockPanel.Dock="Right"
+                                       Text="&#x25B8;" Margin="6,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed"/>
+                            <ContentPresenter HorizontalAlignment="Left"
+                                              VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- The entry under the pointer shows its TEXT in the highlight
+                             colour; the black behind it does not change (D80 amendment 8,
+                             2026-11-14, the menus' look of D505; until then the entry
+                             stood on a dim teal plate). -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="EntryText" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                        </Trigger>
+                        <Trigger Property="controls:DropList.OpensSubmenu" Value="True">
+                            <Setter TargetName="SubmenuMark" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <!-- The entry whose submenu stands open keeps the highlight
+                             while the pointer is over the submenu. -->
+                        <Trigger Property="controls:DropList.IsSubmenuShown" Value="True">
+                            <Setter TargetName="EntryText" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                        </Trigger>
+                        <!-- A DISABLED entry — one listed so it can be seen
+                             but not yet built, the Style lane's "Serial" —
+                             is dimmed and takes no pass-over highlight.
+                             Without this it read exactly like a live entry
+                             and only refused to be picked. -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="#FF6E6E6E"/>
+                            <Setter TargetName="EntryText" Property="TextElement.Foreground" Value="#FF6E6E6E"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type controls:DropList}">
+        <Setter Property="Foreground" Value="#FFE6E6E6"/>
+        <Setter Property="Background" Value="#FF000000"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ZyPassiveOutline}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="MinHeight" Value="22"/>
+        <!-- The pointer over ANY DropList is the plain arrow (D80 amendment 3,
+             2026-08-25): entering a drop list never changes the cursor — not to a
+             hand, and not to a cursor the surface under it carries (the placed-cell
+             plate's drag cursor, for one). The click simply opens the list. -->
+        <Setter Property="Cursor" Value="Arrow"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <!-- The entries carry their own template, so the app-wide implicit
+             ComboBoxItem style (which paints a selected entry #333333) cannot
+             reach them. -->
+        <Setter Property="ItemContainerStyle" Value="{StaticResource {x:Static controls:DropList.EntryStyleKey}}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:DropList}">
+                    <!-- Background="Transparent" so the whole control stays
+                         hit-testable, and the cursor entering ANY part of it
+                         opens the list. -->
+                    <Grid Background="Transparent" SnapsToDevicePixels="True">
+                        <!-- The visible black rectangle. It lives HERE rather than
+                             inside the ToggleButton's template so that its edges AND
+                             its corners are template-bound and a style can vary them:
+                             that is what the concatenating flavors need (LeftEnd,
+                             Center, RightEnd drop the border edge and the rounding on
+                             the side they join). -->
+                        <Border x:Name="Plate"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"/>
+                        <!-- The end lines (his ruling 2026-08-24): the two vertical
+                             edges of the box in the highlight color, which is what
+                             identifies a chevron-less black box as a drop list. Drawn
+                             over the Plate's own edges, aliased so each stays 1 device
+                             pixel. The concatenating flavors turn off the line on the
+                             side they join (ShowsLeftEndLine / ShowsRightEndLine), so
+                             a run keeps D87's unbroken rectangle and shows the
+                             highlight at its two outer ends only. -->
+                        <Rectangle x:Name="LeftEndLine" Width="1"
+                                   HorizontalAlignment="Left"
+                                   Fill="{DynamicResource ZySplitBorderHighlight}"
+                                   RenderOptions.EdgeMode="Aliased"
+                                   IsHitTestVisible="False"/>
+                        <Rectangle x:Name="RightEndLine" Width="1"
+                                   HorizontalAlignment="Right"
+                                   Fill="{DynamicResource ZySplitBorderHighlight}"
+                                   RenderOptions.EdgeMode="Aliased"
+                                   IsHitTestVisible="False"/>
+                        <!-- The rectangle IS the way the list opens: a click on it
+                             drops the list, and a second click closes it again. The
+                             toggle draws nothing — it is the transparent hit surface
+                             over the plate. -->
+                        <ToggleButton x:Name="ClickSurface"
+                                      Focusable="False"
+                                      IsTabStop="False"
+                                      ClickMode="Press"
+                                      IsEnabled="{Binding HasItems, RelativeSource={RelativeSource TemplatedParent}}"
+                                      IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                    <Border Background="Transparent"/>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <!-- The closed-box display, overlaid and non-hit-testing so
+                             the pointer reaches the black rectangle beneath.
+                             ContentTemplate must follow SelectionBoxItemTemplate, or
+                             DisplayMemberPath entries render as ToString().
+                             Its horizontal placement follows the DropList's
+                             HorizontalContentAlignment — Left by this style's default,
+                             so only a DropList that asks for centering (the fraction
+                             box on a placed cell plate, his order 2026-08-25) gets
+                             its content centered. -->
+                        <ContentPresenter x:Name="SelectionBox"
+                                          Margin="4,2"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                          IsHitTestVisible="False"/>
+                        <!-- D80 amendment 9: a list whose submenu picks are its values
+                             (SubmenuPickIsValue) shows the entry picked, PickedEntry, by
+                             its ToString, in place of the selection, which such a list
+                             never has. A TextBlock with its margin and colour set here,
+                             so a host's implicit TextBlock style (the channel entry's
+                             grey, 4px below) cannot shift or dim it. -->
+                        <TextBlock x:Name="PickedEntryBox"
+                                   Margin="4,2"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Text="{Binding PickedEntry, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="Collapsed"
+                                   IsHitTestVisible="False"/>
+                        <!-- The prompt shown while nothing is selected (ruling D60),
+                             set by ComboBoxPrompt.Text. A DropList that sets none
+                             shows the plain black box D35 specifies. -->
+                        <TextBlock x:Name="Prompt"
+                                   Margin="4,2"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Left"
+                                   Foreground="#FF9A9A9A"
+                                   Text="{Binding Path=(controls:ComboBoxPrompt.Text), RelativeSource={RelativeSource TemplatedParent}}"
+                                   IsHitTestVisible="False"
+                                   Visibility="Collapsed"/>
+                        <Popup x:Name="PART_Popup" Placement="Bottom"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               AllowsTransparency="True" PopupAnimation="Slide"
+                               Focusable="False">
+                            <!-- The open list is EXACTLY as wide as the box (D80
+                                 amendment 5, 2026-08-25; it was a minimum and could
+                                 come out wider). Entries longer than the box clip,
+                                 which is what the sizing rule below the D35/D80
+                                 header guards against.
+                                 It reads PopupWidth rather than ActualWidth directly:
+                                 the two are the same for every drop list with a width
+                                 of its own, and PopupWidth is Auto for a ZERO-SIZE
+                                 anchor list (the keypad's palette list, opened at the
+                                 pointer by OpenNearPoint), which bound to ActualWidth
+                                 came out 2px wide and invisible. See DropList.PopupWidth. -->
+                            <Border Background="#FF000000"
+                                    BorderBrush="{DynamicResource ZyPassiveOutline}"
+                                    BorderThickness="1"
+                                    Width="{TemplateBinding PopupWidth}">
+                                <!-- NO scroll bar and NO height cap (his order,
+                                     2026-08-01): the list is as long as it needs
+                                     to be and shows every entry. Both scroll bars
+                                     are Disabled rather than the ScrollViewer's own
+                                     default of Visible; the ScrollViewer itself is
+                                     kept only because the entry panel virtualizes
+                                     and needs a scrolling host to measure against. -->
+                                <ScrollViewer CanContentScroll="True" SnapsToDevicePixels="True"
+                                              VerticalScrollBarVisibility="Disabled"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                        <!-- The submenu (ruling D422): opened beside an entry that is a
+                             DropListSubmenu when that entry is clicked, and placed by
+                             DropList.OpenSubmenu. It lives in this template so the open
+                             list's mouse capture reaches it. Its width is its entries'. -->
+                        <Popup x:Name="PART_SubmenuPopup"
+                               AllowsTransparency="True" PopupAnimation="None"
+                               Focusable="False">
+                            <Border Background="#FF000000"
+                                    BorderBrush="{DynamicResource ZyPassiveOutline}"
+                                    BorderThickness="1">
+                                <ItemsControl x:Name="PART_SubmenuEntries"
+                                              Foreground="{TemplateBinding Foreground}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="SubmenuEntryBackground"
+                                                    Background="Transparent"
+                                                    Padding="4,2" SnapsToDevicePixels="True">
+                                                <ContentPresenter Content="{Binding}"
+                                                                  HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center"/>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <Trigger SourceName="SubmenuEntryBackground" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="SubmenuEntryBackground" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                                                </Trigger>
+                                                <!-- A greyed entry (DropListGreyedEntry): listed to be
+                                                     seen, not picked. After the pass-over trigger, so it
+                                                     stays grey under the pointer, as a greyed entry of
+                                                     the main list does. -->
+                                                <DataTrigger Binding="{Binding Converter={x:Static controls:DropListGreyedEntryConverter.Instance}}" Value="True">
+                                                    <Setter TargetName="SubmenuEntryBackground" Property="TextElement.Foreground" Value="#FF6E6E6E"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="ClickSurface" Property="IsHitTestVisible" Value="False"/>
+                        </Trigger>
+                        <Trigger Property="SelectedItem" Value="{x:Null}">
+                            <Setter TargetName="Prompt" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <!-- After the prompt's trigger, so it wins: a list of submenu
+                             values shows its picked entry, never the prompt. -->
+                        <Trigger Property="SubmenuPickIsValue" Value="True">
+                            <Setter TargetName="SelectionBox" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PickedEntryBox" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Prompt" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                        <Trigger Property="ShowsLeftEndLine" Value="False">
+                            <Setter TargetName="LeftEndLine" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ShowsRightEndLine" Value="False">
+                            <Setter TargetName="RightEndLine" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ====================================================================
+         The concatenating DropList flavors (ruling D87).
+         Each is the DropList in every respect but its outline: it drops the
+         border edge on the side it joins, and squares the corners there, so a
+         run of them reads as ONE unbroken rectangle with no vertical line
+         between neighbors. Stand them side by side with no spacing:
+
+           <controls:LeftEndDropList Width="70"/>
+           <controls:CenterDropList  Width="70"/>
+           <controls:RightEndDropList Width="70"/>
+
+         BorderThickness is left,top,right,bottom; CornerRadius is
+         top-left,top-right,bottom-right,bottom-left. The plain DropList keeps
+         its border and rounding all the way around — it is the stand-alone.
+         ==================================================================== -->
+
+    <Style TargetType="{x:Type controls:LeftEndDropList}"
+           BasedOn="{StaticResource {x:Type controls:DropList}}">
+        <Setter Property="BorderThickness" Value="1,1,0,1"/>
+        <Setter Property="CornerRadius" Value="2,0,0,2"/>
+        <Setter Property="ShowsRightEndLine" Value="False"/>
+    </Style>
+
+    <Style TargetType="{x:Type controls:CenterDropList}"
+           BasedOn="{StaticResource {x:Type controls:DropList}}">
+        <Setter Property="BorderThickness" Value="0,1,0,1"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="ShowsLeftEndLine" Value="False"/>
+        <Setter Property="ShowsRightEndLine" Value="False"/>
+    </Style>
+
+    <Style TargetType="{x:Type controls:RightEndDropList}"
+           BasedOn="{StaticResource {x:Type controls:DropList}}">
+        <Setter Property="BorderThickness" Value="0,1,1,1"/>
+        <Setter Property="CornerRadius" Value="0,2,2,0"/>
+        <Setter Property="ShowsLeftEndLine" Value="False"/>
+    </Style>
+
+</ResourceDictionary>

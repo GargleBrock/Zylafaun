@@ -1,0 +1,41 @@
+Odd number of elements in hash assignment at s7a_triad_runs.pl line 56.
+Use of uninitialized value $pre{"0"} in concatenation (.) or string at s7a_triad_runs.pl line 58.
+Use of uninitialized value $pre{"0"} in division (/) at s7a_triad_runs.pl line 58.
+slices: 297556 rows, 1319 files, total sounding ticks 92209728, T ticks 53638240 (T share 58.17%)
+sum of movement spans 92288640; silence inside movements 78912 ticks
+
+runs: 72476
+all runs: share of sounding time 58.17%; rows where End-Start != DurQ*192: 33
+all runs: median DurQ 2, p90 8, max 138
+IsBlock True: 9026; DurQ>=8: 9026; mismatches: 0
+
+BLOCKS (breve): n 9026, share 25.45%, median DurQ 11, p90 21, max 138, per movement 6.84 (over 1319) / 7.05 (over 1281 movements with a block), median ChordChanges 3, mean 3.38
+semibreve-minimum runs: n 24532, share 41.73%, median DurQ 6
+
+blocks PrecedeClass: 0= (0.00%), D-dissonant=50 (0.55%), D-imperfect=1612 (17.86%), D-open=668 (7.40%), U=235 (2.60%), X=6118 (67.78%), silence=117 (1.30%), start=226 (2.50%)
+blocks FollowClass: D-dissonant=13 (0.14%), D-imperfect=1940 (21.49%), D-open=523 (5.79%), U=199 (2.20%), X=5268 (58.36%), end=1037 (11.49%), silence=46 (0.51%)
+blocks NearCadence True: 696 of 9026 = 7.71%
+semibreve runs NearCadence True: 4233 of 24532 = 17.26%
+harmonic rhythm def A: DurQ/(ChordChanges+1): n 9026, median 2.857 q/chord, in [1,2] 21.69%, in [1,2) 9.93%, under 1q 0
+harmonic rhythm def B: DurQ/DistinctRoots: n 9026, median 4.000 q/chord, in [1,2] 7.57%, in [1,2) 1.82%, under 1q 0
+harmonic rhythm def C: DurQ/ChordChanges (changes>0 only): n 8713, median 4.000 q/chord, in [1,2] 4.99%, in [1,2) 1.56%, under 1q 0
+
+blocks with full 2-semibreve windows inside movement extent: n = 7710
+  AttackDensity  before 2.6020  during 2.0086  after 2.7950   | per-block delta in -0.5934, out +0.7864 | medians 2.5 / 2 / 3
+  MeanSimul      before 2.3058  during 2.8466  after 2.2991   | per-block delta in +0.5408, out -0.5475 | medians 2.2 / 2.778 / 2.25
+  Simul3Share    before 0.4139  during 0.6067  after 0.4132   | per-block delta in +0.1928, out -0.1935 | medians 0.4 / 0.6 / 0.4
+  MeanVoices     before 3.9725  during 4.2037  after 4.0779   | per-block delta in +0.2312, out -0.1258 | medians 4 / 4 / 4
+
+(alternative: windows inside [0, end]: n = 7710)
+
+ALL blocks (partial windows included): n = 9026
+  AttackDensity  before 2.5589  during 1.8417  after 2.4716   | per-block delta in -0.7171, out +0.6298 | medians 2.5 / 2 / 2.5
+  MeanSimul      before 2.2480  during 2.8957  after 2.0408   | per-block delta in +0.6477, out -0.8549 | medians 2.2 / 2.8 / 2.167
+  Simul3Share    before 0.4021  during 0.6135  after 0.3677   | per-block delta in +0.2114, out -0.2458 | medians 0.4 / 0.6 / 0.375
+  MeanVoices     before 3.9610  during 4.2809  after 3.6103   | per-block delta in +0.3199, out -0.6706 | medians 4 / 4 / 4
+
+semibreve-minimum runs with full windows (old-bound comparison 56.0 vs 39.3): n = 23092
+  AttackDensity  before 2.7008  during 2.1684  after 2.7927   | per-block delta in -0.5324, out +0.6243 | medians 2.5 / 2 / 3
+  MeanSimul      before 2.2468  during 2.7063  after 2.2578   | per-block delta in +0.4595, out -0.4485 | medians 2.2 / 2.667 / 2.2
+  Simul3Share    before 0.3927  during 0.5595  after 0.4004   | per-block delta in +0.1668, out -0.1592 | medians 0.4 / 0.5 / 0.4
+  MeanVoices     before 3.9238  during 4.0986  after 4.0088   | per-block delta in +0.1748, out -0.0898 | medians 4 / 4 / 4

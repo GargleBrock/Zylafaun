@@ -1,0 +1,304 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <StartupObject>Zylafaun.App</StartupObject>
+    <!-- The server garbage collector, in its background mode (his order 2026-11-05, "do all
+         of them", after the 2026-11-04 recommendation; measured that night on the counterpoint
+         bench, 16 searches at once: a piece's median time 3.09 to 2.55 s, pauses 1.7% to 1.5%,
+         peak memory 132 to 138 MB; one search at a time unchanged). The default heap count:
+         held to 16 heaps it solved 8% faster again but took 526 MB. Reversible here in one line. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="LICENSE.txt"/>
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <EnableNativeDebugging>false</EnableNativeDebugging>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AlphaTab.Windows" Version="1.8.3" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" Version="4.72.1" />
+    <PackageReference Include="NAudio" Version="3.3.0" />
+    <PackageReference Include="nfluidsynth" Version="0.3.1" />
+    <PackageReference Include="SharpVectors.Wpf" Version="1.8.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\Icons\**\*.svg" />
+    <None Remove="Resources\*.svg" />
+    <None Remove="Resources\OrganumSelectorFrames\*.png" />
+    <None Remove="Resources\OrganumSelectorFrames\*.svg" />
+    <None Remove="Resources\IdiomIcon.png" />
+    <None Remove="Resources\Fonts\Bravura.otf" />
+    <None Remove="Resources\Fonts\Aboensis-Regular.otf" />
+    <Resource Include="Assets\Icons\**\*.svg" />
+    <Resource Include="Resources\*.svg" />
+    <Resource Include="Resources\OrganumSelectorFrames\*.png" />
+    <Resource Include="Resources\OrganumSelectorFrames\*.svg" />
+    <Resource Include="Resources\IdiomIcon.png" />
+    <!-- The tie glyphs he drew for the piano roll keypad's Notes page (D431 first amendment),
+         read at run time by SvgKeyGlyph. -->
+    <None Remove="Resources\Btn pngs\Tie*.svg" />
+    <Resource Include="Resources\Btn pngs\Tie*.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Bravura (SMuFL music font, SIL OFL 1.1 — its license file ships beside it): staff-notation
+         glyphs for VoiceStaffControl. Shipped as a loose file beside the exe and loaded via a
+         file URI, so it resolves identically in the app and in offscreen render harnesses. -->
+    <Content Include="Resources\Fonts\Bravura.otf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Fonts\Bravura-OFL.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Aboensis (Tommi Syrjänen's fifteenth-century Swedish book hand, SIL OFL 1.1 — its
+         license and the author's manifest ship beside it): the letter a chant mode is shown
+         by in place of a key signature (D408 and its first amendment). Registered with
+         alphaTab's Skia backend from the loose file (EngravedModeLetters). -->
+    <Content Include="Resources\Fonts\Aboensis-Regular.otf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Fonts\Aboensis-OFL.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Fonts\Aboensis-MANIFEST.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Help content (markdown + adjacent images) ships beside the exe; the renderer loads it at
+         runtime. Add a new topic by dropping a .md (and any pngs) under Help\Content — no csproj edit. -->
+    <None Remove="Help\Content\**\*" />
+    <Content Include="Help\Content\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The built-in tuning library (ruling D135): Scala scale files, each with its
+         keyboard mapping file where it has one. They ship beside the exe and
+         TuningAssetRegistry seeds them into the Tunings lane under System Assets on
+         first sight. Add a tuning by dropping a .scl (and any .kbm of the same base
+         name) under Resources\Tunings — no csproj edit. -->
+    <None Remove="Resources\Tunings\**\*" />
+    <Content Include="Resources\Tunings\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The word-morphology library (D294 eighty-eighth amendment): one generated file per
+         version, every shipped version kept, read by WordMorphologyLibraryStore beside the
+         exe. A new version is written by the WordMorphologyLibraryTests development run and
+         dropped here — no csproj edit. -->
+    <None Remove="Resources\WordMorphology\**\*" />
+    <Content Include="Resources\WordMorphology\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The word store (D288 first to fourth amendments, D374): words cut loose from the
+         corpus, read by WordStore beside the exe. Written by the WordStoreTests development
+         run (ZYLAFAUN_WORD_STORE) and dropped here. -->
+    <None Remove="Resources\WordStore\**\*" />
+    <Content Include="Resources\WordStore\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Tests\**" />
+    <EmbeddedResource Remove="Tests\**" />
+    <None Remove="Tests\**" />
+    <Page Remove="Tests\**" />
+  </ItemGroup>
+
+  <!-- RetiredFeatures holds detached features kept whole for possible
+       reattachment (ruling D140: Search Replay). Nothing under it compiles;
+       the folder's README says what each feature was and how to reattach. -->
+  <ItemGroup>
+    <Compile Remove="RetiredFeatures\**" />
+    <EmbeddedResource Remove="RetiredFeatures\**" />
+    <None Remove="RetiredFeatures\**" />
+    <Page Remove="RetiredFeatures\**" />
+  </ItemGroup>
+
+  <!-- Prevent DataAnalytics project sources from being glob-included into the main WPF app project -->
+  <ItemGroup>
+    <Compile Remove="DataAnalytics\**" />
+    <EmbeddedResource Remove="DataAnalytics\**" />
+    <None Remove="DataAnalytics\**" />
+    <Page Remove="DataAnalytics\**" />
+  </ItemGroup>
+
+  <!-- Prevent build artifacts from being glob-included into the main WPF app project -->
+  <ItemGroup>
+    <Compile Remove="artifacts\**" />
+    <EmbeddedResource Remove="artifacts\**" />
+    <None Remove="artifacts\**" />
+    <Page Remove="artifacts\**" />
+  </ItemGroup>
+
+  <!-- Prevent backup/scratch sources from being glob-included into the main WPF app project -->
+  <ItemGroup>
+    <Compile Remove="X-humed\**" />
+    <EmbeddedResource Remove="X-humed\**" />
+    <None Remove="X-humed\**" />
+    <Page Remove="X-humed\**" />
+    <Compile Remove="Views\CompositionDefinitionDialog.xaml.cs" />
+
+    <!-- The user's hand-edited ZySymbol revision working file (gitignored, main tree
+         only): a real .cs so the editor colors it, excluded so it never compiles. -->
+    <Compile Remove="Models\ZySymbol_WORKING.cs" />
+
+    <Compile Remove="Views\PianoRollView.backup.xaml.cs" />
+
+    <Page Remove="Views\CompositionDefinitionDialog.xaml" />
+    <Page Remove="Views\PianoRollView.backup.xaml" />
+    <None Include="DataAnalytics\DataAnalytics.csproj" />
+    <None Include="Views\PianoRollView.backup.xaml" />
+
+    <!-- Legacy view name: explicitly exclude if it reappears as an empty artifact -->
+    <Compile Remove="Views\PlainChantGenerator.xaml.cs" />
+    <Page Remove="Views\PlainChantGenerator.xaml" />
+
+    <!-- Legacy misspelling: explicitly exclude if it reappears as empty duplicate artifacts -->
+    <Compile Remove="Services\Infrastructure\StochasticChant\Core\StocasticChant*.cs" />
+    <Compile Remove="Views\Controls\Legacy\StructuralTimeline\**" />
+    <EmbeddedResource Remove="Views\Controls\Legacy\StructuralTimeline\**" />
+    <None Remove="Views\Controls\Legacy\StructuralTimeline\**" />
+    <Page Remove="Views\Controls\Legacy\StructuralTimeline\**" />
+
+    <!-- Empty artifact files: exclude to prevent top-level-statement inference -->
+    <Compile Remove="Services\Generators\GregorianChant\ConstraintFilter.cs" />
+    <Compile Remove="Views\MeterAccentDialogNew.xaml.cs" />
+    <Compile Remove="Views\Controls\StructuralTimeline\TimelineNode.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Design\" />
+    <Folder Include="scripts\" />
+    <Folder Include="Services\Playback\Diagnostics\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include=".github\copilot-instructions.md" />
+    <None Include="Tools\CantusCorpusCounts\CantusCorpusCounts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Resources\CantusIndex\*.json" />
+    <EmbeddedResource Remove="Resources\CantusIndex\*.json" />
+    <None Remove="Resources\CantusIndex\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The licence texts and READMEs travel with the binaries: LGPL and zlib for FluidSynth,
+         Mozilla Public License 2.0 for alphaTab (whose DLLs NuGet restores beside the exe),
+         MIT for the nfluidsynth binding (likewise restored by NuGet). -->
+    <Content Include="lib\FluidSynth\*.dll;lib\FluidSynth\*.txt;lib\FluidSynth\*.md;lib\alphaTab\*.txt;lib\alphaTab\*.md;lib\nfluidsynth\*.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="DataAnalytics\DataAnalytics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Update="Views\XPlainChantGenerator.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Update="Views\XPlainChantGenerator.xaml.cs">
+      <DependentUpon>XPlainChantGenerator.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <Target Name="CopyFluidSynthImportAlias" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\lib\FluidSynth\libfluidsynth-3.dll" DestinationFiles="$(TargetDir)fluidsynth.dll" SkipUnchangedFiles="true" Condition="Exists('$(MSBuildProjectDirectory)\lib\FluidSynth\libfluidsynth-3.dll')" />
+  </Target>
+
+  <Target Name="CopyFluidSynthImportAliasToPublish" AfterTargets="Publish">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\lib\FluidSynth\libfluidsynth-3.dll" DestinationFiles="$(PublishDir)fluidsynth.dll" SkipUnchangedFiles="true" Condition="Exists('$(MSBuildProjectDirectory)\lib\FluidSynth\libfluidsynth-3.dll')" />
+  </Target>
+
+  <!-- ZyClapHost.dll: the native plugin-host DLL (ISS-077 / ruling D238), built by
+       native\ClapHost\build-dll.ps1 and committed at lib\ClapHost. Copied beside
+       the executable so the ClapPluginRenderer P/Invoke can resolve it. -->
+  <Target Name="CopyClapHostNative" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\lib\ClapHost\ZyClapHost.dll" DestinationFiles="$(TargetDir)ZyClapHost.dll" SkipUnchangedFiles="true" Condition="Exists('$(MSBuildProjectDirectory)\lib\ClapHost\ZyClapHost.dll')" />
+  </Target>
+
+  <Target Name="CopyClapHostNativeToPublish" AfterTargets="Publish">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\lib\ClapHost\ZyClapHost.dll" DestinationFiles="$(PublishDir)ZyClapHost.dll" SkipUnchangedFiles="true" Condition="Exists('$(MSBuildProjectDirectory)\lib\ClapHost\ZyClapHost.dll')" /></Target>
+
+  <!-- Several worktrees are open at once and each builds an executable named
+       Zylafaun, so every window carried the same title and the taskbar buttons
+       could not be told apart. This records the branch the binary was compiled
+       from alongside it; BuildIdentity reads the file and names it in the window
+       title. Guarded: when git cannot be run the file is written empty and the
+       title falls back to the folder name alone. -->
+  <Target Name="StampBuildBranch" AfterTargets="Build">
+    <Exec Command="git rev-parse --abbrev-ref HEAD" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="ZyBuildBranch" />
+    </Exec>
+    <WriteLinesToFile File="$(TargetDir)build-branch.txt" Lines="$(ZyBuildBranch)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <!-- Prevent Tools/* source and build artifacts from being glob-included into the main WPF app project -->
+  <ItemGroup>
+    <Compile Remove="Tools\**" />
+    <EmbeddedResource Remove="Tools\**" />
+    <None Remove="Tools\**" />
+    <Page Remove="Tools\**" />
+  </ItemGroup>
+
+  <!-- C91: the harmonic-cogency measurement chain compiles INTO the app assembly, so the
+       corpus battery and the in-app measuring service are ONE implementation and their
+       numbers cannot drift. The SonoritySequence probe host references this assembly and
+       no longer compiles these files itself (InternalsVisibleTo in AssemblyInfo.cs). -->
+  <ItemGroup>
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\CorpusModel.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\CorpusSources.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\Merge.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\Midi.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\Kern.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\Sonorities.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\Dissonance.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\Vocabulary.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\ModeStats.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\PalestrinaAnalysis\Paths.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\SonoritySequence\RootTrace.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\SonoritySequence\ThirdContext.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\SonoritySequence\Classing.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\SonoritySequence\Skeleton.cs" />
+    <Compile Include="Tools\PalestrinaCorpus\SonoritySequence\HarmonicCogency.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="Views\CompositionDefinitionDialog.xaml.backup" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tools\ReparseCorpus\ReparseCorpus.csproj" />
+  </ItemGroup>
+
+</Project>

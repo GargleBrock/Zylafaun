@@ -1,0 +1,80 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.DissonanceProfileDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+    xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+    Width="480" SizeToContent="Height"
+    Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+    DialogTitle="Dissonance Profile">
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- intro -->
+            <RowDefinition Height="Auto"/>  <!-- profile selector lane -->
+            <RowDefinition Height="Auto"/>  <!-- new-profile lane -->
+            <RowDefinition Height="Auto"/>  <!-- bar: interval weights -->
+            <RowDefinition Height="Auto"/>  <!-- bar: octave spread + slope -->
+            <RowDefinition Height="Auto"/>  <!-- bar: root finder -->
+            <RowDefinition Height="Auto"/>  <!-- buttons -->
+        </Grid.RowDefinitions>
+
+        <!-- Row 0 carries no standing text: what these tables are is on the
+             help page, opened by the chrome "?" (dissonance-profiles.md). -->
+
+        <!-- Profile selector lane -->
+        <Grid Grid.Row="1" Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Profile" Foreground="#FFB0B0B0" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="ProfileCombo" Grid.Column="1" Tag="Interactive"
+                      SelectionChanged="ProfileCombo_SelectionChanged"/>
+            <CheckBox x:Name="ActiveCheck" Grid.Column="2" Content="Active" Foreground="White"
+                      VerticalAlignment="Center" Margin="10,0,10,0"
+                      ToolTip="Make this profile the one the analyzer uses. Applied on OK."/>
+            <Button Grid.Column="3" Content="Delete" Click="Delete_Click" Padding="8,2"
+                    ToolTip="Delete the selected profile (the Default profile cannot be deleted)."/>
+        </Grid>
+
+        <!-- New-profile lane -->
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="New" Foreground="#FFB0B0B0" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox x:Name="NewNameBox" Grid.Column="1" Tag="Interactive" VerticalAlignment="Center"
+                     Background="LightGray" Foreground="Black"
+                     ToolTip="Name for a new profile (started from the values shown below)."/>
+            <Button Grid.Column="2" Content="Create" Click="New_Click" Padding="8,2" Margin="6,0,0,0"
+                    ToolTip="Create a new profile from the current control values."/>
+        </Grid>
+
+        <!-- The three parameter groups, each in a DropdownBar. Drawer contents are built in
+             code-behind: WPF forbids x:Name on elements nested inside a UserControl instance
+             (MC3093 — the bar owns its own namescope), and the rows are code-generated anyway. -->
+        <controls:DropdownBar x:Name="WeightsBar" Grid.Row="3" Title="Interval Dissonance Weights"
+                              HelpTopic="dissonance-interval-weights"
+                              ToolTip="How dissonant each interval class is (0 = perfectly consonant). The primary tuning table."/>
+
+        <controls:DropdownBar x:Name="SpreadBar" Grid.Row="4" Title="Octave Spread &amp; Register Slope"
+                              HelpTopic="dissonance-octave-spread"
+                              ToolTip="Damping as the two notes of an interval move farther apart, and the register tilt of the whole model."/>
+
+        <controls:DropdownBar x:Name="RootBar" Grid.Row="5" Title="Root Finder"
+                              HelpTopic="dissonance-root-finder"
+                              ToolTip="Parameters of chord-root detection: analytic bias, enharmonic-third respelling, and the interval root-assertion ranking (Hindemith-style; lower asserts a root more strongly)."/>
+
+        <!-- OK / Cancel -->
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="OK" Click="OK_Click" Padding="10,4" Margin="0,0,8,0" IsDefault="True"/>
+            <Button Content="Cancel" Click="Cancel_Click" Padding="10,4" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

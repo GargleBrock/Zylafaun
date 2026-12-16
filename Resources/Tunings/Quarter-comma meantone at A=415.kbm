@@ -1,0 +1,18 @@
+! Quarter-comma meantone at A=415.kbm
+!
+! Size of the repeating pattern. 0 means the linear mapping: the scale's degrees
+! run onto the keys one for one, and the scale supplies the size.
+0
+! First MIDI key to retune:
+0
+! Last MIDI key to retune:
+127
+! Middle key, where the first entry of the pattern lands:
+60
+! Reference key, whose frequency the next line states:
+69
+! Frequency for that key, in Hz. This is the one value that fixes absolute pitch,
+! and it is the only thing this file changes from the ordinary linear mapping.
+415.0
+! Scale degree counted as the formal octave. 0 means the scale's own last degree.
+0

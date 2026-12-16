@@ -1,0 +1,149 @@
+{
+  "chant_library_metadata": {
+    "version": "1.0",
+    "encoding": "UTF-8",
+    "description": "Codified differentiae for Gregorian Chant simulation, comparing Solesmes (Roman) and Sarum (Salisbury) traditions.",
+    "pitch_system": "Standard Diatonic with Bb exception",
+    "usage_note": "Sequences map to the six syllables of EUOUAE (sae-cu-lo-rum A-men)."
+  },
+  "modes": [
+    {
+      "mode_id": 1,
+      "name": "Protus Authentic",
+      "finalis": "D",
+      "tenor": "A",
+      "traditions": {
+        "solesmes": [
+          {"id": "1D", "ending_pitch": "D", "sequence": ["A", "Bb", "G", "F", "E", "D"], "logic": "Antiphons starting on C or D"},
+          {"id": "1D2", "ending_pitch": "D", "sequence": ["A", "Bb", "A", "G", "F", "D"], "logic": "Skip-wise motion to D"},
+          {"id": "1f", "ending_pitch": "F", "sequence": ["A", "Bb", "A", "G", "F", "F"], "logic": "Antiphons starting on F"},
+          {"id": "1g", "ending_pitch": "G", "sequence": ["A", "Bb", "A", "G", "A", "G"], "logic": "Common transition to G or A"},
+          {"id": "1g2", "ending_pitch": "G", "sequence": ["A", "Bb", "A", "G", "F", "G"], "logic": "Convex bridge to G"},
+          {"id": "1a", "ending_pitch": "A", "sequence": ["A", "Bb", "A", "G", "F", "G", "A"], "logic": "High-register bridge"}
+        ],
+        "sarum": [
+          {"id": "S1-1", "ending_pitch": "D", "sequence": ["A", "Bb", "A", "G", "F", "E", "D"]},
+          {"id": "S1-2", "ending_pitch": "D", "sequence": ["A", "Bb", "A", "F", "G", "E", "D"]},
+          {"id": "S1-3", "ending_pitch": "F", "sequence": ["A", "G", "A", "Bb", "A", "G", "F"]},
+          {"id": "S1-4", "ending_pitch": "G", "sequence": ["A", "Bb", "A", "G", "F", "G"]},
+          {"id": "S1-5", "ending_pitch": "G", "sequence": ["A", "Bb", "A", "Bb", "A", "G"]},
+          {"id": "S1-6", "ending_pitch": "A", "sequence": ["A", "Bb", "A", "G", "A", "Bb", "A"]},
+          {"id": "S1-8", "ending_pitch": "C'", "sequence": ["A", "Bb", "A", "G", "A", "Bb", "C'"]}
+        ]
+      }
+    },
+    {
+      "mode_id": 2,
+      "name": "Protus Plagal",
+      "finalis": "D",
+      "tenor": "F",
+      "traditions": {
+        "solesmes": [
+          {"id": "2D", "ending_pitch": "D", "sequence": ["F", "E", "D", "C", "E", "D"]},
+          {"id": "2A", "ending_pitch": "A", "sequence": ["F", "E", "D", "C", "D", "A"], "note": "Transposed"}
+        ],
+        "sarum": [
+          {"id": "S2-1", "ending_pitch": "D", "sequence": ["F", "G", "F", "E", "D", "C", "D"]}
+        ]
+      }
+    },
+    {
+      "mode_id": 3,
+      "name": "Deuterus Authentic",
+      "finalis": "E",
+      "tenor": "C",
+      "traditions": {
+        "solesmes": [
+          {"id": "3a", "ending_pitch": "A", "sequence": ["C", "C", "B", "A", "G", "A"]},
+          {"id": "3g", "ending_pitch": "G", "sequence": ["C", "C", "B", "A", "G", "G"]},
+          {"id": "3g2", "ending_pitch": "G", "sequence": ["C", "B", "C", "D", "C", "G"]}
+        ],
+        "sarum": [
+          {"id": "S3-1", "ending_pitch": "A", "sequence": ["C", "B", "A", "G", "A"]},
+          {"id": "S3-2", "ending_pitch": "B", "sequence": ["C", "D", "C", "B", "A", "B"]},
+          {"id": "S3-3", "ending_pitch": "C", "sequence": ["C", "D", "C", "B", "A", "G", "C"]}
+        ]
+      }
+    },
+    {
+      "mode_id": 4,
+      "name": "Deuterus Plagal",
+      "finalis": "E",
+      "tenor": "A",
+      "traditions": {
+        "solesmes": [
+          {"id": "4E", "ending_pitch": "E", "sequence": ["A", "G", "F", "E", "D", "E"]},
+          {"id": "4A", "ending_pitch": "A", "sequence": ["A", "G", "A", "Bb", "A", "A"]},
+          {"id": "4g", "ending_pitch": "G", "sequence": ["A", "G", "A", "Bb", "A", "G"]}
+        ],
+        "sarum": [
+          {"id": "S4-1", "ending_pitch": "E", "sequence": ["A", "G", "F", "G", "E"]},
+          {"id": "S4-2", "ending_pitch": "F", "sequence": ["A", "G", "A", "G", "F"]},
+          {"id": "S4-3", "ending_pitch": "G", "sequence": ["A", "G", "F", "G", "A", "G"]}
+        ]
+      }
+    },
+    {
+      "mode_id": 5,
+      "name": "Tritus Authentic",
+      "finalis": "F",
+      "tenor": "C",
+      "traditions": {
+        "solesmes": [
+          {"id": "5a", "ending_pitch": "A", "sequence": ["C", "C", "C", "B", "A"]}
+        ],
+        "sarum": [
+          {"id": "S5-1", "ending_pitch": "F", "sequence": ["C", "B", "A", "G", "F"]}
+        ]
+      }
+    },
+    {
+      "mode_id": 6,
+      "name": "Tritus Plagal",
+      "finalis": "F",
+      "tenor": "A",
+      "traditions": {
+        "solesmes": [
+          {"id": "6F", "ending_pitch": "F", "sequence": ["A", "G", "A", "F", "G", "F"]}
+        ],
+        "sarum": [
+          {"id": "S6-1", "ending_pitch": "F", "sequence": ["A", "G", "F", "G", "F"]}
+        ]
+      }
+    },
+    {
+      "mode_id": 7,
+      "name": "Tetrardus Authentic",
+      "finalis": "G",
+      "tenor": "D",
+      "traditions": {
+        "solesmes": [
+          {"id": "7a", "ending_pitch": "A", "sequence": ["D", "C", "B", "A", "G", "A"]},
+          {"id": "7c", "ending_pitch": "C", "sequence": ["D", "E", "D", "C", "B", "C"]},
+          {"id": "7d", "ending_pitch": "D", "sequence": ["D", "C", "D", "E", "D", "D"]}
+        ],
+        "sarum": [
+          {"id": "S7-1", "ending_pitch": "A", "sequence": ["D", "E", "D", "C", "B", "A"]},
+          {"id": "S7-2", "ending_pitch": "B", "sequence": ["D", "E", "D", "C", "B"]},
+          {"id": "S7-3", "ending_pitch": "C", "sequence": ["D", "C", "D", "E", "C"]}
+        ]
+      }
+    },
+    {
+      "mode_id": 8,
+      "name": "Tetrardus Plagal",
+      "finalis": "G",
+      "tenor": "C",
+      "traditions": {
+        "solesmes": [
+          {"id": "8G", "ending_pitch": "G", "sequence": ["C", "B", "A", "G", "F", "G"]},
+          {"id": "8c", "ending_pitch": "C", "sequence": ["C", "D", "C", "B", "A", "C"]}
+        ],
+        "sarum": [
+          {"id": "S8-1", "ending_pitch": "G", "sequence": ["C", "B", "A", "G"]},
+          {"id": "S8-2", "ending_pitch": "A", "sequence": ["C", "D", "C", "B", "A"]}
+        ]
+      }
+    }
+  ]
+}

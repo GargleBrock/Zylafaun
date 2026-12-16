@@ -1,0 +1,66 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.HelpWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+ mc:Ignorable="d"
+ Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+ Title="Zylafaun - Help"
+ DialogTitle="Help"
+ CornerButtonMode="Close"
+ ContentBackground="#FF2D2D30"
+ TitleBarBackground="#FF101010"
+ AccentBrush="#FF1DDDE0"
+ Height="600" Width="800"
+ WindowStartupLocation="CenterOwner">
+ <dialogs:DialogLiteWindow.Resources>
+  <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+ </dialogs:DialogLiteWindow.Resources>
+ <Grid>
+  <Grid.RowDefinitions>
+   <RowDefinition Height="*"/>
+   <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+
+  <!-- View mode: the rendered help page. -->
+  <ScrollViewer x:Name="ViewScroller" Grid.Row="0" VerticalScrollBarVisibility="Auto">
+   <ContentControl x:Name="ContentHost"/>
+  </ScrollViewer>
+
+  <!-- Edit mode: the topic's raw markdown text. Enter makes a new line; only the Save
+       button submits. -->
+  <TextBox x:Name="EditBox" Grid.Row="0" Visibility="Collapsed"
+           AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
+           VerticalScrollBarVisibility="Auto"
+           FontFamily="Consolas" FontSize="13"
+           Background="#FF1E1E22" Foreground="#FFDDDDDD" CaretBrush="#FF1DDDE0"
+           BorderBrush="#FF3F3F46" Padding="8"/>
+
+  <!-- Shown only when the running exe can find the project's Help\Content source folder,
+       i.e. on a development machine. -->
+  <DockPanel x:Name="EditBar" Grid.Row="1" Visibility="Collapsed" Margin="0,8,0,0">
+   <!-- The edit bar's button look. Scoped to this bar: at the window's level it also
+        reached the "?" and ⊝ in the title bar, whose 6-pixel left margins put the ⊝
+        under the title text (his report 2026-11-04). -->
+   <DockPanel.Resources>
+    <Style TargetType="Button">
+     <Setter Property="Background" Value="#3F3F46"/>
+     <Setter Property="Foreground" Value="#FFFFFF"/>
+     <Setter Property="Padding" Value="10,6"/>
+     <Setter Property="Margin" Value="6,0,0,0"/>
+    </Style>
+   </DockPanel.Resources>
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <Button x:Name="EditButton" Content="Edit this page" Click="EditButton_Click"/>
+    <Button x:Name="InsertNoteButton" Content="Insert note to Claude" Visibility="Collapsed"
+            Click="InsertNoteButton_Click"
+            ToolTip="Puts a hidden note at the cursor. Write what is wrong in your own words; the note never shows on the page. Claude later reads it, corrects the page, and removes the note."/>
+    <Button x:Name="SaveButton" Content="Save" Visibility="Collapsed" Click="SaveButton_Click"/>
+    <Button x:Name="CancelEditButton" Content="Cancel" Visibility="Collapsed" Click="CancelEditButton_Click"/>
+   </StackPanel>
+   <TextBlock x:Name="EditTargetText" Foreground="#FF8F8F8F" FontSize="11"
+              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+  </DockPanel>
+ </Grid>
+</dialogs:DialogLiteWindow>

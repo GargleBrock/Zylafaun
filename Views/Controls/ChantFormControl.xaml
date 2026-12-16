@@ -1,0 +1,353 @@
+<UserControl x:Class="Zylafaun.Views.Controls.ChantFormControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             xmlns:timeline="clr-namespace:Zylafaun.Views.Controls.StructuralTimeline"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+             Background="Transparent">
+    <UserControl.Resources>
+        <Style x:Key="FormSegmentRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="Black"/>
+            <Setter Property="BorderBrush" Value="White"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="#02D1D4"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="#02D1D4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- D554: the house dark scroll bars for every scroll bar inside the control. -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+
+    </UserControl.Resources>
+
+    <!-- Form drawer: a DropdownBar whose drawer hosts the content grid below.
+         The grid is declared as a SIBLING and moved into the drawer in the
+         constructor: WPF forbids x:Name on elements nested inside a UserControl
+         instance (MC3093 — the bar owns its own namescope), and this content is
+         full of names the code-behind reaches. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- All drop bars are rolled up when the dialog opens (ruling 2026-07-16). -->
+        <controls:DropdownBar x:Name="FormBar" Grid.Row="0"
+                              Title="Form"
+                              HelpTopic="chant-form"
+                              DrawerContentAlignment="Stretch"
+                              />
+
+        <Grid x:Name="FormContent" Grid.Row="1" Margin="10,6,10,6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Center" Margin="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <!-- The Mode/Rhythm lane: the mode-tools button, Mode, Rhythm and the time
+                     signature. Declared here because its controls belong to this
+                     control's code-behind, but since 2026-08-23 it is DETACHED in the
+                     studio window's constructor (DetachModeRhythmLane) and shown in the
+                     top lane of the "Mode & Mode Framework" drop bar above the Form bar.
+                     It is not part of the Form drawer on screen. -->
+                <StackPanel x:Name="ModeRhythmLane" Grid.Column="0" Orientation="Horizontal" Margin="0,4,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" ClipToBounds="True">
+                    <Button x:Name="ModeToolsButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Content="🔧"
+                            Width="24" Height="24"
+                            FontSize="14"
+                            FontFamily="Segoe UI Emoji"
+                            help:ElementExplanation.Label="🔧 (mode tools)"
+                            help:ElementExplanation.Text="Opens the mode-tools menu: Reset Defaults, Customize Octoechos, Select Customized Mode, Create New Mode."
+                            ToolTip="Mode tools"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Click="ModeToolsButton_Click">
+                        <Button.ContextMenu>
+                            <!-- The house menu look, from Styles/MenuStyles.xaml (D505); the
+                                 template and item style this menu carried are gone. -->
+                            <ContextMenu>
+                                <MenuItem Header="Reset Defaults" Click="ModeTools_Defaults_Click"/>
+                                <MenuItem Header="Customize Octoechos" Click="ModeTools_CustomizeOctoechos_Click"/>
+                                <MenuItem Header="Select Customized Mode" Click="ModeTools_SelectCustomizedMode_Click"/>
+                                <MenuItem Header="Create New Mode" Click="ModeTools_CreateNewMode_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <TextBlock Text="Mode:" Foreground="White" VerticalAlignment="Center" Margin="0,0,2,0" FontSize="11"/>
+                    <!-- A house DropList since D505 (2026-11-14), under D491: this file was
+                         edited for the Mode tools menu, and this was its last combo box. -->
+                    <controls:DropList x:Name="FormModeComboBox" Width="175" Height="22" FontSize="11"
+                              SelectionChanged="FormModeComboBox_SelectionChanged"
+                              DisplayMemberPath="DisplayName"
+                              help:ElementExplanation.Label="Mode"
+                              help:ElementExplanation.Text="The mode the chant is generated in, chosen from the Octoechos (plus any customized modes)."
+                              Margin="0,0,12,0"/>
+                    <!-- What makes the suite's words (D294 ninety-fifth and ninety-sixth
+                         amendments): the house two-path button, Profile the starting state
+                         (top edge lit), Walker the alternate (bottom edge lit). -->
+                    <Button x:Name="WordMakerToggle"
+                            Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="Profile"
+                            controls:WidestLabelWidth.SecondLabel="Walker"
+                            Content="Profile"
+                            Height="22" FontSize="11" Margin="0,0,12,0"
+                            VerticalAlignment="Center"
+                            Click="WordMakerToggle_Click"
+                            help:ElementExplanation.Label="Profile / Walker"
+                            help:ElementExplanation.Text="Profile and Walker are the two ways the words of the whole piece are made, from the next Generate on. Profile: the word profile measured from the real chants makes every word it covers; the walker makes the rest. Walker: the stochastic walker makes every word. Saved in the melody's recipe; a melody saved before the profile existed opens on Walker."
+                            help:HelpCard.Title="Profile / Walker"
+                            help:HelpCard.Text="Profile and Walker are the two ways the words of the piece in the timeline below are made when it is generated. The choice acts on the whole piece — every unit, phrase and word — and changes nothing already generated: it takes effect at the next Generate.&#10;&#10;**Profile:** each word is made from the word profile measured from the real chants — its note count, its shape and, in a cadence word, its closing figure. The antiphon's opening word and its closing word, with the closing word's cadence figures, are measured from the real antiphons' opening and closing words of its mode (the Cantus Database's antiphons), the other kinds of word from the program's built-in Cantus Index catalogue. An ordinary word just before the closing word ends on a note drawn from the antiphons' ordinary words in that place, as the walker's does, so it seldom ends on the reciting tone. Each word also keeps to the register the antiphons sing: it goes below and above its first note, and moves on from the word before, as often as the antiphons' words do from that note; in the plagal modes (2, 4, 6 and 8) the Profile's words may go above the mode's own highest note, a fifth above the final, up to the octave above the final (mode 2 up to the D, mode 4 the E, mode 6 the F, mode 8 the G). Inside a word, each next note follows how the antiphons' words move on from the note before it, so a note they pass through, such as the E between F and D in modes 1 and 2, is seldom repeated. The walker still makes the word kinds the profile does not cover (Preparatio, Flexa, Inventio, Transitus, Cadential Extension, Terminal Melisma Appendage), the closing kinds (the psalm-tone ending, the tract close, the Amen, the gradual-verse close), and any word the profile cannot make. Two more switches of the Profile, both off at start, are on the Profile tab of the Mode/Framework pane: each antiphon's range from a real antiphon of its mode, and its highest note as often as in that antiphon.&#10;&#10;**Walker:** the stochastic walker makes every word, as before the profile existed.&#10;&#10;The choice is saved in the melody's recipe and comes back with it when the melody is opened; a melody saved before the profile existed opens on Walker. Reset/Clear in the Asset Storage lane at the top sets it back to Profile."/>
+                    <TextBlock Text="Rhythm:" Foreground="White" VerticalAlignment="Center" Margin="0,0,2,0" FontSize="11"/>
+                    <!-- Disabled until a mode is chosen (D223 first amendment,
+                         2026-08-23): FormModeComboBox_SelectionChanged enables it.
+                         A house DropList since D479 (2026-11-09); a pick of any entry,
+                         the one already shown included, opens that rhythm's tuning page. -->
+                    <controls:DropList x:Name="RhythmDropList" Width="120" Height="22" FontSize="11"
+                              IsEnabled="False"
+                              ToolTipService.ShowOnDisabled="True"
+                              SelectionChanged="RhythmDropList_SelectionChanged"
+                              DropDownClosed="RhythmDropList_DropDownClosed"
+                              help:ElementExplanation.Label="Rhythm"
+                              help:ElementExplanation.Text="The rhythm channel the chant is realized on. Disabled until a Mode is chosen in the box at its left; it enables when one is. Picking an entry, the one already shown included, opens that rhythm's tuning page; the Crotchet slider at the top of each page sets the tempo for every rhythm. Pseudo-metric: an even-eighth body, longer notes only as a bounded broadening into each cadence (the final broadens more than a mediatio). Free Metric: essentially Solesmes quantized in thirty-seconds. Solesmes: the a-metric Solesmes channel. Semiological: per the semiological reading. 'Pseudo-metric' here means notes laid out on the metric channel's bar grid, not the historical 18th-century plein-chant proportional system. In every rhythm the notes leading into a cadence never get shorter."
+                              help:HelpCard.Title="Rhythm"
+                              help:HelpCard.Text="The rhythm the chant is realized on, chosen from the list; it takes effect at the next Generate.&#10;&#10;Disabled until a Mode is chosen in the Mode box at its left; choosing one enables it.&#10;&#10;Picking an entry, the one already shown included, opens that rhythm's tuning page: Pseudo-metric and Free Metric share one page, Solesmes and Semiological each have their own. The Crotchet slider at the top of each page sets how long a crotchet lasts, the tempo for every rhythm.&#10;&#10;&quot;Pseudo-metric&quot; is used loosely here: it means notes laid out on the metric channel's bar grid — not the historical 18th-century plein-chant proportional (2:1) system.&#10;&#10;Pseudo-metric: an even-eighth body; longer notes appear only as a bounded broadening into each cadence (the final broadens more than a mediatio). Arsis–thesis is otherwise carried by dynamics. The shortest note is an eighth unless the sixteenth sprinkle is turned on.&#10;&#10;Free Metric: essentially Solesmes quantized in thirty-seconds.&#10;&#10;Solesmes: the a-metric Solesmes channel.&#10;&#10;Semiological: per the semiological reading.&#10;&#10;In every rhythm, the notes leading into a cadence never get shorter: from eight notes before the cadence note up to it, across the join from the word before, a note shorter than the one before it is lengthened to match it, so the phrase grows a little. How much more the approach slows is set by the Thesis Ritardando, and how the start of each phrase hurries, by the Arsis Extent and Arsis Urgency, all in the Arsis / Thesis drawer of Chant Suite Properties.">
+                        <ComboBoxItem Content="Pseudo-metric" PreviewMouseLeftButtonUp="RhythmEntry_Released"/>
+                        <ComboBoxItem Content="Free Metric" PreviewMouseLeftButtonUp="RhythmEntry_Released"/>
+                        <ComboBoxItem Content="Solesmes" PreviewMouseLeftButtonUp="RhythmEntry_Released"/>
+                        <ComboBoxItem Content="Semiological" PreviewMouseLeftButtonUp="RhythmEntry_Released"/>
+                    </controls:DropList>
+                    <!-- Clickable time-signature selector: stacked numerator/divider/
+                         denominator in the standard highlight color, clickable (not a
+                         button). Wiring to be added. -->
+                    <Grid x:Name="EditableTimeSignatureDisplay"
+                          VerticalAlignment="Center"
+                          Margin="8,0,0,0"
+                          MinWidth="22"
+                          Background="Transparent"
+                          Cursor="Hand"
+                          help:ElementExplanation.Label="Time signature"
+                          help:ElementExplanation.Text="The stacked numerator/denominator display, clickable: it opens a list of the registered meter assets (by signature only) to set the time signature."
+                          ToolTip="Set the time signature">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="EditableTimeSigNumerator"
+                                   Grid.Row="0"
+                                   Text="4"
+                                   Foreground="#FF1DDDE0"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   LineHeight="11"
+                                   HorizontalAlignment="Center"/>
+                        <Border Grid.Row="1"
+                                Height="1"
+                                MinWidth="12"
+                                Background="#FF1DDDE0"
+                                Margin="0,1,0,1"/>
+                        <TextBlock x:Name="EditableTimeSigDenominator"
+                                   Grid.Row="2"
+                                   Text="4"
+                                   Foreground="#FF1DDDE0"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   LineHeight="11"
+                                   HorizontalAlignment="Center"/>
+                    </Grid>
+                    <!-- Meter-asset picker: lists each meter asset by signature only
+                         (4/4, 6/8, …) — rhythmic partitioning is not shown here.
+                         Populated in code-behind from MeterRegistry on open. -->
+                    <Popup x:Name="TimeSignaturePopup"
+                           PlacementTarget="{Binding ElementName=EditableTimeSignatureDisplay}"
+                           Placement="Bottom"
+                           StaysOpen="False"
+                           AllowsTransparency="True">
+                        <Border Background="#FF000000"
+                                BorderBrush="#FF555555"
+                                BorderThickness="1"
+                                Padding="2">
+                            <Border.Resources>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#FF000000"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="Padding" Value="12,3"/>
+                                    <Setter Property="Margin" Value="0,0,0,1"/>
+                                    <Setter Property="FontFamily" Value="Consolas"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="bd"
+                                                        Background="{TemplateBinding Background}"
+                                                        Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="bd" Property="Background" Value="#FF222222"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Border.Resources>
+                            <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="TimeSignatureMenuPanel"/>
+                            </ScrollViewer>
+                        </Border>
+                    </Popup>
+                </StackPanel>
+<!-- D463: the Morph. phrases and Fine contour boxes were removed; the contour path is always on. -->
+
+<!-- Conjunct/Repercussion dials moved to Chant Suite Properties (suite defaults)
+                     with per-unit overrides on the Chant Unit Properties dialog. -->
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,4,8,0"
+                            help:ElementExplanation.Label="Msrs / Secs"
+                            help:ElementExplanation.Text="Optional length target for the generated chant, in measures or seconds. Currently dormant: note durations are never deformed to hit a length target.">
+                    <TextBlock x:Name="LengthLabel" Text="Msrs:" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="11"/>
+                    <Grid>
+                        <TextBox x:Name="LengthValueTextBox" Width="60" Height="22" MaxLength="2" FontSize="11"
+                                 Foreground="#FFB0B0B0" Background="#2D2D30" BorderBrush="#FF3A3A3A"
+                                 PreviewTextInput="LengthValueTextBox_PreviewTextInput"
+                                 DataObject.Pasting="LengthValueTextBox_OnPaste"/>
+                        <TextBlock Text="optional" Foreground="#FFB0B0B0" Margin="6,0,0,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Text, ElementName=LengthValueTextBox}" Value=""/>
+                                                <Condition Binding="{Binding IsFocused, ElementName=LengthValueTextBox}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </StackPanel>
+                <StackPanel Grid.Column="5" Orientation="Horizontal"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            help:ElementExplanation.Label="Generate All / Navigator"
+                            help:ElementExplanation.Text="Generate All (shown when applicable) generates every unit of the form in one pass. The tree-icon button opens the 3D Navigator to visualize the structure.">
+                    <!-- Generate All lived in the old collapsible header lane; with the
+                         Form drawer now a DropdownBar it sits at the right end of the
+                         Mode/Rhythm row. Visibility is driven from code-behind. -->
+                    <Button x:Name="GenerateAllButton"
+                            Content="Generate All"
+                            Background="Black"
+                            BorderThickness="1"
+                            FontSize="12"
+                            Padding="10,2"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed"
+                            Click="GenerateAllButton_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="BorderBrush" Value="#FF3A3A3A"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="3"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter Property="Foreground" Value="#02D1D4"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button x:Name="OpenNavigatorButton"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource OneShotButton}"
+                            Click="OpenNavigator_Click"
+                            ToolTip="Open 3D Navigator to visualize structure">
+                        <svgc:SvgViewbox Width="18" Height="18" Stretch="Uniform"
+                                         Source="pack://application:,,,/Zylafaun;component/Resources/Icon_DataTree.svg"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Structural Timeline for phrase component composition -->
+            <timeline:StructuralTimelineControl x:Name="StructuralTimeline"
+                                                 Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                                 help:ElementExplanation.Label="Structural timeline"
+                                                 help:ElementExplanation.Text="The chant's form as a strip of units in order. Units are added, selected, and edited here; the selected unit is the one the generation and property commands act on."
+                                                 Margin="0,12,0,0"/>
+        </Grid>
+
+        <!-- Extrema Map: its own full-width drop bar below the Form drawer. Same
+             sibling-declaration pattern as the Form drawer — the bordered content
+             is moved into the bar's drawer in the constructor (MC3093 namescope
+             rule). -->
+        <controls:DropdownBar x:Name="ExtremaBar"
+                              Grid.Row="2"
+                              Title="Extrema Map"
+                              HelpTopic="extrema-function-editor"
+                              DrawerContentAlignment="Stretch"
+                              />
+
+        <controls:ExtremaFunctionEditorControl x:Name="ExtremaFunctionEditor"
+                                               Grid.Row="3"
+                                               Height="220"
+                                               VerticalAlignment="Top"
+                                               HorizontalAlignment="Stretch"
+                                               help:ElementExplanation.Label="Extrema map"
+                                               help:ElementExplanation.Text="Read-only: displays the extrema outline of the generated chant — its high turning points as white nodes, from the final at the start to the final at the end. Bring the pointer within six pixels across of a node to read it: a vertical line is drawn through it and the header shows its note name. The keyboard at the left names the lanes. The scale under the lanes ticks every bar and numbers every fifth, as the score does; a black line marks where each chant unit begins, a grey line where each phrase ends. The Smoothing slider hides the less important extrema so only the strongest turning points show."/>
+    </Grid>
+</UserControl>

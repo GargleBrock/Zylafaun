@@ -1,0 +1,70 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <!-- App color palette (both Color and Brush resources) -->
+ 
+ <!-- LightTeal -->
+ <Color x:Key="LightTealColor">#FF5EFCFF</Color>
+ <SolidColorBrush x:Key="LightTeal" Color="{StaticResource LightTealColor}"/>
+ <SolidColorBrush x:Key="LightTealBrush" Color="{StaticResource LightTealColor}"/>
+
+ <!-- Provide a BrightTeal alias for focus outlines -->
+ <SolidColorBrush x:Key="BrightTeal" Color="{StaticResource LightTealColor}"/>
+
+ <!-- MediumTeal -->
+ <Color x:Key="MediumTealColor">#FF02D1D4</Color>
+ <SolidColorBrush x:Key="MediumTeal" Color="{StaticResource MediumTealColor}"/>
+ <SolidColorBrush x:Key="MediumTealBrush" Color="{StaticResource MediumTealColor}"/>
+
+ <!-- DarkTeal -->
+ <Color x:Key="DarkTealColor">#FF009EA1</Color>
+ <SolidColorBrush x:Key="DarkTeal" Color="{StaticResource DarkTealColor}"/>
+ <SolidColorBrush x:Key="DarkTealBrush" Color="{StaticResource DarkTealColor}"/>
+
+ <!-- TealGray -->
+ <Color x:Key="TealGrayColor">#FF5B7D7C</Color>
+ <SolidColorBrush x:Key="TealGray" Color="{StaticResource TealGrayColor}"/>
+ <SolidColorBrush x:Key="TealGrayBrush" Color="{StaticResource TealGrayColor}"/>
+
+ <!-- Magenta -->
+ <Color x:Key="MagentaColor">#FFFF00FF</Color>
+ <SolidColorBrush x:Key="Magenta" Color="{StaticResource MagentaColor}"/>
+ <SolidColorBrush x:Key="MagentaBrush" Color="{StaticResource MagentaColor}"/>
+
+ <!-- ExplanatoryText - Light gray for secondary/explanatory text -->
+ <Color x:Key="ExplanatoryTextColor">#FF999999</Color>
+ <SolidColorBrush x:Key="ExplanatoryText" Color="{StaticResource ExplanatoryTextColor}"/>
+ <SolidColorBrush x:Key="ExplanatoryTextBrush" Color="{StaticResource ExplanatoryTextColor}"/>
+
+ <!-- ZyWndBackground - THE house background color for windows and controls
+      (ruling D16, 2026-07-20). New and reworked surfaces take this as their
+      default background; use the brush resource, never the literal number. -->
+ <Color x:Key="ZyWndBackgroundColor">#FF2D2D30</Color>
+ <SolidColorBrush x:Key="ZyWndBackground" Color="{StaticResource ZyWndBackgroundColor}"/>
+ <SolidColorBrush x:Key="ZyWndBackgroundBrush" Color="{StaticResource ZyWndBackgroundColor}"/>
+
+ <!-- ZyNavigatorBackground - the background color of the Navigator window
+      (DeepStructureControl). -->
+ <Color x:Key="ZyNavigatorBackgroundColor">#FF006060</Color>
+ <SolidColorBrush x:Key="ZyNavigatorBackground" Color="{StaticResource ZyNavigatorBackgroundColor}"/>
+
+ <!-- ZySplitBorderHighlight - the lit half of a split-border two-state button
+      (ruling D46, amended 2026-07-29). It began as the Navigator window's
+      background #FF006060, which was too near ZyPassiveOutline in brightness to
+      read as a break at 1px; it is now the house MediumTeal, the same hue and
+      far brighter. Kept as its own resource so the Navigator's background can
+      change without changing the buttons, and the other way round. -->
+ <Color x:Key="ZySplitBorderHighlightColor">#FF02D1D4</Color>
+ <SolidColorBrush x:Key="ZySplitBorderHighlight" Color="{StaticResource ZySplitBorderHighlightColor}"/>
+
+ <!-- ZyPassiveOutline - the default outline color for a control, or a part of
+      a control, that is NOT highlighted: a medium gray light enough to read
+      against both black plates and ZyWndBackground. -->
+ <Color x:Key="ZyPassiveOutlineColor">#FF5A5A5A</Color>
+ <SolidColorBrush x:Key="ZyPassiveOutline" Color="{StaticResource ZyPassiveOutlineColor}"/>
+
+ <!-- ZyNotificationBackground - medium light grey card background of the
+      NotificationWindow (ruling D22 amendment, 2026-07-25): the one surface
+      deliberately not on ZyWndBackground, with black text on it. -->
+ <Color x:Key="ZyNotificationBackgroundColor">#FFC0C0C0</Color>
+ <SolidColorBrush x:Key="ZyNotificationBackground" Color="{StaticResource ZyNotificationBackgroundColor}"/>
+</ResourceDictionary>

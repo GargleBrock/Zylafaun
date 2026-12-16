@@ -1,0 +1,972 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:Zylafaun.Views.Controls">
+ 
+ <!-- Ensure color resources are available inside this dictionary -->
+ <ResourceDictionary.MergedDictionaries>
+ <ResourceDictionary Source="Colors.xaml"/>
+ </ResourceDictionary.MergedDictionaries>
+ 
+ <!-- A button that stands INSIDE a phrase of ordinary label text, reading as one
+ of its words rather than as a control parked beside it (his order 2026-08-10,
+ D133; the Motivic Row Studio tab's combined Load/Edit button, D129, is the first
+ to wear it). Three things make that reading hold:
+ * a HALF-CHARACTER of padding, not the house button's 10px, so the border in
+ the active state sits close around the word instead of framing a wide plate;
+ * NO background fill in any state, so the word never sits on a box; and
+ * the pointer entering lights the LABEL — the only thing that reacts.
+ The border is left OFF here and turned on by the view when the button is in
+ its active state, so the inert state is bare text. -->
+ <Style x:Key="PhraseWordButton" TargetType="Button">
+ <Setter Property="Background" Value="Transparent"/>
+ <Setter Property="Foreground" Value="#FFBBBBBB"/>
+ <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+ <Setter Property="BorderThickness" Value="0"/>
+ <Setter Property="Padding" Value="3,1"/>
+ <Setter Property="FontFamily" Value="Segoe UI"/>
+ <Setter Property="FontSize" Value="12"/>
+ <Setter Property="MinHeight" Value="0"/>
+ <Setter Property="Cursor" Value="Arrow"/>
+ <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Border x:Name="RootBorder"
+ Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}"
+ CornerRadius="2"
+ Padding="{TemplateBinding Padding}"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True">
+ <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+ </Border>
+ <ControlTemplate.Triggers>
+ <!-- The LABEL lights, nothing else. In the inert state the view turns
+ hit testing off, so IsMouseOver never becomes true and the word
+ cannot react to the pointer at all. -->
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Foreground" Value="{StaticResource LightTeal}"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter Property="Foreground" Value="{StaticResource LightTeal}"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+
+ <!-- Default Button style (transport-inspired): applies app-wide unless a specific style is set on a Button -->
+ <Style TargetType="Button">
+ <Setter Property="Background" Value="#FF000000"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="BorderBrush" Value="#FF2A2A2A"/>
+ <Setter Property="BorderThickness" Value="1"/>
+ <Setter Property="Padding" Value="10,0"/>
+ <Setter Property="MinHeight" Value="18"/>
+ <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Border x:Name="RootBorder"
+ Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}"
+ CornerRadius="3"
+ Padding="{TemplateBinding Padding}"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True">
+ <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+ </Border>
+ <ControlTemplate.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Background" Value="#FF1A1A1A"/>
+ <Setter Property="Foreground" Value="White"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter Property="Background" Value="#FF333333"/>
+ <Setter Property="Foreground" Value="White"/>
+ </Trigger>
+ <!-- Focus: do not change cursor, only outline -->
+ <Trigger Property="IsKeyboardFocused" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="2"/>
+ </Trigger>
+ <Trigger Property="IsKeyboardFocusWithin" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="2"/>
+ </Trigger>
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter Property="Background" Value="#FF555555"/>
+ <Setter Property="Foreground" Value="#FF888888"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+ 
+ <!-- Teal pill button style 'Open' (slimmer) -->
+ <Style x:Key="Open" TargetType="Button">
+ <Setter Property="Background" Value="{DynamicResource DarkTeal}"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="BorderBrush" Value="{DynamicResource DarkTeal}"/>
+ <Setter Property="BorderThickness" Value="1"/>
+ <Setter Property="FontWeight" Value="Normal"/>
+ <Setter Property="FontSize" Value="9"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="Padding" Value="12,0"/>
+ <Setter Property="MinHeight" Value="14"/>
+ <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Border x:Name="RootBorder"
+ Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}"
+ CornerRadius="12"
+ Padding="{TemplateBinding Padding}"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True">
+ <ContentPresenter HorizontalAlignment="Center"
+ VerticalAlignment="Center"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True"/>
+ </Border>
+ <ControlTemplate.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Background" Value="{DynamicResource MediumTeal}"/>
+ <Setter Property="BorderBrush" Value="{DynamicResource MediumTeal}"/>
+ <Setter Property="Foreground" Value="White"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter Property="Background" Value="{DynamicResource TealGray}"/>
+ <Setter Property="BorderBrush" Value="{DynamicResource TealGray}"/>
+ <Setter Property="Foreground" Value="White"/>
+ </Trigger>
+ <!-- Focus: outline with BrightTeal, no cursor change -->
+ <Trigger Property="IsKeyboardFocused" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="2"/>
+ </Trigger>
+ <Trigger Property="IsKeyboardFocusWithin" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="2"/>
+ </Trigger>
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter Property="Background" Value="#FF555555"/>
+ <Setter Property="Foreground" Value="#FFBBBBBB"/>
+ <Setter Property="BorderBrush" Value="#FF777777"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+ 
+ <!-- Alias style to support legacy references -->
+ <Style x:Key="OpenUp" TargetType="Button" BasedOn="{StaticResource Open}" />
+ 
+ <!-- Icon Button Style: borderless, square, like transport controls -->
+ <Style x:Key="IconButtonStyle" TargetType="Button">
+ <Setter Property="Background" Value="#000000"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="BorderBrush" Value="Transparent"/>
+ <Setter Property="BorderThickness" Value="0"/>
+ <Setter Property="Width" Value="28"/>
+ <Setter Property="Height" Value="28"/>
+ <Setter Property="Padding" Value="0"/>
+ <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+ <Setter Property="FontSize" Value="16"/>
+ <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Border x:Name="RootBorder"
+ Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}"
+ CornerRadius="3"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True">
+ <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+ </Border>
+ <ControlTemplate.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter TargetName="RootBorder" Property="Background" Value="#222222"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter TargetName="RootBorder" Property="Background" Value="#333333"/>
+ </Trigger>
+ <!-- Focus outline in BrightTeal; still borderless when not focused -->
+ <Trigger Property="IsKeyboardFocused" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="2"/>
+ </Trigger>
+ <Trigger Property="IsKeyboardFocusWithin" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="2"/>
+ </Trigger>
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter TargetName="RootBorder" Property="Background" Value="#555555"/>
+ <Setter Property="Foreground" Value="#FFBBBBBB"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+ 
+ <!-- High-contrast ToggleButton for mode selection -->
+ <Style x:Key="ModeToggleButtonStyle" TargetType="ToggleButton">
+ <Setter Property="Foreground" Value="#FFF5F5F5"/>
+ <Setter Property="Background" Value="#2F2F2F"/>
+ <Setter Property="BorderBrush" Value="#5A5A5A"/>
+ <Setter Property="BorderThickness" Value="1"/>
+ <Setter Property="Padding" Value="10,4"/>
+ <Setter Property="Margin" Value="4,0"/>
+ <Setter Property="FontWeight" Value="SemiBold"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="SnapsToDevicePixels" Value="True"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="ToggleButton">
+ <Border x:Name="RootBorder"
+ CornerRadius="4"
+ Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}">
+ <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+ </Border>
+ <ControlTemplate.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter TargetName="RootBorder" Property="Background" Value="#3A3A3A"/>
+ <Setter Property="Foreground" Value="White"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter TargetName="RootBorder" Property="Background" Value="#454545"/>
+ </Trigger>
+ <Trigger Property="IsChecked" Value="True">
+ <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource MediumTeal}"/>
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource MediumTeal}"/>
+ <Setter Property="Foreground" Value="#FF0B0B0B"/>
+ </Trigger>
+ <Trigger Property="IsKeyboardFocused" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="2"/>
+ </Trigger>
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter TargetName="RootBorder" Property="Background" Value="#555555"/>
+ <Setter Property="Foreground" Value="#FFBBBBBB"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+ 
+  <!-- Header Open/Close Toggle (sharp corners,1px border; hover-only cyan border;
+       the house twirly chevron, sized to match the old text chevron's ink (6 wide,
+       1.3 stroke) — points down when closed, rotates 180 to point up when open.
+       The twirl waits 0.4s (BeginTime) so it turns only AFTER the lane's roll
+       animation has settled the bar in its new position; the roll time scales with
+       lane height up to that same 0.4s ceiling — keep the delay equal to
+       LaneRoll.MaxDuration (Views/Controls/LaneRollAnimation.cs). -->
+   <Style x:Key="HeaderOpenCloseToggle" TargetType="ToggleButton">
+   <Setter Property="Width" Value="20"/>
+   <Setter Property="Height" Value="20"/>
+   <Setter Property="Padding" Value="0"/>
+   <Setter Property="Foreground" Value="#FF1DDDE0"/>
+   <Setter Property="Background" Value="Black"/>
+   <Setter Property="BorderBrush" Value="#00000000"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="HorizontalContentAlignment" Value="Center"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template">
+  <Setter.Value>
+  <ControlTemplate TargetType="ToggleButton">
+  <Border x:Name="Bd"
+  Background="{TemplateBinding Background}"
+  BorderBrush="{TemplateBinding BorderBrush}"
+  BorderThickness="{TemplateBinding BorderThickness}"
+  CornerRadius="0"
+  SnapsToDevicePixels="True">
+  <Path x:Name="Chevron"
+  HorizontalAlignment="Center" VerticalAlignment="Center"
+  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.3"
+  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+  Data="M 0,0 L 3,3 L 6,0"
+  RenderTransformOrigin="0.5,0.5">
+  <Path.RenderTransform>
+  <RotateTransform x:Name="ChevronRotate" Angle="0"/>
+  </Path.RenderTransform>
+  </Path>
+  </Border>
+  <ControlTemplate.Triggers>
+  <Trigger Property="IsMouseOver" Value="True">
+  <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+  </Trigger>
+  <Trigger Property="IsEnabled" Value="False">
+  <Setter Property="Foreground" Value="#FF888888"/>
+  <Setter TargetName="Bd" Property="Background" Value="#FF2A2A2A"/>
+  </Trigger>
+  <Trigger Property="IsChecked" Value="True">
+  <Trigger.EnterActions>
+  <BeginStoryboard>
+  <Storyboard>
+  <DoubleAnimation Storyboard.TargetName="ChevronRotate"
+  Storyboard.TargetProperty="Angle"
+  To="180" BeginTime="0:0:0.4" Duration="0:0:0.18"/>
+  </Storyboard>
+  </BeginStoryboard>
+  </Trigger.EnterActions>
+  <Trigger.ExitActions>
+  <BeginStoryboard>
+  <Storyboard>
+  <DoubleAnimation Storyboard.TargetName="ChevronRotate"
+  Storyboard.TargetProperty="Angle"
+  To="0" BeginTime="0:0:0.4" Duration="0:0:0.16"/>
+  </Storyboard>
+  </BeginStoryboard>
+  </Trigger.ExitActions>
+  </Trigger>
+  </ControlTemplate.Triggers>
+  </ControlTemplate>
+  </Setter.Value>
+  </Setter>
+  </Style>
+ 
+ <!-- OnOffTextToggle: the house look for a text-labelled button that turns ONE
+      thing ON and OFF (ruling D46, third amendment 2026-08-03). Black plate,
+      1px ZyPassiveOutline, right-angle-ish 3px corners, and the state is said
+      by the LABEL'S COLOR alone: white when off, LightTeal when on. Disabled
+      dims the label to #FF666666.
+
+      This is the on/off half of the division the third amendment draws. Use it
+      wherever the two states are the same thing present or absent — Bar Lines
+      shown or not, preferences engaged or not. Use SplitBorderToggleButton or
+      SplitBorderCheckedToggleButton below ONLY where the two states are two
+      different PATHS the control chooses between, neither of them an "off" —
+      Form Templates against Inventio, Drum Map against Indefinite Percussion
+      Line.
+
+      Restored from the local TextToggleStyle that ModeFrameworkControl carried
+      until 2026-07-29, when the split-border sweep wrongly took these buttons
+      too. Its border was #FF666666; as a house style it now takes the standing
+      passive outline color instead. -->
+ <Style x:Key="OnOffTextToggle" TargetType="ToggleButton">
+  <Setter Property="Background" Value="#FF000000"/>
+  <Setter Property="Foreground" Value="White"/>
+  <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+  <Setter Property="BorderThickness" Value="1"/>
+  <Setter Property="Padding" Value="8,4"/>
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="UseLayoutRounding" Value="True"/>
+  <Setter Property="SnapsToDevicePixels" Value="True"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="ToggleButton">
+     <!-- Aliased edges for the same reason the split-border styles need them:
+          a 1px line on a fractional pixel renders blended and dimmed. -->
+     <Border Background="{TemplateBinding Background}"
+             BorderBrush="{TemplateBinding BorderBrush}"
+             BorderThickness="{TemplateBinding BorderThickness}"
+             CornerRadius="3"
+             Padding="{TemplateBinding Padding}"
+             SnapsToDevicePixels="True"
+             UseLayoutRounding="True"
+             RenderOptions.EdgeMode="Aliased">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter Property="Foreground" Value="{StaticResource LightTeal}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter Property="Foreground" Value="#FF666666"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+
+ <!-- SplitBorderToggleButton: a text-labeled button that stands in for a
+      two-state toggle (ruling D46, amended 2026-07-29 and 2026-08-14). The
+      whole 1px outline is ZyPassiveOutline (medium gray) except for ONE edge:
+      - initial state: the TOP edge is lit;
+      - alternate state: the BOTTOM edge is lit.
+      That lit edge is the ONLY thing telling the two states apart — D170 took
+      the arrow glyph off ("we don't need the arrows. The horizontal line that
+      switches position is enough"), so the label now has the button's whole
+      width. Only a single thin line is ever colored. Right-angle corners.
+      Which state is showing is set with the attached property
+      controls:SplitBorderToggle.State — Initial or Alternate.
+      A button whose LABEL changes with its state should also declare
+      controls:WidestLabelWidth.FirstLabel and .SecondLabel, which fix its width
+      at the wider of the two so it never resizes when clicked. That mechanism
+      is not part of this style and works on any button. -->
+ <Style x:Key="SplitBorderToggleButton" TargetType="Button">
+ <Setter Property="Background" Value="#FF000000"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="BorderThickness" Value="1"/>
+ <Setter Property="Padding" Value="10,2"/>
+ <Setter Property="MinHeight" Value="18"/>
+ <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="SnapsToDevicePixels" Value="True"/>
+ <!-- Without layout rounding the button lands on fractional pixels and each
+      1px line is blended with what is under it, rendering dimmed instead of
+      at its own color. -->
+ <Setter Property="UseLayoutRounding" Value="True"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Grid x:Name="RootGrid"
+ Background="{TemplateBinding Background}"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True">
+
+ <!-- The whole rectangle in the passive gray, then a single 1px
+      line laid over the top or the bottom edge in the highlight
+      color. Only one of the two is ever visible. -->
+ <Border x:Name="Outline"
+ BorderThickness="1"
+ BorderBrush="{DynamicResource ZyPassiveOutline}"
+ RenderOptions.EdgeMode="Aliased"
+ SnapsToDevicePixels="True"/>
+ <Border x:Name="TopEdgeHighlight"
+ Height="1" VerticalAlignment="Top"
+ Background="{DynamicResource ZySplitBorderHighlight}"
+ RenderOptions.EdgeMode="Aliased"
+ SnapsToDevicePixels="True"/>
+ <Border x:Name="BottomEdgeHighlight"
+ Height="1" VerticalAlignment="Bottom"
+ Background="{DynamicResource ZySplitBorderHighlight}"
+ Visibility="Collapsed"
+ RenderOptions.EdgeMode="Aliased"
+ SnapsToDevicePixels="True"/>
+
+ <!-- The label alone, centred. D170 (2026-08-14) took the arrow glyph
+      off: "we don't need the arrows. The horizontal line that switches
+      position is enough." The glyph had its own left-hand column here
+      from the 2026-07-29 amendment until then; the label now has the
+      whole width. -->
+ <ContentPresenter Margin="{TemplateBinding Padding}"
+ HorizontalAlignment="Center"
+ VerticalAlignment="Center"
+ SnapsToDevicePixels="True"/>
+ </Grid>
+ <ControlTemplate.Triggers>
+ <!-- Alternate state: bottom edge lit instead of top. Since D170 that
+      is the ONLY difference between the two states. The template's
+      resting look already is the initial state. -->
+ <Trigger Property="controls:SplitBorderToggle.State" Value="Alternate">
+ <Setter TargetName="TopEdgeHighlight" Property="Visibility" Value="Collapsed"/>
+ <Setter TargetName="BottomEdgeHighlight" Property="Visibility" Value="Visible"/>
+ </Trigger>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter TargetName="RootGrid" Property="Background" Value="#FF1A1A1A"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter TargetName="RootGrid" Property="Background" Value="#FF333333"/>
+ </Trigger>
+ <!-- No focus highlight of any kind: the label stays fixed
+      white on black, and only the split outline says anything
+      (D46). A focus ring around the outline, and then a teal
+      tint on the label, were both tried and both rejected —
+      the first read as a button lit all the way round, the
+      second as a second highlight competing with the outline. -->
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter TargetName="RootGrid" Property="Background" Value="#FF555555"/>
+ <Setter Property="Foreground" Value="#FF888888"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+
+ <!-- SplitBorderCheckedToggleButton: the same look as SplitBorderToggleButton
+      (ruling D46), for a real ToggleButton, which carries its own two states in
+      IsChecked. The lit edge follows IsChecked directly; the attached property
+      controls:SplitBorderToggle.InitialStateIsChecked says which IsChecked
+      value is the button's INITIAL state, and that state is the one drawn with
+      the top edge lit. Leave it alone for a button that starts unchecked; set
+      it True for one that starts checked. -->
+ <Style x:Key="SplitBorderCheckedToggleButton" TargetType="ToggleButton">
+ <Setter Property="Background" Value="#FF000000"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="BorderThickness" Value="1"/>
+ <Setter Property="Padding" Value="10,2"/>
+ <Setter Property="MinHeight" Value="18"/>
+ <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="SnapsToDevicePixels" Value="True"/>
+ <Setter Property="UseLayoutRounding" Value="True"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="ToggleButton">
+ <Grid x:Name="RootGrid"
+ Background="{TemplateBinding Background}"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True">
+
+ <Border x:Name="Outline"
+ BorderThickness="1"
+ BorderBrush="{DynamicResource ZyPassiveOutline}"
+ RenderOptions.EdgeMode="Aliased"
+ SnapsToDevicePixels="True"/>
+ <Border x:Name="TopEdgeHighlight"
+ Height="1" VerticalAlignment="Top"
+ Background="{DynamicResource ZySplitBorderHighlight}"
+ RenderOptions.EdgeMode="Aliased"
+ SnapsToDevicePixels="True"/>
+ <Border x:Name="BottomEdgeHighlight"
+ Height="1" VerticalAlignment="Bottom"
+ Background="{DynamicResource ZySplitBorderHighlight}"
+ Visibility="Collapsed"
+ RenderOptions.EdgeMode="Aliased"
+ SnapsToDevicePixels="True"/>
+
+ <!-- The label alone, centred. D170 (2026-08-14) took the arrow glyph
+      off; it had its own left-hand column here from the 2026-07-29
+      amendment until then. -->
+ <ContentPresenter Margin="{TemplateBinding Padding}"
+ HorizontalAlignment="Center"
+ VerticalAlignment="Center"
+ SnapsToDevicePixels="True"/>
+ </Grid>
+ <ControlTemplate.Triggers>
+ <!-- The button is in its ALTERNATE state when IsChecked differs from
+      the initial value: bottom edge lit instead of top, which since
+      D170 is the ONLY difference between the two states. The two cases
+      below are the only ones that need setters — the template's resting
+      look already is the initial state. -->
+ <MultiTrigger>
+ <MultiTrigger.Conditions>
+ <Condition Property="controls:SplitBorderToggle.InitialStateIsChecked" Value="False"/>
+ <Condition Property="IsChecked" Value="True"/>
+ </MultiTrigger.Conditions>
+ <Setter TargetName="TopEdgeHighlight" Property="Visibility" Value="Collapsed"/>
+ <Setter TargetName="BottomEdgeHighlight" Property="Visibility" Value="Visible"/>
+ </MultiTrigger>
+ <MultiTrigger>
+ <MultiTrigger.Conditions>
+ <Condition Property="controls:SplitBorderToggle.InitialStateIsChecked" Value="True"/>
+ <Condition Property="IsChecked" Value="False"/>
+ </MultiTrigger.Conditions>
+ <Setter TargetName="TopEdgeHighlight" Property="Visibility" Value="Collapsed"/>
+ <Setter TargetName="BottomEdgeHighlight" Property="Visibility" Value="Visible"/>
+ </MultiTrigger>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter TargetName="RootGrid" Property="Background" Value="#FF1A1A1A"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter TargetName="RootGrid" Property="Background" Value="#FF333333"/>
+ </Trigger>
+ <!-- No focus highlight of any kind: the label stays fixed
+      white on black, and only the split outline says anything
+      (D46). A focus ring around the outline, and then a teal
+      tint on the label, were both tried and both rejected —
+      the first read as a button lit all the way round, the
+      second as a second highlight competing with the outline. -->
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter TargetName="RootGrid" Property="Background" Value="#FF555555"/>
+ <Setter Property="Foreground" Value="#FF888888"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+
+ <!-- Ensure OneShotButton exists (fix StaticResource crash) -->
+ <Style x:Key="OneShotButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+ <Setter Property="Width" Value="28"/>
+ <Setter Property="Height" Value="28"/>
+ <Setter Property="Padding" Value="0"/>
+ <Setter Property="Background" Value="#000000"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="BorderBrush" Value="#FF555555"/>
+ <Setter Property="BorderThickness" Value="1"/>
+ <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+ <Setter Property="FontSize" Value="18"/>
+ <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Border x:Name="Bd"
+ Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}"
+ CornerRadius="3">
+ <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+ </Border>
+ <ControlTemplate.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter TargetName="Bd" Property="Background" Value="#222222"/>
+ <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+ </Trigger>
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter TargetName="Bd" Property="Opacity" Value="0.6"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+ 
+ <!-- THE default text action button (his word 2026-09-04: "our default text
+      buttons", ordering the Audio/MIDI dialog's Browse/Cancel/OK onto it).
+      Black plate in EVERY state — the stock WPF template paints a light-gray
+      fill when disabled, ignoring a set Background, which is how a disabled
+      button once showed a white plate on a dark dialog (his report
+      2026-08-24, the Create Asset picker). White text enabled, gray disabled,
+      teal border on hover/press. Promoted here from the identical local
+      copies in CreateAssetDialog and PaletteCreationStudioDialog; a local
+      copy still wins inside those dialogs until they are pointed here. -->
+ <Style x:Key="DarkActionButton" TargetType="Button">
+ <Setter Property="Background" Value="Black"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="BorderBrush" Value="#FF555555"/>
+ <Setter Property="BorderThickness" Value="1"/>
+ <Setter Property="Padding" Value="8,0"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Border x:Name="Bd"
+ Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}">
+ <ContentPresenter Margin="{TemplateBinding Padding}"
+ HorizontalAlignment="Center"
+ VerticalAlignment="Center"/>
+ </Border>
+ <ControlTemplate.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+ </Trigger>
+ <Trigger Property="IsPressed" Value="True">
+ <Setter TargetName="Bd" Property="Background" Value="#FF222222"/>
+ <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+ </Trigger>
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter Property="Foreground" Value="#FF777777"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+
+ <!-- One-shot transport icon buttons: hover shows teal border, press tints glyph teal -->
+ <Style x:Key="OneShotIconButton" TargetType="Button">
+ <Setter Property="Background" Value="#000000"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="BorderBrush" Value="Transparent"/>
+ <Setter Property="BorderThickness" Value="0"/>
+ <Setter Property="Focusable" Value="False"/>
+ <Setter Property="Width" Value="28"/>
+ <Setter Property="Height" Value="28"/>
+ <Setter Property="Padding" Value="0"/>
+ <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+ <Setter Property="FontSize" Value="16"/>
+ <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Border x:Name="RootBorder"
+ Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}"
+ CornerRadius="3"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True">
+ <ContentPresenter HorizontalAlignment="Center"
+ VerticalAlignment="Center"
+ SnapsToDevicePixels="True"
+ UseLayoutRounding="True"/>
+ </Border>
+ <ControlTemplate.Triggers>
+ <!-- Normal (implicit): black background, no border, white icon via setters -->
+
+ <!-- Hover: 1px white border highlight; keep icon white -->
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="White"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="1"/>
+ <Setter Property="Foreground" Value="White"/>
+ </Trigger>
+
+ <!-- Press: extinguish border and tint icon teal -->
+ <Trigger Property="IsPressed" Value="True">
+ <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent"/>
+ <Setter TargetName="RootBorder" Property="BorderThickness" Value="0"/>
+ <Setter Property="Foreground" Value="{DynamicResource BrightTeal}"/>
+ </Trigger>
+
+ <!-- Disabled -->
+ <Trigger Property="IsEnabled" Value="False">
+ <Setter TargetName="RootBorder" Property="Background" Value="#555555"/>
+ <Setter Property="Foreground" Value="#FFBBBBBB"/>
+ </Trigger>
+ </ControlTemplate.Triggers>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
+
+ <!-- House "generate" button: the black square icon button carrying the gear
+      glyph (U+2699 U+FE0F) — the same glyph pair the Assets list appends to a
+      generated melody's name. Same look and hover/press/disabled states as
+      OneShotIconButton; the gear is baked in so every generate button matches.
+      Use as <Button Style="{StaticResource GenerateButton}"/> with no content. -->
+ <Style x:Key="GenerateButton" TargetType="Button" BasedOn="{StaticResource OneShotIconButton}">
+   <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+   <Setter Property="FontSize" Value="15"/>
+   <Setter Property="Content" Value="&#x2699;&#xFE0F;"/>
+ </Style>
+
+ <!-- Two-state icon toggle: persistent 1px teal border when enabled; hover inverts border/icon; disabled is static grey -->
+ <!--
+  Glyph convention (per-instance):
+    - State 1 (IsChecked = false): set `Tag` to the state-1 Unicode glyph.
+    - State 2 (IsChecked = true): set `Content` to the state-2 Unicode glyph.
+-->
+<!-- Play/stop toggle for the 12-tone Row Studio's transport (his spec
+     2026-07-29, ruling D49): a SMALL triangle (Tag glyph, 11px — reduced from
+     the 18px flag-heavy look) on the black square; NO border at rest — the
+     1px teal border is ILLUMINATED only while playback runs (IsChecked true,
+     when the glyph is the stop square from Content). Hover tints the glyph
+     teal and never touches the border. -->
+<Style x:Key="PlayStopToggleButton" TargetType="ToggleButton">
+  <Setter Property="Background" Value="#000000"/>
+  <Setter Property="Foreground" Value="White"/>
+  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  <Setter Property="Width" Value="28"/>
+  <Setter Property="Height" Value="28"/>
+  <Setter Property="Padding" Value="0"/>
+  <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+  <Setter Property="FontSize" Value="11"/>
+  <Setter Property="HorizontalContentAlignment" Value="Center"/>
+  <Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Setter Property="Cursor" Value="Hand"/>
+
+  <!-- Glyphs per instance: Tag = at-rest triangle, Content = playing glyph. -->
+  <Setter Property="Tag" Value="?"/>
+  <Setter Property="Content" Value="?"/>
+
+  <Setter Property="Template">
+    <Setter.Value>
+      <ControlTemplate TargetType="ToggleButton">
+        <!-- The 1px border band is always laid out (transparent at rest) so
+             nothing shifts when it illuminates. -->
+        <Border x:Name="RootBorder"
+                Background="{TemplateBinding Background}"
+                BorderBrush="Transparent"
+                BorderThickness="1"
+                CornerRadius="3"
+                SnapsToDevicePixels="True"
+                UseLayoutRounding="True">
+          <TextBlock x:Name="Icon"
+                     Foreground="{TemplateBinding Foreground}"
+                     FontFamily="{TemplateBinding FontFamily}"
+                     FontSize="{TemplateBinding FontSize}"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Text" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                    <Setter Property="Text" Value="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Border>
+        <ControlTemplate.Triggers>
+          <!-- Playing: the border illuminates. -->
+          <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+          </Trigger>
+
+          <!-- Hover (enabled): glyph teal; the border stays as playback has it. -->
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsEnabled" Value="True"/>
+              <Condition Property="IsMouseOver" Value="True"/>
+            </MultiTrigger.Conditions>
+            <Setter Property="Foreground" Value="{DynamicResource BrightTeal}"/>
+          </MultiTrigger>
+
+          <!-- Disabled: static grey glyph, no border. -->
+          <Trigger Property="IsEnabled" Value="False">
+            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FF888888"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value>
+  </Setter>
+</Style>
+
+<Style x:Key="IconToggleButton" TargetType="ToggleButton">
+  <Setter Property="Background" Value="#000000"/>
+  <Setter Property="Foreground" Value="White"/>
+  <Setter Property="BorderBrush" Value="{DynamicResource BrightTeal}"/>
+  <Setter Property="BorderThickness" Value="1"/>
+  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  <Setter Property="Width" Value="28"/>
+  <Setter Property="Height" Value="28"/>
+  <Setter Property="Padding" Value="0"/>
+  <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+  <Setter Property="FontSize" Value="18"/>
+  <Setter Property="HorizontalContentAlignment" Value="Center"/>
+  <Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Setter Property="Cursor" Value="Hand"/>
+
+  <!-- Defaults (can be overridden per ToggleButton instance) -->
+  <Setter Property="Tag" Value="?"/>
+  <Setter Property="Content" Value="?"/>
+
+  <Setter Property="Template">
+    <Setter.Value>
+      <ControlTemplate TargetType="ToggleButton">
+        <Border x:Name="RootBorder"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="3"
+                SnapsToDevicePixels="True"
+                UseLayoutRounding="True">
+          <TextBlock x:Name="Icon"
+                     Foreground="{TemplateBinding Foreground}"
+                     FontFamily="{TemplateBinding FontFamily}"
+                     FontSize="{TemplateBinding FontSize}"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <!-- State 1 (IsChecked = false) -->
+                <Setter Property="Text" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                <Style.Triggers>
+                  <!-- State 2 (IsChecked = true) -->
+                  <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                    <Setter Property="Text" Value="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Border>
+        <ControlTemplate.Triggers>
+          <!-- Ensure enabled-rest state is always 1px border -->
+          <Trigger Property="IsEnabled" Value="True">
+            <Setter TargetName="RootBorder" Property="BorderThickness" Value="1"/>
+          </Trigger>
+
+          <!-- Hover (enabled): border off, icon teal -->
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsEnabled" Value="True"/>
+              <Condition Property="IsMouseOver" Value="True"/>
+            </MultiTrigger.Conditions>
+            <Setter TargetName="RootBorder" Property="BorderThickness" Value="0"/>
+            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrightTeal}"/>
+          </MultiTrigger>
+
+          <!-- Press (enabled): keep border off, icon teal -->
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsEnabled" Value="True"/>
+              <Condition Property="IsPressed" Value="True"/>
+            </MultiTrigger.Conditions>
+            <Setter TargetName="RootBorder" Property="BorderThickness" Value="0"/>
+            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrightTeal}"/>
+          </MultiTrigger>
+
+          <!-- Disabled: static grey icon, no border, no hover effects -->
+          <Trigger Property="IsEnabled" Value="False">
+            <Setter TargetName="RootBorder" Property="BorderThickness" Value="0"/>
+            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FF888888"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value>
+  </Setter>
+</Style>
+
+ <!-- PseudoTabButton: one button of a pseudo-tab lane — a horizontal row of
+      buttons that open panels mutually exclusively, one panel showing at a
+      time (his ruling 2026-08-21, replacing the Rhythm Studio's stack of
+      drop-down bars, which took up too much room). The button carries a black
+      plate with a 1px ZyPassiveOutline border; its LABEL says the state: white
+      while that panel is closed, LightTeal while it is the open one — the same
+      label-color rule OnOffTextToggle uses. It is neither split-border look:
+      D46 reserves those for a two-path button and says a selector group does
+      not take them. Aliased edges for the same reason those styles need them —
+      a 1px line on a fractional pixel renders blended and dimmed. -->
+ <Style x:Key="PseudoTabButton" TargetType="ToggleButton">
+  <Setter Property="Background" Value="#FF000000"/>
+  <Setter Property="Foreground" Value="White"/>
+  <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+  <Setter Property="BorderThickness" Value="1"/>
+  <Setter Property="Padding" Value="12,5"/>
+  <Setter Property="FontSize" Value="12"/>
+  <Setter Property="FontFamily" Value="Segoe UI"/>
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Focusable" Value="False"/>
+  <Setter Property="UseLayoutRounding" Value="True"/>
+  <Setter Property="SnapsToDevicePixels" Value="True"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="ToggleButton">
+     <Border x:Name="Plate"
+             Background="{TemplateBinding Background}"
+             BorderBrush="{TemplateBinding BorderBrush}"
+             BorderThickness="{TemplateBinding BorderThickness}"
+             CornerRadius="3"
+             Padding="{TemplateBinding Padding}"
+             SnapsToDevicePixels="True"
+             UseLayoutRounding="True"
+             RenderOptions.EdgeMode="Aliased">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+       <Setter TargetName="Plate" Property="Background" Value="#FF1A1A1A"/>
+      </Trigger>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter Property="Foreground" Value="{StaticResource LightTeal}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter Property="Foreground" Value="#FF666666"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+
+</ResourceDictionary>

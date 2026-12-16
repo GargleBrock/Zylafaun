@@ -1,0 +1,34 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.BarSignaturesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Signatures"
+        CornerButtonMode="Close"
+        ContentBackground="Black"
+        ContentMargin="0"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="Manual"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+
+    <!--
+        The piano roll's bar-signatures window (D398, 2026-10-24): opened by a double-click
+        on the measure-number lane, one lane per channel the roll shows — the channel's
+        number in its colour, then a short staff with the clef, key signature and time
+        signature in effect over that measure, then the channel's name (D398 sixth
+        amendment). The lanes are BarSignatureLaneControls,
+        filled by ShowMeasure; the chrome's red X closes the window. Black behind the
+        lanes, and the house narrow dark scroll bar when the lanes run past the window
+        (D398 first amendment).
+    -->
+    <!-- MaxHeight is set in code to sixteen lanes (D398 fifth amendment): the scroll bar
+         appears only past sixteen channels. -->
+    <ScrollViewer x:Name="LaneScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                  Background="Black">
+        <ScrollViewer.Resources>
+            <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+        </ScrollViewer.Resources>
+        <StackPanel x:Name="LaneStack" Margin="4,3,4,4"/>
+    </ScrollViewer>
+</dialogs:DialogLiteWindow>

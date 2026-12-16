@@ -1,0 +1,331 @@
+finals from cadences: 1316 files (0 with conflicting finals); arrivals: 9804 distinct ticks in 1276 files (2 duplicate ticks)
+slices=297556 sounding ticks=92209728 distinct figures=248 files without cadence rows (final from last bass)=3
+
+== 15.1 ==
+figures >=0.7%: 17 holding 87.66% ; 0.10-0.7: 39 holding 9.53% ; <0.10: 192 holding 2.81%
+unlisted (all but top 17): 231 figures holding 12.34%
+top figures (struck/one/held by slice count | by ticks | by figure-run entry, with run count):
+  4,7      29.0175% slices= 71392  76.86/22.53/0.61 | 81.34/18.11/0.55 | 77.88/22.11/0.01 runs=46961  class=T
+  3,7      15.7496% slices= 45523  78.51/21.17/0.32 | 82.72/16.95/0.33 | 83.03/16.97/0.01 runs=34381  class=T
+  4         5.8270% slices= 16425  75.15/24.09/0.77 | 79.98/19.25/0.77 | 78.72/20.80/0.48 runs=14615  class=D-imperfect
+  3         5.6574% slices= 16572  76.68/22.92/0.40 | 80.81/18.80/0.39 | 79.79/19.92/0.29 runs=14247  class=D-imperfect
+  5,7       5.1635% slices= 14475  81.19/18.80/0.01 | 87.73/12.26/0.00 | 81.67/18.33/0.00 runs=14305  class=X
+  3,8       4.9170% slices= 14375  81.34/18.54/0.13 | 86.03/13.84/0.13 | 82.94/16.97/0.10 runs=13414  class=T
+  4,9       4.6759% slices= 14118  74.85/25.07/0.08 | 79.80/20.12/0.08 | 75.79/24.16/0.05 runs=13215  class=T
+  7         4.1342% slices= 11701  55.79/43.42/0.79 | 63.62/35.54/0.84 | 58.09/41.48/0.43 runs=10655  class=D-open
+  (none)    2.9682% slices=  5768  32.84/64.94/2.22 | 28.02/70.26/1.73 | 39.86/57.73/2.40 runs=4247  class=U
+  3,9       1.9705% slices=  5803  57.59/42.41/0.00 | 63.46/36.54/0.00 | 58.87/41.13/0.00 runs=5536  class=T
+  9         1.6259% slices=  4829  68.25/31.68/0.06 | 73.14/26.81/0.05 | 67.46/32.47/0.07 runs=4465  class=D-imperfect
+  8         1.5115% slices=  4361  75.35/24.47/0.18 | 80.27/19.55/0.18 | 75.82/23.99/0.20 runs=4102  class=D-imperfect
+  3,10      1.0872% slices=  3530  81.44/18.56/0.00 | 87.62/12.38/0.00 | 81.75/18.25/0.00 runs=3517  class=X
+  2,7       1.0519% slices=  5236  12.13/87.87/0.00 | 15.51/84.49/0.00 | 12.15/87.85/0.00 runs=5228  class=X
+  5,8       0.8403% slices=  2558  66.11/33.74/0.16 | 73.93/25.87/0.20 | 66.64/33.20/0.16 runs=2521  class=T
+  5,9       0.7454% slices=  2364  60.66/39.04/0.30 | 68.71/30.93/0.36 | 60.95/38.75/0.30 runs=2343  class=T
+  5         0.7195% slices=  2952  30.08/69.82/0.10 | 39.16/60.69/0.14 | 29.99/69.91/0.10 runs=2938  class=D-open
+  3,7,10    0.5457% slices=  2087  45.86/54.14/0.00 | 58.70/41.30/0.00 | 45.63/54.37/0.00 runs=2069  class=X
+  4,7,11    0.5059% slices=  1982  44.50/55.50/0.00 | 56.43/43.57/0.00 | 44.55/55.45/0.00 runs=1973  class=X
+  2,4,7     0.4900% slices=  2297  21.16/78.84/0.00 | 23.56/76.44/0.00 | 21.16/78.84/0.00 runs=2292  class=X
+  2,3,7     0.4864% slices=  2103  35.38/64.62/0.00 | 42.53/57.47/0.00 | 35.44/64.56/0.00 runs=2091  class=X
+  3,5       0.4330% slices=  2181  25.63/74.37/0.00 | 27.60/72.40/0.00 | 25.60/74.40/0.00 runs=2176  class=X
+  2         0.4308% slices=  1815  12.34/87.66/0.00 | 14.21/85.79/0.00 | 12.36/87.64/0.00 runs=1812  class=D-dissonant
+  4,11      0.4092% slices=  1424  64.82/35.18/0.00 | 74.91/25.09/0.00 | 65.21/34.79/0.00 runs=1414  class=X
+  4,7,9     0.3918% slices=  1559  36.31/63.69/0.00 | 49.15/50.85/0.00 | 36.18/63.82/0.00 runs=1548  class=X
+time carrying a 7th above the lowest voice (raw slices): 5095200 ticks = 5.53%
+class aggregation (by figure->class): D-dissonant 0.91% (5 figs, 3837 slices)  D-imperfect 14.62% (4 figs, 42187 slices)  D-open 4.85% (2 figs, 14653 slices)  T 58.17% (10 figs, 157152 slices)  U 2.97% (1 figs, 5768 slices)  X 18.47% (226 figs, 73959 slices)
+class aggregation (by slices.csv Class column): D-dissonant 0.91%  D-imperfect 14.62%  D-open 4.85%  T 58.17%  U 2.97%  X 18.47%
+two root-position triads: 44.77% ; six figures: 65.84% ; 6/4 both: 1.59% ; bare 4th: 0.72%
+X-class slices with Attacks==0 (held): 2 of 73959
+  X figures with any held slice: 5,7(1) 2,4(1)
+D-dissonant held slices: 0
+
+== compare sonority_census.csv ==
+  4,7: struck 81.34 vs 76.86; one 18.11 vs 22.53; held 0.55 vs 0.61; class T vs T
+  3,7: struck 82.72 vs 78.51; one 16.95 vs 21.17; held 0.33 vs 0.32; class T vs T
+  4: struck 79.98 vs 75.15; one 19.25 vs 24.09; class D-imperfect vs D-imperfect
+  3: struck 80.81 vs 76.68; one 18.80 vs 22.92; held 0.39 vs 0.40; class D-imperfect vs D-imperfect
+  5,7: struck 87.73 vs 81.19; one 12.26 vs 18.80; held 0.00 vs 0.01; class X vs X
+  3,8: struck 86.03 vs 81.34; one 13.84 vs 18.54; class T vs T
+  4,9: struck 79.80 vs 74.85; one 20.12 vs 25.07; class T vs T
+  7: struck 63.62 vs 55.79; one 35.54 vs 43.42; held 0.84 vs 0.79; class D-open vs D-open
+  : struck 28.02 vs 32.84; one 70.26 vs 64.94; held 1.73 vs 2.22; class U vs U
+  3,9: struck 63.46 vs 57.59; one 36.54 vs 42.41; class T vs T
+  9: struck 73.14 vs 68.25; one 26.81 vs 31.68; held 0.05 vs 0.06; class D-imperfect vs D-imperfect
+  8: struck 80.27 vs 75.35; one 19.55 vs 24.47; class D-imperfect vs D-imperfect
+  3,10: struck 87.62 vs 81.44; one 12.38 vs 18.56; class X vs X
+  2,7: struck 15.51 vs 12.13; one 84.49 vs 87.87; class X vs X
+  5,8: struck 73.93 vs 66.11; one 25.87 vs 33.74; held 0.20 vs 0.16; class T vs T
+  5,9: struck 68.71 vs 60.66; one 30.93 vs 39.04; held 0.36 vs 0.30; class T vs T
+  5: struck 39.16 vs 30.08; one 60.69 vs 69.82; held 0.14 vs 0.10; class D-open vs D-open
+  3,7,10: struck 58.70 vs 45.86; one 41.30 vs 54.14; class X vs X
+  4,7,11: struck 56.43 vs 44.50; one 43.57 vs 55.50; class X vs X
+  2,4,7: struck 23.56 vs 21.16; one 76.44 vs 78.84; class X vs X
+  2,3,7: struck 42.53 vs 35.38; one 57.47 vs 64.62; class X vs X
+  3,5: struck 27.60 vs 25.63; one 72.40 vs 74.37; class X vs X
+  2: struck 14.21 vs 12.34; one 85.79 vs 87.66; class D-dissonant vs D-dissonant
+  4,11: struck 74.91 vs 64.82; one 25.09 vs 35.18; class X vs X
+  4,7,9: struck 49.15 vs 36.31; one 50.85 vs 63.69; class X vs X
+  4,7,10: struck 13.80 vs 11.00; one 86.20 vs 89.00; class X vs X
+  4,5,7: struck 9.66 vs 8.19; one 90.34 vs 91.81; class X vs X
+  2,5: struck 72.59 vs 71.71; one 27.41 vs 28.29; class X vs X
+  7,9: struck 81.99 vs 74.05; one 18.01 vs 25.95; class X vs X
+  3,5,7: struck 14.98 vs 12.65; one 85.02 vs 87.35; class X vs X
+  4,5: struck 16.70 vs 16.33; one 83.30 vs 83.67; class X vs X
+  7,10: struck 42.98 vs 34.90; one 57.02 vs 65.10; class X vs X
+  10: struck 24.06 vs 19.77; one 75.94 vs 80.23; class D-dissonant vs D-dissonant
+  2,5,7: struck 89.59 vs 89.03; one 10.41 vs 10.97; class X vs X
+  2,4: struck 48.76 vs 47.14; one 51.02 vs 52.75; held 0.22 vs 0.11; class X vs X
+  2,3: struck 46.15 vs 40.12; one 53.85 vs 59.88; class X vs X
+  4,6,7: struck 13.73 vs 12.70; one 86.27 vs 87.30; class X vs X
+  4,6: struck 25.97 vs 23.82; one 74.03 vs 76.18; class X vs X
+  4,6,9: struck 68.45 vs 67.92; one 31.55 vs 32.08; class X vs X
+  2,7,10: struck 34.41 vs 37.85; one 65.59 vs 62.15; class X vs X
+  3,7,9: struck 47.69 vs 35.78; one 52.31 vs 64.22; class X vs X
+  3,5,8: struck 79.32 vs 77.67; one 20.68 vs 22.33; class X vs X
+  2,5,10: struck 9.42 vs 9.52; one 90.58 vs 90.48; class X vs X
+  2,10: struck 28.70 vs 29.64; one 71.30 vs 70.36; class X vs X
+  1,5,10: struck 5.70 vs 5.75; one 94.30 vs 94.25; class X vs X
+  1,5: struck 22.74 vs 22.58; one 77.26 vs 77.42; class X vs X
+  2,9: struck 37.24 vs 28.74; one 62.76 vs 71.26; class X vs X
+  3,5,9: struck 68.81 vs 68.32; one 31.19 vs 31.68; class X vs X
+  7,11: struck 34.59 vs 27.62; one 65.41 vs 72.38; class X vs X
+  2,5,9: struck 18.22 vs 15.50; one 81.78 vs 84.50; class X vs X
+  5,10: struck 29.98 vs 28.23; one 70.02 vs 71.77; class X vs X
+  3,6: struck 63.70 vs 52.99; one 36.30 vs 47.01; class T vs T
+  3,5,10: struck 90.76 vs 90.00; one 9.24 vs 10.00; class X vs X
+  2,7,11: struck 27.28 vs 28.40; one 72.72 vs 71.60; class X vs X
+  6,9: struck 26.03 vs 23.87; one 73.97 vs 76.13; class T vs T
+  6: struck 20.23 vs 20.66; one 79.77 vs 79.34; class D-dissonant vs D-dissonant
+  4,10: struck 37.56 vs 33.41; one 62.44 vs 66.59; class X vs X
+  1,5,8: struck 19.59 vs 18.38; one 80.41 vs 81.62; class X vs X
+  3,7,8: struck 26.11 vs 19.03; one 73.89 vs 80.97; class X vs X
+  2,4,9: struck 65.77 vs 63.05; one 34.23 vs 36.95; class X vs X
+  7,8: struck 67.53 vs 56.08; one 32.47 vs 43.92; class X vs X
+  6,7: struck 36.10 vs 35.34; one 63.90 vs 64.66; class X vs X
+  1,3: struck 61.91 vs 61.44; one 38.09 vs 38.56; class X vs X
+  2,6,9: struck 6.82 vs 5.57; one 93.18 vs 94.43; class X vs X
+  1: struck 7.68 vs 7.90; one 92.32 vs 92.10; class D-dissonant vs D-dissonant
+  2,3,5: struck 96.42 vs 96.43; one 3.58 vs 3.57; class X vs X
+  5,7,10: struck 28.79 vs 28.21; one 71.21 vs 71.79; class X vs X
+  2,4,5,7: struck 97.27 vs 97.19; one 2.73 vs 2.81; class X vs X
+  2,4,5: struck 98.36 vs 98.03; one 1.64 vs 1.97; class X vs X
+  4,5,9: struck 75.62 vs 73.36; one 24.38 vs 26.64; class X vs X
+  1,10: struck 15.93 vs 15.82; one 84.07 vs 84.18; class X vs X
+  3,6,8: struck 29.72 vs 19.83; one 70.28 vs 80.17; class X vs X
+  1,3,8: struck 72.49 vs 70.66; one 27.51 vs 29.34; class X vs X
+  11: struck 8.06 vs 8.53; one 91.94 vs 91.47; class D-dissonant vs D-dissonant
+  1,3,7: struck 14.02 vs 12.76; one 85.98 vs 87.24; class X vs X
+  2,6: struck 37.12 vs 36.05; one 62.88 vs 63.95; class X vs X
+  3,8,10: struck 31.51 vs 28.76; one 68.49 vs 71.24; class X vs X
+  1,8: struck 33.18 vs 28.51; one 66.82 vs 71.49; class X vs X
+  2,3,5,7: struck 88.97 vs 88.26; one 11.03 vs 11.74; class X vs X
+  1,3,5: class X vs X
+  4,6,11: struck 55.98 vs 53.03; one 44.02 vs 46.97; class X vs X
+  1,6,10: struck 2.21 vs 2.48; one 97.79 vs 97.52; class X vs X
+  1,3,10: struck 92.17 vs 91.00; one 7.83 vs 9.00; class X vs X
+  1,7: struck 11.73 vs 11.33; one 88.27 vs 88.67; class X vs X
+  4,8: struck 64.60 vs 52.76; one 35.40 vs 47.24; class T vs T
+  2,4,11: struck 97.85 vs 96.97; one 2.15 vs 3.03; class X vs X
+  4,9,11: struck 31.67 vs 29.83; one 68.33 vs 70.17; class X vs X
+  2,11: struck 57.02 vs 55.91; one 42.98 vs 44.09; class X vs X
+  2,3,10: struck 88.27 vs 88.48; one 11.73 vs 11.52; class X vs X
+  2,8: struck 16.93 vs 14.89; one 83.07 vs 85.11; class X vs X
+  1,3,5,10: struck 98.52 vs 98.47; one 1.48 vs 1.53; class X vs X
+  6,10: struck 18.73 vs 17.69; one 81.27 vs 82.31; class X vs X
+  2,4,7,11: struck 95.06 vs 93.98; one 4.94 vs 6.02; class X vs X
+  2,4,10: struck 99.61 vs 99.24; one 0.39 vs 0.76; class X vs X
+  2,3,8: struck 28.35 vs 26.36; one 71.65 vs 73.64; class X vs X
+  1,3,5,8: struck 99.21 vs 99.15; one 0.79 vs 0.85; class X vs X
+  5,7,9: struck 76.58 vs 61.61; one 23.42 vs 38.39; class X vs X
+  3,6,10: struck 61.97 vs 53.00; one 38.03 vs 47.00; class X vs X
+  2,3,7,10: struck 93.78 vs 92.52; one 6.22 vs 7.48; class X vs X
+  2,6,7: struck 94.39 vs 93.68; one 5.61 vs 6.32; class X vs X
+  2,4,6: class X vs X
+  5,7,8: struck 77.05 vs 65.43; one 22.95 vs 34.57; class X vs X
+  2,7,9: struck 47.51 vs 35.51; one 52.49 vs 64.49; class X vs X
+  2,6,11: struck 18.78 vs 19.00; one 81.22 vs 81.00; class X vs X
+  2,4,5,9: struck 97.21 vs 94.19; one 2.79 vs 5.81; class X vs X
+  2,4,6,7: class X vs X
+  2,3,9: struck 65.32 vs 59.22; one 34.68 vs 40.78; class X vs X
+  2,3,5,10: class X vs X
+  2,4,5,10: class X vs X
+  1,6: struck 9.87 vs 10.26; one 90.13 vs 89.74; class X vs X
+  4,5,10: class X vs X
+  4,9,10: struck 8.09 vs 9.59; one 91.91 vs 90.41; class X vs X
+  4,6,7,9: struck 87.70 vs 84.48; one 12.30 vs 15.52; class X vs X
+  6,8: struck 56.67 vs 44.90; one 43.33 vs 55.10; class X vs X
+  2,4,7,10: struck 99.14 vs 98.28; one 0.86 vs 1.72; class X vs X
+  8,10: struck 21.93 vs 21.67; one 78.07 vs 78.33; class X vs X
+  9,10: struck 14.29 vs 7.94; one 85.71 vs 92.06; class X vs X
+  4,5,7,9: struck 82.73 vs 77.59; one 17.27 vs 22.41; class X vs X
+  1,5,7: struck 80.19 vs 76.36; one 19.81 vs 23.64; class X vs X
+  1,3,6,10: struck 95.74 vs 93.62; one 4.26 vs 6.38; class X vs X
+  2,5,8: struck 75.28 vs 72.73; one 24.72 vs 27.27; class X vs X
+  5,11: struck 43.68 vs 43.48; one 56.32 vs 56.52; class X vs X
+  5,9,10: struck 15.66 vs 21.74; one 84.34 vs 78.26; class X vs X
+  9,11: struck 26.51 vs 22.73; one 73.49 vs 77.27; class X vs X
+  2,3,5,9: struck 98.75 vs 97.44; one 1.25 vs 2.56; class X vs X
+  6,7,11: struck 97.33 vs 97.30; one 2.67 vs 2.70; class X vs X
+  3,9,10: struck 20.55 vs 22.50; one 79.45 vs 77.50; class X vs X
+  6,11: struck 19.18 vs 20.51; one 80.82 vs 79.49; class X vs X
+  1,7,10: struck 72.22 vs 71.05; one 27.78 vs 28.95; class X vs X
+  3,7,11: class X vs X
+  5,8,10: struck 30.30 vs 34.29; one 69.70 vs 65.71; class X vs X
+  3,5,7,10: struck 95.31 vs 93.94; one 4.69 vs 6.06; class X vs X
+  2,4,6,11: class X vs X
+  4,6,7,11: struck 85.96 vs 83.33; one 14.04 vs 16.67; class X vs X
+  4,7,9,11: struck 37.04 vs 35.71; one 62.96 vs 64.29; class X vs X
+  2,4,6,9: class X vs X
+  7,9,11: struck 69.23 vs 71.43; one 30.77 vs 28.57; class X vs X
+  3,5,7,9: struck 95.83 vs 92.00; one 4.17 vs 8.00; class X vs X
+  2,5,7,10: struck 86.67 vs 80.00; one 13.33 vs 20.00; class X vs X
+  5,7,11: struck 56.82 vs 55.56; one 43.18 vs 44.44; class X vs X
+  4,7,8: struck 22.73 vs 16.67; one 77.27 vs 83.33; class X vs X
+  1,3,7,10: struck 90.70 vs 90.91; one 9.30 vs 9.09; class X vs X
+  2,5,11: struck 78.05 vs 78.26; one 21.95 vs 21.74; class X vs X
+  2,7,8: struck 27.50 vs 17.14; one 72.50 vs 82.86; class X vs X
+  4,5,11: struck 92.50 vs 92.31; one 7.50 vs 7.69; class X vs X
+  3,5,7,8: class X vs X
+  1,3,6: struck 92.11 vs 90.00; one 7.89 vs 10.00; class X vs X
+  6,7,9: class X vs X
+  7,8,10: struck 70.97 vs 70.59; one 29.03 vs 29.41; class X vs X
+  1,3,5,7: struck 96.77 vs 93.75; one 3.23 vs 6.25; class X vs X
+  2,3,7,11: class X vs X
+  2,9,10: struck 96.67 vs 94.74; one 3.33 vs 5.26; class X vs X
+  2,4,7,9: struck 46.43 vs 40.91; one 53.57 vs 59.09; class X vs X
+  7,9,10: struck 92.86 vs 93.33; one 7.14 vs 6.67; class X vs X
+  3,7,9,10: struck 85.19 vs 85.71; one 14.81 vs 14.29; class X vs X
+  2,5,7,9: struck 40.00 vs 36.84; one 60.00 vs 63.16; class X vs X
+  2,5,9,10: struck 96.00 vs 93.75; one 4.00 vs 6.25; class X vs X
+  2,9,11: struck 91.30 vs 93.75; one 8.70 vs 6.25; class X vs X
+  2,5,7,11: struck 91.30 vs 91.67; one 8.70 vs 8.33; class X vs X
+  1,3,8,10: struck 91.30 vs 92.31; one 8.70 vs 7.69; class X vs X
+  1,5,8,10: class X vs X
+  4,5,7,11: struck 80.95 vs 81.82; one 19.05 vs 18.18; class X vs X
+  1,4,8: struck 40.00 vs 22.22; one 60.00 vs 77.78; class X vs X
+  4,7,9,10: struck 73.68 vs 72.73; one 26.32 vs 27.27; class X vs X
+  5,9,11: struck 15.79 vs 20.00; one 84.21 vs 80.00; class X vs X
+  4,5,7,10: struck 78.95 vs 84.62; one 21.05 vs 15.38; class X vs X
+  2,3,5,8: class X vs X
+  1,3,9: struck 73.33 vs 66.67; one 26.67 vs 33.33; class X vs X
+  6,8,10: struck 93.33 vs 87.50; one 6.67 vs 12.50; class X vs X
+  3,4,8: struck 93.33 vs 85.71; one 6.67 vs 14.29; p90 1 vs 2; class X vs X
+  1,7,8: struck 86.67 vs 80.00; one 13.33 vs 20.00; med 1 vs 0.75; class X vs X
+  1,5,7,10: struck 57.14 vs 45.45; one 42.86 vs 54.55; class X vs X
+  1,3,6,8: class X vs X
+  2,3,7,9: struck 35.71 vs 25.00; one 64.29 vs 75.00; p90 0.5 vs 1; class X vs X
+  3,7,8,10: struck 92.31 vs 85.71; one 7.69 vs 14.29; class X vs X
+  3,11: struck 30.77 vs 16.67; one 69.23 vs 83.33; p90 1 vs 2; class X vs X
+  3,6,8,10: struck 92.31 vs 83.33; one 7.69 vs 16.67; p90 1 vs 2; class X vs X
+  2,4,9,11: med 1 vs 0.75; class X vs X
+  3,4,7: struck 54.55 vs 25.00; one 45.45 vs 75.00; p90 1 vs 3; class X vs X
+  1,8,10: class X vs X
+  6,9,11: class X vs X
+  1,5,6: struck 88.89 vs 83.33; one 11.11 vs 16.67; med 1 vs 0.75; class X vs X
+  2,6,7,11: struck 87.50 vs 80.00; one 12.50 vs 20.00; class X vs X
+  2,3,7,8: struck 50.00 vs 40.00; one 50.00 vs 60.00; class X vs X
+  2,8,10: class X vs X
+  1,4,7: class X vs X
+  3,5,8,10: class X vs X
+  4,8,10: class X vs X
+  1,6,8: p90 0.5 vs 1; class X vs X
+  3,5,7,11: class X vs X
+  1,5,6,10: struck 33.33 vs 40.00; one 66.67 vs 60.00; p90 0.5 vs 1; class X vs X
+  5,6: struck 83.33 vs 75.00; one 16.67 vs 25.00; med 1 vs 0.75; class X vs X
+  2,3,5,7,10: class X vs X
+  2,4,5,7,11: med 1 vs 0.75; class X vs X
+  2,4,5,11: med 1 vs 0.75; class X vs X
+  3,4: med 2 vs 1.5; p90 1 vs 2; class X vs X
+  4,5,9,10: struck 60.00 vs 66.67; one 40.00 vs 33.33; class X vs X
+  2,4,5,7,9: p90 0.5 vs 1; class X vs X
+  1,9: class X vs X
+  1,4: struck 40.00 vs 50.00; one 60.00 vs 50.00; p90 0.5 vs 1; class X vs X
+  2,4,6,7,11: class X vs X
+  4,5,9,11: class X vs X
+  2,6,7,9: struck 75.00 vs 66.67; one 25.00 vs 33.33; p90 0.5 vs 1; class X vs X
+  2,3,8,10: class X vs X
+  3,5,11: class X vs X
+  2,3,11: class X vs X
+  1,3,7,8: struck 33.33 vs 50.00; one 66.67 vs 50.00; med 1 vs 0.75; p90 0.5 vs 1; class X vs X
+  2,5,9,11: med 1 vs 0.75; p90 0.5 vs 1; class X vs X
+  2,6,9,11: med 1 vs 0.75; p90 0.5 vs 1; class X vs X
+  1,3,5,8,10: med 1 vs 0.75; p90 0.5 vs 1; class X vs X
+  2,4,5,7,10: med 1 vs 0.75; p90 0.5 vs 1; class X vs X
+  2,7,9,11: med 1 vs 0.75; p90 0.5 vs 1; class X vs X
+  3,4,9: med 1 vs 0.75; p90 0.5 vs 1; class X vs X
+  5,6,8: struck 33.33 vs 50.00; one 66.67 vs 50.00; med 1 vs 0.75; p90 0.5 vs 1; class X vs X
+  2,3,7,9,10: class X vs X
+  2,3,5,7,9: class X vs X
+  1,5,9,10: class X vs X
+  1,6,8,10: class X vs X
+  3,5,6,8: class X vs X
+  1,3,5,9: class X vs X
+  6,7,9,11: class X vs X
+  5,7,9,10: class X vs X
+  2,5,7,8: class X vs X
+  1,5,9: class X vs X
+  2,4,7,9,10: class X vs X
+  2,4,9,10: class X vs X
+  1,3,4,8: class X vs X
+  2,3,5,9,10: class X vs X
+  5,7,10,11: class X vs X
+  5,7,8,10: class X vs X
+  1,3,4: class X vs X
+  1,4,9: class X vs X
+  1,4,6,7,9: class X vs X
+  5,6,10: class X vs X
+  1,3,5,7,10: class X vs X
+  2,6,10: class X vs X
+  1,3,5,6,10: class X vs X
+  1,7,8,10: class X vs X
+  3,6,9: class X vs X
+  2,4,7,9,11: class X vs X
+  2,5,6: class X vs X
+  2,7,9,10: class X vs X
+  2,4,6,7,9: class X vs X
+  4,8,9: class X vs X
+  3,8,11: class X vs X
+  3,5,9,10: class X vs X
+  2,5,8,10: class X vs X
+  4,6,9,11: class X vs X
+  file rows=248, my figures=248; file figures missing from mine: 
+  my figures missing from file: 
+
+== 15.2 by bass degree (share of figure time) ==
+  4,7   0: 33.52 1:  1.27 2:  4.05 3:  8.70 4:  0.25 5: 18.85 6:  0.02 7: 16.31 8:  4.94 9:  0.67 10: 11.40 11:  0.02 
+  3,7   0: 28.30 1:  0.00 2: 14.77 3:  0.08 4:  2.91 5: 18.35 6:  0.00 7: 22.75 8:  0.00 9:  9.17 10:  3.66 11:  0.02 
+  5,7   0: 24.81 1:  0.00 2: 16.80 3:  2.71 4:  1.37 5:  7.31 6:  0.00 7: 39.23 8:  0.30 9:  2.82 10:  4.64 11:  0.02 
+  3,9   0: 11.46 1:  0.00 2: 30.91 3:  0.11 4:  2.18 5: 14.49 6:  0.00 7: 17.63 8:  0.00 9: 17.35 10:  5.69 11:  0.18 
+  3,10  0:  6.42 1:  0.00 2: 33.55 3:  0.06 4:  7.80 5:  5.71 6:  0.04 7: 17.88 8:  0.00 9: 24.08 10:  2.26 11:  2.21 
+  7     0: 40.12 1:  0.74 2:  5.99 3:  4.22 4:  0.92 5: 19.02 6:  0.00 7: 15.78 8:  2.10 9:  3.42 10:  7.67 11:  0.02 
+  4,7 on 0+5+7: 68.68 ; 3,7 on 0+5+7: 69.39
+compare sonority_census_by_bass_degree.csv (diff > 0.05 pt or ticks):
+  rows=1288 differing=0
+
+== 15.3 stations ==
+station shares of corpus (overlap, variant A opening undivided): opening 17.18% body 59.60% approach 6.80% suspension 3.55% arrival 3.55% after-last-arrival 9.32% no-arrival 0.80%
+station shares of corpus (start-tick binning):                   opening 17.18% body 62.09% approach 7.70% suspension 3.39% arrival 0.31% after-last-arrival 9.32% no-arrival 0.00%
+station shares (overlap, variant B opening subdivided): after-last-arrival 9.32% approach 6.80% arrival 3.55% body 59.60% opening-approach 1.06% opening-arrival 0.53% opening-body 15.06% opening-suspension 0.53% suspension 3.55%
+  4,7   overlap: open  22.13 body  28.52 appr  19.63 susp   7.54 arri  57.69 afte  49.01  | start-tick: open  22.13 body  28.32 appr  14.28 susp  57.23 arri   6.62 afte  49.01 
+  3,7   overlap: open  13.03 body  18.44 appr  15.32 susp   1.08 arri   2.86 afte  14.36  | start-tick: open  13.03 body  18.30 appr   8.99 susp   3.44 arri   1.14 afte  14.36 
+  5,7   overlap: open   4.35 body   3.70 appr   4.87 susp  45.98 arri   0.06 afte   2.63  | start-tick: open   4.35 body   3.99 appr  21.80 susp   0.33 arri   0.00 afte   2.63 
+  3,10  overlap: open   0.98 body   0.58 appr   0.83 susp  13.40 arri   0.04 afte   0.40  | start-tick: open   0.98 body   0.63 appr   6.11 susp   0.58 arri   0.07 afte   0.40 
+  3,9   overlap: open   1.65 body   1.41 appr   1.51 susp   0.78 arri  18.14 afte   0.76  | start-tick: open   1.65 body   1.45 appr   0.97 susp  17.47 arri  16.86 afte   0.76 
+  4,9   overlap: open   3.72 body   4.91 appr   8.84 susp   0.44 arri   7.52 afte   2.44  | start-tick: open   3.72 body   5.00 appr   5.59 susp   6.66 arri  14.79 afte   2.44 
+  (none) overlap: open  10.68 body   1.65 appr   0.54 susp   0.01 arri   0.00 afte   1.22  | start-tick: open  10.68 body   1.59 appr   0.39 susp   0.00 arri   0.00 afte   1.22 
+  5,7 susp/body ratio 12.4 ; 3,10 susp/body 23.0 ; 3,9 arrival/body 12.8 ; 4,7 arrival/corpus 1.99 ; (none) opening/body 6.5
+  5,7 + 3,10 share of suspension cell: 59.4%
+compare sonority_census_by_station.csv (overlap weighting; diff > 0.05 pt or ticks):
+  rows=911 differing from overlap=0 ; differing from start-tick=290
+  file station totals: after-last-arrival 8596608 (9.32%) approach 6272640 (6.80%) arrival 3274752 (3.55%) body 54953088 (59.60%) opening 15842496 (17.18%) suspension 3270144 (3.55%)
+  my overlap totals:   after-last-arrival 8596608 (9.32%) approach 6272640 (6.80%) arrival 3274752 (3.55%) body 54953088 (59.60%) opening 15842496 (17.18%) suspension 3270144 (3.55%)
+  my start-tick totals:after-last-arrival 8596608 (9.32%) approach 7103136 (7.70%) arrival 285632 (0.31%) body 57257056 (62.09%) opening 15842496 (17.18%) suspension 3124800 (3.39%)
+
+== 15.4 ==
+  5,7     events=14475 struck=81.2 one=18.8 held=0.01 med=2q p90=2q max=4q
+  3,10    events= 3530 struck=81.4 one=18.6 held=0.00 med=1q p90=2q max=4q
+  2,7     events= 5236 struck=12.1 one=87.9 held=0.00 med=1q p90=1q max=4q
+  3,7,10  events= 2087 struck=45.9 one=54.1 held=0.00 med=1q p90=2q max=4q
+  4,7,11  events= 1982 struck=44.5 one=55.5 held=0.00 med=1q p90=2q max=2q
+  2,4,7   events= 2297 struck=21.2 one=78.8 held=0.00 med=1q p90=1q max=2q
+  3,5     events= 2181 struck=25.6 one=74.4 held=0.00 med=1q p90=1q max=2q
+  4,5,7   events= 1794 struck=8.2 one=91.8 held=0.00 med=1q p90=1q max=2q

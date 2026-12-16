@@ -1,0 +1,18 @@
+! Equal-beating meantone (Ellis no. 8).scl
+!
+An irregular temperament approximating two-seventh-comma meantone with equal beating fifths (A. J. Ellis, number 8). Unlike every regular meantone its twelve fifths are all different sizes: the narrowest is the two-seventh-comma fifth of 695.81 cents, the widest of the eleven is 698.68, and the wolf between G-sharp and E-flat is 729.52.
+ 
+12
+!
+ 81.696180
+ 193.656830
+ 307.310570
+ 388.401640
+ 502.639190
+ 584.123870
+ 695.810390
+ 777.790270
+ 890.118540
+ 1004.121850
+ 1085.448630
+ 2/1

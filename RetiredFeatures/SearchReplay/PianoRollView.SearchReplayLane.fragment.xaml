@@ -1,0 +1,91 @@
+﻿            <!-- Search Replay transport (Search Replay stage 4): visible only while
+                 an audited counterpoint search is loaded for replay. Topmost lane,
+                 above the measure-number lane (ruling D41). All actions are
+                 buttons and ZySliders — nothing here submits on a bare Enter.
+                 The readout text lives in the modeless Search Replay Readout
+                 DialogLite, not in this strip (D41). -->
+            <Border x:Name="SearchReplayLane" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                    Background="#FF2A2A2E" BorderBrush="#FF555555" BorderThickness="0,0,0,1"
+                    Visibility="Collapsed" Height="30">
+                <Grid Margin="8,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Search Replay" Foreground="#FFEFEFEF" FontWeight="SemiBold"
+                                   FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock x:Name="SearchReplayTitle" Foreground="#FFAAAAAA" FontSize="11"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   help:ElementExplanation.Label="Title"
+                                   help:ElementExplanation.Text="Names the audited agent and the seed this replay came from, and says when a recording cap was reached." />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Button x:Name="SearchReplayStepBackButton" Content="◀" Height="20" MinWidth="26"
+                                FontSize="11" Padding="4,0" Style="{StaticResource OnOffBorder}"
+                                Click="SearchReplayStepBack_Click" Focusable="False"
+                                help:HelpCard.Title="◀ step back"
+                                help:HelpCard.Text="Takes back the most recent visible change in the loaded replay: a note that had appeared disappears, or a note the search had removed returns.&#10;&#10;The Left arrow key does the same. Every voice standing at the current onset sounds.&#10;&#10;It acts on the replay only — the finished piece is not edited by it."
+                                help:ElementExplanation.Label="◀ (step back)"
+                                help:ElementExplanation.Text="Takes back the most recent visible change: a note that had appeared disappears, or a note the search had removed returns. The Left arrow key does the same. Every voice standing at the current onset sounds." />
+                        <Button x:Name="SearchReplayPlayButton" Content="Play" Height="20" MinWidth="44"
+                                FontSize="11" Padding="8,0" Margin="4,0,0,0" Style="{StaticResource OnOffBorder}"
+                                Click="SearchReplayPlayPause_Click" Focusable="False"
+                                help:HelpCard.Title="Play / Pause"
+                                help:HelpCard.Text="Runs the loaded replay at the speed set by the Speed slider to the right; pressing it again pauses.&#10;&#10;The first change is applied at once, and each step sounds every voice standing at its onset. Playing stops by itself at the end of the search, and pressed at the end it starts over from the beginning.&#10;&#10;It acts on the replay only — the finished piece is not edited by it."
+                                help:ElementExplanation.Label="Play / Pause"
+                                help:ElementExplanation.Text="Runs the replay at the chosen speed; pressing again pauses it. The first change is applied at once, and each step sounds every voice standing at its onset. Playing stops by itself at the end of the search; pressed at the end, play starts over from the beginning." />
+                        <Button x:Name="SearchReplayStepForwardButton" Content="▶" Height="20" MinWidth="26"
+                                FontSize="11" Padding="4,0" Margin="4,0,0,0" Style="{StaticResource OnOffBorder}"
+                                Click="SearchReplayStepForward_Click" Focusable="False"
+                                help:HelpCard.Title="▶ step forward"
+                                help:HelpCard.Text="Applies the next visible change in the loaded replay: one note appears, or one note disappears where the search backtracked.&#10;&#10;The Right arrow key does the same. Every voice standing at the current onset sounds.&#10;&#10;It acts on the replay only — the finished piece is not edited by it."
+                                help:ElementExplanation.Label="▶ (step forward)"
+                                help:ElementExplanation.Text="Applies the next visible change: one note appears, or one note disappears where the search backtracked. The Right arrow key does the same. Every voice standing at the current onset sounds." />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock Text="Speed" Foreground="#FFAAAAAA" FontSize="11" VerticalAlignment="Center" />
+                        <controls:ZySlider x:Name="SearchReplaySpeedSlider" Width="110" Margin="6,0,0,0"
+                                           VerticalAlignment="Center" Minimum="0.25" Maximum="12" Value="2"
+                                           IsSnapToTickEnabled="True" TickFrequency="0.25"
+                                           Slider.ValueChanged="SearchReplaySpeed_ValueChanged"
+                                           help:HelpCard.Title="Speed"
+                                           help:HelpCard.Text="Sets how many steps play per second while the replay is running: from a quarter step per second, which is one step every four seconds, up to 12, in quarter-step increments.&#10;&#10;It acts on playing only. Stepping with ◀ and ▶ ignores it, and moving it while paused changes nothing until Play is pressed."
+                                           help:ElementExplanation.Label="Speed"
+                                           help:ElementExplanation.Text="How many steps play per second while the replay runs: from a quarter step per second (one step every four seconds) up to 12, adjustable in quarter-step increments." />
+                    </StackPanel>
+
+                    <controls:ZySlider x:Name="SearchReplayPositionSlider" Grid.Column="3" Margin="12,0,12,0"
+                                       VerticalAlignment="Center" Minimum="0" Maximum="1" Value="0"
+                                       IsSnapToTickEnabled="True" TickFrequency="1"
+                                       Slider.ValueChanged="SearchReplayPosition_ValueChanged"
+                                       help:HelpCard.Title="Position"
+                                       help:HelpCard.Text="Where the replay stands in the recorded search. Drag it to any step; dragging backward is allowed and lands exactly.&#10;&#10;Every voice standing at the landing point sounds.&#10;&#10;The step-by-step readout text appears in the Search Replay Readout window, NOT in this strip."
+                                       help:ElementExplanation.Label="Position"
+                                       help:ElementExplanation.Text="Where the replay stands in the recorded search. Drag to any step; dragging backward is allowed and exact. Every voice standing at the landing point sounds. The step-by-step readout text appears in the Search Replay Readout window, not in this strip." />
+
+                    <Button x:Name="SearchReplayCloseButton" Grid.Column="4" Content="Close Replay" Height="20"
+                            MinWidth="80" FontSize="11" Padding="8,0" Style="{StaticResource OnOffBorder}"
+                            Click="SearchReplayClose_Click" Focusable="False"
+                            help:HelpCard.Title="Close Replay"
+                            help:HelpCard.Text="Ends the replay and restores the ordinary piano-roll picture. The finished piece stays loaded and is not altered.&#10;&#10;A closed replay cannot be reopened — run Audit again for a new one."
+                            help:ElementExplanation.Label="Close Replay"
+                            help:ElementExplanation.Text="Ends the replay and restores the ordinary picture. The finished piece stays loaded. A closed replay cannot be reopened — run Audit again for a new one." />
+
+                    <Button x:Name="SearchReplayHelpButton" Grid.Column="5" Content="?" Height="20"
+                            MinWidth="26" FontSize="11" Padding="4,0" Margin="6,0,0,0"
+                            Style="{StaticResource OnOffBorder}"
+                            Click="SearchReplayHelp_Click" Focusable="False"
+                            help:HelpCard.Title="?"
+                            help:HelpCard.Text="Opens the Search Replay help page: what a replay is, and what each control in this strip does.&#10;&#10;It acts on nothing — the replay keeps its position, and playing is not stopped by it."
+                            help:ElementExplanation.Label="?"
+                            help:ElementExplanation.Text="Opens this help page." />
+                </Grid>
+            </Border>

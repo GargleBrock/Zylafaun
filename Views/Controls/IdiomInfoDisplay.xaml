@@ -1,0 +1,121 @@
+<UserControl x:Class="Zylafaun.Views.Controls.IdiomInfoDisplay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="100" d:DesignWidth="250"
+             Background="#FF2D2D30">
+    <Grid Margin="6,4,6,4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Name row -->
+        <TextBlock Grid.Row="0" Grid.Column="0" 
+                   Text="Name:" 
+                   Foreground="#FFBBBBBB" 
+                   VerticalAlignment="Center"
+                   Margin="0,2,8,2"/>
+        <StackPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2"
+                    Orientation="Horizontal">
+            <TextBlock x:Name="NameValue" 
+                       Text="—" 
+                       Foreground="White"
+                       VerticalAlignment="Center"
+                       Margin="0,2,0,2"/>
+            <TextBlock Text=" #" 
+                       Foreground="#FF777777"
+                       VerticalAlignment="Center"
+                       Margin="8,2,0,2"/>
+            <TextBlock x:Name="OrderValue" 
+                       Text="—" 
+                       Foreground="#FF1DDDE0"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       Margin="2,2,0,2"/>
+        </StackPanel>
+
+        <!-- Syntax row -->
+        <TextBlock Grid.Row="1" Grid.Column="0" 
+                   Text="Syntax:" 
+                   Foreground="#FFBBBBBB" 
+                   VerticalAlignment="Center"
+                   Margin="0,2,8,2"/>
+        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                   x:Name="SyntaxValue" 
+                   Text="—" 
+                   Foreground="White"
+                   VerticalAlignment="Center"
+                   Margin="0,2,0,2"/>
+
+        <!-- Origin row -->
+        <TextBlock Grid.Row="2" Grid.Column="0" 
+                   Text="Origin:" 
+                   Foreground="#FFBBBBBB" 
+                   VerticalAlignment="Center"
+                   Margin="0,2,8,2"/>
+        <TextBlock Grid.Row="2" Grid.Column="1"
+                   x:Name="OriginValue" 
+                   Text="—" 
+                   Foreground="White"
+                   VerticalAlignment="Center"
+                   Margin="0,2,0,2"/>
+        <TextBlock Grid.Row="2" Grid.Column="2"
+                   x:Name="OriginLockIcon" 
+                   Text="&#xE72E;" 
+                   FontFamily="Segoe MDL2 Assets"
+                   Foreground="#FF777777"
+                   FontSize="10"
+                   VerticalAlignment="Center"
+                   Visibility="Collapsed"
+                   ToolTip="Origin is locked (constant)"
+                   Margin="4,2,0,2"/>
+
+        <!-- Sequence row -->
+        <TextBlock Grid.Row="3" Grid.Column="0" 
+                   Text="Sequence:" 
+                   Foreground="#FFBBBBBB" 
+                   VerticalAlignment="Center"
+                   Margin="0,2,8,2"/>
+        <TextBlock Grid.Row="3" Grid.Column="1"
+                   x:Name="SequenceValue" 
+                   Text="—" 
+                   Foreground="White"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis"
+                   Margin="0,2,0,2"/>
+        <TextBlock Grid.Row="3" Grid.Column="2"
+                   x:Name="SequenceLockIcon" 
+                   Text="&#xE72E;" 
+                   FontFamily="Segoe MDL2 Assets"
+                   Foreground="#FF777777"
+                   FontSize="10"
+                   VerticalAlignment="Center"
+                   Visibility="Collapsed"
+                   ToolTip="Sequence is locked (constant)"
+                   Margin="4,2,0,2"/>
+
+        <!-- Attributes count row -->
+        <TextBlock Grid.Row="4" Grid.Column="0" 
+                   Text="Attributes:" 
+                   Foreground="#FFBBBBBB" 
+                   VerticalAlignment="Center"
+                   Margin="0,2,8,2"/>
+        <TextBlock Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2"
+                   x:Name="AttributesCountValue" 
+                   Text="0" 
+                   Foreground="White"
+                   VerticalAlignment="Center"
+                   Margin="0,2,0,2"/>
+    </Grid>
+</UserControl>

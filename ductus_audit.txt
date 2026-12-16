@@ -1,0 +1,464 @@
+﻿.github\copilot-instructions.md|76|### Ductus Terminology and Usage
+.github\copilot-instructions.md|77|- Use the term "Ductus" for a skeletal sequence of structural pitch events representing a cadence shape (examples: CadentialDuctus, DuctusEvent).
+.github\copilot-instructions.md|78|- Treat Ductus as distinct from ChantSchematic; reserve ChantSchematic for the internal chant pipeline type and for corpus chants notated in schematic form.
+.github\copilot-instructions.md|79|- Replace the deprecated term "formula" / "cadential formula" with "ductus" / "cadential ductus" in code, docs, and comments.
+.github\copilot-instructions.md|80|- Use Ductus to describe cadence shapes that are elaborated into few or many notes per event according to required texture.
+.github\copilot-instructions.md|81|- When updating legacy identifiers, comments, or documentation that use "formula", prefer the "ductus" terminology but obtain user approval before making instruction-file changes.
+md files\ADAPTIVE_C_LINES_AND_BAR_RENDERING_FIX.md|15|**Formula**:
+md files\ADAPTIVE_C_LINES_AND_BAR_RENDERING_FIX.md|135|### Linear Interpolation Formula
+md files\C_LINE_BRIGHTNESS_AND_AGGRESSIVE_GRID_FIX.md|15|**New Formula**:
+md files\GRID_LINE_VISIBILITY_ISSUE_CLEANUP.md|40|- **Formula**: RGB(96) at min zoom ? RGB(255) at max zoom
+md files\PLAYBACK_CURSOR_IMPLEMENTATION.md|161|- **Formula**: `position = (elapsed_time � tempo � PPQ) � pixels_per_tick`
+Models\INavigableTreeRoot.cs|43|/// A Gregorian chant resource (melodic formulae, centonization patterns).
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Antiphon_Phrase_Types.md|35|| **Parenthetical Phrase** | Short, formulaic insertions for minor syntactic units (e.g., "dicit Dominus"). | Restricted range, simplified contour |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Antiphon_Phrase_Types.md|172|### 7.1 Melodic Formula Catalog
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Antiphon_Phrase_Types.md|173|A future document should catalog specific melodic formulas (neumes) that define transitions between phrase types, particularly:
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Antiphon_Phrase_Types.md|174|- **Medial → Terminal** cadential formulas
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Antiphon_Phrase_Types.md|176|- Mode-specific formula variants
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\chant_generation_model.md|148|- Cadence formulas
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\chant_timeline_ui.md|176|- Cadential formulas
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\DCSE_Further_Considerations.md|8|* **Differentia:** The variable terminal formula of a psalm tone. It is a **Dependent Variable** forced into melodic compliance by the starting pitch of the subsequent Component's First Colon.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GENERATOR_OVERHAUL_HANDOFF.md|19|- `GregorianCentonizationCentos.md` — Catalog of mode-specific melodic formulas
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|15|- Imbalance created by melodic expansion. A wide incipit establishes a high-energy state that obligates subsequent containment. The mechanism is not thermodynamic but centonization-grammatical: the opening gesture selects a formula family that constrains all subsequent positional slots.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|22|- In **plagal modes** (2, 4, 6, 8), the Finalis sits near the *center* of the ambitus. Convergence is bidirectional: the melody surrounds the Finalis from above and below. All centripetal bias formulas must be parameterized separately for each mode-class.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|64|## 3. Computational Metrics and Formulae
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|125|| Psalm tone | Formulaic (fixed template) | All modes | Syllabic | Initium → Tenor → Mediatio → Tenor → Terminatio → Differentia |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|127|| Gradual | Strong | All modes | Melismatic | Respond + elaborate verse; centonized by mode-family; formula slots per position |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|129|| Tract | Very strong | **Modes 2 and 8 only — hard constraint** | Melismatic | Multiple psalm verses; shared cadential formulas across verses of same mode |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|157|### Rule 3: Incipit Gestalt and Formula Selection
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|162|2. Selects a **formula family** appropriate to the mode and genre. Subsequent phrase slots draw from the vocabulary of that family.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|164|**For centonized genres** (Gradual, Tract, Office Responsory): the generative model should maintain a `currentSlot` index and a `formulaFamily` pointer. At each structural slot (opening, medial, cadential), draw from the permissible formula vocabulary for that slot within the selected family. This is a finite-state machine, not a Markov chain.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|200|| Initium | Opening intonation formula | Sung only on the first verse; omitted on subsequent verses |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|202|| Mediatio | Half-cadence formula at the midpoint of the verse | Mode-specific; marks end of first hemistich |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|204|| Terminatio | Full cadence formula at the verse end | Mode-specific |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|207|The Differentia is a junction point: its final pitch must prepare the opening pitch of the antiphon. Implement as `Differentia(mode, antiphon_incipit_pitch)` returning the appropriate cadential formula.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|266|| Differentiae | Generic smoothing formulas | Mode-specific and antiphon-incipit-specific; keyed lookup |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\GregorianChant_Obligations.md|274|| Centonization model | Continuous Markov chain | Finite-state machine with position-indexed formula slots for centonized genres |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|25|- Centonization: assembly of formulaic modules
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|45|- Influence cadential formula selection
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|84|8. **Cadential formula specificity**: Each mode has characteristic descent patterns
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|89|11. **Formulaic modularity**: Melismas built from mode-specific stock patterns (centos)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|90|12. **Cento compatibility**: Formulae chain via stepwise connections
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|163|**Computational formula:**
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|205|- Mora vocis on penultimate in some formulae
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|240|**Input**: Extended note sequences on single syllable, mode identification, formulaic analysis
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|245|- Parse melisma into constituent formulae
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|247|- Example Mode I opening formulae: D–F–G–a, D–E–F–G–F–E–D, etc.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|249|2. **Formula-specific rhythm:**
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|269|6. **Cadential formula:**
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|270|- Mode-specific descent pattern (requires formula database)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|279|- Apply formula-specific rhythm template
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|285|- Cadential formula → apply terminal lengthening pattern
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|311|## V. CADENTIAL FORMULAE BY MODE
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|368|- Termination formulae often simpler (fewer notes)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|494|3. Identify cadential formulae (pattern matching against mode-specific database)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|505|4. For melismatic passages: segment into centos (formula database lookup)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|516|- Melismatic: formula-specific templates
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|527|- Apply mode-specific formula rhythm
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|668|### A. Modal Formula Database
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|676|2. **Cadential formulae**
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|688|- ~20–30 standard melodic formulae
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|718|- Cadences use mode-appropriate formulae
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|765|- Affects cadential formulae
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|790|- Highly formulaic centonization
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|811|4. Cadential formula database (simplified)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|817|4. Formula chaining logic
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|821|2. Full cadential formula database
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|842|4. **Database-driven**: Much knowledge encoded in modal formulae, cento patterns—computational success depends on database quality
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|854|1. **Detailed cadential formulae**: Pitch sequences + rhythm templates for all modes (final and medial)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|856|2. **Cento patterns**: Specific melodic formulae for at least Modes I and VIII (most common), with rhythm
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|864|6. **Cursus-cadence mapping**: How phrase-final accentual patterns select cadential formulae
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\gregorian_chant_computational_framework.md|887|- Complete formula databases (requires systematic encoding)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart1_v1.md|17|| Antiphon | Initium, Tenor, Mediatio, Differentia | Flexa | Formulaic | 1:1 (Syllabic) |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart1_v1.md|27|| Benedicamus | Respond Formula | Melisma | Variable | 1:1 or 20:1 |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart1_v1.md|31|The mathematical operator governing non-formulaic note generation.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart1_v1.md|33|### The Probability Formula
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart1_v1.md|110|"tract_formulae": {
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|3|This document continues the Comprehensive Master Specification, expanding the data corpus to include the remaining structural "fragments" and "formulae" required to generate every phrase for the established genres. The focus here is on **exhaustive segmentation**: ensuring the simulation can assemble a complete chant from the first note of the Initium to the final note of the Termination.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|28|### F. Gradual Verse Formulae (The "Centonized" Cells)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|34|"gradual_verse_formulae": {
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|105|The Gloria and Credo do not follow the rigid Bipartite structure of the Psalms. Instead, they use **Punctuation Formulae** based on the syntax of the Latin prose.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|111|3. **Thematic Climax:** (e.g., "Quoniam tu solus sanctus") Trigger `High_Register_Formula`.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|158|In Gregorian chant, the Introit Psalm Tone—the formula used for the verses (Ps.) and the Gloria Patri—is indeed strictly standardized. However, the Introit Antiphon—the "Corpus" or the "Proper" melody that frames those verses—is a different musical entity.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|164|- **The Introit Psalm Tone (The Formula):** For the verses of the Introit, there is indeed exactly one standardized Initium sequence per mode. For Mode 2, this is consistently the sub-finalis start: [7, 1, 2, 3]. In this specific structural context, every Mode 2 Introit verse does open with the same sequence.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|165|- **The Introit Antiphon (The Proper):** The initial "Proper" chant (e.g., *Puer natus est*) is not formulaic. While it must adhere to the Mode 2 Ambitus and end on the Finalis (1), its opening melody is unique to that specific feast.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|169|## 2. Implementation Logic for "Formulaic" Exhaustion
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|171|If the goal of your simulation is to generate the formulaic elements of the Introit (the Psalmody), then the single-sequence mapping is exhaustive. However, if the goal is to simulate the Proper Antiphons, we must transition from **Formulaic Logic** to **Centonized Logic**.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|179|| Formula | [7, 1, 2, 3] | Standard Psalm Tone | 100% (Verses only) |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|198|To maintain the distinction between Formulaic Psalmody (fixed) and Proper Antiphons (varied), this expansion provides the exhaustive families of melodic "openings" for the Propers. These represent the centonized cells most frequently found in the Gregorian corpus.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|202|- **Psalm Tone Initia [FORMULA]:** Strictly standardized. Used for verses and the Gloria Patri. Logic: Static Array.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|240|- **IF Type == "Verse":** Force the Psalm Tone Formula (e.g., Mode 2 [7, 1, 2, 3]).
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|254|For non-formulaic Propers, the cadences are also categorized by melodic "families."
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|349|- **Psalmody (Office/Introit):** Formulaic Initia, Mediationes, Differentiae.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|383|| Phase 1 | Intonation | Celebrant only (Gloria/Credo) | Formulaic |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|401|| Phase 1 | Initium | Formulaic or Proper Family | Formulaic |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|403|| Phase 3 | Flexa | Minor inflection (Optional) | Formulaic |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|404|| Phase 4 | Mediatio | Mid-point formula | Formulaic |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\Gregorian_Simulation_Master_SpecificationPart2.md|405|| Phase 5 | Differentia | Look-ahead to next pitch | Formulaic |
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\MelodicArchitectureAndModalLogic.md|33|- **Droppable Components:** Primarily single-note Punctum cells with simple formulaic cadences.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\MelodicArchitectureAndModalLogic.md|47|- **Droppable Components:** Long Melismas and the Jubilus (effusive melisma). These are typically "centonized" from a limited vocabulary of mode-specific formulaic clusters.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\MelodicArchitectureAndModalLogic.md|54|- **Antiphonal Dependency (The Congruence Rule):** Involves the alternation of a free melodic refrain (the antiphon) with formulaic verses (the psalm tone). The musical obligation is tonal and textural congruence: the Antiphon defines the mode and a "semi-ornate" state, while the subsequent Psalm Verse is obligated to follow the corresponding "recitative" formula.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\MelodicArchitectureAndModalLogic.md|85|- **Initium (Intonation):** Opening melodic formula establishing the modal center.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\MelodicArchitectureAndModalLogic.md|88|- **Mediatio (Mediant):** Formulaic cadence marking the midpoint of a verse.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\MelodicArchitectureAndModalLogic.md|98|- **Adaptive Formula Modifiers:** Rules for dividing single structural notes into smaller units to accommodate different timeline segments without losing the "arch" peak.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\More_on_Chant_Simulation.md|31|* **Formula:** $G = A\_abs \times K\_mode$
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\More_on_Chant_Simulation.md|84|* **Exclude:** Schematics (psalm tone differentiae, cadence formulae with IDs like `mbos001`, `mtha001`)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|1|This document continues the Comprehensive Master Specification, expanding the data corpus to include the remaining structural "fragments" and "formulae" required to generate every phrase for the established genres.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|24|F. Gradual Verse Formulae (The "Centonized" Cells)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|28|"gradual_verse_formulae": {
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|125|The Gloria and Credo do not follow the rigid Bipartite structure of the Psalms. Instead, they use Punctuation Formulae based on the syntax of the Latin prose.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|129|3. Thematic Climax: (e.g., "Quoniam tu solus sanctus") Trigger High_Register_Formula.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|172|In Gregorian chant, the Introit Psalm Tone�the formula used for the verses (Ps.) and the Gloria Patri�is indeed strictly standardized. However, the Introit Antiphon�the "Corpus" or the "Proper" melody that frames those verses�is a different musical entity.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|176|� The Introit Psalm Tone (The Formula): For the verses of the Introit, there is indeed exactly one standardized Initium sequence per mode. For Mode 2, this is consistently the sub-finalis start: $[7, 1, 2, 3]$. In this specific structural context, every Mode 2 Introit verse does open with the same sequence.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|177|� The Introit Antiphon (The Proper): The initial "Proper" chant (e.g., Puer natus est) is not formulaic. While it must adhere to the Mode 2 Ambitus and end on the Finalis ($1$), its opening melody is unique to that specific feast.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|179|2. Implementation Logic for "Formulaic" Exhaustion
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|180|If the goal of your simulation is to generate the formulaic elements of the Introit (the Psalmody), then the single-sequence mapping is exhaustive. However, if the goal is to simulate the Proper Antiphons, we must transition from Formulaic Logic to Centonized Logic.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|187|Formula
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|210|To maintain the distinction between Formulaic Psalmody (fixed) and Proper Antiphons (varied), this expansion provides the exhaustive families of melodic "openings" for the Propers. These represent the centonized cells most frequently found in the Gregorian corpus.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|213|� Psalm Tone Initia [FORMULA]: Strictly standardized. Used for verses and the Gloria Patri. Logic: Static Array.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|317|� IF Type == "Verse": Force the Psalm Tone Formula (e.g., Mode 2 [7, 1, 2, 3]).
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|325|For non-formulaic Propers, the cadences are also categorized by melodic "families."
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|425|� Psalmody (Office/Introit): Formulaic Initia, Mediationes, Differentiae.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|479|Formulaic
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|520|Formulaic or Proper Family
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|521|Formulaic
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|529|Formulaic
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|532|Mid-point formula
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|533|Formulaic
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PhraseComponentsPart2.txt|537|Formulaic
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PsalmToneInitiumReference.md|24|- The �character of movement� is descriptive metadata that can inform candidate weights or starting-formula selection.
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PsalmToneInitiumReference.md|30|In non-formulaic chant, phrases are terminated by different types of melodic �resting points�:
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PsalmToneInitiumReference.md|54|### Formulas and centonization
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PsalmToneInitiumReference.md|117|## Recitation-hold formulas in Gregorian chant
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\PsalmToneInitiumReference.md|208|## Flex formulas (Flexa)
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\StochasticChant.md|57|- `CadenceLibrary : List<CadenceFormula>`
+Services\Generators\GregorianChant\Analysis_for_Implementation_docs\StochasticChant.md|82|### 3.3 CadenceFormula
+Services\Generators\GregorianChant\Corpus\CantusMelodyEntry.cs|22|///     <term>Schematics (Psalm Tone Formulas)</term>
+Services\Generators\GregorianChant\Corpus\CantusMelodyEntry.cs|24|///       Abbreviated melodic formulas that require interpretation/expansion before use.
+Services\Generators\GregorianChant\Corpus\CantusMelodyEntry.cs|26|///       representing pitch points in a formula (intonation, recitation, mediation, etc.).
+Services\Generators\GregorianChant\Corpus\CantusMelodyEntryExtensions.cs|18|/// Returns true if this entry is a schematic (psalm tone formula) rather than a full melody.
+Services\Generators\GregorianChant\Corpus\CantusMelodyEntryExtensions.cs|22|/// Schematics are abbreviated melodic formulas (templates) that cannot be used directly
+Services\Generators\GregorianChant\Corpus\CantusMelodyEntryExtensions.cs|23|/// as melodies. They use dash-separated tokens representing pitch points in a formula
+Services\Generators\GregorianChant\Corpus\CantusModeStatistics.cs|51|// Filter out schematic entries (psalm tone differentiae, cadence formulae, etc.)
+Services\Generators\GregorianChant\Corpus\CorpusGenreTag.cs|75|/// Formulaic tags (psalm tones, doxologies, litanies) and Undefined have
+Services\Generators\GregorianChant\Corpus\CorpusGenreTag.cs|96|// Formulaic / non-corpus tags:
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|83|PhraseTypeKind.FormulaicMedial,
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|85|PhraseTypeKind.FormulaicRecitation,
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|105|PhraseTypeKind.FormulaicRecitation,
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|106|PhraseTypeKind.FormulaClosure
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|112|PhraseTypeKind.FormulaicCadence,
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|116|PhraseTypeKind.FormulaicCadence
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|119|// Tract (Direct/Formulaic - linear chain, no refrains)
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|121|PhraseTypeKind.FormulaicInitium,
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|122|PhraseTypeKind.FormulaicRecitation,
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|147|PhraseTypeKind.FormulaicRecitation,
+Services\Generators\GregorianChant\Navigation\GenrePhraseConfiguration.cs|161|PhraseTypeKind.FormulaicRecitation,
+Services\Generators\GregorianChant\Navigation\PaletteItem.cs|221|PhraseComponentKind.Parenthetical => "Short formulaic insertion (e.g., 'dicit Dominus')",
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|59|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicInitium),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|68|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicMedial),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|70|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicRecitation),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|81|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaClosure),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|82|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicCadence),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|83|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicTerminal),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|128|new MelodicSegmentPaletteItem(MelodicSegmentKind.RespondFormula),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|199|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicInitium),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|208|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicMedial),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|210|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicRecitation),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|221|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaClosure),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|222|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicCadence),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|223|new PhraseLevelPaletteItem(PhraseTypeKind.FormulaicTerminal),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs|264|new MelodicSegmentPaletteItem(MelodicSegmentKind.RespondFormula)
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|45|// Most complex genre - centonization with formulaic motifs
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|69|// Long, formulaic, penitential (primarily Modes 2 and 8)
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|87|// Short formulaic dismissal
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|228|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|230|"Short formulaic insertions (e.g., 'dicit Dominus'). Restricted range.");
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|258|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|315|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|332|PitchConstraint.Tenor, // Formulaic Mediatio
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|333|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|335|"Formulaic Mediatio: Built from stock melodic formula common to mode.");
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|437|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|439|"Psalm Verse Tone: Formulaic initium, tenor, terminatio.");
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|449|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|451|"Doxology Phrase: Formulaic Gloria Patri specific to Introit mode.");
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|483|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|485|"Standardized Clause: Formulaic terminal, shared across mode.");
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|516|// Tract - long, formulaic, penitential (Modes 2 and 8 primarily)
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|518|PitchConstraint.Finalis, // Formulaic Initium
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|519|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|521|"Formulaic Initium: Recurring opening phrase for nearly every verse.");
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|550|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|552|"Verse repetition with formulaic structure.");
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|634|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|643|// Benedicamus Domino - short, formulaic dismissal
+Services\Generators\GregorianChant\Navigation\PhrasePitchProfileRegistry.cs|663|PhraseBehavior.Formulaic,
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|60|/// Formulaic Initium: Finalis -> Formulaic -> Tenor.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|61|/// Stock-formula opening from finalis to tenor, recurring across verses.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|63|FormulaicInitium,
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|98|/// Parenthetical: (3,7) -> Formulaic -> (3,7).
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|99|/// Short formulaic insertion for minor syntactic units. Restricted range.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|110|/// Formulaic Medial: Tenor -> Formulaic -> Confinalis.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|111|/// Stock-formula medial phrase moving from tenor toward confinalis.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|113|FormulaicMedial,
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|122|/// Formulaic Recitation: Tenor -> Formulaic -> Tenor.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|123|/// Formulaic phrase that returns to tenor. Used for psalm-tone-like passages.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|125|FormulaicRecitation,
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|184|/// Formula Closure: Finalis -> Formulaic -> Finalis.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|185|/// Formulaic terminal that begins and ends on finalis.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|187|FormulaClosure,
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|190|/// Formulaic Cadence: Tenor -> Formulaic -> Finalis.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|191|/// Stock-formula terminal moving from tenor to finalis.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|193|FormulaicCadence,
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|196|/// Formulaic Terminal: ModalAmbitus -> Formulaic -> Finalis.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|197|/// Formulaic terminal spanning the modal range to finalis.
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|199|FormulaicTerminal,
+Services\Generators\GregorianChant\Navigation\PhraseTypeKind.cs|235|/// Bridge: ModalAmbitus -> Formulaic -> Tenor.
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|171|new(PhraseTypeKind.FormulaicInitium, "Formulaic Initium", "FI", PhraseCategory.Initial, all,
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|172|"Stock-formula opening from finalis to tenor, recurring across verses.",
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|173|new(PitchConstraint.Finalis, PhraseBehavior.Formulaic, PitchConstraint.Tenor)),
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|196|"Short formulaic insertion for minor syntactic units. Restricted range.",
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|198|// A Parenthetical is a brief formulaic interjection (e.g. "dicit Dominus") inserted
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|202|new(new PitchConstraint(2, 4), PhraseBehavior.Formulaic, new PitchConstraint(2, 4))),
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|208|new(PhraseTypeKind.FormulaicMedial, "Formulaic Medial", "FM", PhraseCategory.Medial, all,
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|209|"Stock-formula medial moving from tenor toward confinalis.",
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|210|new(PitchConstraint.Tenor, PhraseBehavior.Formulaic, PitchConstraint.Confinalis)),
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|216|new(PhraseTypeKind.FormulaicRecitation, "Formulaic Recitation", "FR", PhraseCategory.Medial, all,
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|217|"Formulaic phrase that returns to tenor. Psalm-tone-like passages.",
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|218|new(PitchConstraint.Tenor, PhraseBehavior.Formulaic, PitchConstraint.Tenor)),
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|262|new(PhraseTypeKind.FormulaClosure, "Formula Closure", "FC", PhraseCategory.Terminal, all,
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|263|"Formulaic terminal that begins and ends on finalis.",
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|264|new(PitchConstraint.Finalis, PhraseBehavior.Formulaic, PitchConstraint.Finalis)),
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|266|new(PhraseTypeKind.FormulaicCadence, "Formulaic Cadence", "FK", PhraseCategory.Terminal, all,
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|267|"Stock-formula terminal moving from tenor to finalis.",
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|268|new(PitchConstraint.Tenor, PhraseBehavior.Formulaic, PitchConstraint.Finalis)),
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|270|new(PhraseTypeKind.FormulaicTerminal, "Formulaic Terminal", "FT", PhraseCategory.Terminal, all,
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|271|"Formulaic terminal spanning the modal range to finalis.",
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|272|new(PitchConstraint.ModalAmbitus, PhraseBehavior.Formulaic, PitchConstraint.Finalis)),
+Services\Generators\GregorianChant\Navigation\PhraseTypeRegistry.cs|296|new(PitchConstraint.ModalAmbitus, PhraseBehavior.Formulaic, PitchConstraint.Tenor)),
+Services\Generators\GregorianChant\Obligation\BoundaryConstraint.cs|204|/// <summary>Short, formulaic pattern with restricted range.</summary>
+Services\Generators\GregorianChant\Obligation\BoundaryConstraint.cs|205|Formulaic,
+Services\Generators\GregorianChant\Obligation\PhraseComponentDefinition.cs|139|/// Parenthetical: Short formulaic insertion, minimal obligation effect.
+Services\Generators\GregorianChant\Stochastic\StochasticProfile.cs|181|//   Mediant/Termination      : 3–5 notes melodic formula
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|22|/// <summary>Tenor-dominated, narrow ambitus, formulaic openings and endings.</summary>
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|25|/// <summary>High formula dependence, dense surface, formula-specific cadences.</summary>
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|26|OrnateFormulaChain,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|63|public required FormulaDependence Formula { get; init; }
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|121|Formula = FormulaDependence.Free,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|142|Formula = FormulaDependence.BoundaryFormulas,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|154|// Recitational axis: tenor-dominated, narrow ambitus, formulaic boundaries.
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|160|Description = "Tenor-dominated, narrow ambitus, formulaic openings and endings.",
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|168|Formula = FormulaDependence.BoundaryFormulas,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|175|PhraseTypeKind.FormulaicRecitation,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|181|// Ornate formula chain: high formula dependence, dense surface.
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|182|// Corpus tag: Gradual — the canonical highly-formulaic ornate repertory.
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|183|[MorphologyPresetKind.OrnateFormulaChain] = new()
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|185|Preset = MorphologyPresetKind.OrnateFormulaChain,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|186|DisplayName = "Ornate Formula Chain",
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|187|Description = "High formula dependence, dense surface, formula-specific cadences.",
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|188|Mode = ModeBehavior.FormulaSubordinated,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|191|Contour = ContourClass.FormulaChain,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|193|Cadence = CadentialGoal.FormulaSpecific,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|195|Formula = FormulaDependence.Pervasive,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|201|PhraseTypeKind.FormulaicMedial,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|203|PhraseTypeKind.FormulaicRecitation,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|204|PhraseTypeKind.FormulaicCadence
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|223|Formula = FormulaDependence.BoundaryFormulas,
+Services\Generators\GregorianChant\Structure\Morphology\MelodicMorphologyProfile.cs|250|Formula = FormulaDependence.BoundaryFormulas,
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|56|/// <summary>Built from a chain of reusable melodic formulas.</summary>
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|57|FormulaChain
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|85|/// <summary>Cadence shape is determined by a learned formula rather than a degree.</summary>
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|86|FormulaSpecific
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|104|public enum FormulaDependence
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|106|/// <summary>Free modal motion; formulas not used.</summary>
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|108|/// <summary>Some formulas at boundaries, free motion in between.</summary>
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|109|BoundaryFormulas,
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|158|/// <summary>Modal poles are subordinate to a learned formula vocabulary.</summary>
+Services\Generators\GregorianChant\Structure\Morphology\MorphologyAxes.cs|159|FormulaSubordinated
+Services\Generators\GregorianChant\Structure\AssemblageKind.cs|52|/// Linear chain with no refrains; formulaic psalm-tone-based.
+Services\Generators\GregorianChant\Structure\AssemblageKind.cs|58|/// Repeated formula with varying petitions.
+Services\Generators\GregorianChant\Structure\AssemblageTemplate.cs|216|// Directum: All verses share the same formulaic mode (typically Mode 2 or 8).
+Services\Generators\GregorianChant\Structure\ChantLevelKind.cs|38|/// Benedicamus Domino: Closing dismissal formula.
+Services\Generators\GregorianChant\Structure\ChantLevelKind.cs|82|/// Psalm Tone: Recitational formula for singing psalm/canticle verses.
+Services\Generators\GregorianChant\Structure\ChantLevelKind.cs|88|/// Gloria Patri (Doxology): "Glory be to the Father..." formula
+Services\Generators\GregorianChant\Structure\ChantLevelKind.cs|131|/// Repeated formula with varying petitions.
+Services\Generators\GregorianChant\Structure\ChantLevelKind.cs|178|ChantLevelKind.BenedicamusDomino => "Closing dismissal formula",
+Services\Generators\GregorianChant\Structure\ChantLevelKind.cs|185|ChantLevelKind.PsalmTone => "Recitational formula for psalm verses",
+Services\Generators\GregorianChant\Structure\ChantLevelKind.cs|299|/// <para>Formulaic kinds (psalm tones, doxologies) and user-defined kinds
+Services\Generators\GregorianChant\Structure\ChantLevelKind.cs|323|// Formulaic / non-corpus kinds:
+Services\Generators\GregorianChant\Structure\ChantLevelKindMorphologyBridge.cs|21|// Recitational repertories ─ tenor-dominated, narrow, formulaic boundaries.
+Services\Generators\GregorianChant\Structure\ChantLevelKindMorphologyBridge.cs|35|// Ornate formula-chain repertories ─ dense, formula-heavy, formula-specific cadences.
+Services\Generators\GregorianChant\Structure\ChantLevelKindMorphologyBridge.cs|36|ChantLevelKind.Gradual => MorphologyPresetKind.OrnateFormulaChain,
+Services\Generators\GregorianChant\Structure\ChantLevelKindMorphologyBridge.cs|37|ChantLevelKind.Responsory => MorphologyPresetKind.OrnateFormulaChain,
+Services\Generators\GregorianChant\Structure\ChantLevelKindMorphologyBridge.cs|38|ChantLevelKind.Alleluia => MorphologyPresetKind.OrnateFormulaChain,
+Services\Generators\GregorianChant\Structure\ChantLevelKindMorphologyBridge.cs|39|ChantLevelKind.Offertory => MorphologyPresetKind.OrnateFormulaChain,
+Services\Generators\GregorianChant\Structure\ChantLevelKindMorphologyBridge.cs|40|ChantLevelKind.Introit => MorphologyPresetKind.OrnateFormulaChain,
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|104|| **Cadential grammar**           | Whether boundaries prefer final, tenor, mediant, participant, subfinal, or formula-specific goals.                                            |
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|105|| **Contour type**                | Arch, descent, ascent, circling, tenor-oscillation, final-directed, formula-chain, etc.                                                       |
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|108|| **Formula dependence**          | Whether the fragment should be built from reusable melodic cells or freer modal motion.                                                       |
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|126|formulaic openings and endings
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|152|### 3. Ornate formula-chain family
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|156|high formula dependence
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|159|cadences often formula-specific
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|168|Hiley’s handbook and Saulnier’s guide both support the general idea that Gregorian repertory types differ by melodic elaboration, formulaic vocabulary, and genre-specific melodic behavior, though in your system these differences must be reinterpreted without liturgical or textual causation. ([Regensburg Pub Server][3])
+Services\Generators\GregorianChant\Structure\ChantUnitConstruction.txt|370|Formula-dependence level
+Services\Generators\GregorianChant\Structure\ProportionalBudgetAllocator.cs|238|// Short formulaic forms: tight ceiling.
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|87|// Per-run formula memory: recurring melodic kinds (opening cells,
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|88|// respond formulae, strophic modules, melodic rhymes, thematic
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|92|var formulaMemory = new FormulaMemory();
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|167|formulaMemory,
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|361|FormulaMemory formulaMemory,
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|445|formulaMemory, unitNode);
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1063|FormulaMemory formulaMemory,
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1079|// Resolve the recurring-formula role identity for this word.
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1084|string? formulaRoleId = ResolveFormulaRoleId(wordNode.MelodicSegment, unitNode);
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1103|FormulaMemory = formulaMemory,
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1104|FormulaRoleId = formulaRoleId,
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1125|/// Builds the role identity used as the <see cref="FormulaMemoryKey.RoleId"/>
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1127|/// <see cref="FormulaMemory.RecurringKinds"/> participate in memory; other
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1130|private static string? ResolveFormulaRoleId(MelodicSegmentKind kind, ChantUnitNode unitNode)
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs|1132|if (!FormulaMemory.RecurringKinds.Contains(kind))
+Services\Generators\GregorianChant\ChantWordProjector.cs|57|/// Optional explicit cento formula reference (e.g., "I.1", "T.3").
+Services\Generators\GregorianChant\ChantWordProjector.cs|136|/// Optional per-run formula / motive memory. When supplied alongside a
+Services\Generators\GregorianChant\ChantWordProjector.cs|137|/// <see cref="FormulaRoleId"/>, recurring segment kinds reuse a single
+Services\Generators\GregorianChant\ChantWordProjector.cs|142|public FormulaMemory? FormulaMemory { get; set; }
+Services\Generators\GregorianChant\ChantWordProjector.cs|146|/// strophe label). Used as the <see cref="FormulaMemoryKey.RoleId"/> when
+Services\Generators\GregorianChant\ChantWordProjector.cs|147|/// consulting <see cref="FormulaMemory"/>.
+Services\Generators\GregorianChant\ChantWordProjector.cs|149|public string? FormulaRoleId { get; set; }
+Services\Generators\GregorianChant\ChantWordProjector.cs|222|FormulaMemory = FormulaMemory,
+Services\Generators\GregorianChant\ChantWordProjector.cs|223|FormulaRoleId = FormulaRoleId,
+Services\Generators\GregorianChant\chant_approximation_implementation_spec.md|52|1. **Cadential Formulae (TOP PRIORITY)**
+Services\Generators\GregorianChant\chant_approximation_implementation_spec.md|394|- Use to select cadential formula variants (optional refinement)
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|37|// ── Formula memory hit path ─────────────────────────────────────
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|38|// For recurring kinds (opening cells, respond formulae, strophic
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|47|&& request.FormulaMemory is { } memory
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|87|&& request.FormulaMemory is { } store
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|90|store.Store(storeKey, new FormulaMotive
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|109|private static FormulaMemoryKey? TryBuildMemoryKey(MelodicSegmentRequest request)
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|111|if (request.FormulaMemory is null)
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|113|if (!FormulaMemory.RecurringKinds.Contains(request.SegmentKind))
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|115|if (string.IsNullOrEmpty(request.FormulaRoleId))
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|118|return new FormulaMemoryKey(request.SegmentKind, request.Mode, request.FormulaRoleId);
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|121|private static FormulaMotiveProvenance ProvenanceFor(MelodicSegmentRequest request)
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|124|return FormulaMotiveProvenance.Differentia;
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|128|RealizationHint.Centonize => FormulaMotiveProvenance.Centonized,
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|129|RealizationHint.CorpusWordQuery => FormulaMotiveProvenance.Corpus,
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|130|RealizationHint.CorpusFitting => FormulaMotiveProvenance.Corpus,
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|131|RealizationHint.Stochastic => FormulaMotiveProvenance.Stochastic,
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs|132|_ => FormulaMotiveProvenance.Unknown,
+Services\Generators\GregorianChant\FormulaMemory.cs|8|/// Identity key for a <see cref="FormulaMotive"/> stored in
+Services\Generators\GregorianChant\FormulaMemory.cs|9|/// <see cref="FormulaMemory"/>. Combines the <see cref="MelodicSegmentKind"/>
+Services\Generators\GregorianChant\FormulaMemory.cs|14|public readonly record struct FormulaMemoryKey(
+Services\Generators\GregorianChant\FormulaMemory.cs|24|/// <see cref="MelodicSegmentRequest.FormulaMemory"/> hook so that segment kinds
+Services\Generators\GregorianChant\FormulaMemory.cs|25|/// flagged as recurring (opening cells, respond formulae, strophic modules,
+Services\Generators\GregorianChant\FormulaMemory.cs|29|public sealed class FormulaMemory
+Services\Generators\GregorianChant\FormulaMemory.cs|31|private readonly ConcurrentDictionary<FormulaMemoryKey, FormulaMotive> _entries = new();
+Services\Generators\GregorianChant\FormulaMemory.cs|40|public bool TryGet(FormulaMemoryKey key, out FormulaMotive motive)
+Services\Generators\GregorianChant\FormulaMemory.cs|57|public void Store(FormulaMemoryKey key, FormulaMotive motive)
+Services\Generators\GregorianChant\FormulaMemory.cs|64|public IReadOnlyDictionary<FormulaMemoryKey, FormulaMotive> Snapshot() =>
+Services\Generators\GregorianChant\FormulaMemory.cs|65|new Dictionary<FormulaMemoryKey, FormulaMotive>(_entries);
+Services\Generators\GregorianChant\FormulaMemory.cs|69|/// through the formula memory. Other kinds bypass it entirely so their
+Services\Generators\GregorianChant\FormulaMemory.cs|76|MelodicSegmentKind.RespondFormula,
+Services\Generators\GregorianChant\FormulaMotive.cs|7|/// Provenance describing how a <see cref="FormulaMotive"/> was realized when it
+Services\Generators\GregorianChant\FormulaMotive.cs|8|/// was first stored in <see cref="FormulaMemory"/>.
+Services\Generators\GregorianChant\FormulaMotive.cs|10|public enum FormulaMotiveProvenance
+Services\Generators\GregorianChant\FormulaMotive.cs|21|/// <see cref="FormulaMemory"/>. Identified together with its key as the
+Services\Generators\GregorianChant\FormulaMotive.cs|32|public sealed record FormulaMotive
+Services\Generators\GregorianChant\FormulaMotive.cs|45|public FormulaMotiveProvenance Provenance { get; init; } = FormulaMotiveProvenance.Unknown;
+Services\Generators\GregorianChant\IMelodicSegmentBehavior.cs|62|/// Per-run formula / motive memory. When non-null, recurring segment kinds
+Services\Generators\GregorianChant\IMelodicSegmentBehavior.cs|63|/// (see <see cref="FormulaMemory.RecurringKinds"/>) consult this memory
+Services\Generators\GregorianChant\IMelodicSegmentBehavior.cs|69|public FormulaMemory? FormulaMemory { get; init; }
+Services\Generators\GregorianChant\IMelodicSegmentBehavior.cs|73|/// <see cref="FormulaMemoryKey.RoleId"/> when consulting
+Services\Generators\GregorianChant\IMelodicSegmentBehavior.cs|74|/// <see cref="FormulaMemory"/>. Examples: differentia id, antiphon
+Services\Generators\GregorianChant\IMelodicSegmentBehavior.cs|78|public string? FormulaRoleId { get; init; }
+Services\Generators\GregorianChant\IMelodicSegmentBehavior.cs|187|/// realization did not pin to a specific cento formula.
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs|21|[MelodicSegmentKind.OpeningCell] = Default("Opening cell intentionally uses opening category defaults until formula-specific corpus routing is added."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs|31|[MelodicSegmentKind.MedialCell] = Default("Medial cell intentionally uses body category defaults until formula-specific corpus routing is added."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs|33|[MelodicSegmentKind.RespondFormula] = Default("Response formula intentionally uses body category defaults."),
+Services\Generators\GregorianChant\Modes other Properties.txt|15|Formulas and Centonization
+Services\Infrastructure\StochasticChant\Core\ModeProfile.cs|80|/// formula of ~3-5 notes). Empirical values range from 1 (Mode 6) to 30 (Modes 2/4/5).
+Services\Infrastructure\StochasticChant\Core\PhrasePlan.cs|92|/// ID of the cadence formula to use at phrase end.
+Services\Infrastructure\StochasticChant\Core\PhrasePlan.cs|93|/// Must match a CadenceFormula.Id in the ModeProfile.CadenceLibrary.
+Services\Infrastructure\StochasticChant\Docs\PhraseTransitionModeling.md|62|#### Incipit/Intonation Formulas (Centonization)
+Services\Infrastructure\StochasticChant\Docs\PhraseTransitionModeling.md|64|Rather than random phrase starts, use **formulaic building blocks**:
+Services\Infrastructure\StochasticChant\Docs\PhraseTransitionModeling.md|67|- System selects from valid formulas based on assigned mode
+Services\Infrastructure\StochasticChant\Docs\PhraseTransitionModeling.md|68|- Formulas typically ascend from final toward reciting tone
+Services\Infrastructure\StochasticChant\Docs\PhraseTransitionModeling.md|180|PHRASE_OPENING    → ascending bias, intonation formulas active
+Services\Infrastructure\StochasticChant\Docs\PhraseTransitionModeling.md|209|- Traditional chant theory: centonization and formulaic composition
+Services\Infrastructure\StochasticChant\UI\StochasticChantGenerator.xaml|604|ToolTip="If enabled, enforce that the ending degrees match the selected cadence formula exactly. If disabled, cadence may be approached more loosely."/>
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|11|public class FormulaMemoryTests
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|15|FormulaMemory? memory,
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|30|FormulaMemory = memory,
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|31|FormulaRoleId = roleId
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|38|foreach (var kind in FormulaMemory.RecurringKinds)
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|47|var memory = new FormulaMemory();
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|64|var memory = new FormulaMemory();
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|81|var behavior = new DefaultMelodicSegmentBehavior(MelodicSegmentKind.RespondFormula);
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|83|var memoryRun1 = new FormulaMemory();
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|85|BuildRequest(MelodicSegmentKind.RespondFormula, memoryRun1, "respond-1", seed: 7));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|87|var memoryRun2 = new FormulaMemory();
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|89|BuildRequest(MelodicSegmentKind.RespondFormula, memoryRun2, "respond-1", seed: 8));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|101|var memory = new FormulaMemory();
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|128|var memory = new FormulaMemory();
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|148|var memory = new FormulaMemory();
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs|164|Assert.Equal(FormulaMotiveProvenance.Differentia, entry.Provenance);
+Tests\Zylafaun.Tests\ModalIncipitProfileCorpusAnalysisTests.cs|707|without hard-coding specific melodic formulas.</p>
+ViewModels\ChantStudio\ChantTimelineNode.cs|145|/// Optional reference to a specific cento formula (e.g., "I.1", "T.3", "III.t.1").
+ViewModels\ChantStudio\ChantUnitNode.cs|15|/// recitation dependence, ornament load, formula dependence, boundary scale,
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|859|PhraseTypeKind.FormulaicInitium => PhraseComponentKind.Intonation,
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|868|PhraseTypeKind.FormulaicMedial => PhraseComponentKind.StableRecitation,
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|870|PhraseTypeKind.FormulaicRecitation => PhraseComponentKind.StableRecitation,
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|881|PhraseTypeKind.FormulaClosure => PhraseComponentKind.Cadential,
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|882|PhraseTypeKind.FormulaicCadence => PhraseComponentKind.Cadential,
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|883|PhraseTypeKind.FormulaicTerminal => PhraseComponentKind.Cadential,
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|1495|PhraseTypeKind.FormulaicInitium =>
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|1535|PhraseTypeKind.FormulaicMedial =>
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|1546|PhraseTypeKind.FormulaicRecitation =>
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|1597|PhraseTypeKind.FormulaClosure =>
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|1601|PhraseTypeKind.FormulaicCadence =>
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs|1607|PhraseTypeKind.FormulaicTerminal =>
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|29|/// Corresponds to the psalm-tone intonation formula.
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|46|/// OpeningCell: Standardized introductory formula in centonized tracts (Mode 2/8).
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|75|/// MedialCell: Iterative formula for the phrase body in centonized tracts (Mode 2/8).
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|85|/// RespondFormula: The 'V/' or 'R/' melodic statement (Concluding).
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|87|RespondFormula,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|101|/// Mediatio: The mid-cadence formula.
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|126|/// the cadential formula. Shapes the approach to the final pitch.
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|131|/// Termination: The final cadence formula.
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|133|/// The specific melodic formula varies by mode and genre.
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|139|/// Alternative terminal formula that connects the psalm tone back to
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|157|/// FinalCell: Standardized cadential formula in centonized tracts (Mode 2/8).
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|200|/// User-defined melodic content that doesn't strictly follow formulaic constraints.
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|257|MelodicSegmentKind.RespondFormula => "Respond Formula",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|302|MelodicSegmentKind.RespondFormula => "Rf",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|345|MelodicSegmentKind.RespondFormula => MelodicSegmentCategory.Body,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|383|MelodicSegmentKind.OpeningCell => "Standardized introductory formula (Mode 2/8)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|388|MelodicSegmentKind.MedialCell => "Iterative formula for the phrase body (Repeatable)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|390|MelodicSegmentKind.RespondFormula => "The 'V/' or 'R/' melodic statement",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|393|MelodicSegmentKind.Mediatio => "Mid-cadence formula at the half-verse or structural mid-point",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|397|MelodicSegmentKind.Preparatio => "Pre-cadential descent approaching the terminal formula",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs|402|MelodicSegmentKind.FinalCell => "Standardized cadential formula forcing resolution to Finalis",
+Views\Controls\StructuralTimeline\PhraseComponentKind.cs|67|/// Parenthetical Phrase: Short, formulaic insertions for minor syntactic units
+Views\Controls\StructuralTimeline\RealizationHint.cs|23|/// such as I.1, T.3, M.2 formulas from the cento catalog.
+Views\Controls\StructuralTimeline\StructuralTimelineControl.xaml.cs|553|PhraseTypeKind.FormulaicInitium => PhraseComponentKind.Intonation,
+Views\Controls\StructuralTimeline\StructuralTimelineControl.xaml.cs|562|PhraseTypeKind.FormulaicMedial => PhraseComponentKind.StableRecitation,
+Views\Controls\StructuralTimeline\StructuralTimelineControl.xaml.cs|564|PhraseTypeKind.FormulaicRecitation => PhraseComponentKind.StableRecitation,
+Views\Controls\StructuralTimeline\StructuralTimelineControl.xaml.cs|575|PhraseTypeKind.FormulaClosure => PhraseComponentKind.Cadential,
+Views\Controls\StructuralTimeline\StructuralTimelineControl.xaml.cs|576|PhraseTypeKind.FormulaicCadence => PhraseComponentKind.Cadential,
+Views\Controls\StructuralTimeline\StructuralTimelineControl.xaml.cs|577|PhraseTypeKind.FormulaicTerminal => PhraseComponentKind.Cadential,
+Views\Controls\StructuralTimeline\TextureState.cs|14|/// Droppable components: primarily single-note Punctum cells with simple formulaic cadences.
+Views\Controls\StructuralTimeline\TextureState.cs|30|/// Droppable components: Long Melismas and the Jubilus, typically centonized from mode-specific formulaic clusters.
+Views\Controls\StructuralTimeline\TimelineElement.cs|165|/// Optional reference to a specific cento formula (e.g., "I.1", "T.3", "III.t.1").
+Views\Controls\StructuralTimeline\TimelineElement.cs|166|/// Used when RealizationHint is Centonize to specify exact formula from the cento catalog.
+Views\Controls\StructuralTimeline\TimelineNodeControl.xaml.cs|240|PhraseComponentKind.Parenthetical => "Parenthetical: Short formulaic insertion for minor clauses",
+Views\Controls\CadenceLibraryEditor.xaml.cs|131|var dialog = new CadenceFormulaDialog(newCadence, _modeName, _tonicName, _finalName, isAddMode: true)
+Views\Controls\CadenceLibraryEditor.xaml.cs|152|var dialog = new CadenceFormulaDialog(item.Pattern, _modeName, _tonicName, _finalName, isAddMode: false)
+Views\Controls\NoteChannelLane.xaml.cs|284|// Workspace mode: convert total chronon duration to pixels using the chronon-based formula
+Views\Controls\NoteChannelLane.xaml.cs|290|// Composition mode: convert chronons to pixels using chronon-based formula
+Views\Dialogs\CadenceFormulaDialog.xaml|1|<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.CadenceFormulaDialog"
+Views\Dialogs\CadenceFormulaDialog.xaml.cs|10|public partial class CadenceFormulaDialog : DialogLiteWindow
+Views\Dialogs\CadenceFormulaDialog.xaml.cs|19|public CadenceFormulaDialog(CadencePattern cadencePattern, string modeName = "Unknown Mode", string tonicName = "D", string finalName = "D", bool isAddMode = false)
+Views\Dialogs\CadenceFormulaDialog.xaml.cs|27|DialogTitle = _isAddMode ? "New Cadence Formula" : "Edit Cadence Formula";
+Views\ResourceCreationDialog.xaml.cs|100|AvailableResourceTypes.Add(new ResourceTypeInfo(ResourceKind.Cadence, "Cadence", "End-of-phrase harmonic formula"));
+MANDATORY_READING_FOR_LLM.md|45|- Formula: `1 � 2 � 4 � 8 � 16 � 32 � 64 � 128 � 3 � 5 � 7 � 11 � 13 � 17 � 19 � 23`
+MANDATORY_READING_FOR_LLM.md|182|- `Cadence` - cadential formula

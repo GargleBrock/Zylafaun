@@ -1,0 +1,701 @@
+Generated: 2026-09-07T10:05:23.4880465-04:00
+Suspicious entries: 174 of 2132
+Entries with pitch centroid far from expected modal region
+(Expected: authentic modes center around final 0 to dominant ~4-5)
+
+mbal004 (Mode 0): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [5, 10], Centroid: 7.33
+  Degrees: [8, 10, 9, 8, 7, 6, 5, 6, 7, 8, 9, 8, 7, 6, 6]
+
+mbal006 (Mode 0): Centroid too high (6.9) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.94
+  Degrees: [7, 7, 7, 7, 8, 6, 7, 8, 5, 3, 7, 7, 8, 6, 7, ...]
+
+mbal007 (Mode 0): Centroid too high (8.9) - may be transposed or wrong mode
+  Range: [6, 11], Centroid: 8.91
+  Degrees: [6, 7, 9, 8, 10, 9, 10, 10, 9, 7, 8, 9, 11, 9, 10, ...]
+
+mbal008 (Mode 0): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 7.13
+  Degrees: [6, 7, 8, 9, 8, 8, 8, 7, 6, 7, 8, 8, 8, 8, 7, ...]
+
+mbal009 (Mode 0): Centroid too high (6.3) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.27
+  Degrees: [6, 7, 8, 8, 7, 6, 7, 4, 4, 3, 6, 7, 9, 8, 7, ...]
+
+mbal010 (Mode 0): Centroid too high (6.1) - may be transposed or wrong mode
+  Range: [4, 8], Centroid: 6.12
+  Degrees: [6, 7, 7, 6, 7, 8, 6, 4, 5, 6, 7, 5, 6, 7, 7, ...]
+
+mbal012 (Mode 0): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [3, 11], Centroid: 7.19
+  Degrees: [6, 6, 7, 8, 8, 7, 9, 7, 6, 8, 6, 7, 6, 9, 7, ...]
+
+mbal013 (Mode 0): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 6.78
+  Degrees: [6, 6, 7, 8, 8, 6, 7, 8, 9, 8, 7, 8, 7, 6, 7, ...]
+
+mbal014 (Mode 0): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.85
+  Degrees: [6, 6, 7, 6, 8, 7, 6, 5, 6, 7, 6, 9, 7, 8, 10, ...]
+
+mbal015 (Mode 0): Centroid too high (6.2) - may be transposed or wrong mode
+  Range: [2, 9], Centroid: 6.25
+  Degrees: [6, 6, 7, 6, 7, 8, 9, 8, 7, 6, 7, 8, 4, 5, 4, ...]
+
+mbal024 (Mode 0): Centroid too high (6.0) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.04
+  Degrees: [6, 5, 4, 4, 5, 3, 4, 5, 6, 6, 7, 8, 8, 9, 10, ...]
+
+mbal035 (Mode 0): Centroid too high (6.9) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 6.92
+  Degrees: [5, 5, 6, 5, 6, 7, 7, 7, 6, 7, 8, 9, 8, 6, 6, ...]
+
+mbal120 (Mode 0): Centroid too high (6.5) - may be transposed or wrong mode
+  Range: [2, 9], Centroid: 6.46
+  Degrees: [2, 4, 6, 6, 6, 6, 6, 5, 6, 4, 3, 6, 7, 9, 9, ...]
+
+mbal178 (Mode 0): Centroid too high (6.2) - may be transposed or wrong mode
+  Range: [0, 10], Centroid: 6.17
+  Degrees: [0, 4, 4, 6, 7, 5, 6, 4, 4, 6, 8, 8, 7, 9, 8, ...]
+
+mbos002 (Mode 1): Centroid too high (6.9) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 6.89
+  Degrees: [6, 7, 6, 7, 8, 9, 8, 7, 4]
+
+mbos004a (Mode 0): Centroid too high (6.3) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.33
+  Degrees: [6, 7, 9, 8, 6, 7, 6, 5, 3]
+
+mbos037a (Mode 0): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 6.78
+  Degrees: [6, 7, 5, 6, 7, 6, 7, 8, 9]
+
+mbos041a (Mode 0): Centroid too high (7.8) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.78
+  Degrees: [6, 8, 9, 10, 7, 8, 7, 8, 7]
+
+mbos045a (Mode 0): Centroid too high (8.2) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.22
+  Degrees: [7, 8, 9, 10, 8, 9, 8, 7, 8]
+
+mbos051 (Mode 2): Centroid too high (8.6) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.56
+  Degrees: [7, 10, 9, 8, 9, 10, 9, 8, 7]
+
+mbos051a (Mode 0): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.00
+  Degrees: [6, 7, 8, 9, 8, 7, 10, 9, 8]
+
+mbos052 (Mode 4): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [6, 8, 7, 8, 9, 8, 6, 7, 8]
+
+mbos053 (Mode 1): Centroid too high (8.4) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.44
+  Degrees: [7, 8, 9, 10, 8, 9, 8, 7, 10]
+
+mbos054a (Mode 0): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.38
+  Degrees: [7, 9, 8, 7, 6, 9, 6, 7]
+
+mbos056 (Mode 4): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 7.44
+  Degrees: [5, 6, 8, 7, 8, 9, 7, 9, 8]
+
+mmel003 (Mode 0): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.44
+  Degrees: [6, 4, 3, 6, 7, 8, 9, 8, 7]
+
+mmel026 (Mode 0): Centroid too high (6.7) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.67
+  Degrees: [3, 7, 8, 7, 6, 5, 7, 8, 9]
+
+mmel093 (Mode 0): Centroid too high (6.3) - may be transposed or wrong mode
+  Range: [2, 9], Centroid: 6.33
+  Degrees: [2, 4, 6, 7, 8, 9, 8, 7, 6]
+
+mmel172 (Mode 0): Centroid too high (8.3) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.33
+  Degrees: [7, 9, 8, 7, 6, 9, 10, 9, 10]
+
+mmel174 (Mode 0): Centroid too high (8.1) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.11
+  Degrees: [7, 9, 8, 7, 8, 10, 9, 8, 7]
+
+mmel175 (Mode 0): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.00
+  Degrees: [7, 9, 6, 7, 9, 10, 9, 8, 7]
+
+mmel176 (Mode 0): Centroid too high (8.3) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.33
+  Degrees: [7, 8, 9, 10, 9, 8, 7, 10, 7]
+
+mmel177 (Mode 0): Centroid too high (8.6) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.56
+  Degrees: [7, 8, 9, 10, 9, 8, 7, 10, 9]
+
+mmel178 (Mode 0): Centroid too high (8.1) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.11
+  Degrees: [7, 8, 9, 10, 9, 8, 7, 8, 7]
+
+mmel179 (Mode 0): Centroid too high (8.4) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.44
+  Degrees: [7, 8, 9, 10, 8, 9, 8, 7, 10]
+
+mmel182 (Mode 0): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [7, 8, 7, 8, 7, 6, 7, 9, 8]
+
+mmel183 (Mode 0): Centroid too high (7.6) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.56
+  Degrees: [7, 8, 7, 6, 8, 9, 8, 7, 8]
+
+mmel187 (Mode 0): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.00
+  Degrees: [7, 9, 8, 7, 9, 7, 6, 9, 10]
+
+mmel188 (Mode 0): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [7, 9, 8, 7, 6, 7, 6, 9, 8]
+
+mmel189 (Mode 0): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.89
+  Degrees: [7, 8, 7, 6, 7, 9, 8, 9, 10]
+
+mmel190 (Mode 0): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 7.88
+  Degrees: [7, 8, 7, 10, 7, 9, 8, 7]
+
+mmel191 (Mode 0): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.67
+  Degrees: [7, 6, 7, 8, 9, 8, 7, 8, 9]
+
+mmel193 (Mode 0): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.14
+  Degrees: [7, 6, 9, 7, 6, 7, 8]
+
+mmel194 (Mode 1): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [7, 6, 7, 9, 8, 6, 8, 7, 9]
+
+mmel195 (Mode 0): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.33
+  Degrees: [7, 6, 7, 8, 9, 8, 7, 8, 6]
+
+mmel196 (Mode 0): Centroid too high (7.6) - may be transposed or wrong mode
+  Range: [5, 10], Centroid: 7.56
+  Degrees: [7, 6, 7, 9, 10, 9, 8, 7, 5]
+
+mmel197 (Mode 0): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.33
+  Degrees: [7, 6, 7, 8, 9, 7]
+
+mmel198 (Mode 0): Centroid too high (7.6) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.56
+  Degrees: [7, 6, 7, 9, 8, 7, 6, 8, 10]
+
+mmel206 (Mode 0): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 6.78
+  Degrees: [7, 4, 6, 7, 6, 7, 8, 9, 7]
+
+mmel207 (Mode 0): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.33
+  Degrees: [6, 9, 8, 7, 8, 7, 6, 7, 8]
+
+mmel210 (Mode 0): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.33
+  Degrees: [6, 7, 9, 8, 7, 6, 7, 9, 7]
+
+mmel211 (Mode 0): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [6, 7, 8, 9, 7, 8, 7, 6, 9]
+
+mmel212 (Mode 0): Centroid too high (8.2) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.22
+  Degrees: [6, 7, 8, 9, 8, 7, 10, 9, 10]
+
+mmel213 (Mode 0): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.67
+  Degrees: [6, 7, 8, 9, 7, 6, 7, 9, 10]
+
+mmel214 (Mode 0): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [6, 7, 8, 7, 9, 8, 7, 8, 7]
+
+mmel215 (Mode 0): Centroid too high (7.8) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.78
+  Degrees: [6, 7, 8, 7, 8, 7, 10, 8, 9]
+
+mmel216 (Mode 0): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.33
+  Degrees: [6, 7, 8, 7, 8, 7, 6, 8, 9]
+
+mmel217 (Mode 0): Centroid too high (7.0) - may be transposed or wrong mode
+  Range: [6, 8], Centroid: 7.00
+  Degrees: [6, 7, 8, 6, 7, 8]
+
+mmel218 (Mode 0): Centroid too high (7.6) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.56
+  Degrees: [6, 7, 8, 7, 8, 9, 8, 7, 8]
+
+mmel221 (Mode 0): Centroid too high (6.2) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.22
+  Degrees: [6, 5, 4, 3, 6, 7, 8, 9, 8]
+
+mmel222 (Mode 0): Centroid too high (6.6) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 6.56
+  Degrees: [4, 6, 7, 9, 7, 6, 7, 6, 7]
+
+mmel223 (Mode 0): Centroid too high (7.0) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 7.00
+  Degrees: [4, 6, 7, 6, 7, 8, 9, 7, 9]
+
+mmel224 (Mode 0): Centroid too high (6.3) - may be transposed or wrong mode
+  Range: [4, 8], Centroid: 6.33
+  Degrees: [4, 6, 7, 6, 7, 8, 6, 7, 6]
+
+mscb007 (Mode 1): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 7.11
+  Degrees: [7, 8, 4, 9, 8, 7, 6, 7, 8]
+
+mscb200 (Mode 1): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [5, 10], Centroid: 7.67
+  Degrees: [7, 9, 10, 9, 8, 7, 8, 6, 5]
+
+mscb201 (Mode 4): Centroid too high (6.9) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 6.89
+  Degrees: [6, 8, 7, 6, 5, 6, 7, 8, 9]
+
+mscb202 (Mode 1): Centroid too high (8.1) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.11
+  Degrees: [7, 9, 8, 10, 8, 6, 7, 8, 10]
+
+mscb203 (Mode 1): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.00
+  Degrees: [7, 9, 8, 7, 9, 7, 6, 9, 10]
+
+mscb204 (Mode 1): Centroid too high (7.0) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 7.00
+  Degrees: [7, 9, 8, 7, 8, 6, 5, 6, 7]
+
+mscb213 (Mode 2): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.89
+  Degrees: [7, 8, 9, 10, 9, 8, 7, 6, 7]
+
+mscb233 (Mode 1): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.88
+  Degrees: [7, 9, 8, 7, 6, 7, 9, 10]
+
+mscb240 (Mode 2): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [4, 8], Centroid: 6.44
+  Degrees: [7, 4, 5, 6, 7, 8, 7, 8, 6]
+
+mscb241 (Mode 4): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 7.12
+  Degrees: [6, 5, 9, 8, 7, 6, 7, 9]
+
+mscb243 (Mode 3): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [5, 8], Centroid: 6.44
+  Degrees: [6, 5, 6, 7, 8, 5, 6, 7, 8]
+
+mscb244 (Mode 2): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.67
+  Degrees: [7, 6, 7, 8, 6, 7, 9, 10, 9]
+
+mscb245 (Mode 2): Centroid too high (6.1) - may be transposed or wrong mode
+  Range: [4, 8], Centroid: 6.11
+  Degrees: [7, 6, 5, 4, 5, 6, 7, 8, 7]
+
+mscb249 (Mode 1): Centroid too high (7.8) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.78
+  Degrees: [6, 8, 7, 10, 9, 8, 9, 7, 6]
+
+mscb250 (Mode 1): Centroid too high (8.1) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.11
+  Degrees: [6, 8, 7, 9, 10, 9, 8, 7, 9]
+
+mscb252 (Mode 2): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.67
+  Degrees: [6, 7, 9, 10, 9, 8, 7, 6, 7]
+
+mscb253 (Mode 2): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.22
+  Degrees: [6, 7, 9, 8, 7, 8, 7, 6, 7]
+
+mscb254 (Mode 1): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [6, 7, 9, 8, 9, 8, 7, 6, 7]
+
+mscb255 (Mode 2): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.33
+  Degrees: [6, 7, 9, 7, 8, 7, 6, 7, 9]
+
+mscb258 (Mode 4): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 7.22
+  Degrees: [5, 6, 7, 8, 7, 6, 9, 8, 9]
+
+mscb259 (Mode 4): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 7.22
+  Degrees: [5, 6, 7, 8, 7, 6, 9, 8, 9]
+
+mscb260 (Mode 4): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [5, 8], Centroid: 6.44
+  Degrees: [5, 6, 7, 8, 7, 6, 7, 5, 7]
+
+mscb261 (Mode 3): Centroid too high (6.7) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 6.67
+  Degrees: [5, 6, 7, 8, 7, 6, 5, 7, 9]
+
+mscb262 (Mode 4): Centroid too high (6.1) - may be transposed or wrong mode
+  Range: [5, 8], Centroid: 6.11
+  Degrees: [5, 6, 7, 8, 7, 6, 5, 6, 5]
+
+mscb263 (Mode 2): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.67
+  Degrees: [6, 7, 8, 7, 9, 8, 7, 9, 8]
+
+mscb264 (Mode 4): Centroid too high (6.6) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 6.56
+  Degrees: [5, 6, 7, 6, 7, 6, 5, 8, 9]
+
+mscb267 (Mode 2): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 7.33
+  Degrees: [4, 6, 7, 9, 8, 9, 8, 7, 8]
+
+msch115b (Mode 0): Centroid too high (6.9) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.89
+  Degrees: [4, 6, 4, 6, 7, 9, 9, 9, 8, 7, 8, 7, 6, 7, 8, ...]
+
+msch140a (Mode 0): Centroid too high (6.5) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.50
+  Degrees: [3, 4, 4, 5, 7, 6, 5, 4, 6, 6, 4, 6, 7, 8, 9, ...]
+
+msch177b (Mode 0): Centroid too high (6.3) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.29
+  Degrees: [3, 4, 5, 4, 5, 6, 5, 4, 5, 4, 3, 6, 7, 8, 9, ...]
+
+msch185a (Mode 0): Centroid too high (6.9) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 6.89
+  Degrees: [4, 6, 7, 6, 6, 5, 4, 5, 4, 6, 7, 8, 9, 8, 7, ...]
+
+msch214 (Mode 0): Centroid too high (7.0) - may be transposed or wrong mode
+  Range: [3, 11], Centroid: 7.00
+  Degrees: [4, 3, 3, 6, 6, 4, 3, 7, 7, 6, 7, 3, 7, 7, 6, ...]
+
+msch224b (Mode 0): Centroid too high (7.5) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 7.54
+  Degrees: [4, 5, 6, 5, 4, 3, 6, 7, 8, 7, 6, 7, 8, 8, 8, ...]
+
+msch224c (Mode 0): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 7.21
+  Degrees: [4, 5, 6, 5, 4, 5, 6, 5, 4, 3, 6, 7, 8, 7, 6, ...]
+
+msch229 (Mode 0): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.40
+  Degrees: [4, 4, 5, 5, 4, 3, 6, 6, 7, 6, 7, 9, 8, 7, 8, ...]
+
+msch230 (Mode 0): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.43
+  Degrees: [6, 6, 7, 8, 7, 6, 4, 4, 3, 6, 6, 7, 8, 9, 7, ...]
+
+msch242a (Mode 0): Centroid too high (7.0) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 6.97
+  Degrees: [4, 6, 6, 6, 7, 6, 9, 8, 7, 8, 6, 9, 7, 9, 8, ...]
+
+msch254a (Mode 0): Centroid too high (6.3) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.35
+  Degrees: [3, 4, 4, 6, 6, 7, 8, 6, 6, 6, 7, 6, 6, 6, 7, ...]
+
+msch302a (Mode 0): Centroid too high (7.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.00
+  Degrees: [6, 6, 7, 8, 6, 7, 6, 7, 6, 7, 9, 8, 6, 6, 6, ...]
+
+msch315 (Mode 0): Centroid too high (6.2) - may be transposed or wrong mode
+  Range: [2, 10], Centroid: 6.22
+  Degrees: [3, 4, 3, 2, 3, 4, 5, 6, 5, 4, 3, 4, 4, 3, 3, ...]
+
+msch335 (Mode 0): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 7.06
+  Degrees: [3, 3, 6, 5, 6, 7, 7, 6, 7, 8, 7, 8, 7, 6, 7, ...]
+
+msch335a (Mode 0): Centroid too high (6.7) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.74
+  Degrees: [3, 4, 5, 6, 5, 4, 3, 6, 7, 8, 9, 8, 7, 6, 6, ...]
+
+msch339 (Mode 0): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 7.28
+  Degrees: [3, 3, 6, 5, 6, 7, 7, 7, 9, 8, 10, 9, 7, 9, 8, ...]
+
+msch340 (Mode 0): Centroid too high (6.1) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.06
+  Degrees: [3, 3, 6, 5, 6, 7, 6, 7, 7, 7, 6, 9, 8, 7, 9, ...]
+
+msch341 (Mode 0): Centroid too high (6.3) - may be transposed or wrong mode
+  Range: [3, 8], Centroid: 6.31
+  Degrees: [3, 3, 6, 6, 5, 6, 7, 6, 7, 7, 8, 7, 8, 7, 6, ...]
+
+msch342 (Mode 0): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.76
+  Degrees: [3, 3, 3, 4, 6, 5, 6, 7, 7, 6, 7, 7, 6, 9, 10, ...]
+
+msch345 (Mode 0): Centroid too high (6.2) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.20
+  Degrees: [3, 3, 3, 4, 6, 4, 7, 6, 7, 7, 7, 3, 7, 8, 7, ...]
+
+msch376 (Mode 0): Centroid too high (6.5) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.54
+  Degrees: [3, 4, 4, 3, 3, 6, 5, 7, 8, 8, 7, 6, 8, 9, 9, ...]
+
+msch378 (Mode 0): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 7.18
+  Degrees: [3, 3, 4, 6, 6, 6, 7, 8, 7, 7, 7, 8, 9, 10, 9, ...]
+
+msch380 (Mode 0): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 7.11
+  Degrees: [3, 4, 3, 3, 6, 5, 6, 7, 8, 7, 6, 7, 8, 9, 8, ...]
+
+msch383 (Mode 0): Centroid too high (6.0) - may be transposed or wrong mode
+  Range: [3, 8], Centroid: 6.03
+  Degrees: [3, 4, 3, 3, 6, 5, 7, 8, 7, 8, 7, 5, 6, 7, 8, ...]
+
+msch386 (Mode 0): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 7.11
+  Degrees: [3, 7, 8, 7, 5, 7, 6, 5, 4, 7, 8, 7, 7, 8, 7, ...]
+
+msch391a (Mode 0): Centroid too high (6.7) - may be transposed or wrong mode
+  Range: [2, 10], Centroid: 6.71
+  Degrees: [3, 4, 3, 2, 4, 6, 5, 4, 6, 7, 7, 8, 7, 6, 7, ...]
+
+msch395 (Mode 0): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.43
+  Degrees: [3, 4, 3, 6, 7, 7, 7, 7, 7, 6, 7, 9, 10, 8, 8, ...]
+
+msch396 (Mode 0): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.75
+  Degrees: [3, 3, 4, 5, 6, 7, 7, 8, 7, 10, 9, 8, 8, 7, 3, ...]
+
+msch397 (Mode 0): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.75
+  Degrees: [3, 4, 5, 6, 7, 8, 8, 7, 7, 9, 10, 8, 9, 7, 7, ...]
+
+msch397b (Mode 0): Centroid too high (6.1) - may be transposed or wrong mode
+  Range: [2, 9], Centroid: 6.09
+  Degrees: [2, 3, 4, 4, 5, 6, 7, 6, 6, 7, 8, 9, 7, 9, 6, ...]
+
+msch405 (Mode 0): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [5, 10], Centroid: 6.84
+  Degrees: [5, 7, 7, 8, 7, 6, 5, 5, 6, 7, 6, 5, 7, 7, 6, ...]
+
+msch408 (Mode 0): Centroid too high (7.0) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 7.00
+  Degrees: [7, 7, 3, 3, 7, 6, 7, 7, 8, 9, 10, 10, 9, 8, 7, ...]
+
+msch409 (Mode 0): Centroid too high (6.9) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 6.91
+  Degrees: [7, 4, 6, 7, 7, 6, 7, 8, 9, 8, 7, 6, 7, 6, 7, ...]
+
+msch410 (Mode 0): Centroid too high (6.1) - may be transposed or wrong mode
+  Range: [2, 10], Centroid: 6.12
+  Degrees: [7, 7, 7, 6, 7, 8, 7, 10, 9, 8, 7, 6, 7, 7, 5, ...]
+
+msta032 (Mode 1): Centroid too high (6.1) - may be transposed or wrong mode
+  Range: [3, 9], Centroid: 6.12
+  Degrees: [6, 7, 9, 9, 9, 8, 7, 7, 7, 4, 7, 7, 7, 6, 4, ...]
+
+msta079 (Mode 1): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [3, 11], Centroid: 7.21
+  Degrees: [6, 8, 9, 10, 11, 10, 7, 9, 8, 7, 6, 6, 8, 9, 10, ...]
+
+msta083 (Mode 1): Centroid too high (6.9) - may be transposed or wrong mode
+  Range: [3, 10], Centroid: 6.90
+  Degrees: [6, 7, 8, 9, 8, 7, 6, 7, 6, 6, 5, 4, 5, 6, 8, ...]
+
+msta154 (Mode 1): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [3, 11], Centroid: 7.98
+  Degrees: [3, 7, 8, 7, 7, 6, 6, 7, 7, 9, 9, 8, 7, 8, 8, ...]
+
+msta173 (Mode 8): Centroid too low (-2.2) - may be transposed or wrong mode
+  Range: [-4, 1], Centroid: -2.17
+  Degrees: [-4, -4, -4, -3, -2, -4, -3, -1, -2, -3, -2, -2, -3, -4, -4, ...]
+
+msta515 (Mode 7): Centroid too low (-2.4) - may be transposed or wrong mode
+  Range: [-6, 2], Centroid: -2.40
+  Degrees: [-3, -4, -3, -1, -3, -6, -6, -3, -4, -3, -3, -3, 0, -1, 0, ...]
+
+mtha094 (Mode 8): Centroid too low (-2.2) - may be transposed or wrong mode
+  Range: [-4, 0], Centroid: -2.22
+  Degrees: [0, -2, -3, -4, -3, -2, -1, -2, -3]
+
+mtha128 (Mode 8): Centroid too low (-2.1) - may be transposed or wrong mode
+  Range: [-4, -1], Centroid: -2.11
+  Degrees: [-1, -2, -3, -2, -1, -4, -1, -2, -3]
+
+mtha173 (Mode 1): Centroid too high (8.2) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.22
+  Degrees: [7, 9, 10, 9, 8, 7, 9, 8, 7]
+
+mtha174 (Mode 1): Centroid too high (8.1) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.11
+  Degrees: [7, 9, 8, 10, 8, 6, 7, 8, 10]
+
+mtha175 (Mode 1): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.00
+  Degrees: [7, 9, 8, 7, 9, 7, 6, 9, 10]
+
+mtha176 (Mode 1): Centroid too high (7.0) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 7.00
+  Degrees: [7, 9, 8, 7, 8, 6, 5, 6, 7]
+
+mtha179 (Mode 1): Centroid too high (8.4) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.44
+  Degrees: [7, 8, 9, 10, 8, 9, 8, 7, 10]
+
+mtha180 (Mode 1): Centroid too high (8.4) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.44
+  Degrees: [7, 8, 9, 10, 8, 9, 8, 7, 10]
+
+mtha181 (Mode 1): Centroid too high (8.4) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.44
+  Degrees: [7, 8, 9, 10, 8, 9, 8, 7, 10]
+
+mtha183 (Mode 1): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.67
+  Degrees: [7, 8, 9, 8, 7, 6, 7, 9, 8]
+
+mtha184 (Mode 1): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.89
+  Degrees: [7, 8, 9, 8, 6, 9, 8, 7, 9]
+
+mtha185 (Mode 1): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.89
+  Degrees: [7, 8, 9, 7, 10, 9, 8, 7, 6]
+
+mtha186 (Mode 1): Centroid too high (8.1) - may be transposed or wrong mode
+  Range: [7, 10], Centroid: 8.12
+  Degrees: [7, 8, 7, 9, 10, 9, 8, 7]
+
+mtha187 (Mode 1): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.89
+  Degrees: [7, 8, 7, 6, 7, 9, 10, 9, 8]
+
+mtha189 (Mode 1): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.89
+  Degrees: [7, 6, 7, 9, 8, 9, 10, 8, 7]
+
+mtha191 (Mode 1): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [7, 6, 7, 9, 8, 7, 6, 8, 9]
+
+mtha192 (Mode 2): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.22
+  Degrees: [7, 6, 7, 8, 9, 8, 7, 6, 7]
+
+mtha193 (Mode 4): Centroid too high (6.2) - may be transposed or wrong mode
+  Range: [5, 8], Centroid: 6.22
+  Degrees: [6, 5, 6, 7, 8, 6, 7, 6, 5]
+
+mtha194 (Mode 0): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [7, 6, 7, 8, 9, 6, 7, 8, 9]
+
+mtha196 (Mode 2): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [4, 10], Centroid: 7.33
+  Degrees: [7, 6, 4, 6, 7, 8, 9, 10, 9]
+
+mtha197 (Mode 2): Centroid too high (7.3) - may be transposed or wrong mode
+  Range: [4, 10], Centroid: 7.33
+  Degrees: [7, 6, 4, 6, 7, 8, 9, 10, 9]
+
+mtha200 (Mode 2): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [4, 9], Centroid: 6.78
+  Degrees: [7, 4, 6, 7, 8, 7, 6, 7, 9]
+
+mtha201 (Mode 2): Centroid too high (6.7) - may be transposed or wrong mode
+  Range: [4, 8], Centroid: 6.67
+  Degrees: [7, 4, 6, 7, 8, 7, 6, 7, 8]
+
+mtha203 (Mode 1): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.00
+  Degrees: [6, 8, 7, 10, 9, 8, 9, 7]
+
+mtha204 (Mode 4): Centroid too high (6.8) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 6.78
+  Degrees: [5, 7, 6, 5, 6, 7, 8, 9, 8]
+
+mtha206 (Mode 2): Centroid too high (7.9) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.89
+  Degrees: [6, 7, 9, 10, 9, 8, 7, 8, 7]
+
+mtha207 (Mode 1): Centroid too high (7.4) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.44
+  Degrees: [6, 7, 9, 8, 9, 8, 7, 6, 7]
+
+mtha208 (Mode 4): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 7.22
+  Degrees: [5, 6, 8, 7, 6, 9, 8, 9, 7]
+
+mtha209 (Mode 2): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.67
+  Degrees: [6, 7, 9, 8, 7, 8, 7, 8, 9]
+
+mtha210 (Mode 1): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.67
+  Degrees: [6, 7, 9, 8, 7, 8, 6, 8, 10]
+
+mtha211 (Mode 2): Centroid too high (8.1) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.11
+  Degrees: [6, 7, 9, 7, 8, 9, 10, 9, 8]
+
+mtha215 (Mode 4): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [5, 9], Centroid: 7.22
+  Degrees: [5, 6, 7, 8, 7, 6, 9, 8, 9]
+
+mtha216 (Mode 2): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.00
+  Degrees: [6, 7, 8, 9, 8, 7, 8, 9, 10]
+
+mtha217 (Mode 4): Centroid too high (6.6) - may be transposed or wrong mode
+  Range: [5, 8], Centroid: 6.56
+  Degrees: [5, 6, 7, 8, 7, 6, 7, 6, 7]
+
+mtha218 (Mode 4): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [5, 8], Centroid: 6.44
+  Degrees: [5, 6, 7, 8, 7, 6, 7, 5, 7]
+
+mtha219 (Mode 4): Centroid too high (6.6) - may be transposed or wrong mode
+  Range: [5, 8], Centroid: 6.56
+  Degrees: [5, 6, 7, 8, 7, 6, 5, 7, 8]
+
+mtha220 (Mode 1): Centroid too high (7.2) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.25
+  Degrees: [6, 7, 8, 9, 8, 7, 6, 7]
+
+mtha221 (Mode 4): Centroid too high (6.4) - may be transposed or wrong mode
+  Range: [5, 8], Centroid: 6.44
+  Degrees: [5, 6, 7, 8, 7, 6, 5, 6, 8]
+
+mtha223 (Mode 2): Centroid too high (8.0) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 8.00
+  Degrees: [6, 7, 8, 9, 7, 8, 10, 8, 9]
+
+mtha224 (Mode 1): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 9], Centroid: 7.67
+  Degrees: [6, 7, 8, 9, 7, 8, 9, 8, 7]
+
+mtha225 (Mode 1): Centroid too high (7.7) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.67
+  Degrees: [6, 7, 8, 9, 7, 6, 7, 10, 9]
+
+mtha227 (Mode 2): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [6, 8], Centroid: 7.11
+  Degrees: [6, 7, 8, 7, 6, 7, 8, 7, 8]
+
+mtha228 (Mode 2): Centroid too high (7.1) - may be transposed or wrong mode
+  Range: [6, 8], Centroid: 7.11
+  Degrees: [6, 7, 8, 7, 6, 7, 8, 7, 8]
+
+mtha229 (Mode 1): Centroid too high (7.6) - may be transposed or wrong mode
+  Range: [6, 10], Centroid: 7.56
+  Degrees: [6, 7, 8, 6, 7, 9, 10, 7, 8]
+

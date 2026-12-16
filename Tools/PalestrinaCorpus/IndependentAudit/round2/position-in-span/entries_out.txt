@@ -1,0 +1,30 @@
+== all 1,276 movements: 45297 entries
+   Imitative True 26490  False 18807
+   all       n=45297  own classes: <=minim 36.2  semibreve 6.7  breve 12.4  longer 31.2  opening 13.5  | file RestClass: <=minim=36.2 breve=12.4 longer=31.2 movement-opening=13.5 semibreve=6.7
+   all       non-opening n=39196 median rest (quarters): lower 6 upper 6 mean 6.00; share <2q 0.06%, =2q 41.77%, <=2q 41.83%; breve-or-more 50.5%
+   all       breve+longer share of the row: 43.7 (own) 
+   imitative n=26490  own classes: <=minim 29.6  semibreve 5.8  breve 13.0  longer 35.1  opening 16.5  | file RestClass: <=minim=29.6 breve=13.0 longer=35.1 movement-opening=16.5 semibreve=5.8
+   imitative non-opening n=22112 median rest (quarters): lower 6 upper 6 mean 6.00; share <2q 0.05%, =2q 35.46%, <=2q 35.52%; breve-or-more 57.6%
+   imitative breve+longer share of the row: 48.0 (own) 
+   free      n=18807  own classes: <=minim 45.4  semibreve 7.9  breve 11.7  longer 25.8  opening 9.2  | file RestClass: <=minim=45.4 breve=11.7 longer=25.8 movement-opening=9.2 semibreve=7.9
+   free      non-opening n=17084 median rest (quarters): lower 2 upper 2 mean 2.00; share <2q 0.08%, =2q 49.93%, <=2q 50.01%; breve-or-more 41.3%
+   free      median with openings as 0: lower 2 upper 2 mean 2.00; rest-class distribution (quarters): 1:13 2:8530 4:1490 6:1639 8:554 10:1094 12:400 14:744 16:352 18:539 20:278 22:350 24:219 26:221 28:126 30:137 32:88 34:86 36:37 38:31 40:33 42:15 44:10 46:13 48:12 50:1 52:5 54:5 56:6 58:3 60:3 64:7 66:2 70:3 72:4 80:5 84:12 88:1 92:2 94:1 96:3 100:1 104:1 124:4 144:1 152:1 168:1 280:1
+   free      breve+longer share of the row: 37.5 (own) 
+   decile shares (n=43077): 18.12 11.57 9.70 9.65 7.61 10.95 8.90 8.52 7.21 7.78
+   bucket counts (n=43233): 0-2=867 2-4=2122 4-8=2473 8+=37771
+== motet excluded: 45228 entries
+   Imitative True 26444  False 18784
+   all       n=45228  own classes: <=minim 36.2  semibreve 6.7  breve 12.4  longer 31.3  opening 13.5  | file RestClass: <=minim=36.2 breve=12.4 longer=31.3 movement-opening=13.5 semibreve=6.7
+   all       non-opening n=39131 median rest (quarters): lower 6 upper 6 mean 6.00; share <2q 0.06%, =2q 41.78%, <=2q 41.85%; breve-or-more 50.5%
+   all       breve+longer share of the row: 43.7 (own) 
+   imitative n=26444  own classes: <=minim 29.7  semibreve 5.8  breve 13.0  longer 35.1  opening 16.5  | file RestClass: <=minim=29.7 breve=13.0 longer=35.1 movement-opening=16.5 semibreve=5.8
+   imitative non-opening n=22069 median rest (quarters): lower 6 upper 6 mean 6.00; share <2q 0.05%, =2q 35.48%, <=2q 35.53%; breve-or-more 57.6%
+   imitative breve+longer share of the row: 48.0 (own) 
+   free      n=18784  own classes: <=minim 45.4  semibreve 7.9  breve 11.7  longer 25.8  opening 9.2  | file RestClass: <=minim=45.4 breve=11.7 longer=25.8 movement-opening=9.2 semibreve=7.9
+   free      non-opening n=17062 median rest (quarters): lower 2 upper 2 mean 2.00; share <2q 0.08%, =2q 49.94%, <=2q 50.02%; breve-or-more 41.3%
+   free      median with openings as 0: lower 2 upper 2 mean 2.00; rest-class distribution (quarters): 1:13 2:8521 4:1486 6:1636 8:553 10:1092 12:399 14:744 16:351 18:538 20:278 22:350 24:219 26:221 28:126 30:137 32:88 34:86 36:37 38:31 40:33 42:15 44:10 46:13 48:12 50:1 52:5 54:5 56:6 58:3 60:3 64:7 66:2 70:3 72:4 80:5 84:12 88:1 92:2 94:1 96:3 100:1 104:1 124:4 144:1 152:1 168:1 280:1
+   free      breve+longer share of the row: 37.5 (own) 
+   decile shares (n=43008): 18.13 11.57 9.70 9.64 7.61 10.94 8.89 8.53 7.21 7.78
+   bucket counts (n=43164): 0-2=864 2-4=2120 4-8=2470 8+=37710
+imitation_entries.csv rows: 43753 (in movements with spans 43375)
+entries coinciding with an imitation_entries row: 43375 (flagged Imitative 26479, not 16896)

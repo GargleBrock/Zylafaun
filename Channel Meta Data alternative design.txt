@@ -1,0 +1,141 @@
+I’m GitHub Copilot.
+Agreed: these should be first-class abstractions with a unified query shape. Design outline (no code):
+Unifying contract
+    • Query inputs
+        ? Channel identity (index or handle).
+        ? Metered time position (use StartPositionEx to avoid quantization ambiguity).
+        ? Mode/context: Composition vs Performance (affects routing/instrument overlays and visibility).
+        ? Optional branch/layer scope if multiple lateral branches exist.
+    • Query outputs
+        ? Typed value plus provenance:
+            ? Value payload (clef, function/role, tessitura, instrument mapping).
+            ? Effective range [from, to) for caching/UI highlight.
+            ? Source (channel-local vs inherited deep node vs overlay).
+            ? Confidence/priority if multiple sources could apply.
+        ? Null/None when not defined; include default resolution notes.
+Abstraction as first-class
+    • Treat Clef, Function, Tessitura, Instrument as abstractions owned by Sheaf/Channels, not raw fields.
+    • Each abstraction supplies a piecewise timeline (events or segments) evaluated with nearest-left semantics.
+    • Each abstraction implements a common “evaluate at position” behavior; typed adapters expose unified GetXxxAt(t) APIs.
+Where to put the APIs
+    • Facade on Composition: centralized, easy to test and cache; accepts channelId + StartPositionEx.
+    • ChannelMetadata convenience methods that delegate to Composition (for discoverability).
+    • Do not bury logic in UI lanes; keep it queryable headless.
+Resolution order (deterministic)
+    • Channel-local overrides (surface timelines for the channel).
+    • Direct deep ancestors in SourceDeepChannels order (closest first).
+    • Foundation/global defaults.
+    • Performance overlays can override any of the above when mode=Performance (instrument mappings, articulation routes).
+    • Always return provenance describing which layer won.
+Clef specifics
+    • Model as piecewise-constant timeline (clef, optional 8va/15ma shifts).
+    • Purely notational; performance independent.
+    • Include suggestion pipeline: compute suggestions from recent pitch density/tessitura to aid edits, but suggestion is not returned by GetClefAt(t) unless explicitly configured.
+Tessitura specifics
+    • Two layers:
+        ? Hard bounds: minPitch/maxPitch (persistent limits).
+        ? Soft tendencies: section-scoped distributions or preferred ranges.
+    • Representation
+        ? Hard bounds: pair of numeric curves or a single range timeline.
+        ? Soft: distribution ID per section, or parameterized profile (center, spread, skew).
+    • Query returns both: hard range and optional preference descriptor.
+Function (role) specifics
+    • Piecewise-constant categorical timeline: Melody, CounterMelody, BassLine, etc.
+    • Optional confidence or priority if multiple sources contribute.
+    • Role can influence generator heuristics but query remains pure.
+Instrument (performance) specifics
+    • Overlay layer(s) per channel: instrument definition, articulation map, routing (out bus, MIDI ch/program).
+    • Time-sliced mapping: allow instrument changes.
+    • Query returns instrument identity, articulation context (if any), and routing. In Composition mode it may return planned instrument; in Performance mode the active rig mapping.
+Common timeline semantics
+    • Nearest-left semantics for categorical values; for numeric ranges use segment containment.
+    • Anchors take precedence at or before t; if no earlier anchor, use default layer.
+    • Return effective interval so UI can highlight region and caching can store results efficiently.
+Caching and invalidation
+    • Cache by (channelId, abstractionKind, position bucket).
+    • Invalidate on:
+        ? Abstraction edit (timeline changed).
+        ? Structure change (deep node edits that affect inheritance).
+        ? Mode switch Composition?Performance.
+    • Expose change notifications so views can update efficiently.
+Edge cases and policies
+    • Multiple lateral branches: require branch context or define a merge policy (e.g., prefer branch aligned with current selection).
+    • Missing data: return defaults plus provenance (e.g., “Foundation default clef”).
+    • Conflicts: resolve by priority order; include winner and contenders for diagnostics.
+Testing strategy
+    • Unit tests per abstraction: constant segments, boundaries, gaps, inheritance.
+    • Integration tests combining deep structure inheritance + overlays.
+    • Determinism: given inputs and registry state, results must be stable.
+Migration path from Parameters-bag
+    • Start by wrapping existing Parameters entries with typed evaluators.
+    • Gradually move to typed abstraction timelines stored in the composition’s function-curve registry (reuse for numeric parts like tessitura min/max).
+    • Keep unified facade stable as internals evolve.
+Why this works
+    • One query shape, typed results, and provenance support predictable behavior and efficient UI.
+    • Abstractions stay composable, testable, and mode-aware without bleeding UI concerns into the model.
+
+
+Implementation outline for GetClefAt(t) (no code):
+
+Purpose
+    • Return the effective clef for a given channel at a metered position t, plus provenance and effective range if needed.
+Inputs/outputs
+    • Inputs: channelId (or ChannelMetadata), StartPositionEx t, mode (Composition or Performance), optional branch/layer context if lateral branches exist.
+    • Output: clef value (e.g., Treble, Bass, Alto, Tenor, Percussion, with optional 8va/15ma shifts), provenance (where it came from), and effective interval [from, to) for caching/UI highlighting.
+Data model
+    • Represent clef changes as a piecewise-constant timeline per channel:
+        ? Change list: sorted anchors (StartPositionEx, Clef, optional priority).
+        ? Nearest-left semantics: the most recent anchor at or before t is active until the next anchor.
+    • Storage location:
+        ? Channel-local “Clef” abstraction timeline for surface channels.
+        ? Optional deep-structure “ClefPolicy” timeline usable as a fallback/suggestion.
+        ? Foundation/global default used if nothing else applies.
+    • Provenance metadata per resolved value: Layer = {ChannelOverride, DeepAncestor, FoundationDefault}, SourceId, From/To.
+Resolution order
+    1. Channel-local override for the exact channel.
+    2. Deep ancestor sources for that surface channel (walk SourceDeepChannels, nearest/closest first or by explicit priority).
+    3. Foundation/global default (composition-wide default clef for pitched channels, percussion clef for indefinite-pitch).
+    • Performance overlays normally do not override clef (notation concern); keep Composition as authoritative unless you explicitly want score/parts differences.
+Algorithm (per query)
+    • Select the lateral branch context if applicable; otherwise use main.
+    • Lookup channel-local clef timeline:
+        ? Binary-search the anchor list to find the anchor at or before t.
+        ? If found, return that clef; compute effective range from this anchor to the next anchor (or piece end).
+    • If not found, walk deep sources:
+        ? For each ancestor, query its clef timeline similarly.
+        ? Choose the first match by proximity/priority.
+    • If still not found, return composition default based on channel kind (PitchSurface ? Treble/Bass heuristic; IndefinitePitchSurface ? Percussion).
+    • Package result with provenance and effective interval.
+Defaults and heuristics
+    • Composition default can be instrument- or tessitura-aware:
+        ? If tessitura known, pick the clef minimizing ledger lines around the typical range.
+        ? Otherwise use a static default per role/instrument (e.g., BassLine ? Bass clef).
+    • Suggestions are not the same as results:
+        ? Keep “suggested clef” as an auxiliary computation so GetClefAt(t) stays deterministic based on explicit data; UI can surface suggestions separately.
+Performance and caching
+    • Keep clef timelines sorted; O(log N) binary search per query.
+    • Cache last result per (channelId, branch, position bucket) with effective [from, to) so scrolling within the same segment avoids re-search.
+    • Invalidate caches on:
+        ? Clef anchor edits for the channel or relevant ancestors.
+        ? Structure changes that modify SourceDeepChannels.
+        ? Mode change if your policy ever lets Performance overlays affect clef (default: no).
+Editing semantics
+    • Edits insert or remove anchors; anchors snap to StartPositionEx.
+    • Validate against conflicts:
+        ? If multiple deep sources yield different clefs at t, apply a deterministic tie-breaker (closest ancestor, explicit priority, or “first-in-chain”).
+    • Provide bulk operations (apply clef for a section; clear all clef anchors for a channel).
+Edge cases
+    • Exactly at an anchor: use the anchor at t (nearest-left).
+    • No measures or undefined meter at t: return default with provenance “Undefined timeline”.
+    • Lateral branches: require branch in context; if not provided, prefer the branch of current selection or main branch policy.
+Testing
+    • Unit tests for nearest-left resolution, boundary conditions, no-anchors, conflicting deep sources, and effective range math.
+    • Integration tests where deep structure provides clef policy and surface overrides it mid-piece.
+Serialization/persistence
+    • Store clef timelines with composition alongside other abstractions.
+    • Use stable identifiers for clef values and allow future expansion (e.g., 8va, percussion variants).
+Why this fits the unified query model
+    • Same evaluate-at-position pattern as other abstractions.
+    • Clear precedence rules and provenance.
+    • Efficient, deterministic, and editor-friendly.
+

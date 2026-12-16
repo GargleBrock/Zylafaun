@@ -1,0 +1,45 @@
+
+V1 overlap-closed: samples 480670; full ensemble 83.22%; one resting 9.99%; two+ resting 6.79%
+  reduced sections 1678 (exactly matching a file row: 1 of the file's 1805); median 20 q; p90 33; max 224
+  resting appearances: tenor=957, bass=944, cant=515, calto=399, barit=53, bass 1=2
+  4-of-5 326, 3-of-4 319; consecutive reduced sections 728, different subset 610 = 83.79%
+
+V2 overlap-open: samples 480670; full ensemble 80.76%; one resting 11.66%; two+ resting 7.57%
+  reduced sections 1805 (exactly matching a file row: 1805 of the file's 1805); median 20 q; p90 33; max 224
+  resting appearances: bass=1022, tenor=1019, cant=549, calto=429, barit=62, bass 1=2
+  4-of-5 353, 3-of-4 344; consecutive reduced sections 842, different subset 706 = 83.85%
+
+V3 onset-in-halo: samples 480670; full ensemble 73.88%; one resting 16.12%; two+ resting 10.00%
+  reduced sections 2298 (exactly matching a file row: 0 of the file's 1805); median 20 q; p90 32; max 187
+  resting appearances: bass=1259, tenor=1204, cant=703, calto=511, barit=80, bass 1=2, treble=1
+  4-of-5 496, 3-of-4 499; consecutive reduced sections 1276, different subset 1056 = 82.76%
+
+V4 onset-or-sound: samples 480670; full ensemble 76.22%; one resting 14.98%; two+ resting 8.80%
+  reduced sections 2229 (exactly matching a file row: 0 of the file's 1805); median 20 q; p90 32; max 187
+  resting appearances: bass=1240, tenor=1180, cant=667, calto=498, barit=80, bass 1=2
+  4-of-5 472, 3-of-4 477; consecutive reduced sections 1212, different subset 995 = 82.10%
+
+V5 both-sides: samples 480670; full ensemble 58.31%; one resting 25.63%; two+ resting 16.06%
+  reduced sections 4977 (exactly matching a file row: 0 of the file's 1805); median 20 q; p90 30; max 128
+  resting appearances: bass=2653, tenor=2344, cant=1569, calto=1160, barit=123, bass 1=5, treble=4, countertenor=1
+  4-of-5 1255, 3-of-4 1276; consecutive reduced sections 3785, different subset 3254 = 85.97%
+
+V7 discrete: sounds at some sample within one bar of samples either side: samples 480670; full ensemble 82.18%; one resting 10.76%; two+ resting 7.05%
+  reduced sections 1813 (exactly matching a file row: 50 of the file's 1805); median 20 q; p90 32; max 224
+  resting appearances: bass=1025, tenor=1020, cant=551, calto=431, barit=61, bass 1=2
+  4-of-5 352, 3-of-4 344; consecutive reduced sections 848, different subset 713 = 84.08%
+
+V9a gap-bridging: sounding at t, or t in a rest shorter than or equal to one bar (<= 1536) between two notes: samples 480670; full ensemble 51.49%; one resting 29.57%; two+ resting 18.93%
+  reduced sections 5676 (exactly matching a file row: 0 of the file's 1805); median 20 q; p90 30; max 128
+  resting appearances: bass=3010, tenor=2588, cant=1801, calto=1312, barit=148, bass 1=6, treble=4, countertenor=1
+  4-of-5 1473, 3-of-4 1480; consecutive reduced sections 4462, different subset 3850 = 86.28%
+
+V9d gap-bridging (<= 1536), plus one-bar halo before the first note and after the last: samples 480670; full ensemble 53.42%; one resting 29.57%; two+ resting 17.02%
+  reduced sections 5478 (exactly matching a file row: 0 of the file's 1805); median 20 q; p90 30; max 128
+  resting appearances: bass=2876, tenor=2410, cant=1666, calto=1195, barit=146, bass 1=5, treble=3
+  4-of-5 1479, 3-of-4 1478; consecutive reduced sections 4280, different subset 3673 = 85.82%
+
+SUBSET_SPANS.CSV: rows 1805 (DurQuarters < 16: 0); median 20 q; p90 33; max 224
+resting appearances: bass=1022, tenor=1018, cant=549, calto=429, barit=62, Bass 1=2, Tenor=1
+reductions: 4-of-5=353, 3-of-4=344, 2-of-4=224, 3-of-5=183, 5-of-6=177, 4-of-6=156, 4-of-8=95, 2-of-5=82, 3-of-6=63, 2-of-3=59, 2-of-6=19, 6-of-7=15, 2-of-8=9, 7-of-8=8, 3-of-8=6, 6-of-8=6, 5-of-7=4, 4-of-7=2
+consecutive reduced sections: 842, different subset 706 = 83.85%

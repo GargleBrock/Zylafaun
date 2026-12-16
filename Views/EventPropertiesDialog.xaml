@@ -1,0 +1,211 @@
+﻿<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.EventPropertiesDialog"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+ xmlns:help="clr-namespace:Zylafaun.Views.Help"
+ xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+ Width="520" SizeToContent="Height"
+ Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+ CornerButtonMode="MinusClose"
+ DialogTitle="Event Data">
+
+ <dialogs:DialogLiteWindow.Resources>
+  <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+  <!-- The two section tabs, drawn as tabs standing on the content panel: each
+       is a plate outlined on its top and two sides in ZyPassiveOutline, and
+       the SELECTED one drops its bottom edge and overlaps the panel's top
+       outline by 1px, so the tab and the panel below it read as one shape.
+       The selected label is LightTeal, an unselected label the dialog's
+       standard near-white. The Annotations tab is never disabled: on an event
+       with no record it says so (D138 second amendment). -->
+  <Style TargetType="TabItem">
+   <Setter Property="Background" Value="{StaticResource ZyWndBackground}" />
+   <Setter Property="Foreground" Value="#FFEEEEEE" />
+   <Setter Property="FontFamily" Value="Consolas" />
+   <Setter Property="FontSize" Value="12" />
+   <Setter Property="Padding" Value="16,5" />
+   <Setter Property="Margin" Value="0,3,3,0" />
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="TabItem">
+      <Border x:Name="TabPlate"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{StaticResource ZyPassiveOutline}"
+              BorderThickness="1,1,1,0"
+              CornerRadius="3,3,0,0"
+              Padding="{TemplateBinding Padding}"
+              SnapsToDevicePixels="True"
+              UseLayoutRounding="True">
+       <ContentPresenter x:Name="TabLabel"
+                         ContentSource="Header"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         TextBlock.Foreground="{TemplateBinding Foreground}" />
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsSelected" Value="True">
+        <!-- Stands 3px taller than its neighbors and reaches 1px down over the
+             content panel's outline, which is what joins the two shapes. -->
+        <Setter Property="Margin" Value="0,0,3,-1" />
+        <Setter Property="Panel.ZIndex" Value="1" />
+        <Setter TargetName="TabPlate" Property="Background" Value="#FF2A2A2A" />
+        <Setter Property="Foreground" Value="{StaticResource LightTeal}" />
+       </Trigger>
+       <MultiTrigger>
+        <MultiTrigger.Conditions>
+         <Condition Property="IsMouseOver" Value="True" />
+         <Condition Property="IsSelected" Value="False" />
+         <Condition Property="IsEnabled" Value="True" />
+        </MultiTrigger.Conditions>
+        <Setter TargetName="TabPlate" Property="Background" Value="#FF3A3A3C" />
+       </MultiTrigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="TabPlate" Property="Background" Value="{StaticResource ZyWndBackground}" />
+        <Setter Property="Foreground" Value="{StaticResource ZyPassiveOutline}" />
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </dialogs:DialogLiteWindow.Resources>
+
+ <Grid Margin="6,8,6,6">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="*" />
+  </Grid.RowDefinitions>
+
+  <!-- BorderThickness/BorderBrush draw the content panel the tabs stand on;
+       the stock TabControl template puts that panel under the tab strip and
+       stretches whatever the selected tab holds across the whole of it. -->
+  <TabControl x:Name="SectionTabs" Grid.Row="0"
+   Background="#FF2A2A2A"
+   BorderBrush="{StaticResource ZyPassiveOutline}"
+   BorderThickness="1"
+   Padding="0"
+   UseLayoutRounding="True"
+   SnapsToDevicePixels="True">
+
+  <TabItem x:Name="PropertiesTab" Header="Properties"
+   help:HelpCard.Title="Properties"
+   help:HelpCard.Text="Holds the event this window was opened on — the one note, rest, or artifact named by its own fields below — and is where that event is changed: its type, its pitch, its velocity, its ties, and its duration.&#10;&#10;The lines under the fields cannot be edited. Channel gives the event's channel number, then the channel's name when it has one (Channel: 3, Violoncello); Measure, Offset and Duration follow.&#10;&#10;An edit here reaches the note in the piano roll as soon as it is made, and each edit is one step Ctrl+Z takes back, with everything it caused.&#10;&#10;Opened from the right-click menu's Properties with several events selected, it shows the group instead: only the Type list, and how many notes, chords, rests and artifacts are selected, on which channels (each by its number and its name) and in which measures. A kind picked in the Type list changes every selected event. A note or a chord becomes a rest or an artifact of the same length, and a note tied over bar lines goes whole. A rest or an artifact becomes a note at the pitch of the note before it on its channel. With no note before it, it takes the pitch of the first note after it; with no note on its channel at all, middle C. The status line says how many changed.&#10;&#10;It never edits the Annotations tab's record, which nothing in this window can edit.">
+  <ScrollViewer
+   VerticalScrollBarVisibility="Auto"
+   HorizontalScrollBarVisibility="Disabled"
+   Background="#FF2A2A2A"
+   MinHeight="236"
+   Margin="0">
+   <StackPanel Margin="8,6">
+
+    <!-- ═══ Editable area ═══ -->
+    <Grid x:Name="EditableGrid">
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+     </Grid.ColumnDefinitions>
+     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+     </Grid.RowDefinitions>
+
+     <!-- Type -->
+     <TextBlock Grid.Row="0" Grid.Column="0" Text="Type:" FontFamily="Consolas" FontSize="12"
+      Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,3" />
+     <controls:DropList x:Name="TypeCombo" Grid.Row="0" Grid.Column="1" Margin="8,3" FontFamily="Consolas"
+      FontSize="12" HorizontalAlignment="Stretch" />
+
+     <!-- Pitch -->
+     <TextBlock Grid.Row="1" Grid.Column="0" Text="Pitch:" FontFamily="Consolas" FontSize="12"
+      Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,3" />
+     <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="8,3">
+      <TextBox x:Name="PitchBox" Width="48" FontFamily="Consolas" FontSize="12"
+       VerticalAlignment="Center" />
+      <TextBlock x:Name="PitchLabel" FontFamily="Consolas" FontSize="12"
+       Foreground="#FFAAAAAA" VerticalAlignment="Center" Margin="6,0,0,0" />
+     </StackPanel>
+
+     <!-- Velocity -->
+     <TextBlock Grid.Row="2" Grid.Column="0" Text="Velocity:" FontFamily="Consolas" FontSize="12"
+      Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,3" />
+     <TextBox x:Name="VelocityBox" Grid.Row="2" Grid.Column="1" Width="48" Margin="8,3"
+      FontFamily="Consolas" FontSize="12" HorizontalAlignment="Left" />
+
+     <!-- Ties -->
+     <TextBlock Grid.Row="3" Grid.Column="0" Text="Tied:" FontFamily="Consolas" FontSize="12"
+      Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,3" />
+     <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="8,3">
+      <CheckBox x:Name="TiedLeftCheck" Content="Left" FontFamily="Consolas" FontSize="12"
+       Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,0,12,0" />
+      <CheckBox x:Name="TiedRightCheck" Content="Right" FontFamily="Consolas" FontSize="12"
+       Foreground="#FFEEEEEE" VerticalAlignment="Center" />
+      <!-- Shown instead of the tie checkboxes for a-metric-channel events: their
+           bar-line split is offset bookkeeping, not a real tie. -->
+      <TextBlock x:Name="AmetricEventLabel" Text="Ametric Event" FontFamily="Consolas" FontSize="12"
+       Foreground="#FF1DDDE0" VerticalAlignment="Center" Visibility="Collapsed" />
+     </StackPanel>
+    </Grid>
+
+    <!-- Separator -->
+    <Separator Margin="0,6" Background="#FF444444" />
+
+    <!-- ═══ Read-only area ═══ -->
+    <TextBlock x:Name="ReadOnlyBlock"
+     TextWrapping="Wrap"
+     FontFamily="Consolas"
+     FontSize="12"
+     Foreground="#FFEEEEEE" />
+
+    <!-- Duration buttons: kept on a single horizontal lane (not wrapped). -->
+    <StackPanel x:Name="DurationButtonsPanel" Orientation="Horizontal"
+     HorizontalAlignment="Center" Margin="0,4,0,0" />
+
+   </StackPanel>
+  </ScrollViewer>
+  </TabItem>
+
+  <!-- ═══ Annotations tab: the D124 role record and provenance, read-only ═══ -->
+  <!-- The tab's help card is CONTEXT-SPECIFIC (D292): its text is generated in
+       PopulateNoteAnnotationsTab from the entries the current event actually
+       shows — one bold heading per entry, an indented description of the
+       displayed value under each — so no Text is authored here, and
+       IsGenerated turns the card's ✎ editor off. -->
+  <TabItem x:Name="NoteAnnotationsTab" Header="Annotations"
+   help:HelpCard.Title="Annotations"
+   help:HelpCard.SuppressionKey="event-annotations-tab"
+   help:HelpCard.IsGenerated="True">
+  <!-- NoWrap is deliberate: a wrapped line changes the block's height from event
+       to event, which moves every value's screen position and resizes the window
+       (his reading order, 2026-09-06). The window is sized so the longest written
+       line fits; the Auto bar appears only if some future record exceeds it. -->
+  <!-- The host is a FlowDocumentScrollViewer, not a TextBlock, so the text can be
+       selected with the pointer and copied from the right-click menu (D429, his
+       order 2026-11-02; the Properties tab is untouched). After each fill the
+       document's PageWidth is set to its longest line (FitAnnotationsPageWidth),
+       which keeps the lines unwrapped exactly as the TextBlock did; the one huge
+       column keeps the document from flowing into two. -->
+  <FlowDocumentScrollViewer x:Name="NoteAnnotationsViewer"
+   VerticalScrollBarVisibility="Auto"
+   HorizontalScrollBarVisibility="Auto"
+   IsToolBarVisible="False"
+   Background="#FF2A2A2A"
+   MinHeight="236"
+   Margin="0">
+   <FlowDocument x:Name="NoteAnnotationsDocument"
+    PagePadding="8,6"
+    ColumnWidth="99999"
+    ColumnGap="0"
+    FontFamily="Consolas"
+    FontSize="12"
+    Foreground="#FFEEEEEE"
+    Background="#FF2A2A2A"
+    TextAlignment="Left">
+    <Paragraph x:Name="NoteAnnotationsParagraph" Margin="0" />
+   </FlowDocument>
+  </FlowDocumentScrollViewer>
+  </TabItem>
+
+  </TabControl>
+ </Grid>
+</dialogs:DialogLiteWindow>

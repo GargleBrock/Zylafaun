@@ -1,0 +1,294 @@
+#!/bin/bash
+# Refuses any commit that would put personal identity into the repository, or
+# whose staged text files carry character-encoding damage.
+# Installed by Tools/install-git-hooks.ps1 into the shared .git/hooks, where it
+# covers every worktree, because they all share one .git directory.
+#
+# This file is TRACKED and will be published, so it deliberately contains no
+# personal information. The terms it searches for live in
+#
+#     <git-common-dir>/identity-guard.patterns
+#
+# which is inside .git and therefore never published. The installer generates that
+# file from the machine's own git identity and user name.
+#
+# Five checks:
+#   1. The identity the commit would be recorded under.
+#   2. The staged content of every added, copied, modified or renamed file, in plain
+#      bytes AND in UTF-16. UTF-16 matters: image creator metadata and MSBuild logs
+#      store text that way, invisible to an ordinary text search.
+#   3. The file names themselves.
+#   4. Character encoding of the staged text files, via
+#      Tools/repair-encoding.ps1 -Staged (report-only; the hook never rewrites a
+#      file). Either fault - a Windows-1252 file, or double-encoded UTF-8 - refuses
+#      the commit, so encoding damage can never enter history and the merge-time
+#      whole-repository scan stays a formality.
+#   5. The float ledger of ruling D391 (Tests/Zylafaun.Tests/FloatUsageLedgerTests.cs):
+#      the staged .cs files are scanned in shell, no build, for float outside the
+#      audio path that is not on the ledger's pending list, and for pending entries
+#      that no longer use float. The same two checks the test makes, at commit time.
+#
+# To commit anyway (there is rarely a good reason): git commit --no-verify
+
+set -u
+
+# The public pseudonym. Not personal information — safe to keep in a tracked file.
+EXPECTED_NAME='GargleBrock'
+EXPECTED_EMAIL='136826653+GargleBrock@users.noreply.github.com'
+
+COMMON_DIR=$(git rev-parse --git-common-dir)
+PATTERN_FILE="$COMMON_DIR/identity-guard.patterns"
+
+FAIL=0
+RED=''
+RESET=''
+if [ -t 2 ]; then RED=$'\033[31m'; RESET=$'\033[0m'; fi
+
+fail_header() {
+    if [ "$FAIL" -eq 0 ]; then
+        echo >&2
+        echo "${RED}COMMIT REFUSED.${RESET}" >&2
+        echo >&2
+    fi
+    FAIL=1
+}
+
+# ---------------------------------------------------------------- 1. identity
+check_ident() {
+    local role="$1" ident="$2"
+    case "$ident" in
+        "$EXPECTED_NAME <$EXPECTED_EMAIL>"*) ;;
+        *)
+            fail_header
+            # git var returns "Name <email> <epoch> <timezone>" — drop the last two fields.
+            echo "  The $role of this commit would be recorded as:" >&2
+            echo "      ${ident% * *}" >&2
+            echo "  It must be: $EXPECTED_NAME <$EXPECTED_EMAIL>" >&2
+            echo >&2
+            echo "  Fix it by running, from the repository:" >&2
+            echo "      powershell -ExecutionPolicy Bypass -File Tools\\install-git-hooks.ps1" >&2
+            echo >&2
+            echo "  That setting lives in .git/config, which a fresh clone does not carry." >&2
+            echo >&2
+            ;;
+    esac
+}
+check_ident author    "$(git var GIT_AUTHOR_IDENT)"
+check_ident committer "$(git var GIT_COMMITTER_IDENT)"
+
+# ------------------------------------------------------- 2 and 3. staged files
+if [ ! -f "$PATTERN_FILE" ]; then
+    echo >&2
+    echo "  pre-commit: no pattern file at $PATTERN_FILE" >&2
+    echo "  Content is NOT being checked for personal information. To enable it:" >&2
+    echo "      powershell -ExecutionPolicy Bypass -File Tools\\install-git-hooks.ps1" >&2
+    echo >&2
+else
+    # Line 1 is the plain-byte alternation, line 2 the UTF-16LE alternation.
+    PLAIN=$(sed -n '1p' "$PATTERN_FILE")
+    UTF16=$(sed -n '2p' "$PATTERN_FILE")
+
+    if [ -n "$PLAIN" ]; then
+        while IFS= read -r -d '' path; do
+
+            if printf '%s' "$path" | grep -qE "$PLAIN"; then
+                fail_header
+                echo "  The file NAME contains identifying text:" >&2
+                echo "      $path" >&2
+                echo >&2
+                continue
+            fi
+
+            hits=$(git show ":$path" 2>/dev/null | grep -aoE "$PLAIN" | sort -u | tr '\n' ' ')
+            hits16=''
+            [ -n "$UTF16" ] && hits16=$(git show ":$path" 2>/dev/null | grep -aoP "$UTF16" | tr -d '\000' | sort -u | tr '\n' ' ')
+
+            if [ -n "$hits" ] || [ -n "$hits16" ]; then
+                fail_header
+                echo "  $path" >&2
+                [ -n "$hits" ]   && echo "      contains: $hits" >&2
+                [ -n "$hits16" ] && echo "      contains (UTF-16): $hits16" >&2
+                case "$path" in
+                    *.png|*.jpg|*.jpeg|*.gif|*.tif|*.tiff|*.webp)
+                        echo "      This is an image. The text is almost certainly in its embedded" >&2
+                        echo "      creator metadata, which you cannot see by opening the picture." >&2
+                        echo "      Strip the metadata before committing — the editor that exported" >&2
+                        echo "      it wrote that in without asking." >&2
+                        ;;
+                esac
+                echo >&2
+            fi
+
+        done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+    fi
+fi
+
+# -------------------------------------------------------- 4. encoding damage
+# Only pay the powershell start-up cost when a staged file has a text extension.
+# The extension list mirrors $textExt in Tools/repair-encoding.ps1.
+if git diff --cached --name-only --diff-filter=ACMR |
+   grep -qiE '\.(md|cs|xaml|json|ps1|txt|csv|xml|config|yml|sln|csproj|py|pl)$'; then
+    TOPLEVEL=$(git rev-parse --show-toplevel)
+    ENC_TOOL="$TOPLEVEL/Tools/repair-encoding.ps1"
+    if [ -f "$ENC_TOOL" ]; then
+        ENC_OUT=$(powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+                  -File "$ENC_TOOL" -Staged 2>&1)
+        if [ $? -ne 0 ]; then
+            fail_header
+            echo "  A staged text file carries character-encoding damage:" >&2
+            printf '%s\n' "$ENC_OUT" | sed 's/^/      /' >&2
+            echo >&2
+            echo "  Repair it, restage, and commit again:" >&2
+            echo "      powershell -ExecutionPolicy Bypass -File Tools\\repair-encoding.ps1 -Apply" >&2
+            echo "      git add <the repaired files>" >&2
+            echo >&2
+        fi
+    fi
+fi
+
+# ----------------------------------------------------------- 5. float ledger
+# Ruling D391: double is the floating-point type; float only in the audio path.
+# Tests/Zylafaun.Tests/FloatUsageLedgerTests.cs is the ledger. Its AudioPath and
+# PendingConversion arrays are the two lists, read from the file here so there is
+# one source of truth. This is the same scan that test makes, in shell, on the
+# STAGED .cs files only, so no build is paid for. The cost is one git call when no
+# .cs file is staged, and a handful more otherwise (one git grep over the staged
+# files; one more over the pending list when the ledger itself is staged). The
+# list look-ups are plain bash, no processes. A branch without the ledger skips it.
+LEDGER='Tests/Zylafaun.Tests/FloatUsageLedgerTests.cs'
+STAGED_CS=''
+DELETED_CS=''
+while IFS=$'\t' read -r status p1 p2; do
+    path="${p2:-$p1}"                      # a rename or copy names old then new
+    case "$path" in *.cs) ;; *) continue ;; esac
+    case "$status" in
+        D*) DELETED_CS="$DELETED_CS$path"$'\n' ;;
+        *)  STAGED_CS="$STAGED_CS$path"$'\n' ;;
+    esac
+done < <(git diff --cached --name-status --diff-filter=ACMRD -- '*.cs')
+
+ledger_text=''
+if [ -n "$STAGED_CS$DELETED_CS" ]; then
+    ledger_text=$(git show ":$LEDGER" 2>/dev/null)
+    [ -z "$ledger_text" ] && [ -f "$LEDGER" ] && ledger_text=$(cat "$LEDGER")
+fi
+if [ -n "$ledger_text" ]; then
+
+    # The quoted paths of one array, from its "<name> =" line to the closing "};".
+    ledger_list() {
+        printf '%s\n' "$2" | awk -v name="$1" '
+            $0 ~ name" =" { f = 1 }
+            f && /};/     { f = 0 }
+            f { s = $0
+                while (match(s, /"[^"]+"/)) {
+                    print substr(s, RSTART + 1, RLENGTH - 2)
+                    s = substr(s, RSTART + RLENGTH)
+                }
+            }'
+    }
+    AUDIO=$(ledger_list AudioPath "$ledger_text")
+    PENDING=$(ledger_list PendingConversion "$ledger_text")
+
+    # Membership of a line in a newline-separated list; no process is started.
+    in_list() { case $'\n'"$2"$'\n' in *$'\n'"$1"$'\n'*) return 0 ;; esac; return 1; }
+    in_audio_path() {
+        local p="$1" z
+        for z in $AUDIO; do
+            case "$z" in
+                */) case "$p" in "$z"*) return 0 ;; esac ;;
+                *)  [ "$p" = "$z" ] && return 0 ;;
+            esac
+        done
+        return 1
+    }
+
+    # Of the given paths, those whose STAGED content uses float on a CODE line: one
+    # git grep over the index, then the test's own filter — a line that starts with a
+    # comment is skipped, a trailing comment is cut, and the keyword must survive.
+    staged_using_float() {
+        [ $# -eq 0 ] && return 0
+        git grep --cached -I -n -E '(^|[^A-Za-z0-9_])float([^A-Za-z0-9_]|$)' -- "$@" 2>/dev/null \
+            | awk '{
+                split($0, h, ":"); path = h[1]
+                line = substr($0, length(h[1]) + length(h[2]) + 3)
+                sub(/\r$/, "", line); sub(/^[ \t]+/, "", line)
+                if (line ~ /^(\/\/|\*|\/\*)/) next
+                sub(/\/\/.*$/, "", line)
+                if (line ~ /(^|[^A-Za-z0-9_])float([^A-Za-z0-9_]|$)/ && !(path in seen)) {
+                    seen[path] = 1; print path
+                }
+              }'
+    }
+
+    offenders=''
+    stale=''
+    struck=''
+    ledger_staged=0
+    in_list "$LEDGER" "$STAGED_CS" && ledger_staged=1
+
+    # Every staged .cs file: float where it is not allowed, or a listed file now clean.
+    # shellcheck disable=SC2086
+    FLOAT_STAGED=$(staged_using_float $STAGED_CS)
+    while IFS= read -r path; do
+        [ -z "$path" ] && continue
+        [ "$path" = "$LEDGER" ] && continue
+        if in_list "$path" "$FLOAT_STAGED"; then
+            in_audio_path "$path" || in_list "$path" "$PENDING" || offenders="$offenders      $path"$'\n'
+        elif in_list "$path" "$PENDING"; then
+            stale="$stale      $path"$'\n'
+        fi
+    done <<< "$STAGED_CS"
+
+    # A deleted file that is still listed must be struck.
+    while IFS= read -r path; do
+        [ -n "$path" ] && in_list "$path" "$PENDING" && stale="$stale      $path"$'\n'
+    done <<< "$DELETED_CS"
+
+    # When the ledger itself is staged: every listed file must still use float, and a
+    # line struck since the last commit must name a file that is now free of it.
+    if [ "$ledger_staged" -eq 1 ]; then
+        OLD_PENDING=$(ledger_list PendingConversion "$(git show "HEAD:$LEDGER" 2>/dev/null)")
+        # shellcheck disable=SC2086
+        FLOAT_PENDING=$(staged_using_float $PENDING $OLD_PENDING)
+        while IFS= read -r p; do
+            [ -n "$p" ] && ! in_list "$p" "$FLOAT_PENDING" && stale="$stale      $p"$'\n'
+        done <<< "$PENDING"
+        while IFS= read -r p; do
+            [ -z "$p" ] && continue
+            in_list "$p" "$PENDING" && continue
+            in_list "$p" "$FLOAT_PENDING" && struck="$struck      $p"$'\n'
+        done <<< "$OLD_PENDING"
+    fi
+
+    if [ -n "$offenders" ]; then
+        fail_header
+        echo "  D391: double is the floating-point type; float only in the audio path." >&2
+        echo "  These staged files use float and are on neither list in $LEDGER:" >&2
+        printf '%s' "$offenders" | sort -u >&2
+        echo "  New code: use double. A converted file: finish converting it. A file" >&2
+        echo "  deliberately left for later: add it to PendingConversion in that test." >&2
+        echo >&2
+    fi
+    if [ -n "$stale" ]; then
+        fail_header
+        echo "  These PendingConversion entries in $LEDGER no longer use float" >&2
+        echo "  (converted, moved, or deleted). Strike them from the list:" >&2
+        printf '%s' "$stale" | sort -u >&2
+        echo >&2
+    fi
+    if [ -n "$struck" ]; then
+        fail_header
+        echo "  These files were struck from PendingConversion in $LEDGER but still use" >&2
+        echo "  float. Convert them in this commit, or put their lines back:" >&2
+        printf '%s' "$struck" | sort -u >&2
+        echo >&2
+    fi
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+    echo "  Nothing has been committed. Fix the above and commit again." >&2
+    echo >&2
+    exit 1
+fi
+
+exit 0

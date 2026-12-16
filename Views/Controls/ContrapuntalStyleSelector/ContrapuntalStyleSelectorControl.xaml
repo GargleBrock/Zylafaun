@@ -1,0 +1,47 @@
+<UserControl x:Class="Zylafaun.Views.Controls.ContrapuntalStyleSelector.ContrapuntalStyleSelectorControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="MainGrid"
+          Background="Black"
+          ClipToBounds="True"
+          MouseWheel="OnMouseWheel"
+          MouseLeftButtonDown="OnMouseLeftButtonDown">
+
+        <!-- Scrolling image strip -->
+        <Canvas x:Name="ImageCanvas">
+            <Canvas.RenderTransform>
+                <TranslateTransform x:Name="StripTransform"/>
+            </Canvas.RenderTransform>
+        </Canvas>
+
+        <!-- Highlight overlay for the centered frame -->
+        <Border x:Name="CenterHighlight"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Stretch"
+                BorderBrush="#02D1D4"
+                BorderThickness="2"
+                IsHitTestVisible="False"
+                Visibility="Collapsed"/>
+
+        <!-- Top gradient overlay: darkest at top (outer), lighter near center -->
+        <Rectangle x:Name="TopGradient" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#CC000000" Offset="0"/>
+                    <GradientStop Color="#66000000" Offset="1"/>
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Bottom gradient overlay: lighter near center, darkest at bottom (outer) -->
+        <Rectangle x:Name="BottomGradient" VerticalAlignment="Bottom" IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#66000000" Offset="0"/>
+                    <GradientStop Color="#CC000000" Offset="1"/>
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+    </Grid>
+</UserControl>

@@ -1,0 +1,18 @@
+notes 670523; fusae (96 ticks) 9178 = 1.37%; notes shorter than a semiminim 9180 = 1.37%
+blocks 9026; NearCadence flag True 696 = 7.71%
+  NE | arrival == end                               16 = 0.18%   (agrees with the NearCadence flag on 8346 of 9026 blocks)
+  NE | arrival in [E, E+768]                       618 = 6.85%   (agrees with the NearCadence flag on 8948 of 9026 blocks)
+  NE | arrival in [E-768, E]                        99 = 1.10%   (agrees with the NearCadence flag on 8429 of 9026 blocks)
+  NE | arrival inside block [S,E]                 1939 = 21.48%   (agrees with the NearCadence flag on 6751 of 9026 blocks)
+  NE | arrival inside or within 768 after         2455 = 27.20%   (agrees with the NearCadence flag on 7267 of 9026 blocks)
+  NE | end within ±192                             22 = 0.24%   (agrees with the NearCadence flag on 8352 of 9026 blocks)
+  NE | end within ±384                             29 = 0.32%   (agrees with the NearCadence flag on 8359 of 9026 blocks)
+  NE | end within ±768 (2 minims)                 696 = 7.71%   (agrees with the NearCadence flag on 9026 of 9026 blocks)
+  all susp | arrival == end                        187 = 2.07%   (agrees with the NearCadence flag on 8177 of 9026 blocks)
+  all susp | arrival in [E, E+768]                1927 = 21.35%   (agrees with the NearCadence flag on 7649 of 9026 blocks)
+  all susp | arrival in [E-768, E]                 638 = 7.07%   (agrees with the NearCadence flag on 7988 of 9026 blocks)
+  all susp | arrival inside block [S,E]           3398 = 37.65%   (agrees with the NearCadence flag on 5584 of 9026 blocks)
+  all susp | arrival inside or within 768 after   4505 = 49.91%   (agrees with the NearCadence flag on 5217 of 9026 blocks)
+  all susp | end within ±192                      555 = 6.15%   (agrees with the NearCadence flag on 7885 of 9026 blocks)
+  all susp | end within ±384                     1171 = 12.97%   (agrees with the NearCadence flag on 7323 of 9026 blocks)
+  all susp | end within ±768 (2 minims)          2255 = 24.98%   (agrees with the NearCadence flag on 7467 of 9026 blocks)

@@ -1,0 +1,205 @@
+<UserControl x:Class="Zylafaun.Views.Controls.RhythmAccentBarControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             mc:Ignorable="d"
+             d:DesignWidth="800" d:DesignHeight="240">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: hovered-position readout (left) + level legend (right) -->
+        <Grid Grid.Row="0" Margin="0,0,0,8" Height="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <TextBlock Text="Rhythm Map" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Foreground="#FFEEEEEE" FontSize="12" />
+                <TextBlock x:Name="ActiveBarPositionLabel" Margin="12,0,0,0"
+                           Foreground="#FFAAAAAA" FontSize="11" VerticalAlignment="Center"
+                           Visibility="Collapsed" />
+                <TextBlock x:Name="NoteSymbolLabel" Text="&#x1D164;" FontFamily="Segoe UI Symbol" FontSize="16"
+                           Margin="6,0,0,0" VerticalAlignment="Center" Foreground="#FFAAAAAA"
+                           Visibility="Collapsed" />
+            </StackPanel>
+
+            <!-- Color legend. Tag="Interactive" opts the swatches out of the DialogLiteWindow
+                 drag-to-move gate; without it clicks on the bare-Border swatches are treated
+                 as window-drag and never reach OnLegendLevelClick. Clicking a swatch sets the
+                 minimum displayed accent level (declutter filter), same as Ctrl + wheel. -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Tag="Interactive">
+                <TextBlock Text="Levels:" FontSize="11" Foreground="#FFAAAAAA" Margin="0,0,8,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FF000000" BorderBrush="#FF555555" BorderThickness="1" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="0" />
+                <TextBlock Text="0" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FF7805AD" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="1" />
+                <TextBlock Text="1" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FF007CCF" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="2" />
+                <TextBlock Text="2" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FF02B59A" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="3" />
+                <TextBlock Text="3" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FF02BA1B" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="4" />
+                <TextBlock Text="4" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FFAAFF00" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="5" />
+                <TextBlock Text="5" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FFF8FF1F" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="6" />
+                <TextBlock Text="6" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FFFF6B21" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="7" />
+                <TextBlock Text="7" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                <Border Width="12" Height="12" Background="#FFFF0A43" Margin="2,0"
+                        Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="8" />
+                <TextBlock Text="8" FontSize="10" Foreground="#FFAAAAAA" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" BorderBrush="#FF555555" BorderThickness="1" Background="#FF1E1E22">
+          <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Fixed 200px accent track, bottom-anchored. Pan horizontally with the
+                 scroll bar below or with Q + mouse wheel, widen the lanes with
+                 W + mouse wheel. The reference-line overlay shares the same 200px space
+                 so the lines align with bar heights. -->
+            <Grid Grid.Row="0" Height="200" VerticalAlignment="Bottom">
+                <ScrollViewer x:Name="AccentScrollViewer"
+                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                              SizeChanged="OnScrollViewerSizeChanged"
+                              ScrollChanged="OnAccentScrollChanged" Padding="0" Margin="0">
+                    <Canvas x:Name="AccentMapCanvas" ClipToBounds="True" Height="200"
+                            MinWidth="0" Background="Transparent"
+                            MouseWheel="OnCanvasMouseWheel"
+                            MouseMove="OnCanvasMouseMove" MouseLeave="OnCanvasMouseLeave"
+                            MouseLeftButtonDown="OnCanvasMouseLeftButtonDown"
+                            MouseLeftButtonUp="OnCanvasMouseLeftButtonUp">
+                        <ItemsControl x:Name="AccentBars" Height="200"
+                                      ItemsSource="{Binding Bars}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas Height="200" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
+                                    <Setter Property="Canvas.Top" Value="0" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="{Binding Width}" Background="Transparent" Height="200">
+                                        <Grid Height="200">
+                                            <!-- Accent bar grows from the bottom and fills the cell width. -->
+                                            <Border VerticalAlignment="Bottom"
+                                                    Background="{Binding Color}" CornerRadius="0"
+                                                    Height="{Binding BarHeight}">
+                                                <Border.ToolTip>
+                                                    <TextBlock>
+                                                        <Run Text="Measure " /><Run Text="{Binding MeasureNumber, Mode=OneWay}" />
+                                                        <Run Text=" · Position " /><Run Text="{Binding PositionInMeasure, Mode=OneWay}" />
+                                                        <LineBreak />
+                                                        <Run Text="Level " /><Run Text="{Binding Level, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </Border.ToolTip>
+                                            </Border>
+
+                                            <!-- Barline + measure number at each measure start (barline at
+                                                 interior starts only — never over the leading downbeat). -->
+                                            <Border Width="1" HorizontalAlignment="Left" Background="#AAFFFFFF"
+                                                    Visibility="{Binding BarlineVisibility}" IsHitTestVisible="False" />
+                                            <TextBlock Text="{Binding MeasureNumber}"
+                                                       Visibility="{Binding MeasureStartVisibility}"
+                                                       FontSize="10" Foreground="#FFAAAAAA"
+                                                       HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                       Margin="3,2,0,0" IsHitTestVisible="False" />
+
+                                            <!-- Active-lane highlight: the lane whose bar a Shift+wheel
+                                                 would edit turns white so the target is unmistakable
+                                                 even when lanes are compressed to a pixel or two. -->
+                                            <Border Background="#4DFFFFFF"
+                                                    Visibility="{Binding ActiveLaneVisibility}"
+                                                    IsHitTestVisible="False" />
+
+                                            <!-- Selected-event mark (D268): a box-selected event's whole
+                                                 lane washes teal for its full height, so a selected
+                                                 attack is visible even where lanes are a pixel wide and
+                                                 its own bar is short. -->
+                                            <Border Background="#665EFCFF"
+                                                    Visibility="{Binding SelectedVisibility}"
+                                                    IsHitTestVisible="False" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Box-select rectangle (D268), drawn over the lanes while the
+                             pointer is dragging one out. Its Left/Width come from code. -->
+                        <Border x:Name="SelectionBox" Canvas.Top="0" Height="200"
+                                Visibility="Collapsed" IsHitTestVisible="False"
+                                Background="#335EFCFF" BorderBrush="#FF5EFCFF" BorderThickness="1" />
+
+                        <!-- Drag target markers (D268 and its first amendment) are created in
+                             code, one per landing position: a single dragged event has one, a
+                             dragged group one for each of its members. -->
+
+                    </Canvas>
+                </ScrollViewer>
+                <!-- Accent-level reference lines: one 1px line per level (1-8), at the height a
+                     bar of that level reaches, in that level's colour. Overall opacity comes from
+                     Settings; non-hit-testing so the bars beneath stay fully interactive. -->
+                <Grid x:Name="LevelLinesOverlay" IsHitTestVisible="False">
+                    <Border Height="1" VerticalAlignment="Top" Background="#FFFF0A43" Margin="0,0,0,0" />
+                    <Border Height="1" VerticalAlignment="Top" Background="#FFFF6B21" Margin="0,25,0,0" />
+                    <Border Height="1" VerticalAlignment="Top" Background="#FFF8FF1F" Margin="0,50,0,0" />
+                    <Border Height="1" VerticalAlignment="Top" Background="#FFAAFF00" Margin="0,75,0,0" />
+                    <Border Height="1" VerticalAlignment="Top" Background="#FF02BA1B" Margin="0,100,0,0" />
+                    <Border Height="1" VerticalAlignment="Top" Background="#FF02B59A" Margin="0,125,0,0" />
+                    <Border Height="1" VerticalAlignment="Top" Background="#FF007CCF" Margin="0,150,0,0" />
+                    <Border Height="1" VerticalAlignment="Top" Background="#FF7805AD" Margin="0,175,0,0" />
+                </Grid>
+            </Grid>
+
+            <!-- The house narrow dark scroll bar, immediately under the accent track and
+                 inside this control (his order 2026-08-30, D272). The strip opens showing
+                 ONE MEASURE, so with more than one bar the rest stands off the right-hand
+                 edge; until now Q + mouse wheel was the only way to it and nothing on
+                 screen said there was more. The ScrollViewer's own bar stays hidden — it
+                 would take its 8px out of the 200px track, shortening every accent bar and
+                 pulling the reference lines off the heights they mark — so this one stands
+                 in its own row below the track and is driven from the code behind. -->
+            <ScrollBar x:Name="AccentScrollBar" Grid.Row="1"
+                       Orientation="Horizontal" Minimum="0"
+                       Style="{StaticResource DarkHalfWidthScrollBar}"
+                       Scroll="OnAccentScrollBarScroll"
+                       help:HelpCard.Title="Rhythm map scroll bar"
+                       help:HelpCard.Text="Moves the view along the accent-bar strip directly above it. It acts on nothing else: the rhythm itself is unchanged, no event moves, and no accent level is touched.&#10;&#10;The strip opens showing one measure at a time, so with a bar count above 1 the later measures stand off the right-hand edge and this is what reaches them. Drag the thumb, or click the track to either side of it to move by a screenful. Q + mouse wheel over the strip does the same thing, a quarter of the visible width per click.&#10;&#10;When everything the strip holds already fits on screen the thumb fills the whole bar and dragging it does nothing — there is nowhere to move to. Widening the lanes with W + mouse wheel is what makes there be." />
+          </Grid>
+        </Border>
+    </Grid>
+</UserControl>

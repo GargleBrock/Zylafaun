@@ -1,0 +1,7 @@
+RunDirection,PairRelation,Count
+ascending,conforming (next interval smaller),9444
+ascending,equal,87854
+ascending,violating (next interval larger),8337
+descending,conforming (next interval larger),15084
+descending,equal,112928
+descending,violating (next interval smaller),6987

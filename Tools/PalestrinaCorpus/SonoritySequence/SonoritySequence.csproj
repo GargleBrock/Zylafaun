@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>SonoritySequence</AssemblyName>
+    <RootNamespace>SonoritySequence</RootNamespace>
+    <!-- The containing worktree's own build folder. An absolute path here silently measures
+         another worktree's binary. -->
+    <ZylafaunBin>$(MSBuildThisFileDirectory)..\..\..\bin\Debug\net10.0-windows</ZylafaunBin>
+  </PropertyGroup>
+
+  <!-- A WPF-flavored project does not get the console SDK's implicit usings, and the
+       shared sources below were written against them. -->
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="PalestrinaAnalysis" />
+  </ItemGroup>
+
+  <!-- C91: the shared measurement chain — corpus reading, slice building, the §4
+       dissonance grammar, the root-trace layer (RootTrace, ThirdContext, Classing,
+       Skeleton) and the harmonic-cogency battery — now compiles INTO the Zylafaun
+       assembly, which this tool references below (InternalsVisibleTo grants access).
+       One implementation serves the corpus battery and the in-app measuring service,
+       so their numbers cannot drift. The files stay in their folders; this project
+       simply no longer compiles them itself. -->
+  <ItemGroup>
+    <Compile Remove="RootTrace.cs" />
+    <Compile Remove="ThirdContext.cs" />
+    <Compile Remove="Classing.cs" />
+    <Compile Remove="Skeleton.cs" />
+    <Compile Remove="HarmonicCogency.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Zylafaun">
+      <HintPath>$(ZylafaunBin)\Zylafaun.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,182 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.SemiologicalRhythmTuningDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        Height="520" Width="480"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="Window_KeyDown">
+
+    <!-- D479 first amendment (2026-11-09): Semiological's own tuning page. It shows only
+         the settings that change a generated chant; the plain-note and inner-note weights
+         and the five neume-mark factors are kept in the parameters, unchanged, and left
+         off (no generated note carries the marks, and the two weights cancel out). -->
+
+    <dialogs:DialogLiteWindow.Resources>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="Margin" Value="0,2,0,6"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#3F3F46"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0" FontSize="14" FontWeight="Bold" x:Name="TitleLabel"
+                   Text="Semiological Rhythm Tuning" Margin="0,0,0,4"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+            </ScrollViewer.Resources>
+            <StackPanel>
+                <StackPanel.Resources>
+                    <Style x:Key="RowGrid" TargetType="Grid">
+                        <Setter Property="Margin" Value="0,0,0,2"/>
+                    </Style>
+                    <Style x:Key="GroupHeader" TargetType="TextBlock">
+                        <Setter Property="FontSize" Value="12"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Foreground" Value="#A0C4FF"/>
+                        <Setter Property="Margin" Value="0,8,0,6"/>
+                    </Style>
+                    <Style x:Key="ValueText" TargetType="TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                        <Setter Property="Foreground" Value="#CCCCCC"/>
+                        <Setter Property="FontSize" Value="11"/>
+                    </Style>
+                </StackPanel.Resources>
+
+                <!-- Group: Tempo — the crotchet reference (D479), shared by every rhythm. -->
+                <TextBlock Style="{StaticResource GroupHeader}" Margin="0,0,0,6" Text="Tempo"/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Crotchet"
+                           help:HelpCard.Title="Crotchet"
+                           help:HelpCard.Text="How long a crotchet (quarter note) lasts, from 200 to 800 milliseconds; 400 at start. The reading at the right of the slider is in the unit picked in the Settings window, Tempo shown as: beats per minute (300 down to 75) or milliseconds per crotchet. Every other note value follows from it: a quaver lasts half as long, a minim twice as long, a semibreve four times, a breve eight times.&#10;&#10;It sets the tempo written on the melody, which is the tempo it plays at. It also sets how the breath marks and the rests at mid-phrase cadences are timed: they fall after the same number of seconds sung, so with a shorter crotchet more notes come between them.&#10;&#10;One value for every rhythm: this slider stands at the top of the Pseudo-metric, Free Metric, Solesmes and Semiological pages, and setting it on one sets it on all.&#10;&#10;OK lands it; it takes effect at the next Generate and is kept with the melody on Save Asset. Cancel leaves it as it was. Reset sets it back to 400; the three presets leave it alone."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="CrotchetSlider" Minimum="200" Maximum="800" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="CrotchetValue" Style="{StaticResource ValueText}" Margin="-14,0,0,0"/>
+                </Grid>
+
+                <!-- Group: the cadence approach — the broadening a semiologist would read from a sign. -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="Cadence Approach"/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Label Grid.Row="0" Grid.Column="0" Content="Approach window"
+                           help:HelpCard.Title="Approach window"
+                           help:HelpCard.Text="How many notes, ending with the cadence note, grow longer step by step into a cadence, from 1 to 6; 3 at start. The first of them keeps a plain note's length and each later one is longer, up to the cadence note's length set by the four sliders below. 1 = only the cadence note itself is longer.&#10;&#10;The lengthening stays within the word: a word's time is shared among its notes, so its other notes get a little shorter.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="0" Grid.Column="1" x:Name="ApproachWindowSlider" Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" x:Name="ApproachWindowValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="1" Grid.Column="0" Content="Final cadence"
+                           help:HelpCard.Title="Final cadence"
+                           help:HelpCard.Text="How much of its word's time the note of a final cadence takes, against a plain note of the same word, from 1.0 to 3.0; 2.0 at start. 2.0 = twice a plain note's share; 1.0 = no longer than a plain note.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="1" Grid.Column="1" x:Name="FinalCadenceSlider" Minimum="1.0" Maximum="3.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" x:Name="FinalCadenceValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="2" Grid.Column="0" Content="Mid-phrase cadence"
+                           help:HelpCard.Title="Mid-phrase cadence"
+                           help:HelpCard.Text="How much of its word's time the note of a cadence inside a phrase (a mediatio) takes, against a plain note of the same word, from 1.0 to 2.5; 1.6 at start.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="2" Grid.Column="1" x:Name="MidPhraseCadenceSlider" Minimum="1.0" Maximum="2.5" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" x:Name="MidPhraseCadenceValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="3" Grid.Column="0" Content="Reciting-tone cadence"
+                           help:HelpCard.Title="Reciting-tone cadence"
+                           help:HelpCard.Text="How much of its word's time the note of a cadence on the reciting tone takes, against a plain note of the same word, from 1.0 to 2.0; 1.4 at start.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="3" Grid.Column="1" x:Name="RecitingToneCadenceSlider" Minimum="1.0" Maximum="2.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Row="3" Grid.Column="2" x:Name="RecitingToneCadenceValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="4" Grid.Column="0" Content="Word-level pause"
+                           help:HelpCard.Title="Word-level pause"
+                           help:HelpCard.Text="How much of its word's time the note of a pause inside a word takes, against a plain note of the same word, from 1.0 to 2.0; 1.3 at start. The lightest of the four.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="4" Grid.Column="1" x:Name="WordPauseSlider" Minimum="1.0" Maximum="2.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Row="4" Grid.Column="2" x:Name="WordPauseValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <!-- Group: mora vocis on the final. -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="Mora Vocis"/>
+                <CheckBox x:Name="MoraVocisCheck" Content="Lengthen the final"
+                          help:HelpCard.Title="Lengthen the final"
+                          help:HelpCard.Text="Ticked: the note of a final cadence is made at least as long as the slider below asks, measured against the note before it (the mora vocis). Unticked: it keeps the length the cadence approach gave it.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Final against the note before"
+                           help:HelpCard.Title="Final against the note before"
+                           help:HelpCard.Text="The least length of the final's note, as a multiple of the note before it, from 1.0 to 3.0; 1.5 at start. Acts only while Lengthen the final above is ticked.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="MoraVocisRatioSlider" Minimum="1.0" Maximum="3.0" TickFrequency="0.1" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="MoraVocisRatioValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <!-- Group: Volpiano → Parameterized (overall shaping amount). -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="Volpiano → Parameterized"/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Blend"
+                           help:HelpCard.Title="Blend"
+                           help:HelpCard.Text="How fully the shaping above is applied, from 0 to 1; 1 at start. 1 = full shaping; 0 = every note of a word the same length. Values between move evenly from one to the other.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="BlendSlider" Minimum="0" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="BlendValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Presets -->
+        <DockPanel Grid.Row="2" LastChildFill="False" Margin="0,10,0,0">
+            <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Foreground="#777777" FontSize="11"
+                       Text="Presets:"/>
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="6,0,0,0">
+                <Button Content="Default" Click="PresetDefault_Click" ToolTip="Sets the sliders on this page to the Semiological defaults."/>
+                <Button Content="Expressive" Click="PresetExpressive_Click" ToolTip="Wider, stronger lengthening into every cadence."/>
+                <Button Content="Pure Currens" Click="PresetPureCurrens_Click" ToolTip="The least lengthening: the line kept almost even."/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Bottom bar -->
+        <DockPanel Grid.Row="3" LastChildFill="False" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Reset" Click="ResetButton_Click" ToolTip="Sets every value on this page to its start value."/>
+                <Button Content="Cancel" Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"
+                        ToolTip="Closes this page; nothing on it is applied."/>
+                <Button Content="OK" Click="OkButton_Click" IsDefault="True"
+                        ToolTip="Applies every value on this page and closes it."/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

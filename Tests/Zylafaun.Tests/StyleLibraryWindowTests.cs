@@ -1,0 +1,447 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Xunit;
+using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Styles;
+using Zylafaun.Views.Controls;
+using Zylafaun.Views.Dialogs;
+using Zylafaun.Views.Help;
+
+namespace Zylafaun.Tests
+{
+    /// <summary>
+    /// The Style Library window (ruling C155 and its amendments, 2026-11-24): the index
+    /// at the left, the Parameters tab at the right. A typed value is held, not in force,
+    /// until Apply is pressed; then it is the style's value.
+    /// </summary>
+    public class StyleLibraryWindowTests
+    {
+        private static readonly string Late = StyleSettingsPresets.LateRenaissancePolyphony;
+
+        [Fact]
+        public void TheIndex_OffersEveryStyleWithValues_AndShowsTheHolderAndTheUndefinedStylesUnchoosable()
+        {
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                var items = window.IndexList.Items.OfType<ListBoxItem>().ToList();
+                var choosable = items.Where(i => i.Tag is string).Select(i => (string)i.Tag).ToList();
+                Assert.Equal(library.Index.Where(e => e.HasSettings).Select(e => e.Name), choosable);
+                Assert.Contains(StyleLibrary.Palestrina, choosable);
+                Assert.DoesNotContain(Late, choosable);
+                Assert.DoesNotContain(StyleLibrary.Byrd, choosable);
+
+                string[] shown = items.Select(i => ((TextBlock)i.Content).Text).ToArray();
+                Assert.Contains("Diatonic Modality · Polyphony", shown);
+                Assert.Contains("Diatonic Modality · Monophony", shown);
+                Assert.Contains(Late, shown);
+                Assert.Contains("Palestrina · Roman school", shown);
+                Assert.Contains("Byrd · English school (no values yet)", shown);
+                Assert.Contains("Lassus · Franco-Flemish school (no values yet)", shown);
+                Assert.Contains("Roman school (reads Palestrina's values)", shown);
+
+                // The window opens on the first style; the entry that holds the three shows Palestrina.
+                Assert.Equal(library.Index.First(e => e.HasSettings).Name, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
+                window.ShowStyle(Late);
+                Pump();
+                Assert.Equal(StyleLibrary.Palestrina, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
+                Assert.Equal("Palestrina · Roman school", window.StyleNameText.Text);
+                Assert.StartsWith("Diatonic Modality · Polyphony · 910 values, all as shipped", window.StyleKeyText.Text);
+            });
+        }
+
+        [Fact]
+        public void ATypedValue_IsNotInForceUntilApplyIsPressed_AndThenIsTheStylesValue()
+        {
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                window.ShowStyle(StyleLibrary.Palestrina);
+                Pump();
+                Assert.False(window.ApplyButton.IsEnabled);
+                Assert.False(window.RestoreDefaultsButton.IsEnabled);
+                Assert.Null(window.EditorOf("MelodicProfile/PeakRetouchPrice"));
+
+                window.OpenGroup("MelodicProfile");
+                Pump();
+                var box = Assert.IsType<TextBox>(window.EditorOf("MelodicProfile/PeakRetouchPrice"));
+                Assert.Equal("30", box.Text);
+
+                box.Text = "45";
+                Assert.Equal("typed, not applied", window.NoteOf("MelodicProfile/PeakRetouchPrice"));
+                Assert.True(window.ApplyButton.IsEnabled);
+                Assert.Equal("Apply 1 value", (string)window.ApplyButton.Content);
+                Assert.Equal(0, library.ChangedCount(StyleLibrary.Palestrina));
+
+                // Typed back to the value in force, it is no longer a typed value.
+                box.Text = "30";
+                Assert.False(window.ApplyButton.IsEnabled);
+                box.Text = "45";
+
+                window.ApplyButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Equal(1, library.ChangedCount(StyleLibrary.Palestrina));
+                Assert.Equal(45.0, library.Effective(StyleSettingsPresets.ShippedFor(Late)!).MelodicProfile!.PeakRetouchPrice);
+                Assert.False(window.ApplyButton.IsEnabled);
+                Assert.True(window.RestoreDefaultsButton.IsEnabled);
+                // The group stays open, the box shows the value in force and its shipped value beside it.
+                box = Assert.IsType<TextBox>(window.EditorOf("MelodicProfile/PeakRetouchPrice"));
+                Assert.Equal("45", box.Text);
+                Assert.Equal("shipped: 30", window.NoteOf("MelodicProfile/PeakRetouchPrice"));
+                Assert.Contains("1 changed by you", window.StyleKeyText.Text);
+                Assert.Contains(window.IndexList.Items.OfType<ListBoxItem>().Select(i => ((TextBlock)i.Content).Text),
+                    t => t == "Palestrina · Roman school  [1 changed]");
+
+                // A change made elsewhere (Restore Defaults, another window) is shown here.
+                library.RestoreDefaults(StyleLibrary.Palestrina);
+                Pump();
+                Assert.Equal("30", ((TextBox)window.EditorOf("MelodicProfile/PeakRetouchPrice")!).Text);
+                Assert.False(window.RestoreDefaultsButton.IsEnabled);
+            });
+        }
+
+        [Fact]
+        public void AYesOrNo_AChoice_AndAValueAMode_EachHaveTheirOwnControl()
+        {
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                window.ShowStyle(StyleLibrary.Palestrina);
+                Pump();
+                // The style's own single values stand above the groups.
+                var method = Assert.IsType<DropList>(window.EditorOf("DissonanceMethodId"));
+                Assert.Equal(GrammarParser.Id, (string)method.SelectedItem);
+
+                window.OpenGroup("SonorityProfile");
+                window.OpenGroup(StyleLibrary.TechniquePrefix);
+                Pump();
+                var tick = Assert.IsType<CheckBox>(window.EditorOf("SonorityProfile/LastSonorityOtherTonesRefused"));
+                Assert.True(tick.IsChecked);
+                Assert.IsType<TextBox>(window.EditorOf("ByLengthPitchTogether/AllModes/RockingPrice"));
+                var phrygian = Assert.IsType<TextBox>(window.EditorOf("ByLengthPitchTogether/Phrygian/HeldSuspensionPreference"));
+                Assert.Equal("7", phrygian.Text);
+                Assert.Equal("887", ((TextBox)window.EditorOf("ByLengthPitchTogether/Hypodorian/HeldSuspensionPreference")!).Text);
+
+                method.SelectedItem = SimpleLookup.Id;
+                phrygian.Text = "99";
+                Assert.Equal("Apply 2 values", (string)window.ApplyButton.Content);
+                window.ApplyButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Equal(2, library.ChangedCount(StyleLibrary.Palestrina));
+                Assert.Equal(SimpleLookup.Id, library.Effective(StyleSettingsPresets.ShippedFor(Late)!).DissonanceMethodId);
+            });
+        }
+
+        [Fact]
+        public void TheNamesOfTheCode_AreShownAsWords()
+        {
+            Assert.Equal("Bass fourth leap cost", StyleLibraryWindow.Words("BassFourthLeapCost"));
+            Assert.Equal("Last bass ways Dorian", StyleLibraryWindow.Words("LastBassWaysDorian"));
+            Assert.Equal("Third after a step", StyleLibraryWindow.Words("ThirdAfterAStep"));
+            Assert.Equal("By length pitch together", StyleLibraryWindow.Words("ByLengthPitchTogether"));
+            Assert.Equal("Dissonance method id", StyleLibraryWindow.Words("DissonanceMethodId"));
+            Assert.Equal("suspension-7-6", StyleLibraryWindow.Words("suspension-7-6"));
+            Assert.Equal("Phrygian", StyleLibraryWindow.Words("Phrygian"));
+            Assert.Equal("3", StyleLibraryWindow.Words("3"));
+        }
+
+        /// <summary>
+        /// A probe, not a test: with the environment variable STYLE_LIBRARY_PICTURE set
+        /// to a file path, it opens the window off screen on Palestrina, opens the groups
+        /// named in STYLE_LIBRARY_GROUPS (comma-separated; "MelodicProfile" when unset),
+        /// changes one value and types another, scrolls to STYLE_LIBRARY_SCROLL, and
+        /// writes a picture of the window to that path, so that a session can see it.
+        /// </summary>
+        [Fact]
+        public void Writes_a_picture_of_the_window()
+        {
+            string? path = Environment.GetEnvironmentVariable("STYLE_LIBRARY_PICTURE");
+            if (string.IsNullOrWhiteSpace(path)) return;
+            string[] groups = (Environment.GetEnvironmentVariable("STYLE_LIBRARY_GROUPS") ?? "MelodicProfile")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            double scroll = double.TryParse(Environment.GetEnvironmentVariable("STYLE_LIBRARY_SCROLL"), out double s) ? s : 0;
+            string style = Environment.GetEnvironmentVariable("STYLE_LIBRARY_STYLE") ?? StyleLibrary.Palestrina;
+
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                library.Change(StyleLibrary.Palestrina, "MelodicProfile/PeakRetouchPrice", 45);
+                window.ShowStyle(style);
+                Pump();
+                foreach (string group in groups) window.OpenGroup(group, keepOthersOpen: true);
+                Pump();
+                // STYLE_LIBRARY_SECTIONS: "Category/Section,Category/Section", opened too.
+                foreach (string section in (Environment.GetEnvironmentVariable("STYLE_LIBRARY_SECTIONS") ?? "")
+                             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    int cut = section.IndexOf('/');
+                    if (cut > 0) window.OpenSection(section[..cut], section[(cut + 1)..], keepOthersOpen: true);
+                }
+                Pump();
+                if (window.EditorOf("MelodicProfile/ThirdSkipPrice") is TextBox typed) typed.Text = "12";
+                window.ParametersScroll.ScrollToVerticalOffset(scroll);
+                Pump();
+                Wait(TimeSpan.FromMilliseconds(300));
+
+                var content = (FrameworkElement)window.Content;
+                const double scale = 1.5;
+                var picture = new RenderTargetBitmap(
+                    (int)Math.Ceiling(content.ActualWidth * scale), (int)Math.Ceiling(content.ActualHeight * scale),
+                    96 * scale, 96 * scale, PixelFormats.Pbgra32);
+                var drawing = new DrawingVisual();
+                using (var context = drawing.RenderOpen())
+                {
+                    context.DrawRectangle(Brushes.Black, null, new Rect(0, 0, content.ActualWidth, content.ActualHeight));
+                    context.DrawRectangle(new VisualBrush(content) { Stretch = Stretch.None }, null,
+                        new Rect(0, 0, content.ActualWidth, content.ActualHeight));
+                }
+                picture.Render(drawing);
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(picture));
+                using var file = File.Create(path);
+                encoder.Save(file);
+            });
+        }
+
+        /// <summary>C155 sixth amendment (2026-11-25): a value's name and its box carry a
+        /// card that says what the value means, as the help page of the values writes it;
+        /// a rule's weight gives the rule's name and what its number measures.</summary>
+        [Fact]
+        public void AValuesNameAndBox_CarryItsMeaning()
+        {
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                window.ShowStyle(StyleLibrary.Palestrina);
+                Pump();
+                window.OpenGroup("MelodicProfile");
+                window.OpenGroup(StyleValueMeanings.RuleWeightGroup);
+                window.OpenGroup(StyleLibrary.TechniquePrefix);
+                Pump();
+
+                var meanings = StyleValueMeanings.Current;
+                foreach (string path in new[]
+                {
+                    "MelodicProfile/PeakRetouchPrice",
+                    "ByLengthPitchTogether/Dorian/HeldSuspensionPreference",
+                })
+                {
+                    string meaning = meanings.Of(path)!.Text;
+                    var box = window.EditorOf(path)!;
+                    Assert.StartsWith(meaning, HelpCard.GetText(box));
+                    Assert.Contains("**Value in force:**", HelpCard.GetText(box));
+                }
+
+                var name = ((Grid)window.EditorOf("MelodicProfile/PeakRetouchPrice")!.Parent).Children.OfType<TextBlock>().First();
+                Assert.Equal(meanings.Of("MelodicProfile/PeakRetouchPrice")!.Text, HelpCard.GetText(name));
+                Assert.True(HelpCard.GetIsGenerated(name));
+
+                string rule = StyleValueMeanings.RuleWeightGroup + "/" + ModalRuleKeys.PassingTone;
+                string ruleCard = HelpCard.GetText(window.EditorOf(rule)!);
+                Assert.Contains("**" + meanings.OfRule(ModalRuleKeys.PassingTone)!.Heading + "**", ruleCard);
+                Assert.Contains(StyleValueMeanings.RuleWeightScale(ModalRuleKeys.PassingTone), ruleCard);
+            });
+        }
+
+        /// <summary>His order 2026-11-28: "When any one of these categories is opened, the
+        /// others should close unless the category selected is shift-clicked, in which any
+        /// open categories remain open."</summary>
+        [Fact]
+        public void OpeningACategory_ClosesTheOthers_UnlessTheyAreKeptOpen()
+        {
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                window.ShowStyle(StyleLibrary.Palestrina);
+                Pump();
+                window.OpenGroup("MelodicProfile");
+                Pump();
+                Assert.Equal(new[] { "MelodicProfile" }, window.OpenGroups);
+
+                window.OpenGroup("SonorityProfile");
+                Pump();
+                Assert.Equal(new[] { "SonorityProfile" }, window.OpenGroups);
+
+                // As a click with Shift held.
+                window.OpenGroup("CadenceProfile", keepOthersOpen: true);
+                Pump();
+                Assert.Equal(new[] { "CadenceProfile", "SonorityProfile" },
+                    window.OpenGroups.OrderBy(n => n, StringComparer.Ordinal));
+
+                // A value applied builds the tab again: both stand open as they stood.
+                var box = Assert.IsType<TextBox>(window.EditorOf("SonorityProfile/DiminishedRootRisesPreference"));
+                box.Text = "210";
+                window.ApplyButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Equal(new[] { "CadenceProfile", "SonorityProfile" },
+                    window.OpenGroups.OrderBy(n => n, StringComparer.Ordinal));
+            });
+        }
+
+        /// <summary>His order 2026-11-28: a lane above the scrolling list "that contains the
+        /// name of the parameter category that we're looking at".</summary>
+        [Fact]
+        public void TheLaneAboveTheList_NamesTheCategoryAtTheTopOfTheList()
+        {
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                window.ShowStyle(StyleLibrary.Palestrina);
+                Pump();
+                Assert.Equal(StyleLibraryWindow.OwnValuesCategory, window.CategoryLane);
+
+                // An opened category's bar is brought to the top of the list, where the
+                // list below it is long enough: its sections are opened for that.
+                window.OpenGroup("SonorityProfile");
+                Pump();
+                foreach (string section in window.SectionsShown("SonorityProfile"))
+                    window.OpenSection("SonorityProfile", section, keepOthersOpen: true);
+                Pump();
+                // Opened again, sections and all, its bar goes to the top of the list.
+                window.OpenGroup("MelodicProfile");
+                Pump();
+                window.OpenGroup("SonorityProfile");
+                Pump();
+                Wait(TimeSpan.FromMilliseconds(100));
+                Pump();
+                Assert.Equal("Sonority profile", window.CategoryLane);
+
+                // Its name stays while its values scroll by and its bar is out of sight.
+                window.ParametersScroll.ScrollToVerticalOffset(window.ParametersScroll.VerticalOffset + 400);
+                Pump();
+                Assert.Equal("Sonority profile", window.CategoryLane);
+
+                window.ParametersScroll.ScrollToVerticalOffset(0);
+                Pump();
+                Assert.Equal(StyleLibraryWindow.OwnValuesCategory, window.CategoryLane);
+            });
+        }
+
+        /// <summary>His order 2026-12-09: "organize the parameters page. It's tedious to find
+        /// something there. Place the logical groupings within drop bar controls." A large
+        /// category is a short list of section bars; every one of its values stands in a
+        /// named section, and every name a section holds is a value of the library.</summary>
+        [Fact]
+        public void EveryValueOfALargeCategory_StandsInANamedSection_AndEverySectionNamesValuesThatExist()
+        {
+            var values = new StyleLibrary().ValuesOf(StyleLibrary.Palestrina);
+            foreach (string category in StyleValueSections.Categories)
+            {
+                var names = values.Where(v => v.Path.StartsWith(category + StyleValueTree.Separator, StringComparison.Ordinal))
+                    .Select(v => v.Path.Split(StyleValueTree.Separator)[category == StyleLibrary.TechniquePrefix ? 2 : 1])
+                    .Distinct().ToList();
+                Assert.NotEmpty(names);
+                var unnamed = names.Where(n => StyleValueSections.SectionOf(category, n) == StyleValueSections.Other).ToList();
+                Assert.True(unnamed.Count == 0, $"{category}: no section names {string.Join(", ", unnamed)}");
+                var written = StyleValueSections.Of(category).SelectMany(s => s.Values).ToList();
+                Assert.Equal(written.Count, written.Distinct().Count());
+                var stale = written.Where(n => !names.Contains(n)).ToList();
+                Assert.True(stale.Count == 0, $"{category}: a section names {string.Join(", ", stale)}, which the library does not hold");
+                // No section so long that it must be searched: at most sixteen values.
+                Assert.All(StyleValueSections.Of(category), s => Assert.InRange(s.Values.Count, 1, 16));
+            }
+            // The small categories are one plain list.
+            Assert.False(StyleValueSections.Has("RhythmProfile"));
+            Assert.Null(StyleValueSections.SectionOf("RhythmProfile", "BassSyncopeScale"));
+        }
+
+        [Fact]
+        public void ALargeCategory_ShowsItsSectionsClosed_AndOpeningOneClosesTheOthers_UnlessTheyAreKeptOpen()
+        {
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                window.ShowStyle(StyleLibrary.Palestrina);
+                Pump();
+                window.OpenGroup("CadenceProfile");
+                Pump();
+                Assert.Equal(
+                    new[] { "Kinds of cadence", "Degrees and spacing", "Full cadences inside a piece", "Cadence formulas", "Suspension cadences", "The piece's last cadence" },
+                    window.SectionsShown("CadenceProfile"));
+                Assert.Empty(window.OpenSections);
+                // The values' boxes are there, under their closed sections.
+                var box = Assert.IsType<TextBox>(window.EditorOf("CadenceProfile/FullCadenceShareOnTheFinal"));
+                Assert.False(box.IsVisible);
+
+                window.OpenSection("CadenceProfile", "Full cadences inside a piece");
+                Pump();
+                Assert.True(box.IsVisible);
+                Assert.Equal(new[] { "CadenceProfile/Full cadences inside a piece" }, window.OpenSections);
+
+                window.OpenSection("CadenceProfile", "Degrees and spacing");
+                Pump();
+                Assert.False(box.IsVisible);
+                Assert.Equal(new[] { "CadenceProfile/Degrees and spacing" }, window.OpenSections);
+
+                // As a click with Shift held.
+                window.OpenSection("CadenceProfile", "Full cadences inside a piece", keepOthersOpen: true);
+                Pump();
+                Assert.Equal(2, window.OpenSections.Count);
+
+                // A value applied builds the tab again: the sections stand open as they stood.
+                box.Text = "0.55";
+                window.ApplyButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Equal(2, window.OpenSections.Count);
+                box = Assert.IsType<TextBox>(window.EditorOf("CadenceProfile/FullCadenceShareOnTheFinal"));
+                Assert.True(box.IsVisible);
+                Assert.Equal("0.55", box.Text);
+
+                // The technique's values by mode stand in their section too.
+                window.OpenSection(StyleLibrary.TechniquePrefix, "Rests before entries", keepOthersOpen: true);
+                Pump();
+                Assert.True(window.EditorOf("ByLengthPitchTogether/AllModes/EntryRestEndsAtBarMiddleShare")!.IsVisible);
+                Assert.False(window.EditorOf("ByLengthPitchTogether/Phrygian/HeldSuspensionPreference")!.IsVisible);
+
+                // A small category has no sections: its values show when it opens.
+                window.OpenGroup("RhythmProfile", keepOthersOpen: true);
+                Pump();
+                Assert.Empty(window.SectionsShown("RhythmProfile"));
+                var density = window.EditorOf("RhythmProfile/BassSyncopeScale");
+                Assert.NotNull(density);
+                Assert.True(density!.IsVisible);
+            });
+        }
+
+        private static void OnTheWindow(StyleLibrary library, Action<StyleLibraryWindow, StyleLibrary> body)
+        {
+            TestApplication.RunOnApplicationThread(() =>
+            {
+                var window = new StyleLibraryWindow(library) { Left = -4000, Top = -4000, ShowActivated = false, ShowInTaskbar = false };
+                window.WindowStartupLocation = WindowStartupLocation.Manual;
+                window.Show();
+                try
+                {
+                    Pump();
+                    Wait(TimeSpan.FromMilliseconds(500));   // past the opening fade
+                    body(window, library);
+                }
+                finally
+                {
+                    // Nothing typed is left behind, so the window closes without its question.
+                    library.RestoreDefaults(StyleLibrary.Palestrina);
+                    window.DiscardTypedValuesForClosing();
+                    window.Close();
+                }
+            });
+        }
+
+        private static void Pump()
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                var frame = new DispatcherFrame();
+                Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
+                Dispatcher.PushFrame(frame);
+            }
+        }
+
+        private static void Wait(TimeSpan time)
+        {
+            var frame = new DispatcherFrame();
+            var stop = new DispatcherTimer { Interval = time };
+            stop.Tick += (_, _) => { stop.Stop(); frame.Continue = false; };
+            stop.Start();
+            Dispatcher.PushFrame(frame);
+        }
+    }
+}

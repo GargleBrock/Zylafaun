@@ -1,0 +1,390 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.ByzantineChantStudioWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+    xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+    xmlns:help="clr-namespace:Zylafaun.Views.Help"
+    xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+    Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+    CornerButtonMode="MinusClose"
+    ContentMargin="0"
+    AutoFitContentHeight="True"
+    Width="860"
+    WindowStartupLocation="CenterOwner">
+
+    <dialogs:DialogLiteWindow.Resources>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="StudioButton" TargetType="Button" BasedOn="{StaticResource DarkActionButton}">
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style x:Key="LaneLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFB0B0B0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style x:Key="ValueText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="DarkTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="Black"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <!-- The Gregorian studio's tab look (ModeFrameworkControl.xaml). -->
+        <Style TargetType="TabControl">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TabPanel IsItemsHost="True"/>
+                            <Border Grid.Row="1" Background="#1E1E1E" BorderBrush="#3F3F46" BorderThickness="1">
+                                <ContentPresenter ContentSource="SelectedContent"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#CCCCCC"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border Background="{StaticResource ZyWndBackground}" BorderBrush="#3F3F46"
+                                BorderThickness="1,1,1,0" Padding="12,6" Margin="2,0">
+                            <ContentPresenter ContentSource="Header" TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource ZySplitBorderHighlight}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FormulaListRow" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="Black" BorderBrush="Transparent" BorderThickness="1" Padding="4,2">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource ZySplitBorderHighlight}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- One formula of a phrase: its border is lit while it is the chosen one, its text
+             while it sounds. -->
+        <Style x:Key="FormulaBlock" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Margin" Value="0,0,6,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Plate" Background="Black" BorderBrush="{StaticResource ZyPassiveOutline}"
+                                BorderThickness="1" CornerRadius="3" Padding="8,4" SnapsToDevicePixels="True" UseLayoutRounding="True">
+                            <ContentPresenter TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Plate" Property="BorderBrush" Value="{StaticResource ZySplitBorderHighlight}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSounding}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource LightTeal}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <Grid x:Name="StudioContent" Margin="0,0,0,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <controls:ChantResourceStorageControl x:Name="ResourceStorageControl" Margin="8,5,8,0"/>
+
+        <!-- The drawers' contents are declared beside their bars and moved into them in the
+             constructor: WPF forbids x:Name inside a UserControl instance (MC3093). -->
+        <controls:DropdownBar x:Name="ModeBar" Grid.Row="1" Title="Mode &amp; Formulas"
+                              HelpTopic="byzantine-mode-formulas" DrawerContentAlignment="Stretch"/>
+        <StackPanel x:Name="ModeContent" Grid.Row="1" Margin="10,4,10,8">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Mode:" Style="{StaticResource LaneLabel}"/>
+                <controls:DropList x:Name="ModeList" Width="130" Margin="0,0,14,0"
+                                   help:ElementExplanation.Label="Mode"
+                                   help:ElementExplanation.Text="The mode of the chant, one of the eight."
+                                   ToolTip="The mode of the chant, one of the eight."/>
+                <TextBlock Text="Chant kind:" Style="{StaticResource LaneLabel}"/>
+                <controls:DropList x:Name="KindList" Width="120" Margin="0,0,14,0"
+                                   help:ElementExplanation.Label="Chant kind"
+                                   help:ElementExplanation.Text="Heirmologic is mostly one note to a syllable, sticheraric more ornate, papadic slow and melismatic. Verses are the formulas for psalm verses. Only the kinds the library holds for the mode are listed."
+                                   help:HelpCard.Title="Chant kind"
+                                   help:HelpCard.Text="Heirmologic is mostly one note to a syllable, sticheraric more ornate, papadic slow and melismatic. Verses are the formulas for psalm verses."/>
+                <TextBlock Text="Final:" Style="{StaticResource LaneLabel}"/>
+                <controls:DropList x:Name="FormList" Width="300"
+                                   help:ElementExplanation.Label="Final"
+                                   help:ElementExplanation.Text="The final, the scale, and the document of the formula book the formulas come from. Where one document is listed with two finals, both sound the same pitches."
+                                   help:HelpCard.Title="Final"
+                                   help:HelpCard.Text="The final, the scale, and the document of the formula book the formulas come from. Where one document is listed with two finals, both sound the same pitches."/>
+            </StackPanel>
+            <TabControl x:Name="ModeTabs" Height="250">
+                <TabItem Header="Basic Properties">
+                    <Grid x:Name="BasicProperties" Margin="12,8"
+                          help:ElementExplanation.Label="Basic Properties"
+                          help:ElementExplanation.Text="The final, the scale with its steps in moria (72 to the octave), the lowest and highest notes of the formulas, the pitches phrases can cadence on, and how many formulas take each part in a chant."/>
+                </TabItem>
+                <TabItem Header="Formulas">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Part:" Style="{StaticResource LaneLabel}"/>
+                            <controls:DropList x:Name="PartList" Width="130" Margin="0,0,14,0"
+                                               help:ElementExplanation.Label="Part"
+                                               help:ElementExplanation.Text="Which formulas are listed: those that open a chant, those used inside it, those that stand before the last one, or those that end it."
+                                               ToolTip="Which formulas the list below shows."/>
+                            <Button x:Name="HearListedFormulaButton" Content="Hear" Style="{StaticResource StudioButton}" Click="HearListedFormula_Click"
+                                    help:ElementExplanation.Label="Hear"
+                                    help:ElementExplanation.Text="Plays the formula chosen in the list below."
+                                    ToolTip="Plays the formula chosen in the list below."/>
+                            <Button x:Name="AllowAllButton" Content="Allow All" Style="{StaticResource StudioButton}" Click="AllowAll_Click"
+                                    help:ElementExplanation.Label="Allow All"
+                                    help:ElementExplanation.Text="Checks every formula listed below."
+                                    ToolTip="Checks every formula listed below."/>
+                            <Button x:Name="RuleOutAllButton" Content="Rule Out All" Style="{StaticResource StudioButton}" Click="RuleOutAll_Click"
+                                    help:ElementExplanation.Label="Rule Out All"
+                                    help:ElementExplanation.Text="Unchecks every formula listed below."
+                                    ToolTip="Unchecks every formula listed below."/>
+                        </StackPanel>
+                        <ListBox x:Name="FormulaList" Grid.Row="1" Background="Black" BorderBrush="{StaticResource ZyPassiveOutline}"
+                                 ItemContainerStyle="{StaticResource FormulaListRow}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 help:ElementExplanation.Label="Formula list"
+                                 help:ElementExplanation.Text="Each formula's cadence pitch, notes, accent pattern, length in beats and page in the book. Only checked formulas are used when a chant is generated.">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="785">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28"/>
+                                            <ColumnDefinition Width="72"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="90"/>
+                                            <ColumnDefinition Width="74"/>
+                                            <ColumnDefinition Width="68"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsAllowed}" ToolTip="Checked: this formula may be used."/>
+                                        <TextBlock Grid.Column="1" Text="{Binding CadencePitch}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Notes}" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Accents}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Beats}"/>
+                                        <TextBlock Grid.Column="5" Text="{Binding Page}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="Assembler">
+                    <Grid Margin="12,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="280"/>
+                            <ColumnDefinition Width="60"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="34"/>
+                            <RowDefinition Height="34"/>
+                            <RowDefinition Height="34"/>
+                            <RowDefinition Height="30"/>
+                            <RowDefinition Height="30"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Most formulas in a phrase" Style="{StaticResource LaneLabel}"/>
+                        <controls:ZySlider x:Name="MaxFormulasSlider" Grid.Column="1" VerticalAlignment="Center" Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"
+                                           Slider.ValueChanged="AssemblerSlider_ValueChanged"
+                                           help:ElementExplanation.Label="Most formulas in a phrase"
+                                           help:ElementExplanation.Text="A phrase takes from one formula up to this number."
+                                           ToolTip="A phrase takes from one formula up to this number."/>
+                        <TextBlock x:Name="MaxFormulasValue" Grid.Column="2" Style="{StaticResource ValueText}" Margin="10,0,0,0"/>
+                        <TextBlock Grid.Row="1" Text="Formulas before one may return" Style="{StaticResource LaneLabel}"/>
+                        <controls:ZySlider x:Name="RepeatDistanceSlider" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
+                                           Slider.ValueChanged="AssemblerSlider_ValueChanged"
+                                           help:ElementExplanation.Label="Formulas before one may return"
+                                           help:ElementExplanation.Text="A formula is not used again until this many others have gone by, unless no other fits."
+                                           help:HelpCard.Title="Formulas before one may return"
+                                           help:HelpCard.Text="A formula is not used again until this many others have gone by, unless no other fits."/>
+                        <TextBlock x:Name="RepeatDistanceValue" Grid.Row="1" Grid.Column="2" Style="{StaticResource ValueText}" Margin="10,0,0,0"/>
+                        <TextBlock Grid.Row="2" Text="Beats of rest between phrases" Style="{StaticResource LaneLabel}"/>
+                        <controls:ZySlider x:Name="RestBeatsSlider" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True"
+                                           Slider.ValueChanged="AssemblerSlider_ValueChanged"
+                                           help:ElementExplanation.Label="Beats of rest between phrases"
+                                           help:ElementExplanation.Text="The silence after each phrase but the last."
+                                           ToolTip="The silence after each phrase but the last."/>
+                        <TextBlock x:Name="RestBeatsValue" Grid.Row="2" Grid.Column="2" Style="{StaticResource ValueText}" Margin="10,0,0,0"/>
+                        <CheckBox x:Name="StrictAccentsCheck" Grid.Row="3" Grid.ColumnSpan="2" HorizontalAlignment="Left" Content="Strict accents" Click="AssemblerCheck_Click"
+                                  help:ElementExplanation.Label="Strict accents"
+                                  help:ElementExplanation.Text="Checked: an accented syllable is sung only on an accented place of a formula. Unchecked: it may also be sung on an unaccented one. It matters only to phrases with an accent pattern."
+                                  help:HelpCard.Title="Strict accents"
+                                  help:HelpCard.Text="Checked: an accented syllable is sung only on an accented place of a formula. Unchecked: it may also be sung on an unaccented one.&#10;&#10;It matters only to phrases with an accent pattern."/>
+                        <CheckBox x:Name="ReciteCheck" Grid.Row="4" Grid.ColumnSpan="2" HorizontalAlignment="Left" Content="Recite leading syllables" Click="AssemblerCheck_Click"
+                                  help:ElementExplanation.Label="Recite leading syllables"
+                                  help:ElementExplanation.Text="When no formulas cover all of a phrase's accent pattern, its first syllables are sung on one pitch."
+                                  help:HelpCard.Title="Recite leading syllables"
+                                  help:HelpCard.Text="When no formulas cover all of a phrase's accent pattern, its first syllables are sung on one pitch."/>
+                        <Button Grid.Row="5" Content="Reset All to Defaults" Style="{StaticResource StudioButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Click="ResetAssembler_Click"
+                                help:ElementExplanation.Label="Reset All to Defaults"
+                                help:ElementExplanation.Text="Returns the five settings of this tab to their starting values."
+                                ToolTip="Returns the five settings of this tab to their starting values."/>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </StackPanel>
+
+        <controls:DropdownBar x:Name="FormBar" Grid.Row="2" Title="Form"
+                              HelpTopic="byzantine-form" DrawerContentAlignment="Stretch"/>
+        <StackPanel x:Name="FormContent" Grid.Row="2" Margin="10,4,10,4">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Button x:Name="GenerateButton" Content="Generate" Style="{StaticResource StudioButton}" Click="Generate_Click"
+                        help:ElementExplanation.Label="Generate"
+                        help:ElementExplanation.Text="Makes the whole chant from the seed shown at the top. Locked phrases stay as they are. Pressed again with nothing changed, it takes a new seed."
+                        help:HelpCard.Title="Generate"
+                        help:HelpCard.Text="Makes the whole chant from the seed shown at the top. Locked phrases stay as they are.&#10;&#10;Pressed again with nothing changed, it takes a new seed."/>
+                <ToggleButton x:Name="PlayButton" Style="{StaticResource PlayStopToggleButton}" Tag="&#x25B6;" Content="&#x25A0;"
+                              Margin="0,0,14,0" Click="Play_Click"
+                              help:ElementExplanation.Label="Play / Stop"
+                              help:ElementExplanation.Text="Plays the chant from its beginning in the tuning of its scale, or stops it."
+                              help:HelpCard.Title="Play / Stop"
+                              help:HelpCard.Text="Plays the chant from its beginning in the tuning of its scale, or stops it."/>
+                <TextBlock Text="Beats a minute:" Style="{StaticResource LaneLabel}"/>
+                <controls:ZySlider x:Name="TempoSlider" Width="200" VerticalAlignment="Center" TickFrequency="1" IsSnapToTickEnabled="True"
+                                   Slider.ValueChanged="TempoSlider_ValueChanged"
+                                   help:ElementExplanation.Label="Beats a minute"
+                                   help:ElementExplanation.Text="The speed of the beat (chronos). It is saved with the chant."
+                                   ToolTip="The speed of the beat (chronos), saved with the chant."/>
+                <TextBlock x:Name="TempoValue" Style="{StaticResource ValueText}" Width="36" Margin="8,0,14,0"/>
+                <Button x:Name="AddPhraseButton" Content="Add Phrase" Style="{StaticResource StudioButton}" Click="AddPhrase_Click"
+                        help:ElementExplanation.Label="Add Phrase"
+                        help:ElementExplanation.Text="Adds an empty phrase before the closing one."
+                        ToolTip="Adds an empty phrase before the closing one."/>
+                <Button x:Name="TreeButton" VerticalAlignment="Center" Style="{StaticResource OneShotButton}" Click="Tree_Click"
+                        help:ElementExplanation.Label="Tree"
+                        help:ElementExplanation.Text="Shows the chant's tree in the Navigator."
+                        ToolTip="Shows the chant's tree in the Navigator.">
+                    <svgc:SvgViewbox Width="18" Height="18" Stretch="Uniform"
+                                     Source="pack://application:,,,/Zylafaun;component/Resources/Icon_DataTree.svg"/>
+                </Button>
+            </StackPanel>
+
+            <ScrollViewer x:Name="PhraseScroll" MaxHeight="340" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="PhraseRows" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="0,1,0,0" Padding="0,6,0,2">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource ValueText}" Width="66"/>
+                                        <TextBlock Text="Cadence:" Style="{StaticResource LaneLabel}"/>
+                                        <controls:DropList Width="90" Margin="0,0,14,0" IsEnabled="{Binding CanChooseCadence}"
+                                                           ItemsSource="{Binding CadenceNames}" SelectedItem="{Binding CadenceName}"
+                                                           help:ElementExplanation.Label="Cadence"
+                                                           help:ElementExplanation.Text="The pitch the phrase ends on. Free leaves it to the generator. The last phrase closes as the mode's final formulas do."
+                                                           help:HelpCard.Title="Cadence"
+                                                           help:HelpCard.Text="The pitch the phrase ends on. Free leaves it to the generator. The last phrase closes as the mode's final formulas do."/>
+                                        <TextBlock Text="Accent pattern:" Style="{StaticResource LaneLabel}"/>
+                                        <TextBox Width="150" Margin="0,0,14,0" Style="{StaticResource DarkTextBox}" IsEnabled="{Binding IsUnlocked}"
+                                                 Text="{Binding AccentPattern, UpdateSourceTrigger=LostFocus}"
+                                                 help:ElementExplanation.Label="Accent pattern"
+                                                 help:ElementExplanation.Text="One figure a syllable: 1 accented, 0 unaccented, for example 0100101. Left empty, the formulas are chosen first and the syllables are theirs."
+                                                 help:HelpCard.Title="Accent pattern"
+                                                 help:HelpCard.Text="One figure a syllable: 1 accented, 0 unaccented, for example 0100101.&#10;&#10;Left empty, the formulas are chosen first and the syllables are theirs."/>
+                                        <ToggleButton Style="{StaticResource OnOffTextToggle}" Content="Lock" Height="26" Margin="0,0,6,0"
+                                                      IsChecked="{Binding IsLocked}" IsEnabled="{Binding IsBuilt}"
+                                                      help:ElementExplanation.Label="Lock"
+                                                      help:ElementExplanation.Text="A locked phrase keeps its formulas when the chant is generated again."
+                                                      ToolTip="A locked phrase keeps its formulas when the chant is generated."/>
+                                        <Button Content="New Formulas" Style="{StaticResource StudioButton}" Click="RegeneratePhrase_Click" IsEnabled="{Binding IsUnlocked}"
+                                                help:ElementExplanation.Label="New Formulas"
+                                                help:ElementExplanation.Text="Gives this phrase other formulas. The other phrases stay as they are."
+                                                ToolTip="Gives this phrase other formulas; the other phrases stay."/>
+                                        <Button Content="Hear" Style="{StaticResource StudioButton}" Click="HearPhrase_Click" IsEnabled="{Binding IsBuilt}"
+                                                help:ElementExplanation.Label="Hear"
+                                                help:ElementExplanation.Text="Plays this phrase."
+                                                ToolTip="Plays this phrase."/>
+                                        <Button Content="Delete" Style="{StaticResource StudioButton}" Click="DeletePhrase_Click" Margin="0"
+                                                help:ElementExplanation.Label="Delete"
+                                                help:ElementExplanation.Text="Deletes this phrase."
+                                                ToolTip="Deletes this phrase."/>
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Formulas}" Focusable="False"
+                                                  help:ElementExplanation.Label="Formulas of the phrase"
+                                                  help:ElementExplanation.Text="Each block is one formula. Notes joined by hyphens are sung on one syllable; ʹ marks the octave above, a comma the octave below.">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ToggleButton Style="{StaticResource FormulaBlock}" IsChecked="{Binding IsChosen, Mode=TwoWay}" Click="FormulaBlock_Click">
+                                                    <TextBlock Text="{Binding Notes}" TextWrapping="Wrap" MaxWidth="780"/>
+                                                </ToggleButton>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <Border BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,4,0,0">
+                <DockPanel>
+                    <Button x:Name="HearFormulaButton" Content="Hear Formula" Style="{StaticResource StudioButton}" Click="HearFormula_Click"
+                            help:ElementExplanation.Label="Hear Formula"
+                            help:ElementExplanation.Text="Plays the formula chosen among the blocks above."
+                            ToolTip="Plays the formula chosen among the blocks above."/>
+                    <Button x:Name="OtherFormulaButton" Content="Other Formula" Style="{StaticResource StudioButton}" Click="OtherFormula_Click" Margin="0,0,12,0"
+                            help:ElementExplanation.Label="Other Formula"
+                            help:ElementExplanation.Text="Puts another formula in the place of the chosen one. It joins its neighbors and ends on the same pitch."
+                            help:HelpCard.Title="Other Formula"
+                            help:HelpCard.Text="Puts another formula in the place of the chosen one. It joins its neighbors and ends on the same pitch."/>
+                    <TextBlock x:Name="FormulaDetail" Style="{StaticResource ValueText}" MinHeight="34"
+                               help:ElementExplanation.Label="Chosen formula"
+                               help:ElementExplanation.Text="The chosen formula's section and page in the book, its length, its accent pattern, and how many others could stand in its place."/>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

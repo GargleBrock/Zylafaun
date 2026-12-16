@@ -1,0 +1,40 @@
+CSV repetition runs: 54444  oscillation chains: 11904
+my repetition runs=54444 (not in CSV: 0; length mismatches 0; class mismatches 0)
+my oscillation chains=11904 (not in CSV: 0; length mismatches 0)
+
+REPETITION RUNS: rule -> rows whose label I reproduce (of 54444)
+  start            50291   top mismatches: body->approach=1539 approach->suspension=845 approach->body=417 suspension->arrival=372
+  startopen        52449   top mismatches: suspension->body=363 body->approach=308 arrival->body=275 approach->after-last-arrival=211
+  end              48582   top mismatches: suspension->approach=2070 approach->body=1233 arrival->suspension=734 arrival->approach=707
+  mid              52957   top mismatches: suspension->approach=466 approach->body=299 arrival->suspension=259 body->arrival=149
+  majfar           53897   top mismatches: body->arrival=193 body->approach=116 body->suspension=111 after-last-arrival->body=33
+  majnear          52483   top mismatches: arrival->suspension=872 approach->body=645 arrival->approach=273 suspension->approach=108
+  majstart         54376   top mismatches: body->arrival=47 approach->arrival=14 after-last-arrival->arrival=6 after-last-arrival->body=1
+  majearliest      54444   top mismatches: 
+  majend           52291   top mismatches: arrival->suspension=727 approach->body=492 arrival->approach=248 body->arrival=193
+  onsetfirst       50638   top mismatches: body->approach=1424 approach->suspension=845 suspension->arrival=366 approach->body=346
+  onsetlast        52896   top mismatches: body->approach=301 suspension->approach=229 approach->body=212 suspension->arrival=174
+  onsetopenfirst   52771   top mismatches: suspension->body=284 body->approach=216 approach->after-last-arrival=202 suspension->after-last-arrival=197
+
+OSCILLATION CHAINS: rule -> rows whose label I reproduce (of 11904)
+  start             9341   top mismatches: approach->body=942 body->approach=866 approach->suspension=148 approach->after-last-arrival=141
+  startopen         9800   top mismatches: approach->body=954 body->approach=375 approach->after-last-arrival=188 arrival->body=155
+  end               9176   top mismatches: approach->body=933 body->approach=582 body->opening=330 arrival->approach=229
+  mid               9812   top mismatches: arrival->body=713 suspension->approach=668 approach->body=231 suspension->body=133
+  majfar           11416   top mismatches: body->approach=316 body->suspension=91 body->arrival=33 after-last-arrival->approach=26
+  majnear          11345   top mismatches: approach->body=247 arrival->approach=143 arrival->suspension=142 body->opening=20
+  majstart         11810   top mismatches: body->suspension=79 after-last-arrival->approach=7 after-last-arrival->suspension=5 body->arrival=2
+  majearliest      11904   top mismatches: 
+  majend           11230   top mismatches: body->approach=311 approach->body=117 body->suspension=91 body->arrival=33
+  onsetfirst        9946   top mismatches: body->approach=763 approach->body=656 approach->suspension=140 approach->after-last-arrival=130
+  onsetlast        10130   top mismatches: body->approach=692 approach->body=573 approach->suspension=129 approach->after-last-arrival=111
+  onsetopenfirst   10463   top mismatches: approach->body=657 body->approach=284 approach->after-last-arrival=173 approach->suspension=97
+
+examples of majstart disagreements (split = ticks in arrival/suspension/approach/body/opening/after-last):
+
+CSV repetition runs by class x length:
+  fusa runs=3 2:3
+  semiminim runs=12513 2:9055 3:2446 4:709 5:194 6:66 7:30 8:9 9:3 10:1
+  minim runs=34846 2:26074 3:6930 4:1352 5:364 6:93 7:24 8:6 9:2 11:1
+  semibreve runs=5943 2:5314 3:531 4:85 5:10 6:1 8:1 9:1
+  breve+ runs=1139 2:1045 3:83 4:8 5:1 6:1 8:1

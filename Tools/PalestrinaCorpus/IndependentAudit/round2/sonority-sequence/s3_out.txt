@@ -1,0 +1,66 @@
+notes loaded: 6309 voice streams
+events not matched to a note: 0 ()
+
+kind | today's events | today's distinct notes | notes with >1 event of the kind | section-4 table | section-18
+passive-hold         |  56995 |  49920 |  5651 |  56995 |      -
+agent-of-suspension  |  53241 |  53241 |     0 |  53241 |      -
+irregular-hold       |  36191 |  36191 |     0 |  36191 |  36124
+passing              |  32025 |  32025 |     0 |  32025 |  31929
+suspension           |  30023 |  30023 |     0 |  30023 |  29506
+neighbor             |   7944 |   7944 |     0 |   7944 |   7789
+appoggiatura         |   2279 |   2279 |     0 |   2279 |   2279
+other-struck         |   1542 |   1542 |     0 |   1543 |   1542
+escape               |   1502 |   1502 |     0 |   1501 |   1502
+cambiata             |    659 |    659 |     0 |    659 |    659
+anticipation         |    460 |    460 |     0 |    460 |    460
+entered-from-rest    |    323 |    323 |     0 |    323 |    323
+
+notes with more than one kind (combination: count):
+  irregular-hold+passive-hold                                  5881
+  passive-hold+suspension                                      3421
+  agent-of-suspension+passive-hold                             530
+  appoggiatura+suspension                                      516
+  agent-of-suspension+irregular-hold                           195
+  agent-of-suspension+suspension                               177
+  neighbor+suspension                                          155
+  passing+suspension                                           94
+  entered-from-rest+suspension                                 76
+  irregular-hold+other-struck                                  60
+  escape+irregular-hold                                        56
+  passing+passive-hold                                         38
+  other-struck+passive-hold                                    36
+  escape+passive-hold                                          20
+  neighbor+passive-hold                                        19
+  agent-of-suspension+irregular-hold+passive-hold              17
+  irregular-hold+other-struck+passive-hold                     13
+  entered-from-rest+passive-hold                               11
+  entered-from-rest+irregular-hold                             9
+  anticipation+passive-hold                                    8
+  anticipation+irregular-hold                                  7
+  agent-of-suspension+passive-hold+suspension                  7
+  appoggiatura+passive-hold                                    6
+  cambiata+irregular-hold                                      3
+  escape+irregular-hold+passive-hold                           1
+  appoggiatura+passive-hold+suspension                         1
+residue (ornament kind on a note that also carries suspension or appoggiatura): neighbor notes=155 events=155, passing notes=94 events=94
+
+Section 18 reconstruction from today's data:
+  deleted passing       events-minus-residue  31931 | notes-minus-residue  31931 | section 18 prints  31929
+  deleted neighbor      events-minus-residue   7789 | notes-minus-residue   7789 | section 18 prints   7789
+  deleted escape        events-minus-residue   1502 | notes-minus-residue   1502 | section 18 prints   1502
+  deleted cambiata      events-minus-residue    659 | notes-minus-residue    659 | section 18 prints    659
+  deleted anticipation  events-minus-residue    460 | notes-minus-residue    460 | section 18 prints    460
+  substituted suspension events  30023 | notes  30023 | section 18 prints  29506
+  substituted appoggiatura events   2279 | notes   2279 | section 18 prints   2279
+  exception irregular-hold events  36191 | notes  36191 | section 18 prints  36124
+  exception other-struck events   1542 | notes   1542 | section 18 prints   1542
+  exception entered-from-rest events    323 | notes    323 | section 18 prints    323
+
+Motet (Sicut cervus) today, by kind: agent-of-suspension=89, anticipation=2, appoggiatura=9, escape=2, irregular-hold=41, neighbor=14, other-struck=2, passing=44, passive-hold=78, suspension=61
+
+August exceptions: duplicate (file,voice,pitch,tick) rows by kind: irregular-hold=294, neighbor=1, other-struck=3
+irregular-hold    August 36124 | today events 36191 | today notes 36191 | kern files differing (events vs August): 63, deltas 1:60 2:3 | motet August 40 today 41
+other-struck      August 1542 | today events 1542 | today notes 1542 | kern files differing (events vs August): 0, deltas  | motet August 2 today 2
+entered-from-rest August 323 | today events 323 | today notes 323 | kern files differing (events vs August): 0, deltas  | motet August 0 today 0
+residue neighbor  August exceptions 155 | today's residue notes 155 events 155
+residue passing   August exceptions 94 | today's residue notes 94 events 94

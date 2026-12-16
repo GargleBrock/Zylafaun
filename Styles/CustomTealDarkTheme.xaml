@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- Based on VS2013 Dark Theme with Teal Accent (#3CABAD) -->
+    
+    <!-- Merge VS2013 Dark Theme as base -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/AvalonDock.Themes.VS2013;component/DarkTheme.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+    
+    <!-- Override accent colors to match UniformButtonStyle -->
+    
+    <!-- Primary teal accent -->
+    <Color x:Key="AccentColor">#FF3CABAD</Color>
+    <SolidColorBrush x:Key="AccentColorBrush" Color="{StaticResource AccentColor}"/>
+    
+    <!-- Lighter teal for hover -->
+    <Color x:Key="AccentColor2">#FF4DC5C5</Color>
+    <SolidColorBrush x:Key="AccentColorBrush2" Color="{StaticResource AccentColor2}"/>
+    
+    <!-- Darker teal for pressed/active -->
+    <Color x:Key="AccentColor3">#FF2A8A8A</Color>
+ <SolidColorBrush x:Key="AccentColorBrush3" Color="{StaticResource AccentColor3}"/>
+    
+    <!-- Very light teal for subtle highlights -->
+    <Color x:Key="AccentColor4">#FF60C0C2</Color>
+    <SolidColorBrush x:Key="AccentColorBrush4" Color="{StaticResource AccentColor4}"/>
+    
+</ResourceDictionary>

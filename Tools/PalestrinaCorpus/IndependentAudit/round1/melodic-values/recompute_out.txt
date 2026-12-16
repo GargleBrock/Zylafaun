@@ -1,0 +1,276 @@
+notes=670523 badRows=0 overlapping-notes-within-voice=0 phrases=45719 within-phrase-intervals=624804
+bar lengths: 1152=114, 1536=1204, 768=1
+
+=== §5 duration table ===
+  2q     notes  268209 (40.00%)  time 29.04%
+  4q     notes  168637 (25.15%)  time 36.51%
+  1q     notes  135276 (20.17%)  time 7.32%
+  3q     notes   46904 (7.00%)  time 7.62%
+  8q     notes   23405 (3.49%)  time 10.14%
+  6q     notes   12637 (1.88%)  time 4.10%
+  0.5q   notes    9178 (1.37%)  time 0.25%
+  16q    notes    3415 (0.51%)  time 2.96%
+  12q    notes    2107 (0.31%)  time 1.37%
+  24q    notes     507 (0.08%)  time 0.66%
+  2.667q notes     159 (0.02%)  time 0.02%
+  1.333q notes      44 (0.01%)  time 0.00%
+  5.333q notes      26 (0.00%)  time 0.01%
+  1.5q   notes      12 (0.00%)  time 0.00%
+  5q     notes       3 (0.00%)  time 0.00%
+  0.667q notes       2 (0.00%)  time 0.00%
+  40q    notes       1 (0.00%)  time 0.00%
+  29q    notes       1 (0.00%)  time 0.00%
+  16q+12q together: 0.82% of notes, 4.33% of time
+  metric fusa      n=  9178  rule A strong 0.29% weak 0.07% off 99.64% | rule B strong 0.29% weak 0.07% off 99.64%
+  metric semiminim n=135276  rule A strong 15.01% weak 19.32% off 65.68% | rule B strong 14.81% weak 19.51% off 65.68%
+  metric minim     n=268209  rule A strong 44.80% weak 55.18% off 0.02% | rule B strong 42.46% weak 57.51% off 0.02%
+  metric 3q+       n=257643  rule A strong 76.37% weak 23.62% off 0.01% | rule B strong 76.21% weak 23.78% off 0.01%
+  minims on a tactus position: 99.98%; of those strong 44.81% (rule A) / 42.47% (rule B)
+  3q+ on a tactus position: 99.99%; strong share of all 3q+: 76.37% (A) / 76.21% (B)
+
+=== §16.1 checksums ===
+  intervals=624804  fusas=9178 (1.37% of notes)  semiminim-class flank appearances=270384, plain semiminims among them=270272
+
+=== §16.2 runs ===
+  ceiling fusa: runs=4562 notes-in-runs=9178 by position: internal=2924, outer-bottom=536, outer-top=1102
+    by length: 1=12, 2=4517, 4=33
+    shares of fusas: alone 0.13%, in a pair 98.43%, in 3+ 1.44%; runs of 3+: 33
+  ceiling semiminim: runs=66502 notes-in-runs=144456 by position: internal=41201, outer-bottom=9755, outer-top=15546
+    by length: 1=33465, 2=12258, 3=7994, 4=7927, 5=1421, 6=2008, 7=418, 8=701, 9=108, 10=143, 11=28, 12=20, 13=6, 14=5
+    len1 share 50.32%; len3 vs len4 per position: internal 4967 vs 4990; outer-bottom 1320 vs 1230; outer-top 1707 vs 1707; len5 vs len6 pooled 1421 vs 2008; len7 vs len8 418 vs 701; longest 14
+  ceiling semiminim-class: runs=66534 notes-in-runs=144512 by position: internal=41228, outer-bottom=9757, outer-top=15549
+    by length: 1=33478, 2=12274, 3=7996, 4=7927, 5=1422, 6=2008, 7=418, 8=701, 9=108, 10=143, 11=28, 12=20, 13=6, 14=5
+    len1 share 50.32%; len3 vs len4 per position: internal 4968 vs 4990; outer-bottom 1321 vs 1230; outer-top 1707 vs 1707; len5 vs len6 pooled 1422 vs 2008; len7 vs len8 418 vs 701; longest 14
+  fusa runs of 3+ (33):
+    Palestrina_Kern\Benedictus_38_a.krn | calto	2 | tick 57216 (m.38) | length 4
+    Palestrina_Kern\Benedictus_60.krn | calto	1 | tick 36096 (m.24) | length 4
+    Palestrina_Kern\Benedictus_60.krn | calto	1 | tick 46080 (m.31) | length 4
+    Palestrina_Kern\Benedictus_60.krn | calto	1 | tick 53760 (m.36) | length 4
+    Palestrina_Kern\Benedictus_60.krn | calto	1 | tick 57600 (m.38) | length 4
+    Palestrina_Kern\Benedictus_60.krn | tenor	2 | tick 34560 (m.23) | length 4
+    Palestrina_Kern\Benedictus_60.krn | tenor	2 | tick 41472 (m.28) | length 4
+    Palestrina_Kern\Benedictus_60.krn | tenor	2 | tick 45312 (m.30) | length 4
+    Palestrina_Kern\Benedictus_60.krn | tenor	2 | tick 61440 (m.41) | length 4
+    Palestrina_Kern\Benedictus_60.krn | bass	3 | tick 33792 (m.23) | length 4
+    Palestrina_Kern\Benedictus_60.krn | bass	3 | tick 38400 (m.26) | length 4
+    Palestrina_Kern\Benedictus_60.krn | bass	3 | tick 43008 (m.29) | length 4
+    Palestrina_Kern\Benedictus_60.krn | bass	3 | tick 51456 (m.34) | length 4
+    Palestrina_Kern\Benedictus_60.krn | bass	3 | tick 58368 (m.39) | length 4
+    Palestrina_Kern\Benedictus_60.krn | bass	3 | tick 63744 (m.42) | length 4
+    Palestrina_Kern\Benedictus_71_a.krn | cant	0 | tick 6144 (m.5) | length 4
+    Palestrina_Kern\Credo_03_d.krn | calto	2 | tick 41472 (m.28) | length 4
+    Palestrina_Kern\Credo_10_e.krn | tenor	3 | tick 13824 (m.13) | length 4
+    Palestrina_Kern\Credo_12_b.krn | calto	2 | tick 30336 (m.20) | length 4
+    Palestrina_Kern\Credo_12_b.krn | calto	2 | tick 51456 (m.34) | length 4
+    Palestrina_Kern\Credo_17_c.krn | tenor	2 | tick 63360 (m.42) | length 4
+    Palestrina_Kern\Credo_22_b.krn | calto	1 | tick 46080 (m.31) | length 4
+    Palestrina_Kern\Credo_22_d.krn | calto	1 | tick 38016 (m.25) | length 4
+    Palestrina_Kern\Credo_35_a.krn | tenor	2 | tick 87168 (m.57) | length 4
+    Palestrina_Kern\Credo_37_c.krn | calto	2 | tick 33024 (m.22) | length 4
+    Palestrina_Kern\Credo_83_a.krn | tenor	2 | tick 60288 (m.40) | length 4
+    Palestrina_Kern\Credo_97_a.krn | calto	1 | tick 55296 (m.37) | length 4
+    Palestrina_Kern\Credo_97_a.krn | calto	1 | tick 59904 (m.40) | length 4
+    Palestrina_Kern\Credo_97_a.krn | calto	1 | tick 64512 (m.43) | length 4
+    Palestrina_Kern\Credo_97_a.krn | calto	2 | tick 57600 (m.38) | length 4
+    Palestrina_Kern\Credo_97_a.krn | calto	2 | tick 62208 (m.41) | length 4
+    Palestrina_Kern\Gloria_26.krn | tenor	2 | tick 49920 (m.33) | length 4
+    Palestrina_Kern\Gloria_98.krn | cant	0 | tick 146688 (m.96) | length 4
+  four-fusa runs per file: Palestrina_Kern\Benedictus_60.krn=14; Palestrina_Kern\Credo_97_a.krn=5; Palestrina_Kern\Credo_12_b.krn=2; Palestrina_Kern\Credo_17_c.krn=1; Palestrina_Kern\Credo_22_d.krn=1; Palestrina_Kern\Gloria_98.krn=1; Palestrina_Kern\Credo_37_c.krn=1; Palestrina_Kern\Credo_35_a.krn=1; Palestrina_Kern\Benedictus_38_a.krn=1; Palestrina_Kern\Credo_10_e.krn=1; Palestrina_Kern\Gloria_26.krn=1; Palestrina_Kern\Benedictus_71_a.krn=1; Palestrina_Kern\Credo_03_d.krn=1; Palestrina_Kern\Credo_83_a.krn=1; Palestrina_Kern\Credo_22_b.krn=1
+
+=== §16.3 span census ===
+  span 384 ticks: counts a(0..movement end)=1148046  b(0..voice end)=1147004  c(voice first span..voice end)=1096202
+  span 768 ticks: counts a(0..movement end)=574147  b(0..voice end)=573626  c(voice first span..voice end)=548542
+  -- variant a, span 384: n=1148046 distinct patterns=19 --
+     A2                       525848 45.80%
+     H2                       304272 26.50%
+     R2                       224316 19.54%
+     A1A1                      45449 3.96%
+     H1A1                      43431 3.78%
+     H1A0.5A0.5                 3534 0.31%
+     A1A0.5A0.5                  983 0.09%
+     H0.667A1.333                 79 0.01%
+     H1.333A0.667                 40 0.00%
+     A0.5A0.5A0.5A0.5             33 0.00%
+     R1A1                         25 0.00%
+     A1.5A0.5                     12 0.00%
+     A1.333A0.667                 10 0.00%
+     R1.333A0.667                  4 0.00%
+     H1R1                          4 0.00%
+     A0.667A1.333                  2 0.00%
+     H0.667R1.333                  2 0.00%
+     H1.333R0.667                  1 0.00%
+     R0.667A1.333                  1 0.00%
+     attacks: 0=528595 (46.04%), 1=569428 (49.60%), 2=49007 (4.27%), 3=983 (0.09%), 4=33 (0.00%)
+     all other: 1196 (0.10%) over 13 patterns; A0.5x4=33 A1.5A0.5=12 A1A0.5A0.5=983
+  -- variant a, span 768: n=574147 distinct patterns=49 --
+     A4                       167022 29.09%
+     A2A2                     110612 19.27%
+     R4                        96395 16.79%
+     H2A2                      48711 8.48%
+     H4                        40765 7.10%
+     R2A2                      30598 5.33%
+     A3A1                      25810 4.50%
+     H1A1A2                    12935 2.25%
+     A1A1A2                    10190 1.77%
+     A1A1A1A1                   9435 1.64%
+     H2A1A1                     6304 1.10%
+     A2A1A1                     5224 0.91%
+     H1A1A1A1                   4202 0.73%
+     A3A0.5A0.5                 2326 0.41%
+     H1A0.5A0.5A2               1180 0.21%
+     H2R2                        651 0.11%
+     H1A1A1A0.5A0.5              431 0.08%
+     A1A1A1A0.5A0.5              315 0.05%
+     A2R2                        263 0.05%
+     R2A1A1                      255 0.04%
+     A1A0.5A0.5A2                181 0.03%
+     A2.667A1.333                 74 0.01%
+     A1A2A1                       47 0.01%
+     A2A1A0.5A0.5                 40 0.01%
+     attacks: 0=137816 (24.00%), 1=246643 (42.96%), 2=156023 (27.17%), 3=23189 (4.04%), 4=10114 (1.76%), 5=361 (0.06%), 6=1 (0.00%)
+     named three-attack patterns together: 34653 (6.04%)
+  -- variant c, span 384: n=1096202 distinct patterns=19 --
+     A2                       525848 47.97%
+     H2                       304272 27.76%
+     R2                       172472 15.73%
+     A1A1                      45449 4.15%
+     H1A1                      43431 3.96%
+     H1A0.5A0.5                 3534 0.32%
+     A1A0.5A0.5                  983 0.09%
+     H0.667A1.333                 79 0.01%
+     H1.333A0.667                 40 0.00%
+     A0.5A0.5A0.5A0.5             33 0.00%
+     R1A1                         25 0.00%
+     A1.5A0.5                     12 0.00%
+     A1.333A0.667                 10 0.00%
+     H1R1                          4 0.00%
+     R1.333A0.667                  4 0.00%
+     H0.667R1.333                  2 0.00%
+     A0.667A1.333                  2 0.00%
+     H1.333R0.667                  1 0.00%
+     R0.667A1.333                  1 0.00%
+     attacks: 0=476751 (43.49%), 1=569428 (51.95%), 2=49007 (4.47%), 3=983 (0.09%), 4=33 (0.00%)
+     all other: 1196 (0.11%) over 13 patterns; A0.5x4=33 A1.5A0.5=12 A1A0.5A0.5=983
+  -- variant c, span 768: n=548542 distinct patterns=49 --
+     A4                       167022 30.45%
+     A2A2                     110612 20.16%
+     R4                        70790 12.91%
+     H2A2                      48711 8.88%
+     H4                        40765 7.43%
+     R2A2                      30598 5.58%
+     A3A1                      25810 4.71%
+     H1A1A2                    12935 2.36%
+     A1A1A2                    10190 1.86%
+     A1A1A1A1                   9435 1.72%
+     H2A1A1                     6304 1.15%
+     A2A1A1                     5224 0.95%
+     H1A1A1A1                   4202 0.77%
+     A3A0.5A0.5                 2326 0.42%
+     H1A0.5A0.5A2               1180 0.22%
+     H2R2                        651 0.12%
+     H1A1A1A0.5A0.5              431 0.08%
+     A1A1A1A0.5A0.5              315 0.06%
+     A2R2                        263 0.05%
+     R2A1A1                      255 0.05%
+     A1A0.5A0.5A2                181 0.03%
+     A2.667A1.333                 74 0.01%
+     A1A2A1                       47 0.01%
+     A2A1A0.5A0.5                 40 0.01%
+     attacks: 0=112211 (20.46%), 1=246643 (44.96%), 2=156023 (28.44%), 3=23189 (4.23%), 4=10114 (1.84%), 5=361 (0.07%), 6=1 (0.00%)
+     named three-attack patterns together: 34653 (6.32%)
+  -- variant a by station, span 384 --
+     opening            n= 195963  A2=39.22%, R2=31.37%, H2=22.05%, A1A1=3.83%, H1A1=3.19%
+        A1A1 3.83%  H2 22.05%
+     body               n= 724753  A2=48.82%, H2=23.31%, R2=18.75%, A1A1=4.43%, H1A1=4.31%
+        A1A1 4.43%  H2 23.31%
+     approach           n=  80925  A2=50.87%, H2=26.81%, R2=16.43%, A1A1=2.45%, H1A1=2.29%
+        A1A1 2.45%  H2 26.81%
+     suspension         n=  41372  H2=50.52%, A2=33.01%, R2=12.80%, H1A1=2.05%, A1A1=1.45%
+        A1A1 1.45%  H2 50.52%
+     after-last-arrival n= 105033  H2=47.16%, A2=38.41%, R2=7.97%, A1A1=3.14%, H1A1=3.09%
+        A1A1 3.14%  H2 47.16%
+  -- variant a by station, span 768 --
+     opening            n=  98138  R4=29.78%, A4=26.89%, A2A2=16.21%, H2A2=7.31%, H4=4.22%
+        A4 26.89%  H2A2 7.31%
+     body               n= 381428  A4=27.86%, A2A2=22.13%, R4=15.36%, H2A2=8.01%, R2A2=6.30%
+        A4 27.86%  H2A2 8.01%
+     approach           n=  41302  A4=42.57%, H2A2=18.55%, R4=12.78%, H4=7.68%, A2A2=6.57%
+        A4 42.57%  H2A2 18.55%
+     suspension         n=    767  H2A2=39.77%, A2A2=28.68%, A4=7.82%, R2A2=7.43%, R4=6.78%
+        A4 7.82%  H2A2 39.77%
+     after-last-arrival n=  52512  A4=31.85%, H4=27.70%, A2A2=13.99%, R4=6.18%, H2A2=5.72%
+        A4 31.85%  H2A2 5.72%
+  sounding time by station: opening=14.56%, body=60.28%, approach=7.10%, suspension=3.70%, arrival=3.91%, after-last-arrival=10.46% (total ticks 354704960)
+
+=== §16.4 fusa dossier ===
+  fusas=9178 (1.37% of notes); metric: strong=27 (0.29%), weak=6 (0.07%), off=9145 (99.64%); in Sicut cervus: 8
+  entered by step: 9172 of 9178 with a predecessor (99.93%) [of all fusas 99.93%]; left by step: 9081 of 9178 with a successor (98.94%) [of all 98.94%]
+  both neighbours: 9178; stepwise through 9075 (98.88%); of those pass 6416 (70.70%) turn 2659 (29.30%)
+  fusa-class non-repeat intervals 13741, moving up 3973 (28.91%)
+  by station (onsets): opening=1291 (14.07%), body=5244 (57.14%), approach=955 (10.41%), suspension=1052 (11.46%), arrival=144 (1.57%), after-last-arrival=492 (5.36%)
+  quarters to next arrival: n=8686 median=17
+  run standing of fusas: len1=12, len2=9034, len4=132
+  semifusae (<96 ticks): 0
+
+=== §16.5 cross table ===
+  -- shorter --
+  class             n repeat   step    3rd    4th    5th    8ve  other   leap
+  fusa          13744   0.02  99.25   0.39   0.17   0.15   0.02   0.00   0.33
+  semiminim    197022   7.85  85.30   4.58   1.09   0.87   0.29   0.01   2.27
+  minim        335583  13.99  58.61  14.99   6.51   4.50   1.19   0.21  12.41
+  semibreve     72508  10.55  55.54  11.29  11.63   9.79   0.99   0.21  22.62
+  breve+         5947  24.28  41.40   9.18  13.00  11.72   0.35   0.07  25.14
+  -- first --
+  class             n repeat   step    3rd    4th    5th    8ve  other   leap
+  fusa           9180   0.02  98.94   0.57   0.24   0.20   0.03   0.00   0.47
+  semiminim    135332   6.25  87.83   4.41   0.92   0.37   0.21   0.01   1.51
+  minim        313106  12.97  61.90  13.93   5.83   3.94   1.22   0.20  11.20
+  semibreve    152336  12.77  61.14  10.78   7.82   6.62   0.74   0.14  15.31
+  breve+        14850  20.35  41.88  13.60  12.02  11.39   0.57   0.20  24.18
+  -- shorter, by position --
+  fusa       outer-top     n=   3309 step 99.46% leap 0.09%
+  fusa       internal      n=   8812 step 99.11% leap 0.44%
+  fusa       outer-bottom  n=   1623 step 99.57% leap 0.25%
+  semiminim  outer-top     n=  46166 step 85.05% leap 1.51%
+  semiminim  internal      n= 121588 step 85.16% leap 2.38%
+  semiminim  outer-bottom  n=  29268 step 86.27% leap 3.00%
+
+=== §16.6 leap recovery ===
+  fusa       n=    43 opposite 60.47% by-step 46.51% opposite-step 27.91%
+      by size: 4th n=23 oppstep=34.78%, 5th n=17 oppstep=23.53%, 8ve n=3 oppstep=0.00%
+  semiminim  n=  4365 opposite 90.15% by-step 82.52% opposite-step 76.29%
+      by size: 4th n=2108 oppstep=71.58%, 5th n=1667 oppstep=77.20%, 7th n=1 oppstep=100.00%, 8ve n=580 oppstep=90.52%, m6 n=9 oppstep=88.89%
+  minim      n= 38783 opposite 75.92% by-step 52.84% opposite-step 46.16%
+      by size: 4th n=20688 oppstep=52.95%, 5th n=13483 oppstep=30.91%, 8ve n=3895 oppstep=58.38%, >8ve n=1 oppstep=0.00%, M6 n=45 oppstep=51.11%, m6 n=671 oppstep=72.28%
+  semibreve  n= 10845 opposite 72.74% by-step 38.27% opposite-step 31.39%
+      by size: 4th n=5876 oppstep=35.59%, 5th n=4236 oppstep=24.67%, 7th n=2 oppstep=0.00%, 8ve n=582 oppstep=30.93%, >8ve n=1 oppstep=100.00%, M6 n=10 oppstep=40.00%, TT n=1 oppstep=0.00%, m6 n=137 oppstep=60.58%
+  breve+     n=   615 opposite 73.66% by-step 19.84% opposite-step 13.50%
+      by size: 4th n=366 oppstep=16.39%, 5th n=229 oppstep=6.99%, 8ve n=16 oppstep=31.25%, m6 n=4 oppstep=50.00%
+  all        n= 54651 opposite 76.39% by-step 51.94% opposite-step 45.26%
+      by size: 4th n=29061 oppstep=50.32%, 5th n=19632 oppstep=33.21%, 7th n=3 oppstep=33.33%, 8ve n=5076 oppstep=58.79%, >8ve n=2 oppstep=50.00%, M6 n=55 oppstep=49.09%, TT n=1 oppstep=0.00%, m6 n=821 oppstep=70.40%
+
+=== §16.7 successive same-direction leaps ===
+  total 659 (0.11% of intervals)
+  fusa       n=    0 triples=  17786 per1000=0.00  top outlines: 
+  semiminim  n=   31 triples= 242739 per1000=0.13  top outlines: -5,-7 x16  -7,-5 x5  -5,-5 x3  5,5 x2
+  minim      n=  426 triples= 285700 per1000=1.49  top outlines: -5,-7 x175  -7,-5 x118  7,5 x50  5,5 x33
+  semibreve  n=  198 triples=  30991 per1000=6.39  top outlines: -5,-7 x119  -7,-5 x35  5,5 x17  -5,-5 x14
+  breve+     n=    4 triples=   2039 per1000=1.96  top outlines: -5,-7 x2  -5,-5 x2   x   x
+
+=== §16.8 absence inventory ===
+  rule 1 (4th+ against a fusa-class flank): n=46 (0.007% of intervals); by size: 4th=23, 5th=20, 8ve=3; rise into >=minim: 43; in Sicut cervus: 0; files: 42
+     top shapes: D4(0.5q) -> G4(2q) x6; G3(0.5q) -> D4(4q) x5; D4(0.5q) -> G4(4q) x4; D3(0.5q) -> A3(4q) x3; D4(0.5q) -> G4(3q) x3; D4(0.5q) -> G4(6q) x2; D4(2q) -> G3(0.5q) x2; C4(0.5q) -> G4(4q) x2
+  rule 2 (5th+ against a semiminim-class-or-shorter flank): n=2333 (0.37%); by size: 5th=1740, 7th=1, 8ve=583, m6=9; falling-onto (class) 1402 / rising (class) 603 / mixed 328; by raw duration: falling 1402 / rising 603 / mixed 328; Sicut: 2
+
+=== §16.10 repetition runs ===
+  runs=54444 notes-in-runs=125968 (18.79% of notes)
+  fusa       runs=     3 (0.01% of runs) len2 100.00% len3 0.00% len4 0.00% len5+ 0.00% longest 2; len3+ share 0.00%
+  semiminim  runs= 12513 (22.98% of runs) len2 72.36% len3 19.55% len4 5.67% len5+ 2.42% longest 10; len3+ share 27.64%
+  minim      runs= 34846 (64.00% of runs) len2 74.83% len3 19.89% len4 3.88% len5+ 1.41% longest 11; len3+ share 25.17%
+  semibreve  runs=  5943 (10.92% of runs) len2 89.42% len3 8.93% len4 1.43% len5+ 0.22% longest 9; len3+ share 10.58%
+  breve+     runs=  1139 (2.09% of runs) len2 91.75% len3 7.29% len4 0.70% len5+ 0.26% longest 8; len3+ share 8.25%
+  station (majority of the run's span): opening=8061 (14.81%), body=35652 (65.48%), approach=4162 (7.64%), suspension=635 (1.17%), arrival=731 (1.34%), after-last-arrival=5203 (9.56%)
+
+=== §16.10 oscillation ===
+  variant A: chains=11904 (1775 per 100,000 notes) lengths: 4=10461, 5=1348, 6=88, 7=6, 8=1; classes: fusa=1205, semiminim=7556, minim=2907, semibreve=208, breve+=28; max 8
+  variant B: chains=11711 (1747 per 100,000 notes) lengths: 4=10292, 5=1324, 6=88, 7=6, 8=1; classes: fusa=1172, semiminim=7424, minim=2880, semibreve=207, breve+=28; max 8

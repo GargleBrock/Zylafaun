@@ -1,0 +1,225 @@
+/* Print stylesheet for the combined Palestrina analysis report.
+   Rendered by headless Edge via build-report-pdf.ps1. Tuned for paper, not screen:
+   the page box, the table breaking rules and the repeating header rows below are the
+   reason this is a stylesheet rather than pandoc's default HTML. */
+
+@page {
+    size: Letter;
+    margin: 18mm 16mm 20mm 16mm;
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: #fff;
+}
+
+body {
+    font-family: Georgia, Cambria, "Times New Roman", serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #111;
+    background: #fff;
+    hyphens: none;
+    /* pandoc's built-in stylesheet sets max-width: 36em and 50px padding on body,
+       which would leave the printed text in a narrow column down the left of the
+       page. The @page rule above owns the margins, so body must claim the full box. */
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* ── headings ─────────────────────────────────────────────────────────────── */
+h1, h2, h3, h4 {
+    font-family: "Segoe UI", Calibri, sans-serif;
+    color: #000;
+    line-height: 1.25;
+    /* a heading must never sit alone at the foot of a page */
+    break-after: avoid;
+    page-break-after: avoid;
+}
+
+/* Each source document starts a fresh page. */
+h1 {
+    font-size: 19pt;
+    font-weight: 600;
+    margin: 0 0 4mm 0;
+    padding-bottom: 2mm;
+    border-bottom: 1.5pt solid #000;
+    break-before: page;
+    page-break-before: always;
+}
+
+h2 {
+    font-size: 13.5pt;
+    font-weight: 600;
+    margin: 7mm 0 2mm 0;
+    padding-bottom: 1mm;
+    border-bottom: 0.5pt solid #999;
+}
+
+h3 {
+    font-size: 11pt;
+    font-weight: 600;
+    margin: 5mm 0 1.5mm 0;
+    color: #222;
+}
+
+h4 { font-size: 10pt; font-weight: 600; margin: 4mm 0 1mm 0; }
+
+p { margin: 0 0 2.5mm 0; orphans: 3; widows: 3; }
+
+/* ── lists ────────────────────────────────────────────────────────────────── */
+ul, ol { margin: 0 0 2.5mm 0; padding-left: 6mm; }
+li { margin-bottom: 0.8mm; break-inside: avoid; }
+li > ul, li > ol { margin-top: 0.8mm; }
+
+/* ── tables ───────────────────────────────────────────────────────────────── */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 3mm 0 4mm 0;
+    font-family: "Segoe UI", Calibri, sans-serif;
+    font-size: 8.8pt;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The header row repeats at the top of every page a long table spills onto. */
+thead { display: table-header-group; }
+tfoot { display: table-footer-group; }
+
+th {
+    background: #e8e8e8;
+    border-bottom: 1pt solid #444;
+    border-top: 0.5pt solid #444;
+    padding: 1.4mm 1.8mm;
+    text-align: left;
+    font-weight: 600;
+    vertical-align: bottom;
+}
+
+td {
+    border-bottom: 0.4pt solid #ccc;
+    padding: 1.1mm 1.8mm;
+    vertical-align: top;
+}
+
+/* A single row splitting across a page break is unreadable; a whole table may split. */
+tr { break-inside: avoid; page-break-inside: avoid; }
+tbody tr:nth-child(even) { background: #f6f6f6; }
+
+/* ── preformatted blocks ──────────────────────────────────────────────────── */
+/* The corpus analyzer emits space-aligned numeric columns. build-report-pdf.ps1
+   fences those runs so they arrive here as <pre> with their alignment intact. */
+pre {
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.32;
+    background: #f4f4f4;
+    border-left: 2pt solid #999;
+    padding: 2mm 3mm;
+    margin: 2.5mm 0 3.5mm 0;
+    /* pre-wrap, not pre: about 101 characters fit across the page at this size, and a
+       dozen of the analyzer's lines (decile rows, quality-succession lists) run to 187.
+       Plain `pre` would clip those off the right edge of the paper and lose the numbers.
+       Wrapping preserves every value; the ~230 lines that do fit keep their alignment
+       exactly, because pre-wrap still honours runs of spaces. */
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+code {
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    font-size: 0.88em;
+}
+
+/* inline code only — fenced blocks are styled by the pre rule above */
+:not(pre) > code {
+    background: #f0f0f0;
+    padding: 0.2mm 0.8mm;
+    border-radius: 1pt;
+}
+
+blockquote {
+    margin: 2.5mm 0 2.5mm 4mm;
+    padding-left: 3mm;
+    border-left: 2pt solid #bbb;
+    color: #333;
+}
+
+/* ── charts ───────────────────────────────────────────────────────────────── */
+/* Drawn by ReportCharts and placed under their headings by build-report-pdf.ps1: one inline
+   SVG per figure, 680 units wide, scaled to the text column. A chart never splits a page. */
+figure.chart {
+    margin: 2.5mm 0 4mm 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+figure.chart svg { display: block; width: 100%; height: auto; }
+
+hr { border: none; border-top: 0.5pt solid #bbb; margin: 5mm 0; }
+strong { font-weight: 700; }
+a { color: #000; text-decoration: none; }
+
+/* pandoc emits its own title block from the title metadata; the metadata is there to
+   set the document title, but this report carries the hand-built title page below. */
+#title-block-header { display: none; }
+
+/* ── title page ───────────────────────────────────────────────────────────── */
+.titlepage {
+    text-align: center;
+    padding-top: 55mm;
+    break-after: page;
+    page-break-after: always;
+}
+.titlepage .maintitle {
+    font-family: "Segoe UI", Calibri, sans-serif;
+    font-size: 30pt;
+    font-weight: 300;
+    letter-spacing: 0.4pt;
+    margin-bottom: 3mm;
+}
+.titlepage .subtitle {
+    font-family: "Segoe UI", Calibri, sans-serif;
+    font-size: 13pt;
+    font-weight: 400;
+    color: #444;
+    margin-bottom: 22mm;
+}
+.titlepage .rule { width: 55mm; border-top: 1pt solid #000; margin: 0 auto 22mm auto; }
+.titlepage .meta { font-size: 10pt; color: #333; line-height: 1.9; }
+.titlepage .meta .label { font-family: "Segoe UI", Calibri, sans-serif; color: #777; }
+.titlepage .provenance {
+    margin: 30mm auto 0 auto;
+    max-width: 128mm;
+    font-size: 8.6pt;
+    line-height: 1.5;
+    color: #444;
+    text-align: left;
+    border-top: 0.5pt solid #ccc;
+    padding-top: 3mm;
+}
+
+/* ── table of contents ────────────────────────────────────────────────────── */
+nav#TOC {
+    break-after: page;
+    page-break-after: always;
+}
+nav#TOC::before {
+    content: "Contents";
+    display: block;
+    font-family: "Segoe UI", Calibri, sans-serif;
+    font-size: 19pt;
+    font-weight: 600;
+    padding-bottom: 2mm;
+    margin-bottom: 4mm;
+    border-bottom: 1.5pt solid #000;
+}
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+nav#TOC ul ul { padding-left: 6mm; }
+nav#TOC li { margin-bottom: 1.1mm; }
+nav#TOC > ul > li { margin-top: 2.5mm; font-weight: 600; }
+nav#TOC > ul > li > ul > li { font-weight: 400; font-size: 9.6pt; }
+
+/* The first h1 follows the TOC page break, so it must not add a second one. */
+nav#TOC + h1 { break-before: auto; page-break-before: auto; }

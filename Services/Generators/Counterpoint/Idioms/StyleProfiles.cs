@@ -1,0 +1,1224 @@
+using System.Collections.Generic;
+
+namespace Zylafaun.Services.Generators.Counterpoint
+{
+    // ─────────────────────────────────────────────────────────────────────────
+    // Style-owned corpus profile blocks (ruling C25.3, 2026-08-06): six typed
+    // records a StyleSettingsPreset may carry beside its rule-weight bag,
+    // following the FloridProfile pattern. A null block means "the style
+    // states nothing" and every consumer keeps its current behavior — styles
+    // without a block are byte-identical by construction.
+    //
+    // Field provenance tags (the C25.1 labeling rule):
+    //   [CORPUS] — the value is the measured rate/figure itself
+    //     (Design, etc/PALESTRINA_CORPUS_HEURISTICS.md; 35,448 notes).
+    //   [DESIGNER-FROM-CORPUS] — the RATE is measured; its translation into a
+    //     cost or scale is hand-set.
+    //
+    // UNITS AND SAMPLE (2026-08-16): every value and §-citation below was
+    // fitted against the OLD 37-movement corpus document (git 5dd4ab9 and
+    // before), whose duration unit was the 4/4-transcription quarter. The
+    // 2026-08-15 enlargement rewrote that document on 1,319 movements in
+    // ORIGINAL mensural values — its section numbers moved, its durations are
+    // twice the old figures for the same musical fact (heuristics §1.1), and
+    // some rates moved with the 35× sample. Do NOT patch individual fields
+    // against the new document piecemeal: refitting these blocks is a single
+    // decision that belongs to the user (the C25 values were auditioned as
+    // built). The parameterization plan §2 carries both unit mappings.
+    // 2026-08-16, on his word: the four duration-typed fields (cadence
+    // spacing, dissonant-vertical cap, block median, opening-first-triad)
+    // are UNIT-RESTATED to original values — numbers doubled, meanings
+    // unchanged, values still the old-sample fits. Everything else here is
+    // a rate or a count and is unit-free.
+    // Consumer status is stated per field. Fields marked "no consumer yet"
+    // are declared so the measured numbers have ONE home (plan §5); their
+    // machinery arrives with the plan's later phases (texture planner
+    // ISS-132(b), sonority layer C25.6, form-level work).
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Melodic-line numbers a style owns: the bass's separate
+    /// interval budget, ornament scarcity, and (future) contour targets.</summary>
+    public sealed record MelodicProfile(
+        // Bass interval budget (corpus §3.1: bass 4ths 11.2% + 5ths 11.0% of
+        // its motion vs 6–9% combined in upper voices; octaves 1.74% vs
+        // 0.34%). Consumed by ModalRuleset's florid leap table when the
+        // candidate voice is the texture's bottom register.
+        double BassFourthLeapCost = 0.1,    // [DESIGNER-FROM-CORPUS] (upper voices pay 0.2)
+        double BassFifthLeapCost = 0.12,    // [DESIGNER-FROM-CORPUS] (upper voices pay 0.25)
+        double BassOctaveLeapCost = 0.3,    // [DESIGNER-FROM-CORPUS] (upper voices pay 0.4)
+        // Octave direction (corpus §3.1: ascending octaves outnumber
+        // descending 3.4:1). Consumed by the same leap table for NON-bass
+        // voices: a descending octave pays this instead of the flat 0.4.
+        double OctaveDescentCost = 0.55,    // [DESIGNER-FROM-CORPUS]
+        // Ornament scarcity (corpus §4: ornamental dissonance per 100 notes —
+        // upper voices ~7.4, bass 2.4). Consumed by the treatment grammar:
+        // the bottom-register voice's passing/neighbor/cambiata/escape
+        // license costs are multiplied by this.
+        double BassOrnamentCostScale = 3.0, // [CORPUS] rate ratio 7.4 : 2.4
+        // Phrase contour targets (corpus §3.3) — no consumer yet (the engine
+        // has no phrase-contour judge; the inert single-climax row waits on
+        // the same machinery). Peak touched once 58%, EARLY (median position
+        // 0.28 — rise fast, descend slowly), left by step 77%.
+        double PeakUniqueShare = 0.58,      // [CORPUS] no consumer yet
+        double PeakMedianPosition = 0.28,   // [CORPUS] no consumer yet
+        double PeakLeftByStepShare = 0.77,  // [CORPUS] no consumer yet
+        // Ruling C103 (2026-11-02): the note after a HELD-OVER note — struck
+        // off the semibreve and held over its line — steps down in the
+        // four-voice corpus 82.0% of the time in the top voice, 76.2% in the
+        // inner voices, 65.2% in the bottom voice (GeneratedConsonantFourthProbe,
+        // its by-position table), dissonant or not; a suspension needs that step.
+        // The amount subtracted from a candidate's ranking cost when it takes
+        // the step (a semitone or a whole tone down), per voice position, fitted
+        // by measurement to those rates. Measured 2026-11-02, 40 four-voice
+        // pieces each, all three positions alike: step down top/inner/bottom
+        // 33/10/23% at 0, 36/11/27% at 10, 52/13/34% at 30, 53/14/48% at 100;
+        // no value reaches the corpus: the step lands on the weak half of the
+        // bar against notes the voices composed earlier already hold there (the
+        // inner voice's step pays weak-beat-struck-dissonance, parallel fifths,
+        // unisons). 100 is where every position's gain has levelled off.
+        double HeldStepDownPreferenceTop = 100.0,    // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        double HeldStepDownPreferenceInner = 100.0,  // [CORPUS-FITTED] consumer: the candidate ranking
+        double HeldStepDownPreferenceBottom = 100.0,  // [CORPUS-FITTED] consumer: the candidate ranking
+        // Ruling C115 (2026-11-04, CROTCHET_DISSONANCE_FIT_PLAN C5): of two
+        // consecutive crotchets where the first is entered by step, the
+        // second CONTINUES by step in the same direction (a run) in the
+        // four-voice corpus 73.7% of the time (reverses by step 16.3%, leaps
+        // 5.0%, repeats 5.0%; where the first is struck dissonant 82.6% /
+        // 15.3% / 1.7% / 0.4%); ours before the preference 39.8 / 32.6 / 11.1
+        // / 16.5. His crotchet dissonances are passing tones because his
+        // crotchets run. The amount subtracted from a candidate's ranking cost
+        // when it continues such a run, fitted by measurement to his rate:
+        // with the cambiata and the anticipation refused (C115), runs 42.6% at
+        // 0, 54.4% at 300, 55.1% at 1000 and the same at 3000 — the plateau,
+        // where the run continuation is open at all, begins by 300; what
+        // remains is a continuation no gate allows. OFF (0) by the plan's
+        // guard: on the app's path (96 seeds at 60 s) it costs solves at
+        // every value that moves the share — 67 of 96 at 0, 61 at 30 (where
+        // the share does not move), 58 at 100, 57 at 300 — and the bound is
+        // 67. Whether 300's gain (passing 53 → 62%, runs 43 → 54%) is worth
+        // ten pieces in ninety-six is his to say.
+        double CrotchetRunPreference = 0.0,          // [CORPUS-FITTED] consumer: the candidate ranking; 300 fitted, off by the guard
+        // 2026-11-05 (his order on the top voice's contour, measured against the
+        // corpus's phrase rows — VoiceExtremaProbe, PALESTRINA_ANALYSIS §4): a
+        // voice LEAVES its phrase's maximum by step in Palestrina's top voice
+        // 71.7% of phrases (ours 40.4), his inner voices 60 (ours 27), his
+        // bottom 48 (ours 29); and his top voice touches its maximum once
+        // 57.6% (ours 47.8), three times or more 17.3% (ours 25.5). The amount
+        // subtracted from a candidate's ranking cost when the voice's previous
+        // note is the phrase's maximum so far and the candidate steps down
+        // from it; and the amount added, per earlier touch, when the candidate
+        // touches the phrase's maximum again. FITTED 2026-11-05 (ruling C116,
+        // VoiceExtremaProbe, 96 seeds, 2 above + 1 below the Cantus line, one
+        // minute each): the retouch price at 30 puts the top voice's touches at
+        // 60.4 / 23.6 / 16.0 (his 57.6 / 25.1 / 17.3), moves the peak off the
+        // phrase's last note 28.3 → 18.2% (his 8.1) and the departure by step
+        // 40.4 → 45.6 (his 71.7), solves 69 → 72; at 50 and 100 the touches
+        // overshoot (64 / 22 / 13, 68 / 20 / 12) and solves fall (63, 64); on
+        // the app's path (his agent, six points) 72 → 69 of 96, within the
+        // hour's noise. The departure preference moved its row 40 → 44 (100) →
+        // 47 (300) alone and nothing beside the price (41–44), at 61–65 solves;
+        // on the lone soprano 66 → 74% of free departures: the step down is
+        // often refused or outweighed, not unpreferred — OFF until that is
+        // diagnosed. 0 = none.
+        double PeakDepartureStepPreference = 0.0,    // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine); measured, off
+        double PeakRetouchPrice = 30.0,              // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        // 2026-11-05: the third-skip. Inside phrases Palestrina's top voice moves
+        // by a third 9.9% of its melodic intervals (step 84.8, leap 5.3), his inner
+        // voices 11.0 (81.3 / 7.7), his bottom 11.0 (73.4 / 15.6); ours 19.2 /
+        // 17.4 / 19.0 — twice his. The florid grammar's stepwise preference
+        // prices leaps of a fourth and more only; this is the third's own price,
+        // added to a candidate a third from the voice's previous note. Being
+        // fitted; 0 = none.
+        double ThirdSkipPrice = 0.0,                 // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        // Ruling C121 first amendment (2026-11-07): the voices' drawn edges stay
+        // hard limits; the soprano's shape plan decides which phrases reach its
+        // ceiling (VoiceDesignPlanner's top-voice-ceiling rule) so it touches its
+        // highest note as often as Palestrina's top voice (a median 3 times a
+        // movement, once only in 27%); the bass takes no plan, only a price on
+        // touching its drawn floor again, each touch dearer. The strength of the
+        // soprano's plan (0 = no plan), the share of pieces in which one phrase
+        // reaches the ceiling (the rest two), and the bass's price per earlier
+        // touch. Being fitted; 0 = off.
+        double TopVoiceCeilingStrength = 0.0,        // [CORPUS-FITTED] consumer: the design planner and the candidate ranking
+        double TopVoiceCeilingOnceShare = 0.5,       // [CORPUS-FITTED] consumer: the design planner
+        double BassFloorRetouchPrice = 0.0,          // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        // The first sweep (strength 30 / 100 / 300) moved the soprano's touches
+        // only from 4.5 to 3-4 and its one-touch pieces from 14% to 13-18%: the
+        // plan chooses the reaching phrases, but inside one the voice touches
+        // the ceiling several times. So the soprano's ceiling takes the bass's
+        // kind of price too: a top-voice candidate at or above its drawn ceiling
+        // pays this times its earlier attacks there, over the whole piece.
+        double TopCeilingRetouchPrice = 0.0);        // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+
+    /// <summary>Rhythm-surface numbers a style owns beyond the shape table.</summary>
+    public sealed record RhythmProfile(
+        // Corpus §5: minim syncopes per 100 notes — soprano 7.0, countertenor
+        // 7.8, tenor 6.4, BASS 4.4. Consumed at slot construction: the
+        // deepest below voice's SuspensionAttack draw weight is scaled by
+        // this.
+        double BassSyncopeScale = 0.6,      // [DESIGNER-FROM-CORPUS] 4.4 / ~7.1
+        // Corpus §5: mean note duration rises 1.36 → 1.54 quarters in a
+        // movement's final tenth — motion slows into the close, with no
+        // acceleration ramp before it. No consumer yet (the shape chooser
+        // sees phrase position, not movement position).
+        double ClosingSlowdownRatio = 1.13); // [CORPUS] no consumer yet
+
+    /// <summary>Cadence-formula mixes a style owns. The draws are made per
+    /// event from the seed tree (the ISS-093 categorical-policy agreement),
+    /// so seed→output determinism holds.</summary>
+    public sealed record CadenceProfile(
+        // Corpus §2.4: resolution figure — plain step-down 84%, ornamented
+        // with the lower-neighbor quaver pair 12%.
+        double OrnamentedResolutionShare = 0.12, // [CORPUS] consumer: CadencePlanner (Phase 2b)
+        // Corpus §2.5: motion of a FREE lowest voice into a suspension
+        // cadence — bassizans (falls a 5th / rises a 4th) 63%, steps up to
+        // the degree above the final 16%, enters from rest 11%.
+        double BassizansShare = 0.63,       // [CORPUS] consumer: CadencePlanner (Phase 2b)
+        double BassStepsUpShare = 0.16,     // [CORPUS] consumer: CadencePlanner (Phase 2b)
+        double BassFromRestShare = 0.11,    // [CORPUS] consumer: CadencePlanner (Phase 2b)
+        // Corpus §2.7: 63.0% of cadential preparations do not complete (16,727
+        // evaded against 9,806 completed). Ruling C156 (2026-11-25): the seam
+        // planner draws each join's evasion at this share; it held its own copy
+        // of the old sample's 58% until then (SeamPlannerOptions.EvasionRate,
+        // built 2026-08-10, C34). C156 second amendment: refitted 0.58 → 0.63.
+        double EvasionRate = 0.63,          // [CORPUS] consumer: SeamPlanner (through MultiVoiceComposer)
+        // Corpus §2.8, cadence degrees relative to the final, as measured in
+        // "Movement finals and cadence degrees" (Tools/PalestrinaCorpus/Results/
+        // PALESTRINA_ANALYSIS.md, 9,806 cadences over 102 mass lines): final
+        // 42.4%, 5th above 23.2%, 4th above 15.8%, 2nd 4.8%, 3rd 6.0% (minor and
+        // major summed: the corpus line counts semitones, the draw counts scale
+        // steps), 6th 4.0%, 7th 3.9% (each minor and major summed). His ruling
+        // 2026-08-21: every degree carries its own measured share. Ruling C156
+        // (2026-11-25): the form planner draws each point's close at these shares
+        // (and the composer's fitting of inner cadences weighs them); until then
+        // it held its own copy as whole-number weights 42/23/16/5/6/4/4
+        // (FormPlannerOptions, built 2026-08-10), while these three fields stood
+        // unread at the old 37-movement sample's 44/21/15.
+        double DegreeFinalShare = 0.424,    // [CORPUS] consumer: FormPlanner (through MultiVoiceComposer)
+        double DegreeFifthShare = 0.232,    // [CORPUS]
+        double DegreeFourthShare = 0.158,   // [CORPUS]
+        double DegreeSecondShare = 0.048,   // [CORPUS]
+        double DegreeThirdShare = 0.060,    // [CORPUS]
+        double DegreeSixthShare = 0.040,    // [CORPUS]
+        double DegreeSeventhShare = 0.039,  // [CORPUS]
+        // Corpus §2.9: suspension-cadence spacing, median four 4/2 bars =
+        // 32 quarters in original values (unit restated 2026-08-16; the
+        // value is still the old-sample fit). No consumer yet (form-level).
+        double SpacingQuartersMedian = 32,  // [CORPUS] no consumer yet
+        // ── Ruling C143 (2026-11-19, the Harmonic Flow thread; C142's first use) ──
+        // A piece ends on its final. The form planner drew the last point's close
+        // on the final 28 times in 37 (C37.1: his last SUSPENSION cadence is on the
+        // final in 28 of 37 movements), but the agent ends the piece AT that
+        // cadence, where he goes on after it to the final; so 28 to 36% of our
+        // pieces ended with another tone in the lowest voice (Dorian, Mixolydian,
+        // Lydian, Phrygian: 28, 32, 32, 36%). The mode of each of his movements is
+        // named from the lowest tone of its last sonority, so by that naming every
+        // one of his ends on its final.
+        double LastPointOnFinalRate = 1.0,            // [CORPUS] consumer: FormPlanner (through MultiVoiceComposer)
+        // C143: the share of his four-voice movements whose last sonority holds a
+        // MAJOR third over its lowest tone, by mode (the rest hold the final and
+        // the fifth only; a minor third in 1 to 2% of Dorian and Aeolian movements
+        // and in no other mode's). Drawn once per piece: where it falls, one
+        // completing voice of the last close takes the major third, raised where
+        // the mode's own third is minor; where it does not, no completing voice
+        // takes a third.
+        double LastSonorityMajorThirdDorian = 0.74,     // [CORPUS] 136 movements; consumer: CadencePlanner
+        double LastSonorityMajorThirdPhrygian = 1.00,   // [CORPUS] 35 movements
+        double LastSonorityMajorThirdLydian = 0.75,     // [CORPUS] 56 movements
+        double LastSonorityMajorThirdMixolydian = 0.80, // [CORPUS] 129 movements
+        double LastSonorityMajorThirdAeolian = 0.82,    // [CORPUS] 98 movements
+        double LastSonorityMajorThirdIonian = 0.85,     // [CORPUS] 41 movements
+        // ── Ruling C146 (2026-11-19, the Harmonic Flow thread; under C142) ──
+        // The lowest voice's way into the piece's last sonority, by mode: from the
+        // fifth, from the fourth (the plagal close), or by step from above, drawn
+        // once per piece among the three in his proportions; and the direction of
+        // the leap within the first two. Null = his figure for the mode
+        // (PalestrinaLastBassWays below). Consumer: CadencePlanner, at the
+        // piece's last close only.
+        Cadences.LastBassWays? LastBassWaysDorian = null,
+        Cadences.LastBassWays? LastBassWaysPhrygian = null,
+        Cadences.LastBassWays? LastBassWaysLydian = null,
+        Cadences.LastBassWays? LastBassWaysMixolydian = null,
+        Cadences.LastBassWays? LastBassWaysAeolian = null,
+        Cadences.LastBassWays? LastBassWaysIonian = null,
+        // ── Ruling C150 (2026-11-21, the counterpoint thread; under C142) ──
+        // Which procedure writes the piece's last close, mode by mode: a table,
+        // one line a mode. Null = his table (PalestrinaLastCloseProcedures.ByMode,
+        // below). A mode no line names takes LowestVoiceFirst, the procedure of
+        // C143 and C146. Consumer: MultiVoiceComposer, which hands the procedure
+        // to CadencePlanner and reads it for its own writings of the close.
+        IReadOnlyList<Cadences.LastCloseProcedureLine>? LastCloseProcedures = null,
+        // ── Ruling C156 eighth amendment (2026-11-26, the counterpoint thread) ──
+        // His "our defaults must bring us to Palestrina's cadential use of the
+        // tritone". In his four-voice movements the leading note stands a tritone
+        // from another voice just before the arrival in 25.1% of the suspension
+        // cadences (1.9 a movement), and in 81.9% of those the lowest sounding voice
+        // is the one that steps down to the final (CadentialTritoneProbe; tables in
+        // Design, etc\CADENTIAL_TRITONE_MEASUREMENT_2026-11-26.md). The share of the
+        // closes inside the piece that qualify (the sounding chant steps down a tone,
+        // the leading note lies a semitone under the close and can be struck on the
+        // weak minim for a minim, the close is not evaded) at which the cadence plan
+        // silences the free voices below the chant through the chant's last two
+        // notes of the phrase and gives a voice above it the fourth degree. 0 =
+        // never. FITTED, not his share: the closes that qualify are far fewer than
+        // his suspension cadences (the program stages a cadence suspension at
+        // almost no close), so at 1 the program's diminished triads still stand
+        // below his count, and the manner's distance from his is smallest at 1.
+        // Consumer: MultiVoiceComposer, through CadencePlanner.PlanLeadingNoteTritones.
+        double LeadingNoteTritoneShare = 1.0,
+        // ── Ruling C156 ninth amendment (2026-11-27, the counterpoint thread) ──
+        // His "yes, lengthen it and stage the suspension if that's consistent with
+        // practice". In his four-voice movements the voice that steps down to the final
+        // holds its note before the final a semibreve or longer in 99.8% of the
+        // suspension cadences, the dissonance begins at the start of a semibreve in
+        // 98.1%, and the suspended note is prepared for more than a crotchet in 99.8%
+        // (CadentialTritoneProbe, section 8 of the measurement document). Where the
+        // sounding chant moves in shorter notes, yes = at a close inside the piece
+        // where the cadence's suspension would be staged, the chant's note before its
+        // last is held a semibreve (the later notes move later, the piece grows), and
+        // the suspension is staged against it with a preparation of a minim or more.
+        // Only where that note already begins a semibreve and the note before it is a
+        // whole number of minims; elsewhere nothing changes. Consumer:
+        // CounterpointAgentDeployment (ChantCloseLengthening) and CadencePlanner.
+        bool ChantLengthenedForTheSuspension = true,
+        // ── Ruling C156 tenth amendment (2026-11-27), AN EXPERIMENT ON ITS OWN SWITCH ──
+        // His "yes, build it on its own switch and measure". The ninth amendment's rule
+        // reaches 0.72 of the 5.95 closes a piece where the pitches allow the suspension,
+        // because the chant's note before its last begins on any crotchet of the
+        // semibreve. Yes = where that note does not begin a semibreve, the chant's note
+        // BEFORE it is lengthened as well, by the one to three crotchets that bring the
+        // next note to the start of a semibreve, but only where it thereby becomes a
+        // minim or a semibreve (Palestrina's stepping voice: a minim 54.1%, a semibreve
+        // 21.1%; a dotted minim 0.6%); then the note before the last is held a semibreve
+        // as under the ninth amendment. Read only while "Chant lengthened for the
+        // suspension" is yes. Off as shipped. Consumer: ChantCloseLengthening.
+        bool ChantNoteBeforeAlsoLengthenedForTheSuspension = false,
+        // ── Ruling C156 eleventh amendment (2026-11-27), TWO EXPERIMENTS ON THEIR OWN SWITCHES ──
+        // His "Can we get any closer to Palestrina's numbers, where they're so far off?"
+        // Measured: his 7.56 suspension cadences a movement are 3.11 on the final and 4.45
+        // on another degree; the program (tenth amendment's experiment on) writes 2.14 and
+        // 0.03, and almost none in the two Phrygian modes.
+        // Yes = the cadence's suspension is staged where the chant comes down a SEMITONE
+        // onto its last note of the phrase too, the voice above rising a whole tone (his:
+        // 16.8% of the suspension cadences with a stepping voice, 1.04 a movement). Off as
+        // shipped. Consumers: CadencePlanner (PlanCantizans), ChantCloseLengthening.
+        bool SuspensionAtThePhrygianClose = false,
+        // Yes = the suspension is staged at a close inside the piece where the chant's
+        // phrase ends on a degree OTHER than the mode's final, and that close then takes
+        // the Full grade; every other close off the final stays as ruling C139 has it. Off
+        // as shipped. Consumers: CadencePlanner (Plan), ChantCloseLengthening.
+        bool SuspensionCadencesOnOtherDegrees = false,
+        // ── Ruling C156 twelfth amendment (2026-11-28), AN EXPERIMENT ON ITS OWN SWITCH ──
+        // His "yes, build it on its own switch and measure". Measured first (Design,
+        // etc\CADENCES_BETWEEN_TWO_WRITTEN_VOICES_DESIGN_2026-11-28.md): in his four-voice
+        // movements another voice sings on through the arrival in 81.7% of the suspension
+        // cadences, and a voice that is neither of the two cadencing voices holds one note
+        // through the semibreve before the arrival in 56.0% (the fifth above the arrival
+        // tone 64.3%, the fourth 21.1%, the stepping voice's own tone 13.2%); the program
+        // stages a suspension only with the chant as the stepping voice, at 3.5 of the
+        // chant's 17 phrase ends inside a piece, and at 4.0 more the chant's last three
+        // notes fit a cadence two written voices make while the chant holds another tone.
+        // Yes = at a close inside the piece where no suspension is staged against the
+        // chant as the stepping voice, two written voices make the suspension cadence and
+        // the chant holds the fifth above the arrival tone, the fourth above it, or the
+        // stepping voice's own tone, through its note before the last, held a semibreve
+        // (with "Chant lengthened for the suspension" on, the chant is lengthened at these
+        // closes too); the close is then full and is not evaded. Off as shipped.
+        // Consumers: CadencePlanner (Plan, through CadenceBetweenWrittenVoices) and
+        // ChantCloseLengthening.
+        bool SuspensionCadencesBetweenTwoWrittenVoices = false,
+        // The share of the closes that fit at which that cadence is planned (0 to 1).
+        // 1 as built; to be fitted by mode where the count passes his.
+        double BetweenTwoWrittenVoicesShare = 1.0,
+        // ── Ruling C156 thirteenth amendment (2026-11-28), AN EXPERIMENT ON ITS OWN SWITCH ──
+        // His "yes, build it on its own switch and measure". The tenth amendment's rule
+        // lengthens the chant's one note before the held note, and only where that makes
+        // it a minim or a semibreve, which leaves more than half of the closes whose
+        // pitches allow the suspension as they were: the older cadence fits by pitch at
+        // 6.90 phrase ends a piece and by pitch and timing at 3.46, and the search keeps
+        // 3.22 of those. Yes = where the one note does not serve, the chant's TWO notes
+        // before the held note are lengthened, each to a minim or a semibreve, by the
+        // least time that brings the held note to the start of a semibreve with a minim
+        // or a semibreve before it. Read only while "Chant note before also lengthened for
+        // the suspension" is yes. Off as shipped. Consumer: ChantCloseLengthening.
+        bool ChantTwoNotesBeforeLengthenedForTheSuspension = false,
+        // ── Ruling C180 first amendment (2026-12-08), AN EXPERIMENT ON ITS OWN SWITCH ──
+        // His finding "these pieces have no full cadence". Measured: where the frame is
+        // silent (a composed cantus voice), the planner gave the rising voice the tone an
+        // octave above the frame's closing tone and no part at all where that tone lies
+        // outside its range: 39 in 100 of the planned cadences held no rising voice, and
+        // so no suspension. Yes = the voice then closes on the highest tone of the same
+        // name its range holds. Nothing changes where the frame is sung, or where the
+        // octave above the frame's tone lies inside the range. Off as shipped. Consumer:
+        // CadencePlanner (Plan, PlanCantizans).
+        bool RisingVoiceClosesInItsOwnRange = false,
+        // Yes = where the frame is silent and the rising voice's suspension is staged, the
+        // lowest voice's tone before its arrival is fixed at the start of that bar and the
+        // bar is one note, so that the suspended tone is struck against it (traced: with
+        // the tone fixed only as that voice's last note of the bar, the voice came to it
+        // at the bar's middle and the held tone sounded a fifth, no dissonance). Off as
+        // shipped. Consumer: CadencePlanner (Plan).
+        bool LowestVoiceHoldsUnderTheSuspension = false,
+        // ── Ruling C180 second amendment (2026-12-08): THE SHARE OF THE PLAN'S CLOSES THAT
+        // ARE FULL CADENCES, BY DEGREE ──
+        // Where the frame is silent, the share of the closes inside the piece that are
+        // carried out as full cadences: on the mode's final, on its fifth, on the other
+        // degrees (the last two are read only while "Suspension cadences on other degrees"
+        // is yes). The others are weak closes with no suspension. 1 as shipped: every close
+        // the rules make full, as before. Measured with the experiments above on and these
+        // at 1: full cadences in 100 semibreves 9.76 against Palestrina's 5.84 (the final
+        // 5.84 against 2.48, the fifth 1.76 against 1.35, the others 2.16 against 2.01),
+        // which gives 0.42, 0.77 and 0.93. Consumer: CadencePlanner (Plan).
+        double FullCadenceShareOnTheFinal = 1.0,
+        double FullCadenceShareOnTheFifth = 1.0,
+        double FullCadenceShareOnOtherDegrees = 1.0,
+        // ── Ruling C180 third amendment (2026-12-08), AN EXPERIMENT, 0 AS SHIPPED ──
+        // Where the frame is silent, the share of the full cadences inside the piece at
+        // which the lowest voice comes to its closing tone by a whole-tone step from above,
+        // the held tone a seventh over it and resolving to a sixth, in place of leaping
+        // from the fifth above or the fourth below. Palestrina's lowest voice is the
+        // stepping voice at the larger part of his full cadences; the program's leaps at
+        // nearly all of them. 0 as shipped: the step only where neither leap fits, as
+        // before. Not taken where the mode's tone above the closing tone is a semitone.
+        // Consumer: CadencePlanner (Plan, PlanBass).
+        double LowestVoiceStepsDownUnderTheSuspensionShare = 0.0,
+        // ── Ruling C188 (2026-12-13, his "one whole formula from a library"), ON A SWITCH,
+        // 0 AS SHIPPED ──
+        // The share of the cadences of the first kind (a voice rises a semitone from a
+        // sharpened note, the lowest voice arriving on the goal's note) at which ONE
+        // FORMULA with its arrangement is drawn for the three lower voices and their notes
+        // are fixed at its moments (Cadences.CadenceFormulaPlanner). At those cadences the
+        // voice that rises is drawn by its place among the three upper voices at
+        // Palestrina's shares (39.8% the highest, 33.2% between the two others, 27.0% below
+        // them). Read where the frame is silent and four voices are generated.
+        // Consumers: CadencePlanner.Plan (the rising voice), MultiVoiceComposer through
+        // CadenceFormulaPlanner.
+        double CadenceFormulaShare = 0.0,
+        // Ruling C188 third amendment: where the scale's own third above the goal is minor,
+        // the share of those cadences at which the formula's third is the major one
+        // (Palestrina, inside a movement: 25%). Read only while CadenceFormulaShare is
+        // above 0.
+        double CadenceFormulaThirdRaisedShare = 0.25,
+        // Ruling C188 sixth amendment: the style's libraries of formulas. Null = Palestrina's
+        // (Cadences.PalestrinaCadenceFormulas.Libraries). While it is null the Style Library
+        // lists nothing of it (the rows for the formulas are the build's later part).
+        IReadOnlyList<Cadences.CadenceFormulaLibrary>? FormulaLibraries = null)
+    {
+        /// <summary>C156 eleventh and twelfth amendments: the experiments as the planner
+        /// and the chant's lengthening read them (a method, so that the Style Library,
+        /// which lists the record's values, does not list it).</summary>
+        public Cadences.CadenceExperiments ExperimentSwitches()
+            => new(SuspensionAtThePhrygianClose, SuspensionCadencesOnOtherDegrees,
+                SuspensionCadencesBetweenTwoWrittenVoices, BetweenTwoWrittenVoicesShare,
+                LeadingNoteTritoneShare, DegreeShares(),
+                RisingVoiceClosesInItsOwnRange: RisingVoiceClosesInItsOwnRange,
+                LowestVoiceHoldsUnderTheSuspension: LowestVoiceHoldsUnderTheSuspension,
+                FullCadenceShareOnTheFinal: FullCadenceShareOnTheFinal,
+                FullCadenceShareOnTheFifth: FullCadenceShareOnTheFifth,
+                FullCadenceShareOnOtherDegrees: FullCadenceShareOnOtherDegrees,
+                LowestVoiceStepsDownUnderTheSuspensionShare: LowestVoiceStepsDownUnderTheSuspensionShare,
+                CadenceFormulaShare: CadenceFormulaShare,
+                CadenceFormulaThirdRaisedShare: CadenceFormulaThirdRaisedShare,
+                CadenceFormulaLibraries: FormulaLibraries ?? Cadences.PalestrinaCadenceFormulas.Libraries);
+
+        /// <summary>C150: the line of the style's table of last-close procedures for
+        /// the named mode; null where no line names it.</summary>
+        public Cadences.LastCloseProcedureLine? LastCloseLineFor(string? modeName)
+        {
+            foreach (var line in LastCloseProcedures ?? PalestrinaLastCloseProcedures.ByMode)
+                if (string.Equals(line.Mode, modeName, System.StringComparison.Ordinal)) return line;
+            return null;
+        }
+
+        /// <summary>C150: the procedure that writes the piece's last close in the
+        /// named mode; LowestVoiceFirst for a mode no line names.</summary>
+        public Cadences.LastCloseProcedure LastCloseProcedureFor(string? modeName)
+            => LastCloseLineFor(modeName)?.Procedure ?? Cadences.LastCloseProcedure.LowestVoiceFirst;
+
+        /// <summary>C146: the lowest voice's ways into the last sonority for the named
+        /// mode; his figure over all his four-voice movements for a mode that carries
+        /// no name.</summary>
+        public Cadences.LastBassWays LastBassWaysFor(string? modeName) => modeName switch
+        {
+            "Dorian" => LastBassWaysDorian ?? PalestrinaLastBassWays.Dorian,
+            "Phrygian" => LastBassWaysPhrygian ?? PalestrinaLastBassWays.Phrygian,
+            "Lydian" => LastBassWaysLydian ?? PalestrinaLastBassWays.Lydian,
+            "Mixolydian" => LastBassWaysMixolydian ?? PalestrinaLastBassWays.Mixolydian,
+            "Aeolian" => LastBassWaysAeolian ?? PalestrinaLastBassWays.Aeolian,
+            "Ionian" => LastBassWaysIonian ?? PalestrinaLastBassWays.Ionian,
+            _ => PalestrinaLastBassWays.AllModes,
+        };
+
+        /// <summary>C143: his share for the named mode; the share over all six modes
+        /// (0.80) for a mode that carries no name.</summary>
+        public double LastSonorityMajorThirdShare(string? modeName) => modeName switch
+        {
+            "Dorian" => LastSonorityMajorThirdDorian,
+            "Phrygian" => LastSonorityMajorThirdPhrygian,
+            "Lydian" => LastSonorityMajorThirdLydian,
+            "Mixolydian" => LastSonorityMajorThirdMixolydian,
+            "Aeolian" => LastSonorityMajorThirdAeolian,
+            "Ionian" => LastSonorityMajorThirdIonian,
+            _ => 0.80,
+        };
+
+        /// <summary>C156: the cadence degrees a close is drawn among, each as scale
+        /// steps above the final with its share: the final itself, the 5th (+4
+        /// steps), the 4th (+3), the 2nd (+1), the 3rd (+2), the 6th (+5) and the
+        /// 7th (+6). The shares are relative weights; they need not sum to 1.</summary>
+        public (int Steps, double Share)[] DegreeShares() => new[]
+        {
+            (0, DegreeFinalShare),
+            (4, DegreeFifthShare),
+            (3, DegreeFourthShare),
+            (1, DegreeSecondShare),
+            (2, DegreeThirdShare),
+            (5, DegreeSixthShare),
+            (6, DegreeSeventhShare),
+        };
+    }
+
+    /// <summary>Ruling C146: Palestrina's ways of bringing the lowest voice to a
+    /// movement's last sonority, counted on his four-voice movements by mode
+    /// (Tests\Zylafaun.Tests\HarmonicFlowComparisonProbe.DumpFinalCloseVoices; the
+    /// mode named from the lowest tone of the last sonority). Each line: movements
+    /// from the fifth, from the fourth, by step from above, of all the mode's
+    /// movements; then of those from the fifth, the ones falling a fifth; of those
+    /// from the fourth, the ones rising a fifth. The rest come another way (from
+    /// the tone below, the final itself held or struck again, rarer leaps): Dorian
+    /// 8 of 136, Mixolydian 18 of 129, Lydian 2 of 56, Phrygian 5 of 35 (four from
+    /// the tone below), Aeolian 9 of 98, Ionian 4 of 41. Last, of the closes of each
+    /// way, the ones whose last sonority holds a major third: every close from the
+    /// fourth does, in every mode (158 of 158); a Phrygian movement never comes from
+    /// the fifth, so its share there is taken as the mode's own, 1.</summary>
+    public static class PalestrinaLastBassWays
+    {
+        public static Cadences.LastBassWays Dorian { get; } =          // [CORPUS] 136 movements
+            new(54 / 136.0, 35 / 136.0, 39 / 136.0, 41 / 54.0, 27 / 35.0, 46 / 54.0, 35 / 35.0, 12 / 39.0,
+                ThirdAfterTheFifth: A(35, 0, 11, 0), ThirdAfterTheFourth: A(1, 31, 0, 3), ThirdAfterAStep: A(0, 3, 9, 0));
+        public static Cadences.LastBassWays Phrygian { get; } =        // [CORPUS] 35 movements; the step is the semitone
+            new(0 / 35.0, 24 / 35.0, 6 / 35.0, 0.5, 20 / 24.0, 1.0, 24 / 24.0, 6 / 6.0,
+                ThirdAfterTheFifth: null, ThirdAfterTheFourth: A(0, 23, 0, 1), ThirdAfterAStep: A(0, 6, 0, 0));
+        public static Cadences.LastBassWays Lydian { get; } =          // [CORPUS] 56 movements
+            new(23 / 56.0, 12 / 56.0, 19 / 56.0, 13 / 23.0, 8 / 12.0, 19 / 23.0, 12 / 12.0, 9 / 19.0,
+                ThirdAfterTheFifth: A(9, 0, 8, 4), ThirdAfterTheFourth: A(2, 11, 0, 0), ThirdAfterAStep: A(0, 4, 4, 1));
+        public static Cadences.LastBassWays Mixolydian { get; } =      // [CORPUS] 129 movements
+            new(35 / 129.0, 38 / 129.0, 38 / 129.0, 23 / 35.0, 21 / 38.0, 29 / 35.0, 38 / 38.0, 18 / 38.0,
+                ThirdAfterTheFifth: A(25, 0, 4, 0), ThirdAfterTheFourth: A(0, 34, 0, 4), ThirdAfterAStep: A(0, 10, 6, 2));
+        public static Cadences.LastBassWays Aeolian { get; } =         // [CORPUS] 98 movements
+            new(28 / 98.0, 42 / 98.0, 19 / 98.0, 14 / 28.0, 26 / 42.0, 21 / 28.0, 42 / 42.0, 9 / 19.0,
+                ThirdAfterTheFifth: A(18, 0, 3, 0), ThirdAfterTheFourth: A(1, 38, 0, 3), ThirdAfterAStep: A(1, 6, 2, 0));
+        public static Cadences.LastBassWays Ionian { get; } =          // [CORPUS] 41 movements
+            new(24 / 41.0, 6 / 41.0, 7 / 41.0, 23 / 24.0, 3 / 6.0, 18 / 24.0, 6 / 6.0, 7 / 7.0,
+                ThirdAfterTheFifth: A(5, 0, 13, 0), ThirdAfterTheFourth: A(0, 6, 0, 0), ThirdAfterAStep: A(0, 5, 1, 1));
+        public static Cadences.LastBassWays AllModes { get; } =        // [CORPUS] all 499 four-voice movements
+            new(165 / 499.0, 158 / 499.0, 129 / 499.0, 115 / 165.0, 106 / 158.0, 134 / 165.0, 158 / 158.0, 62 / 129.0,
+                ThirdAfterTheFifth: A(92, 0, 39, 4), ThirdAfterTheFourth: A(4, 143, 0, 11), ThirdAfterAStep: A(1, 34, 22, 4));
+
+        /// <summary>C146 first amendment (2026-11-19 night): his voices on the last
+        /// sonority's major third after one way of the lowest voice, counted — from the
+        /// second, from the fourth, from the fifth, from the third itself (held over or
+        /// struck again) — as shares of their sum. Counted on the same movements
+        /// (DumpFinalCloseVoices, the table "How the voice on the last sonority's major
+        /// third reaches it"); no voice of his comes another way. A Phrygian movement
+        /// never comes from the fifth, so none is stated there.</summary>
+        private static Cadences.ThirdApproachShares A(int second, int fourth, int fifth, int itself)
+        {
+            double sum = second + fourth + fifth + itself;
+            return new(second / sum, fourth / sum, fifth / sum, itself / sum);
+        }
+    }
+
+    /// <summary>Ruling C150 (2026-11-21): the Late Renaissance polyphony style's table of
+    /// last-close procedures, one line a mode, with his figure for which voice
+    /// holds the last sonority's major third (counted on his four-voice movements
+    /// whose last sonority holds one, the voices above the lowest counted from the
+    /// top by their closing pitch: the top voice, the second from the top, the
+    /// third from the top; <c>HarmonicFlowComparisonProbe.DumpFinalCloseVoices</c>,
+    /// the table "Which voice holds the last sonority's major third").
+    /// <para>Phrygian takes MajorThirdFirst because his Phrygian close differs in
+    /// kind from the other modes', not in degree: all 35 of his four-voice Phrygian
+    /// movements end with the major third (the other modes 68 to 85%), and his
+    /// lowest voice never comes to the last sonority from the fifth there (the
+    /// other modes 27 to 59%). Under LowestVoiceFirst the third is the part given
+    /// up when the close cannot be fitted, which he does in about one Dorian piece
+    /// in four and in no Phrygian piece; our Phrygian pieces lost it in 16 of 150
+    /// (seeds 1 to 216).</para></summary>
+    public static class PalestrinaLastCloseProcedures
+    {
+        public static IReadOnlyList<Cadences.LastCloseProcedureLine> ByMode { get; } = new Cadences.LastCloseProcedureLine[]
+        {
+            new("Dorian", Cadences.LastCloseProcedure.LowestVoiceFirst, new(25, 32, 43)),      // [CORPUS] 100 voices
+            new("Phrygian", Cadences.LastCloseProcedure.MajorThirdFirst, new(15, 1, 19)),      // [CORPUS] 35 voices
+            new("Lydian", Cadences.LastCloseProcedure.LowestVoiceFirst, new(16, 11, 20)),      // [CORPUS] 47 voices
+            new("Mixolydian", Cadences.LastCloseProcedure.LowestVoiceFirst, new(32, 28, 43)),  // [CORPUS] 103 voices
+            new("Aeolian", Cadences.LastCloseProcedure.LowestVoiceFirst, new(15, 20, 45)),     // [CORPUS] 80 voices
+            new("Ionian", Cadences.LastCloseProcedure.LowestVoiceFirst, new(5, 21, 9)),        // [CORPUS] 35 voices
+        };
+    }
+
+    /// <summary>Vertical-sonority numbers a style owns — the C25.6 sonority
+    /// layer's data (mechanism ruling presented when Phase 4 is reached).</summary>
+    public sealed record SonorityProfile(
+        // Ruling C156 second amendment (2026-11-25): these five are refitted from the old
+        // 37-movement sample (0.608, 0.793, 0.743, 0.528, 0.851) to the 1,319-movement
+        // corpus (PALESTRINA_CORPUS_HEURISTICS.md §6; TextureAndTriadMeasureProbe gives
+        // them back). Measured by sonority slices of sounding time.
+        double TriadTimeShare = 0.582,          // [CORPUS] complete triad share of sounding time; 64.2% when 3+ voices sound; no consumer yet
+        double RootPositionShare = 0.772,       // [CORPUS] of triad time; first inversion 19.9%, 6-4 2.9% (tissue); no consumer yet
+        double RootDoubledShare = 0.728,        // [CORPUS] 4+ voices; fifth 30.1%, third 24.4% — third-doubling ordinary; no consumer yet
+        double RootMotionFifthClassShare = 0.488, // [CORPUS] triad-to-triad, contiguous slices; steps 17.2%, thirds 26.3%; no consumer yet
+        double DissonanceResolvesToTriadShare = 0.831, // [CORPUS] X → complete triad; no consumer yet
+        // Corpus §4 rule 2: every dissonant vertical lasts ≤ ONE MINIM =
+        // 2 quarters in original values, an engine half note (77% ≤ half
+        // that; unit restated 2026-08-16, old-sample value). Re-measured
+        // per tone 2026-08-29 (the dissonance-factors battery): 99.1% of
+        // 223,184 dissonant tone events fit it; held tones p90 at half.
+        // CONSUMER (ruling C75, 2026-08-29): the engine's C75 refusal — a
+        // candidate tone whose contiguous interval-class-dissonant stretch
+        // exceeds this many quarters is refused ("dissonance-overlong").
+        double DissonantVerticalCapQuarters = 2.0, // [CORPUS] consumer: C75 duration cap (JointVoiceSearchEngine)
+        // ── The D109 metric gate on the stable ceiling ──────────────────
+        // Ruling D109 (2026-08-06) answers ISS-135(a): the stable ceiling
+        // stays a REFUSAL, but where it refuses is gated by the attack's
+        // metric position. Each scale multiplies SonorityPolicy.Limit for
+        // one metric class; 1.0 is the flat ceiling exactly, so a style
+        // with no SonorityProfile — and every class left at 1.0 — is
+        // byte-identical.
+        //
+        // The three classes are the corpus's own grid (tension heuristics
+        // §2.2). Since the 2026-08-15 enlargement the corpus states its
+        // grid in original values, so its minim IS the engine's minim —
+        // no translation (heuristics §1.1). Measured share of
+        // time above the 11.5 ceiling, by class:
+        //   strong minim   47.6% of time, mean 8.52, 13.4% above
+        //   weak minim     34.5% of time, mean 8.65,  7.9% above
+        //   off the grid   17.9% of time, mean 16.57, 58.4% above
+        // 53.4% of ALL above-ceiling time is off the minim grid. On the
+        // grid the flat ceiling is defensible and is left alone; off it the
+        // flat ceiling would refuse the majority of what the style does.
+        double OffGridCeilingScale = 2.5,      // [DESIGNER-FROM-CORPUS] off-grid p90 is 30.70 = 2.67× the ceiling; 2.5 admits most of that band and still refuses its extremes
+        double StrongMinimCeilingScale = 1.0,  // [CORPUS] unchanged: 13.4% above is what the existing resolution-obligation path already models (T4's "prepared suspension")
+        double WeakMinimCeilingScale = 1.0,    // [CORPUS] unchanged: the strictest class at 7.9% above; its extra strictness is FIGURAL, not magnitude (T5), so it belongs to the treatment grammar, not the ceiling
+        // ── The C69 outlier refusal ─────────────────────────────────────
+        // Ruling C69 (2026-08-27): the tension analysis is a general fault
+        // detector. A vertical whose tension stands above its own metric
+        // class's ceiling by MORE than this factor is refused outright — no
+        // preparation, no resolution obligation, no door — and the search
+        // tries other tones. The factor multiplies the class-scaled ceiling
+        // (11.5 on the minim grid, 28.75 off it) — and, per the C69 first
+        // amendment (2026-08-29), NEVER the spanned transitional allowance:
+        // the 1.5 governs only the door threshold, so the fault line is the
+        // same whichever voice's perspective tests the column. Everything a
+        // class admits FREELY today is untouched; only the escape above
+        // the ceiling is bounded. The
+        // filed case: the seed-12345 m4 false-relation chord (C natural
+        // struck against a plan-pinned C#) stood at 25.7 against the
+        // strong-minim 11.5 and passed through the resolution-obligation
+        // door; at 2.0 the door ends at 23.0 and that chord is refused.
+        double OutlierTensionScale = 2.0,      // [DESIGNER] knob candidate — no corpus measurement backs the 2.0 yet
+        // ── The C75 first amendment: the held-tone discipline (2026-08-29) ──
+        // The factors battery's per-kind refinement, his order ("make that
+        // first contextually conditioned refinement"): a tone that becomes
+        // dissonant WHILE HELD, with the stretch beginning off the semibreve
+        // onset (not suspension-shaped), follows the holds' own tighter
+        // discipline — corpus passive/irregular holds sit 98% within one
+        // quarter (p90 = 1.0). This deliberately targets the practice's
+        // CENTER, clipping its own 2–10% tail — a generation target, not a
+        // validation bound; relax the knob to re-admit the tail. Struck
+        // dissonance and semibreve-aligned held stretches (the suspension
+        // form) keep DissonantVerticalCapQuarters.
+        double DissonantHoldCapQuarters = 1.0, // [CORPUS] holds p90; consumer: C75 duration cap (JointVoiceSearchEngine)
+        // ── Ruling C102: the preference for the held tone's suspension ──────
+        // C101 licensed a strike against a held tone as that tone's
+        // suspension; the search was then indifferent between it and a
+        // consonance, and Palestrina is not: 43.8% of the four-voice corpus's
+        // held-over notes are graded a suspension. The amount subtracted from
+        // a candidate's ranking cost when its strike forms one, fitted by
+        // measurement (GeneratedConsonantFourthProbe, GENERATED_FOURTH_PREFERENCE).
+        // Measured 2026-11-02, 40 four-voice pieces each: the share of held-over
+        // notes graded a suspension 6.6% at 0, 7.1% at 10, 8.9% at 30, 9.3% at
+        // 100, 9.9% at 300, solves 40/40/39/39/37 — the corpus's 43.8% is out of
+        // its reach (the held note's next note steps down 10-32% of the time,
+        // the corpus's 65-82%); 30 is where the gain levels off.
+        double HeldSuspensionPreference = 30.0, // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        // ── Ruling C113: the striking voice at a suspension's resolution ────
+        // Palestrina's agent of a suspension (the voice that struck against
+        // the held note) lands on the resolution tone in unison 0.15% of the
+        // time and at an octave 0.66%; holds through the resolution 64.8%,
+        // moves by step 30.0%, leaps 5.2% (26,964 agents, every movement;
+        // Design, etc\AGENT_AT_RESOLUTION_PLAN.md §2). The unison is REFUSED
+        // (the engine's agent-on-resolution-tone gate); these three are
+        // priced, added to a candidate's ranking cost, fitted by measurement
+        // (GeneratedConsonantFourthProbe, GENERATED_FOURTH_OCTAVE_PRICE,
+        // _MOVE_PRICE, _LEAP_PRICE). 0 = indifferent.
+        double AgentOctaveAtResolutionPrice = 300.0,  // [CORPUS-FITTED] the agent landing on the resolution tone at an octave
+        double AgentMovesAtResolutionPrice = 30.0,    // [CORPUS-FITTED] forming a suspension whose agent attacks at the resolution
+        double AgentLeapAtResolutionPrice = 30.0,     // [CORPUS-FITTED] the agent leaping from its strike note at the resolution
+        // ── Ruling C120: a voice on the wrong side of a sounding cantus firmus ──
+        // Where the side rule is lifted (the voices in their parts' compasses
+        // around a given chant, C119), the amount added to a candidate's ranking
+        // cost when it sounds on the other side of the cantus from its place —
+        // a voice placed above sounding below it, a voice below above it — per
+        // the voice's position (top, inner, bottom). Palestrina's voices against
+        // a tenor (crossing_prevalence.csv, the 411 four-voice movements with one
+        // voice named tenor, share of the time the two sound together): the
+        // altus below it 11.5%, the cantus 0.6%, the bassus above it 2.8%.
+        // FITTED 2026-11-06 (ruling C120; SoloStretchProbe, his agent, 2 above +
+        // 1 below the Cantus line, six points, 96 seeds, the chant given exactly):
+        // with no price the top voice crosses 0.5% and the voice next above
+        // 10.7% — his rates already — and the bottom voice 10.3%; the bottom
+        // price at 30 / 100 / 200 / 250 / 300 / 1000 puts it at 6.2 / 4.5 / 3.6
+        // / 3.5 / 2.5 / 1.6%, 94 of 96 solved at every value. REFITTED by C120's
+        // second amendment, the ranges centred against the chant (the voice next
+        // above now singing at his altus's distance): unpriced the voice next
+        // above crosses 17.9% and the bottom voice 1.4% (top 0.3); inner 30 / 100
+        // / 300 → 14.8 / 11.9-12.2 / 8.0%; bottom 0 / 100 → 4.9 / 2.3% (with an
+        // inner price); 96 of 96 solved at every value. 0 = indifferent.
+        double CantusCrossingPriceTop = 0.0,          // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        double CantusCrossingPriceInner = 100.0,      // [CORPUS-FITTED] consumer: the candidate ranking
+        double CantusCrossingPriceBottom = 100.0,     // [CORPUS-FITTED] consumer: the candidate ranking
+        // C120 first amendment (2026-11-06, his "yes"): the unison with the
+        // sounding cantus firmus, refused by the side rule and free once it is
+        // lifted, priced the same way, per position. Palestrina's voices in
+        // unison with a tenor (the same reading): the altus 4.6%, the cantus
+        // 1.0%, the bassus 5.3%; ours unpriced 0.3 / 8.9 / 4.4% — the top and
+        // bottom voices UNDER his rate, which a price cannot raise, so theirs are
+        // 0. FITTED 2026-11-06 (the C120 probe): the inner price at 30 / 100 /
+        // 300 / 1000 puts the voice next above at 8.0 / 7.3 / 6.9 / 6.9%, 94 of
+        // 96 solved at every value — the plateau: the price only orders the
+        // candidates, and at 300 the unison is already tried last, so what is
+        // left is taken where every other tone failed (not the cantus moving onto
+        // a held note, 0.1%; not a phrase's closing note, 0.2%; not the imitation
+        // plan — refusing a planned unison left 7.0%). 0 = indifferent.
+        double CantusUnisonPriceTop = 0.0,            // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        double CantusUnisonPriceInner = 300.0,        // [CORPUS-FITTED] consumer: the candidate ranking
+        double CantusUnisonPriceBottom = 0.0,         // [CORPUS-FITTED] consumer: the candidate ranking
+        // ── Rulings C142 to C145 (2026-11-19, the Harmonic Flow thread) ─────────
+        // C142, his words: "for the classical polyphony idiom style, we want
+        // everything tuned to weights and heuristics that meet that end" — that
+        // the agent's measured figure meets Palestrina's, mode by mode. Measured
+        // by Tests\Zylafaun.Tests\HarmonicFlowComparisonProbe.cs: fifty four-voice
+        // pieces in each of Dorian on D, Mixolydian on G, Lydian on F and Phrygian
+        // on E, against his four-voice movements of the same mode (136, 129, 56,
+        // 35); Design, etc\HARMONIC_FLOW_OURS_AGAINST_PALESTRINA.md.
+        //
+        // C143: a voice closes the piece on the tone the piece closes on, its
+        // fifth or its major third; the MINOR third and every other tone are
+        // refused there. His last sonority holds a minor third in 1% of Dorian
+        // and 2% of Aeolian movements and in none of the other modes', and some
+        // other tone in 0 to 2% (7% of Lydian); ours unruled holds a minor third
+        // in 66% (Dorian), 16%, 16% and 72% (Phrygian). Where this is on, the
+        // major third of the piece's close is admitted to a voice above the
+        // bottom even where it lies outside the mode (raised by ficta), and is
+        // refused unless reached as he reaches it
+        // (LineRefusalRules.RefusesPieceEndMajorThirdApproach).
+        bool LastSonorityOtherTonesRefused = true,    // [CORPUS] consumer: the candidate refusals (JointVoiceSearchEngine)
+        // C143: a piece the search cannot finish in its LAST phrase under that
+        // refusal is written once more with the refusal lifted (MultiVoiceComposer):
+        // the other tones then pay this price, so that such a close is tried last.
+        // His 1 to 2% of minor thirds in Dorian and Aeolian are of this kind: the
+        // exception, not a choice. 0 = no second writing.
+        double LastSonorityOtherTonePrice = 1000.0,   // [DESIGNER] consumer: the candidate ranking, second writing only
+        // C143: the amount added to a candidate's ranking cost when it closes the
+        // piece on that major third and the cadence plan did not put it there, so
+        // that the final and the fifth are tried first and the plan's draw (his
+        // share of last sonorities with a major third, CadenceProfile) still
+        // governs how often it is heard. MEASURED on the way to this value, the
+        // Audit's path, 32 seeds, pieces written by the stored agent "Friday the
+        // 13th, #1": 31 before the ruling; 29 with the minor third refused and
+        // the raised third open only to the planned voice (two pieces left with
+        // no close at all in their last phrase); 32 with the other tones priced
+        // at 1000 in place of the refusal, but then 6% of pieces ended on a
+        // minor third again (his 1%), the search taking that way out too
+        // readily. 0 = indifferent.
+        double LastSonorityUnplannedMajorThirdPrice = 300.0, // [CORPUS-FITTED] consumer: the candidate ranking
+        // C144: the amount added to a candidate's ranking cost when it puts the
+        // THIRD of the sonority in the lowest sounding voice (the sonority, as far
+        // as it stands at the candidate's attack, holds a sixth and no fifth over
+        // its lowest tone, and the candidate is that lowest tone or that sixth).
+        // His lowest voice carries the third in 20.5, 20.3, 21.6 and 22.2% of root
+        // events (Dorian, Mixolydian, Lydian, Phrygian); ours unpriced 34.8, 36.5,
+        // 35.4 and 36.8%. FITTED in Dorian, seeds 1 to 72: 0 / 100 / 200 / 300 →
+        // 35.4 / 21.2 / 19.2 / 18.4%; at 100, on pieces it was not fitted on:
+        // 20.7, 23.0, 21.9, 23.7%. 0 = indifferent.
+        double ThirdInLowestVoicePrice = 100.0,       // [CORPUS-FITTED] consumer: the candidate ranking
+        // C145: the amount, per bit, added to a candidate's ranking cost when it
+        // sings either form of the one degree the mode holds in two forms (B flat
+        // beside B natural, or their transposed equals; the chant's flat form is
+        // admitted to the mode by C14.5). A form is charged the bits of its share
+        // among the two in his movements of the piece's mode (minus log2), so the
+        // commoner form costs little and the rarer much. The shares are the flat
+        // form's part of the two forms' note time: Dorian 2.1% of all note time
+        // against 6.3%, Mixolydian 0.6 against 8.4, Lydian 8.5 against 1.1,
+        // Phrygian 0.2 against 9.1 — in Lydian he sings the flat form and all but
+        // never the natural, the reverse of the other three. Ours unpriced: 5.2
+        // against 7.4, 6.6 against 10.8, 6.7 against 7.3, 4.5 against 10.7; at 25
+        // per bit: 1.8 against 6.8, 2.2 against 11.3, 6.4 against 2.9, 1.4 against
+        // 11.6. (Mixolydian and Phrygian stay above his: nearly every commissioned
+        // chant sings B flat, and its tones reach the piece through the subjects.)
+        // 25 keeps the difference of 40 between the two forms that was fitted in
+        // Dorian. 0 = indifferent.
+        double TwoFormDegreePricePerBit = 25.0,       // [CORPUS-FITTED] consumer: the candidate ranking
+        double TwoFormFlatShareDorian = 0.25,         // [CORPUS] the flat form stands 8 semitones above the final
+        double TwoFormFlatShareMixolydian = 0.067,    // [CORPUS] 3 semitones above the final
+        double TwoFormFlatShareLydian = 0.885,        // [CORPUS] 5 semitones above the final
+        double TwoFormFlatSharePhrygian = 0.022,      // [CORPUS] 6 semitones above the final
+        // C147 (2026-11-20, the Harmonic Flow thread): where the style rules the
+        // last sonority (C143), a voice the cadence plan did not give the major
+        // third may not close the piece on it — the plan's draw (his share of last
+        // sonorities with a major third, by mode) is then the whole of how often
+        // the third is heard. The price above did not hold it: with only the
+        // price, the last sonority held a major third in 94% of our Mixolydian and
+        // 92% of our Lydian pieces against his 80 and 75, a voice the plan left on
+        // the final or the fifth taking the mode's own major third. A piece the
+        // search cannot finish in its last phrase under this refusal is written
+        // once more with it lifted to the price (MultiVoiceComposer), and the user
+        // may be asked whether to keep such a piece (Settings ▸ Other, under Notifications).
+        bool LastSonorityUnplannedMajorThirdRefused = true, // [CORPUS] consumer: the candidate refusals (JointVoiceSearchEngine)
+        // Ruling C156 fifth amendment (2026-11-25), his "Try this. rule: neither member of
+        // the tritone may leave the tritone by leap. Neither may they move in parallel":
+        // an experiment on a switch, off as shipped until the seventh amendment (below)
+        // fitted it and shipped it on. On: a complete diminished triad with
+        // its third lowest is let through the consonance ceiling; a tritone between two
+        // notes that both stand above the lowest note is not judged a dissonance; and every
+        // tritone between two voices is bound by his rule (no note leaves it by more than a
+        // tone; the two do not leave it together in the same direction). Palestrina's
+        // four-voice movements break the first part at 4.8% of the tritones in a complete
+        // diminished triad and the second at 24.9% (TritoneExitProbe).
+        // Sixth amendment (the same evening, his "yes, bind the B"): on, the root of a
+        // diminished triad is bound too. Its voice's next note lies a semitone above it or a
+        // tone below it, and while it sounds on no voice strikes a note outside the triad
+        // (JointVoiceSearchEngine.DiminishedRootLeftBadly). Palestrina's root goes up a
+        // semitone in 78.5% and down a tone in 16.2% (DiminishedTriadFollowProbe).
+        bool DiminishedTriadsAdmitted = true, // [CORPUS-FITTED] shipped on by the seventh amendment; consumer: JointVoiceSearchEngine (the ceiling, the pair gate, TritoneLeftBadly)
+        // ── Ruling C156 seventh amendment (2026-11-26), his "the rule I proposed was strictly
+        // an experiment ... go through what we have in terms of preference-weights and
+        // algorithms (rules, that is), and figure out the best way to get close to Palestrina
+        // in our defaults". Six values, read only while the diminished triad is admitted,
+        // fitted over the same 480 seeds in eight modes and both writing techniques
+        // (Design, etc\DIMINISHED_TRIAD_FIT_2026-11-26.md; the corpus's own description of
+        // his diminished triad is PALESTRINA_CORPUS_HEURISTICS.md section 14).
+        // The two notes of a tritone may leave it together in the same direction where they
+        // arrive a fourth apart (the F below the B, F up to G with B up to C). Palestrina's
+        // four-voice movements do it at 42.1% of the tritones of a diminished triad with the
+        // F below the B, and leave together otherwise at 3.2%. No = the second part of his
+        // trial rule as he spoke it.
+        bool TritoneLeftTogetherOntoAFourth = true,          // [CORPUS] consumer: JointVoiceSearchEngine.TritoneLeftBadly
+        // No diminished triad BEGINS on a strong minim (the bar's start, the bar a
+        // semibreve). His begin there in 12.1% (the third lowest), on the weak minim in 65.7%.
+        bool DiminishedTriadsOffTheStrongMinim = true,       // [CORPUS] consumer: the candidate refusals (JointVoiceSearchEngine.DiminishedFormedRefusal)
+        // No diminished triad stands longer than a minim. 97.1% of his last a minim or less.
+        bool DiminishedTriadsAMinimAtMost = true,            // [CORPUS] consumer: the candidate refusals (the same)
+        // Taken from the ranking cost of a note a semitone above its voice's note before,
+        // where that note was the root of a diminished triad sounding to its end. His root
+        // rises a semitone in 78.5% and falls a tone in 16.2%.
+        double DiminishedRootRisesPreference = 200.0,        // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        // Taken from the ranking cost of a note that completes a diminished triad over a
+        // lowest note whose voice is already written to step down a tone no later than that
+        // note's end; and added where the lowest note is written to do anything else. His
+        // lowest note steps down a tone in 73.5% of his diminished triads with the third
+        // lowest and stays in 11.2%. A note that completes one does not pay
+        // ThirdInLowestVoicePrice (C144): the third lowest is this triad's own position.
+        double DiminishedOverDescendingLowestPreference = 400.0, // [CORPUS-FITTED] consumer: the candidate ranking
+        double DiminishedOverStandingLowestPrice = 400.0,        // [CORPUS-FITTED] consumer: the candidate ranking
+        // ── Ruling C157 (2026-11-28, ISS-264; his "yes, repair the parallel octaves,
+        // unisons and fifths first"). Two voices that strike new notes together, both
+        // moving the same way, a perfect fifth apart before and after, or an octave or a
+        // unison apart before and after: in his four-voice movements 0.23 in 1,000
+        // moments where two voices both move; the program's, priced only (weight 100),
+        // 181. With this on, a note that would move so stands BEHIND every other note
+        // the voice may sing there, and a tone that a cadence plan or an entry fixes is
+        // refused when it would move so. It is not refused outright: measured, refused
+        // outright the search wrote 6 pieces of 240 (JointVoiceSearchEngine,
+        // ParallelPerfectPolicy). Off = a price only, as before the ruling.
+        bool ParallelFifthsAndOctavesOnlyAsTheLastChoice = true, // consumer: the candidate ranking and refusals (JointVoiceSearchEngine)
+        // ── Ruling C158 (2026-11-28, his "yes, forbid them outright when there are fewer
+        // than 7 voices and allow parallel octaves and unisons in the two bass voices the
+        // eight-voice cases if that solves problems in the other voices"). Read only while
+        // the value above is yes. Under the writing technique Note by note such a note is
+        // REFUSED outright, not put last: measured, 233 of 240 pieces written (238 with the
+        // last choice) and none left (Design, etc\PARALLELS_AND_HELD_NOTES_MEASUREMENT_2026-11-28.md
+        // section 3). Under Rhythm figures it stays the last choice (refused outright there,
+        // 6 of 240 are written). His own rate, in 1,000 moments where two voices both move:
+        // 0.23 in four voices, 0.49 in six, 2.01 in seven, 1.31 in eight (section 9).
+        bool ParallelFifthsAndOctavesRefusedUnderNoteByNote = true, // [CORPUS] consumer: the candidate refusals (JointVoiceSearchEngine, through MultiVoiceComposer)
+        // In a piece of this many voices or more, the two lowest voices may move in parallel
+        // octaves or unisons, as the last choice, where the refusal above stands; their
+        // fifths, and every other pair's, stay refused. 0 = never. The program writes five
+        // voices at most at present, so the licence does not act yet.
+        int LowestTwoVoicesMayMoveInOctavesFromVoices = 7) // his word; consumer: the same
+    {
+        /// <summary>C145: the flat form's share of the two forms' note time in his
+        /// movements of the mode whose flat form stands
+        /// <paramref name="flatFormAboveFinal"/> semitones above the final (8 Dorian,
+        /// 3 Mixolydian, 5 Lydian, 6 Phrygian); NaN for a mode not measured, which
+        /// then takes no price.</summary>
+        public double TwoFormFlatShare(int flatFormAboveFinal) => flatFormAboveFinal switch
+        {
+            8 => TwoFormFlatShareDorian,
+            3 => TwoFormFlatShareMixolydian,
+            5 => TwoFormFlatShareLydian,
+            6 => TwoFormFlatSharePhrygian,
+            _ => double.NaN,
+        };
+    }
+        // C113 first amendment (2026-11-05): the striker that HOLDS its note
+        // through the resolution and is thereby in unison with the resolution
+        // tone — the case the three above never saw (they read a striker that
+        // attacks at the resolution) — is REFUSED like the attacked unison,
+        // not priced. Palestrina: 1.97% of 34,238 strikers, every movement
+        // (1.95% of 12,899 in four voices), half of them resolved a crotchet
+        // after the strike, a form the engine's suspension shapes do not
+        // write; ours unrefused 7.6% (19 of 249 over 40 four-voice pieces,
+        // seed 5433's bar 51 the found case: the Alto struck D a second below
+        // the Tenor's held E and held it while the E resolved onto it). A
+        // price was measured first and stalled — 100/300/1000 gave
+        // 5.4/4.8/4.0%, the remaining cases having no other candidate — so
+        // only the refusal, which backtracks, reaches the corpus's order
+        // (0 of 255, solves 34 against 33). GeneratedConsonantFourthProbe
+        // counts it ("holding through, in unison with the resolution tone").
+
+    /// <summary>Texture-machine numbers a style owns — the numeric
+    /// requirements spec of the texture planner (ISS-132(b)).</summary>
+    // Ruling C156 second amendment (2026-11-25): refitted from the old 37-movement sample
+    // (0.256, 0.50, 11, 0.729, 0.73, 24) to the 1,319-movement corpus, in original note
+    // values (PALESTRINA_CORPUS_HEURISTICS.md §7-§8; TextureAndTriadMeasureProbe gives them
+    // back). A block is a run of complete triads of at least a BREVE.
+    public sealed record TextureProfile(
+        double StrictBlockTimeShare = 0.255,    // [CORPUS] chordal blocks of at least a breve; no consumer yet
+        double TolerantBlockTimeShare = 0.466,  // [CORPUS] interruptions of up to a crotchet bridged; no consumer yet
+        double BlockMedianQuarters = 11,        // [CORPUS] crotchets; about 7 strict blocks per movement, median 3 chord changes; no consumer yet
+        double FullEnsembleTimeShare = 0.808,   // [CORPUS] §8.3, a voice active if it sounds within one bar either side (moment by moment, all four voices of his four-voice movements sound 49% of the time); no consumer yet
+        double SubsetRotationShare = 0.838,     // [CORPUS] consecutive reduced sections use different subsets; no consumer yet
+        double OpeningFirstTriadQuarters = 16,  // [CORPUS] crotchets, median; 72.9% of movements open on one pitch class; no consumer yet
+        // ── Ruling C156 fourth amendment (2026-11-25): CHORDAL BLOCKS, AN EXPERIMENT ON
+        // A SWITCH (his "this is a playground ... put it on a switch. So build the
+        // blocks, and we'll work with them"). With the switch on, the block planner
+        // (Texture\ChordalBlockPlanning.cs) draws blocks to StrictBlockTimeShare of
+        // the piece at lengths around BlockMedianQuarters (both read from then on),
+        // every voice sings one rhythm inside a block, and a tone that keeps a block's
+        // sonority from being a complete major or minor triad pays BlockTriadPrice in
+        // the candidate ranking. Off = no block is drawn; every piece composes as before.
+        bool ChordalBlocksPlanned = false,      // the switch; consumer: ChordalBlockPlanner (through MultiVoiceComposer)
+        double BlockTriadPrice = 300,           // [DESIGNER] on the scale of the unison price (300); consumer: the candidate ranking (JointVoiceSearchEngine)
+        double BlockTwoMinimShare = 0.4,        // [DESIGNER-FROM-CORPUS] a chord every 2.86 crotchets inside his blocks; consumer: ChordalBlockPlanner
+        // ── Ruling C169 (2026-12-04), AN EXPERIMENT ON A SWITCH (his "build it on a
+        // switch"). Read only while ChordalBlocksPlanned is on and a given melody SOUNDS
+        // (a melody standing in a span of a score, the notes on the span's other staves,
+        // a chant sounding under By length pitch together). On: a given note of the plan
+        // is open to a block only where every sounding given note struck inside it is
+        // struck at its start or at its middle, and the block's voices take that rhythm
+        // there (one note, or two halves), so the melody declaims WITH the voices; the
+        // sounding given voices count among the block's voices when a triad is judged
+        // complete. Off = the blocks are placed by the room the other plans leave, the
+        // sounding melody not read; every piece composes as before.
+        bool ChordalBlocksPlacedByTheSoundingMelody = false, // the switch; consumer: ChordalBlockPlanner and JointVoiceSearchEngine (through MultiVoiceComposer)
+        // ── 2026-11-28, AN EXPERIMENT ON A SWITCH (his "try them at random points and
+        // retract them if they did not work, without significant computational expense").
+        // On: against a chant note shorter than a minim a written voice may HOLD the note
+        // it sounds there instead of striking a new one, where that note was struck on the
+        // bar's start or middle. The search tries the hold in its random order beside the
+        // single note, as often as Palestrina's notes struck at that place last longer
+        // (BarRhythmCensusProbe), and gives it up at once where the held note does not fit
+        // a chant note struck under it (consonant, or the chant passing or turning by step
+        // on a weak crotchet) or the other voices. Off = never offered; every piece
+        // composes as before.
+        bool WrittenVoicesHoldThroughChantNotes = false, // the switch; consumer: JointVoiceSearchEngine (through MultiVoiceComposer)
+        // ── Ruling C159 (2026-11-29), AN EXPERIMENT ON A SWITCH (his "all the voices move
+        // whenever the chant moves ... that's the problem that must be corrected"). On:
+        // under the writing technique Note by note, for an agent whose Subject source is
+        // Cantus firmus, the melody SOUNDS in its own rhythm (as the technique reads it) in
+        // the place of the voice the technique writes in the chant's register, heard and
+        // judged by every written voice; the written voices keep the bar's clock, so they
+        // no longer strike with every chant note. Off = the melody is not heard under Note
+        // by note, as C154 built it; every piece composes as before.
+        bool ChantSoundsUnderNoteByNote = false, // the switch; consumer: ByLengthPitchTogetherWriting and MultiVoiceComposer
+        // ── Ruling C160 (2026-11-30), AN EXPERIMENT ON A SWITCH (his "A good soprano line is
+        // paramount ... we should try beginning with the two outer voices found together",
+        // then "yes, build it on its own switch and measure"). On: under the writing
+        // technique Note by note the two outer voices are written together from the first
+        // attempt, the upper voice choosing first where both are due; and before a phase of
+        // one or two voices is written, one exhaustive pass makes a table of completable
+        // notes for it (CompletableNoteTable), from which a voice is offered only the notes
+        // that leave the fewest crotchets where a voice could have no note. Off = the top
+        // voice whole, then the bottom voice whole, no table; every piece composes as before.
+        bool OuterVoicesFoundTogetherUnderNoteByNote = false, // the switch; consumer: JointVoiceSearchEngine (through MultiVoiceComposer)
+        // ── Ruling C164 (2026-12-01), AN EXPERIMENT ON A SWITCH (his "We need to be able to
+        // lengthen the notes in the generated lines to accomplish the same ends as long notes
+        // in the Cantus", and "1, the voices the agent itself writes"). A whole number, 1 as
+        // shipped. Acts where the melody sounds under Note by note ("Chant sounds under note
+        // by note" on). At 2 or more the melody keeps its own note lengths and every note the
+        // agent writes is that many times as long as the technique's own lengths (at 2 its
+        // shortest note is a minim, at 4 a semibreve), and the written voices' bar is that
+        // many semibreves: the counterpoint is the technique's own, in augmentation against
+        // the melody. 1 = the written voices' lengths as the technique has them; every piece
+        // composes as before.
+        int WrittenVoicesLengthenedByUnderNoteByNote = 1); // the amount; consumer: ByLengthPitchTogetherWriting and CounterpointAgentDeployment
+
+    /// <summary>Imitation-structure mixes a style owns. Draws are per event
+    /// from the seed tree.</summary>
+    public sealed record ImitationProfile(
+        // Corpus §9: 59% of phrase entries participate in a point of
+        // imitation — the "Palestrina alternation dial" the plan-settings
+        // comment anticipates (today EveryPhrase = true).
+        double ImitativeEntryShare = 0.59,  // [CORPUS] consumer: ImitationPlanner (Phase 2b)
+        // Corpus §9: entry lags sit on the even minim/breve grid — 1..6
+        // semibreves (given notes; 4..24 quarters in original values),
+        // observed counts 133/110/91/107/82/78. Index = lag in given
+        // notes − 1. The weights are event counts: unit-free.
+        IReadOnlyList<int>? EntryLagWeights = null, // [CORPUS] consumer: ImitationPlanner (Phase 2b)
+        // Corpus §9: entry pitch intervals — unison/octave 40.4%,
+        // 4th-class 24.5%, 5th-class 21.3%, other 13.8%.
+        double EntryOctaveShare = 0.404,    // [CORPUS] consumer: ImitationPlanner (Phase 2b)
+        double EntryFourthShare = 0.245,    // [CORPUS] consumer: ImitationPlanner (Phase 2b)
+        double EntryFifthShare = 0.213,     // [CORPUS] consumer: ImitationPlanner (Phase 2b)
+        // Corpus §9: the head's rhythm is preserved between paired entries
+        // 67.3% of the time. No consumer yet.
+        double RhythmPreservationShare = 0.673, // [CORPUS] no consumer yet
+        // Corpus §9: 24/37 movements open with a point of imitation. No
+        // consumer yet (form-level).
+        double OpensImitativelyShare = 0.65);   // [CORPUS] no consumer yet
+
+    /// <summary>Quick-motion numbers a style owns: runs of short notes — their
+    /// rate, lengths, contours, arrivals, placement, voice-to-voice passing and
+    /// total coverage. The C84 measurement arc (MOTET_VELOCITY.md,
+    /// MASS_VELOCITY.md, PASSED_RUNS.md), wired per the C85 plan. A "short"
+    /// note is at most half the walking value and a run is three or more
+    /// chained short notes, per C84's stated knobs.
+    ///
+    /// PROVENANCE AND THE MASTER CONTROL (his ruling C85.2b, corrected by the
+    /// C85 first amendment): ONE master control, named for the characteristic
+    /// it controls — SMOOTHNESS, the share of runs that are entirely stepwise
+    /// — movable over 0.30..1.00 and defaulting to 0.818, halfway between the
+    /// two measured calibration points (0.840 and 0.796, the two columns of
+    /// MASS_VELOCITY.md §4 / PASSED_RUNS.md). <see cref="AtSmoothness"/>
+    /// derives a whole profile from the one knob; no public name carries a
+    /// corpus label (his order). Every field remains an independently movable
+    /// knob on top of that (his standing order, C84.4) via `with`.
+    ///
+    /// Consumers are the C85 phases: 2a = the run-aware shape chooser,
+    /// 3a = pitch-side run costs (SOFT costs at these fitted weights — his
+    /// C85.3b), 4a = cross-voice passing in the joint search, 5a = the
+    /// coverage governor.</summary>
+    public sealed record RunProfile(
+        // How often quick motion begins: runs begun per 100 notes. The one
+        // number the two corpora agree on to the second decimal.
+        double RunsPer100Notes = 3.13,          // [CORPUS] identical at both calibrations, 3.13; consumer: Phase 2a
+
+        // Run length in short notes: shares at 3,4,5,6,7,8,9,10-or-more.
+        // The even-count preference lives here (the bendier calibration prefers 4>3, the smoother barely 3>4).
+        IReadOnlyList<double>? LengthShares = null, // [CORPUS-MIDPOINT] consumer: Phase 2a (the ladder's extend/end odds)
+
+        // Smoothness. AllStepShare is THE 30-100% KNOB of his ruling C85.2b:
+        // movable over 0.30..1.00, default halfway between the fits.
+        double AllStepShare = 0.818,            // [CORPUS-MIDPOINT] calibrations 0.840 / 0.796; range 0.30..1.00 (C85.2b); consumer: Phase 3a
+        double OneLeapShare = 0.172,            // [CORPUS-MIDPOINT] calibrations 0.154 / 0.189; consumer: Phase 3a
+        double IntraRunStepShare = 0.940,       // [CORPUS-MIDPOINT] calibrations 0.948 / 0.931; consumer: Phase 3a
+
+        // Contour: shares of the C84 shape classes. Level runs are the
+        // remainder (calibrations 0.000 / 0.009).
+        double DescentShare = 0.337,            // [CORPUS-MIDPOINT] calibrations 0.362 / 0.311; consumer: Phase 3a
+        double AscentShare = 0.330,             // [CORPUS-MIDPOINT] calibrations 0.351 / 0.308; consumer: Phase 3a
+        double BowlShare = 0.135,               // [CORPUS-MIDPOINT] calibrations 0.112 / 0.158 (the dip-and-return grows as smoothness falls); consumer: Phase 3a
+        double ArchShare = 0.112,               // [CORPUS-MIDPOINT] calibrations 0.103 / 0.121; consumer: Phase 3a
+        double DoubleBendShare = 0.068,         // [CORPUS-MIDPOINT] calibrations 0.060 / 0.076; consumer: Phase 3a
+        double WindingShare = 0.014,            // [CORPUS-MIDPOINT] calibrations 0.012 / 0.016; consumer: Phase 3a
+
+        // Longest unidirectional sweep inside a run, shares at 1..8-or-more
+        // notes — direction turns about every third or fourth note.
+        IReadOnlyList<double>? LongestSweepShares = null, // [CORPUS-MIDPOINT] consumer: Phase 3a
+
+        // The arrival: reached by step, discharging onto a longer tone.
+        double ArrivalByStepShare = 0.944,      // [CORPUS-MIDPOINT] calibrations 0.952 / 0.935; SOFT cost (C85.3b); consumer: Phase 3a
+        double ArrivalDurationRatioMedian = 3.0, // [CORPUS] identical in both fits; consumer: Phase 3a
+
+        // Placement within the rest-bounded segment: runs belong to openings
+        // and middles and drain away before the close. SOFT cost (C85.3b).
+        double OpeningThirdShare = 0.428,       // [CORPUS-MIDPOINT] calibrations 0.411 / 0.444; consumer: Phase 2a
+        double MiddleThirdShare = 0.426,        // [CORPUS-MIDPOINT] calibrations 0.442 / 0.409; consumer: Phase 2a
+        double ClosingThirdShare = 0.148,       // [CORPUS-MIDPOINT] calibrations 0.147 / 0.148; consumer: Phase 2a
+
+        // The bottom voice runs less: its run rate over the mean of the other
+        // registers' rates (calibrations 3.7 vs 4.75 per 100sb; 5.4 vs 7.65).
+        double BottomVoiceRunRateScale = 0.74,  // [CORPUS-MIDPOINT] calibrations 0.78 / 0.71; consumer: Phase 2a
+
+        // Passing (C84.2/C84.3: run-to-run only, his two tranches). The seam
+        // carries momentum, not the line — SeamWithinStepShare is a FINDING
+        // kept as data; Phase 4a imposes no pitch coupling at the seam.
+        double PassedRunShare = 0.137,          // [CORPUS-MIDPOINT] calibrations 0.135 / 0.138; Phase 4a's verification target — Phase 6a measures the engine's passed share against it to tune HandoffInitiationScale
+        double SeamlessSeamShare = 0.370,       // [CORPUS-MIDPOINT] calibrations 0.341 / 0.398; consumer: Phase 4a
+        double OneSlotDelayShare = 0.676,       // [CORPUS-MIDPOINT] of delayed seams, gap = one short-note slot; calibrations 0.702 / 0.649; consumer: Phase 4a
+        double TwoSlotDelayShare = 0.283,       // [CORPUS-MIDPOINT] of delayed seams, gap = two slots; calibrations 0.280 / 0.285; consumer: Phase 4a
+        double SeamWithinStepShare = 0.149,     // [CORPUS-MIDPOINT] calibrations 0.138 / 0.159; no consumer (the momentum finding, kept measurable)
+
+        // The Phase 4a translation of a handoff opportunity into initiation
+        // odds: at a figure decision whose given note starts within two
+        // short-note slots of ANOTHER voice's decided run end, the chooser
+        // scales quick initiation up. This value is the multiplier at the
+        // most-favored gap class; the other classes scale in proportion to
+        // their fitted share of seams (SeamlessSeamShare split against
+        // OneSlotDelayShare / TwoSlotDelayShare). The mix is corpus-fitted;
+        // this peak is the hand-set translation, 1 = the bias off. Tuned
+        // against PassedRunShare when the Phase 6a battery measures output.
+        double HandoffInitiationScale = 4.0,    // [DESIGNER] consumer: Phase 4a
+
+        // Ruling C89: the realization strength of a PLANNED run-chain intent
+        // — the multiplier on quick initiation at a given note the plan's
+        // chain names (times the intent's own per-retry scale). Stronger
+        // than the handoff tendency by design: a planned chain should
+        // nearly always realize, while staying SOFT — the search can still
+        // refuse it on pitch grounds, and D285 then negotiates the failure.
+        // 1 = intents inert.
+        double IntentInitiationScale = 12.0,    // [DESIGNER] consumer: C89 run planner
+
+        // The ladder's continue-odds once a run outgrows the length table
+        // (10 or more short notes) — the table cannot say, so this is a
+        // stated design value, not a measurement.
+        double ContinuationBeyondTableShare = 0.25, // [DESIGNER] consumer: Phase 2a
+
+        // The share of intra-run intervals that CHANGE DIRECTION, derived
+        // from the measured shape mix and mean lengths (turns per run ÷
+        // intervals per run: 0.37/3.16 and 0.48/3.29 at the calibrations) —
+        // roughly one turn every third or fourth note, the sweep table's
+        // regularity restated per interval.
+        double TurnPerIntervalShare = 0.132,    // [CORPUS-DERIVED] calibrations 0.118 / 0.146; consumer: Phase 3a
+
+        // The translation of a fitted share into an engine cost: each run
+        // discipline charges ln(p/(1-p)) x this scale, putting the charges
+        // in the same 0.2-0.5 band the house leap costs occupy (steps 94% ->
+        // 0.41 at 0.15). The share is corpus-fitted; the scale is the
+        // hand-set translation.
+        double DisciplineCostScale = 0.15,      // [DESIGNER] consumer: Phase 3a; measured 2026-09-04: 0.15 and 0.08 give IDENTICAL seed-2002 outcomes (the hard 1+2 configs re-tip at both), so the fitted band stands
+
+        // Coverage: the union of run spans over the movement's span, mean
+        // across works (per-work spread p10 ~0.06, p90 ~0.28).
+        double WorkCoverageShare = 0.163)       // [CORPUS-MIDPOINT] calibrations 0.164 / 0.162; consumer: Phase 5a (soft bias, pending his 4b word)
+    {
+        /// <summary>The master control's range and default (C85.2b): the share
+        /// of runs entirely stepwise, 0.30..1.00, default halfway between the
+        /// two calibration points.</summary>
+        public const double SmoothnessMin = 0.30;
+        public const double SmoothnessMax = 1.00;
+        public const double SmoothnessDefault = 0.818;
+
+        // The two measured calibration points on the smoothness axis — the two
+        // columns of MASS_VELOCITY.md §4 and PASSED_RUNS.md, named here for
+        // the characteristic that separates them (his order: no public name
+        // carries a corpus label). The SMOOTHER calibration sits at 0.840, the
+        // BENDIER at 0.796.
+        static readonly RunProfile SmootherCalibration = new(
+            LengthShares: new[] { 0.386, 0.379, 0.069, 0.096, 0.020, 0.034, 0.005, 0.010 },
+            AllStepShare: 0.840, OneLeapShare: 0.154, IntraRunStepShare: 0.948,
+            DescentShare: 0.362, AscentShare: 0.351, BowlShare: 0.112, ArchShare: 0.103,
+            DoubleBendShare: 0.060, WindingShare: 0.012,
+            LongestSweepShares: new[] { 0.000, 0.095, 0.473, 0.305, 0.059, 0.048, 0.013, 0.007 },
+            ArrivalByStepShare: 0.952,
+            OpeningThirdShare: 0.411, MiddleThirdShare: 0.442, ClosingThirdShare: 0.147,
+            BottomVoiceRunRateScale: 0.78,
+            PassedRunShare: 0.135, SeamlessSeamShare: 0.341,
+            OneSlotDelayShare: 0.702, TwoSlotDelayShare: 0.280,
+            SeamWithinStepShare: 0.138, TurnPerIntervalShare: 0.118,
+            WorkCoverageShare: 0.164);
+
+        static readonly RunProfile BendierCalibration = new(
+            LengthShares: new[] { 0.342, 0.400, 0.074, 0.096, 0.017, 0.054, 0.010, 0.007 },
+            AllStepShare: 0.796, OneLeapShare: 0.189, IntraRunStepShare: 0.931,
+            DescentShare: 0.311, AscentShare: 0.308, BowlShare: 0.158, ArchShare: 0.121,
+            DoubleBendShare: 0.076, WindingShare: 0.016,
+            LongestSweepShares: new[] { 0.009, 0.160, 0.423, 0.276, 0.070, 0.045, 0.009, 0.008 },
+            ArrivalByStepShare: 0.935,
+            OpeningThirdShare: 0.444, MiddleThirdShare: 0.409, ClosingThirdShare: 0.148,
+            BottomVoiceRunRateScale: 0.71,
+            PassedRunShare: 0.138, SeamlessSeamShare: 0.398,
+            OneSlotDelayShare: 0.649, TwoSlotDelayShare: 0.285,
+            SeamWithinStepShare: 0.159, TurnPerIntervalShare: 0.146,
+            WorkCoverageShare: 0.162);
+
+        /// <summary>THE MASTER CONTROL (C85 first amendment): one knob, named
+        /// for the characteristic it controls. The requested smoothness is
+        /// clamped to 0.30..1.00 and becomes AllStepShare directly. Every
+        /// correlated parameter interpolates linearly between its two
+        /// calibrated values WITHIN the calibrated span (0.796..0.840) and
+        /// HOLDS at the nearer calibration outside it — the corpus warrants
+        /// no extrapolation of the correlations. Two exceptions follow the
+        /// knob the whole way, because they state the same characteristic:
+        /// OneLeapShare is derived as the calibrated leap fraction of the
+        /// non-stepwise remainder (so it reaches 0 as smoothness reaches 1),
+        /// and IntraRunStepShare extrapolates on the calibrated slope, capped
+        /// at 1. Any field remains individually overridable with `with`
+        /// afterward (C84.4).</summary>
+        public static RunProfile AtSmoothness(double smoothness)
+        {
+            double s = Math.Clamp(smoothness, SmoothnessMin, SmoothnessMax);
+            var hi = SmootherCalibration; var lo = BendierCalibration;
+            double t = Math.Clamp((s - lo.AllStepShare) / (hi.AllStepShare - lo.AllStepShare), 0.0, 1.0);
+            double Lerp(double a, double b) => b + (a - b) * t;   // a = smoother, b = bendier
+            IReadOnlyList<double> LerpList(IReadOnlyList<double> a, IReadOnlyList<double> b)
+            {
+                var r = new double[a.Count];
+                for (int i = 0; i < a.Count; i++) r[i] = Lerp(a[i], b[i]);
+                return r;
+            }
+            // the leap fraction of the non-stepwise remainder, interpolated
+            double leapOfRemainder = Lerp(
+                hi.OneLeapShare / (1.0 - hi.AllStepShare),
+                lo.OneLeapShare / (1.0 - lo.AllStepShare));
+            // the per-interval step share, extrapolated on the calibrated slope
+            double slope = (hi.IntraRunStepShare - lo.IntraRunStepShare)
+                         / (hi.AllStepShare - lo.AllStepShare);
+            double intraStep = Math.Clamp(
+                lo.IntraRunStepShare + slope * (s - lo.AllStepShare), 0.0, 1.0);
+            return new RunProfile(
+                RunsPer100Notes: Lerp(hi.RunsPer100Notes, lo.RunsPer100Notes),
+                LengthShares: LerpList(hi.LengthShares!, lo.LengthShares!),
+                AllStepShare: s,
+                OneLeapShare: (1.0 - s) * leapOfRemainder,
+                IntraRunStepShare: intraStep,
+                DescentShare: Lerp(hi.DescentShare, lo.DescentShare),
+                AscentShare: Lerp(hi.AscentShare, lo.AscentShare),
+                BowlShare: Lerp(hi.BowlShare, lo.BowlShare),
+                ArchShare: Lerp(hi.ArchShare, lo.ArchShare),
+                DoubleBendShare: Lerp(hi.DoubleBendShare, lo.DoubleBendShare),
+                WindingShare: Lerp(hi.WindingShare, lo.WindingShare),
+                LongestSweepShares: LerpList(hi.LongestSweepShares!, lo.LongestSweepShares!),
+                ArrivalByStepShare: Lerp(hi.ArrivalByStepShare, lo.ArrivalByStepShare),
+                ArrivalDurationRatioMedian: Lerp(hi.ArrivalDurationRatioMedian, lo.ArrivalDurationRatioMedian),
+                OpeningThirdShare: Lerp(hi.OpeningThirdShare, lo.OpeningThirdShare),
+                MiddleThirdShare: Lerp(hi.MiddleThirdShare, lo.MiddleThirdShare),
+                ClosingThirdShare: Lerp(hi.ClosingThirdShare, lo.ClosingThirdShare),
+                BottomVoiceRunRateScale: Lerp(hi.BottomVoiceRunRateScale, lo.BottomVoiceRunRateScale),
+                PassedRunShare: Lerp(hi.PassedRunShare, lo.PassedRunShare),
+                SeamlessSeamShare: Lerp(hi.SeamlessSeamShare, lo.SeamlessSeamShare),
+                OneSlotDelayShare: Lerp(hi.OneSlotDelayShare, lo.OneSlotDelayShare),
+                TwoSlotDelayShare: Lerp(hi.TwoSlotDelayShare, lo.TwoSlotDelayShare),
+                SeamWithinStepShare: Lerp(hi.SeamWithinStepShare, lo.SeamWithinStepShare),
+                HandoffInitiationScale: Lerp(hi.HandoffInitiationScale, lo.HandoffInitiationScale),
+                IntentInitiationScale: Lerp(hi.IntentInitiationScale, lo.IntentInitiationScale),
+                ContinuationBeyondTableShare: Lerp(hi.ContinuationBeyondTableShare, lo.ContinuationBeyondTableShare),
+                TurnPerIntervalShare: Lerp(hi.TurnPerIntervalShare, lo.TurnPerIntervalShare),
+                DisciplineCostScale: Lerp(hi.DisciplineCostScale, lo.DisciplineCostScale),
+                WorkCoverageShare: Lerp(hi.WorkCoverageShare, lo.WorkCoverageShare));
+        }
+    }
+
+    /// <summary>The measured Palestrina corner's profile instances (C25.1),
+    /// shared by Late Renaissance polyphony and Roman school the same way both share
+    /// Baseline R — one object each, never forked.</summary>
+    public static class PalestrinaCorpusProfiles
+    {
+        public static MelodicProfile Melodic { get; } = new();
+        public static RhythmProfile Rhythm { get; } = new();
+        public static CadenceProfile Cadence { get; } = new();
+        public static SonorityProfile Sonority { get; } = new();
+        public static TextureProfile Texture { get; } = new();
+        public static ImitationProfile Imitation { get; } = new(
+            EntryLagWeights: new[] { 133, 110, 91, 107, 82, 78 });
+
+        /// <summary>The default profile: the master control at its default
+        /// position, halfway between the calibrations (C85.2b, first
+        /// amendment).</summary>
+        public static RunProfile Run { get; } =
+            RunProfile.AtSmoothness(RunProfile.SmoothnessDefault);
+    }
+}

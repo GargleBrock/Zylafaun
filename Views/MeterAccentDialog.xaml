@@ -1,0 +1,314 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.MeterAccentDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        mc:Ignorable="d"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Meter Dialog"
+        Width="800" Height="530"
+        WindowStartupLocation="CenterOwner"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <dialogs:DialogLiteWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFEEEEEE" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#FF3F3F46" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#FF555555" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#FF3F3F46" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#FF888888" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#FF3F3F46" />
+            <Setter Property="Foreground" Value="White" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF555555" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#FF007ACC" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Padding" Value="8,4" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF555555" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#FF007ACC" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#FF000000" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF202020" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF303030" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" Text="Define Meter and Accent Map"
+                   FontSize="18" FontWeight="Bold" Margin="0,0,0,16" />
+
+        <!-- Combined Controls Row -->
+        <Border Grid.Row="1" Background="#FF1E1E22" BorderBrush="#FF555555" 
+                BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
+            <!-- Time Signature -->
+            <StackPanel>
+                <TextBlock Text="Time Signature" FontWeight="SemiBold" Margin="0,0,0,6" FontSize="12" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="NumeratorBox" Width="50" Text="{Binding NumeratorText, UpdateSourceTrigger=PropertyChanged}" 
+                             TextChanged="OnTimeSignatureChanged" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+                    <TextBlock Text="/" FontSize="18" Margin="4,0" VerticalAlignment="Center" />
+                    <TextBox x:Name="DenominatorBox" Width="50" Text="{Binding DenominatorText, UpdateSourceTrigger=PropertyChanged}"
+                             TextChanged="OnTimeSignatureChanged" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" />
+                    <Button x:Name="BuildMapButton" Content="Build Map" Width="90" Margin="8,0,0,0" Click="OnBuildMapClick" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- System Meters List (appears where editor will be) -->
+        <Border x:Name="SystemMetersArea" Grid.Row="2" Background="#FF1E1E22" BorderBrush="#FF555555"
+               BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12"
+               Visibility="{Binding ShowSystemMeters, Converter={StaticResource BooleanToVisibilityConverter}}">
+           <StackPanel>
+               <TextBlock Text="System Meters" FontWeight="SemiBold" Margin="0,0,0,8" FontSize="12" />
+               <ListBox x:Name="SystemMetersList"
+                        ToolTip="Click a meter to view it. Shift-click to select it straight away."
+                        ItemsSource="{Binding SystemMeters}"
+                        PreviewMouseLeftButtonDown="OnSystemMeterClick"
+                        Background="#FF3F3F46"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        MaxHeight="300"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto">
+                   <ListBox.ItemTemplate>
+                       <DataTemplate>
+                           <StackPanel Orientation="Horizontal">
+                               <TextBlock Text="{Binding Key}" FontWeight="SemiBold" Width="50" />
+                               <TextBlock Text="-" Margin="4,0" Foreground="#FFAAAAAA" />
+                               <TextBlock Text="{Binding Description}" Foreground="#FFAAAAAA" />
+                           </StackPanel>
+                       </DataTemplate>
+                   </ListBox.ItemTemplate>
+               </ListBox>
+           </StackPanel>
+       </Border>
+
+       <!-- Accent Bar Editor (appears in same space as system meters) -->
+        <Border x:Name="EditorArea" Grid.Row="2" Background="#FF1E1E22" BorderBrush="#FF555555"
+                BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12"
+                Visibility="Collapsed">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,8" Height="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <TextBlock Text="Accent Map" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ActiveBarPositionLabel" Margin="12,0,0,0" 
+                                   Foreground="#FFAAAAAA" FontSize="11" VerticalAlignment="Center" 
+                                   Visibility="Collapsed" />
+                        <TextBlock x:Name="NoteSymbolLabel" Text="&#x1D164;" FontFamily="Segoe UI Symbol" FontSize="16" 
+                                   Margin="6,0,0,0" VerticalAlignment="Center" Foreground="#FFAAAAAA" 
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+                    
+                    <!-- Color Legend (Right-aligned) -->
+                    <!-- Tag="Interactive" opts the legend out of the DialogLiteWindow drag-to-move
+                         gate (IsInteractiveDescendant); without it, clicks on the bare-Border swatches
+                         are treated as window-drag and never reach OnLegendLevelClick. The swatches
+                         keep their own numeric Tags (the level). -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Tag="Interactive">
+                        <TextBlock Text="Levels:" FontSize="11" Foreground="#FFAAAAAA" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FF000000" BorderBrush="#FF555555" BorderThickness="1" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="0" />
+                        <TextBlock Text="0" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FF7805AD" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="1" />
+                        <TextBlock Text="1" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FF007CCF" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="2" />
+                        <TextBlock Text="2" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FF02B59A" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="3" />
+                        <TextBlock Text="3" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FF02BA1B" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="4" />
+                        <TextBlock Text="4" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FFAAFF00" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="5" />
+                        <TextBlock Text="5" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FFF8FF1F" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="6" />
+                        <TextBlock Text="6" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FFFF6B21" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="7" />
+                        <TextBlock Text="7" FontSize="10" Foreground="#FFAAAAAA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        
+                        <Border Width="12" Height="12" Background="#FFFF0A43" Margin="2,0"
+                                Cursor="Hand" MouseLeftButtonUp="OnLegendLevelClick" Tag="8" />
+                        <TextBlock Text="8" FontSize="10" Foreground="#FFAAAAAA" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1" BorderBrush="#FF555555" BorderThickness="1" Background="#FF1E1E22">
+                    <!-- Fixed 200px accent track, bottom-anchored in the box. No scrollbar: pan
+                         horizontally with Q + mouse wheel (see OnBarMouseWheel), consistent with the
+                         W + wheel width zoom. The reference-line overlay shares this same 200px space so
+                         the lines stay aligned with the bar heights. -->
+                    <Grid Height="200" VerticalAlignment="Bottom">
+                        <ScrollViewer x:Name="AccentScrollViewer"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                      SizeChanged="OnScrollViewerSizeChanged" Padding="0" Margin="0">
+                        <Canvas x:Name="AccentMapCanvas" ClipToBounds="True" Height="200"
+                                MinWidth="0"
+                                MouseWheel="OnBarMouseWheel"
+                                MouseMove="OnCanvasMouseMove" MouseLeave="OnCanvasMouseLeave">
+                            <ItemsControl x:Name="AccentBars" Height="200"
+                                          ItemsSource="{Binding AccentBarsCollection}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas Height="200" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style>
+                                        <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
+                                        <Setter Property="Canvas.Top" Value="0" />
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="{Binding Width}" Background="Transparent" Height="200"
+                                                MouseWheel="OnBarMouseWheel" MouseEnter="OnBarMouseEnter" MouseLeave="OnBarMouseLeave">
+                                            <Grid Height="200" VerticalAlignment="Top">
+                                                <!-- Accent bar grows from bottom and fills the full cell width.
+                                                     No separator lines: bars sit edge to edge. -->
+                                                <Border VerticalAlignment="Bottom"
+                                                        Background="{Binding Color}" CornerRadius="0"
+                                                        Height="{Binding BarHeight}">
+                                                    <Border.ToolTip>
+                                                        <TextBlock>
+                                                            <Run Text="Position " /><Run Text="{Binding Position, Mode=OneWay}" />
+                                                            <LineBreak />
+                                                            <Run Text="Level " /><Run Text="{Binding Level, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </Border.ToolTip>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Canvas>
+                        </ScrollViewer>
+                        <!-- Accent-level reference lines: one 1px line per level (1-8), drawn across the
+                             full width at the height a bar of that level reaches, in that level's colour.
+                             The 200px track puts level 8 at the top (y=0) and level 1 near the bottom
+                             (y=175), each 25px apart. Overall opacity comes from Settings; the overlay is
+                             non-hit-testing so the bars beneath stay fully interactive. -->
+                        <Grid x:Name="LevelLinesOverlay" IsHitTestVisible="False">
+                            <Border Height="1" VerticalAlignment="Top" Background="#FFFF0A43" Margin="0,0,0,0" />
+                            <Border Height="1" VerticalAlignment="Top" Background="#FFFF6B21" Margin="0,25,0,0" />
+                            <Border Height="1" VerticalAlignment="Top" Background="#FFF8FF1F" Margin="0,50,0,0" />
+                            <Border Height="1" VerticalAlignment="Top" Background="#FFAAFF00" Margin="0,75,0,0" />
+                            <Border Height="1" VerticalAlignment="Top" Background="#FF02BA1B" Margin="0,100,0,0" />
+                            <Border Height="1" VerticalAlignment="Top" Background="#FF02B59A" Margin="0,125,0,0" />
+                            <Border Height="1" VerticalAlignment="Top" Background="#FF007CCF" Margin="0,150,0,0" />
+                            <Border Height="1" VerticalAlignment="Top" Background="#FF7805AD" Margin="0,175,0,0" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Color legend -->
+            </Grid>
+        </Border>
+
+        <!-- Buttons -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            
+            <!-- Clear (Left): abandon the current edit and return to the system-meters list -->
+            <Button Grid.Column="0" Content="Clear" Click="OnClearClick" Width="90" Height="26"
+                    x:Name="ClearButton" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+            <!-- Buttons (Right) -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Reset to Template" Click="OnResetClick" Margin="0,0,8,0"
+                        x:Name="ResetButton" Visibility="Collapsed" />
+                <Button Content="OK" Click="OnOkClick" Width="90" Margin="0,0,8,0"
+                        x:Name="OkButton" IsEnabled="False" IsDefault="True" Height="26" />
+                <Button Content="Cancel" Click="OnCancelClick" Width="90" IsCancel="True" Height="26" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</dialogs:DialogLiteWindow>

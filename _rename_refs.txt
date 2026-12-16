@@ -1,0 +1,513 @@
+﻿
+Services\ChantStudio\ChantGenerationRecipeService.cs:144:            "Word" => new 
+WordNode(snap.MelodicSegment ?? MelodicSegmentKind.Initium, snap.Duration),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:12:    /// function but differ by genre 
+context (e.g. <see cref="MelodicSegmentKind.RespondCorpus"/>
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:13:    /// and <see 
+cref="MelodicSegmentKind.VerseCorpus"/> are both <see cref="ModalFunction.PhraseBody"/>
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:32:            
+MelodicSegmentKind.Initium       => (ModalFunction.Initium, (GenreTag?)null),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:33:            
+MelodicSegmentKind.Intonation    => (ModalFunction.Initium, GenreTag.IntroitTone),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:34:            
+MelodicSegmentKind.VerseInitium  => (ModalFunction.Initium, GenreTag.Responsory),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:35:            
+MelodicSegmentKind.OpeningCell   => (ModalFunction.Initium, GenreTag.Tract),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:39:            
+MelodicSegmentKind.RespondCorpus  => (ModalFunction.PhraseBody, GenreTag.Responsory),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:40:            
+MelodicSegmentKind.VerseCorpus    => (ModalFunction.PhraseBody, GenreTag.Responsory),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:41:            
+MelodicSegmentKind.MedialCell     => (ModalFunction.PhraseBody, GenreTag.Tract),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:42:            
+MelodicSegmentKind.StrophicModule => (ModalFunction.PhraseBody, (GenreTag?)null),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:43:            
+MelodicSegmentKind.RespondFormula => (ModalFunction.PhraseBody, GenreTag.Responsory),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:49:            
+MelodicSegmentKind.PunctuationCadence => (ModalFunction.Mediatio, (GenreTag?)null),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:54:            
+MelodicSegmentKind.Differentia         => (ModalFunction.Terminatio, GenreTag.OfficePsalmTone),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:55:            
+MelodicSegmentKind.VerseTermination    => (ModalFunction.Terminatio, GenreTag.Responsory),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:56:            
+MelodicSegmentKind.MelodicRhyme        => (ModalFunction.Terminatio, (GenreTag?)null),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:57:            
+MelodicSegmentKind.FinalCell           => (ModalFunction.Terminatio, GenreTag.Tract),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:58:            
+MelodicSegmentKind.ThematicTermination => (ModalFunction.Terminatio, (GenreTag?)null),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:59:            MelodicSegmentKind.Amen  
+              => (ModalFunction.Terminatio, (GenreTag?)null),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentMapping.cs:63:            
+MelodicSegmentKind.Jubilus            => (ModalFunction.Terminatio, GenreTag.Alleluia),
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:29:            
+MelodicSegmentKind.Initium => CantusFunctionalKind.Incipit,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:30:            
+MelodicSegmentKind.Intonation => CantusFunctionalKind.Incipit,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:31:            
+MelodicSegmentKind.VerseInitium => CantusFunctionalKind.Incipit,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:32:            
+MelodicSegmentKind.OpeningCell => CantusFunctionalKind.Incipit,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:36:            
+MelodicSegmentKind.RespondCorpus => CantusFunctionalKind.Mediation,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:37:            
+MelodicSegmentKind.VerseCorpus => CantusFunctionalKind.Mediation,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:38:            
+MelodicSegmentKind.MedialCell => CantusFunctionalKind.Mediation,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:39:            
+MelodicSegmentKind.StrophicModule => CantusFunctionalKind.Mediation,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:40:            
+MelodicSegmentKind.RespondFormula => CantusFunctionalKind.Mediation,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:46:            
+MelodicSegmentKind.PunctuationCadence => CantusFunctionalKind.Mediation,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:54:            
+MelodicSegmentKind.Differentia => CantusFunctionalKind.Termination,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:55:            
+MelodicSegmentKind.VerseTermination => CantusFunctionalKind.Termination,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:56:            
+MelodicSegmentKind.MelodicRhyme => CantusFunctionalKind.Termination,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:57:            
+MelodicSegmentKind.FinalCell => CantusFunctionalKind.Termination,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:58:            
+MelodicSegmentKind.ThematicTermination => CantusFunctionalKind.Termination,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:59:            
+MelodicSegmentKind.Amen => CantusFunctionalKind.Termination,
+Services\Generators\GregorianChant\Ductus\MelodicSegmentToFunctionalKindMapping.cs:63:            
+MelodicSegmentKind.Jubilus => CantusFunctionalKind.Melisma,
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:117:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Initium),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:118:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Intonation),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:119:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.VerseInitium),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:120:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.OpeningCell),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:124:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.RespondCorpus),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:125:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.VerseCorpus),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:126:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.MedialCell),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:127:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.StrophicModule),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:128:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.RespondFormula),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:134:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.PunctuationCadence),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:139:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Differentia),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:140:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.VerseTermination),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:141:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.MelodicRhyme),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:142:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.FinalCell),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:143:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.ThematicTermination),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:144:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Amen),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:152:        new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Jubilus),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:253:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Initium),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:254:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Intonation),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:255:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.VerseInitium),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:256:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.OpeningCell)
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:260:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.RespondCorpus),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:261:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.VerseCorpus),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:262:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.MedialCell),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:263:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.StrophicModule),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:264:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.RespondFormula)
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:270:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.PunctuationCadence)
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:275:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Differentia),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:276:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.VerseTermination),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:277:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.MelodicRhyme),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:278:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.FinalCell),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:279:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.ThematicTermination),
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:280:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Amen)
+Services\Generators\GregorianChant\Navigation\PaletteItemCollections.cs:284:            new 
+MelodicSegmentPaletteItem(MelodicSegmentKind.Jubilus),
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs:481:            // Scoped to 
+MelodicSegmentKind.Differentia only because the
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs:492:                    if (cwds[i].SegmentKind 
+== MelodicSegmentKind.Differentia)
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs:650:                ? MelodicSegmentKind.Initium
+Services\Generators\GregorianChant\ChantMelodyGenerator.cs:1169:        if (kind == 
+MelodicSegmentKind.Differentia)
+Services\Generators\GregorianChant\ChantWordProjector.cs:98:    /// <b>Exception — <see 
+cref="MelodicSegmentKind.Differentia"/>.</b>
+Services\Generators\GregorianChant\ChantWordProjector.cs:104:    /// scoped to <see 
+cref="MelodicSegmentKind.Differentia"/> only; no other
+Services\Generators\GregorianChant\ChantWordProjector.cs:237:        // Scoped narrowly to 
+MelodicSegmentKind.Differentia: when an explicit
+Services\Generators\GregorianChant\ChantWordProjector.cs:243:        if (SegmentKind == 
+MelodicSegmentKind.Differentia
+Services\Generators\GregorianChant\DefaultMelodicSegmentBehavior.cs:123:        if (request.SegmentKind == 
+MelodicSegmentKind.Differentia)
+Services\Generators\GregorianChant\FormulaMemory.cs:75:            MelodicSegmentKind.OpeningCell,
+Services\Generators\GregorianChant\FormulaMemory.cs:76:            MelodicSegmentKind.RespondFormula,
+Services\Generators\GregorianChant\FormulaMemory.cs:77:            MelodicSegmentKind.StrophicModule,
+Services\Generators\GregorianChant\FormulaMemory.cs:78:            MelodicSegmentKind.MelodicRhyme,
+Services\Generators\GregorianChant\FormulaMemory.cs:79:            MelodicSegmentKind.ThematicTermination,
+Services\Generators\GregorianChant\FormulaMemory.cs:80:            MelodicSegmentKind.Differentia,
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:12:            
+[MelodicSegmentKind.Initium] = Default("Opening segment intentionally uses opening category defaults."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:13:            
+[MelodicSegmentKind.Intonation] = Default("Opening segment intentionally uses opening category defaults."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:14:            
+[MelodicSegmentKind.VerseInitium] = Specialized(
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:21:            
+[MelodicSegmentKind.OpeningCell] = Default("Opening cell intentionally uses opening category defaults 
+until formula-specific corpus routing is added."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:24:            
+[MelodicSegmentKind.RespondCorpus] = Default("Main response body intentionally uses body category 
+defaults."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:25:            
+[MelodicSegmentKind.VerseCorpus] = Specialized(
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:31:            
+[MelodicSegmentKind.MedialCell] = Default("Medial cell intentionally uses body category defaults until 
+formula-specific corpus routing is added."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:32:            
+[MelodicSegmentKind.StrophicModule] = Default("Strophic module intentionally uses body category defaults; 
+repetition is handled outside segment behavior."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:33:            
+[MelodicSegmentKind.RespondFormula] = Default("Response formula intentionally uses body category 
+defaults."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:57:            
+[MelodicSegmentKind.PunctuationCadence] = Default("Punctuation cadence intentionally uses inflection 
+category defaults."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:79:            
+[MelodicSegmentKind.Differentia] = Specialized(
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:85:            
+[MelodicSegmentKind.VerseTermination] = Specialized(
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:91:            
+[MelodicSegmentKind.MelodicRhyme] = Default("Melodic rhyme intentionally uses terminal category defaults; 
+sequence caching is handled outside segment behavior."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:92:            
+[MelodicSegmentKind.FinalCell] = Specialized(
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:100:            
+[MelodicSegmentKind.ThematicTermination] = Default("Thematic termination intentionally uses terminal 
+category defaults; thematic linkage is handled outside segment behavior."),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:101:            
+[MelodicSegmentKind.Amen] = Specialized(
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:111:            
+[MelodicSegmentKind.Jubilus] = Specialized(
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:175:            
+MelodicSegmentCategory.Opening => ForKind(MelodicSegmentKind.Initium),
+Services\Generators\GregorianChant\MelodicSegmentBehaviorRegistry.cs:177:            
+MelodicSegmentCategory.Body => ForKind(MelodicSegmentKind.RespondCorpus),
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:565:    [InlineData(MelodicSegmentKind.Initium,   
+     ModalFunction.Initium)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:569:    
+[InlineData(MelodicSegmentKind.RespondCorpus,  ModalFunction.PhraseBody)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:571:    
+[InlineData(MelodicSegmentKind.Differentia,    ModalFunction.Terminatio)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:572:    [InlineData(MelodicSegmentKind.Jubilus,   
+     ModalFunction.Terminatio)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:580:    
+[InlineData(MelodicSegmentKind.RespondCorpus,  GenreTag.Responsory)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:581:    
+[InlineData(MelodicSegmentKind.Differentia,    GenreTag.OfficePsalmTone)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:582:    [InlineData(MelodicSegmentKind.Jubilus,   
+     GenreTag.Alleluia)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:583:    
+[InlineData(MelodicSegmentKind.OpeningCell,    GenreTag.Tract)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:584:    
+[InlineData(MelodicSegmentKind.Intonation,     GenreTag.IntroitTone)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:592:    [InlineData(MelodicSegmentKind.Initium)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:596:    
+[InlineData(MelodicSegmentKind.StrophicModule)]
+Tests\Zylafaun.Tests\Ductus\DuctusFoundationTests.cs:791:                
+Zylafaun.Views.Controls.StructuralTimeline.MelodicSegmentKind.Initium);
+Tests\Zylafaun.Tests\Ductus\DuctusPhase2DispatchTests.cs:53:        var word = new 
+WordNode(MelodicSegmentKind.Initium);
+Tests\Zylafaun.Tests\Ductus\DuctusPhase2DispatchTests.cs:66:        var word = new 
+WordNode(MelodicSegmentKind.Initium) { RealizationGamma = 1.0 };
+Tests\Zylafaun.Tests\Ductus\DuctusPhase2DispatchTests.cs:79:        var word = new 
+WordNode(MelodicSegmentKind.Initium);
+Tests\Zylafaun.Tests\Ductus\DuctusPhase2DispatchTests.cs:117:    
+[InlineData(MelodicSegmentKind.Initium, CantusFunctionalKind.Incipit)]
+Tests\Zylafaun.Tests\BetaCentonizationIntegrationTests.cs:149:            MelodicSegmentKind.Initium,
+Tests\Zylafaun.Tests\CentonizationEndAnchorWiringTests.cs:70:            
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.RespondCorpus).PreferredClosingAnchor);
+Tests\Zylafaun.Tests\CentonizationEndAnchorWiringTests.cs:76:            
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.Initium).PreferredClosingAnchor);
+Tests\Zylafaun.Tests\CentonizationEndAnchorWiringTests.cs:180:        var w = 
+MakeCentonizingProjector(MelodicSegmentKind.RespondCorpus, picker, seed: 701);
+Tests\Zylafaun.Tests\CentonizationEndAnchorWiringTests.cs:188:            
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.RespondCorpus).PreferredClosingAnchor);
+Tests\Zylafaun.Tests\CentonizationNextWordHintPickerTests.cs:109:            
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.RespondCorpus).PreferredOpeningAnchor);
+Tests\Zylafaun.Tests\CentonizationNextWordHintPickerTests.cs:126:            SegmentKind = 
+MelodicSegmentKind.RespondCorpus,
+Tests\Zylafaun.Tests\CentonizationNextWordHintWiringTests.cs:28:        var w2 = 
+MakeStochasticProjector(MelodicSegmentKind.Initium, seed: 2);
+Tests\Zylafaun.Tests\CentonizationNextWordHintWiringTests.cs:32:        var initiumBehavior = 
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.Initium);
+Tests\Zylafaun.Tests\CentonizationNextWordHintWiringTests.cs:85:        var w2 = 
+MakeStochasticProjector(MelodicSegmentKind.RespondCorpus, seed: 32);
+Tests\Zylafaun.Tests\CentonizationNextWordHintWiringTests.cs:87:        var corpusBehavior = 
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.RespondCorpus);
+Tests\Zylafaun.Tests\ChantMelodyGeneratorTests.cs:180:        phrase.Children.Add(new 
+WordNode(MelodicSegmentKind.Initium));
+Tests\Zylafaun.Tests\ChantMelodyGeneratorTests.cs:183:        phrase.Children.Add(new 
+WordNode(MelodicSegmentKind.Differentia));
+Tests\Zylafaun.Tests\ChantMelodyGeneratorTests.cs:244:        phrase1.Children.Add(new 
+WordNode(MelodicSegmentKind.Initium));
+Tests\Zylafaun.Tests\ChantMelodyGeneratorTests.cs:272:        var initium = new 
+WordNode(MelodicSegmentKind.Initium);
+Tests\Zylafaun.Tests\ChantMelodyGeneratorTests.cs:319:        var initium = new 
+WordNode(MelodicSegmentKind.Initium);
+Tests\Zylafaun.Tests\ChantMelodyGeneratorTests.cs:352:        phraseA.Children.Add(new 
+WordNode(MelodicSegmentKind.Initium));
+Tests\Zylafaun.Tests\ChantMelodyGeneratorTests.cs:583:            MelodicSegmentKind.Initium,
+Tests\Zylafaun.Tests\ChantMelodyGeneratorTests.cs:1071:                var segment = phraseIdx == 0 ? 
+MelodicSegmentKind.Initium
+Tests\Zylafaun.Tests\ChantPhraseOrchestratorTests.cs:183:            MelodicSegmentKind.Initium,
+Tests\Zylafaun.Tests\ChantPhraseOrchestratorTests.cs:186:            MelodicSegmentKind.Differentia
+Tests\Zylafaun.Tests\ChantPhraseOrchestratorTests.cs:221:            MelodicSegmentKind.Initium,
+Tests\Zylafaun.Tests\ChantPhraseOrchestratorTests.cs:224:            MelodicSegmentKind.Differentia
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:65:        var behavior = new 
+DefaultMelodicSegmentBehavior(MelodicSegmentKind.StrophicModule);
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:68:            
+BuildRequest(MelodicSegmentKind.StrophicModule, memory, "strophe-A", seed: 1));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:70:            
+BuildRequest(MelodicSegmentKind.StrophicModule, memory, "strophe-B", seed: 2));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:81:        var behavior = new 
+DefaultMelodicSegmentBehavior(MelodicSegmentKind.RespondFormula);
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:85:            
+BuildRequest(MelodicSegmentKind.RespondFormula, memoryRun1, "respond-1", seed: 7));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:89:            
+BuildRequest(MelodicSegmentKind.RespondFormula, memoryRun2, "respond-1", seed: 8));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:129:        var behavior = new 
+DefaultMelodicSegmentBehavior(MelodicSegmentKind.MelodicRhyme);
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:132:            
+BuildRequest(MelodicSegmentKind.MelodicRhyme, memory, roleId: null, seed: 1));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:134:            
+BuildRequest(MelodicSegmentKind.MelodicRhyme, memory, roleId: null, seed: 2));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:149:        var behavior = new 
+DefaultMelodicSegmentBehavior(MelodicSegmentKind.Differentia);
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:153:            
+BuildRequest(MelodicSegmentKind.Differentia, memory, differentiaRoleId, seed: 11));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:155:            
+BuildRequest(MelodicSegmentKind.Differentia, memory, differentiaRoleId, seed: 99));
+Tests\Zylafaun.Tests\FormulaMemoryTests.cs:163:        Assert.Equal(MelodicSegmentKind.Differentia, 
+entry.Kind);
+Tests\Zylafaun.Tests\MelodicSegmentBehaviorDispatcherTests.cs:78:            
+MelodicSegmentBehaviorDispatcher.Override(MelodicSegmentKind.Initium, stub));
+Tests\Zylafaun.Tests\MensuralistRhythmAllocatorTests.cs:380:            SegmentKind = 
+MelodicSegmentKind.Initium
+Tests\Zylafaun.Tests\ProjectorPipelineTests.cs:30:                SegmentKind = 
+MelodicSegmentKind.Initium,
+Tests\Zylafaun.Tests\ProjectorPipelineTests.cs:84:                SegmentKind = 
+MelodicSegmentKind.Initium,
+Tests\Zylafaun.Tests\ProjectorPipelineTests.cs:169:                SegmentKind = 
+MelodicSegmentKind.Initium,
+Tests\Zylafaun.Tests\ProjectorPipelineTests.cs:186:            
+Assert.Equal(MelodicSegmentKind.Initium, cwd.Output.SegmentKind);
+Tests\Zylafaun.Tests\ProjectorPipelineTests.cs:228:                SegmentKind = 
+MelodicSegmentKind.Initium,
+Tests\Zylafaun.Tests\ProjectorPipelineTests.cs:256:                SegmentKind = 
+MelodicSegmentKind.Initium
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:56:                5, MelodicSegmentKind.Initium, 
+TextureState.SemiOrnate,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:101:                1, 
+MelodicSegmentKind.Initium, TextureState.SemiOrnate,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:192:            1, MelodicSegmentKind.Initium, 
+TextureState.SemiOrnate,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:206:            1, MelodicSegmentKind.Initium, 
+TextureState.SemiOrnate,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:210:            1, MelodicSegmentKind.Initium, 
+TextureState.SemiOrnate,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:347:            MelodicSegmentKind.VerseInitium,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:348:            MelodicSegmentKind.VerseCorpus,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:352:            MelodicSegmentKind.Differentia,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:353:            
+MelodicSegmentKind.VerseTermination,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:354:            MelodicSegmentKind.FinalCell,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:355:            MelodicSegmentKind.Amen,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:356:            MelodicSegmentKind.Jubilus,
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:370:    [InlineData(MelodicSegmentKind.Initium, 
+MelodicSegmentCategory.Opening, CantusFunctionalKind.Incipit)]
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:372:    
+[InlineData(MelodicSegmentKind.RespondCorpus, MelodicSegmentCategory.Body, CantusFunctionalKind.Mediation)]
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:392:        var opening = 
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.Initium);
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:422:        var behavior = 
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.Jubilus);
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:472:        var behavior = 
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.FinalCell);
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:512:        var behavior = 
+MelodicSegmentBehaviorRegistry.ForKind(MelodicSegmentKind.Differentia);
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:525:        var projector = 
+CreateProjector(MelodicSegmentKind.Initium, [0, 1, 2]);
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:555:        var projector = 
+CreateProjector(MelodicSegmentKind.Jubilus, [0, 1, 0]);
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:695:            MelodicSegmentKind.Initium, 
+TextureState.SemiOrnate, contract);
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:722:            MelodicSegmentKind.Jubilus, 
+TextureState.SemiOrnate, contract);
+Tests\Zylafaun.Tests\StochasticWordGeneratorTests.cs:772:            MelodicSegmentKind.FinalCell, 
+TextureState.SemiOrnate, contract);
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1457:            (MelodicSegmentKind.Initium, 1.0),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1468:            (MelodicSegmentKind.Initium, 1.2),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1475:            (MelodicSegmentKind.Initium, 1.0),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1481:            (MelodicSegmentKind.Initium, 1.2),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1487:            (MelodicSegmentKind.Initium, 1.0),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1492:            (MelodicSegmentKind.Initium, 1.2),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1497:            (MelodicSegmentKind.Initium, 1.2),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1502:            (MelodicSegmentKind.Initium, 1.0),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1520:            (MelodicSegmentKind.Initium, 0.8),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1531:            (MelodicSegmentKind.Initium, 0.8),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1548:            (MelodicSegmentKind.Initium, 1.0),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1581:            (MelodicSegmentKind.Differentia, 
+1.2)
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1672:            (MelodicSegmentKind.Initium, 1.0),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1695:            (MelodicSegmentKind.Initium, 1.0),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1710:            (MelodicSegmentKind.Initium, 1.0),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1727:            (MelodicSegmentKind.Initium, 0.8),
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1740:            (MelodicSegmentKind.Differentia, 
+1.2)
+ViewModels\ChantStudio\StructuralTimelineViewModel.cs:1758:            (MelodicSegmentKind.Initium, 1.0),
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:246:        MelodicSegmentKind.Initium => 
+"Initium",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:247:        MelodicSegmentKind.Intonation => 
+"Intonation",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:248:        MelodicSegmentKind.VerseInitium => 
+"Verse Initium",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:249:        MelodicSegmentKind.OpeningCell => 
+"Opening Cell",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:253:        MelodicSegmentKind.RespondCorpus => 
+"Respond Corpus",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:254:        MelodicSegmentKind.VerseCorpus => 
+"Verse Corpus",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:255:        MelodicSegmentKind.MedialCell => 
+"Medial Cell",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:256:        MelodicSegmentKind.StrophicModule => 
+"Strophic Module",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:257:        MelodicSegmentKind.RespondFormula => 
+"Respond Formula",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:263:        MelodicSegmentKind.PunctuationCadence 
+=> "Punctuation Cadence",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:268:        MelodicSegmentKind.Differentia => 
+"Differentia",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:269:        MelodicSegmentKind.VerseTermination => 
+"Verse Termination",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:270:        MelodicSegmentKind.MelodicRhyme => 
+"Melodic Rhyme",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:271:        MelodicSegmentKind.FinalCell => "Final 
+Cell",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:272:        MelodicSegmentKind.ThematicTermination 
+=> "Thematic Termination",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:273:        MelodicSegmentKind.Amen => "Amen",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:277:        MelodicSegmentKind.Jubilus => 
+"Jubilus",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:292:        MelodicSegmentKind.Initium => "It",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:293:        MelodicSegmentKind.Intonation => "In",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:294:        MelodicSegmentKind.VerseInitium => 
+"Vi",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:295:        MelodicSegmentKind.OpeningCell => "Oc",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:298:        MelodicSegmentKind.RespondCorpus => 
+"Rc",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:299:        MelodicSegmentKind.VerseCorpus => "Vc",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:300:        MelodicSegmentKind.MedialCell => "Mc",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:301:        MelodicSegmentKind.StrophicModule => 
+"Sm",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:302:        MelodicSegmentKind.RespondFormula => 
+"Rf",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:307:        MelodicSegmentKind.PunctuationCadence 
+=> "Pc",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:311:        MelodicSegmentKind.Differentia => "Df",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:312:        MelodicSegmentKind.VerseTermination => 
+"Vt",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:313:        MelodicSegmentKind.MelodicRhyme => 
+"Mr",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:314:        MelodicSegmentKind.FinalCell => "Fc",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:315:        MelodicSegmentKind.ThematicTermination 
+=> "Tt",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:316:        MelodicSegmentKind.Amen => "Am",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:319:        MelodicSegmentKind.Jubilus => "Jb",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:334:        MelodicSegmentKind.Initium => 
+MelodicSegmentCategory.Opening,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:335:        MelodicSegmentKind.Intonation => 
+MelodicSegmentCategory.Opening,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:336:        MelodicSegmentKind.VerseInitium => 
+MelodicSegmentCategory.Opening,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:337:        MelodicSegmentKind.OpeningCell => 
+MelodicSegmentCategory.Opening,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:341:        MelodicSegmentKind.RespondCorpus => 
+MelodicSegmentCategory.Body,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:342:        MelodicSegmentKind.VerseCorpus => 
+MelodicSegmentCategory.Body,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:343:        MelodicSegmentKind.MedialCell => 
+MelodicSegmentCategory.Body,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:344:        MelodicSegmentKind.StrophicModule => 
+MelodicSegmentCategory.Body,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:345:        MelodicSegmentKind.RespondFormula => 
+MelodicSegmentCategory.Body,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:351:        MelodicSegmentKind.PunctuationCadence 
+=> MelodicSegmentCategory.Inflection,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:356:        MelodicSegmentKind.Differentia => 
+MelodicSegmentCategory.Terminal,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:357:        MelodicSegmentKind.VerseTermination => 
+MelodicSegmentCategory.Terminal,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:358:        MelodicSegmentKind.MelodicRhyme => 
+MelodicSegmentCategory.Terminal,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:359:        MelodicSegmentKind.FinalCell => 
+MelodicSegmentCategory.Terminal,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:360:        MelodicSegmentKind.ThematicTermination 
+=> MelodicSegmentCategory.Terminal,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:361:        MelodicSegmentKind.Amen => 
+MelodicSegmentCategory.Terminal,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:365:        MelodicSegmentKind.Jubilus => 
+MelodicSegmentCategory.Appendage,
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:380:        MelodicSegmentKind.Initium => "Opening 
+gesture ascending from finalis toward tenor",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:381:        MelodicSegmentKind.Intonation => "The 
+celebrant's opening gesture (Strophic/Ordinary)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:382:        MelodicSegmentKind.VerseInitium => 
+"High-register opening of the verse, often pivots to Authentic ambitus",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:383:        MelodicSegmentKind.OpeningCell => 
+"Standardized introductory formula (Mode 2/8)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:386:        MelodicSegmentKind.RespondCorpus => 
+"Main body of the section (Mid-register; Neumatic)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:387:        MelodicSegmentKind.VerseCorpus => 
+"Virtuosic center of the chant (Maximum Ambitus)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:388:        MelodicSegmentKind.MedialCell => 
+"Iterative formula for the phrase body (Repeatable)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:389:        MelodicSegmentKind.StrophicModule => 
+"Melodic body for this line (repeats in the corresponding phrase of subsequent stanzas)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:390:        MelodicSegmentKind.RespondFormula => 
+"The 'V/' or 'R/' melodic statement",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:395:        MelodicSegmentKind.PunctuationCadence 
+=> "Melodic markers for commas/periods",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:399:        MelodicSegmentKind.Differentia => 
+"Psalm-tone ending variant selected via look-ahead logic",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:400:        MelodicSegmentKind.VerseTermination => 
+"Descent back to the Respond's register",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:401:        MelodicSegmentKind.MelodicRhyme => 
+"Parallelism between verse endings (Cached sequence)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:402:        MelodicSegmentKind.FinalCell => 
+"Standardized cadential formula forcing resolution to Finalis",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:403:        MelodicSegmentKind.ThematicTermination 
+=> "Melody echoing the Kyrie, linked to Mass Cycle",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:404:        MelodicSegmentKind.Amen => "Terminal 
+affirmation (Standardized per mode)",
+Views\Controls\StructuralTimeline\MelodicSegmentKind.cs:407:        MelodicSegmentKind.Jubilus => "The 
+terminal 'joy' on 'Alleluia' (Autonomous)",
+
+

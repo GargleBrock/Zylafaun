@@ -1,0 +1,91 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.DiatonicModalMonophonyStudioWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+    xmlns:views="clr-namespace:Zylafaun.Views"
+    xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+    xmlns:stochastic="clr-namespace:Zylafaun.Views"
+    xmlns:help="clr-namespace:Zylafaun.Views.Help"
+    Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+    CornerButtonMode="MinusClose"
+    ContentMargin="0"
+    AutoFitContentHeight="True"
+    Width="655"
+    WindowStartupLocation="CenterOwner">
+
+    <dialogs:DialogLiteWindow.Resources>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <!-- Height and Top are set in code-behind to leave a 10-pixel margin
+         above and below the work area, regardless of display resolution. -->
+    <Grid>
+        <!-- The Gregorian editor. The lane of the Gregorian and Byzantine switches that stood
+             above it went on 2026-12-15 (D580): each tradition has its own studio, opened from
+             the main menu. Horizontal margin is ZERO so the drop bars touch both sides of the
+             dialog — each bar owns its full strip of the window. Non-bar content (the resource
+             storage area) restores its own 8px inset instead. -->
+        <Grid x:Name="GregorianTraditionPanel" Margin="0,5,0,8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <controls:ChantResourceStorageControl x:Name="ResourceStorageControl" Grid.Row="0" Margin="8,0,8,0"/>
+
+            <!-- Mode & Mode Framework: the TOP drop bar (moved above the Form bar
+                 2026-08-23, his order). Its drawer's top lane holds the Mode/Rhythm
+                 lane taken from the Form drawer — the mode-tools button, Mode, Rhythm
+                 and the time signature — which ChantFormControl still owns
+                 (DetachModeRhythmLane, placed in ModeRhythmLaneHost in the
+                 constructor). Below the lane sits the Mode/Framework pane (collapsed
+                 until the mode-tools menu's Customize Octoechos shows it); the Cells
+                 editor is a TAB of that pane since 2026-08-23, and the Stochastics pane
+                 is declared but set aside — nothing shows it (ISS-184). The content grid is declared as a SIBLING and moved into the
+                 bar's drawer in the constructor: WPF forbids x:Name on elements
+                 nested inside a UserControl instance (MC3093 — the bar owns its own
+                 namescope), and this content is full of names the code-behind
+                 reaches. -->
+            <!-- This bar opens ROLLED OPEN when the studio opens (his order
+                 2026-08-23, a named exception to D7(b)); the Form and Extrema bars
+                 below still open rolled up. -->
+            <controls:DropdownBar x:Name="ModeFeaturesBar" Grid.Row="1"
+                                  Title="Mode &amp; Mode Framework"
+                                  HelpTopic="mode-features-editor"
+                                  DrawerContentAlignment="Stretch"/>
+            <Grid x:Name="ModeFeaturesContent" Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top lane: receives the Mode/Rhythm lane in the constructor. The
+                     inset matches the Form drawer's content inset the lane came from. -->
+                <Border x:Name="ModeRhythmLaneHost" Grid.Row="0"
+                        HorizontalAlignment="Left"
+                        Margin="10,2,10,6"/>
+
+                <!-- Content area -->
+                <controls:ModeProfileEditorControl x:Name="WindowModeProfileEditor"
+                    Grid.Row="1"
+                    VerticalAlignment="Top"
+                    IsExpanded="True"
+                    Visibility="Collapsed"
+                    help:ElementExplanation.Label="Mode/Framework pane"
+                    help:ElementExplanation.Text="Edits the working profile of the selected mode (the same mode selection as the Mode box in the lane above): basic properties (preset, final, ambitus), degree preference, direction bias, final approach set, mediation cadence set, and openings. Shown by the mode-tools menu's Customize Octoechos."
+                    Margin="10,0,0,0"/>
+
+                <views:StochasticChantGenerator x:Name="StochasticGenerator"
+                    Grid.Row="1"
+                    Visibility="Collapsed"
+                    help:ElementExplanation.Label="Stochastics pane"
+                    help:ElementExplanation.Text="The stochastic chant generator's settings: the hard-reject constraints, the probability-based constraints, and the phrase-style controls that shape stochastic melody proposals."
+                    Margin="10,0,0,0"/>
+            </Grid>
+
+            <controls:ChantFormControl x:Name="ChantFormControl" Grid.Row="2"/>
+        </Grid>
+    </Grid>
+</dialogs:DialogLiteWindow>

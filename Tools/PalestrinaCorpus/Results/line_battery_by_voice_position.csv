@@ -1,0 +1,4 @@
+﻿"Position","Phrases","MaxOncePct","MaxAtMostTwicePct","PeakNoteIndexMedian","PeakTimePositionMedian","MinAtEdgePct","MinAtFinalPct","FinalRepeatPct","FinalStepPct","FinalStepDownPct","FinalLeapPct"
+"outer-top","9121","57.6","82.7","0.278","0.286","39.3","23.4","9","80.6","34.3","10.4"
+"internal","26537","53.8","79.2","0.286","0.286","44.6","29.9","11.1","67.7","35.1","21.2"
+"outer-bottom","9368","52.5","79.9","0.273","0.273","58.3","45.9","2","45.4","34.4","52.6"

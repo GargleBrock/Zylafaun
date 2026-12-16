@@ -1,0 +1,27 @@
+<UserControl x:Class="Zylafaun.Views.Controls.UniversalTimeline.UniversalTimelineControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="True">
+    <Grid>
+        <!-- Empty-state affordance: a light-gray, normally-bordered box centred with the
+             host's placeholder text. Sits BEHIND the transparent drop canvas so a drag can
+             still drop the first unit onto it. Collapsed once any unit exists. -->
+        <Border x:Name="EmptyPlaceholder"
+                BorderBrush="#5A5A5A" BorderThickness="1"
+                Background="#8C8C8C"
+                Visibility="Collapsed">
+            <TextBlock x:Name="EmptyPlaceholderLabel"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="#2A2A2A" FontSize="11"
+                       IsHitTestVisible="False"/>
+        </Border>
+
+        <!-- No frame when populated: the chips (and the length captions above them) sit
+             directly on the host dialog's background. Transparent for drag-drop hit testing. -->
+        <Canvas x:Name="TrackCanvas" Background="Transparent" ClipToBounds="True"
+                AllowDrop="True"
+                DragOver="TrackCanvas_DragOver"
+                DragLeave="TrackCanvas_DragLeave"
+                Drop="TrackCanvas_Drop"/>
+    </Grid>
+</UserControl>

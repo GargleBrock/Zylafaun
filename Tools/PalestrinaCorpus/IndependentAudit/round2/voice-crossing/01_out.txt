@@ -1,0 +1,265 @@
+episodes rows: 33431
+PairKind: adjacent=23855, non-adjacent=9576
+PairClass: internal/internal=23278, internal/outer-bottom=3871, outer-top/internal=6228, outer-top/outer-bottom=54
+EqualNamed: False=20213, True=13218
+Entry: both-move=11246, lower-moves=3882, re-entry=12176, upper-moves=6127
+Exit: both-yield=11804, lower-yields=4439, rest=12527, upper-yields=4661
+ExitState: rest=12527, unison=11203, written=9701
+Station: after-last-arrival=2948, approach=2043, arrival=461, body=23296, opening=3993, suspension=690
+NearLowerEntry: False=22875, True=10556
+NearUpperEntry: False=25555, True=7876
+PairKind==adjacent vs |ScoreIndex diff|==1: agree 33431 disagree 0
+DurTicks/192 != DurQuarters: 0 rows
+
+==== DURATION STATISTICS BY SUBSET (quarters; >breve by ticks) ====
+kind=* eq=* class=* with motet                               n= 33431 med=4/4 mean=6.46 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 21.00% (7019)  >=breve 28.33% (9471)  >8q 7019 >=8q 9471
+kind=* eq=* class=* without motet                            n= 33411 med=4/4 mean=6.46 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 21.00% (7017)  >=breve 28.33% (9467)  >8q 7017 >=8q 9467
+kind=* eq=* class=internal/internal with motet               n= 23278 med=4/4 mean=6.70 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 22.41% (5217)  >=breve 29.89% (6957)  >8q 5217 >=8q 6957
+kind=* eq=* class=internal/internal without motet            n= 23265 med=4/4 mean=6.70 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 22.42% (5215)  >=breve 29.89% (6953)  >8q 5215 >=8q 6953
+kind=* eq=* class=internal/outer-bottom with motet           n=  3871 med=4/4 mean=5.13 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 12.48% (483)  >=breve 19.53% (756)  >8q 483 >=8q 756
+kind=* eq=* class=internal/outer-bottom without motet        n=  3868 med=4/4 mean=5.13 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 12.49% (483)  >=breve 19.54% (756)  >8q 483 >=8q 756
+kind=* eq=* class=outer-top/internal with motet              n=  6228 med=4/4 mean=6.38 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 21.05% (1311)  >=breve 28.05% (1747)  >8q 1311 >=8q 1747
+kind=* eq=* class=outer-top/internal without motet           n=  6224 med=4/4 mean=6.38 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 21.06% (1311)  >=breve 28.07% (1747)  >8q 1311 >=8q 1747
+kind=* eq=* class=outer-top/outer-bottom with motet          n=    54 med=4/4 mean=5.11 p90 nr=10 t7=10.00 t6=11.00 fl=10  >breve 14.81% (8)  >=breve 20.37% (11)  >8q 8 >=8q 11
+kind=* eq=* class=outer-top/outer-bottom without motet       n=    54 med=4/4 mean=5.11 p90 nr=10 t7=10.00 t6=11.00 fl=10  >breve 14.81% (8)  >=breve 20.37% (11)  >8q 8 >=8q 11
+kind=* eq=False class=* with motet                           n= 20213 med=4/4 mean=5.07 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 12.09% (2444)  >=breve 18.29% (3696)  >8q 2444 >=8q 3696
+kind=* eq=False class=* without motet                        n= 20193 med=4/4 mean=5.07 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 12.09% (2442)  >=breve 18.28% (3692)  >8q 2442 >=8q 3692
+kind=* eq=False class=internal/internal with motet           n= 13749 med=4/4 mean=5.56 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 14.95% (2056)  >=breve 21.55% (2963)  >8q 2056 >=8q 2963
+kind=* eq=False class=internal/internal without motet        n= 13736 med=4/4 mean=5.56 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 14.95% (2054)  >=breve 21.54% (2959)  >8q 2054 >=8q 2959
+kind=* eq=False class=internal/outer-bottom with motet       n=  2942 med=4/4 mean=4.06 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 5.51% (162)  >=breve 11.39% (335)  >8q 162 >=8q 335
+kind=* eq=False class=internal/outer-bottom without motet    n=  2939 med=4/4 mean=4.06 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 5.51% (162)  >=breve 11.40% (335)  >8q 162 >=8q 335
+kind=* eq=False class=outer-top/internal with motet          n=  3468 med=3/3 mean=3.95 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 6.29% (218)  >=breve 11.16% (387)  >8q 218 >=8q 387 [med3 hit]
+kind=* eq=False class=outer-top/internal without motet       n=  3464 med=3/3 mean=3.95 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 6.29% (218)  >=breve 11.17% (387)  >8q 218 >=8q 387 [med3 hit]
+kind=* eq=False class=outer-top/outer-bottom with motet      n=    54 med=4/4 mean=5.11 p90 nr=10 t7=10.00 t6=11.00 fl=10  >breve 14.81% (8)  >=breve 20.37% (11)  >8q 8 >=8q 11
+kind=* eq=False class=outer-top/outer-bottom without motet   n=    54 med=4/4 mean=5.11 p90 nr=10 t7=10.00 t6=11.00 fl=10  >breve 14.81% (8)  >=breve 20.37% (11)  >8q 8 >=8q 11
+kind=* eq=True class=* with motet                            n= 13218 med=6/6 mean=8.58 p90 nr=18 t7=18.00 t6=18.00 fl=18  >breve 34.61% (4575)  >=breve 43.69% (5775)  >8q 4575 >=8q 5775
+kind=* eq=True class=* without motet                         n= 13218 med=6/6 mean=8.58 p90 nr=18 t7=18.00 t6=18.00 fl=18  >breve 34.61% (4575)  >=breve 43.69% (5775)  >8q 4575 >=8q 5775
+kind=* eq=True class=internal/internal with motet            n=  9529 med=6/6 mean=8.34 p90 nr=18 t7=18.00 t6=18.00 fl=18  >breve 33.17% (3161)  >=breve 41.91% (3994)  >8q 3161 >=8q 3994
+kind=* eq=True class=internal/internal without motet         n=  9529 med=6/6 mean=8.34 p90 nr=18 t7=18.00 t6=18.00 fl=18  >breve 33.17% (3161)  >=breve 41.91% (3994)  >8q 3161 >=8q 3994
+kind=* eq=True class=internal/outer-bottom with motet        n=   929 med=6/6 mean=8.52 p90 nr=18 t7=18.00 t6=18.00 fl=18  >breve 34.55% (321)  >=breve 45.32% (421)  >8q 321 >=8q 421
+kind=* eq=True class=internal/outer-bottom without motet     n=   929 med=6/6 mean=8.52 p90 nr=18 t7=18.00 t6=18.00 fl=18  >breve 34.55% (321)  >=breve 45.32% (421)  >8q 321 >=8q 421
+kind=* eq=True class=outer-top/internal with motet           n=  2760 med=7/7 mean=9.44 p90 nr=20 t7=20.00 t6=20.00 fl=20  >breve 39.60% (1093)  >=breve 49.28% (1360)  >8q 1093 >=8q 1360
+kind=* eq=True class=outer-top/internal without motet        n=  2760 med=7/7 mean=9.44 p90 nr=20 t7=20.00 t6=20.00 fl=20  >breve 39.60% (1093)  >=breve 49.28% (1360)  >8q 1093 >=8q 1360
+kind=adjacent eq=* class=* with motet                        n= 23855 med=4/4 mean=6.88 p90 nr=15 t7=15.00 t6=15.00 fl=15  >breve 23.77% (5671)  >=breve 31.61% (7540)  >8q 5671 >=8q 7540
+kind=adjacent eq=* class=* without motet                     n= 23835 med=4/4 mean=6.89 p90 nr=15 t7=15.00 t6=15.00 fl=15  >breve 23.78% (5669)  >=breve 31.62% (7536)  >8q 5669 >=8q 7536
+kind=adjacent eq=* class=internal/internal with motet        n= 16478 med=4/4 mean=7.07 p90 nr=15 t7=15.00 t6=15.00 fl=15  >breve 24.86% (4096)  >=breve 32.92% (5424)  >8q 4096 >=8q 5424
+kind=adjacent eq=* class=internal/internal without motet     n= 16465 med=4/4 mean=7.07 p90 nr=15 t7=15.00 t6=15.00 fl=15  >breve 24.86% (4094)  >=breve 32.92% (5420)  >8q 4094 >=8q 5420
+kind=adjacent eq=* class=internal/outer-bottom with motet    n=  2530 med=4/4 mean=5.67 p90 nr=12 t7=12.00 t6=12.00 fl=12  >breve 15.97% (404)  >=breve 23.24% (588)  >8q 404 >=8q 588 [p90=12 hit]
+kind=adjacent eq=* class=internal/outer-bottom without motet n=  2527 med=4/4 mean=5.68 p90 nr=12 t7=12.00 t6=12.00 fl=12  >breve 15.99% (404)  >=breve 23.27% (588)  >8q 404 >=8q 588 [p90=12 hit]
+kind=adjacent eq=* class=outer-top/internal with motet       n=  4847 med=4/4 mean=6.90 p90 nr=16 t7=16.00 t6=16.00 fl=16  >breve 24.16% (1171)  >=breve 31.52% (1528)  >8q 1171 >=8q 1528
+kind=adjacent eq=* class=outer-top/internal without motet    n=  4843 med=4/4 mean=6.90 p90 nr=16 t7=16.00 t6=16.00 fl=16  >breve 24.18% (1171)  >=breve 31.55% (1528)  >8q 1171 >=8q 1528
+kind=adjacent eq=False class=* with motet                    n= 11807 med=4/4 mean=4.86 p90 nr=9.5 t7=9.40 t6=9.50 fl=9.33  >breve 10.87% (1283)  >=breve 17.34% (2047)  >8q 1283 >=8q 2047
+kind=adjacent eq=False class=* without motet                 n= 11787 med=4/4 mean=4.86 p90 nr=9.5 t7=9.40 t6=9.50 fl=9.33  >breve 10.87% (1281)  >=breve 17.33% (2043)  >8q 1281 >=8q 2043
+kind=adjacent eq=False class=internal/internal with motet    n=  7652 med=4/4 mean=5.29 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 13.42% (1027)  >=breve 20.49% (1568)  >8q 1027 >=8q 1568
+kind=adjacent eq=False class=internal/internal without motet n=  7639 med=4/4 mean=5.29 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 13.42% (1025)  >=breve 20.47% (1564)  >8q 1025 >=8q 1564
+kind=adjacent eq=False class=internal/outer-bottom with motet n=  1788 med=4/4 mean=4.24 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 6.54% (117)  >=breve 12.47% (223)  >8q 117 >=8q 223
+kind=adjacent eq=False class=internal/outer-bottom without motet n=  1785 med=4/4 mean=4.24 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 6.55% (117)  >=breve 12.49% (223)  >8q 117 >=8q 223
+kind=adjacent eq=False class=outer-top/internal with motet   n=  2367 med=3/3 mean=3.93 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 5.87% (139)  >=breve 10.82% (256)  >8q 139 >=8q 256 [med3 hit]
+kind=adjacent eq=False class=outer-top/internal without motet n=  2363 med=3/3 mean=3.93 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 5.88% (139)  >=breve 10.83% (256)  >8q 139 >=8q 256 [med3 hit]
+kind=adjacent eq=True class=* with motet                     n= 12048 med=6/6 mean=8.87 p90 nr=19 t7=19.00 t6=19.00 fl=19  >breve 36.42% (4388)  >=breve 45.59% (5493)  >8q 4388 >=8q 5493
+kind=adjacent eq=True class=* without motet                  n= 12048 med=6/6 mean=8.87 p90 nr=19 t7=19.00 t6=19.00 fl=19  >breve 36.42% (4388)  >=breve 45.59% (5493)  >8q 4388 >=8q 5493
+kind=adjacent eq=True class=internal/internal with motet     n=  8826 med=6/6 mean=8.60 p90 nr=18 t7=18.00 t6=18.00 fl=18  >breve 34.77% (3069)  >=breve 43.69% (3856)  >8q 3069 >=8q 3856
+kind=adjacent eq=True class=internal/internal without motet  n=  8826 med=6/6 mean=8.60 p90 nr=18 t7=18.00 t6=18.00 fl=18  >breve 34.77% (3069)  >=breve 43.69% (3856)  >8q 3069 >=8q 3856
+kind=adjacent eq=True class=internal/outer-bottom with motet n=   742 med=7/7 mean=9.14 p90 nr=20 t7=20.00 t6=20.70 fl=20  >breve 38.68% (287)  >=breve 49.19% (365)  >8q 287 >=8q 365
+kind=adjacent eq=True class=internal/outer-bottom without motet n=   742 med=7/7 mean=9.14 p90 nr=20 t7=20.00 t6=20.70 fl=20  >breve 38.68% (287)  >=breve 49.19% (365)  >8q 287 >=8q 365
+kind=adjacent eq=True class=outer-top/internal with motet    n=  2480 med=8/8 mean=9.74 p90 nr=20 t7=20.00 t6=20.00 fl=20  >breve 41.61% (1032)  >=breve 51.29% (1272)  >8q 1032 >=8q 1272
+kind=adjacent eq=True class=outer-top/internal without motet n=  2480 med=8/8 mean=9.74 p90 nr=20 t7=20.00 t6=20.00 fl=20  >breve 41.61% (1032)  >=breve 51.29% (1272)  >8q 1032 >=8q 1272
+kind=non-adjacent eq=* class=* with motet                    n=  9576 med=4/4 mean=5.39 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 14.08% (1348)  >=breve 20.16% (1931)  >8q 1348 >=8q 1931
+kind=non-adjacent eq=* class=* without motet                 n=  9576 med=4/4 mean=5.39 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 14.08% (1348)  >=breve 20.16% (1931)  >8q 1348 >=8q 1931
+kind=non-adjacent eq=* class=internal/internal with motet    n=  6800 med=4/4 mean=5.81 p90 nr=12 t7=12.00 t6=12.00 fl=12  >breve 16.49% (1121)  >=breve 22.54% (1533)  >8q 1121 >=8q 1533 [p90=12 hit]
+kind=non-adjacent eq=* class=internal/internal without motet n=  6800 med=4/4 mean=5.81 p90 nr=12 t7=12.00 t6=12.00 fl=12  >breve 16.49% (1121)  >=breve 22.54% (1533)  >8q 1121 >=8q 1533 [p90=12 hit]
+kind=non-adjacent eq=* class=internal/outer-bottom with motet n=  1341 med=4/4 mean=4.11 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 5.89% (79)  >=breve 12.53% (168)  >8q 79 >=8q 168
+kind=non-adjacent eq=* class=internal/outer-bottom without motet n=  1341 med=4/4 mean=4.11 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 5.89% (79)  >=breve 12.53% (168)  >8q 79 >=8q 168
+kind=non-adjacent eq=* class=outer-top/internal with motet   n=  1381 med=4/4 mean=4.56 p90 nr=9 t7=9.00 t6=9.00 fl=9  >breve 10.14% (140)  >=breve 15.86% (219)  >8q 140 >=8q 219
+kind=non-adjacent eq=* class=outer-top/internal without motet n=  1381 med=4/4 mean=4.56 p90 nr=9 t7=9.00 t6=9.00 fl=9  >breve 10.14% (140)  >=breve 15.86% (219)  >8q 140 >=8q 219
+kind=non-adjacent eq=* class=outer-top/outer-bottom with motet n=    54 med=4/4 mean=5.11 p90 nr=10 t7=10.00 t6=11.00 fl=10  >breve 14.81% (8)  >=breve 20.37% (11)  >8q 8 >=8q 11
+kind=non-adjacent eq=* class=outer-top/outer-bottom without motet n=    54 med=4/4 mean=5.11 p90 nr=10 t7=10.00 t6=11.00 fl=10  >breve 14.81% (8)  >=breve 20.37% (11)  >8q 8 >=8q 11
+kind=non-adjacent eq=False class=* with motet                n=  8406 med=4/4 mean=5.36 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 13.81% (1161)  >=breve 19.62% (1649)  >8q 1161 >=8q 1649
+kind=non-adjacent eq=False class=* without motet             n=  8406 med=4/4 mean=5.36 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 13.81% (1161)  >=breve 19.62% (1649)  >8q 1161 >=8q 1649
+kind=non-adjacent eq=False class=internal/internal with motet n=  6097 med=4/4 mean=5.90 p90 nr=12 t7=12.00 t6=12.00 fl=12  >breve 16.88% (1029)  >=breve 22.88% (1395)  >8q 1029 >=8q 1395 [p90=12 hit]
+kind=non-adjacent eq=False class=internal/internal without motet n=  6097 med=4/4 mean=5.90 p90 nr=12 t7=12.00 t6=12.00 fl=12  >breve 16.88% (1029)  >=breve 22.88% (1395)  >8q 1029 >=8q 1395 [p90=12 hit]
+kind=non-adjacent eq=False class=internal/outer-bottom with motet n=  1154 med=4/4 mean=3.80 p90 nr=7 t7=7.00 t6=7.00 fl=7  >breve 3.90% (45)  >=breve 9.71% (112)  >8q 45 >=8q 112
+kind=non-adjacent eq=False class=internal/outer-bottom without motet n=  1154 med=4/4 mean=3.80 p90 nr=7 t7=7.00 t6=7.00 fl=7  >breve 3.90% (45)  >=breve 9.71% (112)  >8q 45 >=8q 112
+kind=non-adjacent eq=False class=outer-top/internal with motet n=  1101 med=3/3 mean=4.00 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 7.18% (79)  >=breve 11.90% (131)  >8q 79 >=8q 131 [med3 hit]
+kind=non-adjacent eq=False class=outer-top/internal without motet n=  1101 med=3/3 mean=4.00 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 7.18% (79)  >=breve 11.90% (131)  >8q 79 >=8q 131 [med3 hit]
+kind=non-adjacent eq=False class=outer-top/outer-bottom with motet n=    54 med=4/4 mean=5.11 p90 nr=10 t7=10.00 t6=11.00 fl=10  >breve 14.81% (8)  >=breve 20.37% (11)  >8q 8 >=8q 11
+kind=non-adjacent eq=False class=outer-top/outer-bottom without motet n=    54 med=4/4 mean=5.11 p90 nr=10 t7=10.00 t6=11.00 fl=10  >breve 14.81% (8)  >=breve 20.37% (11)  >8q 8 >=8q 11
+kind=non-adjacent eq=True class=* with motet                 n=  1170 med=4/4 mean=5.62 p90 nr=10 t7=10.10 t6=10.90 fl=10  >breve 15.98% (187)  >=breve 24.10% (282)  >8q 187 >=8q 282
+kind=non-adjacent eq=True class=* without motet              n=  1170 med=4/4 mean=5.62 p90 nr=10 t7=10.10 t6=10.90 fl=10  >breve 15.98% (187)  >=breve 24.10% (282)  >8q 187 >=8q 282
+kind=non-adjacent eq=True class=internal/internal with motet n=   703 med=4/4 mean=5.05 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 13.09% (92)  >=breve 19.63% (138)  >8q 92 >=8q 138
+kind=non-adjacent eq=True class=internal/internal without motet n=   703 med=4/4 mean=5.05 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 13.09% (92)  >=breve 19.63% (138)  >8q 92 >=8q 138
+kind=non-adjacent eq=True class=internal/outer-bottom with motet n=   187 med=5/5 mean=6.07 p90 nr=10 t7=10.00 t6=10.40 fl=10  >breve 18.18% (34)  >=breve 29.95% (56)  >8q 34 >=8q 56
+kind=non-adjacent eq=True class=internal/outer-bottom without motet n=   187 med=5/5 mean=6.07 p90 nr=10 t7=10.00 t6=10.40 fl=10  >breve 18.18% (34)  >=breve 29.95% (56)  >8q 34 >=8q 56
+kind=non-adjacent eq=True class=outer-top/internal with motet n=   280 med=5/5 mean=6.76 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 21.79% (61)  >=breve 31.43% (88)  >8q 61 >=8q 88
+kind=non-adjacent eq=True class=outer-top/internal without motet n=   280 med=5/5 mean=6.76 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 21.79% (61)  >=breve 31.43% (88)  >8q 61 >=8q 88
+
+==== 'differently-named' read as PairClass != internal/internal (adjacent) ====
+adjacent, class ne internal/internal                         n=  7377 med=4/4 mean=6.48 p90 nr=14 t7=14.00 t6=14.00 fl=14  >breve 21.35% (1575)  >=breve 28.68% (2116)  >8q 1575 >=8q 2116
+adjacent, class eq internal/internal                         n= 16478 med=4/4 mean=7.07 p90 nr=15 t7=15.00 t6=15.00 fl=15  >breve 24.86% (4096)  >=breve 32.92% (5424)  >8q 4096 >=8q 5424
+
+==== by Entry / Exit / ExitState subsets, adjacent differently-named ====
+adj False col13=both-move                                    n=  4498 med=4/4 mean=4.61 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 9.45% (425)  >=breve 17.54% (789)  >8q 425 >=8q 789
+adj False col13=lower-moves                                  n=  1321 med=4/4 mean=5.10 p90 nr=9 t7=9.00 t6=9.00 fl=9  >breve 11.58% (153)  >=breve 19.53% (258)  >8q 153 >=8q 258
+adj False col13=re-entry                                     n=  3510 med=4/4 mean=5.86 p90 nr=10 t7=10.00 t6=10.00 fl=10  >breve 15.01% (527)  >=breve 21.51% (755)  >8q 527 >=8q 755
+adj False col13=upper-moves                                  n=  2478 med=3/3 mean=3.76 p90 nr=7 t7=7.00 t6=7.05 fl=7  >breve 7.18% (178)  >=breve 9.89% (245)  >8q 178 >=8q 245 [med3 hit]
+adj False col14=both-yield                                   n=  4994 med=4/4 mean=4.31 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 7.47% (373)  >=breve 13.62% (680)  >8q 373 >=8q 680
+adj False col14=lower-yields                                 n=  1548 med=3.5/3.5 mean=4.12 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 6.85% (106)  >=breve 11.30% (175)  >8q 106 >=8q 175
+adj False col14=rest                                         n=  3472 med=4/4 mean=6.44 p90 nr=12 t7=12.00 t6=12.00 fl=12  >breve 19.01% (660)  >=breve 28.05% (974)  >8q 660 >=8q 974 [p90=12 hit]
+adj False col14=upper-yields                                 n=  1793 med=2/2 mean=3.96 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 8.03% (144)  >=breve 12.16% (218)  >8q 144 >=8q 218
+adj False col15=rest                                         n=  3472 med=4/4 mean=6.44 p90 nr=12 t7=12.00 t6=12.00 fl=12  >breve 19.01% (660)  >=breve 28.05% (974)  >8q 660 >=8q 974 [p90=12 hit]
+adj False col15=unison                                       n=  4034 med=3/3 mean=4.07 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 7.39% (298)  >=breve 11.82% (477)  >8q 298 >=8q 477 [med3 hit]
+adj False col15=written                                      n=  4301 med=4/4 mean=4.31 p90 nr=8 t7=8.00 t6=8.00 fl=8  >breve 7.56% (325)  >=breve 13.86% (596)  >8q 325 >=8q 596
+
+==== Finding 1 extra readings: differently-named adjacent ====
+distribution of DurQuarters (differently-named adjacent, n=11807):
+     0.5      5  cum 0.04%
+       1    505  cum 4.32%
+     1.5     22  cum 4.51%
+       2   3754  cum 36.30%
+     2.5      4  cum 36.33%
+    2.67      2  cum 36.35%
+       3    691  cum 42.20%
+     3.5     34  cum 42.49%
+       4   2774  cum 65.99%
+     4.5      2  cum 66.00%
+    4.67      1  cum 66.01%
+       5    375  cum 69.19%
+     5.5     14  cum 69.31%
+       6   1410  cum 81.25%
+     6.5      1  cum 81.26%
+    6.67      2  cum 81.27%
+       7    156  cum 82.60%
+     7.5      8  cum 82.66%
+       8    764  cum 89.13%
+    8.33      1  cum 89.14%
+     8.5      1  cum 89.15%
+       9     99  cum 89.99%
+    9.33      1  cum 90.00%
+     9.5      2  cum 90.01%
+      10    388  cum 93.30%
+    10.5      1  cum 93.31%
+   10.67      1  cum 93.32%
+      11     50  cum 93.74%
+      12    236  cum 95.74%
+    12.5      1  cum 95.75%
+      13     28  cum 95.99%
+    13.5      1  cum 95.99%
+      14    123  cum 97.04%
+      15     21  cum 97.21%
+      16     93  cum 98.00%
+      17      9  cum 98.08%
+      18     46  cum 98.47%
+      19      5  cum 98.51%
+      20     31  cum 98.77%
+    20.5      1  cum 98.78%
+share >4q 34.01  >6q 18.75  >8q 10.87  >12q 4.26  >16q 2.00
+time-weighted median 6, time-weighted p90 18; share of crossed TIME in episodes > breve 31.90%
+per-movement medians: median of medians 4/4 over 1246 movements
+mean of per-movement share > breve: 9.70%
+
+==== Finding 2: longer than a breve, adjacent ====
+adjacent: >1536 5671, >=1536 7540, ==1536 1869, total 23855
+motet adjacent episodes 20: >1536 2, >3072 (old frame halved?) 0, >768 (old frame doubled?) 6
+without motet: >1536 5669
+all kinds >1536 7019; >=1536 9471
+adjacent DurQuarters > 8: 5671 ; > 8.0 after rounding to int: 5670
+motet adjacent episodes (DurTicks, Entry, Exit, ExitState):
+  m6 t8832 dur=384 upper-moves/both-yield/written Treble-Countertenor
+  m12 t17664 dur=768 lower-moves/both-yield/unison Treble-Countertenor
+  m79 t120960 dur=384 upper-moves/lower-yields/unison Treble-Countertenor
+  m113 t172800 dur=384 both-move/upper-yields/written Treble-Countertenor
+  m13 t18816 dur=768 upper-moves/lower-yields/written Countertenor-Tenor
+  m14 t21312 dur=960 lower-moves/both-yield/written Countertenor-Tenor
+  m16 t23808 dur=384 both-move/lower-yields/unison Countertenor-Tenor
+  m24 t35328 dur=3072 re-entry/rest/rest Countertenor-Tenor
+  m32 t47616 dur=1536 re-entry/both-yield/written Countertenor-Tenor
+  m56 t85056 dur=576 upper-moves/both-yield/unison Countertenor-Tenor
+  m64 t96768 dur=384 both-move/upper-yields/written Countertenor-Tenor
+  m68 t102912 dur=768 both-move/rest/rest Countertenor-Tenor
+  m82 t124416 dur=1536 upper-moves/rest/rest Countertenor-Tenor
+  m85 t129792 dur=768 both-move/rest/rest Countertenor-Tenor
+  m95 t145152 dur=1920 re-entry/upper-yields/unison Countertenor-Tenor
+  m97 t148224 dur=384 both-move/both-yield/written Countertenor-Tenor
+  m99 t150528 dur=768 lower-moves/both-yield/written Countertenor-Tenor
+  m10 t14976 dur=384 both-move/both-yield/written Tenor-Bass 1
+  m35 t52224 dur=384 both-move/upper-yields/written Tenor-Bass 1
+  m45 t68352 dur=1152 upper-moves/upper-yields/written Tenor-Bass 1
+
+==== Finding 3: entry / exit counts, adjacent ====
+Entry: both-move=8404 (motet 8), lower-moves=2894 (motet 3), re-entry=8325 (motet 3), upper-moves=4232 (motet 6)
+Exit: both-yield=8588 (motet 8), lower-yields=3350 (motet 3), rest=8571 (motet 4), upper-yields=3346 (motet 5)
+ExitState: rest=8571 (motet 4), unison=8113 (motet 5), written=7171 (motet 11)
+Entry x Exit (adjacent):
+  both-move / both-yield       3262
+  both-move / lower-yields     1129
+  both-move / rest             2579
+  both-move / upper-yields     1434
+  lower-moves / both-yield     843
+  lower-moves / lower-yields   486
+  lower-moves / rest           1261
+  lower-moves / upper-yields   304
+  re-entry / both-yield        2769
+  re-entry / lower-yields      1163
+  re-entry / rest              3378
+  re-entry / upper-yields      1015
+  upper-moves / both-yield     1714
+  upper-moves / lower-yields   572
+  upper-moves / rest           1353
+  upper-moves / upper-yields   593
+
+==== Finding 8 (score frame): episodes with outer-top above... i.e. class outer-top/outer-bottom ====
+outer-top/outer-bottom episodes: 54
+  Palestrina_Kern\Agnus_08.krn m5 dur=1344 kind=non-adjacent cant/bass
+  Palestrina_Kern\Benedictus_01_a.krn m27 dur=768 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Benedictus_19_a.krn m6 dur=1152 kind=non-adjacent cant/calto
+  Palestrina_Kern\Benedictus_24_a.krn m40 dur=384 kind=non-adjacent cant/calto
+  Palestrina_Kern\Benedictus_36_a.krn m3 dur=384 kind=non-adjacent cant/calto
+  Palestrina_Kern\Benedictus_36_a.krn m9 dur=384 kind=non-adjacent cant/calto
+  Palestrina_Kern\Benedictus_65.krn m24 dur=768 kind=non-adjacent calto/tenor
+  Palestrina_Kern\Benedictus_65.krn m29 dur=192 kind=non-adjacent calto/tenor
+  Palestrina_Kern\Benedictus_65.krn m32 dur=384 kind=non-adjacent calto/tenor
+  Palestrina_Kern\Benedictus_65.krn m34 dur=768 kind=non-adjacent calto/tenor
+  Palestrina_Kern\Benedictus_80_a.krn m23 dur=384 kind=non-adjacent cant/calto
+  Palestrina_Kern\Benedictus_88_a.krn m15 dur=384 kind=non-adjacent cant/calto
+  Palestrina_Kern\Benedictus_88_a.krn m16 dur=1152 kind=non-adjacent cant/calto
+  Palestrina_Kern\Benedictus_88_a.krn m25 dur=2304 kind=non-adjacent cant/calto
+  Palestrina_Kern\Credo_07_b.krn m4 dur=1536 kind=non-adjacent cant/calto
+  Palestrina_Kern\Credo_09_b.krn m32 dur=384 kind=non-adjacent cant/calto
+  Palestrina_Kern\Credo_09_b.krn m71 dur=384 kind=non-adjacent cant/calto
+  Palestrina_Kern\Credo_09_b.krn m73 dur=1152 kind=non-adjacent cant/calto
+  Palestrina_Kern\Credo_38_b.krn m13 dur=768 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Credo_42_b.krn m39 dur=192 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Credo_46_b.krn m34 dur=384 kind=non-adjacent calto/bass
+  Palestrina_Kern\Credo_48_b.krn m38 dur=384 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Credo_54_b.krn m44 dur=768 kind=non-adjacent calto/bass
+  Palestrina_Kern\Credo_59_b.krn m12 dur=768 kind=non-adjacent cant/calto
+  Palestrina_Kern\Credo_59_b.krn m53 dur=1152 kind=non-adjacent cant/calto
+  Palestrina_Kern\Credo_59_b.krn m54 dur=768 kind=non-adjacent cant/calto
+  Palestrina_Kern\Credo_84_b.krn m21 dur=384 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Credo_85_b.krn m16 dur=960 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Gloria_78_b.krn m17 dur=384 kind=non-adjacent cant/calto
+  Palestrina_Kern\Gloria_78_b.krn m28 dur=768 kind=non-adjacent cant/calto
+  Palestrina_Kern\Kyrie_31_b.krn m22 dur=384 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Kyrie_59.krn m35 dur=1344 kind=non-adjacent cant/bass
+  Palestrina_Kern\Kyrie_59.krn m36 dur=768 kind=non-adjacent cant/bass
+  Palestrina_Kern\Kyrie_59.krn m42 dur=1152 kind=non-adjacent cant/bass
+  Palestrina_Kern\Sanctus_47_b.krn m7 dur=1728 kind=non-adjacent tenor/barit
+  Palestrina_Kern\Sanctus_47_b.krn m9 dur=3072 kind=non-adjacent tenor/barit
+  Palestrina_Kern\Sanctus_47_b.krn m15 dur=768 kind=non-adjacent tenor/barit
+  Palestrina_Kern\Sanctus_47_b.krn m16 dur=960 kind=non-adjacent tenor/barit
+  Palestrina_Kern\Sanctus_47_b.krn m17 dur=2304 kind=non-adjacent tenor/barit
+  Palestrina_Kern\Sanctus_47_b.krn m23 dur=768 kind=non-adjacent tenor/barit
+  Palestrina_Kern\Sanctus_47_b.krn m24 dur=1152 kind=non-adjacent tenor/barit
+  Palestrina_Kern\Sanctus_47_b.krn m25 dur=2304 kind=non-adjacent tenor/barit
+  Palestrina_Kern\Sanctus_54_b.krn m5 dur=3072 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_54_b.krn m11 dur=192 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_54_b.krn m12 dur=384 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_54_b.krn m14 dur=384 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_54_b.krn m14 dur=1920 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_54_b.krn m19 dur=1920 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_54_b.krn m21 dur=1536 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_54_b.krn m25 dur=1536 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_54_b.krn m27 dur=768 kind=non-adjacent cant/tenor
+  Palestrina_Kern\Sanctus_56_b.krn m25 dur=1152 kind=non-adjacent calto/tenor
+  Palestrina_Kern\Sanctus_89_b.krn m11 dur=768 kind=non-adjacent calto/bass
+  Palestrina_Kern\Sanctus_rpt_b.krn m4 dur=768 kind=non-adjacent tenor/bass

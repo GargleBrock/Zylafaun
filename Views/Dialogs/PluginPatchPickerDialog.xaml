@@ -1,0 +1,98 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.PluginPatchPickerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Plugin Patch Picker"
+        Height="560" Width="460"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Plugin and category, one row -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="170"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Plugin" Foreground="#D4D4D4"
+                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <controls:DropList x:Name="PluginList" Grid.Column="1"
+                    help:HelpCard.Title="Plugin"
+                    help:HelpCard.Text="Chooses which plugin's patch library the Category box and the patch list below show. One plugin is supported today: Surge XT. The choice here does not load anything by itself — it only changes what the lists offer."/>
+            <TextBlock Grid.Column="3" Text="Category" Foreground="#D4D4D4"
+                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <controls:DropList x:Name="CategoryList" Grid.Column="4"
+                    help:HelpCard.Title="Category"
+                    help:HelpCard.Text="Chooses which folder of the plugin's patch library fills the patch list below. The entries are the folders found on disk: the factory library's folders first (Basses, Keys, Pads…), then any third-party and user folders that exist. Picking one replaces the list's contents; nothing is loaded or chosen yet."/>
+        </Grid>
+
+        <!-- The patch list -->
+        <ListBox x:Name="PatchList" Grid.Row="1"
+                 Background="#FF1D1D1D" Foreground="#FFCCCCCC" FontSize="12"
+                 BorderBrush="#FF5A5A5A" BorderThickness="1"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 help:HelpCard.Title="Patch list"
+                 help:HelpCard.Text="The patches of the category chosen above, by name. Highlight one to act on it: the Audition buttons play it and the Choose button stores it. Highlighting alone changes nothing outside this dialog.">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="4,2"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="ItemBorder" Background="Transparent"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter TextBlock.Foreground="#FFCCCCCC"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="ItemBorder" Property="Background" Value="#FF2A2A2E"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="ItemBorder" Property="Background" Value="#FF0E5254"/>
+                                        <Setter TargetName="ItemBorder" Property="TextBlock.Foreground" Value="#FFFFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
+
+        <!-- Button lane -->
+        <Grid Grid.Row="2" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="AuditionButton" Grid.Column="0" Content="Audition"
+                    Padding="10,4" Margin="0,0,6,0" Click="Audition_Click"
+                    help:HelpCard.Title="Audition"
+                    help:HelpCard.Text="Plays one two-second middle-C note through the patch highlighted in the patch list above, so the patch can be heard without leaving this dialog. A patch must be highlighted there or this button does nothing.&#10;&#10;The note is rendered by the plugin and then played; the sound starts after a delay of up to a second. Nothing is stored — the choice saved for rendering is set only by the Choose button."/>
+            <Button x:Name="AuditionPressureButton" Grid.Column="1" Content="Audition with Pressure"
+                    Padding="10,4" Click="AuditionPressure_Click"
+                    help:HelpCard.Title="Audition with Pressure"
+                    help:HelpCard.Text="Plays the same two-second middle-C note as Audition, but with a per-note pressure value rising from 0 to full across the note's length. If the highlighted patch routes pressure to something, the tone audibly changes as the note sounds; if the two Audition buttons sound identical, the patch ignores pressure. A patch must be highlighted in the patch list above or this button does nothing.&#10;&#10;Whether a patch responds to pressure is set inside the patch itself, in Surge's own editor — nothing in this dialog can add that routing."/>
+            <Button x:Name="ChooseButton" Grid.Column="3" Content="Choose"
+                    Padding="14,4" Margin="0,0,6,0" Click="Choose_Click"
+                    help:HelpCard.Title="Choose"
+                    help:HelpCard.Text="Stores the patch highlighted in the patch list above as the application's plugin patch and closes this dialog. A patch must be highlighted there or this button does nothing.&#10;&#10;The stored choice is an application setting (kept with the audio settings), not part of any composition; plugin renders use it from now on, and compositions already saved are not touched."/>
+            <Button Grid.Column="4" Content="Cancel" Padding="14,4" Click="Cancel_Click"
+                    ToolTip="Closes this dialog; the stored patch choice is unchanged."/>
+        </Grid>
+    </Grid>
+</dialogs:DialogLiteWindow>

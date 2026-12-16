@@ -1,0 +1,30 @@
+arrival rows=9806 distinct arrival ticks=9804 movements with an arrival=1276
+
+total sounding ticks=92209728
+== Station shares of the whole corpus, overlap-weighted (as the document) and by start tick
+   opening              overlap 17.181% (15842496 ticks)   start-tick (d<=2q arrival) 17.181%   start-tick (d<2q arrival) 17.181%
+   body                 overlap 59.596% (54953088 ticks)   start-tick (d<=2q arrival) 59.622%   start-tick (d<2q arrival) 62.094%
+   approach             overlap 6.803% (6272640 ticks)   start-tick (d<=2q arrival) 6.777%   start-tick (d<2q arrival) 7.703%
+   suspension           overlap 3.546% (3270144 ticks)   start-tick (d<=2q arrival) 3.690%   start-tick (d<2q arrival) 3.389%
+   arrival              overlap 3.551% (3274752 ticks)   start-tick (d<=2q arrival) 3.407%   start-tick (d<2q arrival) 0.310%
+   after-last-arrival   overlap 9.323% (8596608 ticks)   start-tick (d<=2q arrival) 9.323%   start-tick (d<2q arrival) 9.323%
+
+== Finding 12: movements with no arrival at all: 43, holding 733824 ticks = 0.796% of sounding time
+   after-last-arrival INCLUDING them: 9.323%; EXCLUDING them: 8.527% of all time, 8.595% of the remaining movements' time
+
+== Section 15.3 table recomputed: share of each station's time (overlap)
+   4,7     opening=22.13  body=28.52  approach=19.63  suspension=7.54  arrival=57.69
+   3,7     opening=13.03  body=18.44  approach=15.32  suspension=1.08  arrival=2.86
+   5,7     opening=4.35  body=3.70  approach=4.87  suspension=45.98  arrival=0.06
+   3,10    opening=0.98  body=0.58  approach=0.83  suspension=13.40  arrival=0.04
+   3,9     opening=1.65  body=1.41  approach=1.51  suspension=0.78  arrival=18.14
+   4,9     opening=3.72  body=4.91  approach=8.84  suspension=0.44  arrival=7.52
+   (none)  opening=10.68  body=1.65  approach=0.54  suspension=0.01  arrival=0.00
+
+== Finding 13: 3,10 suspension 13.400% against body 0.583% = 23.0x (on the printed 13.3 / 0.6 = 22.2x); 5,7 suspension 45.978% against body 3.702% = 12.4x
+   three fifths claim: 5,7 + 3,10 = 59.38% of the suspension cell
+
+== sonority_census_by_station.csv against my overlap recount
+file rows=911 tick mismatches=0; file station totals: after-last-arrival=9.323% approach=6.803% arrival=3.551% body=59.596% opening=17.181% suspension=3.546%
+   file: 3,10 suspension 13.400% body 0.583%; 5,7 suspension 45.978%; 4,7 arrival 57.689%; 3,9 arrival 18.137%
+   file: (none) in after-last-arrival ticks=105120; my no-arrival movements hold 10944 ticks of (none)

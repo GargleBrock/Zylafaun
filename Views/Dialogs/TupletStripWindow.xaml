@@ -1,0 +1,22 @@
+<Window x:Class="Zylafaun.Views.Dialogs.TupletStripWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ WindowStyle="None"
+ AllowsTransparency="True"
+ Background="Transparent"
+ SizeToContent="WidthAndHeight"
+ WindowStartupLocation="Manual"
+ ResizeMode="NoResize"
+ ShowInTaskbar="False"
+ Topmost="True">
+
+ <Border Background="White" BorderBrush="Black" BorderThickness="1">
+  <ItemsControl x:Name="TupletItems">
+   <ItemsControl.ItemsPanel>
+    <ItemsPanelTemplate>
+     <StackPanel Orientation="Vertical" />
+    </ItemsPanelTemplate>
+   </ItemsControl.ItemsPanel>
+  </ItemsControl>
+ </Border>
+</Window>

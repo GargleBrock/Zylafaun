@@ -1,0 +1,73 @@
+Pre-organum (pre-9th century), the incipit functions purely within monophonic chant tradition:
+Identificatory Function
+Modal Establishment
+
+Opens with characteristic intervals defining the mode's ethos
+Establishes finals and ambitus boundaries
+Signals authentic (higher range, emphasizing octave above final) vs. plagal (range centered on final)
+
+Melodic Economy
+
+Stepwise motion or small leaps (third, fourth) predominate
+Avoids melodic complexity; reserves melismatic elaboration for interior or terminal positions
+Functions as threshold—simple entry point before chant's internal development
+
+Formulas and Centonization
+
+Many incipits draw from shared melodic stock—mode-specific opening gestures recycled across multiple chants
+Allows singers to anticipate continuation based on recognized opening patterns
+
+The incipit serves as rubric, modal signpost, and mnemonic trigger—compressed information enabling oral/notational retrieval in a manuscript culture with limited indexing apparatus.
+
+List the characteristic intervals for each mode.
+
+Authentic Modes
+
+Mode I (Dorian, D final)
+Opening: D-F (minor third) or D-A (fifth) common
+Emphasis on sixth degree (B) and reciting tone A
+
+Mode III (Phrygian, E final)
+Opening: E-G (minor third) or E-C (minor sixth)
+Characteristic semitone E-F immediately establishes Phrygian identity
+Reciting tone C
+
+Mode V (Lydian, F final)
+Opening: F-A (major third) or F-C (fifth)
+Tritone F-B avoided in incipit; B often flattened
+Reciting tone C
+
+Mode VII (Mixolydian, G final)
+Opening: G-B (major third) or G-D (fifth)
+Emphasis on major third above final
+Reciting tone D
+
+Plagal Modes
+
+Mode II (Hypodorian, D final)
+Opening: A-D (fourth below final to final) or D-F
+Lower range centering on A (cofinal)
+Reciting tone F
+
+Mode IV (Hypophrygian, E final)
+Opening: C-E (third to final) or E-G
+Semitone E-F characteristic but approached from below
+Reciting tone A
+
+Mode VI (Hypolydian, F final)
+Opening: C-F (fourth to final) or F-A
+Lower range; C as cofinal
+Reciting tone A
+
+Mode VIII (Hypomixolydian, G final)
+Opening: D-G (fourth to final) or G-B
+Lower tessitura than Mode VII
+Reciting tone C
+
+
+Ethos Markers
+Minor third openings: Modes I, II, III, IV (Dorian/Phrygian families)—somber, penitential affect
+Major third openings: Modes V, VII (Lydian/Mixolydian)—brighter, festive character
+Semitone proximity: Mode III/IV Phrygian immediately flagged by E-F
+Plagal vs. Authentic: plagal incipits often ascend from cofinal to final; authentic descend from reciting tone or leap upward from final
+

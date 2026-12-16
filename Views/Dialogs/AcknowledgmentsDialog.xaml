@@ -1,0 +1,353 @@
+<Window x:Class="Zylafaun.Views.Dialogs.AcknowledgmentsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Acknowledgments — Zylafaun"
+        Height="560" Width="700"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        MinWidth="480" MinHeight="320"
+        Background="#FF2D2D30">
+    <DockPanel Margin="20">
+
+        <!-- Header -->
+        <TextBlock DockPanel.Dock="Top"
+                   FontSize="22" FontWeight="SemiBold"
+                   Margin="0,0,0,16">
+            <Run Text="Zylafaun" Foreground="#FF02D1D4"/>
+            <Run Text=" · Acknowledgments" Foreground="White"/>
+        </TextBlock>
+
+        <!-- Close button -->
+        <Button DockPanel.Dock="Bottom"
+                Content="Close"
+                Click="BtnClose_Click"
+                Style="{StaticResource OpenUp}"
+                HorizontalAlignment="Right"
+                Margin="0,14,0,0"/>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <!-- Authorship of the ideas -->
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="14"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="The Ideas"
+                                   Foreground="White"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
+                            The principal ideas in Zylafaun are its author's. They were developed,
+                            modified and extended in conversations with Anthropic's Claude, and some
+                            with OpenAI's language models.
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Cantus Index -->
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="14"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Cantus Index — Melody Corpus"
+                                   Foreground="White"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,6">
+                            The melody corpus bundled under
+                            <Run FontWeight="Bold">Resources/CantusIndex/</Run>
+                            is sourced from the Cantus Index project and is licenced under
+                            Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+                            (CC BY-NC-SA 4.0).
+                        </TextBlock>
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
+                            Source:
+                            <Hyperlink NavigateUri="https://cantusindex.org/melodies-list"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                cantusindex.org/melodies-list
+                            </Hyperlink>
+                            · Licence:
+                            <Hyperlink NavigateUri="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                CC BY-NC-SA 4.0
+                            </Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Graphics -->
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="14"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Graphics"
+                                   Foreground="White"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            Music notes vector art by Miguel Angel —
+                            <Hyperlink NavigateUri="https://www.vecteezy.com/free-vector/music-notes"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                Vecteezy
+                            </Hyperlink>
+                        </TextBlock>
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
+                            Treble and bass clef icons from
+                            <Hyperlink NavigateUri="https://www.svgrepo.com/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                SVG Repo
+                            </Hyperlink>
+                            — licence to be confirmed per icon before publication; SVG Repo's terms
+                            differ from one icon to the next.
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Fonts -->
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="14"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Fonts"
+                                   Foreground="White"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
+                            <Run FontWeight="Bold">Bravura</Run>
+                            music font by Steinberg Media Technologies — SIL Open Font Licence 1.1
+                            (licence text ships beside the font at Resources/Fonts). Used by the
+                            app's own staff-notation display. ·
+                            <Hyperlink NavigateUri="https://github.com/steinbergmedia/bravura"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/steinbergmedia/bravura
+                            </Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Third-party libraries -->
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="14"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Third-Party Libraries"
+                                   Foreground="White"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">AvalonDock</Run>
+                            (Dirkster.AvalonDock.Themes.VS2013) — Microsoft Public Licence (Ms-PL) ·
+                            <Hyperlink NavigateUri="https://github.com/Dirkster99/AvalonDock"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/Dirkster99/AvalonDock
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">NAudio</Run>
+                            — MIT Licence, Copyright 2020 Mark Heath ·
+                            <Hyperlink NavigateUri="https://github.com/naudio/NAudio"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/naudio/NAudio
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">SCAMP</Run>
+                            (Suite for Computer-Assisted Music in Python) — the rhythm quantizer
+                            for recorded MIDI input is translated from it. GNU GPL version 3 or
+                            later, Copyright 2020 Marc Evanstein ·
+                            <Hyperlink NavigateUri="https://github.com/MarcTheSpark/scamp"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/MarcTheSpark/scamp
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">nfluidsynth</Run>
+                            (.NET bindings for FluidSynth) — Copyright © 2014 Atsushi Eno, MIT License ·
+                            <Hyperlink NavigateUri="https://github.com/atsushieno/nfluidsynth"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/atsushieno/nfluidsynth
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">alphaTab</Run>
+                            (AlphaTab and AlphaTab.Windows 1.8.3) — Copyright © 2025 Daniel Kuschny and
+                            contributors, Mozilla Public Licence 2.0 ·
+                            <Hyperlink NavigateUri="https://www.mozilla.org/MPL/2.0/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                mozilla.org/MPL/2.0
+                            </Hyperlink>
+                            ·
+                            <Hyperlink NavigateUri="https://github.com/CoderLine/alphaTab"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/CoderLine/alphaTab
+                            </Hyperlink>
+                            — staff-notation rendering, shipped unmodified. It draws through
+                            <Run FontWeight="Bold">alphaSkia</Run>
+                            (AlphaSkia and AlphaSkia.Native.Windows 3.4.135) — Copyright © 2023–2025 Daniel
+                            Kuschny, BSD 3-Clause Licence, which wraps Google's Skia graphics library
+                            (BSD 3-Clause) and the HarfBuzz text shaper (MIT) ·
+                            <Hyperlink NavigateUri="https://github.com/CoderLine/alphaSkia"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/CoderLine/alphaSkia
+                            </Hyperlink>
+                            — and sets its music glyphs in the
+                            <Run FontWeight="Bold">Bravura</Run>
+                            music font by Steinberg (SIL Open Font Licence 1.1) ·
+                            <Hyperlink NavigateUri="https://github.com/steinbergmedia/bravura"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/steinbergmedia/bravura
+                            </Hyperlink>.
+                            The licence texts ship in the program's lib/alphaTab folder, with a note on
+                            where each library's source can be obtained.
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
+                            <Run FontWeight="Bold">SharpVectors</Run>
+                            — BSD 3-Clause Licence ·
+                            <Hyperlink NavigateUri="https://github.com/ElinamLLC/SharpVectors"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/ElinamLLC/SharpVectors
+                            </Hyperlink>
+                        </TextBlock>
+
+                    </StackPanel>
+                </Border>
+
+                <!-- Bundled native libraries -->
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="14"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Bundled Native Libraries"
+                                   Foreground="White"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+
+                        <TextBlock Foreground="#FF9A9A9A" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   FontStyle="Italic">
+                            Full licence texts ship beside the binaries, in the program's
+                            lib/FluidSynth folder, together with a note on where each library's
+                            source can be obtained.
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">FluidSynth</Run>
+                            2.5.1 — Copyright © 2003–2025 Peter Hanappe and others, LGPL v2.1.
+                            The synthesis engine that sounds every note this program plays. ·
+                            <Hyperlink NavigateUri="https://www.fluidsynth.org/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                fluidsynth.org
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">libsndfile</Run>
+                            1.2.2 — Copyright © 1999–2012 Erik de Castro Lopo and others, LGPL.
+                            Audio file reading and writing, used by FluidSynth. ·
+                            <Hyperlink NavigateUri="https://libsndfile.github.io/libsndfile/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                libsndfile.github.io
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
+                            <Run FontWeight="Bold">SDL</Run>
+                            3.2.10 — Copyright © 2025 Sam Lantinga, zlib licence.
+                            Audio output, used by FluidSynth. ·
+                            <Hyperlink NavigateUri="https://www.libsdl.org/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                libsdl.org
+                            </Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Sounds and acoustics -->
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="14"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Sounds and Acoustics"
+                                   Foreground="White"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,6">
+                            <Run FontWeight="Bold">Aeolus Open Diapason 8 and Open Diapason 4</Run>
+                            soundfonts — Copyright © 2020 Strix Soundfont Team, GNU General Public
+                            Licence v3, derived from the
+                            <Run FontStyle="Italic">Aeolus</Run>
+                            virtual pipe organ by Fons Adriaensen and Hans Fugal. The author's own
+                            exception applies: music you compose using these sounds is not brought
+                            under the GPL by the sounds.
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Corpora measured but not bundled -->
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="Corpora Measured, Not Bundled"
+                                   Foreground="White"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,6">
+                            None of the material named here is carried inside this program. It is
+                            other people's work that the project has read and measured, with the
+                            measurements kept and the files themselves deliberately left out. No
+                            licence obliges the credit below; it is given because the work would not
+                            exist without them.
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
+                            <Run FontWeight="Bold">learnchoralmusic.co.uk</Run>
+                            — transcriptions of five Palestrina Masses and the motet pair
+                            <Run FontStyle="Italic">Sicut cervus / Sitivit anima mea</Run>.
+                            Every measured statement this project holds about Palestrina's
+                            counterpoint — its cadences, dissonance treatment, melodic and rhythmic
+                            practice, texture and harmony — was counted from those transcriptions. ·
+                            <Hyperlink NavigateUri="https://www.learnchoralmusic.co.uk/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                learnchoralmusic.co.uk
+                            </Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+    </DockPanel>
+</Window>

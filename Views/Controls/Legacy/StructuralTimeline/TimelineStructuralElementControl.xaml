@@ -1,0 +1,35 @@
+<UserControl x:Class="Zylafaun.Views.Controls.StructuralTimeline.TimelineStructuralElementControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Zylafaun.Views.Controls.StructuralTimeline"
+             Width="63"
+             Height="63"
+             AllowDrop="True"
+             Cursor="Hand">
+
+    <!-- Square element that sits on the timeline center line - 50% larger than palette -->
+    <Grid x:Name="RootGrid">
+        <!-- Main element border - same style as palette item, 1px border -->
+        <Border x:Name="ElementBorder"
+                Background="Black"
+                BorderBrush="#5A5A5A"
+                BorderThickness="1"
+                CornerRadius="0">
+            <!-- Letter indicator -->
+            <ContentControl x:Name="LetterContent"
+                            Content="M"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="Old English Text MT"
+                            Foreground="White"
+                            FontSize="36"/>
+        </Border>
+
+        <!-- Mora Voci right border overlay (white, 2px wide, on top of the main border) -->
+        <Border x:Name="MoraVociRightBorder"
+                HorizontalAlignment="Right"
+                Width="2"
+                Background="White"
+                Visibility="Collapsed"/>
+    </Grid>
+</UserControl>

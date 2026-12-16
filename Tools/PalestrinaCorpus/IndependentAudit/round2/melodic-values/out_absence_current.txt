@@ -1,0 +1,50 @@
+frame=current intervals=624804
+5th+ against semiminim-class: n=2333; falling, first note of a LONGER CLASS=1402; falling, first note LONGER IN DURATION=1402 (of which same class=53); rising class=603 rising duration=603
+4th+ against a fusa: 46 events
+  Agnus_II.krn calto tick=45216 D4(0.5q) -> G4(2q) ivl=+5
+  Agnus_II_19.krn calto tick=33696 D4(0.5q) -> G4(3q) ivl=+5
+  Agnus_II_51.krn tenor tick=52896 C4(0.5q) -> G4(2q) ivl=+7
+  Agnus_I_03.krn tenor tick=26016 D4(0.5q) -> G4(2q) ivl=+5
+  Agnus_I_18.krn calto tick=19872 D4(0.5q) -> G4(2q) ivl=+5
+  Agnus_I_41.krn bass tick=19872 D3(0.5q) -> A3(4q) ivl=+7
+  Agnus_I_43.krn calto tick=50592 G3(0.5q) -> D4(3q) ivl=+7
+  Agnus_I_50.krn cant tick=17568 A4(0.5q) -> D5(3q) ivl=+5
+  Agnus_I_50.krn calto tick=32160 D4(0.5q) -> G4(3q) ivl=+5
+  Credo_10_e.krn tenor tick=13440 D4(2q) -> G3(0.5q) ivl=-7
+  Credo_12_b.krn calto tick=29952 D4(2q) -> G3(0.5q) ivl=-7
+  Credo_18_c.krn calto tick=28320 D4(0.5q) -> G4(2q) ivl=+5
+  Credo_38_a.krn calto tick=110496 D4(0.5q) -> G4(2q) ivl=+5
+  Credo_40_c.krn calto tick=21408 C4(0.5q) -> G4(3q) ivl=+7
+  Credo_44_b.krn bass tick=77472 F3(0.5q) -> Bb3(2q) ivl=+5
+  Credo_48_a.krn tenor tick=52896 G3(0.5q) -> D4(4q) ivl=+7
+  Credo_51_d.krn cant tick=38688 D4(0.5q) -> G4(4q) ivl=+5
+  Credo_51_d.krn cant tick=50976 D4(0.5q) -> G4(4q) ivl=+5
+  Credo_67_d.krn tenor tick=16800 G3(0.5q) -> D4(2q) ivl=+7
+  Credo_68_a.krn calto tick=85920 D4(0.5q) -> G4(2q) ivl=+5
+  Credo_83_b.krn tenor tick=62112 G3(0.5q) -> D4(4q) ivl=+7
+  Credo_91_c.krn tenor tick=44448 D4(0.5q) -> G4(4q) ivl=+5
+  Credo_92_a.krn calto tick=9888 A3(0.5q) -> D4(4q) ivl=+5
+  Gloria_25.krn calto tick=101280 C4(0.5q) -> G4(4q) ivl=+7
+  Gloria_26.krn tenor tick=49536 D3(2q) -> G3(0.5q) ivl=+5
+  Gloria_40.krn tenor tick=45984 D4(0.5q) -> G4(6q) ivl=+5
+  Gloria_42.krn cant tick=141216 G4(0.5q) -> C5(4q) ivl=+5
+  Gloria_42.krn tenor tick=138144 G3(0.5q) -> C4(4q) ivl=+5
+  Gloria_48.krn bass tick=158880 D3(0.5q) -> A3(4q) ivl=+7
+  Gloria_62_a.krn calto tick=46752 C4(0.5q) -> C5(2q) ivl=+12
+  Gloria_72.krn tenor tick=84384 F3(0.5q) -> C4(8q) ivl=+7
+  Gloria_83.krn tenor tick=172704 C3(0.5q) -> C4(8q) ivl=+12
+  Gloria_86.krn tenor tick=42912 G3(0.5q) -> D4(4q) ivl=+7
+  Gloria_90_a.krn calto tick=159648 E4(0.5q) -> A4(6q) ivl=+5
+  Gloria_94.krn calto tick=12192 D4(0.5q) -> A4(4q) ivl=+7
+  Gloria_94.krn tenor tick=39840 G3(0.5q) -> D4(4q) ivl=+7
+  Kyrie_04.krn calto tick=15264 D4(0.5q) -> G4(3q) ivl=+5
+  Kyrie_10.krn calto tick=12960 D4(0.5q) -> G4(4q) ivl=+5
+  Kyrie_34_a.krn bass tick=38304 G3(0.5q) -> D4(8q) ivl=+7
+  Kyrie_52.krn calto tick=74400 G3(0.5q) -> G4(4q) ivl=+12
+  Kyrie_56.krn tenor tick=99744 A3(0.5q) -> E4(4q) ivl=+7
+  Kyrie_74.krn tenor tick=8352 D3(0.5q) -> A3(4q) ivl=+7
+  Kyrie_II_07.krn calto tick=36000 G4(0.5q) -> C5(6q) ivl=+5
+  Sanctus_19.krn calto tick=6816 C4(0.5q) -> G4(4q) ivl=+7
+  Sanctus_49_a.krn calto tick=29088 D4(0.5q) -> G4(6q) ivl=+5
+  Sanctus_85.krn tenor tick=16032 G3(0.5q) -> D4(4q) ivl=+7
+minims (384 ticks) on a tactus beat (1,3,5,7): 268148, off: 61; notes of 3q+ on: 257624, off: 19

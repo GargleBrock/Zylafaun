@@ -1,0 +1,183 @@
+<UserControl x:Class="Zylafaun.Views.Controls.SurfaceChannelInitializationControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             mc:Ignorable="d"
+             Background="{StaticResource ZyWndBackground}">
+
+    <!-- These styles are defined here, in the control, because an ambient implicit
+         style does not reach into a relocated drop-bar drawer — the look must be
+         local to the control (the established rule for drawer-hosted content). -->
+    <UserControl.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFBBBBBB"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#FF2D2D30"/>
+            <Setter Property="BorderBrush" Value="#E0E0E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#3A3A3D"/>
+            <Setter Property="BorderBrush" Value="#FF555555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#1DDDE0" />
+                                <Setter TargetName="Bd" Property="Background" Value="#2E2E33" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#1DDDE0" />
+                                <Setter TargetName="Bd" Property="Background" Value="#252529" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- D484 thirteenth amendment (his order 2026-11-25): every list here is a
+             house DropList (look from Themes/Generic.xaml, which reaches this relocated
+             drawer), each narrowed to its widest entry now that no chevron takes room:
+             the widest entry's width in Segoe UI 12, plus the box's 4px text margin each
+             side, plus 2px. From and To hold 128 pitches, too many for the screen, so
+             (D80 amendment 9, his "1, submenus") they open on the eleven octaves, each
+             opening its notes beside it, and the note picked is the value shown
+             (SubmenuPickIsValue); their width also fits an octave entry with its mark.
+             Instrument holds 26 and opens whole. -->
+    </UserControl.Resources>
+
+    <!-- Two rows: the entry's fields, then the lane holding OK and Cancel (D484
+         fourteenth amendment, his order 2026-11-26: "The lane containing the OK and
+         Cancel buttons should have a black background to distinguish it from the
+         rest of the control"). The lane's background and padding are the host's to
+         set (ButtonLaneBackground, ButtonLanePadding): the Sketch's voice drawer sets
+         it black and lets it run the drawer's full width; in the Surface Channel
+         Initialization window it stands as before, clear, the buttons 6px under the
+         color row and 10px from the window's right and bottom. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+    <StackPanel x:Name="EntryFields" Grid.Row="0" Margin="10,10,10,0">
+
+        <!-- Top two lanes: the labels lane over the controls lane. The controls
+             lane holds, left to right: the channel name box, the clef type combo,
+             then the pitch range — From: lowest, To: highest. "Range:" sits in
+             the labels lane, centered over the From/To pair. -->
+        <Grid help:ElementExplanation.Label="Channel name, clef type and range"
+              help:ElementExplanation.Text="The channel's name, the clef its staff carries, and the pitch range it may sound (From lowest To highest, as MIDI note numbers with their note names; the lowest must not be above the highest). Picking a clef sets the range to that clef's usual range.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Channel Name:" FontWeight="SemiBold"/>
+            <TextBox Grid.Row="1" Grid.Column="0" x:Name="ChannelNameTextBox"
+                     Width="267"
+                     HorizontalAlignment="Left"/>
+
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="Clef Type:" FontWeight="SemiBold"/>
+            <controls:DropList Grid.Row="1" Grid.Column="2" x:Name="ClefTypeComboBox"
+                      Width="76"
+                      Margin="0,0,0,8"
+                      VerticalAlignment="Top"
+                      SelectionChanged="ClefTypeComboBox_SelectionChanged"
+                      HorizontalAlignment="Left"/>
+
+            <TextBlock Grid.Row="0" Grid.Column="4" Text="Range:" FontWeight="SemiBold"
+                       HorizontalAlignment="Center"/>
+            <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal"
+                        VerticalAlignment="Top" Margin="0,0,0,8">
+                <TextBlock Text="From:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <controls:DropList x:Name="LowestPitchComboBox"
+                          SubmenuPickIsValue="True"
+                          Width="76"/>
+                <TextBlock Text="To:" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                <controls:DropList x:Name="HighestPitchComboBox"
+                          SubmenuPickIsValue="True"
+                          Width="76"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Transposition + MIDI, one lane: the octave and semitone offsets, then
+             the MIDI channel and audition instrument. Group gaps are 12px (not the
+             20 the two lanes used) so all four pairs fit the control's width. -->
+        <TextBlock Text="Transposition:" FontWeight="SemiBold"/>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                    help:ElementExplanation.Label="Transposition and MIDI"
+                    help:ElementExplanation.Text="Display transposition for this channel — whole octaves and additional semitones; concert pitch is unchanged, the offsets only move where notes are drawn on the staff. Then Channel, the staff's MIDI number, 1 to 48: the list opens on three groups, 1–16, 17–32 and 33–48, one for each MIDI out port chosen in Settings, Audio/MIDI, and the number picked decides where the staff's notes sound: in the soundfont engine on a channel of its own, and over MIDI on that port's device, as MIDI channel 1 to 16. Numbers 10, 26 and 42 are the percussion channels of their ports. Where two staves hold the same number, the one later in the score is sounded on the lowest number still free. Then the General MIDI instrument used when auditioning it.">
+            <TextBlock Text="Octave Offset:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <controls:DropList x:Name="OctaveOffsetComboBox" Width="22"/>
+            <TextBlock Text="Semitone Offset:" VerticalAlignment="Center" Margin="12,0,10,0"/>
+            <controls:DropList x:Name="SemitoneOffsetComboBox" Width="28"/>
+            <TextBlock Text="Channel:" VerticalAlignment="Center" Margin="12,0,10,0"/>
+            <controls:DropList x:Name="MidiChannelComboBox" SubmenuPickIsValue="True" Width="44"/>
+            <TextBlock Text="Instrument:" VerticalAlignment="Center" Margin="12,0,10,0"/>
+            <controls:DropList x:Name="MidiProgramComboBox" Width="150"/>
+        </StackPanel>
+
+        <!-- Color -->
+        <TextBlock Text="Display Color:" FontWeight="SemiBold"/>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                    help:ElementExplanation.Label="Display color"
+                    help:ElementExplanation.Text="The color that marks this channel's notes and its row in channel lists. Choose Color... opens the color window: the palette of the channels whose colors have been chosen, numbered, with this channel's square bordered, and a disk and brightness band to pick from. Its OK gives this channel the color picked.">
+            <Border x:Name="ColorPreview"
+                    Width="40" Height="25"
+                    BorderBrush="White" BorderThickness="1"
+                    Background="#FF1DDDE0"
+                    Margin="0,0,10,0"/>
+            <Button x:Name="ChooseColorButton"
+                    Content="Choose Color..."
+                    Width="120"
+                    Click="ChooseColorButton_Click"/>
+        </StackPanel>
+    </StackPanel>
+
+        <!-- OK / Cancel. Only these buttons submit or dismiss — Enter never does. -->
+        <Border x:Name="ButtonLane" Grid.Row="1" Padding="10,6,10,10">
+        <StackPanel x:Name="ButtonRow" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="OK"
+                    Width="90"
+                    Margin="5,0,0,0"
+                    Click="OK_Click"
+                    help:ElementExplanation.Label="OK"
+                    help:ElementExplanation.Text="Checks the entry (a name is required; the lowest pitch must not be above the highest) and closes it. In the sketch's drawer each change has already reached the channel as it was made."/>
+            <Button Content="Cancel"
+                    Width="90"
+                    Margin="5,0,0,0"
+                    Click="Cancel_Click"
+                    help:ElementExplanation.Label="Cancel"
+                    help:ElementExplanation.Text="Puts back everything the channel held when its entry opened, then closes the entry."/>
+        </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,88 @@
+<Window x:Class="Zylafaun.Views.Dialogs.LicenceDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Licence — Zylafaun"
+        Height="580" Width="740"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        MinWidth="480" MinHeight="320"
+        Background="#FF2D2D30">
+    <DockPanel Margin="20">
+
+        <!-- Header -->
+        <TextBlock DockPanel.Dock="Top"
+                   FontSize="22" FontWeight="SemiBold"
+                   Margin="0,0,0,16">
+            <Run Text="Zylafaun" Foreground="#FF02D1D4"/>
+            <Run Text=" · Licence" Foreground="White"/>
+        </TextBlock>
+
+        <!-- Close button -->
+        <Button DockPanel.Dock="Bottom"
+                Content="Close"
+                Click="BtnClose_Click"
+                Style="{StaticResource OpenUp}"
+                HorizontalAlignment="Right"
+                Margin="0,14,0,0"/>
+
+        <!-- Two-part scroll area -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <!-- Part 1: Application -->
+                <TextBlock Text="This application — GNU General Public Licence, version 3"
+                           Foreground="White"
+                           FontSize="13" FontWeight="SemiBold"
+                           Margin="0,0,0,6"/>
+
+                <TextBox x:Name="Cc0TextBox"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Disabled"
+                         Background="#FF1E1E1E"
+                         Foreground="#FFCCCCCC"
+                         BorderBrush="#FF555555"
+                         BorderThickness="1"
+                         Padding="10"
+                         FontFamily="Consolas"
+                         FontSize="11"
+                         Margin="0,0,0,20"/>
+
+                <!-- Part 2: Bundled data -->
+                <TextBlock Text="Bundled corpus data — CC BY-NC-SA 4.0"
+                           Foreground="White"
+                           FontSize="13" FontWeight="SemiBold"
+                           Margin="0,0,0,6"/>
+
+                <Border Background="#FF1E1E1E"
+                        BorderBrush="#FF555555"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="10">
+                    <StackPanel>
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,6">
+                            The Cantus Index melody corpus bundled under
+                            <Run FontWeight="Bold">Resources/CantusIndex/</Run>
+                            is licenced separately under the Creative Commons
+                            Attribution-NonCommercial-ShareAlike 4.0 International licence (CC BY-NC-SA 4.0).
+                        </TextBlock>
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
+                            Source:
+                            <Hyperlink NavigateUri="https://cantusindex.org/melodies-list"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                https://cantusindex.org/melodies-list
+                            </Hyperlink>
+                            · Licence:
+                            <Hyperlink NavigateUri="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                https://creativecommons.org/licenses/by-nc-sa/4.0/
+                            </Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+    </DockPanel>
+</Window>

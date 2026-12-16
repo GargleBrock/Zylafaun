@@ -1,0 +1,177 @@
+﻿Generated: 2026-09-07T10:05:23.5277266-04:00
+Contour Classification Analysis
+============================================================
+
+DUCTUS CONTOUR DISTRIBUTION
+----------------------------------------
+  Oscillating: 343 (47.3%)
+  Arch: 111 (15.3%)
+  Rising: 82 (11.3%)
+  InvertedArch: 71 (9.8%)
+  Unknown: 53 (7.3%)
+  Falling: 34 (4.7%)
+  Plateau: 31 (4.3%)
+
+FULL MELODY CONTOUR DISTRIBUTION
+----------------------------------------
+  Arch: 666 (47.3%)
+  Unknown: 288 (20.5%)
+  InvertedArch: 160 (11.4%)
+  Falling: 125 (8.9%)
+  Rising: 117 (8.3%)
+  Oscillating: 44 (3.1%)
+  Plateau: 7 (0.5%)
+
+DUCTUS CONTOUR BY MODE (FULL DISTRIBUTION)
+----------------------------------------
+Mode 1: 104 entries
+    Oscillating: 58 (55.8%)
+    Arch: 16 (15.4%)
+    Unknown: 8 (7.7%)
+    Rising: 7 (6.7%)
+    Falling: 7 (6.7%)
+    InvertedArch: 6 (5.8%)
+    Plateau: 2 (1.9%)
+Mode 2: 55 entries
+    Oscillating: 18 (32.7%)
+    Arch: 11 (20.0%)
+    InvertedArch: 10 (18.2%)
+    Rising: 9 (16.4%)
+    Unknown: 4 (7.3%)
+    Plateau: 3 (5.5%)
+Mode 3: 42 entries
+    Oscillating: 23 (54.8%)
+    Arch: 7 (16.7%)
+    Unknown: 4 (9.5%)
+    InvertedArch: 4 (9.5%)
+    Rising: 3 (7.1%)
+    Falling: 1 (2.4%)
+Mode 4: 54 entries
+    Oscillating: 29 (53.7%)
+    InvertedArch: 7 (13.0%)
+    Rising: 6 (11.1%)
+    Arch: 5 (9.3%)
+    Falling: 3 (5.6%)
+    Unknown: 3 (5.6%)
+    Plateau: 1 (1.9%)
+Mode 5: 73 entries
+    Oscillating: 25 (34.2%)
+    Rising: 13 (17.8%)
+    Arch: 13 (17.8%)
+    InvertedArch: 12 (16.4%)
+    Falling: 6 (8.2%)
+    Unknown: 4 (5.5%)
+Mode 6: 34 entries
+    Oscillating: 19 (55.9%)
+    Arch: 7 (20.6%)
+    InvertedArch: 3 (8.8%)
+    Plateau: 2 (5.9%)
+    Rising: 2 (5.9%)
+    Falling: 1 (2.9%)
+Mode 7: 20 entries
+    Oscillating: 10 (50.0%)
+    Arch: 3 (15.0%)
+    InvertedArch: 2 (10.0%)
+    Rising: 2 (10.0%)
+    Unknown: 2 (10.0%)
+    Plateau: 1 (5.0%)
+Mode 8: 74 entries
+    Oscillating: 32 (43.2%)
+    Arch: 14 (18.9%)
+    Rising: 10 (13.5%)
+    InvertedArch: 6 (8.1%)
+    Unknown: 5 (6.8%)
+    Plateau: 5 (6.8%)
+    Falling: 2 (2.7%)
+
+FULL MELODY CONTOUR BY MODE (FULL DISTRIBUTION)
+----------------------------------------
+Mode 1: 223 entries
+    Arch: 99 (44.4%)
+    Unknown: 57 (25.6%)
+    InvertedArch: 34 (15.2%)
+    Falling: 25 (11.2%)
+    Rising: 7 (3.1%)
+    Oscillating: 1 (0.4%)
+Mode 2: 63 entries
+    Arch: 37 (58.7%)
+    Unknown: 12 (19.0%)
+    InvertedArch: 7 (11.1%)
+    Falling: 3 (4.8%)
+    Rising: 2 (3.2%)
+    Oscillating: 2 (3.2%)
+Mode 3: 75 entries
+    Arch: 30 (40.0%)
+    Unknown: 21 (28.0%)
+    InvertedArch: 12 (16.0%)
+    Falling: 9 (12.0%)
+    Rising: 2 (2.7%)
+    Oscillating: 1 (1.3%)
+Mode 4: 56 entries
+    Arch: 23 (41.1%)
+    Unknown: 13 (23.2%)
+    Falling: 8 (14.3%)
+    InvertedArch: 6 (10.7%)
+    Rising: 3 (5.4%)
+    Plateau: 3 (5.4%)
+Mode 5: 36 entries
+    Arch: 19 (52.8%)
+    Unknown: 7 (19.4%)
+    InvertedArch: 5 (13.9%)
+    Falling: 4 (11.1%)
+    Rising: 1 (2.8%)
+Mode 6: 15 entries
+    Unknown: 7 (46.7%)
+    Arch: 5 (33.3%)
+    InvertedArch: 2 (13.3%)
+    Rising: 1 (6.7%)
+Mode 7: 84 entries
+    Arch: 55 (65.5%)
+    InvertedArch: 11 (13.1%)
+    Unknown: 8 (9.5%)
+    Falling: 6 (7.1%)
+    Rising: 3 (3.6%)
+    Oscillating: 1 (1.2%)
+Mode 8: 106 entries
+    Arch: 43 (40.6%)
+    Unknown: 24 (22.6%)
+    InvertedArch: 17 (16.0%)
+    Falling: 15 (14.2%)
+    Rising: 6 (5.7%)
+    Oscillating: 1 (0.9%)
+
+INTERVAL PROFILE (Step vs Leap)
+----------------------------------------
+Ductus entries: avg step ratio = 75.5%
+Full melodies: avg step ratio = 80.6%
+
+SAMPLE ENTRIES BY CONTOUR TYPE
+----------------------------------------
+Arch:
+  001216m1 (Mode 1): [0,0,2,0,0,-1,2,3,2,2,4,4...]
+  001224m1 (Mode 1): [0,-1,0,0,2,2,0,0,-1,0,2,0...]
+  001232m3 (Mode 3): [0,-1,2,3,5,5,5,3,3,2,3,4...]
+InvertedArch:
+  001225m3 (Mode 3): [2,2,5,3,2,3,4,4,4,5,4,4...]
+  001850m3 (Mode 3): [2,3,5,3,2,3,5,5,5,4,5,6...]
+  002055m7 (Mode 7): [0,0,2,3,4,5,3,3,4,5,5,4...]
+Rising:
+  002187m1 (Mode 1): [0,-1,0,1,2,3,2,1,0,-1,0,2...]
+  002282m4 (Mode 4): [1,0,-1,0,-1,-2,-1,-1,0,0,0,1...]
+  002458m1 (Mode 1): [-2,-1,0,0,0,2,2,0,-1,0,2,0...]
+Falling:
+  001887m7 (Mode 7): [0,2,3,4,3,1,3,3,3,4,5,3...]
+  002158m8 (Mode 8): [0,1,1,3,1,0,0,1,0,-1,-1,0...]
+  002167m8 (Mode 8): [-1,0,0,1,3,3,2,1,0,0,3,3...]
+Plateau:
+  mbal044 (Mode 0): [4,4,4,4,3,4,3,3,2,3,3,4]
+  mbal075 (Mode 0): [3,4,5,5,4,3,4,5,5,4,3,3...]
+  mbal114 (Mode 0): [3,3,3,1,3,3,3,3,3,2,1]
+Oscillating:
+  mbal007 (Mode 0): [6,7,9,8,10,9,10,10,9,7,8,9...]
+  mbal034 (Mode 0): [5,6,5,4,5,4,5,1,3,1,0,1...]
+  mbal053 (Mode 0): [4,3,4,3,0,2,1,0,-1,0]
+Unknown:
+  001232m1 (Mode 1): [-1,0,0,4,5,4,4,4,6,4,4,3...]
+  001285m1 (Mode 1): [-1,0,0,4,5,4,4,4,4,4,3,4...]
+  001363m3 (Mode 3): [0,0,-1,2,3,5,3,2,3,4,5,4...]

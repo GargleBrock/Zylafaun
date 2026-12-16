@@ -1,0 +1,1218 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using Zylafaun.Models;
+using Zylafaun.Models.Curves;
+using Zylafaun.Services;
+using Zylafaun.ViewModels;
+using Zylafaun.Views.Controls;
+using DurationModel = Zylafaun.Models.Duration;
+using InputKey = System.Windows.Input.Key;
+
+namespace Zylafaun.Views
+{
+    public partial class PianoRollView : UserControl
+    {
+        // Playback scroll behavior modes
+        private enum PlaybackScrollMode { Free, MoveUntilCenter, LockAtCenter, LockAtAnchor }
+        private PlaybackScrollMode _scrollMode = PlaybackScrollMode.Free;
+        private double _playScrollAnchorScreenX;
+        private const double AnchorTolerancePx = 6;
+
+        private const int TotalMidiNotes = 88;
+        private const int LowestMidiNote = 21;
+        private const double NoteHeight = 30;
+        private const double KeyWidth = 54;
+
+        private double _horizontalScale = 1.0;
+        private const double ScaleIncrement = 0.1;
+        private const double MinScaleHorizontal = 0.02;
+        private const double MaxScale = 5.0;
+        private const double ScrollIncrement = 50.0;
+        private const double BasePixelsPerQuarter = 80.0;
+
+        private Composition? _composition;
+        private static readonly bool[] BlackKeyPattern = { false, true, false, true, false, false, true, false, true, false, true, false };
+
+        // key states
+        private bool _isQPressed, _isWPressed, _isYPressed, _isEPressed;
+
+        // Playhead
+        private bool _isDraggingPlayhead;
+        private Point _dragStart;
+        private double _playheadXTicks;
+        private const double HandleWidth = 12;
+        private const double HandleHeight = 8;
+        private TextBlock? _startExOverlay;
+
+        // Optional pixel-quantization toggle for playhead during drag
+        public static readonly DependencyProperty QuantizePlayheadWhileDraggingProperty = DependencyProperty.Register(
+            nameof(QuantizePlayheadWhileDragging), typeof(bool), typeof(PianoRollView), new PropertyMetadata(true));
+        public bool QuantizePlayheadWhileDragging
+        {
+            get => (bool)GetValue(QuantizePlayheadWhileDraggingProperty);
+            set => SetValue(QuantizePlayheadWhileDraggingProperty, value);
+        }
+
+        // Playback subsystem (minimal stub)
+        private readonly SimpleMidiPlayer _midi = new();
+        private DispatcherTimer? _playTimer;
+        private Stopwatch? _playWatch;
+        private double _msPerTick = 1.0;
+        private double _playStartTicks;
+        private bool _isRunning;
+        private readonly List<PlaybackNote> _playbackNotes = new();
+        private readonly List<PlaybackNote> _activeNotes = new();
+        private int _nextNoteOnIndex;
+        private class PlaybackNote { public int Pitch { get; init; } public int Channel { get; init; } public long Start { get; init; } public long End { get; init; } public int Velocity { get; init; } }
+
+        private PianoRollViewModel? VM => DataContext as PianoRollViewModel;
+        private bool _vmEventsHooked;
+        private ChannelViewSetsDialog? _channelViewSetsDialog;
+
+        // Keyboard vertical scale synced to first NoteChannelLane
+        private double _keyboardVerticalScale = 1.0;
+        private DependencyPropertyDescriptor? _noteLaneVScaleDescriptor;
+
+        // Auto-min animation guard and constants
+        private bool _autoMinVerticalApplied;
+        private const double KeyboardNoteHeight = 30.0; // keep in sync with NoteChannelLane.NoteHeight
+        private const double MinVerticalRowHeightPx = 4.0; // keep in sync with NoteChannelLane.MinVerticalRowHeight
+
+        // Session-scoped guard so the roll-up runs only once after app launch
+        private static bool _rollUpRanThisSession = false;
+
+        private bool _hasAnyNotes; // guard to suppress cursor line when project has no notes
+
+        // === Help window backing members (referenced by toolbar button) ===
+        public static readonly DependencyProperty IsHelpOpenProperty = DependencyProperty.Register(
+            nameof(IsHelpOpen), typeof(bool), typeof(PianoRollView), new PropertyMetadata(false));
+        public bool IsHelpOpen
+        {
+            get => (bool)GetValue(IsHelpOpenProperty);
+            private set => SetValue(IsHelpOpenProperty, value);
+        }
+        private HelpWindow? _helpWindow;
+
+        public PianoRollView()
+        {
+            InitializeComponent();
+            DataContext = new PianoRollViewModel();
+            if (VM != null && !_vmEventsHooked)
+            {
+                VM.PropertyChanged += OnViewModelPropertyChanged;
+                VM.OpenChannelViewSetsRequested += Vm_OpenChannelViewSetsRequested;
+                VM.FunctionCurveChanged += OnViewModelFunctionCurveChanged;
+                VM.ResourceModeChanged += OnResourceModeChanged;
+                VM.StatusText = $"Mode: {VM.ModeName}";
+                if (VM.Composition != null) LoadComposition(VM.Composition);
+                _vmEventsHooked = true;
+            }
+            Loaded += PianoRollView_Loaded;
+            MouseDown += (_, __) => Focus();
+            PreviewKeyDown += UserControl_PreviewKeyDown;
+            PreviewKeyUp += UserControl_PreviewKeyUp;
+            // Subscribe to DeepHost rebuild notifications when the visual tree is ready
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                try
+                {
+                    if (DeepHost != null)
+                    {
+                        DeepHost.LanesRebuilt -= DeepHost_LanesRebuilt;
+                        DeepHost.LanesRebuilt += DeepHost_LanesRebuilt;
+                        // Track size changes to keep overlay aligned and cursor visible
+                        DeepHost.SizeChanged -= DeepHost_SizeChanged;
+                        DeepHost.SizeChanged += DeepHost_SizeChanged;
+                    }
+                }
+                catch { }
+            }));
+        }
+
+        private void OnResourceModeChanged(object? sender, EventArgs e)
+        {
+			System.Diagnostics.Debug.WriteLine("=== OnResourceModeChanged FIRED ===");
+			System.Diagnostics.Debug.WriteLine($"  VM: {VM != null}");
+			System.Diagnostics.Debug.WriteLine($"  VM.IsResourceMode: {VM?.IsResourceMode}");
+			System.Diagnostics.Debug.WriteLine($"  VM.ResourceWorkspace: {VM?.ResourceWorkspace != null}");
+			System.Diagnostics.Debug.WriteLine($"  DeepHost: {DeepHost != null}");
+			
+			UpdateResourceModeVisuals();
+			
+			// Trigger a rebuild of the channel lanes to show/hide resource workspace
+			if (DeepHost != null)
+			{
+				try
+				{
+					System.Diagnostics.Debug.WriteLine("  -> Attempting to rebuild DeepHost...");
+					// Force DeepHost to rebuild lanes for resource mode
+					var rebuildMethod = DeepHost.GetType().GetMethod("Rebuild", 
+						System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+					
+					if (rebuildMethod != null)
+					{
+						rebuildMethod.Invoke(DeepHost, null);
+						System.Diagnostics.Debug.WriteLine("  -> Rebuild method invoked successfully");
+					}
+					else
+					{
+						System.Diagnostics.Debug.WriteLine("  -> ERROR: Rebuild method not found!");
+					}
+				}
+				catch (Exception ex)
+				{
+					System.Diagnostics.Debug.WriteLine($"  -> ERROR rebuilding DeepHost: {ex.Message}");
+					System.Diagnostics.Debug.WriteLine($"  -> Stack trace: {ex.StackTrace}");
+				}
+			}
+			else
+			{
+				System.Diagnostics.Debug.WriteLine("  -> DeepHost is NULL - cannot rebuild");
+			}
+			
+			System.Diagnostics.Debug.WriteLine("=== OnResourceModeChanged COMPLETE ===");
+
+            // Refresh overlays so resource workspace measure markers appear immediately
+            RenderComposition();
+         }
+
+        private void UpdateResourceModeVisuals()
+        {
+            if (VM == null) return;
+
+            try
+            {
+                // Update cursor based on resource mode
+                if (VM.IsResourceMode)
+                {
+                    Cursor = Cursors.Pen;
+                    // Apply subtle green tint to indicate resource mode
+                    if (TimelineScrollViewer != null)
+                    {
+                        TimelineScrollViewer.Background = new SolidColorBrush(Color.FromArgb(10, 0, 255, 0));
+                    }
+                }
+                else
+                {
+                    Cursor = Cursors.Arrow;
+                    if (TimelineScrollViewer != null)
+                    {
+                        TimelineScrollViewer.Background = Brushes.Transparent;
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private void DeepHost_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            try
+            {
+                UpdateCursorLineHeight();
+                SyncMarkerLaneToTimelineHorizontal();
+            }
+            catch { }
+        }
+
+        private void DeepHost_LanesRebuilt(object? sender, EventArgs e)
+        {
+            AttachNoteLaneVerticalScaleWatcher();
+            UpdateKeyboardVisibilityFromDeepHost();
+            DrawPianoKeyboard();
+            UpdateCursorLineHeight();
+            PositionPlayheadByTicks(_playheadXTicks);
+        }
+
+        // XAML wiring helper
+        private void UserControl_Loaded(object sender, RoutedEventArgs e) => PianoRollView_Loaded(sender, e);
+
+        private void PianoRollView_Loaded(object? sender, RoutedEventArgs e)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                try
+                {
+                    UpdateCursorLineHeight();
+                    PositionPlayheadByTicks(_playheadXTicks);
+                    UpdateKeyboardVisibilityFromDeepHost();
+                }
+                catch { }
+            }));
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => { try { Focus(); } catch { } }));
+            if (VM?.Composition != null) EnsureDemoTempoCurve(VM.Composition);
+            PositionPlayheadByTicks(0);
+            UpdateZoomDisplay();
+            DrawPianoKeyboard();
+            DrawLaneBars();
+            SyncMarkerLaneToTimelineHorizontal();
+        }
+
+        /// <summary>
+        /// Updates the cursor line height to match the timeline content area.
+        /// The cursor is in viewport space (outside ScrollViewer), so Y2 = viewport height.
+        /// </summary>
+        private void UpdateCursorLineHeight()
+        {
+            try
+            {
+                if (CursorLine != null && TimelineScrollViewer != null)
+                {
+                    double h = TimelineScrollViewer.ViewportHeight;
+                    if (h <= 0) h = TimelineScrollViewer.ActualHeight;
+                    if (h <= 0) h = 500; // fallback
+                    CursorLine.Y1 = 0;
+                    CursorLine.Y2 = h;
+                    CursorLine.Visibility = Visibility.Visible;
+                    CursorLine.Stroke = new SolidColorBrush(Color.FromRgb(255, 68, 68));
+                    CursorLine.StrokeThickness = 2;
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// Updates the playhead visuals. The cursor line is in viewport space,
+        /// so its X = content X - scroll offset (viewport-relative).
+        /// </summary>
+        private void UpdatePlayheadVisualsAtContentX(double contentX)
+        {
+            double x = System.Math.Max(0, contentX);
+            if (_isDraggingPlayhead && QuantizePlayheadWhileDragging)
+            {
+                x = System.Math.Round(x);
+            }
+
+            // Triangle handle in marker lane (content space, transformed)
+            if (PlayheadHandle is Polygon tri)
+            {
+                tri.Points = new PointCollection(new[]
+                {
+                    new Point(x, 16),
+                    new Point(x - HandleWidth / 2, 16 - HandleHeight),
+                    new Point(x + HandleWidth / 2, 16 - HandleHeight)
+                });
+            }
+
+            // Hide the marker lane stem - we use the full-height cursor line instead
+            if (PlayheadLine is Line stem)
+            {
+                stem.Visibility = Visibility.Collapsed;
+            }
+
+            // Cursor line is in VIEWPORT space (outside ScrollViewer)
+            // Its X position = content X minus scroll offset
+            if (CursorLine != null && TimelineScrollViewer != null)
+            {
+                double scrollOffset = TimelineScrollViewer.HorizontalOffset;
+                double viewportX = x - scrollOffset;
+                CursorLine.X1 = viewportX;
+                CursorLine.X2 = viewportX;
+                CursorLine.Visibility = Visibility.Visible;
+            }
+
+            DrawPlayheadStartExLabel();
+        }
+
+        private void Vm_OpenChannelViewSetsRequested(object? sender, EventArgs e)
+        {
+            if (sender is not PianoRollViewModel vm) return;
+            try
+            {
+                if (_channelViewSetsDialog != null && _channelViewSetsDialog.IsLoaded)
+                { _channelViewSetsDialog.Close(); return; }
+                if (_channelViewSetsDialog == null || !_channelViewSetsDialog.IsLoaded)
+                {
+                    _channelViewSetsDialog = new ChannelViewSetsDialog(vm) { Owner = Window.GetWindow(this) };
+                    _channelViewSetsDialog.Closed += (_, __) => { _channelViewSetsDialog = null; };
+                    _channelViewSetsDialog.Show();
+                }
+                else
+                {
+                    if (_channelViewSetsDialog.WindowState == WindowState.Minimized)
+                        _channelViewSetsDialog.WindowState = WindowState.Normal;
+                    _channelViewSetsDialog.Activate();
+                }
+            }
+            catch { }
+        }
+
+        private void OnViewModelFunctionCurveChanged(object? sender, FunctionCurveChangedEventArgs e)
+        {
+            if (DeepHost == null) return;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    DeepHost.HandleFunctionCurveChanged(e);
+                }
+                catch { }
+            }), DispatcherPriority.Background);
+        }
+
+        private void EnsureDemoTempoCurve(Composition composition)
+        {
+            var foundation = composition.GetChannelsByHierarchy().FirstOrDefault(c => c.HierarchyLevel == 0);
+            if (foundation == null) return;
+            if (composition.TryGetFunctionCurve(foundation.ChannelIndex, "tempo", out _)) return;
+            var first = composition.Measures.FirstOrDefault(); var last = composition.Measures.LastOrDefault() ?? first;
+            var domain = new MeasureSpanEx(StartPositionEx.Create(first?.MeasureNumber ?? 1, 1), StartPositionEx.Create(last?.MeasureNumber ?? 4, 1));
+            var anchors = new[]
+            {
+                new MeteredAnchor(StartPositionEx.Create(domain.Start.MeasureNumber, 1, 0, 1), 0.4),
+                new MeteredAnchor(StartPositionEx.Create((domain.Start.MeasureNumber + domain.End.MeasureNumber) / 2, 2, 0, 1), 0.8),
+                new MeteredAnchor(StartPositionEx.Create(domain.End.MeasureNumber, 1, 0, 1), 0.6)
+            };
+            composition.SetFunctionCurve(foundation.ChannelIndex, "tempo", new PiecewiseCurve(domain, anchors));
+        }
+
+        private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(PianoRollViewModel.Composition) && VM?.Composition != null) LoadComposition(VM.Composition);
+            else if (e.PropertyName == nameof(PianoRollViewModel.ShowStartExDebug)) { if (VM!.ShowStartExDebug) DrawPlayheadStartExLabel(); else ClearStartExLabel(); }
+            else if (e.PropertyName == nameof(PianoRollViewModel.Mode) || e.PropertyName == nameof(PianoRollViewModel.IsCompositionMode) || e.PropertyName == nameof(PianoRollViewModel.IsPerformanceMode)) VM!.StatusText = $"Mode: {VM.ModeName}";
+        }
+
+        public void LoadComposition(Composition composition)
+        {
+            if (_composition != null) { try { _composition.PropertyChanged -= OnCompositionPropertyChanged; } catch { } }
+            _composition = composition; try { _composition.PropertyChanged += OnCompositionPropertyChanged; } catch { }
+            _autoMinVerticalApplied = false;
+            initializeDurationExForComposition(); EnsureDemoTempoCurve(composition); VM?.StatusText = $"Loaded composition: {composition.Title}";
+            _hasAnyNotes = composition.Measures.SelectMany(m => m.GetAllEvents()).OfType<ZyNote>().Any();
+            RenderComposition();
+        }
+
+        private void initializeDurationExForComposition()
+        {
+            if (_composition == null) return; int ppq = System.Math.Max(1, _composition.TicksPerQuarterNote);
+            foreach (var ev in _composition.Measures.SelectMany(m => m.GetAllEvents()))
+            {
+                if (ev is ZyNote n)
+                { if (n.DurationEx == null) n.DurationEx = DurationModel.FromMetric(n.MetricLength ?? MetricLength.FromTicks(n.Duration ?? 0, ppq)); if (n.StartEx == null) n.StartEx = StartPositionExHelpers.FromTicks(_composition, n.AbsoluteStartTime); }
+                else if (ev is ZyRest r)
+                { if (r.DurationEx == null) r.DurationEx = DurationModel.FromMetric(r.MetricLength ?? MetricLength.FromTicks(r.Duration ?? 0, ppq)); if (r.StartEx == null) r.StartEx = StartPositionExHelpers.FromTicks(_composition, r.AbsoluteStartTime); }
+            }
+        }
+
+        private void OnCompositionPropertyChanged(object? sender, PropertyChangedEventArgs e) { }
+
+        private void UserControl_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == InputKey.Q) _isQPressed = true; if (e.Key == InputKey.W) _isWPressed = true; if (e.Key == InputKey.Y) _isYPressed = true; if (e.Key == InputKey.E) _isEPressed = true;
+
+			// Resource mode shortcuts
+			if (e.Key == InputKey.R && VM != null && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+			{
+				// Ctrl+R: Toggle Resource mode
+				VM.Mode = VM.Mode == PianoRollViewModel.PianoRollMode.Resource
+					? PianoRollViewModel.PianoRollMode.Composition
+					: PianoRollViewModel.PianoRollMode.Resource;
+				System.Diagnostics.Debug.WriteLine($"*** RESOURCE MODE TOGGLED via Ctrl+R ***");
+				System.Diagnostics.Debug.WriteLine($"  IsResourceMode: {VM.IsResourceMode}");
+				System.Diagnostics.Debug.WriteLine($"  ResourceWorkspace: {VM.ResourceWorkspace != null}");
+				e.Handled = true;
+				return;
+			}
+
+			if (e.Key == InputKey.Escape && VM != null && VM.IsResourceMode)
+			{
+				// Escape: Exit resource mode
+				VM.Mode = PianoRollViewModel.PianoRollMode.Composition;
+				System.Diagnostics.Debug.WriteLine("*** COMPOSITION MODE ACTIVATED ***");
+				e.Handled = true;
+				return;
+			}
+
+			// Duration shortcuts (1-5 keys in resource mode)
+			if (VM != null && VM.IsResourceMode && !Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+			{
+				switch (e.Key)
+				{
+					case InputKey.D1: VM.SelectedNoteDuration = MetricLength.Whole; e.Handled = true; return;
+					case InputKey.D2: VM.SelectedNoteDuration = MetricLength.Half; e.Handled = true; return;
+					case InputKey.D3: VM.SelectedNoteDuration = MetricLength.Quarter; e.Handled = true; return;
+					case InputKey.D4: VM.SelectedNoteDuration = MetricLength.Eighth; e.Handled = true; return;
+					case InputKey.D5: VM.SelectedNoteDuration = MetricLength.Sixteenth; e.Handled = true; return;
+				}
+			}
+
+            if (e.Key == InputKey.Space)
+            {
+                ToggleRunStop_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+                return;
+            }
+
+            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            {
+                if (e.Key == InputKey.Z && !Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) { UndoRedoManager.Instance.Undo(); e.Handled = true; }
+                else if (e.Key == InputKey.Y && !Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) { UndoRedoManager.Instance.Redo(); e.Handled = true; }
+            }
+        }
+
+        private void UserControl_PreviewKeyUp(object sender, KeyEventArgs e)
+        {
+            if (e.Key == InputKey.Q) _isQPressed = false; else if (e.Key == InputKey.W) _isWPressed = false; else if (e.Key == InputKey.Y) _isYPressed = false; else if (e.Key == InputKey.E) _isEPressed = false;
+        }
+
+        private void UserControl_KeyDown(object sender, KeyEventArgs e) => UserControl_PreviewKeyDown(sender, e);
+        private void UserControl_KeyUp(object sender, KeyEventArgs e) => UserControl_PreviewKeyUp(sender, e);
+
+        private void UserControl_MouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (e.Handled) return; // allow lane-local E+Wheel already processed
+            double notches = e.Delta / 120.0;
+            bool qDown = Keyboard.IsKeyDown(InputKey.Q);
+            bool wDown = Keyboard.IsKeyDown(InputKey.W);
+            bool yDown = Keyboard.IsKeyDown(InputKey.Y);
+            bool eDown = Keyboard.IsKeyDown(InputKey.E);
+
+            if (qDown)
+            {
+                if (TimelineScrollViewer != null)
+                {
+                    double viewport = TimelineScrollViewer.ViewportWidth;
+                    double contentWidth = (_composition != null && _composition.Measures.Count > 0) ? TicksToPixels(_composition.Measures.Last().EndTime) : 0;
+                    double maxOffset = System.Math.Max(0, contentWidth - viewport);
+                    double target = System.Math.Max(0, System.Math.Min(TimelineScrollViewer.HorizontalOffset - notches * ScrollIncrement, maxOffset));
+                    TimelineScrollViewer.ScrollToHorizontalOffset(target);
+                    SyncMarkerLaneToTimelineHorizontal();
+                }
+                e.Handled = true; return;
+            }
+            if (wDown)
+            {
+                double newScale = _horizontalScale * (1.0 + (ScaleIncrement * notches));
+                newScale = System.Math.Max(MinScaleHorizontal, System.Math.Min(MaxScale, newScale));
+
+                if (TimelineScrollViewer != null)
+                {
+                    long activeEnd = GetActiveTimelineEnd();
+                    double viewport = TimelineScrollViewer.ViewportWidth;
+                    if (viewport > 0 && activeEnd > 0)
+                    {
+                        double widthAtNewScale = ConvertPositionToPixels(activeEnd, newScale);
+                        if (widthAtNewScale < viewport)
+                        {
+                            double widthAtUnitScale = ConvertPositionToPixels(activeEnd, 1.0);
+                            if (widthAtUnitScale > 0)
+                            {
+                                double minScaleToFit = viewport / widthAtUnitScale;
+                                newScale = System.Math.Max(newScale, minScaleToFit);
+                            }
+                        }
+                    }
+                }
+
+                if (System.Math.Abs(newScale - _horizontalScale) > 0.0001)
+                {
+                    _horizontalScale = newScale;
+                    double newPixelsPerUnit = _horizontalScale * BasePixelsPerQuarter;
+
+                    if (DeepHost != null)
+                    {
+                        var measurePositions = BuildMeasurePositions01();
+                        DeepHost.PixelsPerUnit = newPixelsPerUnit;
+                        DeepHost.MeasurePositions01 = measurePositions;
+                        Dispatcher.BeginInvoke(new Action(() =>
+                        {
+                            foreach (var funcLane in FindVisualChildren<FunctionChannelLane>(DeepHost))
+                            {
+                                funcLane.PixelsPerUnit = newPixelsPerUnit;
+                                funcLane.MeasurePositions01 = measurePositions;
+                                funcLane.RenderContent();
+                            }
+                            foreach (var noteLane in FindVisualChildren<NoteChannelLane>(DeepHost))
+                            {
+                                noteLane.PixelsPerUnit = newPixelsPerUnit;
+                                noteLane.MeasurePositions01 = measurePositions;
+                                noteLane.RenderContent();
+                            }
+                        }), DispatcherPriority.Loaded);
+                    }
+                    DrawLaneBars();
+
+                    if (TimelineScrollViewer != null)
+                    {
+                        double viewport = TimelineScrollViewer.ViewportWidth;
+                        double contentWidth = ConvertPositionToPixels(GetActiveTimelineEnd());
+                        double maxOffset = System.Math.Max(0, contentWidth - viewport);
+                        if (TimelineScrollViewer.HorizontalOffset > maxOffset)
+                        {
+                            TimelineScrollViewer.ScrollToHorizontalOffset(maxOffset);
+                        }
+                        SyncMarkerLaneToTimelineHorizontal();
+                    }
+
+                    PositionPlayheadByTicks(_playheadXTicks);
+                    UpdateZoomDisplay();
+                }
+                e.Handled = true; return;
+            }
+
+            // Do NOT handle here so child lanes can receive E/Y preview for per-lane scaling
+            if (yDown || eDown)
+            {
+                return; // let it tunnel to child lanes; they will set Handled if they process it
+            }
+
+            if (TimelineScrollViewer != null)
+            {
+                double target = System.Math.Max(0, System.Math.Min(TimelineScrollViewer.VerticalOffset - notches * 60.0, TimelineScrollViewer.ScrollableHeight));
+                TimelineScrollViewer.ScrollToVerticalOffset(target); e.Handled = true;
+            }
+        }
+
+        private void UserControl_PreviewMouseWheel(object sender, MouseWheelEventArgs e) => UserControl_MouseWheel(sender, e);
+
+        private void HelpButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (_helpWindow == null || !_helpWindow.IsLoaded)
+                {
+                    _helpWindow = new HelpWindow { Owner = Window.GetWindow(this) };
+                    IsHelpOpen = true;
+                    _helpWindow.Closed += (_, __) => { _helpWindow = null; IsHelpOpen = false; };
+                    _helpWindow.Show();
+                }
+                else
+                {
+                    _helpWindow.Close();
+                }
+            }
+            catch { }
+        }
+
+        private void RewindToStart_Click(object sender, RoutedEventArgs e) { SeekToTicks(0); TimelineScrollViewer?.ScrollToHorizontalOffset(0); }
+        private void RewindPrevious_Click(object sender, RoutedEventArgs e)
+        {
+            long ppq = _composition?.TicksPerQuarterNote ?? 480;
+            long eightBars = 8 * 4 * ppq;
+            double target = System.Math.Max(0, _playheadXTicks - eightBars);
+            SeekToTicks(target);
+        }
+        private void AdvanceNext_Click(object sender, RoutedEventArgs e)
+        {
+            long ppq = _composition?.TicksPerQuarterNote ?? 480;
+            long eightBars = 8 * 4 * ppq;
+            double target = System.Math.Min(_composition?.TotalDuration ?? long.MaxValue, _playheadXTicks + eightBars);
+            SeekToTicks(target);
+        }
+        private void AdvanceToEnd_Click(object sender, RoutedEventArgs e) { SeekToTicks(_composition?.TotalDuration ?? 0); }
+
+        private void ToggleRunStop_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isRunning) StopPlayback(); else StartPlayback();
+        }
+
+        private void SeekToTicks(double targetTicks)
+        {
+            PositionPlayheadByTicks(targetTicks);
+            EnsurePlayheadVisible();
+
+            // Send All Notes Off when jumping to prevent stuck notes
+            _midi.StopAll();
+
+            if (_isRunning)
+            {
+                _playStartTicks = _playheadXTicks;
+                _playWatch?.Restart();
+                BuildPlaybackSequence();
+                _nextNoteOnIndex = _playbackNotes.FindIndex(n => n.Start >= (long)_playStartTicks);
+                if (_nextNoteOnIndex < 0) _nextNoteOnIndex = _playbackNotes.Count;
+                _activeNotes.Clear();
+            }
+        }
+
+        private void MarkerLaneCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            var pos = e.GetPosition(MarkerLaneCanvas); double ticks = PixelsToTicks(System.Math.Max(0, pos.X)); PositionPlayheadByTicks(ticks); EnsurePlayheadVisible(); e.Handled = true;
+        }
+
+        private void PlayheadHandle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            _isDraggingPlayhead = true; _dragStart = e.GetPosition(MarkerLaneCanvas); PlayheadHandle.CaptureMouse(); e.Handled = true;
+        }
+
+        private void PlayheadHandle_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!_isDraggingPlayhead) return; var pos = e.GetPosition(MarkerLaneCanvas); double dx = pos.X - _dragStart.X; double currentContentX = TicksToPixels(_playheadXTicks); double newContentX = System.Math.Max(0, currentContentX + dx);
+            UpdatePlayheadVisualsAtContentX(newContentX);
+            _playheadXTicks = PixelsToTicks(newContentX);
+            _dragStart = pos; e.Handled = true;
+        }
+
+        private void PlayheadHandle_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (_isDraggingPlayhead)
+            {
+                _isDraggingPlayhead = false; PlayheadHandle.ReleaseMouseCapture();
+                PositionPlayheadByTicks(_playheadXTicks); e.Handled = true;
+            }
+        }
+
+        private void TimelineScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (e.HorizontalChange != 0)
+            {
+                SyncMarkerLaneToTimelineHorizontal();
+                // Refresh cursor line position (viewport-relative)
+                PositionPlayheadByTicks(_playheadXTicks);
+            }
+            if (e.ViewportHeightChange != 0)
+            {
+                UpdateCursorLineHeight();
+            }
+        }
+
+        private void BuildPlaybackSequence()
+        {
+            _playbackNotes.Clear();
+            if (_composition == null) return;
+            foreach (var note in _composition.Measures.SelectMany(m => m.GetAllEvents()).OfType<ZyNote>())
+            {
+                if (!note.Duration.HasValue || note.Duration.Value <= 0) continue; long start = note.AbsoluteStartTime; long end = start + note.Duration.Value;
+                _playbackNotes.Add(new PlaybackNote { Pitch = note.MidiNoteNum, Channel = System.Math.Clamp(note.Channel, 0, 15), Start = start, End = end, Velocity = System.Math.Clamp(note.Velocity, 1, 127) });
+            }
+            _playbackNotes.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Pitch.CompareTo(b.Pitch));
+            // keep a simple flag in sync so we can suppress the cursor line when empty
+            _hasAnyNotes = _playbackNotes.Count > 0;
+        }
+
+        private void StartPlayback()
+        {
+            if (_composition == null) return;
+
+            int tempo = System.Math.Max(1, _composition.Tempo);
+            int ppq = System.Math.Max(1, _composition.TicksPerQuarterNote);
+            _msPerTick = 60000.0 / (tempo * ppq);
+
+            BuildPlaybackSequence();
+            _playStartTicks = _playheadXTicks;
+            _nextNoteOnIndex = _playbackNotes.FindIndex(n => n.Start >= (long)_playStartTicks);
+            if (_nextNoteOnIndex < 0) _nextNoteOnIndex = _playbackNotes.Count;
+            _activeNotes.Clear();
+
+            // Decide scroll mode at playback start based on playhead position relative to viewport center
+            if (TimelineScrollViewer != null)
+            {
+                double viewport = TimelineScrollViewer.ViewportWidth;
+                double offset = TimelineScrollViewer.HorizontalOffset;
+                double xContent = TicksToPixels(_playheadXTicks);
+                double xScreen = xContent - offset; // playhead X within viewport
+                double centerScreen = viewport / 2.0;
+                if (viewport > 0)
+                {
+                    if (System.Math.Abs(xScreen - centerScreen) <= AnchorTolerancePx)
+                    {
+                        _scrollMode = PlaybackScrollMode.LockAtCenter;
+                        _playScrollAnchorScreenX = centerScreen;
+                    }
+                    else if (xScreen < centerScreen)
+                    {
+                        _scrollMode = PlaybackScrollMode.MoveUntilCenter; // drift until centered, then lock
+                        _playScrollAnchorScreenX = centerScreen;
+                    }
+                    else
+                    {
+                        _scrollMode = PlaybackScrollMode.LockAtAnchor; // keep current screen X
+                        _playScrollAnchorScreenX = xScreen;
+                    }
+                }
+            }
+
+            _playWatch = Stopwatch.StartNew();
+            _playTimer ??= new DispatcherTimer(DispatcherPriority.Background)
+            {
+                Interval = System.TimeSpan.FromMilliseconds(15)
+            };
+            _playTimer.Tick -= OnPlayTimerTick;
+            _playTimer.Tick += OnPlayTimerTick;
+            _playTimer.Start();
+            _isRunning = true;
+            UpdatePlayIconRunning();
+        }
+
+        private void StopPlayback()
+        {
+            _playTimer?.Stop(); _playWatch?.Stop(); foreach (var n in _activeNotes.ToList()) { try { _midi.NoteOff(n.Pitch, n.Channel); } catch { } }
+            _activeNotes.Clear(); _midi.StopAll(); _isRunning = false; UpdatePlayIconRunning();
+        }
+
+        private void UpdatePlayIconRunning()
+        {
+            if (PlayIcon is TextBlock icon) { icon.Text = _isRunning ? "||" : "▶"; }
+        }
+
+        private void OnPlayTimerTick(object? sender, EventArgs e)
+        {
+            if (_composition == null || _playWatch == null) { StopPlayback(); return; }
+            double elapsedMs = _playWatch.Elapsed.TotalMilliseconds; double curTicks = _playStartTicks + (elapsedMs / _msPerTick); long curLong = (long)curTicks;
+            while (_nextNoteOnIndex < _playbackNotes.Count && _playbackNotes[_nextNoteOnIndex].Start <= curLong)
+            { var n = _playbackNotes[_nextNoteOnIndex++]; try { _midi.NoteOn(n.Pitch, n.Velocity, n.Channel); } catch { } _activeNotes.Add(n); }
+            for (int i = _activeNotes.Count - 1; i >= 0; i--) { var n = _activeNotes[i]; if (n.End <= curLong) { try { _midi.NoteOff(n.Pitch, n.Channel); } catch { } _activeNotes.RemoveAt(i); } }
+            PositionPlayheadByTicks(curTicks);
+
+            if (TimelineScrollViewer != null)
+            {
+                double viewport = TimelineScrollViewer.ViewportWidth;
+                double offset = TimelineScrollViewer.HorizontalOffset;
+                double xContent = TicksToPixels(_playheadXTicks);
+                double xScreen = xContent - offset;
+                double centerScreen = viewport / 2.0;
+                switch (_scrollMode)
+                {
+                    case PlaybackScrollMode.LockAtCenter:
+                        {
+                            double desiredOffset = xContent - centerScreen;
+                            double clamped = System.Math.Max(0, System.Math.Min(desiredOffset, TimelineScrollViewer.ScrollableWidth));
+                            if (System.Math.Abs(TimelineScrollViewer.HorizontalOffset - clamped) > 0.5)
+                                TimelineScrollViewer.ScrollToHorizontalOffset(clamped);
+                            break;
+                        }
+                    case PlaybackScrollMode.MoveUntilCenter:
+                        {
+                            if (xScreen >= centerScreen - AnchorTolerancePx)
+                            {
+                                _scrollMode = PlaybackScrollMode.LockAtCenter;
+                                _playScrollAnchorScreenX = centerScreen;
+                            }
+                            break;
+                        }
+                    case PlaybackScrollMode.LockAtAnchor:
+                        {
+                            double desiredOffset = xContent - _playScrollAnchorScreenX;
+                            double clamped = System.Math.Max(0, System.Math.Min(desiredOffset, TimelineScrollViewer.ScrollableWidth));
+                            if (System.Math.Abs(TimelineScrollViewer.HorizontalOffset - clamped) > 0.5)
+                                TimelineScrollViewer.ScrollToHorizontalOffset(clamped);
+                            break;
+                        }
+                    case PlaybackScrollMode.Free:
+                    default:
+                        break;
+                }
+                SyncMarkerLaneToTimelineHorizontal();
+            }
+
+            long end = _composition.TotalDuration;
+            if (curLong >= end)
+            {
+                StopPlayback();
+                PositionPlayheadByTicks(end);
+            }
+        }
+
+        private void EnsurePlayheadVisible()
+        {
+            if (TimelineScrollViewer == null)
+            {
+                return;
+            }
+
+            double x = TicksToPixels(_playheadXTicks);
+            double viewport = TimelineScrollViewer.ViewportWidth;
+            if (viewport <= 0)
+            {
+                return;
+            }
+
+            double left = TimelineScrollViewer.HorizontalOffset;
+            double right = left + viewport;
+            if (x < left + 40 || x > right - 40)
+            {
+                double target = System.Math.Max(0, x - viewport * 0.4);
+                target = System.Math.Min(target, TimelineScrollViewer.ScrollableWidth);
+                TimelineScrollViewer.ScrollToHorizontalOffset(target);
+                SyncMarkerLaneToTimelineHorizontal();
+            }
+        }
+
+        private void DrawPianoKeyboard()
+        {
+            if (PianoKeysCanvas == null) return;
+            PianoKeysCanvas.Children.Clear();
+            double rowH = NoteHeight * _keyboardVerticalScale;
+            double totalH = TotalMidiNotes * rowH;
+            PianoKeysCanvas.Height = totalH;
+            for (int i = 0; i < TotalMidiNotes; i++)
+            {
+                int midi = LowestMidiNote + (TotalMidiNotes - 1 - i);
+                int noteInOctave = midi % 12;
+                bool isBlack = BlackKeyPattern[noteInOctave];
+                var rect = new Rectangle
+                {
+                    Width = KeyWidth,
+                    Height = rowH,
+                    Fill = isBlack ? new SolidColorBrush(Color.FromRgb(22, 22, 22)) : new SolidColorBrush(Color.FromRgb(230, 230, 230)),
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 0.5
+                };
+                Canvas.SetLeft(rect, 0);
+                Canvas.SetTop(rect, i * rowH);
+                PianoKeysCanvas.Children.Add(rect);
+                if (noteInOctave == 0)
+                {
+                    int octave = (midi / 12) - 1;
+                    var label = new TextBlock
+                    {
+                        Text = $"C{octave}",
+                        Foreground = isBlack ? Brushes.White : Brushes.Black,
+                        FontSize = 10,
+                        Margin = new Thickness(2, 0, 0, 0)
+                    };
+                    Canvas.SetLeft(label, 2);
+                    Canvas.SetTop(label, i * rowH + 2);
+                    PianoKeysCanvas.Children.Add(label);
+                }
+            }
+        }
+
+        private bool IsWorkspaceTimelineActive => VM?.IsResourceMode == true && VM.InputWorkspace != null;
+
+        private IReadOnlyList<Measure>? GetActiveMeasures()
+        {
+            if (IsWorkspaceTimelineActive && VM?.InputWorkspace != null)
+            {
+                return VM.InputWorkspace.Measures;
+            }
+
+            return _composition?.Measures;
+        }
+
+        private long GetActiveTimelineEnd()
+        {
+            var measures = GetActiveMeasures();
+            if (measures == null || measures.Count == 0)
+            {
+                return 0;
+            }
+
+            return measures[^1].EndTime;
+        }
+
+        private double ConvertPositionToPixels(long absolutePosition, double? scaleOverride = null)
+        {
+            double pixelsPerQuarter = (scaleOverride ?? _horizontalScale) * BasePixelsPerQuarter;
+
+            if (IsWorkspaceTimelineActive && VM?.InputWorkspace != null)
+            {
+                return VM.InputWorkspace.ChrononToPixel(absolutePosition, pixelsPerQuarter, VM.InputWorkspace.TicksPerQuarterNote);
+            }
+
+            double ppq = System.Math.Max(1.0, _composition?.TicksPerQuarterNote ?? 480);
+            double pixelsPerTick = pixelsPerQuarter / ppq;
+            return absolutePosition * pixelsPerTick;
+         }
+
+        private void DrawLaneBars()
+        {
+            if (TopLaneCanvas == null || MarkerBarsCanvas == null)
+            {
+                return;
+            }
+
+            TopLaneCanvas.Children.Clear();
+            MarkerBarsCanvas.Children.Clear();
+
+            var measures = GetActiveMeasures();
+            if (measures == null || measures.Count == 0)
+            {
+                return;
+            }
+
+            double contentWidth = ConvertPositionToPixels(GetActiveTimelineEnd());
+            contentWidth = System.Math.Ceiling(System.Math.Max(1, contentWidth));
+            TopLaneCanvas.Width = contentWidth;
+            if (MarkerLaneCanvas != null)
+            {
+                MarkerLaneCanvas.Width = contentWidth;
+            }
+
+            double ht = TopLaneCanvas.Height;
+            double hm = MarkerBarsCanvas.Height;
+            foreach (var measure in measures)
+            {
+                double x = ConvertPositionToPixels(measure.StartTime);
+                TopLaneCanvas.Children.Add(new Line
+                {
+                    X1 = x,
+                    X2 = x,
+                    Y1 = 0,
+                    Y2 = ht,
+                    Stroke = new SolidColorBrush(Color.FromRgb(150, 150, 150)),
+                    StrokeThickness = 1
+                });
+                MarkerBarsCanvas.Children.Add(new Line
+                {
+                    X1 = x,
+                    X2 = x,
+                    Y1 = 0,
+                    Y2 = hm,
+                    Stroke = new SolidColorBrush(Color.FromRgb(130, 130, 130)),
+                    StrokeThickness = 1
+                });
+
+                var label = new TextBlock
+                {
+                    Text = measure.MeasureNumber.ToString(),
+                    Foreground = new SolidColorBrush(Color.FromRgb(200, 200, 200)),
+                    FontSize = 10,
+                    FontWeight = FontWeights.SemiBold,
+                    IsHitTestVisible = false
+                };
+                TopLaneCanvas.Children.Add(label);
+                Canvas.SetLeft(label, x + 3);
+                Canvas.SetTop(label, 2);
+            }
+
+            double endXTop = TopLaneCanvas.Width;
+            TopLaneCanvas.Children.Add(new Line
+            {
+                X1 = endXTop,
+                X2 = endXTop,
+                Y1 = 0,
+                Y2 = ht,
+                Stroke = new SolidColorBrush(Color.FromRgb(150, 150, 150)),
+                StrokeThickness = 1
+            });
+
+            double endXMarker = MarkerBarsCanvas.Width;
+            MarkerBarsCanvas.Children.Add(new Line
+            {
+                X1 = endXMarker,
+                X2 = endXMarker,
+                Y1 = 0,
+                Y2 = hm,
+                Stroke = new SolidColorBrush(Color.FromRgb(130, 130, 130)),
+                StrokeThickness = 1
+            });
+        }
+
+        private void SyncMarkerLaneToTimelineHorizontal()
+        {
+            if (TimelineScrollViewer == null) return;
+            double ox = TimelineScrollViewer.HorizontalOffset;
+            var transform = new TranslateTransform(-ox, 0);
+            if (MarkerLaneCanvas != null) MarkerLaneCanvas.RenderTransform = transform;
+            if (TopLaneCanvas != null) TopLaneCanvas.RenderTransform = transform;
+            // DO NOT transform CursorOverlayCanvas - it's inside the ScrollViewer and scrolls naturally
+        }
+
+        private void PositionPlayheadByTicks(double absoluteTicks)
+        {
+            _playheadXTicks = System.Math.Max(0, absoluteTicks);
+            double contentX = TicksToPixels(_playheadXTicks);
+            double contentWidth = _composition != null && _composition.Measures.Count > 0 ? TicksToPixels(_composition.Measures.Last().EndTime) : 0;
+            double clamped = System.Math.Max(0, System.Math.Min(contentX, System.Math.Max(0, contentWidth - 1)));
+            UpdatePlayheadVisualsAtContentX(clamped);
+        }
+
+        private void DrawPlayheadStartExLabel()
+        {
+            if (VM == null || !VM.ShowStartExDebug || _composition == null) { ClearStartExLabel(); return; }
+            double x = TicksToPixels(_playheadXTicks);
+            var sp = StartPositionExHelpers.FromTicks(_composition, (long)_playheadXTicks);
+            string text = $"m{sp.MeasureNumber}:{sp.BeatNumber}" + (sp.FractionNumerator == 0 ? string.Empty : $"+{sp.FractionNumerator}/{sp.FractionDenominator}");
+            if (_startExOverlay == null)
+            {
+                _startExOverlay = new TextBlock { Foreground = Brushes.Magenta, FontSize = 10, FontWeight = FontWeights.SemiBold, Background = new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)), Padding = new Thickness(2, 0, 2, 0) };
+                TopLaneCanvas.Children.Add(_startExOverlay);
+            }
+            _startExOverlay.Text = text; Canvas.SetLeft(_startExOverlay, System.Math.Max(0, x + 6)); Canvas.SetTop(_startExOverlay, 2);
+        }
+
+        private void ClearStartExLabel() { if (_startExOverlay != null) { TopLaneCanvas.Children.Remove(_startExOverlay); _startExOverlay = null; } }
+
+        private IReadOnlyList<double>? BuildMeasurePositions01()
+        {
+            var measures = GetActiveMeasures();
+            if (measures == null || measures.Count == 0)
+            {
+                return null;
+            }
+
+            double total = System.Math.Max(1.0, measures[^1].EndTime);
+            var positions = new List<double>(measures.Count);
+            foreach (var measure in measures)
+            {
+                double normalized = System.Math.Clamp(measure.StartTime / total, 0.0, 1.0);
+                positions.Add(normalized);
+            }
+
+            return positions;
+        }
+
+        private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject
+        {
+            if (parent == null) yield break; int count = VisualTreeHelper.GetChildrenCount(parent); for (int i = 0; i < count; i++) { var child = VisualTreeHelper.GetChild(parent, i); if (child is T t) yield return t; foreach (var inner in FindVisualChildren<T>(child)) yield return inner; }
+        }
+
+        private double GetPixelsPerTickSafe() { double ppq = _composition?.TicksPerQuarterNote ?? 480; return System.Math.Max(0.0001, (_horizontalScale * BasePixelsPerQuarter) / System.Math.Max(1.0, ppq)); }
+        private double TicksToPixels(double ticks) => ticks * GetPixelsPerTickSafe(); private double PixelsToTicks(double pixels) => pixels / GetPixelsPerTickSafe();
+        private void UpdateZoomDisplay() { ZoomHorizontalText.Text = $"H-Zoom: {_horizontalScale * 100:F0}%"; ZoomVerticalText.Text = "V-Zoom: lane-local (E+Wheel)"; }
+
+        private void RenderComposition()
+        {
+            DrawLaneBars();
+            UpdateZoomDisplay();
+            if (DeepHost != null)
+            {
+                DeepHost.PixelsPerUnit = _horizontalScale * BasePixelsPerQuarter;
+                DeepHost.MeasurePositions01 = BuildMeasurePositions01();
+                var measurePositions = DeepHost.MeasurePositions01;
+                double ppu = DeepHost.PixelsPerUnit;
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    foreach (var funcLane in FindVisualChildren<FunctionChannelLane>(DeepHost))
+                    {
+                        funcLane.PixelsPerUnit = ppu;
+                        funcLane.MeasurePositions01 = measurePositions;
+                        funcLane.RenderContent();
+                    }
+                    foreach (var noteLane in FindVisualChildren<NoteChannelLane>(DeepHost))
+                    {
+                        noteLane.PixelsPerUnit = ppu;
+                        noteLane.MeasurePositions01 = measurePositions;
+                        noteLane.RenderContent();
+                    }
+                    AttachNoteLaneVerticalScaleWatcher();
+                    UpdateKeyboardVisibilityFromDeepHost();
+                    if (!_rollUpRanThisSession && !_autoMinVerticalApplied && _composition != null)
+                    {
+                        AnimateNoteLanesToMinVerticalScale(System.TimeSpan.FromMilliseconds(600));
+                        _autoMinVerticalApplied = true;
+                        _rollUpRanThisSession = true;
+                    }
+                }), DispatcherPriority.Loaded);
+            }
+            SyncMarkerLaneToTimelineHorizontal();
+            PositionPlayheadByTicks(_playheadXTicks);
+            DrawPianoKeyboard();
+        }
+
+        private void AnimateNoteLanesToMinVerticalScale(System.TimeSpan duration)
+        {
+            try
+            {
+                if (DeepHost == null) return;
+                var lanes = FindVisualChildren<NoteChannelLane>(DeepHost).ToList();
+                if (lanes.Count == 0) return;
+                double minScale = MinVerticalRowHeightPx / KeyboardNoteHeight;
+
+                int remaining = 0;
+                var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
+
+                foreach (var lane in lanes)
+                {
+                    double from = lane.VerticalScale;
+                    double to = minScale;
+                    if (from <= to + 1e-6)
+                    {
+                        lane.VerticalScale = to;
+                        continue;
+                    }
+                    remaining++;
+                    var anim = new DoubleAnimation
+                    {
+                        From = from,
+                        To = to,
+                        Duration = new System.Windows.Duration(duration),
+                        EasingFunction = ease,
+                        FillBehavior = FillBehavior.Stop
+                    };
+                    anim.Completed += (_, __) =>
+                    {
+                        lane.VerticalScale = to;
+                        if (System.Threading.Interlocked.Decrement(ref remaining) == 0)
+                        {
+                            try { DeepHost.NotesVerticalScale = to; } catch { }
+                            _keyboardVerticalScale = to;
+                            DrawPianoKeyboard();
+                        }
+                    };
+                    lane.BeginAnimation(NoteChannelLane.VerticalScaleProperty, anim);
+                }
+
+                if (remaining == 0)
+                {
+                    try { DeepHost.NotesVerticalScale = minScale; } catch { }
+                    _keyboardVerticalScale = minScale;
+                    DrawPianoKeyboard();
+                }
+            }
+            catch { }
+        }
+
+        private void AttachNoteLaneVerticalScaleWatcher()
+        {
+            if (DeepHost == null) return;
+            var lanes = FindVisualChildren<NoteChannelLane>(DeepHost).ToList();
+            if (lanes.Count == 0) return;
+
+            var firstLane = lanes[0];
+            _keyboardVerticalScale = firstLane.VerticalScale;
+            DrawPianoKeyboard();
+
+            _noteLaneVScaleDescriptor = DependencyPropertyDescriptor.FromProperty(NoteChannelLane.VerticalScaleProperty, typeof(NoteChannelLane));
+            _noteLaneVScaleDescriptor?.AddValueChanged(firstLane, (_, __) =>
+            {
+                _keyboardVerticalScale = firstLane.VerticalScale;
+                DrawPianoKeyboard();
+            });
+
+            var isOpenDesc = DependencyPropertyDescriptor.FromProperty(NoteChannelLane.IsOpenProperty, typeof(NoteChannelLane));
+            foreach (var lane in lanes)
+            {
+                try
+                {
+                    isOpenDesc?.AddValueChanged(lane, (_, __) => UpdateKeyboardVisibilityFromDeepHost());
+                }
+                catch { }
+            }
+        }
+
+        private double GetContentHeightForPlayhead()
+        {
+            // Prefer DeepHost height; fall back to scrollable content height or visible viewport
+            double h = DeepHost?.ActualHeight ?? 0;
+            if (h <= 0 && TimelineScrollViewer != null) h = TimelineScrollViewer.ExtentHeight;
+            if (h <= 0 && TimelineScrollViewer != null) h = TimelineScrollViewer.ViewportHeight;
+            if (h <= 0) h = ActualHeight; // last resort
+            return System.Math.Max(0, h);
+        }
+
+        private void UpdateKeyboardVisibilityFromDeepHost()
+        {
+            try
+            {
+                bool hasAnyNoteLane = false;
+                bool anyOpen = false;
+                foreach (var lane in FindVisualChildren<FrameworkElement>(DeepHost))
+                {
+                    if (lane is NoteChannelLane nl)
+                    {
+                        hasAnyNoteLane = true;
+                        if (nl.IsOpen) anyOpen = true;
+                    }
+                }
+                if (PianoKeysCanvas != null)
+                {
+                    PianoKeysCanvas.Visibility = (hasAnyNoteLane && anyOpen) ? Visibility.Visible : Visibility.Hidden;
+                }
+            }
+            catch { }
+        }
+    }
+}

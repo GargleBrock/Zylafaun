@@ -1,0 +1,438 @@
+<Window x:Class="Zylafaun.Views.MainWindow"
+xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:local="clr-namespace:Zylafaun"
+xmlns:views="clr-namespace:Zylafaun.Views"
+xmlns:avalonDock="clr-namespace:AvalonDock;assembly=AvalonDock"
+xmlns:avalonDockControls="clr-namespace:AvalonDock.Controls;assembly=AvalonDock"
+xmlns:avalonDockLayout="clr-namespace:AvalonDock.Layout;assembly=AvalonDock"
+xmlns:avalonDockThemes="clr-namespace:AvalonDock.Themes;assembly=AvalonDock.Themes.VS2013"
+xmlns:help="clr-namespace:Zylafaun.Views.Help"
+xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+mc:Ignorable="d"
+Title="Zylafaun"
+Height="700"
+Width="1200"
+WindowState="Maximized"
+Background="#FF1E1E1E">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/AvalonDockThemeOverride.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}" Color="#000000"/>
+
+            <!-- The button that turns the docking Notation back into the Notation window
+                 (D415 fourth amendment). The code puts one into the docking title bars
+                 immediately left of their close button (InstallReturnButtons), shown
+                 only while the title bar belongs to the Notation. The glyph is the dock
+                 button's window outline with its title bar filled, the house window's
+                 accent band, in the docking buttons' white. -->
+            <Style x:Key="NotationReturnButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="15"/>
+                <Setter Property="Height" Value="15"/>
+                <Setter Property="Margin" Value="1,0,1,0"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="help:HelpCard.Title" Value="Back to the Notation window"/>
+                <Setter Property="help:HelpCard.Text" Value="Turns this docking Notation back into the Notation window, the plain window with no tab that the piano roll's treble-clef button opens. The same score comes back, at the same scroll place; it is not drawn again.&#10;&#10;Floating, the window opens where this one stands, at its size; docked, it opens centred over the main window. The treble-clef button lights.&#10;&#10;Holding Ctrl while pressing this Notation's title bar or tab and dragging does the same, the window following the pointer. Nothing in the composition is changed."/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    SnapsToDevicePixels="True">
+                                <Viewbox Stretch="Uniform" Margin="2">
+                                    <Canvas Width="12" Height="12">
+                                        <Path Fill="White" Data="M 1 1 L 11 1 L 11 4 L 1 4 Z"/>
+                                        <Path Stroke="White"
+                                              StrokeThickness="1.2"
+                                              Data="M 1 1 L 11 1 L 11 11 L 1 11 Z"
+                                              SnapsToDevicePixels="True"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- The button that turns the docking Blackboard back into the Blackboard window
+                 (D482 first amendment): the Notation's button, the same glyph in the same
+                 place, shown only while the title bar belongs to the Blackboard. -->
+            <Style x:Key="BlackboardReturnButtonStyle" TargetType="Button" BasedOn="{StaticResource NotationReturnButtonStyle}">
+                <Setter Property="help:HelpCard.Title" Value="Back to the Blackboard window"/>
+                <Setter Property="help:HelpCard.Text" Value="Turns this docking Blackboard back into the Blackboard window, the plain window with no tab that View ▸ Blackboard opens. The same Blackboard comes back, with everything it holds.&#10;&#10;Floating, the window opens where this one stands, at its size; docked, it opens where View ▸ Blackboard opens it.&#10;&#10;Holding Ctrl while pressing this Blackboard's title bar or tab and dragging does the same, the window following the pointer."/>
+            </Style>
+
+            <!-- The floating docking windows' maximize and restore glyphs in the Windows
+                 form (D416): a plain one-pixel rectangle, and two overlapped plain
+                 rectangles. The docking library's own glyphs carry a thick bar along the
+                 top edge. The code sets these on the glyph shape inside each floating
+                 docking window's maximize and restore buttons as the window loads
+                 (ApplyHouseWindowGlyphs). Filled outlines, because the library's buttons
+                 draw their glyph by filling a Path. -->
+            <PathGeometry x:Key="HouseMaximizeGlyph"
+                          Figures="M 0,0 L 9,0 9,9 0,9 Z M 1,1 L 1,8 8,8 8,1 Z"/>
+            <PathGeometry x:Key="HouseRestoreGlyph"
+                          Figures="M 2,0 L 10,0 10,8 8,8 8,7 9,7 9,1 3,1 3,2 2,2 Z M 0,2 L 8,2 8,10 0,10 Z M 1,3 L 1,9 7,9 7,3 Z"/>
+
+            <!-- The menu bar, its headings and their items take the house menu look from
+                 Styles/MenuStyles.xaml (D505): black plate, white text, the highlighted
+                 item's text in the highlight colour, the plate unchanged. The style this
+                 window carried for them until 2026-11-14 is gone. This brush remains
+                 for the docking system's own menus below. -->
+            <SolidColorBrush x:Key="MenuPopupBackgroundBrush" Color="#000000"/>
+
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <DockPanel>
+        <Menu x:Name="mainMenuBar" DockPanel.Dock="Top">
+            <Menu.Resources>
+                <Style TargetType="Separator">
+                    <Setter Property="Margin" Value="0,2,0,2"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Separator">
+                                <Rectangle Height="1" Fill="#5A5A5A" SnapsToDevicePixels="True"/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Menu.Resources>
+            <MenuItem Header="_File" SubmenuOpened="FileMenu_SubmenuOpened">
+                <MenuItem Header="_New" Click="NewCompositionMenu_Click"/>
+                <MenuItem Header="_Open..." Click="OpenCompositionMenu_Click"/>
+                <!-- Open Recent (his order 2026-11-02, D426): filled from RecentFilesStore
+                     each time the File menu opens; greyed while the list is empty. -->
+                <MenuItem x:Name="openRecentMenuItem" Header="Open _Recent"/>
+                <Separator/>
+                <MenuItem Header="_Save" Click="SaveCompositionMenu_Click"/>
+                <MenuItem Header="Save _As..." Click="SaveAsCompositionMenu_Click"/>
+                <Separator/>
+                <MenuItem Header="_Exit" Click="ExitMenu_Click"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem x:Name="viewSketchMenuItem" Header="_Sketch" Click="ViewSketch_Click"/>
+                <MenuItem Header="_Piano Roll" Click="ViewPianoRoll_Click"/>
+                <!-- Notation (his order 2026-10-08): the alphaTab score view of whatever
+                     the piano roll shows, as a TAB in the document pane beside Sketch and
+                     Piano Roll — opened here, no longer from the Inspector's Test Routines
+                     row. Listed with the two document tabs above it, before the three
+                     docked views below and the Blackboard, which opens in a window of
+                     its own (D482). -->
+                <MenuItem Header="N_otation" Click="ViewNotation_Click"/>
+                <MenuItem Header="_Assets" Click="ViewAssets_Click"/>
+                <MenuItem Header="_Inspector" Click="ViewInspector_Click"/>
+                <MenuItem Header="_Blackboard" Click="ViewBlackboard_Click"/>
+                <MenuItem Header="_Navigator" Click="ViewDeepStructure_Click"/>
+                <Separator/>
+                <MenuItem Header="_Add Surface Channel..." Click="AddSurfaceChannel_Click"/>
+            </MenuItem>
+            <!-- Amanuenses (his order 2026-11-01, D424), before Asset Creation.
+                 12-TONE MOTIVIC ROW STUDIO, its first item, is what Asset
+                 Creation > Atonalities > Motivic Row Composition was: it brings
+                 the main window's Motivic Row Studio tab forward. -->
+            <MenuItem Header="A_manuenses">
+                <MenuItem Header="12-Tone _Motivic Row Studio" Click="OpenMotivicToneRow_Click"/>
+            </MenuItem>
+            <!-- Asset Creation: item order is his, D261 (2026-08-28), which
+                 also DELETED the greyed Custom Modes and Free Chromaticism
+                 items. Dev Tools stays below the separator, outside his
+                 ordered list. Atonalities DELETED by D424 (2026-11-01). -->
+            <MenuItem x:Name="assetCreationMenuItem" Header="_Asset Creation">
+                <!-- Musica Semina (his order 2026-08-04, as Semina Musica;
+                     renamed by the D261 first amendment, 2026-08-29): the
+                     four kinds kept under the Assets window's Musica Semina
+                     folder, in the order he set them.
+                     ROWS opens the 12 Tone Row Studio (his order
+                     2026-08-07): a row IS a semen musicum, so the studio
+                     that makes one is reached through the kind it makes, and
+                     the separate top-level "12 Tone Studio" entry of D92 is
+                     REMOVED. The other three items are still connected to
+                     nothing — their handlers write one Inspector line saying
+                     so, which is visible to him; a greyed item was the other
+                     candidate at the merge and was not kept. -->
+                <MenuItem Header="Musica _Semina">
+                    <MenuItem Header="_Motifs" Click="NewSententiaMotif_Click"/>
+                    <MenuItem Header="_Rows" Click="NewSententiaRow_Click"/>
+                    <MenuItem Header="_Idée Fixe" Click="NewSententiaIdeeFixe_Click"/>
+                    <MenuItem Header="_Leitmotifs" Click="NewSententiaLeitmotif_Click"/>
+                </MenuItem>
+                <MenuItem Header="M_eters" Click="NewMeter_Click"/>
+                <!-- D506 (his order 2026-11-15): Enter Melody Manually deleted from here. -->
+                <MenuItem Header="_Melodies">
+                    <!-- D580 (his order 2026-12-15): each tradition opens its own studio. -->
+                    <MenuItem Header="_Diatonic Modal Monophony">
+                        <MenuItem Header="_Gregorian" Click="OpenModalGenerator_Click"
+                                  ToolTip="Platonic Simulacrum of Gregorian chant."/>
+                        <MenuItem Header="_Byzantine" Click="OpenByzantineChantStudio_Click"
+                                  ToolTip="Chant assembled from recorded Byzantine formulas."/>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Rhythms" Click="NewRhythm_Click"/>
+                <MenuItem Header="Counterpoint _Agents" Click="OpenContrapuntalStyles_Click"/>
+                <MenuItem Header="_Harmonic Analyzers">
+                    <MenuItem Header="_Sans Context" Click="OpenHarmonicAnalyzerSansContext_Click"/>
+                    <MenuItem Header="_With Context" IsEnabled="False"/>
+                </MenuItem>
+                <MenuItem Header="_Palettes" Click="NewPalette_Click"/>
+                <Separator/>
+                <MenuItem x:Name="devToolsMenuItem" Header="Dev Tools" Click="OpenDevTools_Click"/>
+            </MenuItem>
+            <!-- Tools (his order 2026-11-01, D424), after Asset Creation.
+                 HARMONIC FLOW ANALYSIS moved here from Asset Creation ▸ Harmonic
+                 Analyzers (D424 first amendment, 2026-11-02): it measures a
+                 composition and makes no asset. -->
+            <MenuItem Header="_Tools">
+                <MenuItem Header="Harmonic _Flow Analysis" Click="OpenHarmonicCogency_Click"
+                          ToolTip="Plots the harmonic-flow measures of the composition in the piano roll."/>
+            </MenuItem>
+            <MenuItem Header="_Windows" SubmenuOpened="WindowsMenu_SubmenuOpened">
+                <MenuItem Header="_Save Layout..." Click="SaveLayout_Click" ToolTip="Save current window layout, the Blackboard's place included (layout named 'default' will auto-load on startup)"/>
+                <MenuItem Header="_Load Layout..." Click="LoadLayout_Click" ToolTip="Load a previously saved window layout, and put the Blackboard where it was saved"/>
+                <!-- D482 fourth amendment (his order 2026-11-10): ticked, every save of a
+                     composition writes the window layout, the Blackboard's place included,
+                     into its file; File > Open puts it back. -->
+                <MenuItem x:Name="saveLayoutWithCompositionMenuItem" Header="Save Layout With _Composition"
+                          IsCheckable="True" Click="SaveLayoutWithComposition_Click"
+                          ToolTip="Ticked, every save of a composition keeps the window layout, with the Blackboard's place, in the composition's file; opening the composition puts that layout back"/>
+            </MenuItem>
+            <MenuItem Header="_Settings">
+                <MenuItem Header="Audio/MIDI" Click="AudioSettingsMenu_Click"/>
+                <MenuItem Header="Plugin Patch..." Click="PluginPatchMenu_Click"
+                          ToolTip="Chooses the patch a hosted plugin instrument (Surge XT) renders with."/>
+                <MenuItem Header="Asset Mode Note Colour..." Click="AssetModeNoteColorMenu_Click"
+                          ToolTip="Sets the fill colour of notes in monophonic asset mode."/>
+                <MenuItem Header="Other" Click="SharedSettingsMenu_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_Menu Options" Click="HelpMenuOptions_Click"
+                          ToolTip="Explains the top-level menu options (File, Edit, View, etc.)."/>
+                <MenuItem Header="_Introduction" Click="HelpIntroduction_Click"
+                          ToolTip="An overview of Zylafaun's goals, structure, and intended use."/>
+                <MenuItem Header="_Glossary" Click="HelpGlossary_Click"
+                          ToolTip="A searchable reference of the musical terms and foreign words used across the program: each term's definition, origin, where the program uses it, and the reference works the definition is drawn from."/>
+            </MenuItem>
+            <MenuItem Header="_About">
+                <MenuItem Header="_Licence" Click="LicenceMenu_Click"/>
+                <MenuItem Header="_Acknowledgments" Click="AcknowledgmentsMenu_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <StatusBar DockPanel.Dock="Bottom" Background="#FF2D2D30" Foreground="#FFE0E0E0">
+            <StatusBarItem x:Name="WordStaleStatusItem" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="WordStaleStatusText" Foreground="#FFFFB000" VerticalAlignment="Center"/>
+                    <Button Content="Regenerate All" Click="RegenerateAllStaleWords_Click"
+                            Padding="8,2" Margin="8,0,0,0"
+                            Background="#5A4A00" Foreground="#FFE0B070" BorderBrush="#806000"
+                            ToolTip="Run full chant-studio regeneration for all stale words."/>
+                </StackPanel>
+            </StatusBarItem>
+        </StatusBar>
+
+        <avalonDock:DockingManager x:Name="dockingManager" Background="#FF2D2D30">
+            <avalonDock:DockingManager.Resources>
+                <ResourceDictionary>
+                    <ResourceDictionary.MergedDictionaries>
+                        <ResourceDictionary Source="/Styles/AvalonDockThemeOverride.xaml"/>
+                    </ResourceDictionary.MergedDictionaries>
+
+                    <!-- Style the document-pane overflow drop-down to match
+                         the main menu popups: black background, 1px white
+                         border, white-on-black items. AvalonDock uses its
+                         own ContextMenuEx subclass for these dropdowns (a
+                         plain ContextMenu Style never reaches them because
+                         WPF implicit-Style lookup is exact-type). -->
+                    <Style TargetType="{x:Type avalonDockControls:ContextMenuEx}">
+                        <Setter Property="Background" Value="{StaticResource MenuPopupBackgroundBrush}"/>
+                        <!-- No border round a menu (D505 first amendment, 2026-11-14). -->
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="SnapsToDevicePixels" Value="True"/>
+                        <!-- HasDropShadow=True flips the underlying Popup
+                             to AllowsTransparency=True, so the OS no longer
+                             draws its own opaque chrome around our 1px
+                             Border. The retemplate below draws no shadow,
+                             so this is purely a transparency switch. -->
+                        <Setter Property="HasDropShadow" Value="True"/>
+                        <!-- Retemplate so the visible chrome is exactly one
+                             1px Border, matching the main menu's popup. The
+                             default WPF ContextMenu template wraps content
+                             in additional padding/border that thickens the
+                             visible edge. -->
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type avalonDockControls:ContextMenuEx}">
+                                    <!-- D554: a menu too long for the screen scrolls with the
+                                         house dark scroll bar, not the Windows one. -->
+                                    <ControlTemplate.Resources>
+                                        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+                                    </ControlTemplate.Resources>
+                                    <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            SnapsToDevicePixels="True">
+                                        <ScrollViewer CanContentScroll="True"
+                                                      VerticalScrollBarVisibility="Auto"
+                                                      HorizontalScrollBarVisibility="Disabled">
+                                            <StackPanel IsItemsHost="True"
+                                                        KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+
+                    <Style TargetType="{x:Type avalonDockControls:MenuItemEx}"
+                           BasedOn="{StaticResource HouseMenuItemStyle}">
+                        <!-- Based on the house menu item (D505), so a highlighted entry
+                             shows its text in the highlight colour on an unchanged plate.
+                             An implicit Style replaces AvalonDock's theme
+                             style for MenuItemEx wholesale, which drops
+                             their Header=>Title binding and leaves items
+                             rendering their DataContext.ToString() (e.g.
+                             "AvalonDock.Layout.LayoutAnchorable"). Restore
+                             it here. The DataContext of each MenuItemEx
+                             is the LayoutContent the menu represents. -->
+                        <Setter Property="Header" Value="{Binding Title}"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="Background" Value="{StaticResource MenuPopupBackgroundBrush}"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                    </Style>
+                </ResourceDictionary>
+            </avalonDock:DockingManager.Resources>
+
+            <avalonDock:DockingManager.Theme>
+                <avalonDockThemes:Vs2013DarkTheme />
+            </avalonDock:DockingManager.Theme>
+
+            <!-- Empty title template: the docked anchorable-pane title bar
+                 stays visible (so the buttons / drag-handle remain), but no
+                 view name is rendered. The tab strip at the top is the
+                 single source of truth for which view is shown. -->
+            <avalonDock:DockingManager.AnchorableTitleTemplate>
+                <DataTemplate/>
+            </avalonDock:DockingManager.AnchorableTitleTemplate>
+
+            <!-- Document tab title (D425): the title as AvalonDock draws it, grey while
+                 the document is disabled — the Sketch until a composition with sketch data
+                 is loaded or File > New makes one. The theme draws a disabled tab like any
+                 other and lets it be selected, so DocumentTabEnabled ties the tab's own
+                 IsEnabled to the document's. -->
+            <avalonDock:DockingManager.DocumentHeaderTemplate>
+                <DataTemplate>
+                    <TextBlock x:Name="TabTitle"
+                               Text="{Binding Title}"
+                               TextTrimming="CharacterEllipsis"
+                               controls:DocumentTabEnabled.FollowsContent="True"/>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                            <Setter TargetName="TabTitle" Property="Foreground"
+                                    Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </avalonDock:DockingManager.DocumentHeaderTemplate>
+
+            <!-- Bind to our customized pane style (tabs on top, never
+                 collapsed when only one anchorable is open). AvalonDock's
+                 theme assigns its own keyed style to this property, so the
+                 only way to win is to set it ourselves. -->
+            <avalonDock:DockingManager.AnchorablePaneControlStyle>
+                <StaticResource ResourceKey="ZyAnchorablePaneControlStyle"/>
+            </avalonDock:DockingManager.AnchorablePaneControlStyle>
+
+            <!-- D474: the tab row carries the button that collapses the right-hand tabbed
+                 window to a band; a vertical line divides side-by-side panes and is
+                 dragged to resize them (Styles/AvalonDockThemeOverride.xaml,
+                 Views/Controls/RightHandWindowChrome.cs). -->
+            <avalonDock:DockingManager.DocumentPaneControlStyle>
+                <StaticResource ResourceKey="ZyDocumentPaneControlStyle"/>
+            </avalonDock:DockingManager.DocumentPaneControlStyle>
+            <avalonDock:DockingManager.GridSplitterVerticalStyle>
+                <StaticResource ResourceKey="ZyDividingLineStyle"/>
+            </avalonDock:DockingManager.GridSplitterVerticalStyle>
+            <avalonDock:DockingManager.AnchorSideTemplate>
+                <StaticResource ResourceKey="ZyAnchorSideTemplate"/>
+            </avalonDock:DockingManager.AnchorSideTemplate>
+
+            <avalonDock:DockingManager.Layout>
+                <avalonDockLayout:LayoutRoot>
+                    <avalonDockLayout:LayoutPanel Orientation="Horizontal">
+                        <avalonDockLayout:LayoutDocumentPane DockWidth="*">
+                            <avalonDockLayout:LayoutDocument Title="Sketch" CanClose="True" x:Name="sketchDocument">
+                                <views:SketchView x:Name="sketchView"/>
+                            </avalonDockLayout:LayoutDocument>
+                            <avalonDockLayout:LayoutDocument Title="Piano Roll" CanClose="False" CanFloat="False" x:Name="pianoRollDocument">
+                                <views:PianoRollView x:Name="pianoRollView"/>
+                            </avalonDockLayout:LayoutDocument>
+                            <!-- Sketch and Piano Roll are the ONLY standing tabs
+                                 (his ruling 2026-08-08, D116): "The sketch and the
+                                 piano roll are the basic entry into the composition,
+                                 and we're just going to leave them the way they
+                                 are." D416 (2026-10-29) gave the Sketch an X — View ▸
+                                 Sketch opens it again — and kept the Piano Roll in
+                                 the main window: no X, and it cannot float. The code
+                                 re-applies both after every layout load
+                                 (ApplyStandingContentRules) and keeps the tab order
+                                 Sketch, Piano Roll, Notation (EnforceDocumentTabOrder).
+                                 Every other tab is opened from a menu,
+                                 is added to this pane at that moment by code,
+                                 and carries an X close button (CanClose true).
+                                 The Motivic Row Studio tab is the first of those
+                                 — see MainWindow.xaml.cs
+                                 OpenMotivicToneRowDocument; the Notation tab
+                                 (View ▸ Notation, his order 2026-10-08) is the
+                                 second — OpenNotationDocument. Do NOT declare such
+                                 a tab here: declaring it is what made it stand
+                                 open on every launch. -->
+                        </avalonDockLayout:LayoutDocumentPane>
+
+                        <!-- The three side panels: CanClose true so that the X on
+                             their tab works when one is docked in the tab row, where
+                             the X closes rather than hides (D416). Their X hides them
+                             wherever they stand (DockingManager_AnchorableClosing), and
+                             the View menu shows them again. The Blackboard was the
+                             fourth until D482 (2026-11-10): it is no longer a panel
+                             here, View > Blackboard opens it in a window of its own
+                             (BlackboardWindow). -->
+                        <avalonDockLayout:LayoutAnchorablePane DockWidth="375">
+                            <avalonDockLayout:LayoutAnchorable Title="Assets" CanClose="True" CanFloat="True" CanHide="True" x:Name="assetExplorerAnchorable">
+                                <views:AssetExplorer x:Name="assetExplorerControl"/>
+                            </avalonDockLayout:LayoutAnchorable>
+                            <avalonDockLayout:LayoutAnchorable Title="Inspector" CanClose="True" CanFloat="True" CanHide="True" x:Name="inspectorAnchorable">
+                                <views:Inspector x:Name="inspectorControl"/>
+                            </avalonDockLayout:LayoutAnchorable>
+                            <avalonDockLayout:LayoutAnchorable Title="Navigator" CanClose="True" CanFloat="True" CanHide="True" x:Name="deepStructureAnchorable">
+                                <views:DeepStructureControl x:Name="deepStructureControl"/>
+                            </avalonDockLayout:LayoutAnchorable>
+                        </avalonDockLayout:LayoutAnchorablePane>
+                    </avalonDockLayout:LayoutPanel>
+                </avalonDockLayout:LayoutRoot>
+            </avalonDock:DockingManager.Layout>
+        </avalonDock:DockingManager>
+    </DockPanel>
+</Window>

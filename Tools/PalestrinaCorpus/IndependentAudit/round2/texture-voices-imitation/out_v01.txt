@@ -1,0 +1,24 @@
+movements in slices.csv: 1319; total sounding ticks 92209728
+
+== Finding 1 (stale counts) ==
+runs 72476 (doc 72,479); motet runs 139
+run time share 58.17% (doc 58.2)
+blocks (IsBlock True, = DurQuarters>=8) 9026 (doc 9,015); motet blocks 15
+block time share 25.45% (doc 25.4); median block dur 11 q; median chord changes 3
+blocks NearCadence 696 of 9026 = 7.71% (doc 695 of 9,015 = 7.7); motet near 2
+semibreve-bound runs (>=4q) 24532 (doc 24,499) share 41.73% (doc 41.7); motet 47
+semibreve-bound runs with non-empty windows 23192 (doc 23,159)
+
+window emptiness shapes (pre/post): num/num=72476
+
+== Finding 3 (which block set gives the 7.2 table) ==
+nonempty_attacks  n= 7761 (doc 7,751) | attack/semibreve 2.592 2.008 2.792 | simul 2.308 2.846 2.300 | >=3 share 41.43% 60.66% 41.36% | voices 3.958 4.201 4.075
+inside_movement   n= 7710 (doc 7,751) | attack/semibreve 2.602 2.009 2.795 | simul 2.306 2.847 2.299 | >=3 share 41.39% 60.67% 41.32% | voices 3.972 4.204 4.078
+both              n= 7705 (doc 7,751) | attack/semibreve 2.604 2.009 2.795 | simul 2.307 2.846 2.299 | >=3 share 41.42% 60.66% 41.32% | voices 3.973 4.203 4.077
+all_blocks        n= 9026 (doc 7,751) | attack/semibreve 2.559 1.842 2.472 | simul 2.248 2.896 2.041 | >=3 share 40.21% 61.35% 36.77% | voices 3.961 4.281 3.610
+semibreve set, non-empty windows n=23192: >=3 share 39.29% / 55.98% / 40.06% (doc 56.0 vs 39.3)
+
+== Finding 4 (switch deltas) ==
+table arithmetic: simul 2.85-2.31 = +0.54, 2.30-2.85 = -0.55; attack 2.01-2.59 = -0.58, 2.79-2.01 = +0.78
+per-block mean deltas (nonempty set, n=7761): simul in +0.538 out -0.546; attack in -0.584 out +0.784
+semibreve set per-block means: attack 2.695 2.167 2.791 (in -0.527 out +0.623); simul 2.248 2.707 2.258 (in +0.459 out -0.448)

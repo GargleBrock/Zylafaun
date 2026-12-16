@@ -1,0 +1,27 @@
+rows 26519: written 25499, hidden-by-restrike 1020; motet rows 57
+== written reading
+   all                    n=25499  sung-moving 73.23  sung-same-pitch 16.06  rest-entered 10.35  opening 0.00  | sung (moving+same) 89.290
+   cadential              n=17074  sung-moving 70.96  sung-same-pitch 17.52  rest-entered 11.17  opening 0.00  | sung (moving+same) 88.474
+   body                   n= 8425  sung-moving 77.85  sung-same-pitch 13.09  rest-entered 8.68  opening 0.00  | sung (moving+same) 90.944
+   outer-top              n=    0  sung-moving 0.00  sung-same-pitch 0.00  rest-entered 0.00  opening 0.00  | sung (moving+same) 0.000
+   internal               n=    0  sung-moving 0.00  sung-same-pitch 0.00  rest-entered 0.00  opening 0.00  | sung (moving+same) 0.000
+   outer-bottom           n=    0  sung-moving 0.00  sung-same-pitch 0.00  rest-entered 0.00  opening 0.00  | sung (moving+same) 0.000
+== combined reading (written + hidden)
+   all                    n=26519  sung-moving 72.06  sung-same-pitch 15.68  rest-entered 11.88  opening 0.00  | sung (moving+same) 87.737
+   sung 23267 of 26519 = 87.7371%; rest-entered 3150 = 11.8783%; opening 0
+== motet exclusion and half-scale simulation
+   without the motet: sung 87.7371% (n=26462)
+   motet GapTicks 0: sung-moving=36 sung-same-pitch=14
+   motet GapTicks 384-767: rest-entered=2
+   motet GapTicks 768+: rest-entered=5
+   motet rest-entered rows with a one-crotchet rest (would read as sung at half scale): 0 -> sung share would be 87.7371%
+   motet written rows: cadential 34, body 19
+== rest-entered share by position (combined reading)
+   deciles: 30.33 19.32 16.41 13.70 13.51 15.36 12.80 10.86 5.74 8.67   (n: 798 1273 1645 1795 1791 2631 2696 2881 4917 4974)
+   buckets: 0-2=32.04 (273/852) 2-4=40.82 (20/49) 4-8=6.21 (509/8193) 8+=13.74 (2260/16443)
+   buckets with the motet at half scale: 0-2=32.04 (273/852) 2-4=31.75 (20/63) 4-8=6.21 (509/8194) 8+=13.76 (2260/16428)
+   motet rows in today's bucket '0-2': rest-entered=2
+   motet rows in today's bucket '4-8': sung-moving=10 sung-same-pitch=4
+   motet rows in today's bucket '8+': rest-entered=5 sung-moving=26 sung-same-pitch=10
+== the 49 preparations of the 2-4 bucket by entry class
+   rest-entered=20 sung-moving=26 sung-same-pitch=3

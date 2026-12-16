@@ -1,0 +1,15 @@
+cadence rows: 71251 (motet 112); Susp values: FourThree=15207 None=44718 SevenSix=9278 TwoThree=2048
+all                rows  71251 (54.0 per 1,319; 54.1 per 1316 having any)  distinct ticks  64232 (48.7 per 1,319; 48.8 per 1316)
+evaded_any         rows  16727 (12.7 per 1,319; 13.3 per 1260 having any)  distinct ticks  13148 (10.0 per 1,319; 10.4 per 1260)
+full_stop          rows    141 (0.1 per 1,319; 1.6 per 90 having any)  distinct ticks    129 (0.1 per 1,319; 1.4 per 90)
+movement_final     rows   1349 (1.0 per 1,319; 1.0 per 1315 having any)  distinct ticks   1315 (1.0 per 1,319; 1.0 per 1315)
+phrase_final       rows  17667 (13.4 per 1,319; 13.5 per 1309 having any)  distinct ticks  16949 (12.8 per 1,319; 12.9 per 1309)
+susp_evaded        rows  16727 (12.7 per 1,319; 13.3 per 1260 having any)  distinct ticks  13148 (10.0 per 1,319; 10.4 per 1260)
+susp_incl_evaded   rows  26533 (20.1 per 1,319; 20.4 per 1299 having any)  distinct ticks  22952 (17.4 per 1,319; 17.7 per 1299)
+susp_not_evaded    rows   9806 (7.4 per 1,319; 7.7 per 1276 having any)  distinct ticks   9804 (7.4 per 1,319; 7.7 per 1276)
+all                median span 0.50 bars (n=64232 spans incl. the opening span)
+susp_incl_evaded   median span 1.75 bars (n=22952 spans incl. the opening span)
+susp_not_evaded    median span 4.00 bars (n=9804 spans incl. the opening span)
+phrase_final       median span 2.75 bars (n=16949 spans incl. the opening span)
+positional_arrivals.csv: Evaded True 16633 False 9806; motet True 36 False 20
+span ends that are resolved suspension arrivals: 9804; not: 0

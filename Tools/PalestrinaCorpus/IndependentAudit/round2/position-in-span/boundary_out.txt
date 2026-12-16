@@ -1,0 +1,33 @@
+== phrase entries (positional_entries.csv, tick column Tick): 45297 rows in movements with spans, 1369 at an interior boundary tick
+   convention A  reproduces decile+bucket on  44431 of  45297 rows (decile alone  44433, bucket alone  44431)
+   convention B  reproduces decile+bucket on  44732 of  45297 rows (decile alone  44733, bucket alone  44732)
+   convention S  reproduces decile+bucket on  45297 of  45297 rows (decile alone  45297, bucket alone  45297)
+   convention S2 reproduces decile+bucket on  44621 of  45297 rows (decile alone  44622, bucket alone  44621)
+   boundary rows by the file's direction: end => 804, next => 565
+   distinct boundary ticks carrying such rows: 1244; all rows to the ENDING span: 723; all to the NEXT span: 521; MIXED within one tick: 0; undecidable: 0
+   rows per boundary tick: 1 => 1133, 2 => 101, 3 => 6, 4 => 4
+== crotchet episodes (positional_crotchet_episodes.csv, tick column StartTick): 20680 rows in movements with spans, 730 at an interior boundary tick
+   convention A  reproduces decile+bucket on  20199 of  20680 rows (decile alone  20201, bucket alone  20199)
+   convention B  reproduces decile+bucket on  20376 of  20680 rows (decile alone  20376, bucket alone  20376)
+   convention S  reproduces decile+bucket on  20680 of  20680 rows (decile alone  20680, bucket alone  20680)
+   convention S2 reproduces decile+bucket on  20338 of  20680 rows (decile alone  20338, bucket alone  20338)
+   boundary rows by the file's direction: end => 426, next => 304
+   distinct boundary ticks carrying such rows: 702; all rows to the ENDING span: 412; all to the NEXT span: 290; MIXED within one tick: 0; undecidable: 0
+   rows per boundary tick: 1 => 674, 2 => 28
+== suspension preparations (dissonance tick) (positional_suspension_preparations.csv, tick column DissonanceTick): 26519 rows in movements with spans, 999 at an interior boundary tick
+   convention A  reproduces decile+bucket on  25865 of  26519 rows (decile alone  25871, bucket alone  25865)
+   convention B  reproduces decile+bucket on  26136 of  26519 rows (decile alone  26139, bucket alone  26136)
+   convention S  reproduces decile+bucket on  26519 of  26519 rows (decile alone  26519, bucket alone  26519)
+   convention S2 reproduces decile+bucket on  26015 of  26519 rows (decile alone  26019, bucket alone  26015)
+   boundary rows by the file's direction: end => 616, next => 383
+   distinct boundary ticks carrying such rows: 998; all rows to the ENDING span: 616; all to the NEXT span: 382; MIXED within one tick: 0; undecidable: 0
+   rows per boundary tick: 1 => 997, 2 => 1
+== suspension preparations (preparation onset) (positional_suspension_preparations.csv, tick column PreparationOnset): 26519 rows in movements with spans, 106 at an interior boundary tick
+   convention A  reproduces decile+bucket on  13850 of  26519 rows (decile alone  14621, bucket alone  24909)
+   convention B  reproduces decile+bucket on  13802 of  26519 rows (decile alone  14573, bucket alone  24814)
+   convention S  reproduces decile+bucket on  13815 of  26519 rows (decile alone  14587, bucket alone  24848)
+   convention S2 reproduces decile+bucket on  13827 of  26519 rows (decile alone  14598, bucket alone  24868)
+   boundary rows by the file's direction: end => 1, next => 41, other(1) => 27, other(2) => 17, other(3) => 10, other(5) => 10
+   distinct boundary ticks carrying such rows: 105; all rows to the ENDING span: 1; all to the NEXT span: 104; MIXED within one tick: 0; undecidable: 0
+   rows per boundary tick: 1 => 104, 2 => 1
+== boundary ticks seen in more than one file: same direction 217, different direction 0

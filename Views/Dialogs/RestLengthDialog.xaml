@@ -1,0 +1,24 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.RestLengthDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+    xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+    Width="360" SizeToContent="Height"
+    Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+    DialogTitle="Rest Lengths">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <controls:RestLengthEditorControl x:Name="Editor" Grid.Row="0" Margin="-2,0"/>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,1,1">
+            <Button Content="OK" Click="OK_Click" Padding="10,4" Margin="0,0,8,0" IsDefault="True"/>
+            <Button Content="Cancel" Click="Cancel_Click" Padding="10,4" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

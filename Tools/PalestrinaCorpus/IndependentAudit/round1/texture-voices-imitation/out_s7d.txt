@@ -1,0 +1,11 @@
+total sounding ticks 92209728
+a: interruption run <= 192           tolerant blocks 13592, span share 46.75%, net triad share 41.50%, median span 14 q
+b: interruption run < 192            tolerant blocks 9099, span share 25.96%, net triad share 25.92%, median span 11 q
+c: each non-T slice <= 192           tolerant blocks 14640, span share 58.20%, net triad share 47.43%, median span 14 q
+d: interruption run <= 384           tolerant blocks 11257, span share 66.89%, net triad share 52.72%, median span 20 q
+e: interruption run <= 96 (a fusa)   tolerant blocks 9097, span share 25.95%, net triad share 25.92%, median span 11 q
+f: run <= 192, never bridge silence  tolerant blocks 13592, span share 46.75%, net triad share 41.50%, median span 14 q
+g: run <= 192, block if net triad >= breve tolerant blocks 11898, span share 43.73%, net triad share 39.16%, median span 14 q
+h: run <= 192, non-T slices only (silence not counted) tolerant blocks 13592, span share 46.75%, net triad share 41.50%, median span 14 q
+i: exactly one non-T slice <= 192 between T slices tolerant blocks 13560, span share 45.83%, net triad share 40.84%, median span 13 q
+m: run <= 192 of X-class slices only tolerant blocks 13337, span share 45.43%, net triad share 40.50%, median span 13 q

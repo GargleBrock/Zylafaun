@@ -1,0 +1,412 @@
+﻿using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Zylafaun.Services.Infrastructure.StochasticChant.Core;
+using Zylafaun.Services.Settings;
+
+namespace Zylafaun.Views.Help;
+
+/// <summary>
+/// The house help card: what a control gets instead of a plain WPF tooltip
+/// when one line of text is not enough room to say what it does. Authored on the
+/// control itself in XAML —
+/// <c>help:HelpCard.Title="+Division"</c> and
+/// <c>help:HelpCard.Text="…"</c> — and shown as an
+/// <see cref="HelpCardWindow"/> card when the pointer rests on the control.
+///
+/// Behavior, in order:
+/// the pointer entering the control starts a <see cref="ShowDelayMilliseconds"/>
+/// wait; the card then appears under the control and holds, then fades and closes by
+/// itself; the pointer moving off the control closes it after a short grace period,
+/// which is the time the user has to move onto the card instead; the pointer resting
+/// ON the card stops the fade; and clicking the card pins it, after which it stays
+/// until it is clicked a second time or its control is used. Each tip carries a
+/// "Don't show this tip again" checkbox.
+///
+/// Using the control takes the card away at once — a mouse button pressed on it, or
+/// Space or Enter while it holds the keyboard, closes the card and cancels a card
+/// that was still waiting to appear. The user who has acted on the control no longer
+/// needs to be told what it does. This reaches a PINNED card too, but only the card
+/// pinned from that same control; one pinned from a different control is not that
+/// control's business and stays. A pinned card is otherwise ended by a further click
+/// on it; the card carries no close control of its own.
+///
+/// Setting <see cref="TextProperty"/> on an element also turns off that element's
+/// plain WPF tooltip, so a control converted from <c>ToolTip=</c> to an explanation
+/// tip never shows both.
+///
+/// Setting the text on a panel covers everything inside it, since the pointer
+/// entering a child is also the pointer entering the panel.
+///
+/// This is presentation only. It is the drawer help system's near neighbor
+/// (<see cref="ElementExplanation"/>, which the drop-bar "?" assembles into its
+/// control list) but a separate thing: that one lists every control in a drawer on
+/// demand, this one answers for one control under the pointer.
+/// </summary>
+public static class HelpCard
+{
+    /// <summary>How long the pointer must rest on a control before its tip appears.</summary>
+    public const int ShowDelayMilliseconds = 250;
+
+    /// <summary>
+    /// How long after the pointer leaves the control the tip waits before closing —
+    /// the time the user has to move the pointer onto the card itself.
+    /// </summary>
+    public const int LeaveGraceMilliseconds = 400;
+
+    // ── Attached properties ────────────────────────────────────────────────
+
+    /// <summary>Short bold heading shown above the text. Optional.</summary>
+    public static readonly DependencyProperty TitleProperty =
+        DependencyProperty.RegisterAttached("Title", typeof(string), typeof(HelpCard),
+            new PropertyMetadata(string.Empty));
+
+    public static string GetTitle(DependencyObject element) => (string)element.GetValue(TitleProperty);
+    public static void SetTitle(DependencyObject element, string value) => element.SetValue(TitleProperty, value);
+
+    /// <summary>
+    /// The explanation, in plain language, as long as it needs to be. It wraps;
+    /// write <c>&amp;#10;</c> where a line break is wanted. Setting this is what
+    /// gives the element its tip.
+    /// </summary>
+    public static readonly DependencyProperty TextProperty =
+        DependencyProperty.RegisterAttached("Text", typeof(string), typeof(HelpCard),
+            new PropertyMetadata(string.Empty, OnTextChanged));
+
+    public static string GetText(DependencyObject element) => (string)element.GetValue(TextProperty);
+    public static void SetText(DependencyObject element, string value) => element.SetValue(TextProperty, value);
+
+    /// <summary>
+    /// Key this tip is remembered under when the user checks "Don't show this tip
+    /// again". Optional: with none set, a key is derived from the tip's own title
+    /// and text, which is stable for as long as that text is. Set one explicitly
+    /// when the suppression must survive a rewording of the text.
+    /// </summary>
+    public static readonly DependencyProperty SuppressionKeyProperty =
+        DependencyProperty.RegisterAttached("SuppressionKey", typeof(string), typeof(HelpCard),
+            new PropertyMetadata(string.Empty));
+
+    public static string GetSuppressionKey(DependencyObject element) => (string)element.GetValue(SuppressionKeyProperty);
+    public static void SetSuppressionKey(DependencyObject element, string value) => element.SetValue(SuppressionKeyProperty, value);
+
+    /// <summary>
+    /// Marks a card whose text the code REGENERATES from what its surface is
+    /// showing (a context-specific card, D292 — the Annotations tab is the
+    /// first). Such a card offers no ✎ edit button: its words live in the
+    /// code that builds them, not in any XAML attribute an edit could be
+    /// written into, and the next regeneration would overwrite an edit anyway.
+    /// A generated card should also carry an explicit SuppressionKey, since
+    /// its varying text would otherwise derive a different key per showing.
+    /// </summary>
+    public static readonly DependencyProperty IsGeneratedProperty =
+        DependencyProperty.RegisterAttached("IsGenerated", typeof(bool), typeof(HelpCard),
+            new PropertyMetadata(false));
+
+    public static bool GetIsGenerated(DependencyObject element) => (bool)element.GetValue(IsGeneratedProperty);
+    public static void SetIsGenerated(DependencyObject element, bool value) => element.SetValue(IsGeneratedProperty, value);
+
+    // ── Turned off for ONE dialog (the DialogLite ⊝ button, ruling D123) ───
+
+    /// <summary>
+    /// A window that can have its help cards turned off. Implemented by
+    /// <c>DialogLiteWindow</c>; the interface is what keeps this file from having to
+    /// know about the dialog chrome.
+    ///
+    /// The switch is PER DIALOG (his ruling, 2026-08-08). A tip is silenced only when
+    /// the window it belongs to has turned its own cards off — which reaches that
+    /// dialog's drawers, since a drawer's content is a descendant of the drawer's bar
+    /// and so of the dialog, and reaches nothing else. Other dialogs, the main window
+    /// and the help window are untouched.
+    /// </summary>
+    public interface IHelpCardHost
+    {
+        bool HelpCardsHidden { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IHelpCardHost"/> a control sits in, or null when it sits in an
+    /// ordinary window. Walks the visual tree and steps out of any popup by way of the
+    /// popup's placement target, so a control in a drop list or context menu is still
+    /// answered for by the dialog it was raised from.
+    /// </summary>
+    private static IHelpCardHost? HostOf(DependencyObject? node)
+    {
+        for (int guard = 0; node != null && guard < 200; guard++)
+        {
+            if (node is IHelpCardHost host) return host;
+
+            DependencyObject? parent = node is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(node)
+                : LogicalTreeHelper.GetParent(node);
+
+            // A popup's content is the root of its own visual tree; cross back to the
+            // control the popup was opened from rather than stopping there.
+            if (parent == null && node is FrameworkElement fe)
+                parent = fe.Parent ?? (fe.TemplatedParent as DependencyObject);
+            if (parent == null && node is FrameworkElement popupChild
+                && LogicalTreeHelper.GetParent(popupChild) is Popup popup)
+                parent = popup.PlacementTarget ?? (DependencyObject?)popup;
+
+            node = parent;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Called by a dialog when it turns its own cards off: any card belonging to THAT
+    /// dialog goes at once, hovering or pinned. Asking not to see a dialog's cards and
+    /// then still looking at one would contradict itself. A card raised from a
+    /// different dialog is not this dialog's business and stays.
+    /// </summary>
+    public static void CloseCardsFor(IHelpCardHost host)
+    {
+        if (host == null) return;
+
+        if (ReferenceEquals(HostOf(_pendingTarget), host))
+        {
+            _showTimer?.Stop();
+            _pendingTarget = null;
+        }
+        if (_hoverTip != null && ReferenceEquals(HostOf(_hoverTarget), host))
+        {
+            StopLeaveTimer();
+            _hoverTip.CloseOnce("this dialog's help cards were turned off");
+        }
+        if (_pinnedTip != null && ReferenceEquals(HostOf(_pinnedTarget), host))
+            _pinnedTip.CloseOnce("this dialog's help cards were turned off");
+    }
+
+    // ── Live state: at most one hovering card and one pinned card ──────────
+
+    // One set per window thread (2026-12-06). The program draws every window on one
+    // thread, so there this is the one set it always was. A test run shows windows on
+    // several threads: with one set for all, a timer made on one thread was started for
+    // a control of another, and its tick touched that control from the wrong thread and
+    // crashed the test host (found when the whole suite aborted after 5,198 tests).
+    [ThreadStatic] private static HelpCardWindow? _hoverTip;
+    [ThreadStatic] private static FrameworkElement? _hoverTarget;
+    [ThreadStatic] private static HelpCardWindow? _pinnedTip;
+    [ThreadStatic] private static FrameworkElement? _pinnedTarget;
+    [ThreadStatic] private static DispatcherTimer? _showTimer;
+    [ThreadStatic] private static DispatcherTimer? _leaveTimer;
+    [ThreadStatic] private static FrameworkElement? _pendingTarget;
+
+    private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement element) return;
+
+        element.MouseEnter -= OnTargetMouseEnter;
+        element.MouseLeave -= OnTargetMouseLeave;
+        element.PreviewMouseDown -= OnTargetActivatedByMouse;
+        element.PreviewKeyDown -= OnTargetActivatedByKey;
+        element.Unloaded -= OnTargetUnloaded;
+
+        if (string.IsNullOrWhiteSpace(e.NewValue as string)) return;
+
+        element.MouseEnter += OnTargetMouseEnter;
+        element.MouseLeave += OnTargetMouseLeave;
+        element.PreviewMouseDown += OnTargetActivatedByMouse;
+        element.PreviewKeyDown += OnTargetActivatedByKey;
+        element.Unloaded += OnTargetUnloaded;
+
+        // The help card replaces the plain tooltip on this control; never both.
+        ToolTipService.SetIsEnabled(element, false);
+    }
+
+    private static void OnTargetMouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (sender is not FrameworkElement element) return;
+
+        StopLeaveTimer();
+        if (ReferenceEquals(_hoverTarget, element)) return;
+
+        _pendingTarget = element;
+        _showTimer ??= new DispatcherTimer(DispatcherPriority.Normal)
+        {
+            Interval = TimeSpan.FromMilliseconds(ShowDelayMilliseconds),
+        };
+        _showTimer.Stop();
+        _showTimer.Tick -= OnShowTimerTick;
+        _showTimer.Tick += OnShowTimerTick;
+        _showTimer.Start();
+    }
+
+    private static void OnShowTimerTick(object? sender, EventArgs e)
+    {
+        _showTimer?.Stop();
+        FrameworkElement? target = _pendingTarget;
+        _pendingTarget = null;
+        if (target == null || !target.IsMouseOver || !target.IsVisible) return;
+        ShowFor(target);
+    }
+
+    private static void OnTargetMouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        _showTimer?.Stop();
+        _pendingTarget = null;
+        if (_hoverTip == null) return;
+
+        _leaveTimer ??= new DispatcherTimer(DispatcherPriority.Normal)
+        {
+            Interval = TimeSpan.FromMilliseconds(LeaveGraceMilliseconds),
+        };
+        _leaveTimer.Stop();
+        _leaveTimer.Tick -= OnLeaveTimerTick;
+        _leaveTimer.Tick += OnLeaveTimerTick;
+        _leaveTimer.Start();
+    }
+
+    private static void OnLeaveTimerTick(object? sender, EventArgs e)
+    {
+        StopLeaveTimer();
+        HelpCardWindow? tip = _hoverTip;
+        if (tip == null) return;
+        // The pointer may have travelled onto the card, or onto the control
+        // again; either keeps it. Otherwise it goes.
+        if (tip.IsPinned || tip.IsMouseOver) return;
+        if (_hoverTarget is { IsMouseOver: true }) return;
+        tip.CloseOnce("the pointer left it");
+    }
+
+    private static void OnTargetActivatedByMouse(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        => OnTargetActivated(sender as FrameworkElement);
+
+    private static void OnTargetActivatedByKey(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key is System.Windows.Input.Key.Space or System.Windows.Input.Key.Enter)
+            OnTargetActivated(sender as FrameworkElement);
+    }
+
+    /// <summary>
+    /// The user has used the control, so its card goes at once — the pinned one as
+    /// well as the hovering one — and a card still waiting on its delay never
+    /// appears. A card pinned from some OTHER control is not this control's business
+    /// and stays.
+    /// </summary>
+    private static void OnTargetActivated(FrameworkElement? element)
+    {
+        _showTimer?.Stop();
+        _pendingTarget = null;
+        StopLeaveTimer();
+        _hoverTip?.CloseOnce("its control was used");
+        if (element != null && ReferenceEquals(_pinnedTarget, element))
+            _pinnedTip?.CloseOnce("its control was used");
+    }
+
+    private static void OnTargetUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement element && ReferenceEquals(_hoverTarget, element))
+            _hoverTip?.CloseOnce();
+    }
+
+    private static void StopLeaveTimer() => _leaveTimer?.Stop();
+
+    private static void ShowFor(FrameworkElement target)
+    {
+        // Silenced only when the dialog this control belongs to has turned its own
+        // cards off. A control in no such dialog is never silenced by this.
+        if (HostOf(target) is { HelpCardsHidden: true }) return;
+
+        string text = GetText(target);
+        if (string.IsNullOrWhiteSpace(text)) return;
+
+        string title = GetTitle(target);
+        string key = GetSuppressionKey(target);
+        if (string.IsNullOrWhiteSpace(key)) key = DeriveKey(title, GlossaryLinkedText.WithoutLinks(text));   // a link changes no word
+        if (InfoDialogSuppression.IsSuppressed(key)) return;
+
+        // ONE card at a time, one instance of it (D293). A pinned card IS the
+        // standing card: hovering the control that raised it raises nothing
+        // more — the card the hover asks for is already on screen. Hovering a
+        // DIFFERENT help-bearing control replaces the pinned card with that
+        // control's card, keeping the total at one.
+        if (_pinnedTip != null)
+        {
+            if (ReferenceEquals(_pinnedTarget, target)) return;
+            _pinnedTip.CloseOnce("another control's card replaced it");
+        }
+
+        _hoverTip?.CloseOnce("another control's card replaced it");
+
+        string suppressionTitle = !string.IsNullOrWhiteSpace(title)
+            ? title
+            : GlossaryLinkedText.WithoutLinks(text) is { Length: > 48 } words ? words[..48] + "…"
+            : GlossaryLinkedText.WithoutLinks(text);
+
+        var tip = new HelpCardWindow(title, text, key, suppressionTitle)
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Owner = Window.GetWindow(target),
+            TraceName = !string.IsNullOrWhiteSpace(title) ? title
+                : !string.IsNullOrWhiteSpace(target.Name) ? target.Name : "tip",
+            // A control inside a popup (the piano roll's keypad) is drawn in a window
+            // that stays above every ordinary window, so a card raised from it must stay
+            // above too, or it opens underneath the popup (his report 2026-10-19).
+            Topmost = IsInsidePopup(target),
+        };
+
+        _hoverTip = tip;
+        _hoverTarget = target;
+
+        // The card can be edited in place while the app runs (his order 2026-08-23):
+        // a saved edit is written into the XAML that authors the tip by the card
+        // itself, and put onto this control here, so the next hover shows the new
+        // words without a rebuild. Offered only where the source folder is reachable.
+        tip.CanEdit = HelpCardSource.IsAvailable && !GetIsGenerated(target);
+        tip.EditSaved += (newTitle, newText) =>
+        {
+            SetTitle(target, newTitle);
+            SetText(target, newText);
+        };
+
+        tip.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_hoverTip, tip)) { _hoverTip = null; _hoverTarget = null; }
+            if (ReferenceEquals(_pinnedTip, tip)) { _pinnedTip = null; _pinnedTarget = null; }
+        };
+        tip.Pinned += (_, _) =>
+        {
+            // A pinned card stops being the hovering card and becomes THE pinned
+            // one; the previous pinned card, if any, goes. The control it belongs
+            // to is remembered so that using that control ends the card.
+            if (ReferenceEquals(_hoverTip, tip)) { _hoverTip = null; _hoverTarget = null; }
+            if (_pinnedTip != null && !ReferenceEquals(_pinnedTip, tip)) _pinnedTip.CloseOnce();
+            _pinnedTip = tip;
+            _pinnedTarget = target;
+        };
+
+        tip.Show();
+        tip.PlaceNear(target);
+        tip.BeginFade(HelpCardWindow.InitialHoldSeconds);
+        TraceLogger.LogInspectorEvent("HelpCard",
+            $"{tip.TraceName}: shown at {tip.Left:F0},{tip.Top:F0} size {tip.ActualWidth:F0}x{tip.ActualHeight:F0}");
+    }
+
+    /// <summary>True when the element is drawn in a popup's own window rather than in an ordinary one.</summary>
+    private static bool IsInsidePopup(Visual target)
+    {
+        try { return PresentationSource.FromVisual(target)?.RootVisual?.GetType().Name == "PopupRoot"; }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// A key derived from the tip's own words — FNV-1a over title and text, in hex.
+    /// Stable across runs and machines, and it changes when the text is rewritten,
+    /// which is the wanted behavior: reworded text is a tip the user has not read.
+    /// </summary>
+    private static string DeriveKey(string title, string text)
+    {
+        const ulong offset = 14695981039346656037;
+        const ulong prime = 1099511628211;
+        ulong hash = offset;
+        foreach (char c in title + " " + text)
+        {
+            hash ^= c;
+            hash *= prime;
+        }
+        return "tip:" + hash.ToString("x16");
+    }
+}

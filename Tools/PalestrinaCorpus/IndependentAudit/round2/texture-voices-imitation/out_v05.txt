@@ -1,0 +1,74 @@
+phrases 45719; with >= 5 notes 43753 (doc 43,753)
+entries 43753; Cluster values: nonneg=43753; motet entries 68
+
+== Finding 1 (imitation part) ==
+points (clusters of >= 2 entries) 7330 (doc 7,330); participating entries 26494 (doc 26,497) = 60.55% of 43753 (doc 60.6); singleton clusters 17259; movements with a point 1296 (doc 1,296); motet participating entries 46
+entries per point median 3 max 28
+lags: n 19164, median 12 (doc 12); counts at 4/8/12/16/20/24: 2829 / 2329 / 2198 / 2053 / 1303 / 1257 (doc 2,826 / 2,330 / 2,195 / 2,053 / 1,301 / 1,256)
+commonest lags: 4=2829, 8=2329, 12=2198, 16=2053, 20=1303, 24=1257, 0=687, 6=675, 28=664, 10=610
+max successive gap 64 quarters (8 bars = 64q; gaps over 64q: 0); max point span 304 quarters
+
+== Finding 15 (rhythm preserved; doc 70.3%) ==
+  successive_first2                75.40% (14449 of 19164)
+  successive_first3                70.32% (13476 of 19164)
+  successive_first3_proportional   70.63% (13536 of 19164)
+  successive_first4                61.36% (11759 of 19164)
+  vs_first_entry_first3            67.80% (12993 of 19164)
+  vs_first_entry_first4            58.98% (11303 of 19164)
+
+== Finding 16 (entry order; doc descending 1,749 / ascending 1,935 / mixed 3,646) ==
+  rank, non-strict, ties in file order: ascending=1935, descending=1749, mixed=3376, single-voice=270
+  rank, non-strict, ties by rank:       ascending=1810, descending=1855, mixed=3395, single-voice=270
+  rank, strict:                         ascending=1875, descending=1672, mixed=3783
+  pitch, non-strict:                    ascending=1790, descending=1667, level=716, mixed=3157
+
+== Finding 14 (detector rule as stated; entries whose first four intervals match no other entry of the point) ==
+  any_other_dir_strict0                entries     0  points     0 of 7330
+  any_other_within_8bars_dir_strict0   entries     0  points     0 of 7330
+  earlier_dir_strict0                  entries    82  points    81 of 7330
+  earlier_dir_zero_wild                entries    82  points    81 of 7330
+  earlier_first3_dir_strict0           entries    36  points    36 of 7330
+  earlier_nodir                        entries    82  points    81 of 7330
+  earlier_within_8bars_dir_strict0     entries    86  points    85 of 7330
+HeadDurs lengths over clustered entries: 4=43753
+motet points today 12 (census row of 2026-08-15 says 12)
+
+== Finding 20 (vintage of subject_head_shapes.csv against today's imitation_entries.csv) ==
+head-shape rows 7330 (doc 7,330); rows whose (File, Cluster) exists today 7330; whose Head is one of that cluster's heads today 7320; whose HeadDurs likewise 7318
+motet rows 12: Head matches today 2, HeadDurs matches today 0
+subject_census rows 1296 (doc 1,296)
+
+== Finding 18 (head ambitus; doc: fourth 39.5, fifth 27.4, <=4 semitones 11.9, octave 3.6, 'sixth' 127) ==
+SpanSemitones disagreeing with the Head's own range: 0
+  span  0 semitones:     6 heads   0.08%
+  span  1 semitones:    39 heads   0.53%
+  span  2 semitones:    39 heads   0.53%
+  span  3 semitones:   452 heads   6.17%
+  span  4 semitones:   337 heads   4.60%
+  span  5 semitones:  2892 heads  39.45%
+  span  6 semitones:   127 heads   1.73%
+  span  7 semitones:  2011 heads  27.44%
+  span  8 semitones:   473 heads   6.45%
+  span  9 semitones:   422 heads   5.76%
+  span 10 semitones:   238 heads   3.25%
+  span 11 semitones:    16 heads   0.22%
+  span 12 semitones:   267 heads   3.64%
+  span 14 semitones:    10 heads   0.14%
+  span 16 semitones:     1 heads   0.01%
+  <= 4: 873 = 11.91%; 5: 39.45%; 7: 27.44%; 5+7: 66.89%; 6: 127; 8+9 (a sixth): 895 = 12.21%; 10+11 (a seventh): 254; 12: 267 = 3.64%; median 5 p10 4 p90 9 max 16
+
+== Finding 17 (opening octave; doc 0.1%, all up) ==
+FirstInterval +12: 9, -12: 1; all first intervals with |i|=12: 10 of 7330 = 0.14%
+
+== Finding 19 (direction balance; doc 'minor thirds and steps are balanced') ==
+intervals 43075 (doc 43,075)
+  | 0|: up     0 down     0  (0.0% up)  share 13.72%
+  | 1|: up  4221 down  5246  (44.6% up)  share 21.98%
+  | 2|: up  9026 down  9240  (49.4% up)  share 42.41%
+  | 3|: up  1947 down  2156  (47.5% up)  share 9.53%
+  | 4|: up   455 down  1204  (27.4% up)  share 3.85%
+  | 5|: up  1501 down   648  (69.8% up)  share 4.99%
+  | 7|: up   508 down   800  (38.8% up)  share 3.04%
+  | 8|: up    35 down     0  (100.0% up)  share 0.08%
+  | 9|: up     1 down     0  (100.0% up)  share 0.00%
+  |12|: up   125 down    50  (71.4% up)  share 0.41%

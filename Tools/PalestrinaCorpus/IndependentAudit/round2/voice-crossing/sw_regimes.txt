@@ -1,0 +1,19 @@
+notes 670523, files 1319, files not contiguous 0, overlap repairs 0
+variant A (opening span wins):
+  after-last-arrival   both     25541376 crossed    3413184  13.36%
+  approach             both     17013504 crossed    2157376  12.68%
+  arrival              both      9809344 crossed    1252032  12.76%
+  body                 both    141952256 crossed   19374240  13.65%
+  none                 both      2049408 crossed     270528  13.20%
+  opening              both     30903552 crossed    3920704  12.69%
+  suspension           both      8696896 crossed    1143072  13.14%
+  after-last-arrival + none folded: 13.35%
+variant B (proximity wins inside opening span):
+  after-last-arrival   both     25541376 crossed    3413184  13.36%
+  approach             both     19329024 crossed    2429824  12.57%
+  arrival              both     11097664 crossed    1423104  12.82%
+  body                 both    141952256 crossed   19374240  13.65%
+  none                 both      2049408 crossed     270528  13.20%
+  opening              both     26121984 crossed    3321952  12.72%
+  suspension           both      9874624 crossed    1298304  13.15%
+  after-last-arrival + none folded: 13.35%

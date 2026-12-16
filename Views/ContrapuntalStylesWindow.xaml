@@ -1,0 +1,504 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.ContrapuntalStylesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:selector="clr-namespace:Zylafaun.Views.Controls.ContrapuntalStyleSelector"
+        xmlns:styletime="clr-namespace:Zylafaun.Views.Controls.StyleTimeline"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Counterpoint Agent Studio"
+        AutoFitContentHeight="True" Width="560" ContentMargin="0"
+        WindowStartupLocation="CenterOwner">
+
+    <dialogs:DialogLiteWindow.Resources>
+        <!-- The house dark scroll bars (CLAUDE.md, "Scroll bars are the house dark scroll
+             bars"): every scroll bar inside this window, the agent search list's and those
+             of the panels in its drawers. -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+
+        <!-- Dark-theme field + label styles for the two control rows below, so the
+             text boxes sit in the theme (soft off-white on dark gray) instead of the
+             raw WPF bright-white-with-black default, and the labels read as light gray
+             rather than black on too-dark a background. Keyed (not implicit) so they
+             touch only the controls that opt in, never the texture panel in the drawer. -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFC8C8C8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <!-- L / S locus buttons: black squares with a 1px border — a little lighter
+             than the background at rest, brighter on hover (still 1px), and held
+             TEAL by code-behind on whichever locus is active. The active highlight
+             is a toggle: it survives focus moving into the search box and only
+             moves when the other locus button is pressed. -->
+        <Style x:Key="LocusButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF000000"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#FF666666"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFBBBBBB"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DarkField" TargetType="TextBox">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="#FFE6E6E6"/>
+            <Setter Property="CaretBrush" Value="#FFE6E6E6"/>
+            <Setter Property="BorderBrush" Value="#3F3F46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="4,1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <!-- Rhythm Studio format: no outer margin — the dropdown bars run edge-to-edge
+         across the window. The naming/saving and deployment controls sit in one
+         inset strip at the TOP; every inset lane carries its own side margins. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top strip: agent naming/saving/loading + deployment. Background kept
+             notably lighter than the black controls on it, so they stand out
+             (user, 2026-07-09: the studio surfaces were too dark for that). -->
+        <Border Grid.Row="0" Background="#FF34343B" BorderBrush="#FF555555"
+                BorderThickness="1" Padding="12,8" Margin="16,16,16,12">
+            <StackPanel>
+                <!-- The agent library row: name the current timeline configuration and
+                     save it as a style agent (left), or find a saved agent (right):
+                     L / S pick the locus (Local / System assets) and bring the Asset
+                     Explorer's Counterpoint Agents folder forward; typing in the box
+                     to their right searches that locus live, listing the closest
+                     matches in a drop-list — clicking one loads it onto the timeline.
+                     S stands right of L, both left of the box (his order 2026-11-07). -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="Agent name" Style="{StaticResource FieldLabel}"
+                               Margin="0,0,6,0"/>
+                    <TextBox Grid.Column="1" x:Name="AgentNameBox" Style="{StaticResource DarkField}"
+                             VerticalAlignment="Center" Height="22"/>
+                    <!-- Icon save button, templated on the Piano Roll button line's
+                         floppy-glyph SaveButton (black square, 1px border, hover). -->
+                    <Button Grid.Column="2" x:Name="SaveAgentButton" Content="&#x1F4BE;" Width="22" Height="22"
+                            Style="{StaticResource LocusButton}" FontSize="12" FontWeight="Normal"
+                            Margin="6,0,4,0" Click="SaveAgent_Click"
+                            help:HelpCard.Title="Save agent"
+                            help:HelpCard.Text="Acts on the agent this window holds: saves it to the library of saved agents under the name in the Agent name box at the left. The agent needs a name there and at least one texture on the texture timeline, or nothing is saved.&#10;&#10;The button is lit teal once an Audit has produced a piece, until the agent is saved."/>
+                    <!-- Clear (D212 fourth amendment, his order 2026-11-11): beside Save, the
+                         piano roll's own Clear glyph; its room comes off the two boxes. It
+                         asks before it empties anything (D212 fifth amendment). -->
+                    <Button Grid.Column="3" x:Name="ClearStudioButton" Content="&#x2205;" Width="22" Height="22"
+                            Style="{StaticResource LocusButton}" FontSize="14" FontWeight="Normal"
+                            Margin="0,0,12,0" Click="ClearStudio_Click"
+                            help:HelpCard.Title="Clear"
+                            help:HelpCard.Text="Acts on everything this window holds: the agent name, the [idiom](glossary:idiom-idiom-context-idiom-resource-idiomorigin) and [style](glossary:style-period-school), the year wheel, the [dissonance](glossary:consonance-consonant-dissonance-dissonant) method, the [interval table](glossary:interval-table), the refinement settings, the texture timeline, the seed, the [cantus firmus](glossary:cantus-firmus-cantus-firmus-c-f-cauda) and the plan settings. All of it goes back to what a newly opened studio shows, in the same place on screen.&#10;&#10;It always asks first: Save &amp; Clear saves the agent to the library and then clears, Clear clears without saving, Cancel leaves the studio as it is. When the studio is already empty there is nothing to clear, and the button does nothing.&#10;&#10;The piece in the piano roll and the agents saved in the library are not touched."/>
+
+                    <Button Grid.Column="4" x:Name="LocalLocusButton" Content="L" Width="20" Height="20"
+                            Style="{StaticResource LocusButton}" Margin="0,0,4,0" Click="LocalLocus_Click"
+                            help:HelpCard.Title="L (local assets)"
+                            help:HelpCard.Text="Acts on the search box to the right of the S button: makes it search the LOCAL assets, the agents stored with this composition, and opens the Counterpoint Agents folder in the Asset Explorer. The lit border shows which of L and S the search box reads.&#10;&#10;No agent is stored locally yet, so with L chosen the search box finds nothing. Choose S to search the saved agents."/>
+                    <Button Grid.Column="5" x:Name="SystemLocusButton" Content="S" Width="20" Height="20"
+                            Style="{StaticResource LocusButton}" Margin="0,0,4,0" Click="SystemLocus_Click"
+                            help:HelpCard.Title="S (system assets)"
+                            help:HelpCard.Text="Acts on the search box to the right of this button: makes it search the SYSTEM assets, the library of saved agents, and opens the Counterpoint Agents folder in the Asset Explorer. The lit border shows which of L and S the search box reads.&#10;&#10;Typing in the search box then lists the saved agents whose names contain the typed text; clicking one loads that agent's settings and texture units into this window's timeline. This button does not save anything; the save button is the disk symbol."/>
+                    <Grid Grid.Column="6">
+                        <TextBox x:Name="AgentSearchBox" Style="{StaticResource DarkField}"
+                                 VerticalAlignment="Center" Height="22"
+                                 TextChanged="AgentSearchBox_TextChanged"
+                                 ToolTip="Type to search the selected locus for a saved agent"/>
+                        <Popup x:Name="AgentSearchPopup" PlacementTarget="{Binding ElementName=AgentSearchBox}"
+                               Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                            <Border Background="#FF000000" BorderBrush="#FF555555" BorderThickness="1"
+                                    MinWidth="{Binding ActualWidth, ElementName=AgentSearchBox}">
+                                <ListBox x:Name="AgentSearchList" MaxHeight="180"
+                                         Background="#FF000000" Foreground="#FFE6E6E6"
+                                         BorderThickness="0" FontSize="12"
+                                         DisplayMemberPath="Name"
+                                         PreviewMouseLeftButtonUp="AgentSearchList_Click"/>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </Grid>
+
+                <!-- Deployment row: run the selected agent live through the blackboard.
+                     The cantus firmus is a chosen store asset, or commissioned automatically
+                     from the Gregorian generator when none is chosen. -->
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="Cantus firmus" Style="{StaticResource FieldLabel}"
+                               Margin="0,0,6,0"/>
+                    <controls:DropList Grid.Column="1" x:Name="CantusFirmusPicker" Height="22"
+                                       VerticalAlignment="Center"
+                                       help:HelpCard.Title="Cantus firmus"
+                                       help:HelpCard.Text="The melody an Audit runs the agent against. '(commission automatically)' has the chant generator write a new chant for each Audit. Every other entry is a melody in the library: chants made by the chant generator, and melodies drawn in the piano roll and saved as melody assets. Melodies without bars (free rhythm) are not listed; the counterpoint agent reads barred melodies only.&#10;&#10;A melody picked here keeps its rhythm as written: an eighth note is a quaver in the piece. Its phrases are told by its rests of a half note or more. No note of a [cantus firmus](glossary:cantus-firmus-cantus-firmus-c-f-cauda) may be shorter than a [quaver](glossary:quaver-eighth-note); when the picked melody holds shorter notes, pressing Audit first asks what is done with them: remove them and close the space, lengthen the whole melody, give their time to the notes before and after, or leave their time empty for you to fill in the piano roll. A chant commissioned automatically keeps its rhythm too; if it holds notes shorter than a quaver, the whole chant is lengthened until its shortest note is a quaver. This applies when the agent's Subject source is Cantus firmus; under the other Subject sources the chant is read in whole notes as the source of the subjects.&#10;&#10;A drawn melody's last note is taken as its [final](glossary:final-finalis). The list follows the library: a melody saved or deleted while this window is open appears or goes at once.&#10;&#10;Click the box to open the list; clicking an entry selects it and closes the list, and a click outside leaves the choice unchanged."/>
+
+                    <TextBlock Grid.Column="2" Text="Seed" Style="{StaticResource FieldLabel}"
+                               Margin="12,0,6,0"/>
+                    <TextBox Grid.Column="3" x:Name="SeedBox" Style="{StaticResource DarkField}"
+                             Width="88" Height="22" VerticalAlignment="Center"
+                             Text="12345"/>
+
+                    <Button Grid.Column="4" x:Name="AuditButton" Content="Audit" Width="72"
+                            Margin="12,0,0,0" Click="Audit_Click"
+                            help:HelpCard.Title="Audit"
+                            help:HelpCard.Text="Acts on the agent currently configured in this window — its textures, style, and refinement settings as they stand, whether or not they have been saved. Runs that agent through the blackboard against the [cantus firmus](glossary:cantus-firmus-cantus-firmus-c-f-cauda) chosen in the row at the left (or one commissioned automatically when none is chosen), using the seed in the Seed box.&#10;&#10;Before anything runs, the definition must be adequate: at least one texture unit in the Textures bar (or a saved agent named in the agent name box), a style chosen in the Idiom/Style bar, and a seed in the Seed box. When any of these is missing, no audit starts — a message lists every missing piece and where to set it.&#10;&#10;With '(commission automatically)' chosen, every click commissions a NEW chant: when the Seed box still holds the seed the last audit used, it advances by one before the run, and the box always shows the seed actually deployed — type an earlier seed back in to hear that chant again. A chant picked from the store is never regenerated: it is used exactly as picked, and the seed stays as typed.&#10;&#10;The result — the piece and its judgment — lands in the Asset Testing lane of the Asset Explorer, and the whole composition is also written as a composition file beside the record, carrying every note's annotation record, its role and provenance, the theme table and the harmonic-tension tags; reopening the record from the lane brings all of that back. Deleting the record deletes its file. Nothing already saved in the assets is touched.&#10;&#10;A long solve can take minutes. While it runs, this button is disabled and the rest of the window stays usable; the result lands when the run finishes, and clicking Audit again does nothing until then.&#10;&#10;After 60 seconds of searching without an answer, a message box asks whether to give the search more time: 'Keep working' grants another 60 seconds each time it is clicked, 'Try a new seed' stops this attempt and starts the next seed, 'Work in amanuensis mode' stops the search and opens what it has written in the Notation with the stuck place marked, where a note can be changed by hand and the search continued, and 'Stop' ends the run — nothing is produced, and no further dialog follows."/>
+
+                    <!-- D212 sixth amendment (his words 2026-11-12): "the studio, rather than
+                         having an Apply Agent, should have a Save Agent button." The Studio
+                         makes agents and audits them; an agent is applied from the piano
+                         roll's cursor lane. The disk symbol beside the name box stays. -->
+                    <Button Grid.Column="5" x:Name="SaveAgentTextButton" Content="Save Agent" Width="104"
+                            Margin="8,0,0,0" Click="SaveAgent_Click"
+                            help:HelpCard.Title="Save Agent"
+                            help:HelpCard.Text="Acts on the agent this window holds: saves it to the library of saved agents under the name in the Agent name box. The agent needs a name there and at least one texture on the texture timeline, or nothing is saved. It does the same as the disk symbol beside the name box.&#10;&#10;A saved agent is applied to music from the piano roll, not from here: mark a span in the roll's cursor lane with Ctrl+click at each end, right-click the lane, and choose Apply agent, then Counterpoint agent. A box there lists the saved agents, with a seed and the source of the subjects."/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Rolled up on open, like every drop bar (ruling 2026-07-16). -->
+        <controls:DropdownBar Grid.Row="1" x:Name="TextureBar" Title="Textures"
+                              HelpTopic="contrapuntal-textures"
+                              DrawerBackground="#FF34343B">
+            <controls:DropdownBar.DrawerContent>
+                <!-- No x:Name: the DropdownBar drawer is its own name scope (MC3093);
+                     the code-behind reaches the panel through TextureBar.DrawerContent. -->
+                <selector:ContrapuntalTexturePanel/>
+            </controls:DropdownBar.DrawerContent>
+        </controls:DropdownBar>
+
+        <!-- Agent dimension 2: the pitch Idiom the agent composes within. The list
+             shows the loaded composition's idiom foundations ordered by weight; the
+             dominant (greatest weight) is preselected. Declared as a SIBLING grid and
+             moved into the bar's drawer in the constructor (MC3093: no x:Name inside
+             a DropdownBar drawer — it owns its own name scope). -->
+        <controls:DropdownBar Grid.Row="2" x:Name="IdiomBar" Title="Idiom/Style"
+                              DrawerContentAlignment="Stretch" HelpTopic="contrapuntal-idiom-style"
+                              DrawerBackground="#FF34343B"/>
+        <Grid x:Name="IdiomContent" Grid.Row="2">
+            <StackPanel Margin="16,8">
+                <!-- One control row above the wheel. Left: the BASE IDIOM the
+                     agent-generator works within (the studio generates counterpoint
+                     AGENTS, not counterpoint — the idiom is chosen here, not read
+                     off a loaded composition). Center: the year under the reticle
+                     (the reticle is centered in the wheel, so the centered year
+                     also sits over it). Right: the STYLE combo listing the styles
+                     under the year cursor — texture-inapplicable styles are
+                     excluded from the list (the wheel keeps them visible, grayed). -->
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="Idiom" Style="{StaticResource FieldLabel}"
+                               Margin="0,0,6,0"/>
+                    <controls:DropList Grid.Column="1" x:Name="BaseIdiomCombo" Height="22" Width="190"
+                              VerticalAlignment="Center"
+                              help:ElementExplanation.Label="Idiom"
+                              help:ElementExplanation.Text="The base idiom the agent composes within. The studio builds counterpoint agents, so the idiom is chosen here rather than read off a loaded composition. Two idioms are listed: Diatonic Modality, the working idiom this window's styles, textures and audits all serve; and 12-Tone Row, which is not connected to the counterpoint agent yet — choosing it offers Motivic (a stub that says so when clicked) and Serial (grayed; nothing exists behind that name), and no audit can deploy it."/>
+
+                    <TextBlock Grid.Column="2" x:Name="YearLabel" Style="{StaticResource FieldLabel}"
+                               FontSize="11" HorizontalAlignment="Center"/>
+
+                    <TextBlock Grid.Column="3" Text="Style" Style="{StaticResource FieldLabel}"
+                               Margin="0,0,6,0"/>
+                    <!-- D546 second amendment, taken into the Studio 2026-12-12 (C155 ninth
+                         amendment; his "Counterpoint Agent Studio still has this substyle
+                         field. Fix that."): there is no Substyle list. The Style list holds
+                         styles and style categories; a category (Late Renaissance polyphony)
+                         is an entry marked ▸ that opens a second list beside it with the
+                         category's styles (Palestrina; Byrd and Lassus greyed), and the style
+                         picked there shows in this box. The box shows the list's PickedEntry
+                         (SubmenuPickIsValue), which the code sets for a style of the list
+                         itself too: see StyleShown and StyleLabel in the code-behind. -->
+                    <controls:DropList Grid.Column="4" x:Name="StyleCombo" Height="22" Width="200"
+                              VerticalAlignment="Center"
+                              SubmenuPickIsValue="True"
+                              SelectionChanged="StyleCombo_SelectionChanged"
+                              SubmenuEntryPicked="StyleCombo_SubmenuEntryPicked"
+                              help:ElementExplanation.Label="Style"
+                              help:ElementExplanation.Text="Lists the styles under the wheel's year cursor. It holds styles and style categories: a category, marked ▸, opens a second list beside it with its styles, and the style picked there is shown in the box. Late Renaissance polyphony is a category holding Palestrina, Byrd and Lassus; Byrd and Lassus are grey and cannot be picked yet. Styles that suit none of the textures on the timeline are left out of the list (the wheel keeps them visible, grayed). Choosing one names it on the Configure Style Refinement bar below and, for a style with a researched settings preset, loads that preset's dissonance method, interval table and baseline slider values into the refinement drawer — a starting point you then adjust freely. The style chosen here is the style an Audit deploys; scrubbing the wheel past the chosen style's period clears the choice, and an audit refuses to run until a style is chosen again. With the 12-Tone Row idiom chosen the list is Motivic and Serial instead: Serial is grayed, and Motivic is a stub — clicking it reports that it is not connected here yet and selects nothing."/>
+                </Grid>
+
+                <!-- The style-period wheel (Diatonic Modality first): a stack of
+                     borderless lanes; each style occupies its allocated lane and
+                     scrolls through it as the dates scrub. The magenta reticle
+                     marks the current year; concurrent styles legitimately sit
+                     under it together. Scrub by the thumb wheel at the right,
+                     the mouse wheel, or by dragging the lane surface. -->
+                <Border BorderBrush="#FF555555" BorderThickness="1" Background="#FF1E1E22">
+                    <styletime:StyleTimelineControl x:Name="StyleTimeline"
+                              help:ElementExplanation.Label="Style-period wheel"
+                              help:ElementExplanation.Text="A stack of lanes, one per style, each spanning its historical dates. The magenta reticle marks the current year — concurrent styles legitimately sit under it together, and the centered year readout above names it. Scrub with the thumb wheel at the right, the mouse wheel, or by dragging the lane surface."/>
+                </Border>
+
+                <!-- Ruling C155 first amendment (2026-11-24): the style library is a window
+                     of its own, opened from both studios. Here it is opened from under
+                     the wheel, at the right; it shows the style picked in the Style list. -->
+                <Button x:Name="StyleLibraryButton" Content="Style Library" Width="120" Height="22"
+                        HorizontalAlignment="Right" Margin="0,8,0,0"
+                        Click="StyleLibraryButton_Click"
+                        help:HelpCard.Title="Style Library"
+                        help:HelpCard.Text="Opens the Style Library window: the [styles](glossary:style-period-school) the program holds values for, and every value of the style picked in the Style list above (with Late Renaissance [polyphony](glossary:polyphony-polyphonic) picked, [Palestrina](glossary:palestrina)'s).&#10;&#10;A value changed there is the style's value from then on, for every agent of that style that has not changed that value itself. This window's Configure Style Refinement bar then shows the new value where you had not moved it.&#10;&#10;With no style picked, the library opens on its first style."/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Style refinement: an edge-to-edge drop bar exposed only while the
+             Idiom/Style bar is open (its visibility is driven from IdiomBar.IsOpen
+             in code-behind). Its title tracks the style currently selected in the
+             Style combo. Its drawer is the HOME for the controls that refine the
+             style of the agent — first group: dissonance treatment. No x:Name
+             on the panel (MC3093: the drawer is its own name scope); code-behind
+             reaches it through ConfigureStyleBar.DrawerContent. -->
+        <controls:DropdownBar Grid.Row="3" x:Name="ConfigureStyleBar"
+                              Title="Configure Style Refinement" DrawerContentAlignment="Stretch"
+                              HelpTopic="contrapuntal-style-refinement"
+                              DrawerBackground="#FF34343B">
+            <controls:DropdownBar.DrawerContent>
+                <selector:StyleRefinementPanel/>
+            </controls:DropdownBar.DrawerContent>
+        </controls:DropdownBar>
+
+        <!-- The two phrase planners' user-settable values (rulings C20.5/C20.6 —
+             the playground: every plan value is data with a practice default).
+             The controls read and write CounterpointPlanSettings.Current, which
+             the deployment reads at every solve; the values are session-scoped
+             and are NOT part of the saved agent definition. Declared as a
+             SIBLING grid and moved into the bar's drawer in the constructor
+             (MC3093: no x:Name inside a DropdownBar drawer). -->
+        <controls:DropdownBar Grid.Row="4" x:Name="PlanSettingsBar"
+                              Title="Cadence &amp; Imitation Plans"
+                              HelpTopic="contrapuntal-plan-settings"
+                              DrawerBackground="#FF34343B"/>
+        <Grid x:Name="PlanSettingsContent" Grid.Row="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <!-- Ruling C73 (2026-08-28): the Subject source drop list — the
+                 four approaches of the repertory as a CATEGORICAL choice —
+                 replaces the C38 C.F. Freedom dial that stood in this row.
+                 Since C125 (2026-11-09) the pick alone governs the engine
+                 (Chant paraphrase = the free-fabric mode; Cantus firmus =
+                 the chant as given); Polyphonic model and Free invention
+                 are listed but not yet connected (LOOSE_ENDS row 0el). -->
+            <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal"
+                        Margin="16,8,8,0" HorizontalAlignment="Left"
+                        help:ElementExplanation.Label="Subject source"
+                        help:ElementExplanation.Text="Where the piece's imitation subjects come from — the four approaches of the repertory (ruling C73). 'Chant paraphrase' is the free-fabric mode: the form planner draws the points of imitation ('Form points' below sets how many) and the chant serves only as the source the subjects derive from. 'Cantus firmus': the chant sounds exactly as it stands as one of the requested voices, its own phrases setting the form and the cadence goals. 'Polyphonic model' and 'Free invention' are listed but not yet connected — picking one changes nothing yet. Not read while 'Writing technique' (at the right) stands at 'By length pitch together'. Saved and restored with the agent (ruling C67).">
+                <TextBlock Text="Subject source" Style="{StaticResource FieldLabel}"
+                           Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <controls:DropList x:Name="SubjectSourceList" Width="130" Height="22"
+                                   VerticalAlignment="Center"
+                                   help:HelpCard.Title="Subject source"
+                                   help:HelpCard.Text="Acts on every FLORID Audit run from this studio — NOT on any agent already saved in the assets (a saved agent's stored value changes only when you press the save button, the disk symbol), and not on a species realization, which always keeps the chant as given. The entry names where the piece's imitation subjects come from — the four approaches of the repertory (ruling C73). It is not read while the 'Writing technique' list at its right stands at 'By length pitch together': that technique always takes the melody as the source of the subjects.&#10;&#10;'Chant paraphrase' — the starting value — is the free-fabric mode (rulings C41/C42): the form planner draws the whole piece as a planned sequence of [points of imitation](glossary:imitation-point-of-imitation-subject-fugal), the 'Form points' box below sets how many, each point's own length is drawn from the corpus tables, and the chant serves only as the source the subjects are derived from. 'Cantus firmus': the chant sounds exactly as it stands as one of the requested voices, its own phrases setting the form and the [cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) goals, single tones changed only as a last resort where the search cannot progress — each change one line in the Inspector log.&#10;&#10;'Polyphonic model' (subjects taken from an existing polyphonic work) and 'Free invention' (subjects composed outright) are NOT YET CONNECTED: picking either changes nothing in the next Audit — the run keeps behaving as the last connected pick until those approaches are built.&#10;&#10;Clicking an entry selects it and closes the list; a click outside leaves the value unchanged. Takes effect on the next Audit. Saved with the agent (ruling C67): the save button (the disk symbol) writes the current value into the agent being saved, and loading an agent restores its stored value. An agent saved in the era of the old C.F. Freedom slider shows 'Chant paraphrase' where it stored complete freedom and 'Cantus firmus' anywhere else, and keeps its stored degree of chant-holding until you pick an entry yourself."/>
+            </StackPanel>
+            <!-- Ruling C154 (2026-11-23): the Writing technique drop list (the
+                 writing techniques of ruling C122). 'By rhythm figure first' is the first
+                 technique; 'By length pitch together', the starting value (C154 third
+                 amendment, 2026-12-13), is the
+                 test program's melody-as-source writing carried into the app
+                 (Services/Composing/ByLengthPitchTogetherWriting.cs). -->
+            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal"
+                        Margin="8,8,16,0" HorizontalAlignment="Left"
+                        help:ElementExplanation.Label="Writing technique"
+                        help:ElementExplanation.Text="How the voices of an Audit run are written (rulings C122 and C154). 'By rhythm figure first': the form planner draws the points of imitation and each voice takes one rhythm figure at every whole note of the plan's line. 'By length pitch together', the starting value: the piece's plan is cut from the melody itself, the melody is not heard, and each note takes its length and its pitch together at the values fitted to Palestrina's movements for the piece's mode. Both write the top voice whole, then the bottom voice whole, then the inner voices together. 'By length pitch together' generates a new piece from the Audit button. Applied to a span of a score from the piano roll, it takes the melody standing in the span as its melody: there the melody sounds and is not changed, and the other voices are generated against it (ruling C168). Saved and restored with the agent.">
+                <TextBlock Text="Writing technique" Style="{StaticResource FieldLabel}"
+                           Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <controls:DropList x:Name="WritingTechniqueList" Width="180" Height="22"
+                                   VerticalAlignment="Center"
+                                   help:HelpCard.Title="Writing technique"
+                                   help:HelpCard.Text="Acts on every Audit run from this studio — NOT on any agent already saved in the assets (a saved agent's stored value changes only when you press the save button, the disk symbol). The entry names how the voices are written (rulings C122 and C154). Both entries write the voices in the same order: the top voice whole, then the bottom voice whole, then the inner voices together.&#10;&#10;'By rhythm figure first' is the writing this studio did before the list existed: the form planner draws the [points of imitation](glossary:imitation-point-of-imitation-subject-fugal), the plan's line is in whole notes, and each voice takes one rhythm figure at every whole note of that line.&#10;&#10;'By length pitch together' — the starting value: the piece's plan is cut from the melody itself — the chant commissioned for the Audit, or the melody chosen in the Cantus firmus list at the top of the window. The plan's sections are the melody's own; each section's subject is the section's first notes, and each section closes on the melody's note there. The melody is NOT heard and is no voice of the finished piece. In the freely written bars each note takes its length and its pitch together. The note lengths, the moves from note to note, the [suspensions](glossary:suspension) and the other [dissonances](glossary:consonance-consonant-dissonance-dissonant) stand at the values fitted to [Palestrina](glossary:palestrina)'s movements for the piece's [mode](glossary:modal-mode-modality-church-mode); each of the eight modes (the four [authentic](glossary:authentic-mode-plagal) and the four plagal) has its own values.&#10;&#10;While 'By length pitch together' is selected these are not read: 'Subject source', 'Form points' and 'Voice window reach (semitones)' in this bar, and three rows of the Weights — 'Consonant fourth (share withheld)', 'Passing crotchet, weak minim (share withheld)' and 'Ascending passing minim (share refused)' — for which the technique carries its own values by mode.&#10;&#10;'By length pitch together' writes a new piece from the Audit button only. An agent saved with 'By length pitch together' and applied to a span from the piano roll takes the melody standing in the span as its melody: there the melody sounds and is not changed, and the generated voices are placed against it on new staves (ruling C168).&#10;&#10;Clicking an entry selects it and closes the list; a click outside leaves the value unchanged. Takes effect on the next Audit. Saved with the agent: the save button (the disk symbol) writes the current value into the agent being saved, and loading an agent restores its stored value. An agent saved before this list existed loads as 'By rhythm figure first'."/>
+                <!-- TEMPORARY (ruling C165 sixth amendment, 2026-12-02, his "A temporary
+                     Dropbox with options for 12, 16, or 24 we're auditing before we make a
+                     decision"): the least number of given notes a stretch needs for a limit of
+                     its own. Removed once he has decided. Not saved with anything. -->
+                <TextBlock Text="Least given notes of a stretch" Style="{StaticResource FieldLabel}"
+                           Margin="16,0,8,0" VerticalAlignment="Center"/>
+                <controls:DropList x:Name="LeastGivenNotesList" Width="56" Height="22"
+                                   VerticalAlignment="Center"
+                                   help:HelpCard.Title="Least given notes of a stretch (temporary)"
+                                   help:HelpCard.Text="TEMPORARY: this list stands here until the number is decided by ear; it is then removed (ruling C165 sixth amendment). It is read where 'Writing technique', at its left, stands at 'By length pitch together' and a melody is chosen in the Cantus firmus list at the top of the window.&#10;&#10;Before an Audit run the agent reads the chosen melody and changes none of its notes (ruling C165). It finds the melody's ordinary note: the shortest note length that at least half of its notes do not exceed. That length is the limit, or a quarter note where the ordinary note is longer. The generated voices take the limit as their quarter note: against a melody whose ordinary note is an eighth note they are generated in notes half as long. A melody in chant note lengths with a quarter note as its limit is treated as before, and nothing is asked.&#10;&#10;For any other melody a dialog opens at each rest of a whole note or longer, counted in the melody's own ordinary note. There you choose whether the melody sounds through the rest or has left at it. Where it has left, the passage is divided into stretches, and each stretch takes a limit from the notes that begin in it. A stretch with fewer given notes than the number chosen in this list keeps the limit of the stretch before it. With 12 a short stretch in quicker notes takes a limit of its own sooner; with 24, later.&#10;&#10;Clicking an entry selects it and closes the list; a click outside leaves the value unchanged. Takes effect on the next Audit. The value is not saved: it stands at 16 each time the program starts."/>
+            </StackPanel>
+            <!-- Rulings C37.2/C42 (2026-08-11): the free-fabric length
+                 authority — how many points of imitation the form planner
+                 draws when the Subject source is Chant paraphrase (the
+                 free-fabric mode). Read under no other approach; the
+                 chant's phrases set the form there. -->
+            <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal"
+                        Margin="16,8,8,0" HorizontalAlignment="Left"
+                        help:ElementExplanation.Label="Form points"
+                        help:ElementExplanation.Text="How many points of imitation the form planner draws when the Subject source above stands at Chant paraphrase — the free-fabric piece's whole length authority, each point's own length drawn from the corpus tables. It changes nothing under any other Subject source, where the chant's phrases set the form.">
+                <TextBlock Text="Form points" Style="{StaticResource FieldLabel}"
+                           Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <!-- C112 first amendment (2026-11-04): a typed number, not a
+                     list — his "just a point number entry would be fine";
+                     whole numbers, floor 1, no ceiling. -->
+                <TextBox x:Name="FormPointsBox" Style="{StaticResource DarkField}"
+                         Width="40" Height="22" VerticalAlignment="Center"
+                         LostFocus="FormPointsBox_LostFocus" KeyDown="FormPointsBox_KeyDown"
+                         help:HelpCard.Title="Form points"
+                         help:HelpCard.Text="Acts on every Audit run from this studio whose Subject source (above) stands at Chant paraphrase — the free-fabric mode (rulings C41/C42), where the chant is only the source of subjects and the piece's length comes from this number: the form planner draws this many [points of imitation](glossary:imitation-point-of-imitation-subject-fugal), each point's own length drawn from [Palestrina](glossary:palestrina)'s distances between [cadences](glossary:cadence-cadential-cadence-pattern-cadential-turn) (ruling C112: a median of seven [semibreves](glossary:semibreve-whole-note), so six points make about fifty-five semibreves of music); most boundaries between points elide (ruling C72) and the rest carry one semibreve of breath (ruling C46). Under any other Subject source this box changes nothing — the chant's phrases set the form there.&#10;&#10;Type a whole number, 1 or more; there is no upper limit. The value is read when you leave the box or press Enter — an entry that is not a whole number of 1 or more is put back to the value in force — and takes effect on the next Audit. A fresh agent starts at 6. Saved with the agent (ruling C67): the save button (the disk symbol) writes the current value into the agent being saved, and loading an agent restores its stored value."/>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal"
+                        Margin="8,8,16,0" HorizontalAlignment="Left"
+                        help:ElementExplanation.Label="Voice window reach (semitones)"
+                        help:ElementExplanation.Text="When the Subject source above stands at Cantus firmus: how many semitones a florid free voice's register window reaches beyond the chant's extremes; each additional voice on the same side sits that much further out. Smaller numbers make the whole texture narrower. The starting value is the style's proper width (ruling C22); 9 was the old fixed value. Under Chant paraphrase this box changes nothing: each piece draws every voice's range from the ranges Palestrina's parts keep against the mode's final (ruling C62). Applies to florid realizations only — note-against-note voices keep their own windows.">
+                <TextBlock Text="Voice window reach (semitones)" Style="{StaticResource FieldLabel}"
+                           Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <controls:DropList x:Name="WindowReachList" Width="52" Height="22"
+                                   VerticalAlignment="Center"
+                                   help:HelpCard.Title="Voice window reach (semitones)"
+                                   help:HelpCard.Text="Acts on the register windows of the FLORID free voices of every Audit run from this studio whose Subject source (above) stands at Cantus firmus — NOT under Chant paraphrase, where this box changes nothing: there each piece draws every voice's range from the ranges [Palestrina](glossary:palestrina)'s parts keep against the mode's [final](glossary:final-finalis), the tenor's first and the others' against it (ruling C62). NOT on any agent already saved in the assets (a saved agent's stored value changes only when you press the save button, the disk symbol), and not on note-against-note voices, whose windows are unchanged. The number is how many semitones a voice's window reaches beyond the chant's lowest and highest tones; each additional voice on the same side sits that much further out, so smaller numbers make the whole texture narrower. The starting value is the style's proper width (ruling C22).&#10;&#10;Click the box to open the list; clicking an entry selects it and closes the list, and a click outside leaves the value unchanged. Takes effect on the next Audit. Saved with the agent (ruling C67): the save button (the disk symbol) writes the current value into the agent being saved, and loading an agent restores its stored value."/>
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="0" Margin="16,8,8,8">
+                <TextBlock Text="Cadence plans" Style="{StaticResource FieldLabel}"
+                           FontWeight="Bold" Margin="0,0,0,6"/>
+                <CheckBox x:Name="PlanCadencesCheck" Content="Plan cadences"
+                          Foreground="#FFC8C8C8" Margin="0,0,0,6"
+                          help:ElementExplanation.Label="Plan cadences"
+                          help:ElementExplanation.Text="Checked, the cadence planner plans every phrase close of an Audit run as a unit: the closing roles, the raised approach tone, the suspension. Unchecked, no cadence plans are made and each close falls to the search's own rules. Saved and restored with the agent (ruling C67)."
+                          help:HelpCard.Title="Plan cadences"
+                          help:HelpCard.Text="Acts on the [cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) planner that plans every Audit run from this studio — NOT on any agent already saved in the assets (a saved agent's stored value changes only when you press the save button, the disk symbol). Checked, each [phrase](glossary:phrase) close is planned as a unit (the closing roles, the raised approach tone, the [suspension](glossary:suspension)); unchecked, no cadence plans are made and the closes fall to the search's own rules.&#10;&#10;Takes effect on the next Audit. Saved with the agent (ruling C67): the save button (the disk symbol) writes the current value into the agent being saved, and loading an agent restores its stored value."/>
+                <CheckBox x:Name="PieceFinalFullCheck" Content="Piece final takes the Full grade"
+                          Foreground="#FFC8C8C8" Margin="0,0,0,6"
+                          help:ElementExplanation.Label="Piece final takes the Full grade"
+                          help:ElementExplanation.Text="Checked, the piece's last phrase closes at the Full cadence grade — the complete formula, with the suspension where it can be staged. Unchecked, it takes the same Weakened grade as the interior phrases. Does nothing unless Plan cadences is checked."
+                          help:HelpCard.Title="Piece final takes the Full grade"
+                          help:HelpCard.Text="Acts on the [cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) planner. Checked, the piece's last [phrase](glossary:phrase) takes the Full cadence grade (the complete close, with the [suspension](glossary:suspension) where it can be staged); unchecked, it takes the same Weakened grade as the interior phrases.&#10;&#10;It changes nothing unless 'Plan cadences' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
+                <CheckBox x:Name="SuspensionsCheck" Content="Suspensions at Full grades"
+                          Foreground="#FFC8C8C8" Margin="0,0,0,6"
+                          help:ElementExplanation.Label="Suspensions at Full grades"
+                          help:ElementExplanation.Text="Checked, a Full-grade close stages the cadential suspension: the closing tone prepared early, held to strike against the chant, resolved down, then closing. Unchecked, Full closes take the plain stepwise formula. Does nothing unless Plan cadences is checked."
+                          help:HelpCard.Title="Suspensions at Full grades"
+                          help:HelpCard.Text="Acts on the [cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) planner. Checked, a Full-grade close stages the cadential [suspension](glossary:suspension) — the closing tone prepared early, held over the barline to strike against the chant, resolved down, then closing; unchecked, Full closes take the plain stepwise formula.&#10;&#10;It changes nothing unless 'Plan cadences' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
+                <StackPanel Orientation="Horizontal"
+                            help:ElementExplanation.Label="Fill-leap limit (interval)"
+                            help:ElementExplanation.Text="The widest interval the completing voice — the one that closes on the fifth of the final — may leap onto its planned closing tone. A diatonic interval measured on the deployed idiom's scale (ruling C68); a fifth is the practice value. A planned close whose approach would exceed it is refused and that phrase's cadence plan is abandoned. Does nothing unless Plan cadences is checked.">
+                    <TextBlock Text="Fill-leap limit (interval)" Style="{StaticResource FieldLabel}"
+                               Margin="0,0,8,0"/>
+                    <controls:DropList x:Name="FillLeapLimitList" Width="76" Height="22"
+                                       VerticalAlignment="Center"
+                                       help:HelpCard.Title="Fill-leap limit (interval)"
+                                       help:HelpCard.Text="Acts on the [cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) planner's completing voice — the one that closes on the fifth of the [final](glossary:final-finalis). The entry is the widest interval that voice may leap onto its planned closing tone, named as a diatonic interval (third, fourth, fifth…) and measured on the deployed idiom's scale (ruling C68) — in a modal idiom that is a count of scale degrees, not semitones. 'fifth' is the practice value (ruling C20.4).&#10;&#10;When the search reaches a planned close whose approach would exceed this interval, the arrival is refused and that phrase's cadence plan is abandoned — the close then falls to the search's own rules, exactly as an unplannable close always has.&#10;&#10;Click the box to open the list; clicking an entry selects it and closes the list, and a click outside leaves the value unchanged. It changes nothing unless 'Plan cadences' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="1" Margin="8,8,16,8">
+                <TextBlock Text="Points of imitation" Style="{StaticResource FieldLabel}"
+                           FontWeight="Bold" Margin="0,0,0,6"/>
+                <CheckBox x:Name="PlanImitationCheck" Content="Plan points of imitation"
+                          Foreground="#FFC8C8C8" Margin="0,0,0,6"
+                          help:ElementExplanation.Label="Plan points of imitation"
+                          help:ElementExplanation.Text="Checked, each long-enough phrase of an Audit run opens as a point of imitation: the free voices enter in succession stating the chant phrase's opening tones, then continue freely. Unchecked, no points are planned and every voice starts with the phrase. Saved and restored with the agent (ruling C67)."
+                          help:HelpCard.Title="Plan points of imitation"
+                          help:HelpCard.Text="Acts on the imitation planner that plans every Audit run from this studio — NOT on any agent already saved in the assets (a saved agent's stored value changes only when you press the save button, the disk symbol). Checked, each long-enough phrase opens as a [point of imitation](glossary:imitation-point-of-imitation-subject-fugal): the free voices enter in succession stating the chant phrase's opening tones, then continue freely; unchecked, no points are planned and every voice starts with the phrase.&#10;&#10;Takes effect on the next Audit. Saved with the agent (ruling C67): the save button (the disk symbol) writes the current value into the agent being saved, and loading an agent restores its stored value."/>
+                <CheckBox x:Name="PreImitationCheck" Content="Pre-imitation in the phrase breath"
+                          Foreground="#FFC8C8C8" Margin="0,0,0,6"
+                          help:ElementExplanation.Label="Pre-imitation in the phrase breath"
+                          help:ElementExplanation.Text="Checked, the first entry of a point sounds IN the silent breath measure before the phrase, so a free voice leads and the chant answers. Unchecked, the chant leads and the free voices follow inside the phrase. A phrase without the one-semibreve breath before it always has the chant lead. Does nothing unless Plan points of imitation is checked."
+                          help:HelpCard.Title="Pre-imitation in the phrase breath"
+                          help:HelpCard.Text="Acts on the [imitation](glossary:imitation-point-of-imitation-subject-fugal) planner. Checked, the first entry of a point sounds IN the silent breath measure before the [phrase](glossary:phrase), so a free voice leads and the chant answers; unchecked, the chant leads and the free voices follow inside the phrase. A phrase without the one-[semibreve](glossary:semibreve-whole-note) breath before it always has the chant lead.&#10;&#10;It changes nothing unless 'Plan points of imitation' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6"
+                            help:ElementExplanation.Label="Subject tones"
+                            help:ElementExplanation.Text="How many of the chant phrase's opening tones make the subject each entering voice states. 4 is the practice value. Does nothing unless Plan points of imitation is checked.">
+                    <TextBlock Text="Subject tones" Style="{StaticResource FieldLabel}"
+                               Margin="0,0,8,0"/>
+                    <controls:DropList x:Name="SubjectToneCountList" Width="52" Height="22"
+                                       VerticalAlignment="Center"
+                                       help:HelpCard.Title="Subject tones"
+                                       help:HelpCard.Text="Acts on the [imitation](glossary:imitation-point-of-imitation-subject-fugal) planner: how many of the chant phrase's opening tones make the subject each entering voice states. 4 is the practice value.&#10;&#10;Click the box to open the list; a click outside leaves the value unchanged. It changes nothing unless 'Plan points of imitation' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
+                </StackPanel>
+                <!-- Ruling C72 (2026-08-28): the "Entry delay (semibreves)"
+                     drop list that stood here is REMOVED — the delay between
+                     entries is no longer a fixed value; it is drawn per
+                     subject, jointly with the head rhythm and the entry
+                     interval (SubjectImitationDesign). His words: "That
+                     shouldn't be fixed now, should it? It should be
+                     calculated to provide the most musical results." -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6"
+                            help:ElementExplanation.Label="Shortest phrase planned (chant tones)"
+                            help:ElementExplanation.Text="A phrase with fewer chant tones than this takes no point of imitation, so a short phrase's opening cannot collide with its own cadence plan. Does nothing unless Plan points of imitation is checked.">
+                    <TextBlock Text="Shortest phrase planned (chant tones)" Style="{StaticResource FieldLabel}"
+                               Margin="0,0,8,0"/>
+                    <controls:DropList x:Name="MinPhraseList" Width="52" Height="22"
+                                       VerticalAlignment="Center"
+                                       help:HelpCard.Title="Shortest phrase planned (chant tones)"
+                                       help:HelpCard.Text="Acts on the imitation planner: a phrase with fewer chant tones than this number takes no [point of imitation](glossary:imitation-point-of-imitation-subject-fugal), so a short phrase's opening cannot collide with its own [cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) plan.&#10;&#10;Click the box to open the list; a click outside leaves the value unchanged. It changes nothing unless 'Plan points of imitation' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
+                </StackPanel>
+                <CheckBox x:Name="EveryPhraseCheck" Content="Every phrase"
+                          Foreground="#FFC8C8C8"
+                          help:ElementExplanation.Label="Every phrase"
+                          help:ElementExplanation.Text="Checked, every long-enough phrase opens as a point of imitation. Unchecked, every second phrase does — imitative openings alternate with plain ones. Does nothing unless Plan points of imitation is checked."
+                          help:HelpCard.Title="Every phrase"
+                          help:HelpCard.Text="Acts on the imitation planner. Checked, every long-enough phrase opens as a [point of imitation](glossary:imitation-point-of-imitation-subject-fugal); unchecked, every SECOND phrase does — imitative openings alternating with plain ones.&#10;&#10;It changes nothing unless 'Plan points of imitation' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Ruling C140 first amendment (2026-11-17): what the agent does, in which
+             order, where a figure the style asks for does not fit the given melody.
+             The list is part of the agent's plan values and is saved with it. Same
+             sibling-grid move into the drawer as the bars above (MC3093). Bottom
+             margin 12: this is now the window's LAST bar, and 12 is the bottom
+             inset the last bar carries (ruling C43's note, moved here). -->
+        <controls:DropdownBar Grid.Row="5" x:Name="FigureMisfitBar"
+                              Title="When a Figure Does Not Fit"
+                              HelpTopic="contrapuntal-figure-misfit" Margin="0,0,0,12"
+                              DrawerBackground="#FF34343B"/>
+        <Grid x:Name="FigureMisfitContent" Grid.Row="5">
+            <controls:PriorityOrderList x:Name="FigureMisfitList" Margin="16,8,16,8"
+                                        HorizontalAlignment="Left"
+                                        help:ElementExplanation.Label="The order of what the agent tries"
+                                        help:ElementExplanation.Text="Six things the agent can do where a figure the style asks for (a suspension, for one) does not fit the given melody: leave the figure out, move it a bar earlier or later, give it to a different pair of voices, shorten the striking note to a minim, put a different figure of the same purpose there, or stop at that place and let you decide in amanuensis mode. Every checked row has a number, and the agent tries them in number order. Click a row to highlight it; the up and down arrow buttons under the list, or the up and down arrow keys, move it and so change the numbers. A row's checkbox says whether the agent may do that thing at all; unchecked rows have no number and sit at the bottom in gray; checked again, a row takes the next number. Done, at the right of the arrows, says you are finished, as an OK button does, and rolls the drawer shut. Saved and restored with the agent. Where a planned suspension inside a phrase does not fit the notes standing at its place, the composer goes down the list and takes the first thing that makes it fit; at a cadence only leaving it out or stopping to ask apply. The amanuensis mode is not built yet: a place where the list says to stop and ask is marked in the Inspector and the figure left out."
+                                        help:HelpCard.Title="When a figure does not fit"
+                                        help:HelpCard.Text="Acts on the agent this window holds: the order in which that agent tries six things where a figure the style asks for does not fit the given melody. It does NOT change any agent already saved (a saved agent's list changes only when you press Save Agent or the disk symbol), and it does not change the melody or any rule.&#10;&#10;Every checked row has a number, and the agent tries the rows in number order. To change the order, click a row to highlight it, then move it with the up arrow or down arrow button under the list, or with the up and down arrow keys. It exchanges numbers with the row it passes.&#10;&#10;The row Stop at that place and let me decide (amanuensis mode) says when the agent stops to ask you: the rows numbered above it are tried without asking; at its turn the agent stops at that place and offers you the rows below it. Unchecked, the agent never stops to ask.&#10;&#10;The checkbox at the left of a row says whether the agent may do that thing at all. Unchecking a row takes its number away and puts it at the bottom of the list with its words gray; the rows under it move up a number. Its checkbox still works: checked again, the row takes the next number, at the bottom of the checked rows.&#10;&#10;Done says you are finished with the list, as an OK button does, and rolls the drawer shut. Click the bar to open it again.&#10;&#10;The list is saved with the agent and restored when the agent is loaded. WHAT THE COMPOSER DOES: where a planned [suspension](glossary:suspension) inside a phrase does not fit the notes standing at its place, it goes down this list in number order and takes the first thing that makes it fit; leaving the figure out, or the list's end, ends it. At a [cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) only leaving the suspension out or stopping to ask apply, its place being fixed by the melody. The amanuensis mode is not built yet: where the list says to stop and ask, the place is marked and the figure left out. After each run the Inspector shows what became of every figure that did not fit."/>
+        </Grid>
+
+    </Grid>
+</dialogs:DialogLiteWindow>

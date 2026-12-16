@@ -1,0 +1,144 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.ChannelColorDialog"
+                          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+                          xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+                          xmlns:help="clr-namespace:Zylafaun.Views.Help"
+                          Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+                          DialogTitle="Select Color"
+                          ContentBackground="{StaticResource ZyWndBackground}"
+                          TitleBarBackground="#FF101010"
+                          SizeToContent="WidthAndHeight"
+                          ShowInTaskbar="False"
+                          WindowStartupLocation="CenterOwner">
+    <!-- Ruling D522 (his order 2026-11-17). At the top, the palette: one patch for each
+         channel (D522 second amendment; before it, only those whose color had been
+         chosen), filled with its color, its channel number in the
+         middle; the channel being colored has a bordered patch, an empty outline until a
+         color is picked when its color was never chosen. Below it the disk (hue round it,
+         saturation along the radius, white at the center) and, past a 12-pixel margin, the
+         brightness band (white at the top, black at the bottom) with its radius line.
+         D522 first amendment (2026-11-18): under the palette a two-state button,
+         Contrast (the color being chosen fills the palette behind the squares) / Note
+         Lanes (lanes a third as high, the channel colors drawn as notes, no squares;
+         D522 second amendment, 2026-11-22: the notes scattered at random, no borders).
+         OK stands at the far right, Cancel to its left. -->
+    <Grid Margin="6" Width="360">
+        <Grid.Resources>
+            <!-- The house dark action button: the black plate holds in every state. -->
+            <Style x:Key="DarkActionButton" TargetType="Button">
+                <Setter Property="Background" Value="Black" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="BorderBrush" Value="#FF555555" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="8,0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#FF222222" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- The palette. Its size is fixed; the patches are small, with wide gaps between
+             them and a narrow margin at the edge. Inside the 1-pixel border it is 112
+             pixels high: 24 note-lane rows of 14/3 pixels. -->
+        <Border x:Name="PaletteArea" Grid.Row="0"
+                Height="114"
+                BorderBrush="#FF555555" BorderThickness="1"
+                Background="#FF1E1E1E"
+                ClipToBounds="True"
+                help:HelpCard.Title="Palette"
+                help:HelpCard.Text="One square for each channel of the composition whose color has been chosen here, filled with that color, the channel's number in the middle.&#10;&#10;The square with a border is the channel being colored now. It shows the color the disk and band hold. If this channel's color was never chosen before, the square is an empty outline until a color is picked.&#10;&#10;Click another channel's square to start from its color: the disk and band move to it. The channel being colored takes a color only when OK is clicked.&#10;&#10;With the button below the palette on Note Lanes, the squares give way to the note lanes, and the same colors stand in them as notes: click a note to start from its channel's color.">
+            <Grid>
+                <Canvas x:Name="LaneBackground" Visibility="Collapsed" />
+                <WrapPanel x:Name="PatchPanel" Margin="8,8,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- What the palette shows: the color being chosen behind the squares, or the note
+             lanes with the colors as notes (D522 first amendment). -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,0">
+            <TextBlock Text="Background:"
+                       Foreground="#FFE8E8E8"
+                       VerticalAlignment="Center"
+                       Margin="0,0,6,0" />
+            <Button x:Name="BackgroundToggle"
+                    Style="{StaticResource SplitBorderToggleButton}"
+                    controls:SplitBorderToggle.State="Initial"
+                    controls:WidestLabelWidth.FirstLabel="Contrast"
+                    controls:WidestLabelWidth.SecondLabel="Note Lanes"
+                    Content="Contrast"
+                    Height="24" Padding="8,0,8,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="PaletteBackgroundToggle"
+                    Click="BackgroundToggle_Click"
+                    help:HelpCard.Title="Contrast / Note Lanes"
+                    help:HelpCard.Text="What the palette above shows, to judge the color being chosen against the other channels' colors. The button reads the state it is in; click it to change to the other.&#10;&#10;**Contrast**&#10;  The color the disk and band hold fills the whole palette behind the squares. Every channel of the composition has its square, so the color can be judged against all of them.&#10;**Note Lanes**&#10;  The piano roll's note lanes, a third as high as in the roll, with no squares. The channels' colors stand in the lanes as notes, each a twelfth of the palette's width, scattered at random; two notes in one lane never overlap. Each time the window opens the notes fall in new places; while it is open they stay where they are. The colors follow the order of the squares and begin again when they run out. No note has a border; the notes of the channel being colored show the color the disk and band hold. Click another channel's note to start from its color.&#10;&#10;The choice is kept for the next time this window opens, while the program runs." />
+        </StackPanel>
+
+        <!-- The disk and the brightness band. -->
+        <Canvas x:Name="WheelCanvas" Grid.Row="2"
+                Width="320" Height="320"
+                Margin="0,10,0,6"
+                HorizontalAlignment="Center"
+                Background="Transparent"
+                Cursor="Cross"
+                MouseLeftButtonDown="WheelCanvas_MouseLeftButtonDown"
+                MouseMove="WheelCanvas_MouseMove"
+                MouseLeftButtonUp="WheelCanvas_MouseLeftButtonUp"
+                LostMouseCapture="WheelCanvas_LostMouseCapture"
+                help:HelpCard.Title="Color disk and brightness band"
+                help:HelpCard.Text="The disk: the colors run round it, red at the top, green at the lower right, blue at the lower left, with the colors between them blended. They are strongest at the rim and fade to white at the center. Click or drag in the disk to pick the color; the small ring marks it.&#10;&#10;The band round the disk: brightness, white at the top and black at the bottom, falling the same way down both sides. Drag the line across the band round it, or click on the band, to set the brightness. White at the top keeps the color as the disk shows it; lower is darker; black at the bottom.&#10;&#10;The color picked shows in the bordered square in the palette above.">
+            <Image x:Name="WheelImage" Width="320" Height="320" IsHitTestVisible="False" />
+            <Ellipse x:Name="DiskMarkerOuter" Width="16" Height="16" Stroke="Black" StrokeThickness="2" IsHitTestVisible="False" />
+            <Ellipse x:Name="DiskMarkerInner" Width="12" Height="12" Stroke="White" StrokeThickness="2" IsHitTestVisible="False" />
+            <Line x:Name="BandLineOuter" Stroke="Black" StrokeThickness="7" IsHitTestVisible="False"
+                  StrokeStartLineCap="Flat" StrokeEndLineCap="Flat" />
+            <Line x:Name="BandLine" Stroke="#FF1DDDE0" StrokeThickness="3" IsHitTestVisible="False"
+                  StrokeStartLineCap="Flat" StrokeEndLineCap="Flat" />
+        </Canvas>
+
+        <!-- Cancel and OK at the right, OK at the far right. -->
+        <DockPanel Grid.Row="3" LastChildFill="False">
+            <Button x:Name="OkButton" DockPanel.Dock="Right"
+                    Content="OK"
+                    MinWidth="80" Height="24"
+                    Click="OkButton_Click"
+                    Style="{StaticResource DarkActionButton}"
+                    help:HelpCard.Title="OK"
+                    help:HelpCard.Text="Gives the channel being colored the color the disk and band hold now, the color in the bordered square, and closes this window. From then on the channel's square in this palette stands filled, with no border." />
+            <Button DockPanel.Dock="Right"
+                    Content="Cancel"
+                    MinWidth="80" Height="24"
+                    Margin="0,0,6,0"
+                    Click="CancelButton_Click"
+                    Style="{StaticResource DarkActionButton}"
+                    ToolTip="Closes this window; the channel keeps its color." />
+        </DockPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

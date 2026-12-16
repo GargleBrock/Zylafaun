@@ -1,0 +1,94 @@
+<UserControl x:Class="Zylafaun.Views.Controls.FunctionEditorControl"
+ x:ClassModifier="public"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ mc:Ignorable="d"
+ d:DesignHeight="300"
+ d:DesignWidth="500">
+
+ <Border BorderBrush="#3F3F46" BorderThickness="1" Background="#1E1E1E" SnapsToDevicePixels="True">
+ <Grid Background="#252526">
+ <Grid.RowDefinitions>
+ <RowDefinition Height="30"/>
+ <RowDefinition Height="*"/>
+ </Grid.RowDefinitions>
+
+ <!-- Top lane: title left, icon buttons right -->
+ <Grid Grid.Row="0" Background="#2D2D30">
+ <Grid.ColumnDefinitions>
+ <ColumnDefinition Width="*"/>
+ <ColumnDefinition Width="Auto"/>
+ </Grid.ColumnDefinitions>
+ <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
+ VerticalAlignment="Center"
+ Margin="8,0,8,0"
+ FontSize="14"
+ FontWeight="SemiBold"
+ Foreground="White"
+ TextTrimming="CharacterEllipsis"/>
+
+ <ItemsControl Grid.Column="1"
+ ItemsSource="{Binding RightButtons, RelativeSource={RelativeSource AncestorType=UserControl}}">
+ <ItemsControl.ItemsPanel>
+ <ItemsPanelTemplate>
+ <StackPanel Orientation="Horizontal" VerticalAlignment="Center"/>
+ </ItemsPanelTemplate>
+ </ItemsControl.ItemsPanel>
+ </ItemsControl>
+ </Grid>
+
+ <!-- Main area: rotated range label on left, canvas center, domain at bottom -->
+ <Grid Grid.Row="1" Background="#252526">
+ <Grid.ColumnDefinitions>
+ <ColumnDefinition Width="24"/>
+ <ColumnDefinition Width="*"/>
+ </Grid.ColumnDefinitions>
+ <Grid.RowDefinitions>
+ <RowDefinition Height="*"/>
+ <RowDefinition Height="28"/>
+ </Grid.RowDefinitions>
+
+ <!-- Range label (rotated) -->
+ <Border Grid.RowSpan="2" Grid.Column="0" Background="Transparent">
+ <Viewbox StretchDirection="DownOnly" Stretch="Uniform">
+ <TextBlock Text="{Binding RangeName, RelativeSource={RelativeSource AncestorType=UserControl}}"
+ FontSize="12"
+ Foreground="White"
+ RenderTransformOrigin="0.5,0.5">
+ <TextBlock.RenderTransform>
+ <RotateTransform Angle="-90"/>
+ </TextBlock.RenderTransform>
+ </TextBlock>
+ </Viewbox>
+ </Border>
+
+ <!-- Drawing area: grid behind, function overlay -->
+ <Grid Grid.Row="0" Grid.Column="1" Background="#1F1F1F">
+ <Canvas x:Name="PART_GridCanvas"
+ Background="Transparent"
+ IsHitTestVisible="False"
+ SnapsToDevicePixels="True"/>
+ <Canvas x:Name="PART_FunctionCanvas"
+ Background="Transparent"
+ SnapsToDevicePixels="True"
+ Focusable="True"
+ MouseLeftButtonDown="FunctionCanvas_MouseLeftButtonDown"
+ MouseMove="FunctionCanvas_MouseMove"
+ MouseLeftButtonUp="FunctionCanvas_MouseLeftButtonUp"
+ SizeChanged="FunctionCanvas_SizeChanged"/>
+ </Grid>
+
+ <!-- Domain label -->
+ <Border Grid.Row="1" Grid.Column="1" Background="Transparent" Padding="0,2,0,2">
+ <TextBlock Text="{Binding DomainName, RelativeSource={RelativeSource AncestorType=UserControl}}"
+ HorizontalAlignment="Center"
+ VerticalAlignment="Center"
+ FontSize="12"
+ Foreground="White"/>
+ </Border>
+ </Grid>
+ </Grid>
+ </Border>
+</UserControl>

@@ -1,0 +1,118 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.GlossaryWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+ mc:Ignorable="d"
+ Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+ Title="Zylafaun - Glossary"
+ DialogTitle="Glossary"
+ CornerButtonMode="Close"
+ ContentBackground="{StaticResource ZyWndBackground}"
+ TitleBarBackground="#FF101010"
+ AccentBrush="#FF1DDDE0"
+ Height="640" Width="940"
+ WindowStartupLocation="CenterOwner">
+ <dialogs:DialogLiteWindow.Resources>
+  <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#3F3F46"/>
+   <Setter Property="Foreground" Value="#FFFFFF"/>
+   <Setter Property="Padding" Value="10,6"/>
+   <Setter Property="Margin" Value="6,0,0,0"/>
+  </Style>
+ </dialogs:DialogLiteWindow.Resources>
+ <Grid>
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="*"/>
+   <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+
+  <!-- Search lane. The box filters the term list live; a bare Enter submits nothing. -->
+  <DockPanel Grid.Row="0" Margin="0,0,0,8">
+   <TextBlock Text="Search:" Foreground="#FFCCCCCC" VerticalAlignment="Center"
+              Margin="0,0,8,0"/>
+   <TextBox x:Name="SearchBox" Height="24" VerticalContentAlignment="Center"
+            Background="#FF1E1E22" Foreground="#FFDDDDDD" CaretBrush="#FF1DDDE0"
+            BorderBrush="{StaticResource ZyPassiveOutline}" Padding="4,0"
+            TextChanged="SearchBox_TextChanged"
+            ToolTip="Filters the list of terms at the left as you type; it acts on nothing else. Matching is by contained text, ignoring case, against each term's name and the full text of its entry. An empty box lists every term. Typing here never changes an entry, and pressing Enter does nothing — click a term in the list to read it."/>
+  </DockPanel>
+
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="280"/>
+    <ColumnDefinition Width="8"/>
+    <ColumnDefinition Width="*"/>
+   </Grid.ColumnDefinitions>
+
+   <!-- The term list. Items are GlossaryEntry objects; the visible text is the term. -->
+   <ListBox x:Name="TermList" Grid.Column="0"
+            DisplayMemberPath="Term"
+            Background="#FF1E1E22" Foreground="#FFCCCCCC"
+            BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            SelectionChanged="TermList_SelectionChanged"
+            ToolTip="The glossary's terms, in alphabetical order. Clicking a term shows its entry in the pane at the right. When the Search box above holds text, only the terms it matches are listed — terms matched by name first, then terms matched only inside their entry text.">
+    <ListBox.ItemContainerStyle>
+     <Style TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="Template">
+       <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+         <Border x:Name="ItemBorder" Background="Transparent"
+                 Padding="{TemplateBinding Padding}">
+          <ContentPresenter TextBlock.Foreground="#FFCCCCCC"/>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+           <Setter TargetName="ItemBorder" Property="Background" Value="#FF2A2A2E"/>
+          </Trigger>
+          <Trigger Property="IsSelected" Value="True">
+           <Setter TargetName="ItemBorder" Property="Background" Value="#FF0E5254"/>
+           <Setter Property="TextBlock.Foreground" TargetName="ItemBorder" Value="#FFFFFFFF"/>
+          </Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
+       </Setter.Value>
+      </Setter>
+     </Style>
+    </ListBox.ItemContainerStyle>
+   </ListBox>
+
+   <!-- View mode: the selected entry, rendered. -->
+   <ScrollViewer x:Name="ViewScroller" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+    <ContentControl x:Name="ContentHost"/>
+   </ScrollViewer>
+
+   <!-- Edit mode: the entry's raw markdown. Enter makes a new line; only the Save
+        button submits. -->
+   <TextBox x:Name="EditBox" Grid.Column="2" Visibility="Collapsed"
+            AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
+            VerticalScrollBarVisibility="Auto"
+            FontFamily="Consolas" FontSize="13"
+            Background="#FF1E1E22" Foreground="#FFDDDDDD" CaretBrush="#FF1DDDE0"
+            BorderBrush="#FF3F3F46" Padding="8"/>
+  </Grid>
+
+  <!-- Shown only when the running exe can find the project's Help\Content\Glossary
+       source folder, i.e. on a development machine. -->
+  <DockPanel x:Name="EditBar" Grid.Row="2" Visibility="Collapsed" Margin="0,8,0,0">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <Button x:Name="EditButton" Content="Edit this entry" Click="EditButton_Click"
+            ToolTip="Opens the entry shown at the right for editing, in place of the rendered page. It acts on that one entry's file only — the term list and every other entry are untouched. An entry must be shown at the right; while none is shown this button does nothing. Save writes the edit back to the entry's file in the project."/>
+    <Button x:Name="InsertNoteButton" Content="Insert note to Claude" Visibility="Collapsed"
+            Click="InsertNoteButton_Click"
+            ToolTip="Puts a hidden note at the cursor in the edit box. Write what is wrong in your own words; the note never shows on the page. Claude later reads it, corrects the entry, and removes the note."/>
+    <Button x:Name="SaveButton" Content="Save" Visibility="Collapsed" Click="SaveButton_Click"
+            ToolTip="Writes the text in the edit box back to the entry's file in the project, and to the copy beside the program so the change shows immediately. It acts on the one entry being edited; the term list and every other entry are untouched."/>
+    <Button x:Name="CancelEditButton" Content="Cancel" Visibility="Collapsed" Click="CancelEditButton_Click"
+            ToolTip="Leaves edit mode without saving the edit box's text. If the text was changed, it asks first — choosing Keep editing returns to the box with nothing lost."/>
+   </StackPanel>
+   <TextBlock x:Name="EditTargetText" Foreground="#FF8F8F8F" FontSize="11"
+              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+  </DockPanel>
+ </Grid>
+</dialogs:DialogLiteWindow>

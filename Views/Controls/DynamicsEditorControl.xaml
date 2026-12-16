@@ -1,0 +1,185 @@
+<UserControl x:Class="Zylafaun.Views.Controls.DynamicsEditorControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help">
+
+    <Grid Margin="10,2,10,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Velocity Constraints (midi 0 -127) -->
+        <TextBlock Grid.Row="0" Foreground="#FFB0B0B0" FontWeight="SemiBold"
+                   Text="Velocity Constraints (midi 0 -127)" Margin="0,8,0,8"/>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Min -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        help:ElementExplanation.Label="Min velocity"
+                        help:ElementExplanation.Text="The lowest MIDI velocity (0–127) the computed envelope may reach. Type a number or drag the thin dial beside the box. Kept strictly below Mid."
+                        help:HelpCard.Title="Min"
+                        help:HelpCard.Text="Acts on the floor of the loudness of every note: the lowest MIDI velocity (0–127) the computed envelope may reach. Type a number in the box, or drag the thin dial at its right.&#10;&#10;Kept strictly below Mid; a value at or above Mid is pulled back. When the shaping would take a unit's notes below Min, the unit's whole range is compressed to fit — its shape is kept, not cut off.&#10;&#10;Loudness only: no pitch and no note length changes. OK lands it, and the loudness of the notes on screen is worked out again before the dialog closes.">
+                <TextBlock Foreground="#FFB0B0B0" Text="Min:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBox x:Name="IntensityMinTextBox" Width="30" Height="22" VerticalContentAlignment="Center"
+                         TextChanged="IntensityMinTextBox_TextChanged"
+                         LostFocus="IntensityMinTextBox_LostFocus"/>
+                <controls:ScrollWheelThumbDial x:Name="IntensityMinDial"
+                                               Width="7" Height="22" Margin="2,0,0,0"
+                                               Minimum="0" Maximum="127" Step="1"
+                                               UseIntegerDisplay="True"
+                                               ValueChangedWhileActive="IntensityMinDial_ValueChangedWhileActive"/>
+            </StackPanel>
+
+            <!-- Mid -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        help:ElementExplanation.Label="Mid velocity"
+                        help:ElementExplanation.Text="The center MIDI velocity the envelope moves around — the value a flat, unshaped note receives. Kept strictly between Min and Max."
+                        help:HelpCard.Title="Mid"
+                        help:HelpCard.Text="Acts on the centre of the loudness of every note: the MIDI velocity the envelope moves around, and the velocity every note receives when Arsis Thesis Strength, Semiological Strength and Pitch Contour % are all 0. Type a number in the box, or drag the thin dial at its right.&#10;&#10;Kept strictly between Min and Max; a value outside them is pulled back.&#10;&#10;Loudness only. OK lands it, and the loudness of the notes on screen is worked out again before the dialog closes.">
+                <TextBlock Foreground="#FFB0B0B0" Text="Mid:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBox x:Name="IntensityBaseTextBox" Width="30" Height="22" VerticalContentAlignment="Center"
+                         TextChanged="IntensityBaseTextBox_TextChanged"
+                         LostFocus="IntensityBaseTextBox_LostFocus"/>
+                <controls:ScrollWheelThumbDial x:Name="IntensityBaseDial"
+                                               Width="7" Height="22" Margin="2,0,0,0"
+                                               Minimum="0" Maximum="127" Step="1"
+                                               UseIntegerDisplay="True"
+                                               ValueChangedWhileActive="IntensityBaseDial_ValueChangedWhileActive"/>
+            </StackPanel>
+
+            <!-- Max -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        help:ElementExplanation.Label="Max velocity"
+                        help:ElementExplanation.Text="The highest MIDI velocity (0–127) the computed envelope may reach. Kept strictly above Mid."
+                        help:HelpCard.Title="Max"
+                        help:HelpCard.Text="Acts on the ceiling of the loudness of every note: the highest MIDI velocity (0–127) the computed envelope may reach. Type a number in the box, or drag the thin dial at its right.&#10;&#10;Kept strictly above Mid; a value at or below Mid is pulled back. When the shaping would take a unit's notes above Max, the unit's whole range is compressed to fit — its shape is kept, not cut off.&#10;&#10;Loudness only. OK lands it, and the loudness of the notes on screen is worked out again before the dialog closes.">
+                <TextBlock Foreground="#FFB0B0B0" Text="Max:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBox x:Name="IntensityMaxTextBox" Width="30" Height="22" VerticalContentAlignment="Center"
+                         TextChanged="IntensityMaxTextBox_TextChanged"
+                         LostFocus="IntensityMaxTextBox_LostFocus"/>
+                <controls:ScrollWheelThumbDial x:Name="IntensityMaxDial"
+                                               Width="7" Height="22" Margin="2,0,0,0"
+                                               Minimum="0" Maximum="127" Step="1"
+                                               UseIntegerDisplay="True"
+                                               ValueChangedWhileActive="IntensityMaxDial_ValueChangedWhileActive"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Arsis Thesis Strength + Semiological Strength + variability checkbox + Pitch Contour %
+             — sliders aligned to each other, not to Max delta below -->
+        <Grid Grid.Row="2" Margin="0,22,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Arsis Thesis Strength — longer of the two labels; column auto-sizes to it -->
+            <TextBlock Grid.Row="0" Grid.Column="0" Foreground="#FFB0B0B0"
+                       Text="Arsis Thesis Strength:" VerticalAlignment="Center" Margin="0,0,2,6"/>
+            <controls:ZySlider x:Name="ArsisThesisStrengthSlider" Grid.Row="0" Grid.Column="1"
+                    Minimum="0" Maximum="100"
+                    VerticalAlignment="Center" Margin="0,0,0,6"
+                    help:ElementExplanation.Label="Arsis Thesis Strength"
+                    help:ElementExplanation.Text="How strongly the rise (arsis) and fall (thesis) of each phrase shapes the velocity envelope, 0–100: each phrase grows louder toward its middle and softer toward its end. At 0 the phrase arch contributes nothing. Loudness only."
+                    help:HelpCard.Title="Arsis Thesis Strength"
+                    help:HelpCard.Text="Acts on the LOUDNESS of each phrase: its notes grow louder toward the middle of the phrase (arsis) and softer toward its end (thesis). 0 = no arch, every note at Mid; 100 = the arch swings the full way from Min to Max.&#10;&#10;Loudness only — it changes no pitch and no note length. The slowing and quickening of the notes (Thesis Ritardando, Arsis Extent, Arsis Urgency) are in the Arsis / Thesis drawer at the top of this dialog; its Rhythmic Weight also adds to the depth of this arch, more for a longer phrase.&#10;&#10;OK lands it, and the loudness of the notes on screen is worked out again before the dialog closes."
+                    Slider.ValueChanged="ArsisThesisStrengthSlider_ValueChanged"/>
+            <TextBlock x:Name="ArsisThesisStrengthValueText" Grid.Row="0" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,6"
+                       MinWidth="28" TextAlignment="Left" Text="50"/>
+
+            <!-- Semiological Strength — scales the per-note neume offset. At 0, combined
+                 with Arsis Thesis at 0, the output is flat at the Mid value. -->
+            <TextBlock Grid.Row="1" Grid.Column="0" Foreground="#FFB0B0B0"
+                       Text="Semiological Strength:" VerticalAlignment="Center" Margin="0,0,2,6"/>
+            <controls:ZySlider x:Name="SemiologicalStrengthSlider" Grid.Row="1" Grid.Column="1"
+                    Minimum="0" Maximum="100"
+                    VerticalAlignment="Center" Margin="0,0,0,6"
+                    help:ElementExplanation.Label="Semiological Strength"
+                    help:ElementExplanation.Text="Scales the per-note offset each neume figure contributes to the velocity envelope, 0–100. At 0 (with Arsis Thesis also 0) the output is flat at the Mid value."
+                    help:HelpCard.Title="Semiological Strength"
+                    help:HelpCard.Text="Acts on the note-by-note loudness that the reading of each word's neume figures adds on top of the phrase arch, a separate amount for each note. 0 = none of it; 100 = all of it.&#10;&#10;With this and Arsis Thesis Strength both 0, every note sounds at Mid. Loudness only. OK lands it, and the loudness of the notes on screen is worked out again before the dialog closes."
+                    Slider.ValueChanged="SemiologicalStrengthSlider_ValueChanged"/>
+            <TextBlock x:Name="SemiologicalStrengthValueText" Grid.Row="1" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,6"
+                       MinWidth="28" TextAlignment="Left" Text="100"/>
+
+            <!-- Per-phrase variability toggle -->
+            <CheckBox x:Name="ArsisThesisStrengthVariabilityByPhraseCheckBox"
+                      Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
+                      Foreground="#FFB0B0B0" Content="Arsis Thesis Strength Variability by Phrase"
+                      VerticalAlignment="Center" Margin="0,0,0,6"
+                      help:ElementExplanation.Label="Arsis Thesis Strength Variability by Phrase"
+                      help:ElementExplanation.Text="When checked, each phrase's loudness arch is as deep as the phrase is high: the phrase reaching the unit's highest note arches fully, the lowest phrase a quarter as much. Unchecked, every phrase arches fully."
+                      help:HelpCard.Title="Arsis Thesis Strength Variability by Phrase"
+                      help:HelpCard.Text="Acts on how deep each phrase's loudness arch is. Ticked: the depth follows how high the phrase climbs within its unit — the phrase that reaches the unit's highest note arches fully, the phrase that stays lowest arches a quarter as much, the rest in between. Unticked: every phrase arches fully, at the strength the Arsis Thesis Strength slider sets.&#10;&#10;Nothing is random. Loudness only. OK lands it, and the loudness of the notes on screen is worked out again before the dialog closes."
+                      Checked="AnyToggle_Changed" Unchecked="AnyToggle_Changed"/>
+
+            <!-- Pitch Contour % — left-justified with the Arsis Thesis label above; the shared
+                 column 0 still aligns the slider lefts at the same x -->
+            <TextBlock Grid.Row="3" Grid.Column="0" Foreground="#FFB0B0B0"
+                       Text="Pitch Contour %" VerticalAlignment="Center" Margin="0,0,2,0"/>
+            <controls:ZySlider x:Name="PitchContourSlider" Grid.Row="3" Grid.Column="1"
+                    Minimum="0" Maximum="100"
+                    VerticalAlignment="Center"
+                    help:ElementExplanation.Label="Pitch Contour %"
+                    help:ElementExplanation.Text="How the loudness is divided between the phrase arch and the pitch of each note, 0–100: 0 = the arch alone; 100 = pitch alone, the unit's highest note loudest and its lowest softest."
+                    help:HelpCard.Title="Pitch Contour %"
+                    help:HelpCard.Text="Acts on what the loudness follows. 0 = the phrase arch alone (louder toward each phrase's middle). 100 = the pitch of each note alone: the unit's highest note loudest and its lowest softest, whatever its place in the phrase. Between, the two are mixed in that proportion.&#10;&#10;Loudness only. OK lands it, and the loudness of the notes on screen is worked out again before the dialog closes."
+                    Slider.ValueChanged="PitchContourSlider_ValueChanged"/>
+            <TextBlock x:Name="PitchContourValueText" Grid.Row="3" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="28" TextAlignment="Left" Text="50"/>
+        </Grid>
+
+        <!-- Max % delta between consecutive notes — left-justified like the other labels -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,22,0,0"
+                    help:ElementExplanation.Label="Max % delta between consecutive notes"
+                    help:ElementExplanation.Text="Limits how far the neume figures' note-by-note loudness may jump from one note to the next, in MIDI velocity steps (0–127, not a percent). 0 = no limit."
+                    help:HelpCard.Title="Max Δ between consecutive notes"
+                    help:HelpCard.Text="Acts on the note-by-note loudness the neume figures add (Semiological Strength), NOT the phrase arch: from one note to the next it may change by at most this many MIDI velocity steps, so a single note cannot jump from loud to very soft. The number is in velocity steps (0–127), not a percent, despite the % in the label. 0 = no limit.&#10;&#10;Type a number in the box, or drag the thin dial at its right. OK lands it, and the loudness of the notes on screen is worked out again before the dialog closes.">
+            <TextBlock Foreground="#FFB0B0B0"
+                       Text="Max % &#x0394; between consecutive notes:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox x:Name="MaxDeltaTextBox" Width="30" Height="22" VerticalContentAlignment="Center"
+                     TextChanged="MaxDeltaTextBox_TextChanged"
+                     LostFocus="MaxDeltaTextBox_LostFocus"/>
+            <controls:ScrollWheelThumbDial x:Name="MaxDeltaDial"
+                                           Width="7" Height="22" Margin="2,0,0,0"
+                                           Minimum="0" Maximum="127" Step="1"
+                                           UseIntegerDisplay="True"
+                                           ValueChangedWhileActive="MaxDeltaDial_ValueChangedWhileActive"/>
+        </StackPanel>
+
+        <!-- Presets -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,16,0,0">
+            <Button Content="Defaults" Click="Defaults_Click" Padding="10,4" Margin="0,0,8,0"
+                    help:ElementExplanation.Label="Defaults"
+                    help:ElementExplanation.Text="Resets every dynamics value to the factory defaults."
+                    help:HelpCard.Title="Defaults"
+                    help:HelpCard.Text="Acts on every value in this Dynamics drawer: puts back the factory values — Min 55, Mid 80, Max 105, Arsis Thesis Strength 60, Semiological Strength 43, Variability by Phrase ticked, Pitch Contour 23, Max Δ 12.&#10;&#10;Nothing lands until OK; Cancel leaves the suite as it was."/>
+            <Button Content="@100" Click="At100_Click" Padding="10,4"
+                    help:ElementExplanation.Label="@100"
+                    help:ElementExplanation.Text="Flat preset: every shaping strength 0 and the range at 100 — each note sounds at about velocity 100, turning the dynamics machinery off."
+                    help:HelpCard.Title="@100"
+                    help:HelpCard.Text="Acts on every value in this Dynamics drawer: sets the flat preset — every shaping strength 0, Variability by Phrase unticked, Max Δ 0, and Min, Mid and Max at 100. Because the three must differ, OK stores them as 100, 101 and 102, and every note sounds at 101. The status line above then reads Off.&#10;&#10;Nothing lands until OK; Cancel leaves the suite as it was."/>
+        </StackPanel>
+    </Grid>
+</UserControl>

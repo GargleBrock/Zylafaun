@@ -1,0 +1,153 @@
+# Navigator Help
+
+## Navigator
+
+- **Left Mouse Drag:** Rotate the camera around the selected node (or the root when nothing is selected)
+- **Right Mouse Drag:** Move the camera in the X/Y view plane
+- **Middle Mouse Drag:** Dolly forward/backward along the view axis (not in the edge-on view, where it would change nothing on screen)
+- **Mouse Wheel:** Dolly forward/backward along the view axis (not in the edge-on view, where it would change nothing on screen)
+- **Click on Node:** Select a node (turns yellow), and send the surface the tree came from to that node — see *Clicking a node moves its surface* below
+- **Double-Click Node:** Select node and update pivot for rotation
+- **Alt+Click on Node:** Select the node and isolate it — see *Isolating a node and what grows from it* below
+- **Click on a note's sphere:** Show that note in the Notation window — see *Notes are not shown* below
+
+## Notes are not shown
+
+The Navigator never shows the notes themselves: a note belongs to the surface, which
+the tree reaches but does not draw as a node — it has no box and no label. Where an
+edge reaches a note of the score, it ends in a small sphere. In a counterpoint tree the
+spheres stand above each phrase of a composed voice, one for each of its notes. The
+cantus side ends in its words, which stay boxes.
+
+**Click a note's sphere** to see that note in the score. The Notation window opens if
+no Notation is open (one already open, as a window or docked, is brought forward where
+it stands); it shows the score being worked on, the one in the Piano Roll; the note is
+selected and marked there, and the Notation's cursor moves to it. The Piano Roll's
+cursor moves to the note with it, since the Notation's cursor follows the roll's; the
+Piano Roll's tab is not brought forward. If the score no longer holds that note — it
+was moved or deleted, or another piece is loaded — nothing changes and the Inspector
+log says so.
+
+## Isolating a node and what grows from it
+
+Hold **Alt** and click a node: it is selected, and it and every node above it — its
+children, their children, on up to the surface — stay as they are, while the rest of
+the tree turns faint: boxes, connectors and labels alike. The faint nodes take no
+clicks. A click, right-click or double-click on one reaches whatever stands behind it,
+or nothing; the pointer does not light them, and the arrow keys pass over them.
+
+- **Alt+Click another solid node:** that node is isolated instead.
+- **Alt+Click the isolated node again, empty space, or a faint node:** the whole tree
+  comes back. The selection stays as it was.
+- **Escape**, while the Navigator has the keyboard, brings the whole tree back with every
+  voice at full strength and labelled: it ends the isolation and clears the selection,
+  since a selected node also fades the other voices (see the Transp slider).
+- **The Perspective button (⌖)**, which turns the view to face the tree, does the same
+  before it turns the view. **Recenter & Face View** on a node's menu turns the view
+  without it, keeping that node's focus.
+- Opening another tree in the Navigator also brings the whole tree back.
+
+## W+Click Feature
+
+- **Hold W + Click Node:** Camera flies to face the node directly and expands the tree width so the node's label is readable
+- **Animation:** Smooth camera movement (600ms) followed by tree expansion (300ms)
+- **Performance Optimized:** Labels only render on final frame for maximum speed
+
+## View Modes
+
+- **Orthographic:** Parallel-projection view from the side showing all trees in a row; click a tree to act on it
+- **Perspective:** Perspective view centered on the tree, fit to screen
+
+Both views support the same camera controls: rotation around the selected node, X/Y view-plane moves, and view-axis dollying. There is no zooming — camera moves are always real movements, never a lens change. Dollying forward travels THROUGH the trees and out the far side; the camera does not stop at the selected node.
+
+## Visual Elements
+
+- Normal nodes (gray boxes with labels)
+- Notes are not drawn as nodes; the edges that reach them end in small spheres, which can be clicked
+- Selected nodes (yellow)
+- Normal edges (gray cylinders connecting parent to child)
+- Lateral transform edges (orange - branch changes)
+- **The root and its branches:** the root stands two levels below all its branches, with the level between them left empty, so its edges are long enough to see. This holds for every tree the Navigator shows, the one the Sketch builds included: the Sketch's divisions and sections stand two levels above the root, and so does each voice's own tree in a counterpoint tree, at its own depth, with a long orange edge rising to it. Every other lateral branch stands on its parent's level, straight behind or in front of it
+- **Opacity:** Nodes from different trees (branch indices) appear semi-transparent when another tree is selected; with Alt+Click, every node outside the isolated node and what grows from it appears faint
+- **Labels through faint boxes:** A label behind a faint or semi-transparent box shows through it
+- **Edge Thickness:** Scales based on depth, child duration, AND projected node size (edges get smaller when nodes are far from the camera)
+- **Labels:** Show node names when available, otherwise hierarchical path (e.g., "0.1.2")
+- **Root Node:** Always displays "Composition: [title]"
+- **Selection Display:** Selected node name appears in bright yellow in the lower-left status bar
+
+## Toolbar Buttons
+
+- **Run Generator:** Executes DeepStructureGenerator on the current composition
+- **Reset & Regenerate:** Clears existing structure and generates fresh
+- **Transp / Height / Depth Sliders:** Transparency of unfocused trees, vertical distance between levels, horizontal distance between trees
+- **Orthographic / Perspective:** Switch view projection; each view recalls its own Height/Depth settings
+- **Help (?):** Opens this help window
+
+## Clicking a node moves its surface
+
+A single left click both selects the node and sends the surface the tree was built
+from to that node. Which surface that is comes from the tree in front:
+
+- The **sketch's tree** moves the Sketch window's timeline: it stands at the clicked
+  member's own level, with that member highlighted among the members beside it, and
+  then opens that member so it fills the strip. The Sketch tab comes forward if you
+  were looking at another one, and the keyboard stays here so you can go on clicking
+  nodes. The Sketch window's own help page says what each part of that does.
+- A **chant tree** reveals and selects the matching node in the Diatonic Modal
+  Monophony Studio's structural timeline, drilling it to that node's level.
+- A **Byzantine chant's tree** chooses the clicked formula in the Byzantine Chant Studio,
+  or scrolls to the clicked phrase. When the Piano Roll shows that saved chant, its
+  cursor goes to the node's first note.
+- Any **other tree** moves nothing — the click selects the node and no more.
+
+Nothing about this edits anything. It moves a surface to a place and highlights it.
+
+## Right-clicking a node
+
+**Contents** is the first entry on every node's menu. Point at it and its list shows
+what the node holds: its name and role, the voice it belongs to, how many levels above
+the root it stands, and the number of branches that grow from it. It changes nothing.
+On a composition's own generative tree, composed or opened from its file, the
+Generate/Regenerate entries are not offered, since no generator stands behind it. On a
+Byzantine chant's tree neither they nor the Delete entries are offered: change the chant
+in the Byzantine Chant Studio.
+
+**Following the cursor on a composed piece.** On a composition's own generative tree
+the highlighted leaf is found by time and voice. Selecting a note in the Piano Roll —
+by a click, or by letting the cursor go on it — highlights the leaf that holds the
+note's start, in the branch of that note's voice. During playback, with the piano
+roll's tree-link button on, the highlight moves leaf to leaf in the voice last chosen.
+The view is not moved.
+
+**Each voice's branch is named after its staff** (Soprano, Alto, Tenor, Bass, or the
+staff's own name in your score). Its role, shown under Contents, says what the voice
+is: a free voice, the cantus voice, or a fixed voice, one that stood in the score and
+that the Counterpoint agent wrote around.
+
+Right-clicking any node opens its menu: the three **Generate/Regenerate** entries
+(entire subtree, missing branches only, or the immediate children), **Recenter &
+Face View**, the two branch-focus entries when the structure has lateral branches,
+and **Delete** / **Delete All Children**. The root node cannot be deleted.
+
+**The two Delete entries act on the surface the tree came from.** On the **sketch's
+tree**, Delete removes that member — division, section, subsection — with everything
+under it, and Delete All Children empties it but keeps it; on the root node, Delete All
+Children clears the whole timeline, the same result as the sketch's Reset button. The
+deletion is an ordinary sketch edit: one Ctrl+Z in the Sketch tab brings the structure
+back, and the Sketch tab comes forward so you see the result. On a **chant tree** the
+entries run in the Diatonic Modal Monophony Studio as before, and ask for it to be open.
+The Generate/Regenerate entries belong to the chant machinery only — on the sketch's
+tree they do nothing, since the sketch has no generator behind it.
+
+**Initializing Values** sits at the top of the menu on the **root node only**, and
+opens the Composition Initialization window on the composition being shown, loaded
+with what it currently holds. The root is the composition itself, which is why the
+entry is there and nowhere else; the nodes above it are the structure built on it.
+This is the way back into that window once it has been closed.
+
+The window opens **fixed**: it shows what the composition was initialized with and
+takes no edits, because so much of what has been built since stands on those values
+that changing one would be close to starting over. The composition's approximate
+length is the one exception and stays editable, being a target with a tolerance
+rather than a settled fact. Nothing here works out what changing a value would cost,
+so until something can, the change is disallowed rather than risked.

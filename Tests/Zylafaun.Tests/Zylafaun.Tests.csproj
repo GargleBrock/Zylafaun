@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Zylafaun.csproj" />
+    <ProjectReference Include="..\..\DataAnalytics\DataAnalytics.csproj" />
+    <!-- The corpus cadence census (not compiled into Zylafaun), for the probes that
+         ask whether a tone stands at a detected cadence (ConsonantFourthProbe). -->
+    <Compile Include="..\..\Tools\PalestrinaCorpus\PalestrinaAnalysis\Cadences.cs" Link="Probes\Cadences.cs" />
+    <!-- The corpus voice-subset sectioning (C156: the texture and triad measurement measures
+         our pieces with the code that measured his). -->
+    <Compile Include="..\..\Tools\PalestrinaCorpus\PalestrinaAnalysis\Sections.cs" Link="Probes\Sections.cs" />
+    <!-- Cadences.cs was written against the tool project's implicit usings. -->
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Linq" />
+  </ItemGroup>
+
+  <!-- ZyClapHost.dll (ISS-077/D238) beside the test binary, so the
+       ClapPluginRenderer tests can P/Invoke it. The app csproj's copy target only
+       serves the app's own output directory. -->
+  <Target Name="CopyClapHostNativeForTests" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\..\lib\ClapHost\ZyClapHost.dll" DestinationFiles="$(TargetDir)ZyClapHost.dll" SkipUnchangedFiles="true" Condition="Exists('$(MSBuildProjectDirectory)\..\..\lib\ClapHost\ZyClapHost.dll')" />
+  </Target>
+</Project>

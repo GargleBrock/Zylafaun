@@ -1,0 +1,2164 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Zylafaun.Services.Generators.Counterpoint.Cadences;
+using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
+
+namespace Zylafaun.Services.Generators.Counterpoint.Imitation
+{
+    // ─────────────────────────────────────────────────────────────────────────
+    // The Soggetto / Imitation Presentation Engine, Stage 1 (ruling C20; plan in
+    // Design, etc/IMITATION_ENGINE_PLAN.md; corpus §IV Phase-1 engine 8).
+    //
+    // The absence it corrects: every phrase opened with all voices attacking
+    // together on the chant's first tone — block texture, no entries. The
+    // practice opens a phrase as a POINT OF IMITATION: a subject derived from
+    // the chant phrase head, stated by the voices in succession at modal
+    // transpositions, dissolving into free counterpoint that the cadence plan
+    // then closes (corpus §12.A, §11.B, II.13.E).
+    //
+    // Stage 1 is Vorimitation against the RETAINED cantus: the chant stays the
+    // fixed sounding voice; only the free voices' phrase openings change. Each
+    // planned entry is (a rest until its entry point) + (the subject head as
+    // PINNED tones on prescribed rhythm shapes) + free continuation. Under the
+    // C20.5 switch, default ON, the phrase's first entry PRE-STATES the subject
+    // in the phrase-breath measure (the silent semibreve before the phrase), so
+    // a voice leads and the chant answers — the historical Vorimitation shape.
+    //
+    // Stage 2 (ruling C21, 2026-08-04) is the DISSOLVED cantus: the chant is
+    // material only (a silent scaffold — FixedVoiceSpec.Sounding false), so
+    // there is no chant statement to answer. The LEADER makes the first
+    // statement at the phrase's first given note (pre-stating in the breath
+    // when C20.5 is on and the breath exists); the followers enter at the
+    // successive delays as before. Verification drops the side-vs-chant and
+    // consonance-vs-chant tests — nothing sounds there — and gains the
+    // CROSS-ENTRY test: a strong-position tone must be consonant with every
+    // EARLIER-planned pinned tone sounding at the same moment (statements
+    // overlap at the entry delay, and a fifth answer against the subject can
+    // strike a strong seventh — truncate, never pin a defect). The prime
+    // (offset 0) joins the transposition candidates first on both sides, so
+    // some voice can state the subject in the chant's own register.
+    //
+    // Ruling C23 (2026-08-05) amends C21: the dissolved cantus is withdrawn
+    // as an OUTPUT — the Stage 2 machinery here stays, and the structured-
+    // paraphrase treatment adds the paraphraseSlot parameter: a composed
+    // cantus voice that is the standing leader of every point, stating each
+    // subject at the prime in the chant's own register.
+    //
+    // The planner is a PURE function of (given voice, phrases, free slots,
+    // mode, options, seed) — no search state, no UI (ruling D78). Degree-offset
+    // transposition through the MODE'S OWN scale is what the corpus means by
+    // modal/hexachordal transposition (II.13.E.2): a fifth answer re-sung on
+    // the mode's degrees adjusts itself (the tonal answer), and no ficta is
+    // ever pinned. Every planned tone is verified against the chant it will
+    // sound against (side, consonance, melodic legality); a tone that fails
+    // truncates the statement rather than pinning a defect. The engine keeps
+    // the last word: a pin one of its gates refuses is abandoned per voice per
+    // phrase (histogram "imitation-entry-abandoned"), never forced.
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /// <summary>One pre-statement tone in the phrase-breath measure (Form B,
+    /// ruling C20.5): where it sounds, for how long, and its metric weight.
+    /// <paramref name="SourceGiven"/> (D124 Stage C) is the given note the
+    /// tone was derived from — a breath tone pre-states subject tone i, so it
+    /// derives from the phrase head's given note gFirst + i; −1 in hand-built
+    /// plans that carry no derivation.</summary>
+    public readonly record struct BreathTone(
+        long StartChronons, long LengthChronons, int Pitch, bool IsStrong,
+        int SourceGiven = -1);
+
+    /// <summary>One free voice's planned entry in one point of imitation.
+    /// <paramref name="EntryGivenIndex"/> is the first given note (absolute
+    /// index) the voice states the subject on. <paramref name="PreStatement"/>
+    /// marks the Form B leader, whose <paramref name="BreathTones"/> sound in
+    /// the phrase-breath measure.
+    /// <para><paramref name="RestMinims"/> (ruling C107): how many minims the
+    /// voice rests just before its entry (a given note is one semibreve, two
+    /// minims); it sings freely through the rest of the delay. −1 (hand-built
+    /// plans, and the planner with the switch off) = the C20 rest over the
+    /// whole delay, from the phrase's first given note. The engine removes the
+    /// voice's slots over [<see cref="RestFromGivenIndex"/>,
+    /// <paramref name="EntryGivenIndex"/>), and an odd count rests the second
+    /// half of the given note before those too (<see cref="HalfRestGivenIndex"/>:
+    /// the voice sings one note in its first half), so the rest is real
+    /// silence.</para>
+    /// <para><paramref name="EntryAtBarMiddle"/> (ruling C177 second amendment,
+    /// 2026-12-09, an experiment): the odd rest of <paramref name="RestMinims"/>
+    /// begins on a given note's start and ENDS at the middle of the entry's own
+    /// given note: the whole given notes before the entry, then the first half of
+    /// the entry's (its prescribed rhythm there is <c>RestThenNote</c>, the
+    /// subject's first tone a minim long). No second half of an earlier given
+    /// note is rested.</para></summary>
+    public sealed record ImitationEntry(
+        int Slot,
+        bool PreStatement,
+        IReadOnlyList<BreathTone> BreathTones,
+        int EntryGivenIndex,
+        IReadOnlyList<PlannedShape> Shapes,
+        IReadOnlyList<PlannedPitch> Pins,
+        int RestMinims = -1,
+        bool EntryAtBarMiddle = false)
+    {
+        /// <summary>The first given note the voice's rest before its entry
+        /// removes whole: the point's first given note under C20, or the
+        /// whole semibreves of <see cref="RestMinims"/> before the entry under
+        /// C107 (never before the point's first).</summary>
+        public int RestFromGivenIndex(int pointFirstGivenIndex) =>
+            RestMinims < 0
+                ? pointFirstGivenIndex
+                : Math.Max(pointFirstGivenIndex, EntryGivenIndex - RestMinims / 2);
+
+        /// <summary>C107: the given note whose SECOND half the rest takes (an
+        /// odd <see cref="RestMinims"/>) — the voice sings one note over its
+        /// first half; −1 when the rest is whole semibreves or would fall
+        /// before the point's first given note.</summary>
+        public int HalfRestGivenIndex(int pointFirstGivenIndex)
+        {
+            if (RestMinims < 0 || RestMinims % 2 == 0 || EntryAtBarMiddle) return -1;
+            int g = EntryGivenIndex - RestMinims / 2 - 1;
+            return g >= pointFirstGivenIndex ? g : -1;
+        }
+    }
+
+    /// <summary>One phrase's point of imitation.</summary>
+    public sealed record ImitationPlanEntry(
+        int Phrase,
+        int FirstGivenIndex,
+        IReadOnlyList<ImitationEntry> Entries);
+
+    /// <summary>Ruling C109 (2026-11-03): how the free-fabric form groups the
+    /// scaffold's phrases into points of imitation. A point may hold several
+    /// phrases, each ending in a cadence, and its entries run on past the
+    /// cadences inside it, as Palestrina's do. <paramref name="PointOfPhrase"/>
+    /// gives each phrase's point index (consecutive phrases with the same
+    /// index are one point); <paramref name="VoicesStating"/> and
+    /// <paramref name="Designs"/> are per point — the number of voices the
+    /// form drew to state its subject (0 = not drawn, the planner draws) and
+    /// the subject's imitative design, drawn by the form planner so the
+    /// point's length holds its entries (null = the planner draws).</summary>
+    /// <remarks><paramref name="EntryGaps"/> (ruling C110): per point, the gap
+    /// in given notes before each follower (index 0 = before the second
+    /// entry), drawn by the form planner from the corpus; null = every
+    /// follower at the design's one lag (C71/C72).</remarks>
+    public sealed record ImitationPointLayout(
+        IReadOnlyList<int> PointOfPhrase,
+        IReadOnlyList<int> VoicesStating,
+        IReadOnlyList<SubjectImitationDesign?> Designs,
+        IReadOnlyList<IReadOnlyList<int>?>? EntryGaps = null)
+    {
+        /// <summary>True when phrase <paramref name="phrase"/> continues the
+        /// point the phrase before it belongs to.</summary>
+        public bool Continues(int phrase) =>
+            phrase > 0 && phrase < PointOfPhrase.Count
+            && PointOfPhrase[phrase] == PointOfPhrase[phrase - 1];
+
+        /// <summary>The last phrase of the point phrase
+        /// <paramref name="phrase"/> belongs to.</summary>
+        public int LastPhraseOfPoint(int phrase)
+        {
+            int q = phrase;
+            while (q + 1 < PointOfPhrase.Count && PointOfPhrase[q + 1] == PointOfPhrase[phrase]) q++;
+            return q;
+        }
+    }
+
+    /// <summary>The CANTUS VOICE's slot in the free-slot list — the composed
+    /// voice that occupies the cantus channel in the free-fabric mode. It is
+    /// an ordinary florid voice in the planner's eyes: leadership rotates over
+    /// every florid slot, itself included, and its statements may be
+    /// transposed like any other's. (Ruling C125, 2026-11-09, retired the
+    /// C24 adherence scale with its standing leadership, prime-only
+    /// statements and interior chant-tone pins — the dial's middle, which no
+    /// Studio control had reached since C73.)</summary>
+    public sealed record CantusVoiceRole(int Slot);
+
+    /// <summary>The planner's user-facing values — practice-supported defaults,
+    /// all settable (ruling C20.6, the playground philosophy: values are data,
+    /// never hardcoded theory).</summary>
+    public sealed record ImitationPlannerOptions(
+        bool PlanImitation = true,
+        // Ruling C20.5: the entry-space switch, user-set; the default is the
+        // recommended Form B — the first entry pre-states the subject in the
+        // phrase-breath measure and the chant answers.
+        bool PreImitation = true,
+        // Corpus §12.A: a CONCISE soggetto — the phrase head's tone count.
+        // [CORPUS]-consistent (C25): the measured imitation detection used
+        // 4-interval phrase heads and found 59% of entries participating.
+        int SubjectToneCount = 4,
+        // SUPERSEDED by ruling C72 (2026-08-28): the entry delay is no longer
+        // a fixed value — it is drawn per subject, JOINTLY with the head
+        // rhythm and the entry interval (SubjectImitationDesign below), per
+        // his "That shouldn't be fixed now... It should be calculated to
+        // provide the most musical results." The field survives so agent
+        // files that stored it still load; the planner no longer reads it,
+        // and the studio drawer no longer shows it.
+        int EntryDelayGivenNotes = 2,
+        // A phrase shorter than this takes no point of imitation — its opening
+        // would collide with its own cadence plan ([DESIGNER]).
+        int MinPhraseGivenNotes = 8,
+        // Decision 5: every phrase carries a point for the first audition; the
+        // Palestrina alternation dial comes after his verdict.
+        bool EveryPhrase = true,
+        // Ruling C107 (2026-11-03): a following voice SINGS THROUGH its entry
+        // delay and rests only just before its entry, for a length drawn from
+        // the corpus's rests before imitative entries (EntryRests below).
+        // False = the C20 rest over the whole delay. Not stored in agent files
+        // (the stored row has no column for it), so every agent takes the
+        // default.
+        bool SingThroughEntryDelay = true,
+        // Ruling C108 (2026-11-03): a point plans entries for as many voices
+        // as the corpus's points have (EntryCounts below), and a voice whose
+        // entry would fall in the cadence zone does not enter — it sings on
+        // freely; no two entries are paired. False = every voice enters
+        // every point, the late ones PAIRED where the room runs out (the
+        // ISS-133 repair 4 of 2026-08-10). Not stored in agent files.
+        bool CorpusEntryCount = true,
+        // Ruling C177 (2026-12-06, an experiment of the technique By length pitch
+        // together): the rest before an entry, drawn under SingThroughEntryDelay,
+        // is made a whole number of semibreves (an odd count of minims takes one
+        // more, or one fewer where the delay has no room), so that it begins on
+        // a bar's start and the voice's last note before it can be held the whole
+        // bar. Palestrina's rests begin on the bar's start 98.2% of the time; the
+        // C107 half-bar rest begins on its middle. Not stored in agent files.
+        bool EntryRestsOfWholeBars = false,
+        // Ruling C177 (the same experiment): at the piece's FIRST point a following
+        // voice does not sing through its delay; it is silent until it enters, so the
+        // piece opens with the leader and the voices come in one after another (the
+        // corpus's table of rests before entries leaves the movement's opening out;
+        // Palestrina's four-voice movements begin with one voice alone for a
+        // semibreve or more about two times in three). Not stored in agent files.
+        bool OpeningVoicesSilentUntilTheyEnter = false,
+        // Ruling C180 sixth amendment (2026-12-08, an experiment of the technique By
+        // length pitch together, 0 as shipped): at this share of the full cadences
+        // inside a piece, the voice whose head would stand on the second minim of the
+        // cadence's arrival bar states its subject ONE BAR EARLIER: the head on the
+        // second minim of the bar before the arrival, the next tone on the arrival.
+        // Only a voice that is neither of the cadence's two voices, and only where the
+        // head and the tone on the arrival are consonant with the cadence's own planned
+        // tones. Palestrina: a voice begins a phrase in the two semibreves before the
+        // arrival at 33.9% of his full cadences (half a semibreve before it at 16 in
+        // 100). Not stored in agent files.
+        double ElidingEntryBeginsBeforeTheArrivalShare = 0,
+        // Ruling C177 second amendment (2026-12-09, an experiment of the technique By
+        // length pitch together, 0 as shipped; read only under EntryRestsOfWholeBars):
+        // at this share of the rests before an entry that are drawn an odd count of
+        // minims, the rest keeps its length: it begins on a bar's start and ENDS at
+        // the middle of the entry's bar, where the subject's first tone, a whole bar
+        // long in the plan, is struck a minim long (or, where the statement could not
+        // be laid, the voice enters freely there). The others take one minim more as
+        // before. Palestrina's rests inside a voice begin on the bar's start at 98.6%
+        // and end at its middle at 78.1%; the program's ended there at 9.1%. Not
+        // stored in agent files.
+        double EntryRestEndsAtBarMiddleShare = 0,
+        // Ruling C182 (2026-12-12, an experiment of the technique By length pitch
+        // together, off as shipped): the plan's line holds full stops (a closing note two
+        // bars long, then one silent bar: ChantDivisions.EndsWithAFullStop). The section
+        // after one takes a point of imitation at the shorter floor of an elided section,
+        // no voice states its subject in the silent bar, and a voice that enters later is
+        // silent until it does. Not stored in agent files.
+        bool PointsAfterFullStops = false)
+    {
+        public static ImitationPlannerOptions PracticeDefault { get; } = new();
+    }
+
+    /// <summary>Ruling C71 (2026-08-28): a soggetto's RHYTHM is part of its
+    /// identity, as essential as its pitches. Each subject draws ONE head
+    /// rhythm from the corpus-measured table below, keyed by the subject's own
+    /// interval sequence — so the same soggetto leading several points carries
+    /// the same rhythm everywhere, and every entry of a point states it (the
+    /// corpus preserves the head's rhythm between paired entries 70.3% of the
+    /// time; stating it always is the [DESIGNER] simplification).</summary>
+    public static class SubjectHeadRhythms
+    {
+        // [CORPUS] The realizable four-tone head rhythms of the 7,330
+        // Palestrina points (Tools\PalestrinaCorpus\Results\
+        // subject_head_shapes.csv, HeadDurs, first four durations; measured
+        // 2026-08-28). A pattern is admitted when every duration is a minim
+        // (2 quarters) or a semibreve (4) AND every semibreve begins on a
+        // semibreve boundary — what the prescribed shapes (SingleNote /
+        // TwoNotes on semibreve given notes) can carry. 2,291 of 7,330 heads
+        // (31.3%) are realizable; the excluded majority carries crotchets,
+        // dotted values (3+1, 6+2), or a semibreve entered mid-note (the
+        // syncope, 2,2,2,4 at 6.9% the largest) and awaits richer prescribed
+        // shapes — a named limit of this build, not a finding about the
+        // style. Weights are the measured counts. Knob candidate: the table
+        // itself, per style, when a second style corner is measured.
+        private static readonly (int[] Pattern, int Weight)[] Table =
+        {
+            (new[] { 4, 2, 2, 2 }, 907), // the pre-C71 fixed layout, still the most common
+            (new[] { 2, 2, 2, 2 }, 562),
+            (new[] { 4, 2, 2, 4 }, 254),
+            (new[] { 4, 4, 2, 2 }, 176),
+            (new[] { 4, 4, 4, 4 }, 169),
+            (new[] { 2, 2, 4, 2 }, 138),
+            (new[] { 4, 4, 4, 2 }, 81),
+            (new[] { 2, 2, 4, 4 }, 4),
+        };
+
+        /// <summary>The pattern table, for the C72 joint draw
+        /// (<see cref="SubjectImitationDesign"/>).</summary>
+        internal static IReadOnlyList<(int[] Pattern, int Weight)> Entries => Table;
+
+        private static readonly int TotalWeight;
+        static SubjectHeadRhythms()
+        {
+            foreach (var (_, w) in Table) TotalWeight += w;
+        }
+
+        /// <summary>The subject's drawn head rhythm, in corpus quarters
+        /// (minim 2, semibreve 4), deterministic in (seed, the subject's
+        /// interval sequence). Tones beyond the pattern's four take minims —
+        /// the old "then halves" continuation.</summary>
+        public static int[] Draw(long seed, IReadOnlyList<int> subject)
+        {
+            ulong h = unchecked((ulong)seed);
+            for (int i = 1; i < subject.Count; i++)
+                h = Mix(h ^ (ulong)(uint)(subject[i] - subject[i - 1] + 128));
+            h = Mix(h);
+            long pick = (long)(h % (ulong)TotalWeight);
+            foreach (var (p, w) in Table)
+            {
+                pick -= w;
+                if (pick < 0) return p;
+            }
+            return Table[0].Pattern;
+        }
+
+        internal static ulong Mix(ulong z)
+        {
+            unchecked
+            {
+                z += 0x9E3779B97F4A7C15UL;
+                z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+                z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+                return z ^ (z >> 31);
+            }
+        }
+    }
+
+    /// <summary>Ruling C72 (2026-08-28, resolving its own calculated-delay
+    /// question) building on ruling C71: a soggetto's imitative design — head
+    /// RHYTHM, entry LAG, and entry INTERVAL class — is drawn ONCE per
+    /// subject, JOINTLY. The practice composed subject and lag as one act, the
+    /// subject built to sound well against its own transposition at the
+    /// chosen lag; with the pitches corpus-fixed (C70), the joint choice runs
+    /// over the dimensions that remain ours: only (rhythm, lag, interval)
+    /// combinations in which the subject sounds well against itself survive
+    /// the draw, and the corpus weights choose among the survivors.
+    /// Deterministic in (seed, the subject's interval sequence) — the C71
+    /// identity invariant: the same soggetto carries the same design at every
+    /// point it leads.</summary>
+    public sealed record SubjectImitationDesign(
+        int[] HeadRhythm, int LagGivenNotes, int EntryIntervalSemitones)
+    {
+        // [CORPUS] Entry lags on the semibreve grid (PALESTRINA_STYLE_
+        // PARAMETERIZATION_PLAN.md §Imitation, 26,497 imitative entries over
+        // 7,330 points): 1 sb ×2,826, 2 ×2,330, 3 ×2,195 (the median),
+        // 4 ×2,053, 5 ×1,301, 6 ×1,256.
+        private static readonly (int Lag, int Weight)[] Lags =
+        { (1, 2826), (2, 2330), (3, 2195), (4, 2053), (5, 1301), (6, 1256) };
+
+        // [CORPUS] Entry interval classes (same table): unison/octave 37.3%,
+        // fourth-class 24.7%, fifth-class 23.7%. The unmodeled remainder
+        // ("other", 14.3%) is excluded — a named limit. One semitone
+        // representative per class; BuildEntry realizes the class on the
+        // voice's own side of the texture, octave-adjusted to its window.
+        private static readonly (int Semitones, int Weight)[] Intervals =
+        { (0, 373), (5, 247), (7, 237) };
+
+        private static readonly int[] Consonant = { 0, 3, 4, 7, 8, 9 };
+
+        /// <param name="roomGivenNotes">C72 second amendment (his "I take your
+        /// recommendation", 2026-08-28): the given notes available to a
+        /// statement before the cadence zone at the SHORTEST point this
+        /// soggetto leads in the current form. The drawn rhythm must FIT that
+        /// room (all-minim carries four tones on two notes; all-semibreve
+        /// needs four), so a soggetto leading a short point draws a rhythm
+        /// the point can actually hold. int.MaxValue = unconstrained (tests,
+        /// hand-built plans). Within one form the room is one number per
+        /// soggetto, so the C71 identity holds; across forms it may differ —
+        /// the identity was always per piece.</param>
+        public static SubjectImitationDesign Draw(
+            long seed, IReadOnlyList<int> subject, int[] scale,
+            int roomGivenNotes = int.MaxValue)
+        {
+            // The C71 hash key — the subject's own intervals — under this
+            // draw's own salt, so the joint draw EXTENDS the identity draw
+            // rather than coining a second identity.
+            ulong h = unchecked((ulong)seed ^ 0x0C72C72C72C72C72UL);
+            for (int i = 1; i < subject.Count; i++)
+                h = SubjectHeadRhythms.Mix(h ^ (ulong)(uint)(subject[i] - subject[i - 1] + 128));
+            h = SubjectHeadRhythms.Mix(h);
+
+            // The constraint LADDER: the full joint fit first; failing that,
+            // the elided-anchoring parity rule is dropped (elision then falls
+            // to the per-entry plain fallback); then the room fit (a short
+            // point loses its statement, longer ones keep theirs); last, the
+            // raw corpus weights — the engine's own gates then carry the
+            // whole vertical judgment, as they did before C72. Relaxing in
+            // order keeps the strongest satisfiable set instead of throwing
+            // every constraint away at the first empty rung.
+            var rungs = new Func<int[], int, int, bool>[]
+            {
+                (p, lag, iv) => NotesNeeded(p, subject.Count) <= roomGivenNotes
+                    && SoundsWellAgainstItself(subject, scale, p, lag, iv, elidedParity: true),
+                (p, lag, iv) => NotesNeeded(p, subject.Count) <= roomGivenNotes
+                    && SoundsWellAgainstItself(subject, scale, p, lag, iv, elidedParity: false),
+                (p, lag, iv) =>
+                    SoundsWellAgainstItself(subject, scale, p, lag, iv, elidedParity: false),
+                (p, lag, iv) => true,
+            };
+            foreach (var fits in rungs)
+            {
+                long total = 0;
+                foreach (var (p, pw) in SubjectHeadRhythms.Entries)
+                    foreach (var (lag, lw) in Lags)
+                        foreach (var (iv, iw) in Intervals)
+                            if (fits(p, lag, iv))
+                                total += (long)pw * lw * iw;
+                if (total == 0) continue;
+                long pick = (long)(h % (ulong)total);
+                foreach (var (p, pw) in SubjectHeadRhythms.Entries)
+                    foreach (var (lag, lw) in Lags)
+                        foreach (var (iv, iw) in Intervals)
+                        {
+                            if (!fits(p, lag, iv)) continue;
+                            pick -= (long)pw * lw * iw;
+                            if (pick < 0) return new SubjectImitationDesign(p, lag, iv);
+                        }
+            }
+            return new SubjectImitationDesign(
+                SubjectHeadRhythms.Entries[0].Pattern, 2, 0); // unreachable
+        }
+
+        /// <summary>How many given notes a statement of
+        /// <paramref name="toneCount"/> tones consumes on the pattern — the
+        /// StatementLayout walk: a semibreve takes a note, minims go two per
+        /// note, a trailing odd minim takes a note's first half.</summary>
+        internal static int NotesNeeded(int[] pattern, int toneCount)
+        {
+            int notes = 0, halfFilled = 0;
+            for (int i = 0; i < toneCount; i++)
+            {
+                int dur = i < pattern.Length ? pattern[i] : 2;
+                if (dur >= 4 && halfFilled == 0) notes++;
+                else
+                {
+                    halfFilled++;
+                    if (halfFilled == 2) { notes++; halfFilled = 0; }
+                }
+            }
+            return notes + (halfFilled == 1 ? 1 : 0);
+        }
+
+        /// <summary>Whether the subject, stated on the pattern's rhythm,
+        /// sounds acceptably against its own transposition entering at the
+        /// lag: every attack either statement makes on a STRONG position (a
+        /// semibreve boundary) while the other statement holds a tone must be
+        /// consonant with that tone — the same interval classes the planner's
+        /// own verification and the engine's categorical gate use. Pure
+        /// arithmetic on the quarter grid. An interval class the mode's scale
+        /// cannot realize from the subject's first tone is infeasible
+        /// outright.</summary>
+        internal static bool SoundsWellAgainstItself(
+            IReadOnlyList<int> subject, int[] scale,
+            int[] pattern, int lagGivenNotes, int intervalSemitones,
+            bool elidedParity = true)
+        {
+            int n = subject.Count;
+
+            // The subject's own LEAPS must land on STRONG attacks under this
+            // pattern: the florid grammar enters a weak minim by step, so a
+            // pattern that puts a leap's arrival mid-note truncates the
+            // statement at plan time. Part of the joint fit — the rhythm is
+            // chosen FOR this subject's contour. Transposition-invariant (a
+            // degree step stays a step, a degree leap stays a leap).
+            {
+                int at = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (i > 0 && Math.Abs(subject[i] - subject[i - 1]) > 2
+                        && at % 4 != 0)
+                        return false;
+                    at += i < pattern.Length ? pattern[i] : 2;
+                }
+            }
+
+            // The same leap rule on the ELIDED anchoring (C72 second
+            // amendment): an eliding leader's head tone moves to the seam
+            // minim and the body re-anchors at the phrase start — a pattern
+            // opening with a minim shifts every later position's parity. A
+            // design that survives BOTH anchorings elides without falling to
+            // the plain-entry fallback. Dropped on the ladder's second rung
+            // (elision degrades gracefully; the statement itself must not).
+            if (elidedParity)
+            {
+                int at = 0; // the body grid: tone 1 stands at the phrase start
+                for (int i = 1; i < n; i++)
+                {
+                    if (i >= 2 && Math.Abs(subject[i] - subject[i - 1]) > 2
+                        && at % 4 != 0)
+                        return false;
+                    at += i < pattern.Length ? pattern[i] : 2;
+                }
+            }
+
+            // The transposed statement, by degree arithmetic on the mode's
+            // scale (the tonal answer, exactly as BuildEntry realizes it).
+            int[] follower = new int[n];
+            if (intervalSemitones == 0)
+            {
+                for (int i = 0; i < n; i++) follower[i] = subject[i];
+            }
+            else
+            {
+                int s = scale.Length;
+                int baseDeg = ImitationPlanner.DegreeOf(subject[0], scale);
+                int offset = int.MinValue;
+                for (int d = 1; d < 2 * s && offset == int.MinValue; d++)
+                    foreach (int cand in new[] { d, -d })
+                        if (ImitationPlanner.PitchOfDegree(baseDeg + cand, scale) - subject[0]
+                            == intervalSemitones)
+                        { offset = cand; break; }
+                if (offset == int.MinValue) return false;
+                for (int i = 0; i < n; i++)
+                    follower[i] = ImitationPlanner.PitchOfDegree(
+                        ImitationPlanner.DegreeOf(subject[i], scale) + offset, scale);
+            }
+
+            // Attack times and spans in quarters; tones beyond the pattern's
+            // four take minims (the C71 continuation).
+            var starts = new int[n];
+            var ends = new int[n];
+            int t = 0;
+            for (int i = 0; i < n; i++)
+            {
+                starts[i] = t;
+                t += i < pattern.Length ? pattern[i] : 2;
+                ends[i] = t;
+            }
+            int shift = lagGivenNotes * 4;
+
+            bool ClashesAt(int attackTime, int attackPitch, int[] other, int otherShift)
+            {
+                if (attackTime % 4 != 0) return false; // weak: the grammar's to judge
+                for (int j = 0; j < n; j++)
+                {
+                    int os = starts[j] + otherShift, oe = ends[j] + otherShift;
+                    if (os > attackTime || oe <= attackTime) continue;
+                    int iv = Math.Abs(attackPitch - other[j]) % 12;
+                    if (Array.IndexOf(Consonant, iv) < 0) return true;
+                }
+                return false;
+            }
+            int[] leader = new int[n];
+            for (int i = 0; i < n; i++) leader[i] = subject[i];
+            for (int i = 0; i < n; i++)
+            {
+                if (ClashesAt(starts[i] + shift, follower[i], leader, 0)) return false;
+                if (ClashesAt(starts[i], leader[i], follower, shift)) return false;
+            }
+            return true;
+        }
+    }
+
+    /// <summary>Builds the per-phrase imitation plans (deterministic; the seed
+    /// parameter feeds exactly one graded choice, the C71 subject-rhythm
+    /// draw — every other decision is forced).</summary>
+    /// <summary>Ruling C107 (2026-11-03, his "As always, the question is which
+    /// better fits the corpus?"): the rest a following voice takes just before
+    /// its entry. In the corpus a voice waiting for its entry is still singing
+    /// the previous material and rests only briefly before it enters, so the
+    /// voices rest IN TURN (four-voice movements: four voices sounding 49% of
+    /// the time, three 38%, one alone 1.8%); the C20 delay as silence from the
+    /// point's start made ours rest TOGETHER (all four 67%, three 6%, one alone
+    /// 20%, 82% of that one-voice time a leader stating alone while every
+    /// follower waited).</summary>
+    public static class EntryRests
+    {
+        // [CORPUS] Rests before the corpus's NON-OPENING IMITATIVE entries
+        // (Tools\PalestrinaCorpus\Results\positional_entries.csv in the
+        // Palestrina tree: the analyzer's table 4 rows with Imitative = True,
+        // MovementOpening = False), by the movement's voice count, counted in
+        // MINIMS rounded UP — index 0 = a rest of up to one minim (the
+        // crotchet rests with them), index 23 = twenty-four minims or more.
+        // The voice count is the movement's number of PARTS (the Rank column
+        // of notes.csv), recounted 2026-11-03 under C109: the first tables
+        // counted distinct part NAMES, so a five- or six-part movement whose
+        // two tenor parts share the name "tenor" stood among the four-voice
+        // ones. Four parts, n = 8,605 (a minim or less 40%, a semibreve 7%,
+        // a semibreve and a half 12%); three 912; five 6,953; six 4,500. No
+        // movement of the corpus has two parts: a two-voice texture draws
+        // from the three-part table.
+        private static readonly int[] ThreeVoices =
+            { 522, 85, 103, 38, 68, 22, 37, 6, 11, 9, 2, 3, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+        private static readonly int[] FourVoices =
+            { 3403, 621, 1074, 385, 865, 264, 571, 211, 361, 140, 223, 93, 132, 51, 72, 30, 26, 15, 11, 14, 7, 8, 6, 22 };
+        private static readonly int[] FiveVoices =
+            { 2194, 490, 771, 329, 625, 299, 523, 280, 404, 166, 252, 130, 158, 59, 80, 32, 42, 29, 10, 17, 6, 11, 5, 41 };
+        private static readonly int[] SixVoices =
+            { 1382, 283, 433, 157, 358, 141, 355, 125, 268, 102, 208, 98, 192, 64, 129, 38, 51, 23, 21, 12, 6, 8, 13, 33 };
+
+        /// <summary>The rest in MINIMS (1 or more) before one entry, for a
+        /// voice whose entry stands <paramref name="delayGivenNotes"/> after its
+        /// point's first given note (two minims each). The draw is CONDITIONED
+        /// on fitting the delay — the rest cannot begin before the point's
+        /// first given note, whose earlier notes the previous point's cadence
+        /// owns. Deterministic in (seed, phrase, slot).</summary>
+        public static int Draw(long seed, int phrase, int slot, int delayGivenNotes, int voiceCount)
+        {
+            if (delayGivenNotes <= 0) return 0;
+            int[] table = voiceCount <= 3 ? ThreeVoices
+                : voiceCount == 4 ? FourVoices
+                : voiceCount == 5 ? FiveVoices
+                : SixVoices;
+            int top = Math.Min(2 * delayGivenNotes, table.Length);
+            long total = 0;
+            for (int r = 0; r < top; r++) total += table[r];
+            if (total <= 0) return 1;
+            ulong z = unchecked((ulong)seed + 0x9E3779B97F4A7C15UL * (ulong)(phrase * 64 + slot + 1) + 0xC107UL);
+            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+            z ^= z >> 31;
+            double roll = (z >> 11) * (1.0 / (1UL << 53)) * total;
+            for (int r = 0; r < top; r++)
+            {
+                roll -= table[r];
+                if (roll < 0) return r + 1;
+            }
+            return top;
+        }
+    }
+
+    /// <summary>Ruling C108 (2026-11-03, his "yes." to planning each point
+    /// with the corpus's number of entries and no pairing): how many voices
+    /// state the subject in one point. Our points planned an entry for every
+    /// voice, the late ones paired where the room ran out, so 41% of entries
+    /// shared their moment with an earlier one and the followers rested
+    /// together; the corpus's four-voice points have two voices stating the
+    /// subject 52% of the time, three 25%, all four 23%, and 2.5% of their
+    /// entries share a moment with another.</summary>
+    public static class EntryCounts
+    {
+        // [CORPUS] Distinct voices stating one point's subject
+        // (Tools\PalestrinaCorpus\Results\imitation_entries.csv in the
+        // Palestrina tree — the analyzer's §9 clusters, 4-interval fuzzy head
+        // match, 8-bar window — joined to the movement's voice count from
+        // positional_entries.csv), points where at least two voices state
+        // it; index 0 = two voices. A point the detector splits, or an entry
+        // whose head it misses, counts short: a named limit. Recounted
+        // 2026-11-03 under C109 by PARTS (the Rank column), not part names —
+        // two tenor parts named "tenor" had counted as one voice, and five-
+        // and six-part movements as four-part ones. Four parts, 2,666
+        // points: two voices 47.5%, three 25.2%, all four 27.3% (the first
+        // table read 52 / 25 / 23).
+        private static readonly int[] ThreeVoices = { 94, 188 };
+        private static readonly int[] FourVoices = { 1267, 671, 728 };
+        private static readonly int[] FiveVoices = { 1037, 530, 373, 345 };
+        private static readonly int[] SixVoices = { 754, 289, 156, 127, 103 };
+
+        /// <summary>How many voices state the subject in one point (2 or
+        /// more, at most <paramref name="available"/>), drawn from the corpus
+        /// for <paramref name="voiceCount"/> voices. Deterministic in (seed,
+        /// phrase).</summary>
+        public static int Draw(long seed, int phrase, int voiceCount, int available)
+        {
+            if (available <= 2) return available;
+            int[] table = voiceCount <= 3 ? ThreeVoices
+                : voiceCount == 4 ? FourVoices
+                : voiceCount == 5 ? FiveVoices
+                : SixVoices;
+            int top = Math.Min(available - 1, table.Length);   // index top-1 = top+1 voices
+            long total = 0;
+            for (int i = 0; i < top; i++) total += table[i];
+            if (total <= 0) return available;
+            ulong z = unchecked((ulong)seed + 0x9E3779B97F4A7C15UL * (ulong)(phrase + 1) + 0xC108UL);
+            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+            z ^= z >> 31;
+            double roll = (z >> 11) * (1.0 / (1UL << 53)) * total;
+            // The table's last row is "every voice" — so in a texture of more
+            // voices than the table holds, it means all of them.
+            for (int i = 0; i < top; i++)
+            {
+                roll -= table[i];
+                if (roll < 0) return i == table.Length - 1 ? available : i + 2;
+            }
+            return top == table.Length ? available : top + 1;
+        }
+    }
+
+    /// <summary>Ruling C110 (2026-11-03, his "yes." to spacing the followers
+    /// as Palestrina's are): the gap before each entry of a point, drawn from
+    /// the corpus by how many voices state the subject and by the entry's
+    /// place. One gap per subject (C71/C72) spaced every follower alike, at a
+    /// median of three to four notes; his four-voice points open with a short
+    /// gap and widen — medians 2, 4, 4 semibreves.</summary>
+    public static class EntryGaps
+    {
+        // [CORPUS] The gap before entry k + 1 (index 0 = one semibreve … 6 =
+        // seven), whole semibreves rounded, from imitation_entries.csv's §9
+        // clusters with voices counted as PARTS (the Rank column), by the
+        // movement's part count, then by voices stating (2 to all), then by k.
+        // Simultaneous entries are left out (C108: no pairing); gaps of eight
+        // semibreves or more, the analyzer's open-ended last class, are left
+        // out (a named limit — the C72 table stopped at six).
+        private static readonly int[][][] ThreeParts =
+        {
+            new[] { new[] { 10, 11, 16, 18, 7, 5, 10 } },
+            new[] { new[] { 58, 28, 32, 41, 7, 7, 1 }, new[] { 8, 21, 27, 38, 30, 23, 14 } },
+        };
+        private static readonly int[][][] FourParts =
+        {
+            new[] { new[] { 246, 199, 187, 138, 91, 99, 51 } },
+            new[] { new[] { 118, 105, 110, 104, 58, 51, 21 }, new[] { 86, 107, 87, 91, 71, 54, 40 } },
+            new[] { new[] { 217, 153, 106, 83, 46, 36, 28 }, new[] { 96, 109, 116, 113, 82, 73, 47 },
+                    new[] { 96, 104, 110, 101, 78, 69, 40 } },
+        };
+        private static readonly int[][][] FiveParts =
+        {
+            new[] { new[] { 135, 123, 125, 128, 101, 149, 61 } },
+            new[] { new[] { 91, 81, 73, 80, 65, 33, 29 }, new[] { 70, 63, 74, 74, 65, 55, 26 } },
+            new[] { new[] { 90, 72, 63, 45, 25, 18, 10 }, new[] { 48, 56, 50, 60, 45, 37, 26 },
+                    new[] { 62, 54, 48, 47, 39, 38, 12 } },
+            new[] { new[] { 116, 70, 53, 34, 15, 15, 9 }, new[] { 62, 69, 60, 60, 40, 31, 8 },
+                    new[] { 65, 41, 56, 52, 43, 32, 16 }, new[] { 53, 41, 48, 62, 26, 36, 20 } },
+        };
+        private static readonly int[][][] SixParts =
+        {
+            new[] { new[] { 89, 83, 70, 97, 66, 55, 44 } },
+            new[] { new[] { 61, 41, 42, 42, 22, 17, 11 }, new[] { 49, 25, 49, 50, 17, 25, 12 } },
+            new[] { new[] { 42, 17, 21, 18, 10, 13, 7 }, new[] { 12, 20, 29, 22, 22, 12, 9 },
+                    new[] { 26, 11, 21, 19, 12, 10, 10 } },
+            new[] { new[] { 27, 29, 22, 13, 4, 8, 3 }, new[] { 21, 22, 21, 14, 13, 17, 3 },
+                    new[] { 22, 14, 20, 21, 10, 12, 7 }, new[] { 23, 15, 13, 15, 11, 13, 4 } },
+            new[] { new[] { 40, 24, 12, 10, 5, 1, 3 }, new[] { 26, 22, 14, 10, 7, 13, 4 },
+                    new[] { 16, 23, 10, 16, 11, 12, 7 }, new[] { 21, 18, 13, 16, 14, 11, 2 },
+                    new[] { 18, 14, 11, 13, 12, 4, 3 } },
+        };
+
+        /// <summary>The gap in semibreves (1 to 7) before entry
+        /// <paramref name="k"/> + 1 of a point where
+        /// <paramref name="voicesStating"/> of <paramref name="voiceCount"/>
+        /// voices state the subject. The draw is CONDITIONED on
+        /// <paramref name="fits"/> — the subject sounding well against itself
+        /// at that gap (C72's test) — and falls back to the whole table when
+        /// no gap passes. Deterministic in (seed, point, k).</summary>
+        public static int Draw(long seed, int point, int voiceCount, int voicesStating, int k, Func<int, bool>? fits = null)
+        {
+            var byCount = voiceCount <= 3 ? ThreeParts
+                : voiceCount == 4 ? FourParts
+                : voiceCount == 5 ? FiveParts
+                : SixParts;
+            var byPlace = byCount[Math.Clamp(voicesStating, 2, byCount.Length + 1) - 2];
+            int[] table = byPlace[Math.Clamp(k, 1, byPlace.Length) - 1];
+            ulong z = unchecked((ulong)seed + 0x9E3779B97F4A7C15UL * (ulong)(point * 16 + k + 1) + 0xC110UL);
+            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+            z ^= z >> 31;
+            double unit = (z >> 11) * (1.0 / (1UL << 53));
+            foreach (bool conditioned in new[] { true, false })
+            {
+                if (conditioned && fits is null) continue;
+                long total = 0;
+                for (int g = 0; g < table.Length; g++)
+                    if (!conditioned || fits!(g + 1)) total += table[g];
+                if (total <= 0) continue;
+                double roll = unit * total;
+                for (int g = 0; g < table.Length; g++)
+                {
+                    if (conditioned && !fits!(g + 1)) continue;
+                    roll -= table[g];
+                    if (roll < 0) return g + 1;
+                }
+                for (int g = table.Length - 1; g >= 0; g--)
+                    if (!conditioned || fits!(g + 1)) return g + 1;
+            }
+            return 1;
+        }
+    }
+
+    public static class ImitationPlanner
+    {
+        /// <summary>Probe (C120 first amendment's diagnosis): true = where the side
+        /// rule is lifted, a subject tone is still not planned in unison with the
+        /// sounding chant. Per thread; false in production.</summary>
+        [ThreadStatic]
+        internal static bool ProbePlannedUnisonRefused;
+
+        /// <summary>Probe (2026-11-14, the chant-led plan; test program only): true =
+        /// the given line is read as SOUNDING the subject at each point's start (the
+        /// frame there holds the sounding melody's own notes), so no free voice states
+        /// it with the melody; the others answer, or one pre-states. Per thread.</summary>
+        [ThreadStatic]
+        internal static bool ProbeChantIsAnEntry;
+
+        private static readonly long Semibreve =
+            checked((long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE);
+
+        // Ruling C72: the phrase floor at an ELIDED boundary — the computed
+        // geometric bound (leader elides at the seam; its statement head must
+        // clear the cadence zone of a five-given-note phrase), [DESIGNER]
+        // computed, not corpus-measured. Non-elided phrases keep the user's
+        // MinPhraseGivenNotes.
+        private const int ElidedMinPhraseGivenNotes = 5;
+
+        /// <summary>Test switch (C139 trace, 2026-11-17): true = a cantizans planned with
+        /// a suspension is still a candidate to begin the next point inside the close.</summary>
+        internal static bool ProbeSuspendedCantizansMayElide;
+
+        /// <param name="cantusSounds">True for Stage 1 (the retained cantus:
+        /// the chant states the subject and the free voices answer); false for
+        /// Stage 2 (rulings C17/C21, the dissolved cantus: the chant is a
+        /// silent scaffold, the LEADER makes the first statement at the phrase
+        /// start, and planned tones are verified against the other entries'
+        /// pins instead of against the chant).</param>
+        /// <param name="cantusVoice">Rulings C23/C24: the cantus voice's role,
+        /// or null when the texture has no composed cantus voice. Its slot
+        /// stands in the chant's place — when it leads, it states each
+        /// phrase's subject (at the PRIME when so restricted), pre-stating in
+        /// the phrase breath where the breath exists, and the other florid
+        /// slots follow at the successive delays, their entry order rotating
+        /// phrase by phrase; when leadership is freed, it takes its place in
+        /// the ordinary rotation. Requires the Stage 2 scaffold
+        /// (<paramref name="cantusSounds"/> false).</param>
+        /// <param name="cadencePlans">Ruling C72: the cadence plans, read at
+        /// ELIDED boundaries only — the voice that elides into the previous
+        /// point's close must carry no role in that point's cadence plan,
+        /// because it sings through the cadence. Null keeps every boundary's
+        /// eliding-voice choice uncoordinated (hand-built plans, tests).</param>
+        /// <param name="pointLayout">Ruling C109: the form's grouping of phrases
+        /// into points. A phrase that continues a point takes no point of its
+        /// own; the point's entries are laid out over all its phrases, clear
+        /// only of its LAST phrase's cadence zone, with the form's drawn
+        /// number of voices and subject design. Null = every phrase is its
+        /// own point (the chant-clocked frame, tests).</param>
+        public static IReadOnlyList<ImitationPlanEntry> Plan(
+            IReadOnlyList<VoiceEvent> cf,
+            IReadOnlyList<(ulong Start, ulong End)> phrases,
+            IReadOnlyList<FreeVoiceSlotSpec> freeSlots,
+            ModeContext mode,
+            ImitationPlannerOptions options,
+            long seed,
+            bool cantusSounds = true,
+            CantusVoiceRole? cantusVoice = null,
+            IReadOnlyList<CadencePlanEntry>? cadencePlans = null,
+            ImitationPointLayout? pointLayout = null,
+            bool cantusSideFree = false)
+        {
+            if (cf is null) throw new ArgumentNullException(nameof(cf));
+            if (phrases is null) throw new ArgumentNullException(nameof(phrases));
+            if (freeSlots is null) throw new ArgumentNullException(nameof(freeSlots));
+            if (!options.PlanImitation || cf.Count == 0) return Array.Empty<ImitationPlanEntry>();
+            // Probe (2026-11-14): the sounding melody is itself one entry of each point.
+            if (ProbeChantIsAnEntry) cantusSounds = true;
+
+            // Degree arithmetic needs the mode's own scale; an unconstrained
+            // mode (empty collection) has no degrees to transpose on.
+            if (mode.PitchClasses.IsDefaultOrEmpty) return Array.Empty<ImitationPlanEntry>();
+            int[] scale = mode.PitchClasses
+                .Select(pc => ((pc % 12) + 12) % 12).Distinct().OrderBy(x => x).ToArray();
+            if (scale.Length < 5) return Array.Empty<ImitationPlanEntry>();
+
+            // Stage 1 plans FLORID voices only: the entry shapes (an opening
+            // long, then halves) are the florid vocabulary's; a species voice
+            // keeps its rhythm contract untouched (C10-11).
+            var floridSlots = Enumerable.Range(0, freeSlots.Count)
+                .Where(i => freeSlots[i].Species == SpeciesLevel.Florid)
+                .OrderByDescending(i =>
+                    (freeSlots[i].Window.Lowest + freeSlots[i].Window.Highest) / 2.0)
+                .ToList();
+            if (floridSlots.Count == 0) return Array.Empty<ImitationPlanEntry>();
+
+            int PhraseOf(long start)
+            {
+                int p = 0;
+                for (int i = 0; i < phrases.Count; i++)
+                    if (phrases[i].Start <= (ulong)start) p = i; else break;
+                return p;
+            }
+            int phraseCount = Math.Max(1, phrases.Count);
+            var phraseOf = new int[cf.Count];
+            for (int g = 0; g < cf.Count; g++) phraseOf[g] = PhraseOf(cf[g].StartChronons);
+            var firstOf = new int[phraseCount];
+            var lastOf = new int[phraseCount];
+            for (int p = 0; p < phraseCount; p++) { firstOf[p] = -1; lastOf[p] = -1; }
+            for (int g = 0; g < cf.Count; g++)
+            {
+                if (firstOf[phraseOf[g]] < 0) firstOf[phraseOf[g]] = g;
+                lastOf[phraseOf[g]] = g;
+            }
+
+            // One preparation for both passes below. Ruling C72 (boundary
+            // treatment): a one-semibreve gap before the phrase is the
+            // C46/C15 breath (Form B territory); NO gap — the phrases abut —
+            // is an ELIDED boundary: the free-fabric emitter drew elision
+            // there, and this point's leader enters DURING the previous
+            // point's closing semibreve, as the practice does. Elision needs
+            // the close to be exactly one semibreve (the emitter guarantees
+            // it wherever it elides), so the entry lands on a clean minim;
+            // chant-clocked frames always carry the breath and never reach
+            // this. The floor: at an elided boundary the entry region
+            // straddles the seam, so the old 8-note floor's geometry no
+            // longer binds — the computed bound is what a leader eliding at
+            // the seam needs ([DESIGNER]; the corpus's median point is 5
+            // semibreves); a non-elided phrase keeps the user's floor. The
+            // subject: the phrase head's sounding tones, truncated at the
+            // first tone outside the mode's scale (a union-inflected tone
+            // has no single degree to transpose on).
+            // C182: the phrase whose first given note is g follows a full stop of the line.
+            bool AfterAFullStop(int g) => options.PointsAfterFullStops && g > 0 && g < cf.Count
+                && ChantDivisions.EndsWithAFullStop(cf[g - 1], cf[g]);
+
+            bool TryPrepare(int p, out int gFirstP, out int gLastP,
+                out bool breathP, out bool elideP, out List<int> subjectP)
+            {
+                gFirstP = firstOf[p]; gLastP = lastOf[p];
+                breathP = false; elideP = false; subjectP = new List<int>();
+                // C109: a phrase continuing a point is part of that point —
+                // the point runs to its last phrase's close.
+                if (pointLayout is not null)
+                {
+                    if (pointLayout.Continues(p)) return false;
+                    int lastPhrase = pointLayout.LastPhraseOfPoint(p);
+                    if (lastPhrase < phraseCount && lastOf[lastPhrase] >= 0) gLastP = lastOf[lastPhrase];
+                }
+                int pointIndex = pointLayout is not null && p < pointLayout.PointOfPhrase.Count
+                    ? pointLayout.PointOfPhrase[p] : p;
+                if (!options.EveryPhrase && pointIndex % 2 == 1) return false;
+                if (gFirstP < 0) return false;
+                int given = gLastP - gFirstP + 1;
+                if (gFirstP > 0)
+                {
+                    long gap = cf[gFirstP].StartChronons
+                        - (cf[gFirstP - 1].StartChronons + cf[gFirstP - 1].LengthChronons);
+                    breathP = gap == Semibreve;
+                    elideP = !cantusSounds && gap == 0
+                        && cf[gFirstP - 1].LengthChronons == Semibreve;
+                }
+                // Ruling C182 (an experiment, off as shipped): after a full stop of the
+                // plan's line the silent bar is no breath to state a subject in, and the
+                // section takes a point at the shorter floor (it is a bar shorter than the
+                // melody's section).
+                bool afterStopP = AfterAFullStop(gFirstP);
+                if (afterStopP) breathP = false;
+                int floorP = elideP || afterStopP
+                    ? Math.Min(options.MinPhraseGivenNotes, ElidedMinPhraseGivenNotes)
+                    : options.MinPhraseGivenNotes;
+                if (given < floorP) return false;
+                int k = Math.Min(Math.Max(2, options.SubjectToneCount), given);
+                for (int i = 0; i < k; i++)
+                {
+                    int pitch = cf[gFirstP + i].Pitch;
+                    if (Array.IndexOf(scale, ((pitch % 12) + 12) % 12) < 0) break;
+                    subjectP.Add(pitch);
+                }
+                return subjectP.Count >= 2;
+            }
+            static string KeyOf(List<int> s) => string.Join(",",
+                Enumerable.Range(1, s.Count - 1).Select(i => s[i] - s[i - 1]));
+
+            // C72 second amendment (the room pass): each soggetto's design
+            // must FIT the shortest point it leads in this form — the room is
+            // the given notes before that point's cadence zone — so the draw
+            // runs once per soggetto at the minimum room, and every point the
+            // soggetto leads states the same realizable rhythm (C71).
+            var roomOf = new Dictionary<string, int>();
+            var subjectRepOf = new Dictionary<string, List<int>>();
+            for (int p = 0; p < phraseCount; p++)
+            {
+                if (!TryPrepare(p, out int gF, out int gL, out _, out _, out var subj))
+                    continue;
+                string sig = KeyOf(subj);
+                // C109: the form drew each point's length to hold its entries
+                // under the design it drew unconstrained, so the planner's own
+                // draw (used only where the form supplied none) is unconstrained
+                // too and agrees with it.
+                int room = pointLayout is not null ? int.MaxValue : (gL - 2) - gF;
+                if (!roomOf.TryGetValue(sig, out int held) || room < held) roomOf[sig] = room;
+                if (!subjectRepOf.ContainsKey(sig)) subjectRepOf[sig] = subj;
+            }
+            var designOf = new Dictionary<string, SubjectImitationDesign>();
+            foreach (var (sig, room) in roomOf)
+                designOf[sig] = SubjectImitationDesign.Draw(
+                    seed, subjectRepOf[sig], scale, room);
+
+            var plans = new List<ImitationPlanEntry>();
+            // C109: statements a point's last entries carry past its close
+            // into the next point — per slot, the last given note they pin,
+            // and their tones' spans.
+            var carriedUntil = new Dictionary<int, int>();
+            var carriedSpans = new List<(long Start, long End, int Pitch)>();
+            for (int p = 0; p < phraseCount; p++)
+            {
+                if (!TryPrepare(p, out int gFirst, out int gLast,
+                    out bool breath, out bool elide, out var subject))
+                    continue;
+                int givenCount = gLast - gFirst + 1;
+
+                // C109: the voices still stating the PREVIOUS point's subject
+                // here — its last entries carry their statements past its
+                // close, as the corpus's points overlap the next one.
+                var busyUntil = new Dictionary<int, int>();
+                foreach (var (carrier, until) in carriedUntil)
+                    if (until >= gFirst) busyUntil[carrier] = until;
+                var carriedHere = busyUntil.Count > 0
+                    ? carriedSpans.ToList() : new List<(long Start, long End, int Pitch)>();
+                carriedUntil.Clear();
+                carriedSpans.Clear();
+                // C109: may this point's last entries carry their statements
+                // past its close? Only where the next point abuts it (an
+                // elided boundary — a breath would cut the statement), and
+                // then no further than the next point's own closing zone.
+                int gLastExt = gLast;
+                if (pointLayout is not null)
+                {
+                    int nextPhrase = pointLayout.LastPhraseOfPoint(p) + 1;
+                    if (nextPhrase < phraseCount && firstOf[nextPhrase] >= 0
+                        && cf[firstOf[nextPhrase]].StartChronons
+                           == cf[gLast].StartChronons + cf[gLast].LengthChronons)
+                    {
+                        int nextLastPhrase = pointLayout.LastPhraseOfPoint(nextPhrase);
+                        if (nextLastPhrase < phraseCount && lastOf[nextLastPhrase] > gLast)
+                            gLastExt = lastOf[nextLastPhrase];
+                    }
+                }
+                bool carries = gLastExt > gLast;
+
+                // Rulings C71 + C72: the subject's one imitative design —
+                // rhythm, lag, and entry-interval class drawn JOINTLY, keyed
+                // by its own intervals and fitted to the shortest point it
+                // leads — every entry of this point (and any other point this
+                // soggetto leads) states the rhythm, and the followers space
+                // themselves at the drawn lag.
+                var design = designOf[KeyOf(subject)];
+                int layoutPoint = pointLayout is not null && p < pointLayout.PointOfPhrase.Count
+                    ? pointLayout.PointOfPhrase[p] : -1;
+                if (layoutPoint >= 0 && layoutPoint < pointLayout!.Designs.Count
+                    && pointLayout.Designs[layoutPoint] is { } formDesign)
+                    design = formDesign;
+                int[] headRhythm = design.HeadRhythm;
+
+                // Form B needs the ruled phrase breath: exactly one silent
+                // semibreve between the previous phrase's last tone and this
+                // phrase's first (C12/C15) — computed above with the C72
+                // elision detection. Any other gap shape falls back to the
+                // chant leading (Form A) for this phrase.
+                bool preImitate = options.PreImitation && breath;
+                // Probe (2026-11-14, his "yes, let's try that"): the melody's place in
+                // the order is drawn per point — a voice sings the subject ahead of it
+                // in about half the points, and the melody leads in the others.
+                if (ProbeChantIsAnEntry
+                    && ((ulong)unchecked(seed * 2654435761L + (p + 1) * 40503L) >> 7) % 2 == 0)
+                    preImitate = false;
+
+                // Entry order alternates the leading register phrase by phrase
+                // (corpus [R]); delays are successive multiples of the
+                // entry-delay value. With pre-imitation the leader stands in
+                // the breath and the chant itself is the answer at the phrase
+                // start; the remaining voices follow inside the phrase.
+                // Without it every free voice follows the chant.
+                // The florid slots rotate their entry order phrase by phrase;
+                // a composed cantus voice (the free-fabric mode) takes its
+                // place in the rotation like any other slot (C125 retired its
+                // C24 standing leadership).
+                int leaderPos = p % floridSlots.Count;
+                int cadenceZoneStart = gLast - 2; // the cadence plan's zone
+                var pointOrder = new List<int>();
+                for (int i = 0; i < floridSlots.Count; i++)
+                    pointOrder.Add(floridSlots[(leaderPos + i) % floridSlots.Count]);
+                // C109: a voice still stating the previous subject enters last,
+                // if at all — after its statement ends.
+                if (busyUntil.Count > 0)
+                {
+                    var stillStating = pointOrder.Where(busyUntil.ContainsKey).ToList();
+                    pointOrder.RemoveAll(busyUntil.ContainsKey);
+                    pointOrder.AddRange(stillStating);
+                }
+
+                // C72: the eliding voice sings ON through the previous
+                // point's cadence — the practice's RESTRUCK close: it strikes
+                // its own arrival tone on the close's first minim and leaves
+                // it for the subject head on the second (the composer opens
+                // its cadence-plan close to TwoNotes, ElidedCloseRewriter).
+                // Not every role can do that: the BASS holds the final's
+                // fundament through the close, and a SUSPENSION is still
+                // resolving into it — neither may leave. Preference: a voice
+                // with no closing role at all, then the completing Altizans,
+                // then a suspension-free Cantizans.
+                // ISS-209 repair 1 (2026-08-30): the eliding voice's OWN
+                // planned closing tone. The seam tests judged the head against
+                // `cf[gFirst - 1].Pitch` — the SCAFFOLD's given note — but what
+                // sounds under the head, and what the head is reached from, is
+                // the voice's re-struck close, which the cadence plan pins.
+                // The scaffold tone is the right reference for neither test.
+                int? ClosePitchOf(CadencePlanEntry? cadence, int slot)
+                {
+                    var vp = cadence?.Voices.FirstOrDefault(v => v.Slot == slot);
+                    if (vp is null) return null;
+                    foreach (var pin in vp.Pins)
+                        if (pin.ClosingTone) return pin.Pitch;
+                    // No pin is marked as the close (a role that only
+                    // approaches): the last pin standing on the closing given
+                    // note is the tone the voice is on when the seam arrives.
+                    int? last = null;
+                    foreach (var pin in vp.Pins)
+                        if (pin.GivenIndex == gFirst - 1) last = pin.Pitch;
+                    return last;
+                }
+
+                // The eliding voice's candidates, in cadence-role priority
+                // order; the first that can actually carry the head keeps the
+                // elision (ISS-209 repair 1).
+                var elideCandidates = new List<int>();
+                if (elide && cadencePlans is not null)
+                {
+                    var previousCadence = cadencePlans.FirstOrDefault(c => c.Phrase == p - 1);
+                    int ElidePriority(int slot)
+                    {
+                        var role = previousCadence?.Voices.FirstOrDefault(v => v.Slot == slot);
+                        return role is null ? 0
+                            : role.Role == CadenceRole.Altizans ? 1
+                            : role.Role == CadenceRole.Cantizans
+                                && (role.Device != CadenceDevice.Suspension || ProbeSuspendedCantizansMayElide) ? 2
+                            : int.MaxValue;
+                    }
+                    // ISS-209 repair 1, his ruling of 2026-08-30: EVERY
+                    // eligible voice is a candidate, in priority order, not
+                    // just the best-priority one. When the chosen voice
+                    // cannot leap from its own close into the subject head,
+                    // the elision passes to the next eligible voice instead
+                    // of collapsing to a plain entry — the measured elision
+                    // rate (42.7% of boundaries) already stands below the
+                    // corpus's 53.4%, so an overlap is not to be spent
+                    // where another voice can carry it.
+                    elideCandidates = pointOrder
+                        .Select(slotIndex => (Slot: slotIndex, Priority: ElidePriority(slotIndex)))
+                        .Where(x => x.Priority != int.MaxValue)
+                        .OrderBy(x => x.Priority)
+                        .Select(x => x.Slot)
+                        .ToList();
+                    if (elideCandidates.Count == 0) elide = false;
+                    // C109: a voice still stating the previous subject cannot
+                    // elide into its close.
+                    if (busyUntil.Count > 0)
+                    {
+                        elideCandidates.RemoveAll(busyUntil.ContainsKey);
+                        if (elideCandidates.Count == 0) elide = false;
+                    }
+                }
+
+                var entries = new List<ImitationEntry>();
+                // Ruling C108: how many voices state the subject in this
+                // point, from the corpus; the voices past that number sing on
+                // freely. With the retained cantus (Stage 1) the chant's own
+                // statement is one of them.
+                int voicesStating = options.CorpusEntryCount
+                    ? Math.Max(1, EntryCounts.Draw(seed, p, freeSlots.Count + (cantusSounds ? 1 : 0),
+                          pointOrder.Count + (cantusSounds ? 1 : 0)) - (cantusSounds ? 1 : 0))
+                    : pointOrder.Count;
+                // C109: the form drew the number with the point's length.
+                if (layoutPoint >= 0 && layoutPoint < pointLayout!.VoicesStating.Count
+                    && pointLayout.VoicesStating[layoutPoint] > 0)
+                    voicesStating = Math.Min(pointOrder.Count, pointLayout.VoicesStating[layoutPoint]);
+                // Stage 2 cross-entry verification: the spans of every tone the
+                // ACCEPTED entries of this point have pinned so far, so a later
+                // entry's strong tones can be checked against what will sound.
+                var earlierPins = new List<(long Start, long End, int Pitch)>();
+                int followerNumber = 1;
+                int lastFollowerEntry = -1;
+                // ISS-209 repair 1: the point is laid out once per eliding
+                // candidate. A candidate that cannot carry the head hands the
+                // elision to the next one and the layout starts over; when the
+                // last one fails, the point is laid out with no elision at all
+                // and the existing plain-entry path stands.
+                int elideCandidate = 0;
+                bool restartPoint;
+                do
+                {
+                restartPoint = false;
+                entries.Clear();
+                earlierPins.Clear();
+                // C109: the statements carried in from the previous point
+                // sound against this point's entries too.
+                earlierPins.AddRange(carriedHere);
+                followerNumber = 1;
+                lastFollowerEntry = -1;
+                int skippedStating = 0;
+                bool elidesThisPass = elide && elideCandidate < elideCandidates.Count;
+                if (elidesThisPass)
+                {
+                    int elidingSlot = elideCandidates[elideCandidate];
+                    int at = pointOrder.IndexOf(elidingSlot);
+                    if (at > 0)
+                    {
+                        pointOrder.RemoveAt(at);
+                        pointOrder.Insert(0, elidingSlot);
+                    }
+                }
+                for (int i = 0; i < pointOrder.Count; i++)
+                {
+                    // C108: the voices past the drawn number sing on freely.
+                    if (i - skippedStating >= voicesStating) break;
+                    int slot = pointOrder[i];
+                    int followerBefore = followerNumber, lastFollowerBefore = lastFollowerEntry;
+                    bool leads = i == 0 && preImitate;
+                    // C72: the point's first voice elides at an elided
+                    // boundary — its head tone pins INTO the previous close.
+                    bool elidesHere = i == 0 && elidesThisPass;
+                    // Stage 1: only a pre-stating leader begins at the phrase
+                    // start — every other voice answers the CHANT'S statement
+                    // at a delay. Stage 2 (no chant statement): the leader
+                    // makes the first statement at the phrase start itself.
+                    int entryGiven;
+                    if (leads || (i == 0 && !cantusSounds))
+                        entryGiven = gFirst;
+                    else
+                    {
+                        // C72: the followers space themselves at the subject's
+                        // JOINTLY DRAWN lag (the fixed drawer value is
+                        // superseded). A short point CLAMPS the lag so its
+                        // first follower still clears the cadence zone — the
+                        // subject's home lag is unchanged everywhere else
+                        // (the C71 identity is per subject, the clamp per
+                        // point).
+                        int lag = Math.Min(Math.Max(1, design.LagGivenNotes),
+                            Math.Max(1, cadenceZoneStart - gFirst - 1));
+                        entryGiven = gFirst + followerNumber * lag;
+                        // C110: the form drew each follower's own gap from the
+                        // corpus — a short first gap, wider ones after.
+                        if (layoutPoint >= 0 && pointLayout!.EntryGaps is { } allGaps
+                            && layoutPoint < allGaps.Count && allGaps[layoutPoint] is { Count: > 0 } gaps)
+                        {
+                            int sum = 0;
+                            for (int f = 0; f < followerNumber; f++)
+                                sum += Math.Max(1, gaps[Math.Min(f, gaps.Count - 1)]);
+                            entryGiven = gFirst + sum;
+                        }
+                        // ISS-133 repair 4 (C34 item 1): when the phrase has
+                        // no room for a further staggered delay before the
+                        // cadence zone, the voice enters PAIRED with the
+                        // previous follower — the corpus's real economy for
+                        // tight room — instead of the delay shrinking or the
+                        // entry dying in the cadence-zone check.
+                        // C108 retires the pairing by default: a follower with
+                        // no room before the cadence zone does not enter, and
+                        // neither do the ones after it — they sing on freely
+                        // (the corpus: 2.5% of entries share a moment).
+                        // C109: where the statement may carry past the
+                        // point's close, a follower may BEGIN as late as the
+                        // point's last note.
+                        int entryLimit = carries ? gLast + 1 : cadenceZoneStart;
+                        if (entryGiven >= entryLimit && lastFollowerEntry >= 0)
+                        {
+                            if (options.CorpusEntryCount) break;
+                            entryGiven = lastFollowerEntry;
+                        }
+                        else
+                            followerNumber++;
+                        lastFollowerEntry = entryGiven;
+                    }
+                    // C109: a voice still stating the previous point's subject
+                    // cannot enter before that statement ends; it gives up
+                    // its place in the staggering and sings on.
+                    if (busyUntil.TryGetValue(slot, out int stillStatingTo) && entryGiven <= stillStatingTo)
+                    {
+                        followerNumber = followerBefore;
+                        lastFollowerEntry = lastFollowerBefore;
+                        skippedStating++;
+                        continue;
+                    }
+                    // C180 sixth amendment (an experiment, 0 as shipped): the eliding voice
+                    // states its subject one bar earlier, its head sounding over the
+                    // cadence's last bar but one. Where that statement cannot be laid
+                    // (a tone dissonant with the cadence's own, too few legal tones), the
+                    // entry is laid as before.
+                    ImitationEntry? early = null;
+                    if (elidesHere && !cantusSounds && gFirst >= 3
+                        && options.ElidingEntryBeginsBeforeTheArrivalShare > 0
+                        && cadencePlans?.FirstOrDefault(c => c.Phrase == p - 1 && !c.LineEnding)
+                            is { Grade: CadenceGrade.Full } cadenceBefore
+                        && cadenceBefore.Voices.FirstOrDefault(v => v.Slot == slot)
+                            is null or { Role: CadenceRole.Altizans }
+                        && LineEndingClosePlanner.Roll(seed, gFirst, 0, 0x186) < options.ElidingEntryBeginsBeforeTheArrivalShare)
+                    {
+                        var cadenceSpans = CadenceSpansOf(cadenceBefore, slot, cf, gFirst - 2, gFirst - 1);
+                        int? leadingTone = cadenceBefore.Voices
+                            .Where(v => v.Role == CadenceRole.Cantizans)
+                            .SelectMany(v => v.Pins).Where(pin => pin.GivenIndex == gFirst - 2)
+                            .Select(pin => (int?)pin.Pitch).LastOrDefault();
+                        early = BuildEntry(
+                            cf, freeSlots[slot], slot, subject, headRhythm, scale, gFirst, gLastExt,
+                            entryGiven, leads,
+                            cantusSounds, earlierPins.Concat(cadenceSpans).ToList(),
+                            preferredInterval: design.EntryIntervalSemitones,
+                            elide: true,
+                            cantusSideFree: cantusSideFree,
+                            barsEarly: 1, headAgainst: cadenceSpans, headNotOnPitchClassOf: leadingTone);
+                        if (early is not null && !early.Pins.Any(pin => pin.GivenIndex == gFirst - 2))
+                            early = null;
+                    }
+                    var entry = early ?? BuildEntry(
+                        cf, freeSlots[slot], slot, subject, headRhythm, scale, gFirst, gLastExt,
+                        entryGiven, leads,
+                        cantusSounds, earlierPins,
+                        preferredInterval: design.EntryIntervalSemitones,
+                        elide: elidesHere,
+                        elideAgainst: elidesHere
+                            ? ClosePitchOf(cadencePlans?.FirstOrDefault(c => c.Phrase == p - 1), slot)
+                              ?? cf[gFirst - 1].Pitch
+                            : null,
+                        cantusSideFree: cantusSideFree);
+                    // ISS-209 repair 1: this candidate could not carry the
+                    // head — hand the elision to the next eligible voice and
+                    // lay the point out again. Only when every candidate has
+                    // failed does the boundary lose its overlap.
+                    if (elidesHere && entry is not null
+                        && !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1)
+                        && elideCandidate + 1 < elideCandidates.Count)
+                    {
+                        elideCandidate++;
+                        restartPoint = true;
+                        break;
+                    }
+                    // C72: when the ELIDED layout cannot carry the statement
+                    // (the seam anchor consumes the pattern's first duration,
+                    // and the shifted parity can put a subject leap on a weak
+                    // minim), the leader retries as a PLAIN entry at the
+                    // phrase start — the boundary still abuts, so the sound
+                    // stays continuous; only the overlap is lost.
+                    if (elidesHere && entry is not null
+                        && !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1))
+                    {
+                        var plain = BuildEntry(
+                            cf, freeSlots[slot], slot, subject, headRhythm, scale,
+                            gFirst, gLast, entryGiven, leads: false,
+                            cantusSounds, earlierPins,
+                            preferredInterval: design.EntryIntervalSemitones,
+                            cantusSideFree: cantusSideFree);
+                        if (plain is not null && plain.Pins.Count > entry.Pins.Count)
+                            entry = plain;
+                    }
+                    if (entry is not null)
+                    {
+                        // Ruling C107: a delayed voice sings through its delay
+                        // and rests only before its own entry, the rest drawn
+                        // from the corpus.
+                        // C109: a voice that carried the previous subject in
+                        // rests only after that statement ends.
+                        int restFloor = busyUntil.TryGetValue(slot, out int carriedTo)
+                            ? Math.Max(gFirst, carriedTo + 1) : gFirst;
+                        if (options.SingThroughEntryDelay && entry.EntryGivenIndex > gFirst
+                            && !(options.OpeningVoicesSilentUntilTheyEnter && plans.Count == 0 && gFirst == 0)
+                            // C182: after a full stop the voices come in one after another,
+                            // each silent until it enters, as at the piece's opening.
+                            && !AfterAFullStop(gFirst))
+                        {
+                            int room = entry.EntryGivenIndex - restFloor;
+                            int restMinims = EntryRests.Draw(seed, p, slot, room,
+                                freeSlots.Count + (cantusSounds ? 1 : 0));
+                            // C177 second amendment (an experiment, 0 as shipped): an odd
+                            // rest ends at the middle of the entry's bar.
+                            var atMiddle = options.EntryRestsOfWholeBars && restMinims % 2 == 1
+                                && options.EntryRestEndsAtBarMiddleShare > 0
+                                && LineEndingClosePlanner.Roll(seed, entry.EntryGivenIndex, slot, 0x187) < options.EntryRestEndsAtBarMiddleShare
+                                ? AtBarMiddle(entry, cf) : null;
+                            if (atMiddle is not null)
+                                entry = atMiddle with { RestMinims = restMinims };
+                            else
+                            {
+                                // C177: a whole number of semibreves, inside the delay.
+                                if (options.EntryRestsOfWholeBars && restMinims % 2 == 1)
+                                    restMinims = restMinims + 1 <= 2 * room ? restMinims + 1 : restMinims - 1;
+                                entry = entry with { RestMinims = restMinims };
+                            }
+                        }
+                        entries.Add(entry);
+                        if (!cantusSounds) AddPinSpans(entry, cf, earlierPins);
+                    }
+                }
+                }
+                while (restartPoint);
+                if (entries.Count > 0)
+                    plans.Add(new ImitationPlanEntry(p, gFirst, entries));
+                // C109: the statements this point's last entries carry past
+                // its close, for the next point to lay its entries around.
+                if (carries)
+                    foreach (var e in entries)
+                    {
+                        int lastPin = e.Pins.Count > 0 ? e.Pins.Max(pin => pin.GivenIndex) : e.EntryGivenIndex;
+                        if (lastPin <= gLast) continue;
+                        carriedUntil[e.Slot] = lastPin;
+                        AddPinSpans(e, cf, carriedSpans);
+                    }
+            }
+            return plans;
+        }
+
+        /// <summary>Ruling C177 second amendment (2026-12-09): the entry with its first
+        /// tone at the middle of its bar, or null where it cannot be laid so. A statement
+        /// whose first given note holds one tone a whole bar long has that bar made a
+        /// minim of rest and the tone (<c>RestThenNote</c>, the tone the bar's one
+        /// attack); an entry with no statement (the voice enters freely) is prescribed
+        /// that rhythm at its first given note. A statement that begins with two minims
+        /// stands as it is. Only a given note of one whole semibreve.</summary>
+        internal static ImitationEntry? AtBarMiddle(ImitationEntry entry, IReadOnlyList<VoiceEvent> cf)
+        {
+            int at = entry.EntryGivenIndex;
+            if (at < 0 || at >= cf.Count || cf[at].LengthChronons != Semibreve || entry.BreathTones.Count > 0)
+                return null;
+            if (entry.Shapes.Count == 0 && entry.Pins.Count == 0)
+                return entry with
+                {
+                    Shapes = new[] { new PlannedShape(at, GivenNoteRhythm.RestThenNote) },
+                    EntryAtBarMiddle = true,
+                };
+            var here = entry.Pins.Where(pin => pin.GivenIndex == at).ToList();
+            if (here.Count != 1 || here[0].AttackOrdinal is not (0 or -1)) return null;
+            if (entry.Shapes.Count(sh => sh.GivenIndex == at) != 1
+                || entry.Shapes.First(sh => sh.GivenIndex == at).Shape != GivenNoteRhythm.SingleNote)
+                return null;
+            return entry with
+            {
+                Shapes = entry.Shapes.Select(sh => sh.GivenIndex == at
+                    ? sh with { Shape = GivenNoteRhythm.RestThenNote } : sh).ToList(),
+                Pins = entry.Pins.Select(pin => pin.GivenIndex == at
+                    ? pin with { AttackOrdinal = 0 } : pin).ToList(),
+                EntryAtBarMiddle = true,
+            };
+        }
+
+        // ── One voice's entry ────────────────────────────────────────────────
+
+        /// <param name="preferredInterval">C72: the subject's jointly drawn
+        /// entry-interval class in semitones (0 = unison/octave, 5 = the
+        /// fourth class, 7 = the fifth class) — it LEADS the transposition
+        /// preference order; the remaining classes stay as fallbacks and the
+        /// window fit still decides among realizable candidates.</param>
+        /// <param name="elide">C72: this is the point's eliding first voice —
+        /// its head tone pins at the SECOND minim of the previous point's
+        /// closing semibreve (given note <paramref name="gFirst"/> − 1, one
+        /// minim after the cadence arrival, the corpus's median entry lag
+        /// after a cadence), and the body continues at the phrase start.</param>
+        /// <param name="elideAgainst">The previous point's planned closing
+        /// tone: the elided head tone must be consonant with it — it sounds
+        /// against that held close.</param>
+        private static ImitationEntry? BuildEntry(
+            IReadOnlyList<VoiceEvent> cf, FreeVoiceSlotSpec spec, int slot,
+            IReadOnlyList<int> subject, int[] headRhythm, int[] scale,
+            int gFirst, int gLast, int entryGiven, bool leads,
+            bool cantusSounds, IReadOnlyList<(long Start, long End, int Pitch)> earlierPins,
+            int preferredInterval = 0,
+            bool elide = false,
+            int? elideAgainst = null,
+            bool cantusSideFree = false,
+            int barsEarly = 0,
+            IReadOnlyList<(long Start, long End, int Pitch)>? headAgainst = null,
+            int? headNotOnPitchClassOf = null)
+        {
+            // The cadence plan owns the phrase's last three given notes; a
+            // statement may not reach into them. An entry that cannot even
+            // BEGIN before the zone has no entrance to keep.
+            int cadenceStart = gLast - 2;
+            if (entryGiven >= cadenceStart) return null;
+
+            // ISS-133 repairs 2 + 3 (C34 item 1, 2026-08-09). Repair 3: a
+            // statement below FOUR tones (or the whole subject, when the
+            // subject itself is shorter) is not recognizable as a subject and
+            // is not pinned. Repair 2: losing the statement no longer loses
+            // the ENTRANCE — the entry survives with its entry column and no
+            // pins, so the voice still rests through the delay and enters
+            // freely (this is what the engine's own abandonment valve always
+            // did; the planner's old `return null` paths instead silently
+            // rejoined the voice to the opening block — the measured
+            // simultaneous openings of ISS-133).
+            int statementFloor = Math.Min(4, subject.Count);
+            ImitationEntry EntranceOnly() =>
+                new ImitationEntry(slot, PreStatement: false,
+                    Array.Empty<BreathTone>(), entryGiven,
+                    new List<PlannedShape>(), new List<PlannedPitch>());
+
+            // C72: an eliding voice carries exactly ONE tone across the seam
+            // (the subject's head, at the close's second minim); a Form B
+            // leader pre-states up to three in the breath.
+            int preCount = leads ? Math.Min(subject.Count - 1, 3)
+                : elide ? 1
+                : 0;
+            // C71: the in-phrase body states the subject rhythm from its own
+            // tone onward, re-anchored at the entry note's start (a leader's
+            // pre-stated tones consumed the pattern's opening durations in
+            // the breath's own compressed shapes — a named limit: the breath
+            // is one semibreve and cannot carry the drawn rhythm; the elided
+            // head tone is a minim the same way).
+            var bodyRhythm = preCount == 0
+                ? headRhythm
+                : headRhythm.Skip(preCount).ToArray();
+            // C180 sixth amendment: with barsEarly the eliding voice's head stands that
+            // many bars before the previous close's last bar, and the body begins that
+            // many bars before the phrase's first given note.
+            var layout = StatementLayout.Build(
+                subject.Count - preCount, entryGiven - barsEarly, bodyRhythm);
+            int headGiven = gFirst - 1 - barsEarly;
+            (long Start, long End)? headSpan = elide && barsEarly > 0 && headGiven >= 0
+                ? (cf[headGiven].StartChronons + cf[headGiven].LengthChronons / 2,
+                   cf[headGiven].StartChronons + cf[headGiven].LengthChronons)
+                : null;
+            int keep = preCount + layout.TonesBefore(cadenceStart);
+            if (keep < statementFloor) return EntranceOnly();
+
+            // The transposition: candidate degree offsets in preference order —
+            // the octave and the fifth on the voice's own side (the corpus's
+            // entry intervals; the fourth below admitted for a below voice
+            // whose degree has no perfect fifth under it), each tried at
+            // octave shifts to sit in the window. More legally realized tones
+            // beat fewer; nearness to the window's center breaks ties. Pure
+            // arithmetic — deterministic.
+            int s = scale.Length;
+            int baseDeg = DegreeOf(subject[0], scale);
+            var offsets = new List<int>();
+            void AddSemitoneOffset(int semitones)
+            {
+                for (int d = 1; d < 2 * s; d++)
+                {
+                    int cand = semitones > 0 ? d : -d;
+                    if (PitchOfDegree(baseDeg + cand, scale) - subject[0] == semitones
+                        && !offsets.Contains(cand))
+                    { offsets.Add(cand); return; }
+                }
+            }
+            // Stage 2 admits the PRIME on both sides: with the chant silent,
+            // some voice should state the subject in the chant's own register
+            // (window fit decides which one actually does). C72: the
+            // subject's JOINTLY DRAWN interval class leads the preference
+            // order — the feasibility the draw tested was at that class —
+            // with the prime first when unison/octave IS the drawn class, and
+            // the remaining classes as fallbacks.
+            if (!cantusSounds && preferredInterval == 0) offsets.Add(0);
+            int[] preference = spec.Above
+                ? preferredInterval switch
+                {
+                    7 => new[] { 7, 19, 12 },
+                    5 => new[] { 5, 12, 7, 19 },
+                    _ => new[] { 12, 7, 19 },
+                }
+                : preferredInterval switch
+                {
+                    7 => new[] { -7, -19, -12, -5 },
+                    5 => new[] { -5, -12, -7, -19 },
+                    _ => new[] { -12, -7, -5, -19 },
+                };
+            foreach (int semitones in preference) AddSemitoneOffset(semitones);
+            if (!cantusSounds && !offsets.Contains(0)) offsets.Add(0);
+            if (offsets.Count == 0) return EntranceOnly();
+
+            double center = (spec.Window.Lowest + spec.Window.Highest) / 2.0;
+            (int Count, double Dist, int[] Tones)? best = null;
+            foreach (int d0 in offsets)
+                foreach (int shift in new[] { 0, -1, 1 })
+                {
+                    int d = d0 + shift * s;
+                    var tones = new int[keep];
+                    for (int i = 0; i < keep; i++)
+                        tones[i] = PitchOfDegree(DegreeOf(subject[i], scale) + d, scale);
+                    int legal = LegalPrefix(tones, cf, spec, layout, preCount,
+                        cantusSounds, earlierPins, elideAgainst, cantusSideFree,
+                        headSpan, headAgainst, headNotOnPitchClassOf);
+                    if (legal < 2) continue;
+                    double dist = Math.Abs(tones.Take(legal).Average() - center);
+                    if (best is null || legal > best.Value.Count
+                        || (legal == best.Value.Count && dist < best.Value.Dist))
+                        best = (legal, dist, tones.Take(legal).ToArray());
+                }
+            if (best is null) return EntranceOnly();
+            var realized = best.Value.Tones;
+            // The statement floor (repair 3). This also keeps the old
+            // leader guarantee — a pre-statement with no pinned arrival
+            // would leave its last breath tone running to whatever attack
+            // the chooser gave the phrase's first note — because the floor
+            // always exceeds the breath-tone count.
+            if (realized.Length < statementFloor) return EntranceOnly();
+
+            // Emit: breath tones for the leader (an opening long, then
+            // quarters — the pre-statement fills the silent semibreve), then
+            // the body as prescribed shapes + pins.
+            var breathTones = new List<BreathTone>();
+            int preRealized = Math.Min(preCount, realized.Length);
+            if (leads && preRealized > 0)
+            {
+                long breathStart = cf[entryGiven].StartChronons - Semibreve;
+                var rhythm = preRealized switch
+                {
+                    1 => new (long Off, long Len)[] { (0, Semibreve) },
+                    2 => new (long Off, long Len)[]
+                        { (0, Semibreve / 2), (Semibreve / 2, Semibreve / 2) },
+                    _ => new (long Off, long Len)[]
+                        { (0, Semibreve / 2), (Semibreve / 2, Semibreve / 4),
+                          (3 * Semibreve / 4, Semibreve / 4) },
+                };
+                for (int i = 0; i < preRealized; i++)
+                    breathTones.Add(new BreathTone(
+                        breathStart + rhythm[i].Off, rhythm[i].Len, realized[i], i == 0,
+                        // D124 Stage C: breath tone i pre-states subject tone
+                        // i, derived from the phrase head's given note.
+                        SourceGiven: gFirst + i));
+            }
+
+            var shapes = new List<PlannedShape>();
+            var pins = new List<PlannedPitch>();
+            if (elide && preRealized > 0)
+            {
+                // C72: the elided head tone — pinned at the SECOND minim of
+                // the previous point's closing semibreve, one minim after the
+                // cadence arrival (the corpus's median entry lag after a
+                // cadence). The planner elides only a clean one-semibreve
+                // close, so the TwoNotes second attack is an exact minim. The
+                // tone derives from the phrase head's first given note
+                // (D124 provenance) and is a statement tone.
+                shapes.Add(new PlannedShape(headGiven, GivenNoteRhythm.TwoNotes));
+                pins.Add(new PlannedPitch(headGiven, 1, realized[0],
+                    SourceGiven: gFirst, StatementTone: true));
+            }
+            layout.Emit(realized.Length - preRealized, realized, preRealized, shapes, pins,
+                sourceGivenBase: gFirst);
+
+            return new ImitationEntry(slot, leads && breathTones.Count > 0,
+                breathTones, entryGiven, shapes, pins);
+        }
+
+        /// <summary>How many of the realized tones are legal in order: inside
+        /// the window, and reachable without a banned melodic move. With the
+        /// cantus SOUNDING (Stage 1), each body tone must also stand on the
+        /// voice's side of the chant tone it sounds against and be CONSONANT
+        /// with it (every planned tone — a dissonant weak tone would be the
+        /// treatment grammar's to judge, and a refused pin costs the whole
+        /// entry to abandonment, so the plan stays inside what the engine
+        /// accepts outright). With the cantus DISSOLVED (Stage 2) nothing
+        /// sounds there — instead each STRONG body tone must be consonant with
+        /// every earlier-planned pinned tone sounding at the same moment (the
+        /// statements overlap at the entry delay); weak tones stay the
+        /// grammar's, entered by step. Breath tones sound against silence and
+        /// are judged melodically only.</summary>
+        private static int LegalPrefix(
+            int[] tones, IReadOnlyList<VoiceEvent> cf, FreeVoiceSlotSpec spec,
+            StatementLayout layout, int preCount,
+            bool cantusSounds, IReadOnlyList<(long Start, long End, int Pitch)> earlierPins,
+            int? elideAgainst = null, bool cantusSideFree = false,
+            (long Start, long End)? headSpan = null,
+            IReadOnlyList<(long Start, long End, int Pitch)>? headAgainst = null,
+            int? headNotOnPitchClassOf = null)
+        {
+            for (int i = 0; i < tones.Length; i++)
+            {
+                int t = tones[i];
+                if (t < spec.Window.Lowest || t > spec.Window.Highest) return i;
+                if (i > 0 && FloridMelodicBan.Bans(t - tones[i - 1])) return i;
+                // Ruling C187: nor two leaps in a row the same way that the style does not make.
+                if (i > 1 && !JointVoiceSearch.LineRefusalRules.ProbeTwoLeapsOneWayAllowed
+                    && FloridMelodicBan.BansTwoLeaps(tones[i - 1] - tones[i - 2], t - tones[i - 1])) return i;
+                if (i < preCount)
+                {
+                    // C180 sixth amendment: a head that sounds over the cadence's last bar
+                    // but one comes in from a rest; it must be consonant with every tone
+                    // the cadence plans while it sounds, and is not the cadence's leading
+                    // tone in another octave.
+                    if (headSpan is { } head && headAgainst is not null)
+                    {
+                        if (headNotOnPitchClassOf is int lead && (t - lead) % 12 == 0) return i;
+                        foreach (var (ps, pe, pp) in headAgainst)
+                        {
+                            if (ps >= head.End || pe <= head.Start) continue;
+                            int headIv = Math.Abs(t - pp) % 12;
+                            if (headIv is not (0 or 3 or 4 or 7 or 8 or 9)) return i;
+                        }
+                    }
+                    // C72: an ELIDED head tone sounds against the previous
+                    // point's held closing tone and must be consonant with
+                    // it; a Form B breath tone still sounds against silence.
+                    if (elideAgainst is int closeTone)
+                    {
+                        int seamIv = Math.Abs(t - closeTone) % 12;
+                        if (seamIv is not (0 or 3 or 4 or 7 or 8 or 9)) return i;
+                        // ISS-209 repair 1 (2026-08-30, his "pursue repair 1"):
+                        // the head is ALSO reached melodically, from the voice's
+                        // own re-struck close — the contiguous line runs across
+                        // the seam. The measurement: 44 of the 72 melodic-ban
+                        // entry deaths approach the head from a cadence pin, and
+                        // the engine refuses that leap the moment the pinned
+                        // tone enumerates. Judging it here lets the transposition
+                        // search below prefer a reachable head, and hands an
+                        // unreachable one to the next eligible eliding voice.
+                        if (FloridMelodicBan.Bans(t - closeTone)) return i;
+                    }
+                    continue;
+                }
+                var pos = layout.PositionOf(i - preCount);
+                if (pos.Given >= cf.Count) return i;
+                if (cantusSounds)
+                {
+                    int chant = cf[pos.Given].Pitch;
+                    // The engine's side rule (C9-28), mirrored; lifted with it (C120).
+                    if (!cantusSideFree && (spec.Above ? t <= chant : t >= chant)) return i;
+                    if (cantusSideFree && ProbePlannedUnisonRefused && t == chant) return i;
+                    int iv = Math.Abs(t - chant) % 12;
+                    if (iv is not (0 or 3 or 4 or 7 or 8 or 9)) return i;
+                }
+                else if (pos.Strong && earlierPins.Count > 0)
+                {
+                    var (spanStart, spanEnd) = layout.SpanOf(i - preCount, cf);
+                    foreach (var (ps, pe, pp) in earlierPins)
+                    {
+                        if (ps >= spanEnd || pe <= spanStart) continue;
+                        int iv = Math.Abs(t - pp) % 12;
+                        if (iv is not (0 or 3 or 4 or 7 or 8 or 9)) return i;
+                    }
+                }
+                // A weak minim is reached by step in the florid grammar; a
+                // planned leap onto one would be the grammar's to refuse and
+                // the entry's to lose.
+                if (!pos.Strong && i > 0 && Math.Abs(t - tones[i - 1]) > 2) return i;
+            }
+            return tones.Length;
+        }
+
+        /// <summary>The chronon spans of an accepted entry's pinned tones —
+        /// what the cross-entry verification of the NEXT entries sounds them
+        /// against (Stage 2 only). Breath tones carry their own spans; a body
+        /// pin's span comes from its given note and its prescribed shape.</summary>
+        private static void AddPinSpans(
+            ImitationEntry entry, IReadOnlyList<VoiceEvent> cf,
+            List<(long Start, long End, int Pitch)> spans)
+        {
+            foreach (var b in entry.BreathTones)
+                spans.Add((b.StartChronons, b.StartChronons + b.LengthChronons, b.Pitch));
+            var shapeOf = new Dictionary<int, GivenNoteRhythm>();
+            foreach (var s in entry.Shapes) shapeOf[s.GivenIndex] = s.Shape;
+            foreach (var pin in entry.Pins)
+            {
+                if (pin.GivenIndex >= cf.Count) continue;
+                var g = cf[pin.GivenIndex];
+                if (shapeOf.TryGetValue(pin.GivenIndex, out var shape)
+                    && shape == GivenNoteRhythm.TwoNotes)
+                {
+                    long half = g.LengthChronons / 2;
+                    spans.Add((g.StartChronons + pin.AttackOrdinal * half,
+                               g.StartChronons + (pin.AttackOrdinal + 1) * half, pin.Pitch));
+                }
+                else
+                    spans.Add((g.StartChronons, g.StartChronons + g.LengthChronons, pin.Pitch));
+            }
+        }
+
+        /// <summary>Ruling C180 sixth amendment: the chronon spans of the tones a cadence
+        /// plans, in the given notes <paramref name="from"/> to <paramref name="to"/>, for
+        /// every voice but <paramref name="exceptSlot"/>: what a statement laid over the
+        /// cadence's last two bars sounds against. A tone at the voice's last attack of a
+        /// bar, or the one attack of a bar that begins held or silent, is taken to sound
+        /// over the bar's second half; a tone of two minims over its own half; any other
+        /// over the whole bar.</summary>
+        private static List<(long Start, long End, int Pitch)> CadenceSpansOf(
+            CadencePlanEntry cadence, int exceptSlot, IReadOnlyList<VoiceEvent> cf, int from, int to)
+        {
+            var spans = new List<(long Start, long End, int Pitch)>();
+            foreach (var vp in cadence.Voices)
+            {
+                if (vp.Slot == exceptSlot) continue;
+                var shapeOf = new Dictionary<int, GivenNoteRhythm>();
+                foreach (var s in vp.Shapes) shapeOf[s.GivenIndex] = s.Shape;
+                foreach (var pin in vp.Pins)
+                {
+                    if (pin.GivenIndex < from || pin.GivenIndex > to || pin.GivenIndex >= cf.Count) continue;
+                    var g = cf[pin.GivenIndex];
+                    long half = g.LengthChronons / 2, start = g.StartChronons, end = g.StartChronons + g.LengthChronons;
+                    bool shaped = shapeOf.TryGetValue(pin.GivenIndex, out var shape);
+                    if (pin.AttackOrdinal < 0
+                        || (shaped && shape is GivenNoteRhythm.SuspensionAttack or GivenNoteRhythm.RestThenNote))
+                        start += half;
+                    else if (shaped && shape is GivenNoteRhythm.TwoNotes or GivenNoteRhythm.TwoNotesTied)
+                    {
+                        start += pin.AttackOrdinal * half;
+                        end = start + half;
+                    }
+                    spans.Add((start, end, pin.Pitch));
+                }
+            }
+            return spans;
+        }
+
+        internal static int DegreeOf(int pitch, int[] scale)
+        {
+            int pc = ((pitch % 12) + 12) % 12;
+            int oct = (pitch - pc) / 12;
+            return oct * scale.Length + Array.IndexOf(scale, pc);
+        }
+
+        internal static int PitchOfDegree(int degree, int[] scale)
+        {
+            int s = scale.Length;
+            int oct = (int)Math.Floor(degree / (double)s);
+            int idx = degree - oct * s;
+            return oct * 12 + scale[idx];
+        }
+
+        /// <summary>The positional layout of a statement's body on the drawn
+        /// subject rhythm (ruling C71): a semibreve tone takes its given note
+        /// whole (SingleNote); minim tones go two per note (TwoNotes), a
+        /// trailing odd minim pinning only the note's first half and leaving
+        /// its second free. A semibreve falling mid-note — possible only in a
+        /// leader's re-anchored suffix — is carried as a minim ([DESIGNER]:
+        /// the prescribed shapes cannot hold a tone across a note boundary).
+        /// Tones beyond the pattern's four take minims. With no pattern the
+        /// pre-C71 fixed shape stands: an opening long, then halves. Every
+        /// planned note carries a PRESCRIBED shape, so every pin attacks
+        /// exactly at a note start or midpoint the plan chose — the chooser
+        /// never moves an entry tone.</summary>
+        private sealed class StatementLayout
+        {
+            private readonly List<(int Given, GivenNoteRhythm Shape, int Tones)> _notes = new();
+
+            public static StatementLayout Build(
+                int toneCount, int entryGiven, int[]? patternQuarters = null)
+            {
+                var layout = new StatementLayout();
+                if (toneCount <= 0) return layout;
+                if (patternQuarters is null || patternQuarters.Length == 0)
+                {
+                    layout._notes.Add((entryGiven, GivenNoteRhythm.SingleNote, 1));
+                    int remaining = toneCount - 1, given = entryGiven + 1;
+                    while (remaining > 0)
+                    {
+                        int inThis = Math.Min(2, remaining);
+                        layout._notes.Add((given, GivenNoteRhythm.TwoNotes, inThis));
+                        remaining -= inThis;
+                        given++;
+                    }
+                    return layout;
+                }
+
+                int g = entryGiven;
+                int halfFilled = 0; // minim tones already in the open note (0 or 1)
+                for (int i = 0; i < toneCount; i++)
+                {
+                    int dur = i < patternQuarters.Length ? patternQuarters[i] : 2;
+                    if (dur >= 4 && halfFilled == 0)
+                    {
+                        layout._notes.Add((g, GivenNoteRhythm.SingleNote, 1));
+                        g++;
+                    }
+                    else
+                    {
+                        halfFilled++;
+                        if (halfFilled == 2)
+                        {
+                            layout._notes.Add((g, GivenNoteRhythm.TwoNotes, 2));
+                            g++;
+                            halfFilled = 0;
+                        }
+                    }
+                }
+                if (halfFilled == 1)
+                    layout._notes.Add((g, GivenNoteRhythm.TwoNotes, 1));
+                return layout;
+            }
+
+            public (int Given, int Ordinal, bool Strong) PositionOf(int bodyToneIndex)
+            {
+                int i = bodyToneIndex;
+                foreach (var n in _notes)
+                {
+                    if (i < n.Tones) return (n.Given, i, i == 0);
+                    i -= n.Tones;
+                }
+                throw new ArgumentOutOfRangeException(nameof(bodyToneIndex));
+            }
+
+            /// <summary>The chronon span a body tone sounds over: the whole
+            /// given note for the entry's SingleNote, the tone's own half for
+            /// a TwoNotes shape. The Stage 2 cross-entry verification overlaps
+            /// these spans across entries.</summary>
+            public (long Start, long End) SpanOf(int bodyToneIndex, IReadOnlyList<VoiceEvent> cf)
+            {
+                int i = bodyToneIndex;
+                foreach (var n in _notes)
+                {
+                    if (i < n.Tones)
+                    {
+                        var g = cf[n.Given];
+                        if (n.Shape == GivenNoteRhythm.SingleNote)
+                            return (g.StartChronons, g.StartChronons + g.LengthChronons);
+                        long half = g.LengthChronons / 2;
+                        return (g.StartChronons + i * half, g.StartChronons + (i + 1) * half);
+                    }
+                    i -= n.Tones;
+                }
+                throw new ArgumentOutOfRangeException(nameof(bodyToneIndex));
+            }
+
+            public int TonesBefore(int cadenceStartGiven)
+            {
+                int count = 0;
+                foreach (var n in _notes)
+                {
+                    if (n.Given >= cadenceStartGiven) break;
+                    count += n.Tones;
+                }
+                return count;
+            }
+
+            /// <param name="sourceGivenBase">D124 Stage C: the phrase head's
+            /// first given note — realized tone k derives from given note
+            /// sourceGivenBase + k, which each pin records as its
+            /// SourceGiven (a statement tone, so the figure tag applies).</param>
+            public void Emit(
+                int bodyCount, int[] realized, int firstBodyIndex,
+                List<PlannedShape> shapes, List<PlannedPitch> pins,
+                int sourceGivenBase = -1)
+            {
+                int emitted = 0;
+                foreach (var n in _notes)
+                {
+                    if (emitted >= bodyCount) break;
+                    int inThis = Math.Min(n.Tones, bodyCount - emitted);
+                    shapes.Add(new PlannedShape(n.Given, n.Shape));
+                    for (int o = 0; o < inThis; o++)
+                    {
+                        int toneIndex = firstBodyIndex + emitted + o;
+                        pins.Add(new PlannedPitch(
+                            n.Given, o, realized[toneIndex],
+                            SourceGiven: sourceGivenBase < 0 ? -1 : sourceGivenBase + toneIndex,
+                            StatementTone: sourceGivenBase >= 0));
+                    }
+                    emitted += inThis;
+                }
+            }
+        }
+    }
+
+    /// <summary>Ruling C72: the RESTRUCK close. An ELIDING voice's cadence
+    /// plan pinned its closing tone on a held SingleNote close; the eliding
+    /// entry needs that note's second minim for the subject head. This
+    /// post-pass opens the eliding voice's close — SingleNote → TwoNotes,
+    /// the closing pin staying on the first attack — so the arrival still
+    /// sounds and the subject takes over mid-note, exactly the practice's
+    /// figure. A pure rewrite over the cadence plans; nothing else changes.
+    /// The composer runs it after imitation planning, before the seam
+    /// planner reads the cadence plans.</summary>
+    public static class ElidedCloseRewriter
+    {
+        public static IReadOnlyList<CadencePlanEntry> OpenElidedCloses(
+            IReadOnlyList<CadencePlanEntry> cadencePlans,
+            IReadOnlyList<ImitationPlanEntry> imitationPlans,
+            Func<int, int> firstGivenOfPhrase)
+        {
+            if (cadencePlans.Count == 0 || imitationPlans.Count == 0)
+                return cadencePlans;
+
+            var result = cadencePlans.ToList();
+            foreach (var point in imitationPlans)
+            {
+                if (point.Phrase == 0) continue;
+                int gFirst = firstGivenOfPhrase(point.Phrase);
+                if (gFirst <= 0) continue;
+                foreach (var entry in point.Entries)
+                {
+                    if (!entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1)) continue;
+                    int i = result.FindIndex(c => c.Phrase == point.Phrase - 1);
+                    if (i < 0) break;
+                    var cadence = result[i];
+                    int v = -1;
+                    for (int k = 0; k < cadence.Voices.Count; k++)
+                        if (cadence.Voices[k].Slot == entry.Slot) v = k;
+                    if (v < 0) break; // no closing role: nothing to open
+                    var voice = cadence.Voices[v];
+                    var opened = voice with
+                    {
+                        Shapes = voice.Shapes
+                            .Select(sh => sh.GivenIndex == gFirst - 1
+                                ? sh with { Shape = GivenNoteRhythm.TwoNotes }
+                                : sh)
+                            .ToList(),
+                    };
+                    var voices = cadence.Voices.ToList();
+                    voices[v] = opened;
+                    result[i] = cadence with { Voices = voices };
+                    break; // one eliding voice per point
+                }
+            }
+            return result;
+        }
+    }
+
+    /// <summary>Ruling C109 (2026-11-03): a cadence INSIDE a point of
+    /// imitation is made by the voices free to make it. In the corpus a
+    /// four-voice point's last entry comes after at least one full cadence 84%
+    /// of the time; at such a cadence the voice stating the subject sings on
+    /// through it, and a voice resting before its entry rests through it (35%
+    /// of the voices still to enter are silent at the arrival; three parts
+    /// sound at 56% of these cadences, all four at 39%). Our cadence planner
+    /// gives every voice a role, so this post-pass takes the role away from
+    /// each voice busy in the cadence's zone (its last three given notes) —
+    /// a planned statement tone there, its entry, or its rest before the
+    /// entry. A cadence inside a point left with fewer than two voices is
+    /// dropped: there is no close there, and every voice sings through it.
+    /// A point's LAST cadence loses only the voices still stating its subject
+    /// past it (the point's last entries carry their statements into the
+    /// next point, as the corpus's points overlap); the piece's last cadence
+    /// is never touched. A pure rewrite over the cadence plans; the composer
+    /// runs it after imitation planning, before the elided-close rewrite and
+    /// the seam planner, and hands the engine <c>singingThrough</c> — per
+    /// phrase, the voices that sing straight through its close.</summary>
+    public static class InteriorCadenceRelease
+    {
+        /// <summary>The counts the Inspector line reports.</summary>
+        public readonly record struct Summary(
+            int InteriorCadences, int Untouched, int Thinned, int Dropped,
+            int PointEndsCrossed = 0);
+
+        public static IReadOnlyList<CadencePlanEntry> Release(
+            IReadOnlyList<CadencePlanEntry> cadencePlans,
+            IReadOnlyList<ImitationPlanEntry> imitationPlans,
+            IReadOnlyList<VoiceEvent> cf,
+            IReadOnlyList<(ulong Start, ulong End)> phrases,
+            ImitationPointLayout layout,
+            out Summary summary)
+            => Release(cadencePlans, imitationPlans, cf, phrases, layout, 0, out summary, out _);
+
+        public static IReadOnlyList<CadencePlanEntry> Release(
+            IReadOnlyList<CadencePlanEntry> cadencePlans,
+            IReadOnlyList<ImitationPlanEntry> imitationPlans,
+            IReadOnlyList<VoiceEvent> cf,
+            IReadOnlyList<(ulong Start, ulong End)> phrases,
+            ImitationPointLayout layout,
+            int voiceCount,
+            out Summary summary,
+            out IReadOnlyList<IReadOnlyCollection<int>> singingThrough)
+        {
+            summary = default;
+            var through = new List<IReadOnlyCollection<int>>();
+            for (int q = 0; q < phrases.Count; q++) through.Add(Array.Empty<int>());
+            singingThrough = through;
+            if (cadencePlans.Count == 0) return cadencePlans;
+
+            int phraseCount = phrases.Count;
+            var firstOf = new int[phraseCount];
+            var lastOf = new int[phraseCount];
+            for (int p = 0; p < phraseCount; p++) { firstOf[p] = -1; lastOf[p] = -1; }
+            for (int g = 0; g < cf.Count; g++)
+            {
+                int p = 0;
+                for (int i = 0; i < phraseCount; i++)
+                    if (phrases[i].Start <= (ulong)cf[g].StartChronons) p = i; else break;
+                if (firstOf[p] < 0) firstOf[p] = g;
+                lastOf[p] = g;
+            }
+
+            // Every given note each slot is busy on — its statement tones, its
+            // entry, and the rest before it (C107) — with the first given
+            // note of the point the entry belongs to: a cadence counts only
+            // the entries of points begun by its zone's end, so the NEXT
+            // point's eliding head, which strikes inside this close, never
+            // takes this close's role away (C72 owns that voice's close).
+            var busy = new List<(int Slot, int Given, int PointFirst)>();
+            foreach (var point in imitationPlans)
+                foreach (var entry in point.Entries)
+                {
+                    foreach (var pin in entry.Pins) busy.Add((entry.Slot, pin.GivenIndex, point.FirstGivenIndex));
+                    busy.Add((entry.Slot, entry.EntryGivenIndex, point.FirstGivenIndex));
+                    for (int g = entry.RestFromGivenIndex(point.FirstGivenIndex);
+                         g < entry.EntryGivenIndex; g++)
+                        busy.Add((entry.Slot, g, point.FirstGivenIndex));
+                    int half = entry.HalfRestGivenIndex(point.FirstGivenIndex);
+                    if (half >= 0) busy.Add((entry.Slot, half, point.FirstGivenIndex));
+                }
+
+            int interior = 0, untouched = 0, thinned = 0, dropped = 0, crossed = 0;
+            var planned = new HashSet<int>(cadencePlans.Select(c => c.Phrase));
+            var result = new List<CadencePlanEntry>(cadencePlans.Count);
+            for (int q = 0; q < phraseCount; q++)
+            {
+                bool isInterior = q + 1 < layout.PointOfPhrase.Count
+                    && layout.PointOfPhrase[q + 1] == layout.PointOfPhrase[q];
+                // A close inside a point with no plan at all: every voice
+                // sings through it.
+                if (isInterior && !planned.Contains(q) && voiceCount > 0)
+                    through[q] = Enumerable.Range(0, voiceCount).ToArray();
+            }
+            foreach (var cadence in cadencePlans)
+            {
+                int q = cadence.Phrase;
+                bool inRange = q >= 0 && q < phraseCount && lastOf[q] >= 0;
+                bool isInterior = inRange && q + 1 < layout.PointOfPhrase.Count
+                    && layout.PointOfPhrase[q + 1] == layout.PointOfPhrase[q];
+                bool isPointEnd = inRange && !isInterior && q < phraseCount - 1;
+                if (!isInterior && !isPointEnd) { result.Add(cadence); continue; }
+                int zoneFrom = Math.Max(firstOf[q], lastOf[q] - 2), zoneTo = lastOf[q];
+                var busyHere = busy
+                    .Where(b => b.PointFirst <= zoneTo && b.Given >= zoneFrom && b.Given <= zoneTo)
+                    .Select(b => b.Slot).ToHashSet();
+                var voices = cadence.Voices.Where(v => !busyHere.Contains(v.Slot)).ToList();
+                if (isInterior)
+                {
+                    interior++;
+                    bool keep = voices.Count >= 2;
+                    if (voices.Count == cadence.Voices.Count) untouched++;
+                    else if (keep) thinned++;
+                    else dropped++;
+                    if (keep) result.Add(voices.Count == cadence.Voices.Count ? cadence : cadence with { Voices = voices });
+                    // Every voice without a role here sings through.
+                    var roles = keep ? voices.Select(v => v.Slot).ToHashSet() : new HashSet<int>();
+                    int count = Math.Max(voiceCount, cadence.Voices.Count == 0 ? 0 : cadence.Voices.Max(v => v.Slot) + 1);
+                    through[q] = Enumerable.Range(0, count).Where(s => !roles.Contains(s)).ToArray();
+                }
+                else
+                {
+                    // A point's last close: only the voices still stating
+                    // its subject past it sing through; the others close.
+                    if (voices.Count == cadence.Voices.Count) { result.Add(cadence); continue; }
+                    crossed++;
+                    if (voices.Count >= 1) result.Add(cadence with { Voices = voices });
+                    through[q] = cadence.Voices.Where(v => busyHere.Contains(v.Slot)).Select(v => v.Slot).ToArray();
+                }
+            }
+            summary = new Summary(interior, untouched, thinned, dropped, crossed);
+            return result;
+        }
+    }
+
+    /// <summary>The florid vocabulary's banned melodic moves, SIGNED
+    /// (ISS-132(a), 2026-08-04): the tritone, the sevenths, the major sixth in
+    /// EITHER direction, the minor sixth DESCENDING, and anything beyond the
+    /// octave. Practice permits the minor sixth ascending only; the direction
+    /// blindness of the old absolute-value list is what let the m48–49
+    /// descending sixth through. The engine's gate and the planner's own
+    /// verification both call this one predicate.</summary>
+    public static class FloridMelodicBan
+    {
+        public static bool Bans(int signedMove)
+        {
+            int size = Math.Abs(signedMove);
+            if (size == 6 || size == 9 || size == 10 || size == 11) return true;
+            if (size > 12) return true;
+            return signedMove == -8; // the descending minor sixth
+        }
+
+        /// <summary>Ruling C187 (2026-12-13): two leaps in a row the SAME way (each more than a
+        /// whole tone) that Palestrina does not make. In the 218,926 pairs of moves of his 499
+        /// four-voice movements two leaps one way stand together at a tritone in 4, at a major
+        /// seventh in 9, at more than an octave in 8, at two major thirds in none, and at an
+        /// octave by way of a sixth (a major third and a minor sixth, in either order) in none.
+        /// Both moves are signed.</summary>
+        public static bool BansTwoLeaps(int first, int second)
+        {
+            if (Math.Abs(first) <= 2 || Math.Abs(second) <= 2 || (first > 0) != (second > 0)) return false;
+            int together = Math.Abs(first + second);
+            return together is 6 or 11 || together > 12
+                || (Math.Abs(first) == 4 && Math.Abs(second) == 4)
+                || (together == 12 && Math.Abs(first) is 4 or 8);
+        }
+
+        /// <summary>Two leaps in a row the same way (each more than a whole tone) that together
+        /// make neither a fifth nor an octave. Both moves are signed.</summary>
+        public static bool IsSecondLeapOutsideFifthAndOctave(int first, int second)
+            => Math.Abs(first) > 2 && Math.Abs(second) > 2 && (first > 0) == (second > 0)
+               && Math.Abs(first + second) is not (7 or 12);
+    }
+}

@@ -1,0 +1,247 @@
+<UserControl x:Class="Zylafaun.Views.Inspector"
+   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+     xmlns:help="clr-namespace:Zylafaun.Views.Help"
+     xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+     mc:Ignorable="d"
+         d:DesignHeight="600" d:DesignWidth="400"
+     Background="#FF252526">
+    <UserControl.Resources>
+        <!-- Style for CheckBox to ensure visible text -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#FFCCCCCC"/>
+            <Setter Property="Background" Value="#FF3F3F46"/>
+            <Setter Property="BorderBrush" Value="#FF555555"/>
+        </Style>
+        
+        <!-- Style for TextBlock to ensure visible text -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFDCDCDC"/>
+        </Style>
+        
+        <!-- Style for Button to ensure visible text -->
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+     <!-- Flat black square style specifically for Test Routine buttons -->
+        <Style x:Key="TestRoutineButtonStyle" TargetType="Button">
+<Setter Property="Background" Value="#FF000000"/>
+      <Setter Property="Foreground" Value="#FFFFFFFF"/>
+          <Setter Property="BorderBrush" Value="#FF000000"/>
+            <Setter Property="BorderThickness" Value="0"/>
+       <Setter Property="Padding" Value="0"/>
+         <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+                  <Border Background="{TemplateBinding Background}"
+      BorderBrush="{TemplateBinding BorderBrush}"
+         BorderThickness="{TemplateBinding BorderThickness}">
+                  <ContentPresenter HorizontalAlignment="Center" 
+                VerticalAlignment="Center"/>
+            </Border>
+              </ControlTemplate>
+   </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- Test Routines -->
+            <RowDefinition Height="Auto"/>  <!-- Composition Info -->
+            <RowDefinition Height="Auto"/>  <!-- Piano Roll Info -->
+            <RowDefinition Height="Auto"/>  <!-- Annotations -->
+            <RowDefinition Height="*"/>     <!-- Event Log (expands) -->
+            <RowDefinition Height="Auto"/>  <!-- Button lane -->
+        </Grid.RowDefinitions>
+
+       <!-- Test Routines Area -->
+          <Border Grid.Row="0"
+                  Background="#FF1E1E1E" 
+          BorderBrush="#FF3F3F46" 
+  BorderThickness="1" 
+       CornerRadius="3"
+        Padding="8"
+          Margin="0,0,0,10">
+     <StackPanel>
+            <TextBlock Text="Test Routines" 
+               Foreground="#FFDCDCDC" 
+       FontWeight="SemiBold"
+              Margin="0,0,0,8"/>
+  
+<!-- Counterpoint engine test routines (buttons 1-2). -->
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+    <Button Content="1"
+    Click="BtnTestRoutine1_Click"
+   Style="{StaticResource TestRoutineButtonStyle}"
+   help:HelpCard.Title="Test routine 1 — free voice at maximum hardness"
+   help:HelpCard.Text="Acts on a cantus firmus built into this button — the five tones D E F E D in D-Dorian. It does NOT act on the piece in the piano roll, on any asset, or on anything you have selected anywhere.&#10;&#10;There is no precondition: the button works with no composition open and nothing highlighted.&#10;&#10;It solves one free voice above those five tones with every counterpoint rule at its hardest setting, and writes the result into the Inspector Log below — the free voice's tones, the interval against each cantus tone, and the violation report, which at this setting is expected to be empty. Nothing is placed on a channel and nothing sounds; this is a text result only."
+            Height="24" Width="24" Margin="4,0"/>
+          <Button Content="2"
+         Click="BtnTestRoutine2_Click"
+    Style="{StaticResource TestRoutineButtonStyle}"
+    help:HelpCard.Title="Test routine 2 — the same voice with leaps allowed"
+    help:HelpCard.Text="Acts on the same built-in D-Dorian cantus firmus that button 1 uses — D E F E D — and not on the piece in the piano roll or on any asset.&#10;&#10;There is no precondition: the button works with no composition open and nothing highlighted.&#10;&#10;It solves the free voice twice, once with the melodic smoothness limit at its hardest and once with that single limit released to zero, and writes both lines into the Inspector Log below so they can be read against each other. The released line takes visibly wider leaps, which is what shows that the rule is priced rather than absolute. Nothing is placed on a channel and nothing sounds."
+             Height="24" Width="24" Margin="4,0"/>
+          <Button Content="3"
+         Click="BtnTestRoutine3_Click"
+    Style="{StaticResource TestRoutineButtonStyle}"
+    help:HelpCard.Title="Test routine 3 — build and play the two-voice piece"
+    help:HelpCard.Text="Acts on the cantus firmus asset named '2' in the melody assets, read by that name. It does NOT act on whatever the piano roll is showing and does not use any selection.&#10;&#10;The precondition is that an asset named '2' exists in the melody assets; if it does not, the routine cannot read its phrase form and says so in the Inspector Log instead of building anything.&#10;&#10;It reads that asset's phrase form, fills each phrase with a free voice, assembles both voices onto two channels of the open composition, writes what it did into the Inspector Log below, and plays the result. Unlike buttons 1 and 2 this one does place notes and does sound."
+             Height="24" Width="24" Margin="4,0"/>
+          <Button Content="4"
+         Click="BtnDissonanceProfile_Click"
+    Style="{StaticResource TestRoutineButtonStyle}"
+    help:HelpCard.Title="Open the Dissonance Profile editor"
+    help:HelpCard.Text="Opens the Dissonance Profile editor, the window holding the tables that decide how much turbulence the harmonic analyzer reads in each interval and each sonority.&#10;&#10;There is no precondition and nothing to select first.&#10;&#10;It only opens the window; nothing is analyzed, changed, or logged by the click itself. Edits made in that window are saved from inside it and take effect on the next analysis."
+             Height="24" Width="24" Margin="4,0"/>
+          <!-- Button 5 was "Open the Notation window" until 2026-10-08, when his order
+               made the notation a View-menu tab (View ▸ Notation); the Voice Staff
+               button below moved up from 6 to 5 so the row stays unbroken. -->
+          <Button Content="5"
+         Click="BtnShowVoiceStaff_Click"
+    Style="{StaticResource TestRoutineButtonStyle}"
+    help:HelpCard.Title="Open the Voice Staff window"
+    help:HelpCard.Text="Acts on ONE voice channel of whatever the piano roll is currently showing, drawn by the application's own notation control rather than by the Notation tab's engraver.&#10;&#10;The precondition is that the piano roll is showing something; with an empty roll the window opens with an empty staff.&#10;&#10;It opens the Voice Staff window and draws that one voice on a single staff. This is the display-only first stage: the staff can be read but not edited, and nothing you do in that window alters the composition."
+             Height="24" Width="24" Margin="4,0"/>
+          <!-- Button 6 (2026-10-20): the engraved-staff editing trial — alphaTab as the
+               engraver under an editing layer of our own, on the window's own sample bars. -->
+          <Button Content="6"
+         Click="BtnShowEngravedStaffTrial_Click"
+    Style="{StaticResource TestRoutineButtonStyle}"
+    help:HelpCard.Title="Open the Engraved Staff trial window"
+    help:HelpCard.Text="Opens the trial window for the engraved staff: one staff drawn by the Notation tab's engraver, with the application's own editing layer over it.&#10;&#10;There is no precondition; the window brings its own three bars of sample notes and touches neither the composition nor any asset.&#10;&#10;Click a note to select it; the arrow keys move it by a semitone, S splits it in two, M joins it with the note after it. The lane readout shows how long each redraw took and the pitch written under the pointer."
+             Height="24" Width="24" Margin="4,0"/>
+     </StackPanel>
+     
+     <!-- A live status readout, not standing text: it starts empty. What the
+          buttons above do is on each button's own tooltip. -->
+     <TextBlock x:Name="txtStatus"
+                 Foreground="#FF808080"
+     FontSize="10"
+   TextWrapping="Wrap"
+   Margin="0,8,0,0"/>
+        </StackPanel>
+     </Border>
+
+            <!-- Composition Info Area -->
+            <Border Grid.Row="1"
+                    Background="#FF1E1E1E" 
+     BorderBrush="#FF3F3F46" 
+    BorderThickness="1" 
+             CornerRadius="3"
+     Padding="8"
+        Margin="0,0,0,10">
+                <StackPanel>
+         <TextBlock Text="Composition" 
+           Foreground="#FFDCDCDC" 
+          FontWeight="SemiBold"
+Margin="0,0,0,5"/>
+           <TextBlock x:Name="txtDebugCompositionInfo"
+       Text="No composition loaded"
+         Foreground="#FFB0B0B0"
+         FontSize="10"
+         FontFamily="Consolas"
+                   TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+        
+       <!-- Piano Roll Info Area -->
+            <Border Grid.Row="2"
+                    Background="#FF1E1E1E" 
+      BorderBrush="#FF3F3F46" 
+                    BorderThickness="1" 
+                    CornerRadius="3"
+             Padding="8"
+            Margin="0,0,0,10">
+          <StackPanel>
+      <TextBlock Text="Piano Roll" 
+            Foreground="#FFDCDCDC" 
+  FontWeight="SemiBold"
+         Margin="0,0,0,5"/>
+     <TextBlock x:Name="txtDebugPianoRollInfo"
+        Text="No notes loaded"
+            Foreground="#FFB0B0B0"
+       FontSize="10"
+ FontFamily="Consolas"
+      TextWrapping="Wrap"/>
+   </StackPanel>
+         </Border>
+      
+   <!-- Annotations Area (ruling D137) -->
+   <Border Grid.Row="3"
+           Background="#FF1E1E1E"
+           BorderBrush="#FF3F3F46"
+           BorderThickness="1"
+           CornerRadius="3"
+           Padding="8"
+           Margin="0,0,0,10">
+      <StackPanel>
+         <TextBlock Text="Annotations"
+                    Foreground="#FFDCDCDC"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,8"/>
+         <ToggleButton x:Name="StoreDerivedAnnotationsToggle"
+                       Content="Store derived annotations"
+                       Style="{StaticResource OnOffTextToggle}"
+                       HorizontalAlignment="Left"
+                       Checked="StoreDerivedAnnotationsToggle_Changed"
+                       Unchecked="StoreDerivedAnnotationsToggle_Changed"
+                       help:HelpCard.Title="Store derived annotations"
+                       help:HelpCard.Text="Acts on what a composition SAVE writes into the annotation channel. An annotation is a statement ABOUT the music attached to a moment or a stretch of the timeline — which choir sings a section, where the voices synchronize, how much tension stands at one onset. An annotation is never attached to a note, sounds nothing, and is not engraved in a score. This button acts on no other channel and changes nothing you can hear.&#10;&#10;An annotation is either AUTHORED or DERIVED. An authored one was placed or imported by hand; it is always saved whatever this button says, and only you can remove it. A derived one was worked out from the composition's own structure and is recomputed every time that structure is projected. This button governs the derived ones alone.&#10;&#10;OFF, the standing setting, saves no derived annotation at all: opening the file shows them only after its structure has been projected again, which is what recreates them. ON also writes them into the file, so they are present the moment the file opens.&#10;&#10;There is no precondition and nothing to select first — the button acts on its own. The setting belongs to the application, not to any one composition: it holds until you change it, applies to whatever you save next, and is not recorded inside any file. It takes effect on the NEXT save; a file already on disk is not rewritten.&#10;&#10;Turning it on cannot put a stale annotation in front of you: the next projection clears the derived ones and works them out again from their sources."/>
+      </StackPanel>
+   </Border>
+
+   <!-- Event Log Area -->
+   <Border Grid.Row="4"
+           Background="#FF1E1E1E" 
+           BorderBrush="#FF3F3F46" 
+        BorderThickness="1" 
+                    CornerRadius="3"
+           Padding="8">
+  <Grid>
+      <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>  <!-- Header -->
+          <RowDefinition Height="*"/>     <!-- Log TextBox (expands) -->
+      </Grid.RowDefinitions>
+
+      <DockPanel Grid.Row="0" Margin="0,0,0,5">
+     <Button Content="Clear"
+              Click="BtnClearDebugLog_Click"
+      DockPanel.Dock="Right"
+          Padding="5,2"
+          FontSize="9"
+           Background="#FF3F3F46"
+    Foreground="White"
+   BorderBrush="#FF555555"
+   ToolTip="Empties the Inspector Log below; the heading list resets with it."/>
+     <controls:DropList x:Name="HeadingFilter"
+              DockPanel.Dock="Right"
+              MinWidth="140"
+              Margin="0,0,6,0"
+              help:HelpCard.Title="Heading filter"
+              help:HelpCard.Text="Acts on the Inspector Log below — on which of its lines are shown, never on which are recorded.&#10;&#10;The list holds ALL plus every capitalized heading that has appeared in the log so far; a heading is added the moment its first line arrives. If the log is empty the list holds only ALL and picking it changes nothing.&#10;&#10;Picking a heading shows only the lines carrying that heading; picking ALL shows every line again. Lines are always recorded whatever is picked here, so nothing is lost while a filter is active — switching back to ALL brings the hidden lines back."/>
+            <TextBlock Text="Inspector Log"
+     Foreground="#FFDCDCDC"
+               FontWeight="SemiBold"/>
+       </DockPanel>
+
+     <TextBox Grid.Row="1"
+              x:Name="txtDebugLog"
+      Foreground="#FFB0B0B0"
+        Background="Transparent"
+                FontSize="9"
+     FontFamily="Consolas"
+    TextWrapping="Wrap"
+   BorderThickness="0"
+  IsReadOnly="True"
+    VerticalScrollBarVisibility="Auto"/>
+                </Grid>
+       </Border>
+
+       <!-- Button Lane Area (Tools) removed; row reserved for future tools. -->
+    </Grid>
+</UserControl>

@@ -1,0 +1,148 @@
+"my $b" used in sort comparison at s7b_slices.pl line 85.
+"my $b" used in sort comparison at s7b_slices.pl line 85.
+blocks loaded: 9026, sum ChordChanges 30532
+cadence rows 71251; with suspension 26533; suspension and not evaded 9806
+
+7.3 P(T | Attacks = k):
+  k=0  n 1047  T 618  P 59.03%
+  k=1  n 99146  T 36802  P 37.12%
+  k=2  n 81763  T 35933  P 43.95%
+  k=3  n 67560  T 41403  P 61.28%
+  k=4  n 37708  T 32603  P 86.46%
+  k=5+  n 10332  T 9793  P 94.78%
+
+7.5 opening sonority class of first slice: D-imperfect=26 (1.97%), D-open=60 (4.55%), T=271 (20.55%), U=962 (72.93%)
+first complete triad offset from first sound: n 1318, median 16 q, p90 36, max 58;  from tick 0: median 16, p90 36, max 58
+
+T share by decile (exact time split):   1:39.24% 2:57.15% 3:59.06% 4:58.60% 5:58.59% 6:58.94% 7:58.59% 8:59.50% 9:62.46% 10:69.57%
+T share by decile (slice by start tick): 1:39.54% 2:57.34% 3:59.17% 4:58.55% 5:58.50% 6:59.07% 7:58.48% 8:59.79% 9:63.41% 10:68.63%
+T share by decile (slice by midpoint):   1:39.25% 2:57.13% 3:59.07% 4:58.62% 5:58.54% 6:58.95% 7:58.63% 8:59.46% 9:62.18% 10:69.81%
+D-open share by decile (exact):          1:10.24% 2:4.60% 3:4.04% 4:4.86% 5:4.48% 6:4.23% 7:4.87% 8:3.89% 9:3.49% 10:3.84%
+D-open share by decile (by start tick):  1:10.15% 2:4.55% 3:4.03% 4:4.87% 5:4.49% 6:4.23% 7:4.86% 8:3.87% 9:3.43% 10:3.94%
+
+D-open time: total 4475584 ticks (14653 slices); <=3 voices 68.56% of time, 69.96% of slices; voiced 5th above bass 85.18%, 4th 14.82%, other 0.00%
+
+T share within cadence windows (time inside the window union; NE = non-evaded suspension cadences, n 9806):
+  susp(all) ±192            window ticks   8760832, T share 60.42%
+  any cadence ±192          window ticks  23934304, T share 59.31%
+  NE ±192                   window ticks   3764736, T share 70.91%
+  NE ±96                    window ticks   1882368, T share 71.02%
+  NE [0,192)                 window ticks   1882368, T share 54.35%
+  NE [-192,0)                window ticks   1882368, T share 87.47%
+  NE ±384                   window ticks   7524864, T share 69.97%
+  NE [0,384)                 window ticks   3764736, T share 50.28%
+  NE ±768                   window ticks  14777472, T share 53.11%
+  grid NE [-768,0)           window ticks   7524864, T share 50.70%
+  grid all-susp [-768,0)     window ticks  16931264, T share 49.44%
+  grid NE [-768,96)          window ticks   8431872, T share 51.28%
+  grid all-susp [-768,96)    window ticks  18814272, T share 51.52%
+  grid NE [-768,192)         window ticks   9338880, T share 51.74%
+  grid all-susp [-768,192)   window ticks  20697216, T share 53.14%
+  grid NE [-768,288)         window ticks  10245888, T share 51.37%
+  grid all-susp [-768,288)   window ticks  22497728, T share 53.56%
+  grid NE [-768,384)         window ticks  11152896, T share 51.05%
+  grid all-susp [-768,384)   window ticks  24298048, T share 53.92%
+  grid NE [-768,576)         window ticks  12965184, T share 53.83%
+  grid all-susp [-768,576)   window ticks  27725440, T share 55.69%
+  grid NE [-768,768)         window ticks  14777472, T share 53.11%
+  grid all-susp [-768,768)   window ticks  30851392, T share 55.57%
+  grid NE [-576,0)           window ticks   5644800, T share 64.16%
+  grid all-susp [-576,0)     window ticks  12921088, T share 52.60%
+  grid NE [-576,96)          window ticks   6584832, T share 62.75%
+  grid all-susp [-576,96)    window ticks  14926208, T share 54.85%
+  grid NE [-576,192)         window ticks   7524864, T share 61.70%
+  grid all-susp [-576,192)   window ticks  16931264, T share 56.49%
+  grid NE [-576,288)         window ticks   8431872, T share 60.18%
+  grid all-susp [-576,288)   window ticks  18814272, T share 56.65%
+  grid NE [-576,384)         window ticks   9338880, T share 58.94%
+  grid all-susp [-576,384)   window ticks  20697216, T share 56.80%
+  grid NE [-576,576)         window ticks  11152896, T share 60.89%
+  grid all-susp [-576,576)   window ticks  24291136, T share 58.32%
+  grid NE [-576,768)         window ticks  12965184, T share 59.08%
+  grid all-susp [-576,768)   window ticks  27716800, T share 57.41%
+  grid NE [-384,0)           window ticks   3764736, T share 89.68%
+  grid all-susp [-384,0)     window ticks   8760832, T share 58.71%
+  grid NE [-384,96)          window ticks   4704768, T share 82.61%
+  grid all-susp [-384,96)    window ticks  10840960, T share 60.51%
+  grid NE [-384,192)         window ticks   5644800, T share 77.90%
+  grid all-susp [-384,192)   window ticks  12921088, T share 61.60%
+  grid NE [-384,288)         window ticks   6584832, T share 73.39%
+  grid all-susp [-384,288)   window ticks  14926208, T share 61.13%
+  grid NE [-384,384)         window ticks   7524864, T share 69.97%
+  grid all-susp [-384,384)   window ticks  16931264, T share 60.78%
+  grid NE [-384,576)         window ticks   9338880, T share 70.16%
+  grid all-susp [-384,576)   window ticks  20690304, T share 61.79%
+  grid NE [-384,768)         window ticks  11152896, T share 66.54%
+  grid all-susp [-384,768)   window ticks  24282496, T share 60.08%
+  grid NE [-288,0)           window ticks   2823552, T share 88.94%
+  grid all-susp [-288,0)     window ticks   6583744, T share 57.31%
+  grid NE [-288,96)          window ticks   3764736, T share 80.29%
+  grid all-susp [-288,96)    window ticks   8760832, T share 59.66%
+  grid NE [-288,192)         window ticks   4704768, T share 75.10%
+  grid all-susp [-288,192)   window ticks  10840960, T share 61.13%
+  grid NE [-288,288)         window ticks   5644800, T share 70.31%
+  grid all-susp [-288,288)   window ticks  12921088, T share 60.73%
+  grid NE [-288,384)         window ticks   6584832, T share 66.84%
+  grid all-susp [-288,384)   window ticks  14926208, T share 60.39%
+  grid NE [-288,576)         window ticks   8431872, T share 67.83%
+  grid all-susp [-288,576)   window ticks  18807360, T share 61.61%
+  grid NE [-288,768)         window ticks  10245888, T share 64.30%
+  grid all-susp [-288,768)   window ticks  22482176, T share 59.68%
+  grid NE [-192,0)           window ticks   1882368, T share 87.47%
+  grid all-susp [-192,0)     window ticks   4406656, T share 54.51%
+  grid NE [-192,96)          window ticks   2823552, T share 76.43%
+  grid all-susp [-192,96)    window ticks   6583744, T share 58.56%
+  grid NE [-192,192)         window ticks   3764736, T share 70.91%
+  grid all-susp [-192,192)   window ticks   8760832, T share 60.42%
+  grid NE [-192,288)         window ticks   4704768, T share 65.99%
+  grid all-susp [-192,288)   window ticks  10840960, T share 60.08%
+  grid NE [-192,384)         window ticks   5644800, T share 62.66%
+  grid all-susp [-192,384)   window ticks  12921088, T share 59.87%
+  grid NE [-192,576)         window ticks   7524864, T share 64.95%
+  grid all-susp [-192,576)   window ticks  16924352, T share 61.38%
+  grid NE [-192,768)         window ticks   9338880, T share 61.63%
+  grid all-susp [-192,768)   window ticks  20681664, T share 59.22%
+  grid NE [-96,0)            window ticks    941184, T share 87.69%
+  grid all-susp [-96,0)      window ticks   2203360, T share 54.58%
+  grid NE [-96,96)           window ticks   1882368, T share 71.02%
+  grid all-susp [-96,96)     window ticks   4406656, T share 60.58%
+  grid NE [-96,192)          window ticks   2823552, T share 65.46%
+  grid all-susp [-96,192)    window ticks   6583744, T share 62.39%
+  grid NE [-96,288)          window ticks   3764736, T share 60.68%
+  grid all-susp [-96,288)    window ticks   8760832, T share 61.21%
+  grid NE [-96,384)          window ticks   4704768, T share 57.75%
+  grid all-susp [-96,384)    window ticks  10840960, T share 60.74%
+  grid NE [-96,576)          window ticks   6584832, T share 61.76%
+  grid all-susp [-96,576)    window ticks  14919296, T share 62.25%
+  grid NE [-96,768)          window ticks   8431872, T share 58.86%
+  grid all-susp [-96,768)    window ticks  18798720, T share 59.62%
+  grid NE [0,96)             window ticks    941184, T share 54.35%
+  grid all-susp [0,96)       window ticks   2203360, T share 66.58%
+  grid NE [0,192)            window ticks   1882368, T share 54.35%
+  grid all-susp [0,192)      window ticks   4406656, T share 66.26%
+  grid NE [0,288)            window ticks   2823552, T share 51.68%
+  grid all-susp [0,288)      window ticks   6583744, T share 63.41%
+  grid NE [0,384)            window ticks   3764736, T share 50.28%
+  grid all-susp [0,384)      window ticks   8760832, T share 61.99%
+  grid NE [0,576)            window ticks   5644800, T share 57.44%
+  grid all-susp [0,576)      window ticks  12914176, T share 63.37%
+  grid NE [0,768)            window ticks   7524864, T share 55.37%
+  grid all-susp [0,768)      window ticks  16915712, T share 60.10%
+  NE FullStop ±192          window ticks     21888, T share 79.82%
+  NE not-FullStop ±192      window ticks   3742848, T share 70.86%
+  NE not-movement-final ±192 window ticks   3504384, T share 69.89%
+T share, slice-based (NE):
+  per-cadence mean, ±192    mean of per-cadence shares 70.90% (n 9806), median 50.00%
+  slice contains arrival     time-weighted 59.17% (ticks 4989312); slice-count 54.35% (slices 9804)
+  slice starts at arrival    time-weighted 59.17% (ticks 4989312); slice-count 54.35% (slices 9804)
+  slice starts in [t,t+192)  time-weighted 59.16% (ticks 4989696); slice-count 54.32% (slices 9808)
+  slice starts within ±192  time-weighted 55.81% (ticks 5599488); slice-count 48.06% (slices 13087)
+
+chord changes inside blocks (root change): 30476 (sum of ChordChanges column 30532); root-or-quality change: 30532
+  beat class (root change; brief's definition beats 1,5 strong / 3,7 weak): 0=0 (0.00%), off=1468 (4.82%), strong=19315 (63.38%), weak=9693 (31.81%)
+  of which in movements with bars shorter than 8 quarters (3/2, 2/2; 115 movements): 1938 changes: off=90, strong=1528, weak=320
+  4/2 movements only: 0=0 (0.00%), off=1378 (4.83%), strong=17787 (62.33%), weak=9373 (32.84%)
+  beat class (root-or-quality change, brief's definition): off=1474 (4.83%), strong=19344 (63.36%), weak=9714 (31.82%)
+  beat class (root-or-quality change, 3/2 bars: strong = beat 1 only, weak = 3 and 5): off=1474 (4.83%), strong=18776 (61.50%), weak=10282 (33.68%)
+  block bass at root changes: 3rd=2633 (8.64%), 4th/5th=9912 (32.52%), 6th=219 (0.72%), hold=5047 (16.56%), octave=64 (0.21%), other(10)=157 (0.52%), other(11)=85 (0.28%), other(13)=7 (0.02%), other(14)=149 (0.49%), other(15)=11 (0.04%), other(16)=11 (0.04%), other(17)=110 (0.36%), other(19)=16 (0.05%), other(21)=2 (0.01%), other(6)=2 (0.01%), step=12051 (39.54%)
+  bass moves 25429, descending 14132 = 55.57%

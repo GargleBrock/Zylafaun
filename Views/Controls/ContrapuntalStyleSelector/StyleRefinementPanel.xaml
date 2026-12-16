@@ -1,0 +1,70 @@
+<UserControl x:Class="Zylafaun.Views.Controls.ContrapuntalStyleSelector.StyleRefinementPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls">
+
+    <!-- The style-refinement drawer's content (Configure Style bar). First section
+         (2026-07-07): DISSONANCE TREATMENT — the method of judging dissonance plus
+         the treatment-group license/enforcement sliders. Later sections (sonority
+         valuation, cadence vocabulary, melodic preferences, ficta policy) join
+         below as they are decided; reorganize when it makes sense. -->
+    <StackPanel Margin="16,8">
+
+        <!-- Section: realization manner (RULINGS C10-5/9/10/11). The choice of
+             HOW the style's free voices realize rhythm lives in this drawer —
+             "We already have that in the style tuning dialog" (2026-08-01). -->
+        <TextBlock Text="Realization" Foreground="#FFB0B0B0"
+                   FontWeight="SemiBold" Margin="0,0,0,6"/>
+
+        <StackPanel Orientation="Horizontal" Margin="8,0,0,10">
+            <TextBlock Text="Realization manner" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:DropList x:Name="RealizationMannerCombo" Width="230" Height="22"
+                      VerticalAlignment="Center"
+                      help:ElementExplanation.Label="Realization manner"
+                      help:ElementExplanation.Text="How the agent's free voices realize rhythm against the given voice. Style approximation writes the rhythm fabric of the school or composer selected on the style wheel — a style whose fabric has not been researched yet realizes note against note as before, and the Inspector log says so. Fux (pedagogical) writes a classical species exercise instead: each free voice's species is picked on its texture unit — open the unit's detail under the timeline — and the fifth species follows Fux's own rules for mixing the note values."
+                      SelectionChanged="RealizationMannerCombo_SelectionChanged"/>
+        </StackPanel>
+
+        <!-- Section: dissonance treatment -->
+        <TextBlock Text="Dissonance treatment" Foreground="#FFB0B0B0"
+                   FontWeight="SemiBold" Margin="0,0,0,6"/>
+
+        <!-- The dissonance method: WHICH way of telling consonance from dissonance
+             the style uses (ruling C149, 2026-11-20). The treatment sliders below
+             bite only under the GrammarParser; the SimpleLookup looks the interval
+             up in the table and ignores them. -->
+        <StackPanel Orientation="Horizontal" Margin="8,0,0,4">
+            <TextBlock Text="Dissonance method" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:DropList x:Name="MethodPicker" Width="150" Height="22"
+                      VerticalAlignment="Center" DisplayMemberPath="Name"
+                      help:ElementExplanation.Label="Dissonance method"
+                      help:ElementExplanation.Text="Which way of telling consonance from dissonance the style uses. The SimpleLookup looks each interval up in the style's interval table at the instant it sounds, and ignores the sliders below. The GrammarParser reads the same table and then works out which device each dissonance is — a suspension, a passing or neighbour tone, a cambiata, an anticipation — and a dissonance no device fits is unlicensed; it is the method the sliders apply to. Experimental is a placeholder that behaves as the SimpleLookup does. Choosing a style seeds this list with the style's historically right method."
+                      SelectionChanged="MethodPicker_SelectionChanged"/>
+        </StackPanel>
+
+        <!-- The interval table: WHICH intervals the style holds consonant. A value
+             of the style (ruling C149): either method reads the table chosen here. -->
+        <StackPanel Orientation="Horizontal" Margin="8,0,0,4">
+            <TextBlock Text="Interval table" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:DropList x:Name="IntervalTablePicker" Width="150" Height="22"
+                      VerticalAlignment="Center" DisplayMemberPath="Name"
+                      help:ElementExplanation.Label="Interval table"
+                      help:ElementExplanation.Text="Which intervals, sounding together, the style holds to be perfect consonances, imperfect consonances or dissonances. The dissonance method above reads this table and knows no interval by name. Renaissance: unison, octave and fifth perfect; thirds and sixths imperfect; seconds, the fourth, the tritone and sevenths dissonant. Medieval: the same with the fourth a perfect consonance. Franconian: unison, octave, fourth and fifth perfect; the thirds imperfect; the sixths dissonant with the rest. Enchiriadis: unison, octave, fourth and fifth perfect; every other interval dissonant. Choosing a style seeds this list with the style's own table."
+                      SelectionChanged="IntervalTablePicker_SelectionChanged"/>
+        </StackPanel>
+        <!-- No standing hint here: which dissonance method ignores the sliders is
+             on the Dissonance method list's own explanation above, and on the
+             Style Refinement help page. The sliders go gray when they do not
+             apply, which is the visible signal. -->
+
+        <!-- The treatment-group slider rows, built in code from the modal rule
+             catalogue (licenses read as cost-of-use; the rest as enforcement). -->
+        <StackPanel x:Name="TreatmentRulesPanel"
+                    help:ElementExplanation.Label="Treatment rules"
+                    help:ElementExplanation.Text="One slider per rule of the modal rule catalogue, grouped by treatment. A license rule's slider reads as its cost of use; every other rule's slider reads as how strongly it is enforced. These bite only under the GrammarParser. Choosing a style seeds these sliders with the style's researched baseline values; your adjustments after that are saved with the agent as deviations from the baseline."/>
+    </StackPanel>
+</UserControl>

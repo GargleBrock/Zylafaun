@@ -1,0 +1,408 @@
+<UserControl x:Class="Zylafaun.Views.Controls.IdiomSpecControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignWidth="640"
+             Background="#FF2D2D30">
+    <UserControl.Resources>
+        <!-- The house dark scroll bar for everything that scrolls in this control
+             (D554): the attribute list showed the standard light one. -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+
+        <!-- Dark list box. The stock WPF ListBox template swaps its background to the
+             light system control colour when disabled, which reads as a pale rectangle
+             in this dark control, so the template is replaced with one that has no such
+             trigger. Disabled dims instead, matching the dialog's disabled buttons. -->
+        <Style x:Key="DarkListBox" TargetType="ListBox">
+            <Setter Property="Background" Value="#FF2D2D30" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#FF555555" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}">
+                                <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.6" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Row 0: the attribute-selection placeholder, hidden until the Select button
+         shows it. Row 1: the editor's controls as one block, CENTRED in the control
+         (D9 first amendment, his order 2026-12-03; until then the block was packed to the left) —
+         left to right inside it: the idiom's own lanes, then the Attributes button
+         column, then this idiom's attribute list. Row 2: the bottom lane, on a
+         background of its own from side to side of the control, holding Install and
+         Cancel side by side, their right end at the attribute list's right edge
+         (D9 second amendment). The grid has no margin of its own, so the lane's
+         background reaches the control's sides; rows 0 and 1 carry the margins. -->
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!-- Row 0: the attribute-selection placeholder -->
+            <RowDefinition Height="Auto" />
+            <!-- Row 1: the block of controls, centred -->
+            <RowDefinition Height="Auto" />
+            <!-- Row 2: the bottom lane, Install and Cancel -->
+        </Grid.RowDefinitions>
+
+        <!-- ================= ATTRIBUTE SELECTION PLACEHOLDER (Row 0) =================
+             Shown by the Select button, hidden again by a second click (and reset on
+             every Open). A container only: the selection dialog that will live here is
+             not built yet. Its height is set in code to match the control area below,
+             so it is the same size as the idiom editor it sits above. -->
+        <Border x:Name="AttributeSelectionPlaceholder"
+                Grid.Row="0"
+                Visibility="Collapsed"
+                Background="#FF2D2D30" BorderBrush="#FF555555" BorderThickness="1"
+                Margin="8,6,8,2"
+                help:ElementExplanation.Label="Attribute selection area"
+                help:ElementExplanation.Text="Placeholder for the attribute selection dialog, which is not built yet. The Select button shows and hides it."/>
+
+        <!-- ================= THE BLOCK OF CONTROLS (Row 1) =================
+             Three columns, each as wide as what it holds, the whole block centred in
+             the control's width (D9 first amendment). -->
+        <Grid x:Name="EditorBlock" Grid.Row="1" HorizontalAlignment="Center" Margin="8,6,8,8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <!-- Col 0: the idiom lanes (Name / Idiom ID / Idiom / Style / Weight) -->
+            <ColumnDefinition Width="Auto" />
+            <!-- Col 1: the Attributes label + its button column -->
+            <ColumnDefinition Width="Auto" />
+            <!-- Col 2: this idiom's attribute list, a fixed width -->
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= ATTRIBUTES BUTTON COLUMN (Col 1) =================
+             The label sits over the column. Select, Add and Clear are wired; Delete
+             and Edit have no click handler yet, as what they do is not specified.
+             Their look is set inline (not by a keyed Style) because an explicit Style
+             would displace the host dialog's implicit dark Button style and leave
+             them stock-light. -->
+        <StackPanel x:Name="AttributeButtonArea" Grid.Column="1" Margin="0,0,16,0"
+                    HorizontalAlignment="Left" VerticalAlignment="Top">
+            <TextBlock Text="Attributes" Foreground="#FFBBBBBB" Margin="0,0,0,6" />
+            <StackPanel x:Name="AttributeButtonColumn">
+                <Button x:Name="SelectAttributeButton" Content="Select"
+                        Width="66" Height="22" Margin="0,0,0,6"
+                        Background="Black" Foreground="White"
+                        BorderBrush="#FF555555" BorderThickness="1" Padding="3,2"
+                        Click="SelectAttributeButton_Click"
+                        help:ElementExplanation.Label="Select"
+                        help:ElementExplanation.Text="Shows the attribute selection area above the idiom editor; a second click hides it again. The selection dialog itself is not built yet."
+                        ToolTip="Select an existing attribute for this idiom (selection dialog not built yet)" />
+                <Button x:Name="AddAttributeButton" Content="Add"
+                        Width="66" Height="22" Margin="0,0,0,6"
+                        Background="Black" Foreground="White"
+                        BorderBrush="#FF555555" BorderThickness="1" Padding="3,2"
+                        Click="AddAttributeButton_Click"
+                        ToolTip="Create an attribute for this idiom" />
+                <Button x:Name="DeleteAttributeButton" Content="Delete"
+                        Width="66" Height="22" Margin="0,0,0,6"
+                        Background="Black" Foreground="White"
+                        BorderBrush="#FF555555" BorderThickness="1" Padding="3,2" />
+                <Button x:Name="EditAttributeButton" Content="Edit"
+                        Width="66" Height="22" Margin="0,0,0,6"
+                        Background="Black" Foreground="White"
+                        BorderBrush="#FF555555" BorderThickness="1" Padding="3,2" />
+                <Button x:Name="ClearAttributesButton" Content="Clear"
+                        Width="66" Height="22" Margin="0,0,0,0"
+                        Background="Black" Foreground="White"
+                        BorderBrush="#FF555555" BorderThickness="1" Padding="3,2"
+                        Click="ClearAttributesButton_Click"
+                        ToolTip="Clear this idiom's attributes and start the style over" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ================= THIS IDIOM'S ATTRIBUTE LIST (Col 2) =================
+             The attributes on this idiom are what make it a style. Filled by the
+             Attributes drop bar's "Add attribute to Idiom" (see TryAddAttribute); it
+             holds the attributes themselves, shown by name — a ZyAttribute has no
+             text of its own. Its height is bound to the button column's and it
+             stands at the top of the row: its top edge is level with the Name box
+             and the "Attributes" label, so the top line of the control runs the
+             block's whole width (until D9 first amendment the list stood centred in the row's
+             height, lower than that line), and its bottom is level with the Clear
+             button's bottom however many attributes are listed (the list scrolls
+             instead of growing). Its width is fixed at 197: three quarters of the
+             263 it had while it took the control's spare width (D9 first amendment, "reduce the
+             width of the attributes list box by 25%"). -->
+        <ListBox x:Name="IdiomAttributesList" Grid.Column="2"
+                 Width="197"
+                 VerticalAlignment="Top"
+                 Height="{Binding ActualHeight, ElementName=AttributeButtonArea}"
+                 DisplayMemberPath="Name"
+                 Style="{StaticResource DarkListBox}"
+                 ToolTip="Attributes of this idiom" />
+
+        <!-- ================= THE IDIOM LANES (Col 0, far left) =================
+             One shared two-column grid: every lane's label sits in Col 0 and every
+             lane's control in Col 1. So the Name text box, the α β γ ID buttons, the
+             Idiom combo, the Style combo and the Weight slider all share one left edge
+             BY CONSTRUCTION — the label column is as wide as the widest label —
+             rather than by per-lane pixel margins that drift apart when a label's
+             text changes.
+
+             The lanes run Name, Idiom ID, the two source radio buttons (Load
+             Installed Idiom / Define New Idiom), Idiom, Style, Weight from the top down; the
+             Style lane sits under the Idiom lane by his order 2026-08-12, so the base
+             idiom is chosen first and its style second.
+
+             The Name text box and the Weight lane are both 200 wide in that shared
+             control column, so the weight value's right edge stays flush with the Name
+             box's right edge.
+
+             The grid stands at the top of the row. The style-status text that stood
+             at its foot ("Style: Create New" / "Style: Accept Edits") was taken out
+             2026-12-03 (D9 first amendment, his words: "context text that is not needed; remove
+             it"). The Install and Cancel buttons are not in this grid: they stand in
+             the control's bottom lane. -->
+        <Grid Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,16,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <!-- lane labels -->
+                <ColumnDefinition Width="Auto" />
+                <!-- lane controls -->
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <!-- Row 0: Name lane (the user's own name for this definition) -->
+                <RowDefinition Height="Auto" />
+                <!-- Row 1: Idiom ID lane -->
+                <RowDefinition Height="Auto" />
+                <!-- Row 2: Load Installed Idiom / Define New Idiom -->
+                <RowDefinition Height="Auto" />
+                <!-- Row 3: Idiom lane -->
+                <RowDefinition Height="Auto" />
+                <!-- Row 4: Style lane -->
+                <RowDefinition Height="Auto" />
+                <!-- Row 5: Weight lane -->
+            </Grid.RowDefinitions>
+
+            <!-- Name lane (his order 2026-08-12): the user's OWN name for this
+                 idiom-and-style definition, typed by hand. A style can be tweaked, so
+                 one base idiom and one style name can stand for several definitions
+                 that differ; this name is what tells them apart. It is not the style
+                 pick — that is the Style lane below the Idiom lane.
+                 The box is 200 wide, the width every lane's control in this column
+                 carries, so its right edge lines up with the Idiom and Style combos. -->
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Name:"
+                       Foreground="#FFBBBBBB" VerticalAlignment="Center" Margin="0,0,8,8" />
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="DefinitionNameTextBox"
+                     Width="200"
+                     HorizontalAlignment="Left" VerticalAlignment="Center"
+                     Margin="0,0,0,8"
+                     Background="#FF2D2D30" Foreground="White" BorderBrush="#FF555555"
+                     help:ElementExplanation.Label="Name"
+                     help:ElementExplanation.Text="Your own name for this idiom-and-style definition, typed by hand into the box. It is not the style pick — the style is chosen in the Style lane below the Idiom lane. A style can be tweaked by the attributes put on it, so one base idiom with one style name can stand for several definitions that differ from each other; the name you type here is what tells them apart.&#10;&#10;It is REQUIRED, and it must differ from the names of the other idioms in this composition — it is the identifier. Install refuses an empty name and refuses one already used by another ID, saying so and leaving the editor open so you can change it. Nothing else is asked of the text." />
+
+            <!-- Idiom ID lane: each button stands for one of the three idiom IDs
+                 (slots). While CREATING an idiom, a free ID's button is enabled (white
+                 border, white character); clicking it chooses that ID (highlight
+                 border), and if none is chosen the control assigns the first free ID
+                 (α, β, γ order) on commit. A taken ID's button is disabled. While
+                 EDITING, the ID is fixed: all three buttons are disabled and the edited
+                 idiom's own ID carries the highlight border. -->
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Idiom ID:"
+                       Foreground="#FFBBBBBB" VerticalAlignment="Center" Margin="0,0,8,8" />
+            <!-- The α β γ ID buttons on the left; the Delete Idiom button right-justified
+                 to the Name box's right edge. The lane is 200 wide (the Name box's width),
+                 so the Delete button's right edge and the Idiom combo's right edge below
+                 both line up with the Name box above. Delete Idiom is grayed unless an
+                 installed idiom has been loaded back into the editor for editing (edit
+                 mode); the code behind toggles it in Open(). -->
+            <Grid Grid.Row="1" Grid.Column="1" Width="200" HorizontalAlignment="Left" Margin="0,0,0,8">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Button x:Name="IdiomIdButton1" Content="&#x03B1;" Width="20" Height="20" Margin="0,0,4,0"
+                            Background="Black" Foreground="White" BorderBrush="White" BorderThickness="1" Padding="0"
+                            Click="IdiomIdButton_Click"
+                            help:HelpCard.Title="Idiom ID α"
+                            help:HelpCard.Text="Gives this idiom the ID α, one of the composition's three. If you choose none, Install takes the first free one.&#10;&#10;An ID already in use cannot be chosen, and an installed idiom keeps its ID." />
+                    <Button x:Name="IdiomIdButton2" Content="&#x03B2;" Width="20" Height="20" Margin="0,0,4,0"
+                            Background="Black" Foreground="White" BorderBrush="White" BorderThickness="1" Padding="0"
+                            Click="IdiomIdButton_Click"
+                            help:HelpCard.Title="Idiom ID β"
+                            help:HelpCard.Text="Gives this idiom the ID β, one of the composition's three. If you choose none, Install takes the first free one.&#10;&#10;An ID already in use cannot be chosen, and an installed idiom keeps its ID." />
+                    <Button x:Name="IdiomIdButton3" Content="&#x03B3;" Width="20" Height="20" Margin="0,0,0,0"
+                            Background="Black" Foreground="White" BorderBrush="White" BorderThickness="1" Padding="0"
+                            Click="IdiomIdButton_Click"
+                            help:HelpCard.Title="Idiom ID γ"
+                            help:HelpCard.Text="Gives this idiom the ID γ, one of the composition's three. If you choose none, Install takes the first free one.&#10;&#10;An ID already in use cannot be chosen, and an installed idiom keeps its ID." />
+                </StackPanel>
+                <Button x:Name="DeleteIdiomButton" Content="Delete Idiom"
+                        HorizontalAlignment="Right" VerticalAlignment="Center" Height="20" Padding="8,0"
+                        IsEnabled="False" Opacity="0.5"
+                        Background="Black" Foreground="White" BorderBrush="#FF555555" BorderThickness="1"
+                        ToolTip="Delete the installed idiom loaded in this editor" />
+            </Grid>
+
+            <!-- The source lane (D576 second amendment, his order 2026-12-12: "Add a
+                 lane between the Idiom ID lane and the Idiom Droplet lane, and place
+                 two radio buttons in that lane"): whether this idiom is loaded from
+                 the ones recorded in System Assets or defined here. It took over the
+                 Idiom Assets button of the bottom lane, removed by the same order.
+                 The two labels are together wider than the 200 of the control column,
+                 so the lane runs under the labels too: the first button starts at the
+                 lane labels' left edge, the second ends at the Name box's right edge.
+                 Both are for a NEW idiom; with an installed idiom open for changing,
+                 neither is checked and both are grey. -->
+            <Grid x:Name="IdiomSourceLane" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                  Margin="0,0,0,8">
+                <Grid.Resources>
+                    <Style TargetType="RadioButton">
+                        <Setter Property="Foreground" Value="#FFBBBBBB" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Style.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Resources>
+                <RadioButton x:Name="LoadInstalledIdiomRadio" Content="Load Installed Idiom"
+                             HorizontalAlignment="Left"
+                             Click="LoadInstalledIdiomRadio_Click"
+                             help:HelpCard.Title="Load Installed Idiom"
+                             help:HelpCard.Text="Loads a copy of an idiom recorded in System Assets into this bar. Choose the idiom in the Idioms lane of the Assets panel." />
+                <RadioButton x:Name="DefineNewIdiomRadio" Content="Define New Idiom"
+                             HorizontalAlignment="Right" IsChecked="True"
+                             Click="DefineNewIdiomRadio_Click"
+                             help:HelpCard.Title="Define New Idiom"
+                             help:HelpCard.Text="Defines an idiom from the beginning. An idiom loaded into this bar is taken out of it; its record in System Assets stays." />
+            </Grid>
+
+            <!-- Idiom lane: the house DropList (D267, 2026-08-29 — it was the
+                 chevron-carrying ChevronComboBox), empty until an idiom is chosen. Left
+                 edge shared with the α button above it; width 200 so its right edge lines
+                 up with the Name box and the Delete Idiom button above. 200 also clears
+                 the DropList sizing rule with room to spare: the longest entry here is
+                 "Diatonic Modal". -->
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Idiom:"
+                       Foreground="#FFBBBBBB" VerticalAlignment="Center" Margin="0,0,8,8" />
+            <controls:DropList Grid.Row="3" Grid.Column="1" x:Name="IdiomComboBox"
+                      Width="200"
+                      HorizontalAlignment="Left" VerticalAlignment="Center"
+                      Margin="0,0,0,8"
+                      SelectionChanged="IdiomComboBox_SelectionChanged"
+                      help:ElementExplanation.Label="Idiom"
+                      help:ElementExplanation.Text="The base idiom this one is built on — the pitch organization underneath it. Picking one here refills the Style lane below with that idiom's registered styles and clears any style already picked there, so pick the idiom first and the style second.&#10;&#10;Free Chromaticism: all twelve pitch classes are available and nothing governs them. In the piano roll a note moves by semitones, with no snapping to a scale and no note refused for being outside a set; black keys are spelled as sharps. The idiom asserts no center, no key and no consonance or dissonance treatment: whether the music has a center is established by what you write. It has no counterpoint agent, so the Contrapuntal Styles window does not list it. Its Style list stays empty, and Install accepts it so." />
+
+            <!-- Style lane: the style for this idiom instance, picked from that base
+                 idiom's REGISTERED style list (his order 2026-08-11 — was free text
+                 typed into a box; see IdiomSpecControl.xaml.cs, StylesFor). It sits
+                 directly under the Idiom lane by his order 2026-08-12, the idiom
+                 chosen first and its style second, and its label reads "Style" from
+                 that same order — the word "Name" now belongs to the lane at the top
+                 of this column, which holds the user's own name for the definition.
+
+                 D546 second amendment (his order 2026-12-12: "We should not have a
+                 category of substyle, only styles"): the Substyle lane that stood under
+                 this one is gone. The list holds styles and style categories; a
+                 category (Late Renaissance polyphony) is an entry marked ▸ that opens
+                 a second list beside it with the category's styles (the house DropList's
+                 submenu, D422), and the style picked there shows in this box. The box
+                 shows the list's PickedEntry (SubmenuPickIsValue), which the code sets
+                 for a style of the list itself too: see StyleName. -->
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Style:"
+                       Foreground="#FFBBBBBB" VerticalAlignment="Center" Margin="0,0,8,8" />
+            <controls:DropList Grid.Row="4" Grid.Column="1" x:Name="StyleComboBox"
+                      Width="200"
+                      HorizontalAlignment="Left" VerticalAlignment="Center"
+                      Margin="0,0,0,8"
+                      SubmenuPickIsValue="True"
+                      SelectionChanged="StyleComboBox_SelectionChanged"
+                      SubmenuEntryPicked="StyleComboBox_SubmenuEntryPicked"
+                      help:ElementExplanation.Label="Style"
+                      help:ElementExplanation.Text="The style this idiom is built as. The list is empty until an idiom is picked in the Idiom list above. It holds styles and style categories: a category, marked ▸, opens a second list beside it with its styles. The style picked is shown in the box. A greyed style is not built yet." />
+
+            <!-- Weight lane: slider + value. The slider's left edge is shared with the
+                 α button above it; the sub-grid's 200 width puts the value's right edge
+                 flush with the Name box's right edge. -->
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Weight:"
+                       Foreground="#FFBBBBBB" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <Grid Grid.Row="5" Grid.Column="1" Width="200" HorizontalAlignment="Left" Margin="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <!-- the slider -->
+                    <ColumnDefinition Width="Auto" />
+                    <!-- its value -->
+                </Grid.ColumnDefinitions>
+                <controls:ZySlider Grid.Column="0"
+                        x:Name="WeightSlider"
+                        Minimum="0" Maximum="1"
+                        SmallChange="0.01" LargeChange="0.1"
+                        Value="1"
+                        VerticalAlignment="Center"
+                        IsSnapToTickEnabled="True"
+                        TickFrequency="0.01"
+                        help:ElementExplanation.Text="The idiom's weight: the preference given to this idiom when other idioms of the composition are present. Drag it from 0 to 1; the number at its right shows the value. A new idiom starts at 1." />
+                <TextBlock Grid.Column="1"
+                           x:Name="WeightValueDisplay"
+                           Text="1.00"
+                           Foreground="#FFBBBBBB"
+                           VerticalAlignment="Center"
+                           Width="32"
+                           TextAlignment="Right"
+                           Margin="6,0,0,0" />
+            </Grid>
+        </Grid>
+        </Grid>
+
+        <!-- ================= THE BOTTOM LANE: INSTALL / CANCEL (Row 2) =================
+             The two buttons side by side at the right edge of the control, in a lane
+             of their own under the block of controls (D9 first amendment, his order 2026-12-03:
+             "place the Install/Cancel buttons in the bottom lane"; until then they
+             stood one above the other at the far right of the attribute list).
+
+             D9 second amendment (his order 2026-12-12): the lane has a background
+             of its own, darker than the bar it stands on, from side to side of the
+             control, under a line; and the pair's right end stands at the right
+             edge of the attribute list (until then at the control's right edge).
+             BottomLaneBlock is as wide as the block of controls above and centred
+             as it is, so its right edge IS the list's right edge, by construction. -->
+        <Border x:Name="BottomLaneBackground" Grid.Row="2"
+                Background="#FF1E1E1E"
+                BorderBrush="#FF555555" BorderThickness="0,1,0,0"
+                Padding="8,6">
+        <Grid x:Name="BottomLaneBlock" HorizontalAlignment="Center"
+              Width="{Binding ActualWidth, ElementName=EditorBlock}">
+        <StackPanel x:Name="BottomLane" Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button x:Name="PlaceButton" Content="Install"
+                    Width="66" Height="22" Margin="0,0,6,0"
+                    Background="Black" Foreground="White"
+                    BorderBrush="#FF555555" BorderThickness="1" Padding="3,2"
+                    Click="PlaceButton_Click"
+                    help:ElementExplanation.Label="Install"
+                    help:ElementExplanation.Text="Commits this idiom into its ID slot (the chosen free ID, or the first free one) and rolls the bar shut, writing the typed name, the idiom, the style and the weight into that ID together. A validation problem is reported and leaves the editor open.&#10;&#10;Two refusals come from the Name box above: an empty name, and a name another idiom in this composition already uses. A Diatonic Modal idiom is installed without a mode: the mode is given in the Sketch. A style already used by another ID is NOT a refusal — two idioms may share a base idiom and a style, and the name is what tells them apart.&#10;&#10;Install also records the idiom under its name in the Idioms lane of System Assets, in the Assets panel."
+                    ToolTip="Commit this idiom into its ID slot" />
+            <Button x:Name="CancelIdiomButton" Content="Cancel"
+                    Width="66" Height="22" Margin="0,0,0,0"
+                    Background="Black" Foreground="White"
+                    BorderBrush="#FF555555" BorderThickness="1" Padding="3,2"
+                    Click="CancelIdiomButton_Click"
+                    help:ElementExplanation.Label="Cancel"
+                    help:ElementExplanation.Text="Abandons the create or edit and rolls the bar shut, the same as closing the bar with its chevron."
+                    ToolTip="Abandon this create or edit and close the bar" />
+        </StackPanel>
+        </Grid>
+        </Border>
+    </Grid>
+</UserControl>

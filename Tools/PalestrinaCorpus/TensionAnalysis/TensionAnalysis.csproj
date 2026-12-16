@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>TensionAnalysis</AssemblyName>
+    <RootNamespace>TensionAnalysis</RootNamespace>
+    <!-- The containing worktree's own build folder. An absolute path here silently measures
+         another worktree's binary. -->
+    <ZylafaunBin>$(MSBuildThisFileDirectory)..\..\..\bin\Debug\net10.0-windows</ZylafaunBin>
+  </PropertyGroup>
+
+  <!-- A WPF-flavored project does not get the console SDK's implicit usings, and the
+       shared sources below were written against them. -->
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="PalestrinaAnalysis" />
+  </ItemGroup>
+
+  <!-- Slice building and corpus reading are shared with the corpus analyzer, by source,
+       so both tools see identical slices. CorpusModel is the format-agnostic model,
+       CorpusSources the reader registry, Midi one reader. Adding a reader means adding its
+       file here as well as registering it in CorpusSources.cs. -->
+  <ItemGroup>
+    <Compile Include="..\PalestrinaAnalysis\CorpusModel.cs" />
+    <Compile Include="..\PalestrinaAnalysis\CorpusSources.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Merge.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Midi.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Kern.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Sonorities.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Paths.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Zylafaun">
+      <HintPath>$(ZylafaunBin)\Zylafaun.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="80px" height="170px" version="1.0" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 1.94 4.11"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <font id="FontID0" horiz-adv-x="665" font-variant="normal" style="fill-rule:nonzero" font-style="normal" font-weight="400">
+	<font-face 
+		font-family="Arial">
+		<font-face-src>
+			<font-face-name name="Arial"/>
+		</font-face-src>
+	</font-face>
+   <missing-glyph><path d="M0 0z"/></missing-glyph>
+   <glyph unicode="1" horiz-adv-x="555" d="M371.39 0l-87.86 0 0 559.41c-21.13,-20.29 -48.91,-40.43 -83.19,-60.56 -34.28,-20.14 -65.23,-35.28 -92.52,-45.26l0 84.85c49.09,22.97 92.01,50.92 128.79,83.86 36.77,32.78 62.9,64.56 78.2,95.51l56.58 0 0 -717.81z"/>
+   <glyph unicode="2" horiz-adv-x="555" d="M502.17 83.86l0 -83.86 -473.22 0c-0.66,21.13 2.83,41.44 10.32,61.07 12.15,32.11 31.61,63.89 58.4,95 26.79,31.12 65.07,67.06 114.81,107.82 77.36,63.73 129.94,114.14 157.41,151.42 27.62,37.27 41.42,72.54 41.42,105.83 0,34.77 -12.48,64.05 -37.44,88.01 -24.95,23.8 -57.57,35.78 -97.67,35.78 -42.43,0 -76.37,-12.64 -101.83,-37.93 -25.46,-25.13 -38.26,-60.07 -38.59,-104.83l-89.85 8.99c6.16,67.22 29.44,118.47 69.71,153.75 40.43,35.27 94.51,52.91 162.57,52.91 68.54,0 122.96,-18.97 162.89,-57.07 40.1,-38.11 60.07,-85.36 60.07,-141.61 0,-28.62 -5.83,-56.74 -17.63,-84.36 -11.65,-27.78 -31.12,-56.91 -58.24,-87.52 -27.29,-30.46 -72.39,-72.55 -135.29,-125.79 -52.74,-44.27 -86.68,-74.22 -101.66,-90.02 -14.98,-15.81 -27.3,-31.61 -37.11,-47.59l350.92 0z"/>
+  </font>
+  <style type="text/css">
+   <![CDATA[
+    @font-face { font-family:"Arial";font-variant:normal;font-style:normal;font-weight:normal;src:url("#FontID0") format(svg)}
+    .str0 {stroke:white;stroke-width:0.19;stroke-miterlimit:2.61313}
+    .fil1 {fill:none}
+    .fil0 {fill:white}
+    .fnt0 {font-weight:normal;font-size:2.42px;font-family:'Arial'}
+   ]]>
+  </style>
+ </defs>
+ <g id="Layer_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <text x="0.18" y="1.74"  class="fil0 fnt0">1</text>
+  <text x="0.37" y="4.11"  class="fil0 fnt0">2</text>
+  <path class="fil1 str0" d="M0 2.04l1.94 0"/>
+ </g>
+</svg>
+

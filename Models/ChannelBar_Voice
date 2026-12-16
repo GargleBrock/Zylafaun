@@ -1,0 +1,90 @@
+cs
+using System.Collections.ObjectModel;
+
+namespace Zylaphon2025.Models
+{
+    /// <summary>
+    /// Channel bar for surface voice channels.
+    /// Can contain notes (ZyNote), rests (ZyRest), chords (ZyChord), and intervals (ZyInterval).
+    /// </summary>
+    public class ChannelBar_Voice : ChannelBar
+    {
+        #region Public Properties
+
+        public override string ChannelBarType => "Voice";
+
+        /// <summary>
+        /// Gets all notes in this voice channel bar
+        /// </summary>
+        public IEnumerable<ZyNote> Notes => GetEventsOfType<ZyNote>();
+
+        /// <summary>
+        /// Gets all rests in this voice channel bar
+        /// </summary>
+        public IEnumerable<ZyRest> Rests => GetEventsOfType<ZyRest>();
+
+        #endregion
+
+        #region Constructors
+
+        public ChannelBar_Voice(int channelIndex, int measureNumber) 
+            : base(channelIndex, measureNumber)
+        {
+        }
+
+        #endregion
+
+        #region Public Methods
+
+        /// <summary>
+        /// Validates that the event is appropriate for a voice channel (note, rest, chord, interval)
+        /// </summary>
+        public override void AddEvent(ChannelEvent channelEvent, Composition? composition = null)
+        {
+            // Voice channels accept notes, rests, chords, and intervals
+            if (channelEvent is not ZyNote && channelEvent is not ZyRest)
+            {
+                // When ZyChord and ZyInterval are implemented, add them here:
+                // && channelEvent is not ZyChord && channelEvent is not ZyInterval
+                throw new ArgumentException($"Voice channels can only contain notes, rests, chords, and intervals. Cannot add {channelEvent.GetType().Name}");
+            }
+
+            base.AddEvent(channelEvent, composition);
+        }
+
+        #endregion
+
+        #region Helper Methods
+
+        /// <summary>
+        /// Gets the total duration of sounding events (notes/chords) in this bar
+        /// </summary>
+        public long GetSoundingDuration()
+        {
+            return _eventSet
+                .Where(e => e is ZyNote) // Eventually: || e is ZyChord
+                .Sum(e => e.Duration ?? 0);
+        }
+
+        /// <summary>
+        /// Gets the total duration of rests in this bar
+        /// </summary>
+        public long GetRestDuration()
+        {
+            return _eventSet
+                .OfType<ZyRest>()
+                .Sum(r => r.Duration ?? 0);
+        }
+
+        /// <summary>
+        /// Checks if this bar is completely filled (no gaps)
+        /// </summary>
+        public bool IsComplete(long measureDuration)
+        {
+            long totalDuration = GetSoundingDuration() + GetRestDuration();
+            return totalDuration >= measureDuration;
+        }
+
+        #endregion
+    }
+}

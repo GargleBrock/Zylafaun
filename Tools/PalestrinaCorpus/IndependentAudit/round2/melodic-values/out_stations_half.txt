@@ -1,0 +1,3 @@
+frame=half
+repetition runs n=54444: arrival=374(0.69) suspension=1006(1.85) approach=4079(7.49) body=35734(65.63) opening=8101(14.88) after-last-arrival=5150(9.46)
+oscillation chains n=11904: arrival=68(0.57) suspension=150(1.26) approach=1178(9.90) body=7620(64.01) opening=1981(16.64) after-last-arrival=907(7.62)

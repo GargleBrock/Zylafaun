@@ -1,0 +1,336 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.RhythmTuningDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        Height="630" Width="480"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="Window_KeyDown">
+
+    <dialogs:DialogLiteWindow.Resources>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#3F3F46"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0" FontSize="14" FontWeight="Bold" x:Name="TitleLabel"
+                   Text="Rhythm Tuning" Margin="0,0,0,4"/>
+
+        <!-- Row 1 carries no standing text: what this dialog does is on its
+             help page, opened by the chrome "?" (rhythm-tuning.md). The Auto
+             row measures 0 with nothing in it, so no space is left behind. -->
+
+        <!-- Sliders. Laid out as a vertical stack of label/slider/value rows so the
+             sections can grow without re-indexing a fixed Grid. -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+            </ScrollViewer.Resources>
+            <StackPanel>
+                <StackPanel.Resources>
+                    <!-- A label/slider/value row is a 3-column grid; reused below. -->
+                    <Style x:Key="RowGrid" TargetType="Grid">
+                        <Setter Property="Margin" Value="0,0,0,2"/>
+                    </Style>
+                    <Style x:Key="GroupHeader" TargetType="TextBlock">
+                        <Setter Property="FontSize" Value="12"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Foreground" Value="#A0C4FF"/>
+                        <Setter Property="Margin" Value="0,8,0,6"/>
+                    </Style>
+                    <Style x:Key="ValueText" TargetType="TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                        <Setter Property="Foreground" Value="#CCCCCC"/>
+                        <Setter Property="FontSize" Value="11"/>
+                    </Style>
+                </StackPanel.Resources>
+
+                <!-- Group: Tempo — the crotchet reference (D479), shared by every rhythm. -->
+                <TextBlock Style="{StaticResource GroupHeader}" Margin="0,0,0,6" Text="Tempo"/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" x:Name="CrotchetLabel" Content="Crotchet"
+                           help:HelpCard.Title="Crotchet"
+                           help:HelpCard.Text="How long a crotchet (quarter note) lasts, from 200 to 800 milliseconds; 400 at start. Under the milliseconds, the same tempo in crotchets a minute. A quaver lasts half as long, a minim twice as long.&#10;&#10;It is the tempo the melody is written and played at, and it times the breath marks and the rests at mid-phrase cadences, which fall after a number of seconds sung.&#10;&#10;One value for every rhythm: the Pseudo-metric, Solesmes and Semiological pages show the same slider."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="CrotchetSlider" Minimum="200" Maximum="800" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                    <!-- D519 second amendment: milliseconds, and the tempo in crotchets a minute under it (read only). -->
+                    <StackPanel Grid.Column="2" Margin="-14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="CrotchetValue" Style="{StaticResource ValueText}"/>
+                        <TextBlock x:Name="CrotchetBpmValue" Style="{StaticResource ValueText}"/>
+                    </StackPanel>
+                </Grid>
+                <!-- D443 sixteenth amendment: Pseudo-metric only (hidden in Free Metric). -->
+                <ToggleButton x:Name="ArsisThesisTempoToggle"
+                              Content="Arsis / Thesis tempo"
+                              Style="{StaticResource OnOffTextToggle}"
+                              HorizontalAlignment="Left" Margin="0,6,0,2"
+                              help:HelpCard.Title="Arsis / Thesis tempo"
+                              help:HelpCard.Text="Acts on the tempo of a chant generated in Pseudo-metric, not on its notes, and not on the Arsis / Thesis sliders in Chant Suite Properties.&#10;&#10;On (label in light teal), the start state: the chant hurries through each recitation and slows into each cadence, as the Arsis / Thesis sliders set, while its crotchets keep the Crotchet slider's length on average. No crotchet is quicker than 288 ms (208 a minute) or slower than 800 ms (75 a minute). The tempo shows in the piano roll's Tempo lane.&#10;&#10;Off (label in white): the chant plays at the Crotchet slider's tempo from beginning to end.&#10;&#10;A chant already generated keeps the tempo it was made with."/>
+                <!-- D462 second amendment: breathing places inside long phrases (both pages). -->
+                <ToggleButton x:Name="BreathingPlacesToggle"
+                              Content="Breathing places"
+                              Style="{StaticResource OnOffTextToggle}"
+                              HorizontalAlignment="Left" Margin="0,6,0,2"
+                              help:HelpCard.Title="Breathing places"
+                              help:HelpCard.Text="Gives a long phrase places to breathe: after about a dozen notes with no rest and no note as long as a minim, the next ordinary word ends on a minim followed by a short rest. The rest's length is the Phrase Subordinate row of Rest Lengths in Chant Suite Properties.&#10;&#10;Off at start."/>
+
+                <!-- Group: Volpiano → Parameterized (overall shaping amount) -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="Volpiano → Parameterized"/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Blend"
+                           help:HelpCard.Title="Blend"
+                           help:HelpCard.Text="How fully the rhythmic shaping is applied.&#10;1 = fully parameterized (the weights, sprinkle and clustering below).&#10;0 = raw Volpiano: every note the same length (flat, unshaped recitation). Intermediate values interpolate smoothly between the two."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="BlendSlider" Minimum="0" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="BlendValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <!-- Group: Note-value weights (drive the gradient vocabulary) -->
+                <TextBlock x:Name="NoteValueWeightsHeader" Style="{StaticResource GroupHeader}" Text="Note-Value Weights"
+                           help:HelpCard.Title="Note-Value Weights"
+                           help:HelpCard.Text="Relative chance of each note value, the same anywhere in the phrase. Tempo across the phrase (slowing into a cadence, a slow start that quickens) is set in the Arsis / Thesis drawer of Chant Suite Properties. The eighth is the floor — nothing shorter unless the sixteenth sprinkle below is dialed in."/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" x:Name="WeightDuplexLabel" Content="Eighth"
+                           help:HelpCard.Title="Eighth"
+                           help:HelpCard.Text="Weight of the eighth note — the short value."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="WeightDuplexSlider" Minimum="0" Maximum="1.0" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="WeightDuplexValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" x:Name="WeightQuadruplexLabel" Content="Quarter"
+                           ToolTip="Weight of the quarter note — the neutral mid value."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="WeightQuadruplexSlider" Minimum="0" Maximum="1.0" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="WeightQuadruplexValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" x:Name="WeightOctuplumLabel" Content="Half"
+                           help:HelpCard.Title="Half"
+                           help:HelpCard.Text="Weight of the half note — the long value."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="WeightOctuplumSlider" Minimum="0" Maximum="1.0" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="WeightOctuplumValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" x:Name="WeightSedecuplumLabel" Content="Whole (final only)"
+                           help:HelpCard.Title="Whole (final only)"
+                           help:HelpCard.Text="Chance that the last note of each chant of the suite (each antiphon, verse and so on) is lengthened to a whole note.&#10;&#10;It never acts at the end of a phrase inside a chant, nor at a mediatio: those notes keep the length the rhythm draws for them. At 0 no note is lengthened this way."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="WeightSedecuplumSlider" Minimum="0" Maximum="1.0" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="WeightSedecuplumValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <!-- Group: the cadence's last note (D443 nineteenth amendment). Pseudo-metric
+                     only; hidden on the Free Metric page. -->
+                <StackPanel x:Name="CadenceFinalGroup">
+                    <TextBlock Style="{StaticResource GroupHeader}" Text="Cadence's Last Note"
+                               help:HelpCard.Title="Cadence's Last Note"
+                               help:HelpCard.Text="The last note of a cadence must stand out from the notes before it. Its written length must be at least the ratio below times M, plus the spread weight times S. M is the weighted average length of the notes before it, read back to the previous rest and at most the look-back; S is how much their lengths vary (a weighted standard deviation).&#10;&#10;Each earlier note counts by how long ago it sounded, not by how many notes ago: fully just before the cadence note, less farther back, nothing at the look-back's edge. A note short of the length is lengthened to the next written value (crotchet, dotted crotchet, minim, dotted minim, semibreve, dotted semibreve, breve); the notes before it are never shortened.&#10;&#10;Pseudo-metric only. OK lands it; it takes effect at the next Generate and is kept with the melody on Save Asset. Reset sets the starting values."/>
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Column="0" Content="Medial cadence ×"
+                               help:HelpCard.Title="Medial cadence ×"
+                               help:HelpCard.Text="The ratio for the last note of a medial cadence (a mediatio, ending on the reciting tone): it must be at least this many times the weighted average of the notes before it, plus the spread term. 1.5 at start. 0 = the rule does not act at medial cadences."/>
+                        <controls:ZySlider Grid.Column="1" x:Name="CadenceFinalMedialSlider" Minimum="0" Maximum="3.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                        <TextBlock Grid.Column="2" x:Name="CadenceFinalMedialValue" Style="{StaticResource ValueText}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Column="0" Content="Closing cadence ×"
+                               help:HelpCard.Title="Closing cadence ×"
+                               help:HelpCard.Text="The ratio for the last note of a closing cadence inside a chant (a cadence on the final that does not end the chant). 1.75 at start. 0 = the rule does not act there."/>
+                        <controls:ZySlider Grid.Column="1" x:Name="CadenceFinalClosingSlider" Minimum="0" Maximum="3.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                        <TextBlock Grid.Column="2" x:Name="CadenceFinalClosingValue" Style="{StaticResource ValueText}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Column="0" Content="Chant's end ×"
+                               help:HelpCard.Title="Chant's end ×"
+                               help:HelpCard.Text="The ratio for the last note of each chant of the suite. 2 at start, the doubling the Solesmes rules give the last note of a piece. 0 = the rule does not act there."/>
+                        <controls:ZySlider Grid.Column="1" x:Name="CadenceFinalChantEndSlider" Minimum="0" Maximum="3.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                        <TextBlock Grid.Column="2" x:Name="CadenceFinalChantEndValue" Style="{StaticResource ValueText}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Column="0" Content="Spread weight"
+                               help:HelpCard.Title="Spread weight"
+                               help:HelpCard.Text="How far above the varying lengths of the notes before it the cadence's last note must stand: this many weighted standard deviations are added to the ratio times the average. 1 at start; 0 = the average alone. Where a long note stands near the cadence, the spread is larger and so is the required length."/>
+                        <controls:ZySlider Grid.Column="1" x:Name="CadenceFinalSpreadSlider" Minimum="0" Maximum="2.0" TickFrequency="0.1" IsSnapToTickEnabled="True"/>
+                        <TextBlock Grid.Column="2" x:Name="CadenceFinalSpreadValue" Style="{StaticResource ValueText}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Column="0" Content="Near slope"
+                               help:HelpCard.Title="Near slope"
+                               help:HelpCard.Text="How an earlier note's weight falls with the time since it sounded. 1 = a straight line, from full just before the cadence note to nothing at the look-back's edge. Below 1 the weight falls gently near the cadence and steeper farther back. 0.5 at start: at a quarter of the look-back a note counts 0.84, at half 0.63, at three quarters 0.34."/>
+                        <controls:ZySlider Grid.Column="1" x:Name="CadenceFinalSlopeSlider" Minimum="0" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                        <TextBlock Grid.Column="2" x:Name="CadenceFinalSlopeValue" Style="{StaticResource ValueText}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Column="0" Content="Look-back (bars)"
+                               help:HelpCard.Title="Look-back (bars)"
+                               help:HelpCard.Text="How far back the notes before a cadence's last note are read, in written bars, at most; a rest stops it sooner. 2 at start."/>
+                        <controls:ZySlider Grid.Column="1" x:Name="CadenceFinalLookBackSlider" Minimum="0.5" Maximum="4.0" TickFrequency="0.5" IsSnapToTickEnabled="True"/>
+                        <TextBlock Grid.Column="2" x:Name="CadenceFinalLookBackValue" Style="{StaticResource ValueText}"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Group: Sixteenth sprinkle (non-liturgical floor exception) -->
+                <TextBlock x:Name="SprinkleHeader" Style="{StaticResource GroupHeader}" Text="Sixteenth Sprinkle (non-liturgical)"/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" x:Name="SprinkleAmountLabel" Content="16th amount"
+                           help:HelpCard.Title="16th amount"
+                           help:HelpCard.Text="Sparse sixteenths dropped in 'here and there' as grid-safe long–short flicks.&#10;0 = none (pure eighth-and-larger vocabulary). Thins toward the cadence; never on accents/cadences. A deliberate non-liturgical experimental."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="WeightPrimumSlider" Minimum="0" Maximum="1.0" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="WeightPrimumValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" x:Name="MinSpacingLabel" Content="Min 16th spacing"
+                           ToolTip="Minimum number of notes between two sprinkled sixteenths.&#x0a;Prevents sixteenths from clustering."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="MinSpacingSlider" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="MinSpacingValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <!-- Group: Clustering -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="Density-Based Clustering"/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Cluster window size"
+                           help:HelpCard.Title="Cluster window size"
+                           help:HelpCard.Text="Number of notes in the sliding window for cluster detection.&#10;0 = disabled. Typical range: 6–12."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="ClusterWindowSlider" Minimum="0" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="ClusterWindowValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Density threshold"
+                           help:HelpCard.Title="Density threshold"
+                           help:HelpCard.Text="Fraction of long notes within a window to flag a cluster. Lower = sparser clusters detected; higher = denser required."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="DensityThresholdSlider" Minimum="0.5" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="DensityThresholdValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Thinning strength"
+                           help:HelpCard.Title="Thinning strength"
+                           help:HelpCard.Text="How aggressively weak notes in a cluster are demoted.&#10;0 = no thinning; 1 = demote all eligible notes."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="ThinningSlider" Minimum="0" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="ThinningValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" x:Name="RedistributionLabel" Content="Redistribution strength"
+                           help:HelpCard.Title="Redistribution strength"
+                           help:HelpCard.Text="How many of the long notes in a dense cluster are randomly broken down into shorter values (eighth/quarter/half). 0 = leave them; 1 = break down every eligible long note. Accents and cadences are left long."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="RedistributionSlider" Minimum="0" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="RedistributionValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <!-- Group: Graduation (Free Metric only). Hidden for Pseudo-metric,
+                     where it is forced off (no graduation). -->
+                <TextBlock x:Name="GradientHeader" Style="{StaticResource GroupHeader}" Text="Graduation"/>
+                <Grid x:Name="GradientRow" Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Graduation amount"
+                           help:HelpCard.Title="Graduation amount"
+                           help:HelpCard.Text="How much of the phrase is graduated by lengthening notes with small added values — sixteenths, and thirty-seconds or sixty-fourths as the Granularity list below allows. Each group of lengthened notes adds exactly one eighth, so the run stays on the eighth grid, and no note is ever shorter than an eighth.&#10;0 = none; 1 = full."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="GradientRealizationSlider" Minimum="0" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="GradientRealizationValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+                <!-- D441: the granularity of the timing adjustments (Free Metric only). -->
+                <Grid x:Name="GranularityRow" Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Granularity"/>
+                    <controls:DropList Grid.Column="1" x:Name="GranularityDropList" Width="120"
+                                       HorizontalAlignment="Left" DisplayMemberPath="Name"
+                                       help:HelpCard.Title="Granularity"
+                                       help:HelpCard.Text="Acts on Free Metric's timing adjustments: the finest note value a lengthened note may add.&#10;&#10;Sixteenth: notes are lengthened only in pairs, each by a sixteenth.&#10;Thirty-second (the value before this list existed): also in fours, each by a thirty-second.&#10;Sixty-fourth: also in eights, each by a sixty-fourth.&#10;&#10;Each group adds exactly one eighth, so the run stays on the eighth grid and no note is ever shorter than an eighth. Every Free Metric length is also kept to this grid, including the slowing into a cadence.&#10;&#10;OK lands it; it takes effect at the next Generate and is kept in the recipe on Save Asset. Pseudo-metric makes no such adjustments and does not show this list."/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom bar. The "Space = accept / Esc = cancel" line that stood at its left
+             was removed (standing text on a surface, the house rule); it is on the help
+             page, rhythm-tuning.md. -->
+        <DockPanel Grid.Row="3" LastChildFill="False" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Reset" Click="ResetButton_Click" ToolTip="Reset to defaults"/>
+                <Button Content="Cancel" Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"
+                        ToolTip="Closes this page; nothing on it is applied."/>
+                <Button Content="OK" Click="OkButton_Click" IsDefault="True"
+                        ToolTip="Applies every value on this page and closes it."/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

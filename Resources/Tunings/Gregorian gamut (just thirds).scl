@@ -1,0 +1,13 @@
+! Gregorian gamut (just thirds).scl
+!
+The medieval gamut with pure thirds and sixths instead of Pythagorean ones. Walter Odington (De speculatione musice, before 1300) wrote that singers lean the ditone 81/64 toward 5/4 and the semiditone 32/27 toward 6/5; Marchetto of Padua (Lucidarium, 1318) likewise wrote about the intonation of singers rather than of fixed-pitch instruments. This is that testimony taken at its word. Seven diatonic degrees plus B flat, the one alteration the gamut admits, kept a pure fourth above F.
+ 8
+!
+ 9/8
+ 5/4
+ 4/3
+ 3/2
+ 5/3
+ 16/9
+ 15/8
+ 2/1

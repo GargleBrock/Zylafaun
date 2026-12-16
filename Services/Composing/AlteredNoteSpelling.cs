@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Zylafaun.Models;
+using Zylafaun.Services.Editing;
+using Zylafaun.Services.Generators.Counterpoint;
+
+namespace Zylafaun.Services.Composing
+{
+    /// <summary>
+    /// How a generated note OUTSIDE its mode is written (ruling C186, 2026-12-13, his finding in
+    /// measure 20 of an Audit: "something like G, G-flat, G, where the G-flat to G is clearly a
+    /// rising half step into the cadence. These should always be F# to G ... but similarly for
+    /// other notes"). One rule for every route: the Audit's whole piece
+    /// (<see cref="PieceAssembler"/>), the incomplete piece of a dead end, and the notes an agent
+    /// generates over a span of a score (C126 ninth amendment, where the rule first stood).
+    /// <list type="bullet">
+    /// <item>The raised first, fourth and fifth of the mode's diatonic collection are sharps:
+    /// C sharp, F sharp and G sharp where the collection is the white keys. The note a semitone
+    /// below A is a G sharp where the collection holds one flat, too.</item>
+    /// <item>The lowered third and seventh are flats (E flat, B flat), unless the voice rises
+    /// from the note by a half step: then it is the raised note below its goal.</item>
+    /// </list>
+    /// <para>Counted in Palestrina's 1,318 written scores (669,400 notes; 399,916 with no
+    /// signature, 269,484 with one flat): C sharp, F sharp, G sharp, B flat and E flat are the
+    /// only altered notes there are. D flat, G flat, A flat, D sharp and A sharp stand at none,
+    /// and no B flat and no E flat rises by a half step.</para>
+    /// <para>Before, the Audit named a note from the chord it sounds in alone (D205), and that
+    /// names the ROOT of a chord by the key, which is a flat on every black key: the F sharp of
+    /// F sharp, A, C, the chord of the rising leading note, came out as G flat.</para>
+    /// </summary>
+    public static class AlteredNoteSpelling
+    {
+        private static readonly int[] MajorSteps = { 0, 2, 4, 5, 7, 9, 11 };
+
+        /// <summary>
+        /// Names every note of <paramref name="channels"/> attacked from <paramref name="from"/>
+        /// up to <paramref name="until"/> that stands outside <paramref name="mode"/>; a note
+        /// spelled by hand is left alone. Returns how many were named: none where the mode's
+        /// collection is not a diatonic one.
+        /// </summary>
+        public static int Spell(
+            Composition score, IEnumerable<int> channels, ModeContext mode,
+            ulong from = 0UL, ulong until = ulong.MaxValue)
+        {
+            if (score is null) throw new ArgumentNullException(nameof(score));
+            if (channels is null) throw new ArgumentNullException(nameof(channels));
+            int tonic = CollectionTonic(mode);
+            if (tonic < 0) return 0;
+
+            int count = 0;
+            foreach (int channel in channels.Distinct())
+            {
+                var notes = score.Measures
+                    .Select(m => m.GetChannelBar(channel))
+                    .Where(b => b is not null)
+                    .SelectMany(b => b!.Events.OfType<ZyNote>())
+                    .OrderBy(n => n.AbsoluteStartTime)
+                    .ToList();
+                for (int i = 0; i < notes.Count; i++)
+                {
+                    var note = notes[i];
+                    if (note.AbsoluteStartTime < from || note.AbsoluteStartTime >= until) continue;
+                    if (note.IsSpellingManual || mode.IsInMode(note.MidiNoteNum)) continue;
+                    note.Accidental = AccidentalOf(note.MidiNoteNum, NextTone(notes, i), tonic);
+                    NotePitchSpeller.SpellWhereItStands(note);
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>The accidental of a pitch outside the collection of the major scale on
+        /// <paramref name="tonic"/>; <paramref name="next"/> is the next different pitch the voice
+        /// sings with no rest between, or null.</summary>
+        internal static Accidental AccidentalOf(int pitch, int? next, int tonic)
+        {
+            int pitchClass = Mod12(pitch);
+            if (MajorSteps.Contains(pitchClass)) return Accidental.Natural;   // a white key outside the collection
+            bool raised = Mod12(pitch - tonic) is 1 or 6 or 8
+                          || (pitchClass == 8 && tonic == 5)                  // G sharp beside a B flat signature
+                          || next == pitch + 1;
+            return raised ? Accidental.Sharp : Accidental.Flat;
+        }
+
+        // The tonic of the major scale whose seven tones the mode holds, or -1.
+        private static int CollectionTonic(ModeContext mode)
+        {
+            if (mode.PitchClasses.IsDefaultOrEmpty) return -1;
+            for (int t = 0; t < 12; t++)
+                if (MajorSteps.All(s => mode.IsInMode(60 + t + s))) return t;
+            return -1;
+        }
+
+        // The next different pitch of the line after notes[at], the note itself repeated or tied
+        // over a bar line passed by; null where a rest or the end comes first.
+        private static int? NextTone(IReadOnlyList<ZyNote> notes, int at)
+        {
+            for (int k = at + 1; k < notes.Count; k++)
+            {
+                var before = notes[k - 1];
+                if (before.MetricChronons is not ulong length
+                    || notes[k].AbsoluteStartTime > before.AbsoluteStartTime + length) return null;
+                if (notes[k].MidiNoteNum != notes[at].MidiNoteNum) return notes[k].MidiNoteNum;
+            }
+            return null;
+        }
+
+        private static int Mod12(int value) => ((value % 12) + 12) % 12;
+    }
+}

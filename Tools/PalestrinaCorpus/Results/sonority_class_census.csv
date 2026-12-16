@@ -1,0 +1,230 @@
+Class,RootBasis,TotalDurTicks,EntryCount
+C Major Triad,triad-or-larger,9193184,19391
+G Major Triad,triad-or-larger,7869856,14175
+D Minor Triad,triad-or-larger,7658336,18420
+F Major Triad,triad-or-larger,7429568,16807
+A Minor Triad,triad-or-larger,5960160,15080
+G Minor Triad,triad-or-larger,4119424,9769
+D Major Triad,triad-or-larger,2884448,4350
+C Major Third,third-or-sixth-dyad,2852384,7297
+Bb Major Triad,triad-or-larger,2800896,6990
+F Major Third,third-or-sixth-dyad,2418080,6649
+D Minor Third,third-or-sixth-dyad,2396640,6364
+E Minor Triad,triad-or-larger,2313664,6351
+A Major Sixth,third-or-sixth-dyad,2247488,6164
+A Major Triad,triad-or-larger,2057792,3314
+G Major Third,third-or-sixth-dyad,1808768,4151
+G Perfect Fourth,fourth-dyad,1652864,4788
+E Minor Third,third-or-sixth-dyad,1532672,4255
+D Perfect Fifth,fifth-dyad,1246976,4003
+E Major Triad,triad-or-larger,1186560,1696
+Bb Minor Sixth,third-or-sixth-dyad,1067872,2988
+G Minor Third,third-or-sixth-dyad,993984,2573
+C Perfect Fifth,fifth-dyad,979520,3357
+A Perfect Fourth,fourth-dyad,956480,3140
+D alone,single-tone,906400,2153
+D Diminished Triad,triad-or-larger,897504,2409
+G alone,single-tone,799584,1877
+C Minor Triad,triad-or-larger,766080,1647
+D Major Third,third-or-sixth-dyad,765792,1297
+F Perfect Fourth,fourth-dyad,697920,2198
+B Major Sixth,third-or-sixth-dyad,674464,1937
+A Minor Sixth,third-or-sixth-dyad,658752,1130
+F# Diminished Triad,triad-or-larger,594432,1298
+A alone,single-tone,573408,1526
+C alone,single-tone,564128,1601
+E Diminished Triad,triad-or-larger,541728,1587
+C Major ninth,triad-or-larger,462048,2366
+C# Diminished Triad,triad-or-larger,460448,843
+D Minor Ninth,triad-or-larger,448608,2383
+F alone,single-tone,402144,1035
+Eb Major Triad,triad-or-larger,356064,928
+D Minor Seventh,triad-or-larger,328384,1513
+G Minor Seventh,triad-or-larger,299616,1289
+F Major Seventh,triad-or-larger,297024,1325
+E Major Third,third-or-sixth-dyad,295872,505
+C Minor Seventh,triad-or-larger,294048,1454
+C Major Eleventh,triad-or-larger,291168,1491
+E alone,single-tone,290784,689
+E Perfect Fifth,fifth-dyad,281248,1046
+G Dominant Seventh,triad-or-larger,247872,1240
+D Minor Eleventh,triad-or-larger,246976,1276
+Ab Diminished Triad,triad-or-larger,245472,437
+D Half Diminished Seventh,triad-or-larger,222432,846
+C Major Seventh,triad-or-larger,210336,886
+Bb Perfect Fourth,fourth-dyad,207456,718
+E Minor Ninth,triad-or-larger,178656,962
+D Dominant Ninth,triad-or-larger,169824,906
+C Dominant Seventh,triad-or-larger,137760,694
+F# Minor Third,third-or-sixth-dyad,132672,295
+F Minor Seventh,triad-or-larger,127872,665
+C# Augmented Triad,triad-or-larger,123232,323
+G Half Diminished Seventh,triad-or-larger,122784,513
+Eb Major Third,third-or-sixth-dyad,122400,350
+C Minor Eleventh,triad-or-larger,117120,609
+E Minor Seventh,triad-or-larger,115200,536
+D Major Seventh,triad-or-larger,111360,494
+C# Minor Third,third-or-sixth-dyad,109248,236
+F Major Eleventh,triad-or-larger,108000,559
+C Diminished Triad,triad-or-larger,105120,289
+Bb alone,single-tone,99168,235
+B Minor Triad,triad-or-larger,92160,266
+Bb Minor Ninth,triad-or-larger,89568,474
+A Major Seventh,triad-or-larger,88288,452
+A Half Diminished Seventh,triad-or-larger,87072,259
+F Major ninth,triad-or-larger,82848,428
+G Major Seventh,triad-or-larger,73248,140
+A Minor Seventh,triad-or-larger,72192,380
+E Major Seventh,triad-or-larger,70560,378
+Bb Minor Seventh,triad-or-larger,69408,341
+C Augmented Triad,triad-or-larger,67104,174
+F Major Fifth,triad-or-larger,66144,349
+C Minor Third,third-or-sixth-dyad,65568,162
+Bb Major Fifth,triad-or-larger,63744,339
+C Minor Ninth,triad-or-larger,59904,304
+A Minor Ninth,triad-or-larger,57888,315
+G Minor Ninth,triad-or-larger,54912,288
+B alone,single-tone,54720,141
+C Dominant Ninth,triad-or-larger,49728,261
+D Augmented Triad,triad-or-larger,49312,139
+D Major Second,second-or-seventh-dyad,48864,285
+D Minor-Major Seventh,triad-or-larger,44928,78
+E Major Second,second-or-seventh-dyad,43776,259
+A Major Second,second-or-seventh-dyad,41760,257
+F Minor Ninth,triad-or-larger,40224,204
+Bb Major Seventh,triad-or-larger,39456,178
+F Tritone,tritone-dyad,36000,170
+G Major Second,second-or-seventh-dyad,33984,185
+Ab Minor Third,third-or-sixth-dyad,33792,73
+D Dominant Seventh,triad-or-larger,30240,158
+E Minor Eleventh,triad-or-larger,25824,141
+E Tritone,tritone-dyad,25248,122
+A Minor-Major Seventh,triad-or-larger,23616,42
+F Minor Second,second-or-seventh-dyad,23424,118
+C Half Diminished Seventh,triad-or-larger,21696,100
+B Minor Ninth,triad-or-larger,21024,109
+B Major Second,second-or-seventh-dyad,21024,124
+Eb Minor Ninth,triad-or-larger,19296,103
+E Half Diminished Seventh,triad-or-larger,18976,54
+G Diminished Triad,triad-or-larger,17472,66
+Eb Major Seventh,triad-or-larger,17280,82
+A Major ninth,triad-or-larger,17088,89
+Eb Major Fifth,triad-or-larger,16320,98
+D Major ninth,triad-or-larger,13920,74
+F Dominant Seventh,triad-or-larger,13920,72
+C Minor Seventh,second-or-seventh-dyad,12672,67
+C Major Seventh,second-or-seventh-dyad,11712,57
+E Minor Thirteenth,triad-or-larger,11616,62
+G Major Ninth,triad-or-larger,11520,56
+F# alone,single-tone,11520,23
+F# Minor Triad,triad-or-larger,11520,22
+C Major Fifth,triad-or-larger,11232,54
+C Tritone,tritone-dyad,10752,28
+D Tritone,tritone-dyad,10176,21
+Eb Major ninth,triad-or-larger,9984,50
+A Dominant Seventh,triad-or-larger,9888,48
+C# Tritone,tritone-dyad,9216,25
+B Minor Seventh,triad-or-larger,8928,36
+F Major Ninth,triad-or-larger,8736,47
+Eb Perfect Fifth,fifth-dyad,8640,32
+C# Diminished Seventh,triad-or-larger,8448,30
+A Major Thirteenth,triad-or-larger,8256,36
+F Half-diminished Ninth,triad-or-larger,8160,43
+D Major Eleventh,triad-or-larger,8064,24
+D Annonamous Non Triadic Chord,triad-or-larger,7872,41
+D Major Ninth,triad-or-larger,7776,41
+E Augmented Triad + B,triad-or-larger,7680,31
+C Major Ninth,triad-or-larger,7488,40
+Bb Minor Second,second-or-seventh-dyad,7104,40
+C Ninth,triad-or-larger,6912,30
+C# alone,single-tone,6240,17
+Bb Annonamous Non Triadic Chord + Db,triad-or-larger,6144,27
+F# Major Second,second-or-seventh-dyad,5856,31
+Eb Major Eleventh,triad-or-larger,5184,27
+Eb Minor Seventh,triad-or-larger,4992,22
+D Diminished Seventh,triad-or-larger,4800,20
+Eb alone,single-tone,4800,11
+B Perfect Fourth,fourth-dyad,4704,20
+Eb Augmented Triad,triad-or-larger,4608,11
+Bb Major Sixth,third-or-sixth-dyad,4224,22
+B Major Seventh,triad-or-larger,4128,22
+F Annonamous Non Triadic Chord + Ab,triad-or-larger,3840,19
+E Dominant Seventh,triad-or-larger,3648,17
+F Minor Third,third-or-sixth-dyad,3264,17
+F# Ninth,triad-or-larger,2688,12
+D Minor Second,second-or-seventh-dyad,2688,11
+Eb Tritone,tritone-dyad,2688,14
+C# Minor Triad,triad-or-larger,2688,4
+C Diminished Seventh,triad-or-larger,2496,10
+Ab alone,single-tone,2304,5
+Eb Minor Third,third-or-sixth-dyad,2304,12
+Eb Annonamous Non Triadic Chord + Gb,triad-or-larger,2304,12
+D Major Thirteenth,triad-or-larger,2112,11
+Ab Major Fifth + B,triad-or-larger,2016,11
+C# Annonamous Non Triadic Chord + E,triad-or-larger,2016,10
+G Minor Second,second-or-seventh-dyad,1920,5
+G Dominant Seventh + Gb,triad-or-larger,1920,9
+F# Seventh,triad-or-larger,1920,10
+E Major Ninth,triad-or-larger,1920,8
+C# Major Fifth + E,triad-or-larger,1920,10
+D Minor Thirteenth,triad-or-larger,1632,10
+A Minor Second,second-or-seventh-dyad,1536,4
+Eb Major Ninth,triad-or-larger,1344,7
+F# Major Ninth,triad-or-larger,1248,6
+Ab Minor-Major Seventh,triad-or-larger,1152,6
+G Diminished Ninth,triad-or-larger,1152,6
+G Minor-Major Seventh,triad-or-larger,1056,5
+G Annonamous Non Triadic Chord + Bb,triad-or-larger,960,3
+D Minor Triad + Gb,triad-or-larger,960,3
+C# Minor-Major Seventh,triad-or-larger,768,4
+C# Minor Seventh,second-or-seventh-dyad,768,4
+Ab Annonamous Non Triadic Chord + B,triad-or-larger,672,3
+F Major Second,second-or-seventh-dyad,672,4
+Bb Minor-Major Seventh,triad-or-larger,672,4
+D Seventh,triad-or-larger,672,3
+C# Major Third,third-or-sixth-dyad,576,2
+Eb Half-diminished Ninth,triad-or-larger,576,3
+A Major Eleventh,triad-or-larger,576,4
+F# Minor-Major Seventh,triad-or-larger,576,3
+B Dominant Seventh + Gb,triad-or-larger,576,3
+A Annonamous Non Triadic Chord + Db,triad-or-larger,576,2
+Eb Diminished Triad,triad-or-larger,576,3
+C# Minor Seventh,triad-or-larger,576,3
+F# Annonamous Non Triadic Chord + A,triad-or-larger,576,3
+E Annonamous Non Triadic Chord + Ab,triad-or-larger,480,3
+D Minor Seventh + Db,triad-or-larger,384,2
+Ab Minor Sixth,third-or-sixth-dyad,384,2
+G Minor Seventh + Gb,triad-or-larger,384,2
+A Minor Triad + Db,triad-or-larger,384,2
+E Major Eleventh,triad-or-larger,384,1
+A Minor Eleventh,triad-or-larger,384,2
+G Major Triad + Bb,triad-or-larger,384,2
+Eb Minor Second,second-or-seventh-dyad,384,3
+F# Minor Seventh,triad-or-larger,384,2
+C# Major Thirteenth,triad-or-larger,384,2
+Eb Diminished Ninth,triad-or-larger,384,2
+C Half-diminished Ninth,triad-or-larger,384,2
+C Diminished Ninth,triad-or-larger,384,2
+E Minor Triad + Ab,triad-or-larger,288,2
+C# Minor Ninth,triad-or-larger,288,2
+F Diminished Triad,triad-or-larger,192,1
+D Annonamous Non Triadic Chord + Gb,triad-or-larger,192,1
+E Minor Ninth + Gb,triad-or-larger,192,1
+D Dominant Seventh + Db,triad-or-larger,192,1
+F# Major Third,third-or-sixth-dyad,192,1
+F Seventh,triad-or-larger,192,1
+Ab Diminished Ninth,triad-or-larger,192,1
+E Minor Ninth + Bb,triad-or-larger,192,1
+B Major ninth,triad-or-larger,192,1
+C# Major Ninth,triad-or-larger,192,1
+C Major Seventh + Bb,triad-or-larger,192,1
+D Seventh + E,triad-or-larger,192,1
+F Major Thirteenth,triad-or-larger,192,1
+C Major Thirteenth,triad-or-larger,192,1
+A Major Seventh + Ab,triad-or-larger,192,1
+G Major Thirteenth,triad-or-larger,192,1
+E Dominant Ninth,triad-or-larger,192,1
+F Diminished Ninth,triad-or-larger,192,1
+F Minor Seventh + Gb,triad-or-larger,192,1
+G Major Ninth + E,triad-or-larger,192,1
+F Major Triad + Ab,triad-or-larger,96,1

@@ -1,0 +1,1022 @@
+<UserControl x:Class="Zylafaun.Views.Controls.AttributeDefinitionControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             mc:Ignorable="d"
+             PreviewMouseDown="Control_PreviewMouseDown"
+             PreviewKeyDown="Control_PreviewKeyDown"
+             d:DesignWidth="800">
+    <UserControl.Resources>
+        <!-- The house button look, defined here rather than left to an ambient
+             implicit style: this control is hosted both by the Composition
+             Initialization dialog and by the sketch, and its buttons were taking the
+             stock light WPF look in both. Same black fill, grey border, highlight on
+             hover and dim when disabled as the buttons in the idiom drop bar. -->
+        <Style x:Key="HouseButton" TargetType="Button">
+            <Setter Property="Background" Value="Black"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#FF555555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2E2E33"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#252529"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The delete-atom button's look: the same as the Up/Down icon buttons it
+             sits beside (it is based on OneShotIconButton, so its resting face and
+             size are theirs), except that hovering turns its 1px border AND its
+             minus sign red. It is the one control in that lane that destroys
+             something, and it acts on the click with no confirmation, so the red
+             announces what it is before the click happens. This is a style of its
+             own rather than a change to the shared one: no other icon button in
+             the application gains a red hover. -->
+        <Style x:Key="DeleteAtomIconButton" TargetType="Button"
+               BasedOn="{StaticResource OneShotIconButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3"
+                                SnapsToDevicePixels="True"
+                                UseLayoutRounding="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              SnapsToDevicePixels="True"
+                                              UseLayoutRounding="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Hover: 1px red border, red minus sign. (The shared
+                                 style's hover is a white border and a white icon;
+                                 this is the same shape in red.) -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RootBorder" Property="BorderBrush" Value="Red"/>
+                                <Setter TargetName="RootBorder" Property="BorderThickness" Value="1"/>
+                                <Setter Property="Foreground" Value="Red"/>
+                            </Trigger>
+                            <!-- Press: border out, sign stays red (the shared style
+                                 tints teal on press; red is kept here so the
+                                 destructive act reads red the whole way through). -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent"/>
+                                <Setter TargetName="RootBorder" Property="BorderThickness" Value="0"/>
+                                <Setter Property="Foreground" Value="Red"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="RootBorder" Property="Background" Value="#555555"/>
+                                <Setter Property="Foreground" Value="#FFBBBBBB"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The value entry keeps its place when "Carries a value" is unchecked
+             (it must not appear and shove the buttons below it down), so instead
+             it has to LOOK unavailable. 0.5 opacity is exactly what the house
+             ChevronComboBox already fades to when disabled, so the labels and
+             the text box dim to match the combos beside them. -->
+        <Style x:Key="ValueEntryLabel" TargetType="TextBlock">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ValueEntryBox" TargetType="TextBox">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- ZyWndBackground: the house background color (ruling D16), the same gray
+         as the idiom attributes control, so the two drawers read as one family. -->
+    <!-- The 10 units at the sides stand on the sections and on the buttons' grid,
+         not on this frame (D531 ninth amendment): the line between them runs the
+         frame's whole inside width, and a line pushed past a padding by negative
+         margins is cut off where it is drawn. The frame has no sides, so that line
+         meets the edges of the drop bar the control stands in. -->
+    <Border Background="{StaticResource ZyWndBackground}"
+            BorderBrush="#FF2A2A2A"
+            BorderThickness="0,1,0,1"
+            Padding="0,8,0,10">
+        <!-- D531 (his order 2026-11-19, "do all four"): the controls sorted by what
+             they belong to. Across the top, one lane for the WHOLE attribute (Name,
+             Type, Time shape, Global / Local). Under a line, the atom work runs left
+             to right in three sections split by 2-unit vertical lines with centred
+             captions, as the top of the Composition Initialization window has them:
+             Symbol (the box, the Alphabetic / Groups button, the list), Atom (Carries
+             a value, Value type, Value, Add Atom), Atoms in this attribute (the
+             arrows and minus, the list, and at its foot the finishing buttons: Add
+             attribute to …, OK, Cancel). Every label carries a colon; labels stacked
+             in one section share a width, so their boxes share a left edge.
+
+             D531 second amendment (his words 2026-11-20: "a single column of controls
+             for the symbol search controls ... separate from either the atom data
+             entry or the attribute primary semantic selection. But shared between
+             them"): the sections are now SYMBOL SEARCH at the left (the Search by
+             button and the symbol list, serving whichever box is tied to it), in the
+             middle ATTRIBUTE PRIMARY SEMANTIC (the attribute's own Symbol box) over a
+             line and ATOM below it, and ATOMS IN THIS ATTRIBUTE at the right, its list
+             no wider than the symbol list. The finishing buttons, which no longer fit
+             at the foot of so narrow a list, stand in a strip across the foot of the
+             whole control, under a line, at the right.
+
+             D531 sixth amendment (his order 2026-12-06, "Phase 1" of taking the Type
+             out of attributes): the lane across the top reads Name (30 characters
+             wide), the Sememe (the attribute's own symbol box, moved up from the
+             middle section, 30 characters wide, where the Type list stood), the
+             Domain(s) list (Time shape until then) with Shape beside it, and Global /
+             Local. The middle section is the Atom section alone.
+
+             D531 seventh amendment (his words 2026-12-06: "reduce the width the Atom
+             section enough to allow for a new column at the far left (left of the
+             symbol search column) to replace the top lane ... The labels would be
+             above their fields ... most of that section's fields seem ridiculously
+             too wide for their purpose"): the lane across the top is gone. Its
+             controls stand in a column of their own at the far left, captioned
+             Attribute, each label above its field: Name, Sememe, Domain(s), Shape,
+             Global / Local. The Atom section is a fixed 160 wide (it took all the
+             spare width until then: 305 in the Composition Initialization window,
+             384 in the Palette Creation Studio), its labels above their fields too,
+             since the four columns fit the studio's 800 only so; its lists are as
+             wide as their longest entry. The whole block stands centred in its host.
+
+             Widths: 197 (the Name box at 30 characters) + 18 + 173 + 18 + 160 + 18 +
+             173 = 757, inside the Border's padding: 779 in all. The Composition
+             Initialization window was widened from 710 to 790 for it.
+
+             Heights: the Atom column is the one sized by its contents (with a floor
+             of 240, so the two lists beside it are never cut short); the Symbol
+             Search and Atoms sections bind to its height. A list free to size itself
+             would grow to every item it holds.
+
+             D531 ninth amendment (his order 2026-12-14): the line under the sections
+             runs the whole width of the control, out to the edges of the drop bar
+             that holds it ("extend it out so that it has the same margins as the drop
+             bar"); until then it ran under the four sections only. So the sections
+             and the finishing buttons stand centred as before, each in a grid of the
+             sections' width, and the line between them stands in the outer grid.
+
+             D531 tenth amendment (his order 2026-12-14): the Attribute caption stands
+             at the left edge of the Name box, with the 𝜏Δ Domain(s) list in its lane
+             at the right; the attribute's 𝜏Δ Shape list stands where Domain(s) stood;
+             in the Atom section the atom's 𝜏Δ Shape list stands first, above Carries a
+             value. Both shape lists 56 wide, the Domain(s) list 60.
+
+             D531 eleventh amendment (his order 2026-12-15): the Attribute column gains
+             the attribute's own Carries a value, Value type and Value under its 𝜏Δ
+             Shape list (D533 second amendment). That column is now the tallest, so the
+             Atom column's floor is the Attribute column's height or 240, whichever is
+             more (code-behind, on the Attribute column's size change), and the two
+             lists bound to the Atom column's height reach the foot of the Attribute
+             column. -->
+        <Grid>
+            <Grid.RowDefinitions>
+                <!-- Row 0: the captions and the four sections -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 1: the line under the sections -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 2: the finishing buttons -->
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+        <Grid x:Name="SectionsGrid" Grid.Row="0" HorizontalAlignment="Center" Margin="10,0">
+            <Grid.RowDefinitions>
+                <!-- Row 0: the four section captions -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 1: the four sections -->
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <!-- Attribute: as wide as its widest field, the Name box. -->
+                <ColumnDefinition Width="Auto"/>
+                <!-- The gap holding the first vertical line -->
+                <ColumnDefinition Width="18"/>
+                <!-- Symbol Search: 173 still clears the longest symbol name
+                     (MeterIrregularDefinition). -->
+                <ColumnDefinition Width="173"/>
+                <!-- The gap holding the second vertical line -->
+                <ColumnDefinition Width="18"/>
+                <!-- The Atom section: 160, room for the longest symbol name in its
+                     Symbol box and for Apply Edits and Discard Edits side by side. -->
+                <ColumnDefinition Width="160"/>
+                <!-- The gap holding the third vertical line -->
+                <ColumnDefinition Width="18"/>
+                <!-- Atoms in this attribute: the symbol list's width, no wider
+                     (his words 2026-11-20). -->
+                <ColumnDefinition Width="173"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===================================================================
+                 ROW 1, FAR LEFT: ATTRIBUTE — the properties of the whole attribute,
+                 never of an atom, each label above its field (D531 seventh amendment;
+                 until then a lane across the top). Each lane is its own element
+                 because the tie lock (D444 second amendment) greys them by name.
+                 =================================================================== -->
+            <StackPanel x:Name="AttributeColumn" Grid.Row="1" Grid.Column="0"
+                        VerticalAlignment="Top">
+                <!-- The attribute's name: its identity, and what the composition
+                     indexes it by. -->
+                <StackPanel x:Name="NameLane">
+                    <TextBlock Text="Name:" FontSize="11" Foreground="#FF9A9A9A"/>
+                    <!-- 30 characters wide (D531 sixth amendment, his order 2026-12-06:
+                         "Extend the name field to 30 characters"); 130 until then. -->
+                    <TextBox x:Name="AttributeNameBox"
+                             Style="{StaticResource ValueEntryBox}"
+                             controls:CharacterWidth.Count="30"
+                             Margin="0,2,0,0" FontSize="11"
+                             HorizontalAlignment="Left"
+                             Background="Black" Foreground="White"
+                             BorderBrush="#FF5A5A5A" Padding="4,2"
+                             help:HelpCard.Title="Name"
+                             help:HelpCard.Text="The attribute's name. No two attributes in one place may share it.&#10;&#10;Searches look for an attribute by its name and by its Sememe, so the two should differ."/>
+                </StackPanel>
+
+                <!-- THE SEMEME (D531 sixth amendment, his order 2026-12-06): the
+                     attribute's own symbol, its primary semantic (D533 first
+                     amendment), in the place the Type list had (D394 fifth amendment:
+                     the Type list is gone from the editor). The label is U+1D45D, the
+                     mathematical italic small p, then "Sememe:". Until then the box
+                     stood alone in the middle column, under the caption "Attribute
+                     Primary Semantic". The lane keeps the name SymbolLane, which the
+                     tie lock greys by (D444 second amendment): this box is served by
+                     the symbol list, so unlike the rest of this lane it goes grey
+                     while the list is tied to another box.
+
+                     The box does two things: typing in it filters the symbol list at
+                     the left live, and clicking a symbol in the list writes that symbol
+                     here — this box is where the chosen symbol shows.
+                     D444 first amendment: while the symbol list serves this box, a
+                     bright-blue frame stands over the box's own border, and the list's
+                     border is bright blue too. The frame is laid over the box rather
+                     than set as its border, which the stock text box repaints on focus
+                     and hover; it takes no clicks. -->
+                <StackPanel x:Name="SymbolLane" Margin="0,8,0,0">
+                    <TextBlock Text="&#x1D45D; Sememe:" FontSize="11" Foreground="#FF9A9A9A"/>
+                    <Grid Margin="0,2,0,0" HorizontalAlignment="Left">
+                        <TextBox x:Name="SymbolFilterBox"
+                                 controls:CharacterWidth.Count="30"
+                                 FontSize="11"
+                                 Background="Black" Foreground="White"
+                                 BorderBrush="#FF5A5A5A" Padding="4,2"
+                                 help:HelpCard.Title="Sememe"
+                                 help:HelpCard.Text="What the attribute means: its own symbol, chosen from the Symbol Search list. The atoms refine it."
+                                 PreviewMouseLeftButtonDown="SymbolFilterBox_PreviewMouseLeftButtonDown"
+                                 TextChanged="SymbolFilterBox_TextChanged"/>
+                        <Border x:Name="SymbolBoxHighlight"
+                                BorderBrush="#FF1E90FF" BorderThickness="2"
+                                IsHitTestVisible="False" Visibility="Collapsed"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- The attribute's own time shape, Constant or Curve, lit only while
+                     the 𝜏Δ Domain(s) list at the top of this column reads Attribute
+                     (D456 first amendment); an atom's own shape is entered in the Atom
+                     section, lit only under Atoms. Constant or Curve checks the
+                     attribute's own "Carries a value" below, and Curve shortens its value
+                     types to the two ranges (D456 fifth amendment; since the seventh, the
+                     attribute's own box, not the Atom section's; code-behind
+                     ApplyAttributeValueRules).
+                     D531 tenth amendment (his order 2026-12-14): labelled "𝜏Δ Shape:"
+                     (U+1D70F, the mathematical italic small tau, and U+0394, the capital
+                     delta; "Shape:" until then), in the place under the Sememe box that
+                     the Domain(s) list held until it moved up into the caption's lane,
+                     and 56 wide, 30% under its 80 until then: "Constant", its longest
+                     entry, is 44 at this size, and a DropList's text has 4 at each side.
+                     The lane keeps its name, ShapeLane. -->
+                <StackPanel x:Name="ShapeLane" Margin="0,8,0,0">
+                    <TextBlock Text="&#x1D70F;&#x0394; Shape:" FontSize="11" Foreground="#FF9A9A9A"/>
+                    <!-- A DropList since 2026-11-21 (D491 first amendment). -->
+                    <controls:DropList x:Name="ShapeCombo"
+                              Width="56" Height="22" Margin="0,2,0,0"
+                              HorizontalAlignment="Left"
+                              FontSize="11"
+                              help:HelpCard.Title="Shape"
+                              help:HelpCard.Text="The attribute's time shape.&#10;&#10;**Constant** — the attribute's value stays the same throughout.&#10;**Curve** — the attribute's value follows a curve drawn in the Sketch, between the low and high ends of its range.&#10;&#10;Changing to Constant removes a drawn curve."/>
+                </StackPanel>
+
+                <!-- THE ATTRIBUTE'S OWN VALUE (D533 second amendment and D531 eleventh
+                     amendment, his order 2026-12-15: "The attribute column needs a
+                     "Carries a value" checkbox, a value type dropdown list, and the value
+                     fields that the atom has"). Until then the attribute carried no value
+                     and these stood in the Atom section only. They follow the Atom
+                     section's, field for field and in its order, under the 𝜏Δ Shape list
+                     as the atom's stand under its own. The attribute's own shape governs
+                     them (D456 seventh amendment): Constant or Curve ticks this box, Curve
+                     shortens the value types to the two ranges, and under 𝜏Δ Domain(s)
+                     Both the value is a doubleRange from 0.0 to 1.0, fixed (code-behind
+                     ApplyAttributeValueRules). Neither the check box nor the value type
+                     list is served by the symbol list, so the tie's lock never greys them
+                     (D444 fourth amendment); the Value lane, which the list serves while
+                     the value type is Symbol, goes grey as the Sememe box does. -->
+                <Border x:Name="AttributeHasValueLane" Margin="0,8,0,0">
+                    <CheckBox x:Name="AttributeHasValueCheck"
+                              Content="Carries a value"
+                              FontSize="11" Foreground="#FF9A9A9A"
+                              help:HelpCard.Title="Carries a value"
+                              help:HelpCard.Text="Tick if the attribute has a value as well as its Sememe."
+                              Checked="AttributeHasValueCheck_Changed"
+                              Unchecked="AttributeHasValueCheck_Changed"/>
+                </Border>
+
+                <!-- As wide as the Name box, the column's width: the column sizes to
+                     its contents, so a long value or asset name would widen it. -->
+                <StackPanel x:Name="AttributeValuePanel" Margin="0,8,0,0"
+                            HorizontalAlignment="Left"
+                            Width="{Binding ActualWidth, ElementName=AttributeNameBox}"
+                            IsEnabled="{Binding IsChecked, ElementName=AttributeHasValueCheck}">
+                    <StackPanel x:Name="AttributeValueTypeLane">
+                        <TextBlock Text="Value type:"
+                                   Style="{StaticResource ValueEntryLabel}"
+                                   FontSize="11" Foreground="#FF9A9A9A"/>
+                        <!-- The atom's entries, in his order of 2026-11-04 (D442); 100
+                             wide, as the atom's list. -->
+                        <controls:DropList x:Name="AttributeValueTypeCombo"
+                                           Width="100" Height="22" FontSize="11"
+                                           Margin="0,2,0,0" HorizontalAlignment="Left"
+                                           help:HelpCard.Title="Value type"
+                                           help:HelpCard.Text="The kind of value the attribute carries.&#10;&#10;**Asset** — an asset, picked with Select Asset.&#10;**int64** — a whole number.&#10;**int64Range** — a low and a high whole number.&#10;**double** — any number, fractions allowed.&#10;**doubleRange** — a low and a high number.&#10;**boolean** — True or False.&#10;**Symbol** — a symbol from the Symbol Search list.&#10;**String** — any text."
+                                           SelectionChanged="AttributeValueTypeCombo_SelectionChanged">
+                            <ComboBoxItem Content="Asset"/>
+                            <ComboBoxItem Content="int64"/>
+                            <ComboBoxItem Content="int64Range"/>
+                            <ComboBoxItem Content="double"/>
+                            <ComboBoxItem Content="doubleRange"/>
+                            <ComboBoxItem Content="boolean"/>
+                            <ComboBoxItem Content="Symbol"/>
+                            <ComboBoxItem Content="String"/>
+                        </controls:DropList>
+                    </StackPanel>
+                    <StackPanel x:Name="AttributeValueLane" Margin="0,8,0,0">
+                        <TextBlock Text="Value:"
+                                   Style="{StaticResource ValueEntryLabel}"
+                                   FontSize="11" Foreground="#FF9A9A9A"/>
+                        <!-- One entry per value type in the one cell, only the chosen
+                             type's showing, as in the Atom section. -->
+                        <Grid Margin="0,2,0,0">
+                            <TextBox x:Name="AttributeValueBox"
+                                     Style="{StaticResource ValueEntryBox}"
+                                     FontSize="11"
+                                     Background="Black" Foreground="White"
+                                     BorderBrush="#FF5A5A5A" Padding="4,2"
+                                     help:HelpCard.Title="Value"
+                                     help:HelpCard.Text="The attribute's value, of the kind set in Value type. A Symbol value is chosen from the Symbol Search list."
+                                     PreviewMouseLeftButtonDown="AttributeValueBox_PreviewMouseLeftButtonDown"
+                                     TextChanged="AttributeValueBox_TextChanged"/>
+                            <Border x:Name="AttributeValueBoxHighlight"
+                                    BorderBrush="#FF1E90FF" BorderThickness="2"
+                                    IsHitTestVisible="False" Visibility="Collapsed"/>
+                            <controls:DropList x:Name="AttributeBoolValueCombo"
+                                               Width="80" HorizontalAlignment="Left"
+                                               Height="22" FontSize="11" Visibility="Collapsed"
+                                               ToolTip="Pick True or False as the attribute's value"
+                                               SelectionChanged="AttributeBoolValueCombo_SelectionChanged">
+                                <ComboBoxItem Content="True"/>
+                                <ComboBoxItem Content="False"/>
+                            </controls:DropList>
+                            <Grid x:Name="AttributeRangePanel" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="AttributeRangeLowBox" Grid.Column="0"
+                                         Style="{StaticResource ValueEntryBox}"
+                                         FontSize="11"
+                                         Background="Black" Foreground="White"
+                                         BorderBrush="#FF5A5A5A" Padding="4,2"
+                                         help:HelpCard.Title="Range, low end"
+                                         help:HelpCard.Text="The lowest value of the attribute's range. For a Curve, the bottom of its lane in the Sketch."/>
+                                <TextBlock Grid.Column="1" Text=" to "
+                                           Style="{StaticResource ValueEntryLabel}"
+                                           FontSize="11" Foreground="#FF9A9A9A"
+                                           VerticalAlignment="Center"/>
+                                <TextBox x:Name="AttributeRangeHighBox" Grid.Column="2"
+                                         Style="{StaticResource ValueEntryBox}"
+                                         FontSize="11"
+                                         Background="Black" Foreground="White"
+                                         BorderBrush="#FF5A5A5A" Padding="4,2"
+                                         help:HelpCard.Title="Range, high end"
+                                         help:HelpCard.Text="The highest value of the attribute's range. For a Curve, the top of its lane in the Sketch."/>
+                            </Grid>
+                            <DockPanel x:Name="AttributeAssetPanel" Visibility="Collapsed">
+                                <Button x:Name="AttributeSelectAssetButton" DockPanel.Dock="Left"
+                                        Content="Select Asset"
+                                        Style="{StaticResource HouseButton}"
+                                        FontSize="11" Padding="6,2"
+                                        help:HelpCard.Title="Select Asset"
+                                        help:HelpCard.Text="Picks the asset the attribute carries: double-click one in the main window's Assets panel. The attribute keeps a copy of the asset as it is now; later changes to the asset do not reach it."
+                                        Click="AttributeSelectAssetButton_Click"/>
+                            </DockPanel>
+                        </Grid>
+                    </StackPanel>
+                    <Border x:Name="AttributeAssetNameLane" Visibility="Collapsed"
+                            Margin="0,6,0,0" MinHeight="40"
+                            Background="Black" BorderBrush="#FF5A5A5A"
+                            BorderThickness="1">
+                        <TextBlock x:Name="AttributeChosenAssetText"
+                                   Text="None chosen"
+                                   Style="{StaticResource ValueEntryLabel}"
+                                   Margin="4,2,4,2"
+                                   FontSize="11" Foreground="#FF9A9A9A"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Where the attribute goes (D469, his words 2026-11-08: "Those
+                     shouldn't be radio buttons; they should be checkboxes"). Global
+                     puts it in the system attribute library, kept for every
+                     composition; Local puts it in the place the host named (the
+                     composition's palette in the sketch, the composition or idiom in
+                     Composition Initialization). Local is ticked at rest, Global not;
+                     both may be ticked. A host whose submit has its own destination
+                     rule hides the lane (ShowsScopeChoice). The checked handlers are
+                     wired in code, after InitializeComponent, so Local's resting tick
+                     does not fire into controls not yet built. -->
+                <StackPanel x:Name="ScopeLane" Margin="0,8,0,0">
+                    <TextBlock Text="Attribute:" FontSize="11" Foreground="#FF9A9A9A"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <CheckBox x:Name="GlobalAttributeCheck"
+                              Content="Global"
+                              FontSize="11" Foreground="#FF9A9A9A"
+                              VerticalAlignment="Center"
+                              help:HelpCard.Title="Global"
+                              help:HelpCard.Text="Also save the attribute in the system attribute library, for every composition."/>
+                    <CheckBox x:Name="LocalAttributeCheck"
+                              Content="Local" IsChecked="True"
+                              FontSize="11" Foreground="#FF9A9A9A"
+                              Margin="6,0,0,0" VerticalAlignment="Center"
+                              help:HelpCard.Title="Local"
+                              help:HelpCard.Text="Add the attribute to the place the button at the foot of the bar names: the composition, the idiom, or the composition's palette."/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ROW 0: the section captions, each centred over its section, but for
+                 the Attribute column's.
+                 D531 tenth amendment (his order 2026-12-14): the Attribute column's
+                 caption stands at the left edge of the Name box, and the 𝜏Δ Domain(s)
+                 list stands in the same lane, its label to its left, its right edge at
+                 the Name box's right edge. The list is 60 wide, 25% under its 80 until
+                 then: "Attribute", its longest entry, is 44 at this size, and a
+                 DropList's text has 4 at each side. The lane is as tall as the list,
+                 so every caption in the row is centred on that height and the four
+                 read as one line.
+
+                 Time shapes (D456 first amendment, his words 2026-11-29): None,
+                 Attribute or Atoms — no time shape at all, the attribute's own shape
+                 over all of it, or shapes on one or more atoms; the three are mutually
+                 exclusive. The label is U+1D70F, the mathematical italic small tau,
+                 and U+0394, the capital delta, then "Domain(s):" (D531 sixth
+                 amendment; "Time shape:" until then). The list is never greyed by the
+                 tie lock (D444 fourth amendment). -->
+            <Grid x:Name="AttributeTopLane" Grid.Row="0" Grid.Column="0" Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="AttributeCaption" Text="Attribute"
+                           FontSize="11" Foreground="#FFBBBBBB"
+                           VerticalAlignment="Center"/>
+                <StackPanel x:Name="DomainLane" Grid.Column="1"
+                            Orientation="Horizontal" HorizontalAlignment="Right"
+                            Margin="12,0,0,0">
+                    <TextBlock Text="&#x1D70F;&#x0394; Domain(s):" FontSize="11" Foreground="#FF9A9A9A"
+                               VerticalAlignment="Center"/>
+                    <controls:DropList x:Name="TimeShapeTargetList"
+                              Width="60" Height="22" Margin="4,0,0,0"
+                              FontSize="11"
+                              help:HelpCard.Title="Domain(s)"
+                              help:HelpCard.Text="Where the time shape goes: how a value changes over the time the attribute covers.&#10;&#10;**None** — no time shape.&#10;**Attribute** — one shape for the whole attribute, set in &#x1D70F;&#x0394; Shape, under the Sememe box.&#10;**Atoms** — each atom may have its own, set in the Atom column. At least one atom needs one.&#10;**Both** — the atoms' own shapes, and a curve of the attribute's own, from 0.0 to 1.0, that scales all their values at once."/>
+                </StackPanel>
+            </Grid>
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="Symbol Search"
+                       FontSize="11" Foreground="#FFBBBBBB"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,6"/>
+            <!-- The middle section's caption: "Atom", or "Edit Atom: <symbol>", the
+                 symbol in the house highlight color, while an atom of the list is open
+                 in the section to be edited (D456 second and third amendments). Since
+                 D531 sixth amendment (2026-12-06) the attribute's own symbol stands in
+                 the lane at the top, as the Sememe, and the section is the Atom section
+                 alone; until then it was captioned "Attribute Primary Semantic" (D531
+                 first amendment) over that symbol's box, with "Atom" under a line. -->
+            <TextBlock x:Name="AtomSectionTitle" Grid.Row="0" Grid.Column="4" Text="Atom"
+                       FontSize="11" Foreground="#FFBBBBBB"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,6"/>
+            <TextBlock Grid.Row="0" Grid.Column="6" Text="Atoms in this attribute"
+                       FontSize="11" Foreground="#FFBBBBBB"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,6"/>
+
+            <!-- The three vertical lines between the sections, 2 units wide, from the
+                 captions down to the foot of the sections. D531 eighth amendment: while
+                 the symbol list serves the Sememe box, the line between the Attribute
+                 column and Symbol Search is hidden; while it serves the atom's Symbol
+                 box or the Value box, the line between Symbol Search and the Atom
+                 column is (ShowTie). -->
+            <Border x:Name="AttributeSearchLine" Grid.Row="0" Grid.RowSpan="2" Grid.Column="1"
+                    Width="2" Background="#FF555555" HorizontalAlignment="Center"/>
+            <Border x:Name="SearchAtomLine" Grid.Row="0" Grid.RowSpan="2" Grid.Column="3"
+                    Width="2" Background="#FF555555" HorizontalAlignment="Center"/>
+            <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="5"
+                    Width="2" Background="#FF555555" HorizontalAlignment="Center"/>
+
+            <!-- ===================================================================
+                 ROW 1, SECOND FROM THE LEFT: SYMBOL SEARCH — the closed ZySymbol
+                 vocabulary, shared by the three symbol boxes (the attribute's Sememe,
+                 the atom's, and the Value box when the value type is Symbol). The box
+                 the list is tied to FILTERS it live as you type there. Height from the
+                 Atom column.
+                 =================================================================== -->
+            <Grid Grid.Row="1" Grid.Column="2"
+                  VerticalAlignment="Top"
+                  Height="{Binding ActualHeight, ElementName=CentreColumn}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <!-- The Search by lane. Under it the list takes the rest of the
+                     column's height: the Find lane that stood between them from
+                     2026-11-28 (D531 fourth amendment) went on 2026-12-14 (D531 ninth
+                     amendment, his words: "The "Find:" search box controls are no
+                     longer needed. Remove that Lane and increase the height of the
+                     list box"). -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                <!-- D521 first amendment (his order 2026-11-17: "now add the toggle"):
+                     how the Symbol box and the Value box read their text. A two-path
+                     button (D46): Alphabetic the starting state, top edge lit; Groups
+                     the alternate, bottom edge lit (Types until D521 third amendment,
+                     2026-11-21). D531 first amendment (his order
+                     2026-11-19): moved up to stand first, right under the section's
+                     caption, labelled "Search type:", since D531 third amendment
+                     (2026-11-21) "Search by:". Outside the Symbol lane, so a tie
+                     to the Value box never greys it. -->
+                    <TextBlock Text="Search by:"
+                               FontSize="11" Foreground="#FF9A9A9A"
+                               VerticalAlignment="Center"/>
+                    <Button x:Name="SearchModeToggle" Grid.Column="1"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="Alphabetic"
+                            controls:WidestLabelWidth.SecondLabel="Groups"
+                            Content="Alphabetic"
+                            Height="22" FontSize="11" Margin="4,0,0,0"
+                            Click="SearchModeToggle_Click"
+                            help:HelpCard.Title="Search by"
+                            help:HelpCard.Text="How the symbol list is searched.&#10;&#10;**Alphabetic** — by letters of symbol names.&#10;**Groups** — by symbol group."/>
+                </Grid>
+                <!-- While tied the border is 2 wide, as the boxes' frames are (D476);
+                     the 1 of padding at rest is what the wider border takes up, so the
+                     entries stay where they are (code-behind ShowTie). -->
+                <Border x:Name="SymbolListBorder"
+                        Grid.Row="1" BorderBrush="#FF5A5A5A" BorderThickness="1"
+                        Padding="1" Margin="0,6,0,0">
+                    <ListBox x:Name="SymbolList"
+                             Background="{StaticResource ZyWndBackground}" Foreground="White"
+                             BorderThickness="0" FontSize="11"
+                             SelectionChanged="SymbolList_SelectionChanged"
+                             PreviewTextInput="SymbolList_PreviewTextInput"
+                             help:HelpCard.Title="Symbol list"
+                             help:HelpCard.Text="The symbols to choose from, for the Sememe, the atom's Symbol or a Symbol value. Click the box to fill first, then type in it to shorten the list."
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <!-- The house narrow dark scroll bar, in place of the stock
+                             light one. Its style is keyed, so it reaches this list's
+                             own scroll bars by being made their implicit style here. -->
+                        <ListBox.Resources>
+                            <Style TargetType="{x:Type ScrollBar}"
+                                   BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+                        </ListBox.Resources>
+                    </ListBox>
+                </Border>
+            </Grid>
+
+            <!-- ===================================================================
+                 ROW 1, THIRD: ATOM (D531 second amendment; the attribute's own
+                 symbol above it moved to the top lane by the sixth; 160 wide, each
+                 label above its field, by the seventh). The one column sized by its
+                 contents; 240 is its floor. Its name, CentreColumn, is kept from when
+                 it stood in the middle of three.
+                 =================================================================== -->
+            <StackPanel x:Name="CentreColumn" Grid.Row="1" Grid.Column="4"
+                        VerticalAlignment="Top" MinHeight="240">
+                <!-- ATOM — the atom under definition (a bare symbol or a symbol carrying
+                     one typed value) and its submit. -->
+                <StackPanel x:Name="AtomDefinitionColumn">
+                    <!-- The ATOM's own symbol (D533 first amendment, his words 2026-11-19:
+                         the atoms are "a modifier, a parameter or contextualization of the
+                         primary semantic which is the attribute symbol"). The symbol box
+                         above is the attribute's; this one is the atom's. A click or
+                         typing here ties the shared symbol list to this box, framed in
+                         bright blue, as the other two symbol boxes do. -->
+                    <StackPanel x:Name="AtomSymbolLane">
+                        <TextBlock Text="Symbol:"
+                                   FontSize="11" Foreground="#FF9A9A9A"/>
+                        <Grid Margin="0,2,0,0">
+                            <TextBox x:Name="AtomSymbolBox"
+                                     FontSize="11"
+                                     Background="Black" Foreground="White"
+                                     BorderBrush="#FF5A5A5A" Padding="4,2"
+                                     help:HelpCard.Title="Atom symbol"
+                                     help:HelpCard.Text="The atom's symbol, chosen from the Symbol Search list. It refines the attribute's Sememe."
+                                     PreviewMouseLeftButtonDown="AtomSymbolBox_PreviewMouseLeftButtonDown"
+                                     TextChanged="AtomSymbolBox_TextChanged"/>
+                            <Border x:Name="AtomSymbolBoxHighlight"
+                                    BorderBrush="#FF1E90FF" BorderThickness="2"
+                                    IsHitTestVisible="False" Visibility="Collapsed"/>
+                        </Grid>
+                    </StackPanel>
+    
+                    <!-- The atom-entry controls — the value choice below and the Add
+                         Atom submit — act on the atom's chosen symbol, so they stay
+                         inactive until one is chosen in the box above (code-behind
+                         enables them on the choice and disables them again if it goes
+                         away). -->
+                    <StackPanel x:Name="ValueChoicePanel" IsEnabled="False" Margin="0,8,0,0">
+                        <!-- The atom's own time shape (D456 first amendment): None,
+                             Constant or Curve, lit only while the attribute's 𝜏Δ
+                             Domain(s) reads Atoms (the code sets the list's own IsEnabled;
+                             the lane around it is what the tie's lock greys, D444 second
+                             amendment). Constant or Curve checks Carries a value, and
+                             Curve shortens the value types to the two ranges, as the
+                             attribute's own shape does (D456 fifth amendment).
+                             D531 tenth amendment (his order 2026-12-14): first under the
+                             Symbol box, above Carries a value (under it until then),
+                             labelled "𝜏Δ Shape:" ("Time shape:" until then), and 56 wide,
+                             30% under its 80 until then, as the attribute's own. -->
+                        <StackPanel x:Name="AtomShapeLane">
+                            <TextBlock Text="&#x1D70F;&#x0394; Shape:"
+                                       FontSize="11" Foreground="#FF9A9A9A"/>
+                            <controls:DropList x:Name="AtomShapeCombo"
+                                               Width="56" Height="22" FontSize="11"
+                                               Margin="0,2,0,0" HorizontalAlignment="Left"
+                                               help:HelpCard.Title="The atom's time shape"
+                                               help:HelpCard.Text="The atom's own time shape.&#10;&#10;**None** — no time shape.&#10;**Constant** — the value stays the same throughout.&#10;**Curve** — the value follows a curve drawn in the Sketch, between the low and high ends of the atom's range. Drag the curve's end points there to set where it starts and ends."/>
+                        </StackPanel>
+
+                        <!-- The check box's own IsEnabled is set by the code (MIDI locks
+                             it); the lane around it is what the tie's lock greys out
+                             (D444 second amendment), so the two never fight. -->
+                        <Border x:Name="HasValueLane" Margin="0,8,0,0">
+                            <CheckBox x:Name="HasValueCheck"
+                                      Content="Carries a value"
+                                      FontSize="11" Foreground="#FF9A9A9A"
+                                      help:HelpCard.Title="Carries a value"
+                                      help:HelpCard.Text="Tick if the atom has a value as well as its symbol."
+                                      Checked="HasValueCheck_Changed"
+                                      Unchecked="HasValueCheck_Changed"/>
+                        </Border>
+    
+                        <!-- Always present, disabled until the box is checked, so
+                             checking it never shifts anything below. -->
+                        <StackPanel x:Name="ValuePanel" Margin="0,8,0,0"
+                                    IsEnabled="{Binding IsChecked, ElementName=HasValueCheck}">
+                            <!-- "Value type:", not "Type:" (D531 (3)): the attribute's own
+                                 Type stood in the lane at the top then (until D394 fifth
+                                 amendment), and two lanes both called Type read as one. -->
+                            <StackPanel x:Name="ValueTypeLane">
+                                <TextBlock Text="Value type:"
+                                           Style="{StaticResource ValueEntryLabel}"
+                                           FontSize="11" Foreground="#FF9A9A9A"/>
+                                <!-- The house DropList, its entries in his order of
+                                     2026-11-04 (D442): Asset first, then the numbers and
+                                     their ranges, boolean, Symbol, String. These names are
+                                     what an atom stores as its value type. -->
+                                <!-- 100 wide: "doubleRange", its longest entry, and the
+                                     chevron. -->
+                                <controls:DropList x:Name="ValueTypeCombo"
+                                                   Width="100" Height="22" FontSize="11"
+                                                   Margin="0,2,0,0" HorizontalAlignment="Left"
+                                                   help:HelpCard.Title="Value type"
+                                                   help:HelpCard.Text="The kind of value the atom carries.&#10;&#10;**Asset** — an asset, picked with Select Asset.&#10;**int64** — a whole number.&#10;**int64Range** — a low and a high whole number.&#10;**double** — any number, fractions allowed.&#10;**doubleRange** — a low and a high number.&#10;**boolean** — True or False.&#10;**Symbol** — a symbol from the Symbol Search list.&#10;**String** — any text."
+                                                   SelectionChanged="ValueTypeCombo_SelectionChanged">
+                                    <ComboBoxItem Content="Asset"/>
+                                    <ComboBoxItem Content="int64"/>
+                                    <ComboBoxItem Content="int64Range"/>
+                                    <ComboBoxItem Content="double"/>
+                                    <ComboBoxItem Content="doubleRange"/>
+                                    <ComboBoxItem Content="boolean"/>
+                                    <ComboBoxItem Content="Symbol"/>
+                                    <ComboBoxItem Content="String"/>
+                                </controls:DropList>
+                            </StackPanel>
+                            <StackPanel x:Name="ValueLane" Margin="0,8,0,0">
+                                <TextBlock Text="Value:"
+                                           Style="{StaticResource ValueEntryLabel}"
+                                           FontSize="11" Foreground="#FF9A9A9A"/>
+                                <!-- One entry per value type, all stacked in the same cell
+                                     with only the chosen type's showing, so switching type
+                                     never shifts anything below. -->
+                                <Grid Margin="0,2,0,0">
+                                    <!-- With the value type Symbol, this box finds a symbol the
+                                         way the Symbol: box does (D444, first amendment): a
+                                         click or typing ties the symbol list to it, framed in
+                                         bright blue; a click in the list, or a whole name
+                                         typed, chooses; the first button after ends the tie. -->
+                                    <TextBox x:Name="ValueBox"
+                                             Style="{StaticResource ValueEntryBox}"
+                                             FontSize="11"
+                                             Background="Black" Foreground="White"
+                                             BorderBrush="#FF5A5A5A" Padding="4,2"
+                                             help:HelpCard.Title="Value"
+                                             help:HelpCard.Text="The atom's value, of the kind set in Value type. A Symbol value is chosen from the Symbol Search list."
+                                             PreviewMouseLeftButtonDown="ValueBox_PreviewMouseLeftButtonDown"
+                                             TextChanged="ValueBox_TextChanged"/>
+                                    <Border x:Name="ValueBoxHighlight"
+                                            BorderBrush="#FF1E90FF" BorderThickness="2"
+                                            IsHitTestVisible="False" Visibility="Collapsed"/>
+                                    <!-- A DropList since 2026-11-21 (D491 first amendment);
+                                         80 wide since D531 seventh amendment, "False" and
+                                         the chevron with room to spare (as wide as the
+                                         Value box it stands in for until then). -->
+                                    <controls:DropList x:Name="BoolValueCombo"
+                                              Width="80" HorizontalAlignment="Left"
+                                              Height="22" FontSize="11" Visibility="Collapsed"
+                                              ToolTip="Pick True or False as the value of the atom being entered">
+                                        <ComboBoxItem Content="True"/>
+                                        <ComboBoxItem Content="False"/>
+                                    </controls:DropList>
+                                    <!-- Both ends of a range, in the order they are written:
+                                         the low end, then the high end. Both types of range
+                                         use this one pair; which one is entered is the
+                                         chosen type's business, not the entry's. -->
+                                    <Grid x:Name="RangePanel" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="RangeLowBox" Grid.Column="0"
+                                                 Style="{StaticResource ValueEntryBox}"
+                                                 FontSize="11"
+                                                 Background="Black" Foreground="White"
+                                                 BorderBrush="#FF5A5A5A" Padding="4,2"
+                                                 help:HelpCard.Title="Range, low end"
+                                                 help:HelpCard.Text="The lowest value of the range. For a Curve, the bottom of its lane in the Sketch."/>
+                                        <TextBlock Grid.Column="1" Text=" to "
+                                                   Style="{StaticResource ValueEntryLabel}"
+                                                   FontSize="11" Foreground="#FF9A9A9A"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBox x:Name="RangeHighBox" Grid.Column="2"
+                                                 Style="{StaticResource ValueEntryBox}"
+                                                 FontSize="11"
+                                                 Background="Black" Foreground="White"
+                                                 BorderBrush="#FF5A5A5A" Padding="4,2"
+                                                 help:HelpCard.Title="Range, high end"
+                                                 help:HelpCard.Text="The highest value of the range. For a Curve, the top of its lane in the Sketch."/>
+                                    </Grid>
+                                    <!-- An asset is not typed in: the button opens the asset
+                                         picker over this window, and the picked asset's name
+                                         shows in the name lane below this one. -->
+                                    <DockPanel x:Name="AssetPanel" Visibility="Collapsed">
+                                        <Button x:Name="SelectAssetButton" DockPanel.Dock="Left"
+                                                Content="Select Asset"
+                                                Style="{StaticResource HouseButton}"
+                                                FontSize="11" Padding="6,2"
+                                                help:HelpCard.Title="Select Asset"
+                                                help:HelpCard.Text="Picks the asset the atom carries: double-click one in the main window's Assets panel. The atom keeps a copy of the asset as it is now; later changes to the asset do not reach it."
+                                                Click="SelectAssetButton_Click"/>
+                                    </DockPanel>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- The picked asset's name, in its own lane below the
+                                 Select Asset lane (shown only for the Asset value
+                                 type). The box spans the column's full width and is
+                                 extended downward, with the name wrapping inside it. -->
+                            <Border x:Name="AssetNameLane" Visibility="Collapsed"
+                                    Margin="0,6,0,0" MinHeight="40"
+                                    Background="Black" BorderBrush="#FF5A5A5A"
+                                    BorderThickness="1">
+                                <TextBlock x:Name="ChosenAssetText"
+                                           Text="None chosen"
+                                           Style="{StaticResource ValueEntryLabel}"
+                                           Margin="4,2,4,2"
+                                           FontSize="11" Foreground="#FF9A9A9A"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+    
+                    <!-- Adds the entered atom to the attribute being built. The button's
+                         own IsEnabled follows the chosen symbol (it shows dimmed until a
+                         symbol is chosen); the lane around it is what the tie's lock
+                         greys out (D444 second amendment). -->
+                    <!-- While an atom of the list is open to be edited (D456 second
+                         and third amendments), the button reads "Apply Edits" and a
+                         second one, "Discard Edits", stands beside it (under it, should
+                         the two not fit the column's 160). -->
+                    <Border x:Name="AddAtomLane">
+                        <WrapPanel Orientation="Horizontal">
+                            <Button x:Name="AddAtomToAttributeButton"
+                                    Content="Add Atom to Attribute"
+                                    Style="{StaticResource HouseButton}"
+                                    HorizontalAlignment="Left"
+                                    FontSize="11" Padding="6,4"
+                                    Margin="0,10,0,0"
+                                    IsEnabled="False"
+                                    help:HelpCard.Title="Add Atom to Attribute"
+                                    help:HelpCard.Text="Adds the atom to the list at the right. An atom not added is not part of the attribute."
+                                    Click="AddAtomToAttributeButton_Click"/>
+                            <Button x:Name="DiscardEditsButton"
+                                    Content="Discard Edits"
+                                    Style="{StaticResource HouseButton}"
+                                    FontSize="11" Padding="6,4"
+                                    Margin="6,10,0,0"
+                                    Visibility="Collapsed"
+                                    help:HelpCard.Title="Discard Edits"
+                                    help:HelpCard.Text="Drops the changes to the atom being edited."
+                                    Click="DiscardEditsButton_Click"/>
+                        </WrapPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ===================================================================
+                 ROW 1, RIGHT: ATOMS IN THIS ATTRIBUTE — the arrows and minus, and
+                 the list. Height from the Atom column (Top, NOT the default
+                 stretch, or the panel bound to reports the whole row's height
+                 instead of its content's).
+                 =================================================================== -->
+            <Grid x:Name="AtomListColumn" Grid.Row="1" Grid.Column="6"
+                  VerticalAlignment="Top"
+                  Height="{Binding ActualHeight, ElementName=CentreColumn}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <!-- The arrows move the selected atom up or down the list, matching
+                     the channel list's own up/down pair. -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal">
+                    <Button x:Name="MoveAtomUpButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Width="18" Height="18" Padding="0"
+                            help:HelpCard.Title="Move the atom up"
+                            help:HelpCard.Text="Moves the selected atom up one line. Ctrl+Z undoes it."
+                            Click="MoveAtomUpButton_Click">
+                        <TextBlock Text="&#x2191;" FontSize="11" />
+                    </Button>
+                    <Button x:Name="MoveAtomDownButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Width="18" Height="18" Padding="0" Margin="4,0,0,0"
+                            help:HelpCard.Title="Move the atom down"
+                            help:HelpCard.Text="Moves the selected atom down one line. Ctrl+Z undoes it."
+                            Click="MoveAtomDownButton_Click">
+                        <TextBlock Text="&#x2193;" FontSize="11" />
+                    </Button>
+                    <!-- Deletes every selected atom on the click, with no
+                         confirmation asked. Same size and resting face as the two
+                         arrows; red border and red sign under the cursor. -->
+                    <Button x:Name="DeleteAtomButton"
+                            Style="{StaticResource DeleteAtomIconButton}"
+                            Width="18" Height="18" Padding="0" Margin="4,0,0,0"
+                            help:HelpCard.Title="Remove the selected atoms"
+                            help:HelpCard.Text="Removes the selected atoms without asking. Ctrl+Z brings them back."
+                            Click="DeleteAtomButton_Click">
+                        <TextBlock Text="&#x2212;" FontSize="11" />
+                    </Button>
+                </StackPanel>
+                <Border Grid.Row="1" BorderBrush="#FF5A5A5A" BorderThickness="1"
+                        Margin="0,6,0,0">
+                    <!-- Extended selection: click picks one atom, Shift+click picks
+                         the run from the last one to this one, Ctrl+click adds or
+                         removes a single atom from the picking. The minus button
+                         deletes every atom picked. -->
+                    <ListBox x:Name="PendingList"
+                             Background="{StaticResource ZyWndBackground}" Foreground="White"
+                             BorderThickness="0" FontSize="11"
+                             SelectionMode="Extended"
+                             DisplayMemberPath="DisplayText"
+                             MouseDoubleClick="PendingList_MouseDoubleClick"
+                             help:HelpCard.Title="Atoms in this attribute"
+                             help:HelpCard.Text="The attribute's atoms, in order. Double-click one to change it in the Atom column."
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <!-- Its own plain template: the stock one paints a disabled
+                             list white, and the list is greyed out while the symbol
+                             list is tied (D444 second amendment). Disabled, its
+                             entries dim and its background stays dark. -->
+                        <!-- The house narrow dark scroll bar (D554), as on the
+                             symbol list. -->
+                        <ListBox.Resources>
+                            <Style TargetType="{x:Type ScrollBar}"
+                                   BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+                        </ListBox.Resources>
+                        <ListBox.Template>
+                            <ControlTemplate TargetType="ListBox">
+                                <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        SnapsToDevicePixels="True">
+                                    <ScrollViewer Focusable="False"
+                                                  Padding="{TemplateBinding Padding}">
+                                        <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </ControlTemplate>
+                        </ListBox.Template>
+                    </ListBox>
+                </Border>
+            </Grid>
+
+        </Grid>
+
+            <!-- ROW 1 of the outer grid: the line under the sections, 2 units, the
+                 dividers' gray and their thickness (measured on his screen
+                 2026-12-14: every one of the four lines 4 screen pixels, at 225%).
+                 It runs the control's whole width, so where a host stretches the
+                 control across a drop bar it meets the bar's edges (D531 ninth
+                 amendment). -->
+            <Border x:Name="SectionsFootLine" Grid.Row="1" Height="2"
+                    Background="#FF555555" Margin="0,8,0,0"/>
+
+            <!-- ROW 2 of the outer grid: a grid of the sections' width, so the
+                 buttons' right edge stays under the right edge of the sections. -->
+        <Grid Grid.Row="2" HorizontalAlignment="Center" Margin="10,0"
+              Width="{Binding ActualWidth, ElementName=SectionsGrid}">
+            <!-- The finishing buttons together, right-aligned, in a strip
+                 across the foot of the whole control (D531 (4); D531 second amendment
+                 moved them out from under the atom list, too narrow for them now).
+                 "Add attribute to …" submits the whole attribute — its name, Sememe,
+                 Domain(s) and atoms — and leaves the drawer open for the next;
+                 its caption is finished by whoever hosts this control ("…to
+                 Composition", "…to Idiom", "…to Palette"). OK submits the same way and
+                 asks the host to roll the drawer shut; Cancel discards the entry in
+                 progress and asks the same. The name OkCancelColumn is kept from when
+                 OK and Cancel stood in a column of their own at the far right. -->
+            <StackPanel x:Name="OkCancelColumn"
+                        Orientation="Horizontal" HorizontalAlignment="Right"
+                        Margin="0,8,0,0">
+                <!-- Clear (D444 third amendment, his order 2026-11-28): empties the
+                     whole entry for a fresh start, the editor staying open. It and
+                     Cancel are never greyed out; both ask first when something entered
+                     would be lost. Not offered while an existing attribute is open for
+                     changing. Set apart from the submits by a wider gap. -->
+                <Button x:Name="ClearEntryButton"
+                        Content="Clear"
+                        Style="{StaticResource HouseButton}"
+                        MinWidth="56" Margin="0,0,24,0"
+                        FontSize="11" Padding="6,4"
+                        Click="ClearEntryButton_Click"
+                        help:HelpCard.Title="Clear"
+                        help:HelpCard.Text="Empties the editor to start again. Nothing already added is touched."/>
+                <Button x:Name="AddAttributeToButton"
+                        Content="Add attribute to"
+                        Style="{StaticResource HouseButton}"
+                        FontSize="11" Padding="6,4"
+                        Click="AddAttributeToButton_Click"/>
+                <Button x:Name="OkButton"
+                        Content="OK"
+                        Style="{StaticResource HouseButton}"
+                        MinWidth="56" Margin="6,0,0,0"
+                        FontSize="11" Padding="6,4"
+                        ToolTip="Add the attribute defined here to its destination and close this drawer"
+                        Click="OkButton_Click"/>
+                <Button x:Name="CancelButton"
+                        Content="Cancel"
+                        Style="{StaticResource HouseButton}"
+                        MinWidth="56" Margin="6,0,0,0"
+                        FontSize="11" Padding="6,4"
+                        ToolTip="Discard the entry and close, asking first if work would be lost"
+                        Click="CancelButton_Click"/>
+            </StackPanel>
+        </Grid>
+        </Grid>
+    </Border>
+</UserControl>

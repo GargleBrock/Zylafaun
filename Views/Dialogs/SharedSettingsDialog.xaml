@@ -1,0 +1,431 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.SharedSettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Settings"
+        Height="420" Width="520"
+        WindowStartupLocation="CenterOwner"
+        ContentBackground="#FF1E1E1E"
+        TitleBarBackground="#FF101010">
+
+    <dialogs:DialogLiteWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/ScrollBarStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#3F3F46"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#3F3F46"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+        </ResourceDictionary>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" FontSize="16" FontWeight="Bold" Text="Settings" Margin="0,0,0,10"/>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+            </ScrollViewer.Resources>
+            <StackPanel>
+                <!-- Composition Defaults -->
+                <TextBlock Text="Composition Defaults" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="80"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Default tempo (BPM)" VerticalAlignment="Center" Margin="0"/>
+                    <TextBox Grid.Column="1" x:Name="DefaultTempoTextBox" VerticalAlignment="Center"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="80"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Playback frames / second" VerticalAlignment="Center" Margin="0"/>
+                    <controls:DropList Grid.Column="1" x:Name="PlaybackFpsCombo" VerticalAlignment="Center">
+                        <ComboBoxItem Content="24"/>
+                        <ComboBoxItem Content="30"/>
+                        <ComboBoxItem Content="100"/>
+                    </controls:DropList>
+                </Grid>
+
+                <!-- D501 (his order 2026-11-13): the unit a tempo is shown in, a column of
+                     radio buttons; a later idiom's unit is one more button at the foot. -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Tempo shown as" VerticalAlignment="Top" Margin="0"
+                           help:HelpCard.Title="Tempo shown as"
+                           help:HelpCard.Text="Picks the unit a tempo is shown in. It changes how the tempo reads, never the tempo itself.&#10;&#10;Beats per minute: crotchets a minute, as 150 BPM.&#10;Milliseconds per crotchet: how long one crotchet lasts, as 400 ms.&#10;&#10;Today it sets the reading at the right of the Crotchet slider at the top of the Solesmes and Semiological rhythm tuning pages. The Pseudo-metric and Free Metric page shows both, the milliseconds with the beats per minute under them. The choice is kept between sessions."/>
+                    <StackPanel Grid.Column="1" x:Name="TempoUnitColumn">
+                        <RadioButton x:Name="TempoUnitBpmRadio" GroupName="TempoUnit" Content="Beats per minute"
+                                     Foreground="#D4D4D4" Margin="0,2,0,4"
+                                     help:HelpCard.Title="Beats per minute"
+                                     help:HelpCard.Text="A tempo is shown as crotchets a minute: 150 BPM. Takes effect on OK."/>
+                        <RadioButton x:Name="TempoUnitMillisecondsRadio" GroupName="TempoUnit" Content="Milliseconds per crotchet"
+                                     Foreground="#D4D4D4" Margin="0,0,0,4"
+                                     help:HelpCard.Title="Milliseconds per crotchet"
+                                     help:HelpCard.Text="A tempo is shown as how long one crotchet lasts: 400 ms. Takes effect on OK."/>
+                    </StackPanel>
+                </Grid>
+
+                <Separator Background="#3F3F46" Margin="0,0,0,10"/>
+
+                <!-- Piano Roll -->
+                <TextBlock Text="Piano Roll" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Beat line opacity" VerticalAlignment="Center" Margin="0"/>
+                    <controls:ZySlider Grid.Column="1"
+                            x:Name="BeatLineOpacitySlider"
+                            Minimum="0"
+                            Maximum="100"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="False"
+                            Slider.ValueChanged="BeatLineOpacitySlider_ValueChanged"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2"
+                               x:Name="BeatLineOpacityValueText"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Text="35%"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="B/C line brightness" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="B/C line brightness"
+                           help:HelpCard.Text="Acts on the horizontal line drawn between each B lane and the C lane above it in the piano roll's note lanes — one of the only two lane-boundary lines the lanes carry.&#10;&#10;The slider sets the line's brightness, 0 (black, invisible on a black lane edge) to 100 (white). The value takes effect when you press OK and applies the next time the lanes draw. The 'Line dimming, short lanes' slider below additionally dims this line as the lanes get shorter."/>
+                    <controls:ZySlider Grid.Column="1"
+                            help:HelpCard.Title="B/C line brightness"
+                            help:HelpCard.Text="Acts on the horizontal line drawn between each B lane and the C lane above it in the piano roll's note lanes — one of the only two lane-boundary lines the lanes carry.&#10;&#10;The slider sets the line's brightness, 0 (black, invisible on a black lane edge) to 100 (white). The value takes effect when you press OK and applies the next time the lanes draw. The 'Line dimming, short lanes' slider below additionally dims this line as the lanes get shorter."
+                            x:Name="BCBoundaryLineBrightnessSlider"
+                            Minimum="0"
+                            Maximum="100"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="False"
+                            Slider.ValueChanged="BoundaryLineSlider_ValueChanged"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2"
+                               x:Name="BCBoundaryLineBrightnessValueText"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Text="78%"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="E/F line brightness" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="E/F line brightness"
+                           help:HelpCard.Text="Acts on the horizontal line drawn between each E lane and the F lane above it in the piano roll's note lanes — one of the only two lane-boundary lines the lanes carry.&#10;&#10;The slider sets the line's brightness, 0 (black, invisible on a black lane edge) to 100 (white). The value takes effect when you press OK and applies the next time the lanes draw. The 'Line dimming, short lanes' slider below additionally dims this line as the lanes get shorter."/>
+                    <controls:ZySlider Grid.Column="1"
+                            help:HelpCard.Title="E/F line brightness"
+                            help:HelpCard.Text="Acts on the horizontal line drawn between each E lane and the F lane above it in the piano roll's note lanes — one of the only two lane-boundary lines the lanes carry.&#10;&#10;The slider sets the line's brightness, 0 (black, invisible on a black lane edge) to 100 (white). The value takes effect when you press OK and applies the next time the lanes draw. The 'Line dimming, short lanes' slider below additionally dims this line as the lanes get shorter."
+                            x:Name="EFBoundaryLineBrightnessSlider"
+                            Minimum="0"
+                            Maximum="100"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="False"
+                            Slider.ValueChanged="BoundaryLineSlider_ValueChanged"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2"
+                               x:Name="EFBoundaryLineBrightnessValueText"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Text="78%"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Line dimming, short lanes" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="Line dimming, short lanes"
+                           help:HelpCard.Text="Acts on both lane-boundary lines above (B/C and E/F) in the piano roll's note lanes, together.&#10;&#10;The slider sets how much of its set brightness each line loses as the lanes get shorter: 0 keeps full brightness at every lane height; 100 fades the lines to invisible at the minimum lane height. In between, the lines dim gradually as the lanes shrink. The value takes effect when you press OK and applies the next time the lanes draw."/>
+                    <controls:ZySlider Grid.Column="1"
+                            help:HelpCard.Title="Line dimming, short lanes"
+                            help:HelpCard.Text="Acts on both lane-boundary lines above (B/C and E/F) in the piano roll's note lanes, together.&#10;&#10;The slider sets how much of its set brightness each line loses as the lanes get shorter: 0 keeps full brightness at every lane height; 100 fades the lines to invisible at the minimum lane height. In between, the lines dim gradually as the lanes shrink. The value takes effect when you press OK and applies the next time the lanes draw."
+                            x:Name="BoundaryLineDimmingSlider"
+                            Minimum="0"
+                            Maximum="100"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="False"
+                            Slider.ValueChanged="BoundaryLineSlider_ValueChanged"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2"
+                               x:Name="BoundaryLineDimmingValueText"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Text="55%"/>
+                </Grid>
+
+                <Separator Background="#3F3F46" Margin="0,0,0,10"/>
+
+                <!-- Meter / Accent Map -->
+                <TextBlock Text="Meter / Accent Map" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Accent level line opacity" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="Accent level line opacity"
+                           help:HelpCard.Text="Acts on the horizontal reference lines drawn across the Meter dialog's accent bar chart, one line per accent level in that level's colour.&#10;&#10;The slider sets how visible those lines are, 0 (invisible) to 100 (fully opaque). The value takes effect when you press OK and applies the next time the Meter dialog draws its chart."/>
+                    <controls:ZySlider Grid.Column="1"
+                            help:HelpCard.Title="Accent level line opacity"
+                            help:HelpCard.Text="Acts on the horizontal reference lines drawn across the Meter dialog's accent bar chart, one line per accent level in that level's colour.&#10;&#10;The slider sets how visible those lines are, 0 (invisible) to 100 (fully opaque). The value takes effect when you press OK and applies the next time the Meter dialog draws its chart."
+                            x:Name="AccentLineOpacitySlider"
+                            Minimum="0"
+                            Maximum="100"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="False"
+                            Slider.ValueChanged="AccentLineOpacitySlider_ValueChanged"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2"
+                               x:Name="AccentLineOpacityValueText"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Text="35%"/>
+                </Grid>
+
+                <Separator Background="#3F3F46" Margin="0,0,0,10"/>
+
+                <!-- D568 (his order 2026-12-05): how often bar numbers appear, in the Notation's
+                     span lane and, with the box ticked, in the piano roll's bar-number lane. -->
+                <TextBlock Text="Notation" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="180"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Bar numbers" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="Bar numbers"
+                           help:HelpCard.Text="Picks how often a bar number is written in the white span lane above each line of the Notation.&#10;&#10;Every bar: each bar has its number.&#10;Every 2nd, 4th, 5th or 10th bar: bar 1, then each bar whose number is a multiple of 2, 4, 5 or 10.&#10;First bar of each line: only the bar that begins a line.&#10;&#10;The choice takes effect on OK and is kept between sessions."/>
+                    <controls:DropList Grid.Column="1" x:Name="BarNumberIntervalList" VerticalAlignment="Center"
+                                       help:HelpCard.Title="Bar numbers"
+                                       help:HelpCard.Text="Picks how often a bar number is written in the white span lane above each line of the Notation.&#10;&#10;Every bar: each bar has its number.&#10;Every 2nd, 4th, 5th or 10th bar: bar 1, then each bar whose number is a multiple of 2, 4, 5 or 10.&#10;First bar of each line: only the bar that begins a line.&#10;&#10;The choice takes effect on OK and is kept between sessions."/>
+                </Grid>
+                <CheckBox x:Name="BarNumbersInPianoRollCheck"
+                          Content="Also in the piano roll"
+                          help:HelpCard.Title="Bar numbers also in the piano roll"
+                          help:HelpCard.Text="Acts on the bar numbers in the piano roll's bar-number lane, above its notes.&#10;&#10;Checked: the roll writes its bar numbers as often as the Bar numbers list above says. Under 'First bar of each line' the roll, which has no lines, still numbers every bar.&#10;Unchecked, the default: the roll numbers every bar, as before.&#10;&#10;Zoomed out to the map, the roll keeps its own numbering, bar 1 and every 10th bar, either way. Takes effect on OK."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+                <!-- D552 sixth amendment (his words 2026-12-11: "The alto should really have a
+                     C clef, but some people have problems with that. Can we make that an option
+                     in settings?"). Off as shipped. -->
+                <CheckBox x:Name="AltoVoiceInAltoClefCheck"
+                          Content="Alto voices in the alto clef"
+                          help:HelpCard.Title="Alto voices in the alto clef"
+                          help:HelpCard.Text="Checked: in the Notation, a part named Alto, Contralto, Altus or Countertenor begins in the alto clef. Unchecked, the default: it begins in the treble clef, or the treble clef with an 8 below if its range needs that.&#10;&#10;Takes effect on OK and is kept between sessions."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+
+                <Separator Background="#3F3F46" Margin="0,0,0,10"/>
+
+                <!-- Editing -->
+                <TextBlock Text="Editing" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <CheckBox x:Name="MonophonicMovePromptCheck"
+                          Content="Prompt (Write / Shift Right) when moving notes onto other notes on a monophonic channel"
+                          help:HelpCard.Title="Move-onto-notes prompt"
+                          help:HelpCard.Text="Acts on drag-to-move drops in the piano roll, on monophonic channels only.&#10;&#10;Checked, the default: dropping a note onto existing notes raises the Write / Shift Right menu so you choose what happens. Unchecked: the drop just writes, overwriting whatever it lands on.&#10;&#10;Pure rests and artifacts in the drop span never raise the prompt either way."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+                <CheckBox x:Name="KeepEmptyBarsAfterLastNoteCheck"
+                          Content="Keep the empty bars after the last note when a composition is saved"
+                          help:HelpCard.Title="Empty bars after the last note"
+                          help:HelpCard.Text="Acts when a composition is saved (File ▸ Save or Save As).&#10;&#10;Every save first tidies the bar where the last note of the piece ends: on every voice, the time after that voice's last note becomes rest, up to the bar line, so the piece ends at a bar line.&#10;&#10;Unchecked, the default: the empty bars after that bar are removed. A bar after it that holds anything but rests and artifacts (a key or tempo change, a slur) is kept, with every bar before it.&#10;Checked: the bars after it are kept as they are.&#10;&#10;Ctrl+Z after the save undoes the tidy. Melody assets are not affected: their save already ends them at their last note."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+
+                <Separator Background="#3F3F46" Margin="0,0,0,10"/>
+
+                <!-- Chant Generation -->
+                <TextBlock Text="Chant Generation" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <CheckBox x:Name="UseDuctusPipelineCheck"
+                          Content="Use Ductus chant generation pipeline (experimental)"
+                          help:HelpCard.Title="Ductus pipeline switch"
+                          help:HelpCard.Text="Acts on chant generation in the Diatonic Modal Monophony Studio.&#10;&#10;Checked: generation routes through the new Ductus pipeline. The pipeline is not yet wired end to end and currently throws on use.&#10;&#10;Unchecked, the default: the legacy formula pipeline generates, as before. Leave it unchecked unless you are testing the Ductus work."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Expose thirds" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="Expose thirds"
+                           help:HelpCard.Text="Acts on the Ductus elaboration in chant generation.&#10;&#10;The value is the percentage chance that an otherwise permitted leap of a THIRD stays audibly exposed instead of being smoothed into stepwise motion. Higher values give a more disjunct, leap-driven line; lower values a smoother, conjunct one.&#10;&#10;Takes effect on the next generation after OK."/>
+                    <controls:ZySlider Grid.Column="1"
+                            help:HelpCard.Title="Expose thirds"
+                            help:HelpCard.Text="Acts on the Ductus elaboration in chant generation.&#10;&#10;The value is the percentage chance that an otherwise permitted leap of a THIRD stays audibly exposed instead of being smoothed into stepwise motion. Higher values give a more disjunct, leap-driven line; lower values a smoother, conjunct one.&#10;&#10;Takes effect on the next generation after OK."
+                            x:Name="DuctusThirdLeapFrequencySlider"
+                            Minimum="0"
+                            Maximum="100"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="False"
+                            Slider.ValueChanged="DuctusLeapFrequencySlider_ValueChanged"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2"
+                               x:Name="DuctusThirdLeapFrequencyValueText"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"
+                               Text="65%"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Expose fourths" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="Expose fourths"
+                           help:HelpCard.Text="Acts on the Ductus elaboration in chant generation.&#10;&#10;The value is the percentage chance that an otherwise permitted leap of a FOURTH stays audibly exposed instead of being smoothed into stepwise motion. Higher values give a more disjunct, leap-driven line; lower values a smoother, conjunct one.&#10;&#10;Takes effect on the next generation after OK."/>
+                    <controls:ZySlider Grid.Column="1"
+                            help:HelpCard.Title="Expose fourths"
+                            help:HelpCard.Text="Acts on the Ductus elaboration in chant generation.&#10;&#10;The value is the percentage chance that an otherwise permitted leap of a FOURTH stays audibly exposed instead of being smoothed into stepwise motion. Higher values give a more disjunct, leap-driven line; lower values a smoother, conjunct one.&#10;&#10;Takes effect on the next generation after OK."
+                            x:Name="DuctusFourthLeapFrequencySlider"
+                            Minimum="0"
+                            Maximum="100"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="False"
+                            Slider.ValueChanged="DuctusLeapFrequencySlider_ValueChanged"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2"
+                               x:Name="DuctusFourthLeapFrequencyValueText"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"
+                               Text="20%"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="80"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Post-leap opposite steps" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="Post-leap opposite steps"
+                           help:HelpCard.Text="Acts on the Ductus elaboration in chant generation.&#10;&#10;After any exposed leap, another leap is suppressed until the line has moved by this many steps in the opposite direction, so melismatic passages stay stepwise. An integer 0 to 8; takes effect on the next generation after OK."/>
+                    <TextBox Grid.Column="1" x:Name="DuctusPostLeapOppositeStepsTextBox" VerticalAlignment="Center"
+                             help:HelpCard.Title="Post-leap opposite steps"
+                             help:HelpCard.Text="Acts on the Ductus elaboration in chant generation.&#10;&#10;After any exposed leap, another leap is suppressed until the line has moved by this many steps in the opposite direction, so melismatic passages stay stepwise. An integer 0 to 8; takes effect on the next generation after OK."/>
+                </Grid>
+
+                <Separator Background="#3F3F46" Margin="0,0,0,10"/>
+
+                <!-- Sketch -->
+                <TextBlock Text="Sketch" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="80"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Minimum section width" VerticalAlignment="Center" Margin="0"
+                           help:HelpCard.Title="Minimum section width"
+                           help:HelpCard.Text="Acts on the sketch window's form timeline.&#10;&#10;The value is the smallest width in pixels a section block may shrink to, whatever its weight or the current zoom, so low-weight sections stay readable and clickable. An integer 20 to 300; applies the next time the timeline lays out after OK."/>
+                    <TextBox Grid.Column="1" x:Name="SketchMinSectionWidthTextBox" VerticalAlignment="Center"
+                             help:HelpCard.Title="Minimum section width"
+                             help:HelpCard.Text="Acts on the sketch window's form timeline.&#10;&#10;The value is the smallest width in pixels a section block may shrink to, whatever its weight or the current zoom, so low-weight sections stay readable and clickable. An integer 20 to 300; applies the next time the timeline lays out after OK."/>
+                </Grid>
+
+                <Separator Background="#3F3F46" Margin="0,10,0,10"/>
+
+                <!-- Maintenance -->
+                <TextBlock Text="Maintenance" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <Button x:Name="ClearMetersButton" Content="Delete system meters" Click="ClearMeters_Click"
+                        help:HelpCard.Title="Delete system meters"
+                        help:HelpCard.Text="Acts on the System Meter resources saved on this machine — NOT the meters inside any open composition.&#10;&#10;A confirmation is asked first; on Yes, every saved System Meter and meter map is deleted. This cannot be undone."
+                        HorizontalAlignment="Left" Height="24" FontSize="12" Padding="10,0"/>
+
+                <Separator Background="#3F3F46" Margin="0,12,0,10"/>
+
+                <!-- Notifications -->
+                <TextBlock Text="Notifications" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <CheckBox x:Name="NotifyOnUserEventChangeCheck"
+                          Content="Ask before a system process changes your events"
+                          help:HelpCard.Title="Notification guard"
+                          help:HelpCard.Text="Acts on the confirmation asked BEFORE a system process modifies or removes events that are yours — events you created by hand, or generated events you have since altered (ruling D141).&#10;&#10;Checked, the default: a dialog names the process, what it intends, and how many of your events are affected, with Proceed and Cancel; Cancel means nothing of yours is changed. Unchecked: the change proceeds without asking. The Inspector log line is written either way, so the record stays visible there."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+                <CheckBox x:Name="AskWhenLastChordBreaksStyleRuleCheck"
+                          Content="Ask whether to keep a counterpoint piece whose last chord could only be closed by breaking the style's rule, or to reject its seed"
+                          help:HelpCard.Title="Last chord: keep or reject the seed"
+                          help:HelpCard.Text="Acts on the counterpoint agents (the Counterpoint Agent Studio's Audit and Apply to Span), in a style that rules the piece's last chord (Late Renaissance polyphony, Roman school): the final, its fifth and its major third only, the major third only in the voice the plan gave it (rulings C143 and C147).&#10;&#10;Where a seed cannot close the piece under those rules, the close is written once more with the rule lifted, so the seed is not lost; the last chord then holds a major third in a voice the plan did not give it, or, rarer, a minor third or another tone.&#10;&#10;In Phrygian those styles close every piece with the major third (ruling C150); a Phrygian piece that could not be closed with one is asked about in the same way.&#10;&#10;Checked, the default: you are asked, for such a piece, whether to keep it as written or reject the seed. Keep is the default button. Rejected, nothing is written from that seed: the Audit goes on to the next seed, and Apply to Span offers to try other seeds.&#10;&#10;Unchecked: such a piece is kept without asking.&#10;&#10;Not asked while you continue a piece in amanuensis mode, where a rejection would throw away the bars you approved. The Inspector line is written either way."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+                <CheckBox x:Name="OfferChordalBlockAtPhraseOpeningsCheck"
+                          Content="Offer a chordal block where the melody of a span opens a phrase in long even notes"
+                          help:HelpCard.Title="Chordal block at a phrase's opening"
+                          help:HelpCard.Text="Acts on Apply to Span with a counterpoint agent whose Writing technique is By length pitch together, where the melody standing in the span opens a phrase in long even notes: three or more notes of one length, a half note or longer, filling at least two measures (ruling C169 first amendment).&#10;&#10;Checked, the default: before the agent runs you are asked, for each such phrase, whether the generated voices sing a chordal block with the melody there (every voice strikes with the melody's notes, in its rhythm; no point of imitation and no subject at that opening) or the point of imitation opens the phrase as before. The question carries a checkbox that turns this off.&#10;&#10;Unchecked: every such phrase takes the point of imitation without asking.&#10;&#10;The Inspector line is written either way."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+                <Button x:Name="RestoreSuppressedNoticesButton" Content="Reactivate suppressed notices" Click="RestoreSuppressedNotices_Click"
+                        help:HelpCard.Title="Reactivate suppressed notices"
+                        help:HelpCard.Text="Acts on the informational dialogs you previously dismissed with the don't-show-again checkbox — the whole list at once, not any one of them.&#10;&#10;Clicking re-enables every one immediately (no OK needed); each reappears at its usual moment until you suppress it again individually."
+                        HorizontalAlignment="Left" Height="24" FontSize="12" Padding="10,0"/>
+
+                <Separator Background="#3F3F46" Margin="0,12,0,10"/>
+
+                <!-- Note annotations (ruling C50) -->
+                <TextBlock Text="Note annotations" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <CheckBox x:Name="CaptureFullNoteAnnotationsCheck"
+                          Content="Record full note annotations when composing counterpoint"
+                          help:HelpCard.Title="Full note annotations"
+                          help:HelpCard.Text="Acts on the counterpoint Audit in the Counterpoint Agent Studio — every note it composes from the moment this is changed. It does NOT act on notes already composed, and it never changes the music itself: the same seed produces the identical piece checked or unchecked.&#10;&#10;Checked, the default: each composed note carries its full generation record — what bound its pitch, the rhythm shape drawn for its slot, the given note it is written against, the sonority tension at its admission, and every treatment-grammar charge. The record is shown in the Event Data dialog's annotations tab (double-click a note) and is saved with the composition, which makes the file larger.&#10;&#10;Unchecked: new audits compose the identical piece with no per-note generation records; the annotations tab then shows only the role and provenance lines. Records already on saved notes are not touched."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="2" LastChildFill="False" Margin="0,10,0,0">
+            <TextBlock DockPanel.Dock="Left" x:Name="StatusText" VerticalAlignment="Center"/>
+        </DockPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

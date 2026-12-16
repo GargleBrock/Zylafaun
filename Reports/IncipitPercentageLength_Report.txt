@@ -1,0 +1,132 @@
+﻿══════════════════════════════════════════════════════════════
+  INCIPIT PERCENTAGE-LENGTH ANALYSIS
+══════════════════════════════════════════════════════════════
+
+  Total melodies analysed: 655
+
+  Mode | Lock-in | Median len | Mean %  | Median % | Std dev | Min %   | Max %   | Q1 %    | Q3 %    | N
+  ─────┼─────────┼────────────┼─────────┼──────────┼─────────┼─────────┼─────────┼─────────┼─────────┼──────
+  1 Protus auth.   |    30   |       51   |  65.86% |  58.82%  |  37.10% |  15.00% | 333.33% |  44.12% |  75.00% |   221
+  2 Protus plag.   |    30   |       40   |  81.63% |  75.00%  |  33.21% |  38.46% | 214.29% |  65.22% |  85.71% |    63
+  3 Deuterus auth. |    30   |       53   |  60.59% |  56.60%  |  32.25% |  30.93% | 300.00% |  47.25% |  66.67% |    74
+  4 Deuterus plag. |    30   |       46   |  76.23% |  65.94%  |  54.05% |  16.48% | 272.73% |  53.76% |  77.43% |    56
+  5 Tritus auth.   |    30   |       43   |  76.79% |  69.77%  |  23.02% |  42.86% | 142.86% |  60.92% |  88.24% |    36
+  6 Tritus plag.   |    30   |       36   |  89.41% |  83.33%  |  37.94% |  38.96% | 176.47% |  69.92% |  90.91% |    15
+  7 Tetrardus auth. |    30   |       50   |  63.64% |  59.41%  |  19.76% |  24.39% | 142.86% |  50.85% |  73.17% |    84
+  8 Tetrardus plag. |    30   |       48   |  70.06% |  62.50%  |  37.03% |  24.39% | 272.73% |  47.62% |  76.92% |   106
+
+  AGGREGATE (all modes):
+    Mean incipit %:   69.20%
+    Median incipit %: 63.83%
+    Std dev:          36.33%
+    Range:            15.00% – 333.33%
+    Melody lengths:   9 – 200 notes (median 47)
+
+  LENGTH-BUCKET BREAKDOWN (melody length → mean incipit %):
+  ────────────────────────────────────────────────────────────
+    Very short (2–15 notes)         N=   10  mean=261.93%  median=272.73%
+    Short (16–30 notes)             N=   55  mean=131.10%  median=125.00%
+    Medium (31–60 notes)            N=  428  mean= 68.53%  median= 66.67%
+    Long (61–120 notes)             N=  148  mean= 39.71%  median= 39.47%
+    Very long (121+ notes)          N=   14  mean= 20.90%  median= 22.15%
+
+  Pearson r (melody length vs incipit %): -0.7220
+  Interpretation: strong negative correlation
+
+  PER-MODE CORRELATION (melody length vs incipit %):
+    Mode 1 (Protus auth.): r = -0.6958
+    Mode 2 (Protus plag.): r = -0.8547
+    Mode 3 (Deuterus auth.): r = -0.7068
+    Mode 4 (Deuterus plag.): r = -0.6600
+    Mode 5 (Tritus auth.): r = -0.9459
+    Mode 6 (Tritus plag.): r = -0.8649
+    Mode 7 (Tetrardus auth.): r = -0.8849
+    Mode 8 (Tetrardus plag.): r = -0.8032
+
+  INCIPIT % DISTRIBUTION (all modes, 2% bins):
+  ────────────────────────────────────────────────────────────
+       14– 16%: ██ 2
+       16– 18%: ██ 2
+       18– 20%: █ 1
+       20– 22%: ██ 2
+       22– 24%: ███ 3
+       24– 26%: █████████ 7
+       26– 28%: ██ 2
+       28– 30%: ███ 3
+       30– 32%: ███████████ 9
+       32– 34%: ███████████████████ 15
+       34– 36%: ██████████████ 11
+       36– 38%: ██████████████████ 14
+       38– 40%: ███████████████████████ 18
+       40– 42%: █████████████████████ 16
+       42– 44%: ██████████████████ 14
+       44– 46%: █████████████ 10
+       46– 48%: ███████████████████████ 18
+       48– 50%: ███████████████████ 15
+       50– 52%: ███████████████████████████████ 24
+       52– 54%: ██████████████████████████ 20
+       54– 56%: ████████████████████████████████ 25
+       56– 58%: ███████████████████████████████████████████ 33
+       58– 60%: ██████████████████ 14
+       60– 62%: ████████████████████████████████████████ 31
+       62– 64%: ██████████████████████████████████████████████ 35
+       64– 66%: ██████████████████████████████████ 26
+       66– 68%: ██████████████████████ 17
+       68– 70%: ██████████████████████████████████████████████████ 38
+       70– 72%: ██████████████████████████ 20
+       72– 74%: ██████████████████████████████████ 26
+       74– 76%: ███████████████ 12
+       76– 78%: █████████████████ 13
+       78– 80%: ███████████ 9
+       80– 82%: ██████████ 8
+       82– 84%: ██████████████████ 14
+       84– 86%: █████████████████████ 16
+       88– 90%: █████████████████████ 16
+       90– 92%: ███████████████ 12
+       92– 94%: █████████████████ 13
+       96– 98%: ███████ 6
+      100–102%: ███ 3
+      102–104%: █████ 4
+      106–108%: ███████ 6
+      110–112%: █████ 4
+      114–116%: ███ 3
+      120–122%: █████████ 7
+      124–126%: █████████ 7
+      130–132%: ███ 3
+      136–138%: █ 1
+      142–144%: ███ 3
+      150–152%: █ 1
+      156–158%: ███ 3
+      166–168%: ███ 3
+      176–178%: █████ 4
+      186–188%: ███ 3
+      200–202%: █ 1
+      214–216%: █ 1
+      230–232%: █ 1
+      250–252%: █ 1
+      272–274%: █████ 4
+      300–302%: █ 1
+      332–334%: █ 1
+
+  NOTABLE: 20 melodies where incipit > 50% of total length:
+    mbar016          Mode 1 (Protus auth.)    9 notes  incipit=333.3%
+    mbar050          Mode 3 (Deuterus auth.)   10 notes  incipit=300.0%
+    mbar020          Mode 1 (Protus auth.)   11 notes  incipit=272.7%
+    mbar055          Mode 4 (Deuterus plag.)   11 notes  incipit=272.7%
+    mbar057          Mode 4 (Deuterus plag.)   11 notes  incipit=272.7%
+    mbar091          Mode 8 (Tetrardus plag.)   11 notes  incipit=272.7%
+    mbar054          Mode 4 (Deuterus plag.)   12 notes  incipit=250.0%
+    mbar058          Mode 4 (Deuterus plag.)   13 notes  incipit=230.8%
+    mbar043          Mode 2 (Protus plag.)   14 notes  incipit=214.3%
+    mbar048          Mode 2 (Protus plag.)   15 notes  incipit=200.0%
+    mbar010          Mode 1 (Protus auth.)   16 notes  incipit=187.5%
+    mbar038          Mode 2 (Protus plag.)   16 notes  incipit=187.5%
+    mbar103          Mode 8 (Tetrardus plag.)   16 notes  incipit=187.5%
+    mbar003          Mode 1 (Protus auth.)   17 notes  incipit=176.5%
+    mbar017          Mode 1 (Protus auth.)   17 notes  incipit=176.5%
+    mbar021          Mode 1 (Protus auth.)   17 notes  incipit=176.5%
+    mbar074          Mode 6 (Tritus plag.)   17 notes  incipit=176.5%
+    004149m8         Mode 8 (Tetrardus plag.)   18 notes  incipit=166.7%
+    mbar029          Mode 1 (Protus auth.)   18 notes  incipit=166.7%
+    mbar072          Mode 6 (Tritus plag.)   18 notes  incipit=166.7%
+

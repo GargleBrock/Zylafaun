@@ -1,0 +1,5105 @@
+{
+  "schemaVersion": 1,
+  "composition": {
+    "compositionId": "9960ee1e-b499-4f50-a93b-9243de161c1c",
+    "title": "Kyrie_77 Mixolydian on G, m. 67 - R 8.1 bits; the moment starts in bar 5",
+    "creator": "",
+    "tempo": 132,
+    "ticksPerQuarterNote": 480,
+    "velocityCeiling": 100,
+    "soundfontOutputEnabled": true,
+    "midiOutputEnabled": false,
+    "rhythmApproach": "Mensuralist",
+    "createdAt": "2026-11-01T19:35:09.4004444Z",
+    "modifiedAt": "2026-11-01T19:35:09.4007885Z",
+    "definition": {
+      "title": "Kyrie_77 Mixolydian on G, m. 67 - R 8.1 bits; the moment starts in bar 5",
+      "creator": "",
+      "initialTempo": 132,
+      "beatsPerBar": 4,
+      "beatUnit": 4,
+      "measureCount": 10,
+      "ppq": 480,
+      "keyNote": "G",
+      "keyMode": "Mixolydian",
+      "autoFill": false,
+      "surfaceChannelCount": 4,
+      "strictMeasureCount": false,
+      "meterSpecified": false
+    },
+    "attributes": [],
+    "attributeDefinitions": [],
+    "channelResources": {
+      "nextId": 1,
+      "resources": []
+    },
+    "marks": [],
+    "meters": [],
+    "channels": [
+      {
+        "channelIndex": 0,
+        "name": "Tempo Function",
+        "channelKind": "DeepStructure",
+        "hierarchyLevel": 0,
+        "isMuted": false,
+        "isSolo": false,
+        "volume": 100,
+        "pan": 64,
+        "affectedSurfaceChannels": [],
+        "sourceDeepChannels": [],
+        "parameters": {
+          "ChannelFunction": "Tempo",
+          "PreferredCurveName": "tempo"
+        },
+        "staffType": "FiveLine"
+      },
+      {
+        "channelIndex": 1,
+        "name": "Soprano",
+        "channelKind": "MetricPitchSurface",
+        "hierarchyLevel": 1,
+        "scoreOrder": 0,
+        "isMuted": false,
+        "isSolo": false,
+        "volume": 100,
+        "pan": 64,
+        "affectedSurfaceChannels": [],
+        "sourceDeepChannels": [],
+        "parameters": {},
+        "staffType": "FiveLine"
+      },
+      {
+        "channelIndex": 2,
+        "name": "Alto",
+        "channelKind": "MetricPitchSurface",
+        "hierarchyLevel": 1,
+        "scoreOrder": 1,
+        "isMuted": false,
+        "isSolo": false,
+        "volume": 100,
+        "pan": 64,
+        "affectedSurfaceChannels": [],
+        "sourceDeepChannels": [],
+        "parameters": {},
+        "staffType": "FiveLine"
+      },
+      {
+        "channelIndex": 3,
+        "name": "Tenor",
+        "channelKind": "MetricPitchSurface",
+        "hierarchyLevel": 1,
+        "scoreOrder": 2,
+        "isMuted": false,
+        "isSolo": false,
+        "volume": 100,
+        "pan": 64,
+        "affectedSurfaceChannels": [],
+        "sourceDeepChannels": [],
+        "parameters": {},
+        "staffType": "FiveLine"
+      },
+      {
+        "channelIndex": 4,
+        "name": "Bass",
+        "channelKind": "MetricPitchSurface",
+        "hierarchyLevel": 1,
+        "scoreOrder": 3,
+        "isMuted": false,
+        "isSolo": false,
+        "volume": 100,
+        "pan": 64,
+        "affectedSurfaceChannels": [],
+        "sourceDeepChannels": [],
+        "parameters": {},
+        "staffType": "FiveLine"
+      }
+    ],
+    "channelSets": [
+      {
+        "id": "901425325475433791c5cbb3f1ea36cf",
+        "name": "All Channels",
+        "channelIndices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "createdAt": "2026-11-01T19:35:09.4004677+00:00",
+        "updatedAt": "2026-11-01T19:35:09.4004984+00:00",
+        "isSystemDefault": true
+      }
+    ],
+    "measures": [
+      {
+        "measureId": "751ac89e-ceed-45fa-9ee9-a45fbe32582f",
+        "measureNumber": 1,
+        "startTime": 0,
+        "duration": 1961990553600,
+        "meterId": "5a092c00744f4837a847fab46513f60a",
+        "channelBars": [
+          {
+            "barId": "b22440a3-2465-41b6-9a13-19dcbdd8cfd8",
+            "channelIndex": 1,
+            "measureNumber": 1,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "5788dd96-3087-45a5-b311-0c778f4e6d53",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 0,
+                "measureNumber": 1,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 72,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-0.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-2.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "15, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "0171f75b-42f8-4777-add4-8e4f78ba2a47",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 980995276800,
+                "measureNumber": 1,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 70,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb maj, third in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-6.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-5.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-2.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "14, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "c57b57d3-d600-4591-8d13-b55c760a77a4",
+            "channelIndex": 2,
+            "measureNumber": 1,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "c23636be-bcd6-47e9-86a6-e734254014a6",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 0,
+                "measureNumber": 1,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 67,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-0.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-2.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "15, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "745ad94d-026f-4e4e-bf69-a65378d56146",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 980995276800,
+                "measureNumber": 1,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 65,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb maj, third in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-6.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-5.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-2.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "14, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "ac449984-8c73-4f17-bcdd-1c8bb336251f",
+            "channelIndex": 3,
+            "measureNumber": 1,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "582d5c6d-6b54-4638-8366-2d792828ed69",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 0,
+                "measureNumber": 1,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 63,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-0.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-2.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "15, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "31b6982c-642f-4417-b1ca-37223849f4a4",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 980995276800,
+                "measureNumber": 1,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 62,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb maj, third in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-6.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-5.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-2.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "14, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "493269a8-b7d7-4d9a-b94b-e4db634f2ad8",
+            "channelIndex": 4,
+            "measureNumber": 1,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "f8535c76-512a-4ccc-92d2-e5a3d77ae30c",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 0,
+                "measureNumber": 1,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 48,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-0.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-2.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "15, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "fa411649-8183-41b1-845e-b54ce51dffc9",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 980995276800,
+                "measureNumber": 1,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 50,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb maj, third in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-6.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-5.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-2.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "14, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "a6992203-cf6f-448a-a663-13b346168f49",
+        "measureNumber": 2,
+        "startTime": 1961990553600,
+        "duration": 1961990553600,
+        "meterId": "4c2a6dfebb274f32951d1681c35542fe",
+        "channelBars": [
+          {
+            "barId": "765e49e8-e292-413b-871e-a912522f879e",
+            "channelIndex": 1,
+            "measureNumber": 2,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "1e1a4c6c-bf0b-4181-a097-bdbd5706940c",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 1961990553600,
+                "measureNumber": 2,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 69,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B1.6 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.5 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B0.6 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "13, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "f0840193-d539-449d-9f30-f7ccf99df2be",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 2942985830400,
+                "measureNumber": 2,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 67,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "0.0 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-1.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.5 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "12, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "cc09e33f-562b-4b05-b82f-7f7b04923c56",
+            "channelIndex": 2,
+            "measureNumber": 2,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "4ba78d39-3d8a-4b59-b041-6cb495cdbf69",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 1961990553600,
+                "measureNumber": 2,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 65,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B1.6 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.5 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B0.6 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "13, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "7a4bc58e-8b5b-4829-9149-3cdf94bf5f60",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 2942985830400,
+                "measureNumber": 2,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 62,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "0.0 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-1.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.5 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "12, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "d7f0882b-14ad-4cbf-9f39-e243e01a2f1c",
+            "channelIndex": 3,
+            "measureNumber": 2,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "f086d2a2-b4f6-4639-803f-d951483dce74",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 1961990553600,
+                "measureNumber": 2,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 60,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B1.6 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.5 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B0.6 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "13, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "cdb496ea-06d8-4385-a976-32b48d6a6a99",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 2942985830400,
+                "measureNumber": 2,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 58,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "0.0 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-1.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.5 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "12, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "7e15f664-8bfc-4849-97ac-ffeb338c04fe",
+            "channelIndex": 4,
+            "measureNumber": 2,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "31313c90-f079-480d-9f23-d4da15e202f1",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 1961990553600,
+                "measureNumber": 2,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 53,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B1.6 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.5 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B0.6 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "13, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "badd42d1-d56f-4f09-b01d-27e161cf9708",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 2942985830400,
+                "measureNumber": 2,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 55,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 65 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "0.0 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-1.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.5 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "12, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "571581df-a3a3-4f3a-bd1c-8feb50ed9284",
+        "measureNumber": 3,
+        "startTime": 3923981107200,
+        "duration": 1961990553600,
+        "meterId": "bb6857b4602847c4b7d3641c95354a4b",
+        "channelBars": [
+          {
+            "barId": "c4d64180-17b8-4934-8560-0aafb4c66650",
+            "channelIndex": 1,
+            "measureNumber": 3,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "271c86d0-5906-4791-9db9-29f5227d365b",
+                "startTime": 0,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 3923981107200,
+                "measureNumber": 3,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 72,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-0.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.7 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "2.8 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-0.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "11, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "0195efec-a14d-4fed-85b3-c13116e0121a",
+                "startTime": 490497638400,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 4414478745600,
+                "measureNumber": 3,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 70,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 2, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb open, fifth in bass (fifth with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 0.36"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-1.3 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-1.5 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-0.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B0.6 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "10, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "a8716ff4-511d-4cc0-a230-418a309e0b8a",
+                "startTime": 980995276800,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 4904976384000,
+                "measureNumber": 3,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 69,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.4 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B0.9 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "9, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "b75761d4-15e0-41a8-8fcb-1775a905805a",
+                "startTime": 1471492915200,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 5395474022400,
+                "measureNumber": 3,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 67,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 4, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, third in bass (triad with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.70"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B0.9 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B0.8 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-0.1 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "8, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "13bc4cca-2282-4c13-a8ca-f618cf0204d0",
+            "channelIndex": 2,
+            "measureNumber": 3,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "4db3ac98-0b9b-45c1-a71a-ea86e7450968",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 3923981107200,
+                "measureNumber": 3,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 65,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-0.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.7 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "2.8 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-0.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "11, pause"
+                    }
+                  ]
+                },
+                "tieFlags": "Right"
+              }
+            ]
+          },
+          {
+            "barId": "c31282da-6388-4d62-b3ab-017dae66fb06",
+            "channelIndex": 3,
+            "measureNumber": 3,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "4fdcc6a2-a146-4bf3-b998-4a6b9f0a6f31",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 3923981107200,
+                "measureNumber": 3,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 57,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-0.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.7 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "2.8 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-0.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "11, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "cfa45f15-d42d-4ae7-aac1-6b271db831fa",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 4904976384000,
+                "measureNumber": 3,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 60,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.4 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B0.9 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "9, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "b27d8c46-0885-48c7-98e4-9b972cfaac40",
+            "channelIndex": 4,
+            "measureNumber": 3,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "f91a76d2-2b7c-4efd-a755-3f121677d418",
+                "startTime": 0,
+                "metricChronons": 1471492915200,
+                "absoluteStartTime": 3923981107200,
+                "measureNumber": 3,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 53,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-0.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.7 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "2.8 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-0.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "11, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "c5f7d8c7-ba89-420f-97fc-de7ca9b95381",
+                "startTime": 1471492915200,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 5395474022400,
+                "measureNumber": 3,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 51,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 4, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, third in bass (triad with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.70"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B0.9 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B0.8 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-0.1 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "8, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "cbef8ffe-c6ed-4435-9151-5590ad072475",
+        "measureNumber": 4,
+        "startTime": 5885971660800,
+        "duration": 1961990553600,
+        "meterId": "4336678b95c5470ab1a9d23faddbd07a",
+        "channelBars": [
+          {
+            "barId": "89521676-3094-4a0e-b137-0b68058d8c9f",
+            "channelIndex": 1,
+            "measureNumber": 4,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "f5267e2e-020f-4b0c-a6a7-51f9c2f302b9",
+                "startTime": 0,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 5885971660800,
+                "measureNumber": 4,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 65,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.81"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B0.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B2.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "7, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "00239e79-7c77-467c-a798-9a67ed4c82e9",
+                "startTime": 490497638400,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 6376469299200,
+                "measureNumber": 4,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 67,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 6, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G open, fifth in bass (fifth with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 2, strength 0.36"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.4 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.3 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "6, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "2d653f52-d9d7-4072-acbc-6e96a3810242",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 6866966937600,
+                "measureNumber": 4,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 69,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.9 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "1.7 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.6 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "5, pause"
+                    }
+                  ]
+                },
+                "tieFlags": "Right"
+              }
+            ]
+          },
+          {
+            "barId": "ffb5dd5d-79cf-4370-b2ff-f3ac59d58a06",
+            "channelIndex": 2,
+            "measureNumber": 4,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "4adafeba-0ee9-4b0a-a31f-6887b819494e",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 5885971660800,
+                "measureNumber": 4,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 65,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "F maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B10 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "F agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-0.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.7 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "2.8 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-0.4 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "11, pause"
+                    }
+                  ]
+                },
+                "tieFlags": "Left"
+              }
+            ]
+          },
+          {
+            "barId": "0226bd0e-4223-42f3-b7cd-5f789b7a5ea7",
+            "channelIndex": 3,
+            "measureNumber": 4,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "9c7ae828-01c0-45a1-be14-089f236af607",
+                "startTime": 0,
+                "metricChronons": 1471492915200,
+                "absoluteStartTime": 5885971660800,
+                "measureNumber": 4,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 62,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.81"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B0.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B2.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "7, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "c2e4d837-ca1c-4131-901e-c3a3a41caa20",
+                "startTime": 1471492915200,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 7357464576000,
+                "measureNumber": 4,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 60,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.9 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "1.7 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.6 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "5, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "8f5e3d28-0097-4477-a1a5-a9795ee60aaa",
+            "channelIndex": 4,
+            "measureNumber": 4,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "beb6603f-fdcd-46c1-811c-8fc537f59165",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 5885971660800,
+                "measureNumber": 4,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 50,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.81"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B0.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B2.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "7, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "ff29ff87-e4c1-4e68-bb0f-eb79ea2ef8b4",
+        "measureNumber": 5,
+        "startTime": 7847962214400,
+        "duration": 1961990553600,
+        "meterId": "011b09447e954acea92d06355d60d602",
+        "channelBars": [
+          {
+            "barId": "aeaa478e-53a2-43f4-aef4-d0df8de11de6",
+            "channelIndex": 1,
+            "measureNumber": 5,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "db70a1be-9814-4d22-9953-b72d89e6c3d7",
+                "startTime": 0,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 7847962214400,
+                "measureNumber": 5,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 69,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 66 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.9 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "1.7 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.6 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "5, pause"
+                    }
+                  ]
+                },
+                "tieFlags": "Left"
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "14b9771c-d400-4f17-9190-c3974ac52acb",
+                "startTime": 490497638400,
+                "metricChronons": 490497638400,
+                "absoluteStartTime": 8338459852800,
+                "measureNumber": 5,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 67,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 2, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Eb maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B8 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Eb agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "suspension"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "1.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B0.7 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "3, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "889c47f6-0a67-49fa-a941-0931cbfaf868",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 8828957491200,
+                "measureNumber": 5,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 67,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "1.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.0 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "2, pause"
+                    }
+                  ]
+                },
+                "tieFlags": "Right"
+              }
+            ]
+          },
+          {
+            "barId": "c5933714-4fe3-4cb1-af85-bb8429e3b63b",
+            "channelIndex": 2,
+            "measureNumber": 5,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "46daad6c-7007-4e08-901f-5c11bc04ad45",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 7847962214400,
+                "measureNumber": 5,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 63,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Eb open, root in bass (fifth with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B8 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Eb agrees, rank 1, strength 0.32"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "resolves in next event"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-5.2 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.8 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "8.1 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "4, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "1112e51a-cdc3-409a-b63f-3267a575f99c",
+            "channelIndex": 3,
+            "measureNumber": 5,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "152ba553-cec9-4d6b-a214-d534828d4c2a",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 7847962214400,
+                "measureNumber": 5,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 58,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Eb open, root in bass (fifth with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B8 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Eb agrees, rank 1, strength 0.32"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "resolves in next event"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-5.2 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.8 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "8.1 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "4, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "585ba4fe-5c15-4a17-ad6b-6d5f8ddc10bb",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 8828957491200,
+                "measureNumber": 5,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 60,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "1.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.0 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "2, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "e9c2cdcc-2011-40dc-a430-8bedaa084b24",
+            "channelIndex": 4,
+            "measureNumber": 5,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "f81c9fa8-8fd9-416b-a721-a1faeb7f1f76",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 7847962214400,
+                "measureNumber": 5,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 51,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Eb open, root in bass (fifth with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B8 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Eb agrees, rank 1, strength 0.32"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "resolves in next event"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-5.2 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.8 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "8.1 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "4, pause"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "3da61140-ce9f-4488-9686-8ae69d1765e2",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 8828957491200,
+                "measureNumber": 5,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 48,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "1.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.0 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "2, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "105a34de-37b9-4ca2-b854-dc9e360f6a16",
+        "measureNumber": 6,
+        "startTime": 9809952768000,
+        "duration": 1961990553600,
+        "meterId": "56627348280644248578b7b0126f43a9",
+        "channelBars": [
+          {
+            "barId": "4ee92ec5-890b-494f-9ca8-c2764e0af847",
+            "channelIndex": 1,
+            "measureNumber": 6,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "4fda6a0a-2627-4843-a341-331e3c8b11a8",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 9809952768000,
+                "measureNumber": 6,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 67,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.1 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "1.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.0 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "2, pause"
+                    }
+                  ]
+                },
+                "tieFlags": "Left"
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "b296d5bc-e036-4f34-a9d1-bc5821ee1c59",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 10790948044800,
+                "measureNumber": 6,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 66,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Sharp",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D maj, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "suspension"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "0, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "af90c094-c62c-4843-805c-c281fecc78ed",
+            "channelIndex": 2,
+            "measureNumber": 6,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "70519850-c827-417f-a994-10efa3215bc8",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 9809952768000,
+                "measureNumber": 6,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 62,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D open, root in bass (fifth with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 1, strength 0.32"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "resolves in next event"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.3 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B2.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "1, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "874e3ea9-fb98-4301-a595-d2819e5a0f73",
+            "channelIndex": 3,
+            "measureNumber": 6,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "44c27c97-185d-4922-9e8f-df96acb96669",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 9809952768000,
+                "measureNumber": 6,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 57,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D open, root in bass (fifth with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 1, strength 0.32"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "resolves in next event"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.3 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B2.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "1, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "2b920ba7-4fd2-4dae-be20-4d7ee2bc3287",
+            "channelIndex": 4,
+            "measureNumber": 6,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "efaa28bb-90b3-40c5-b489-9cebf2ba067c",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 9809952768000,
+                "measureNumber": 6,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 50,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 67 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "D open, root in bass (fifth with added tone)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B7 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "D agrees, rank 1, strength 0.32"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "resolves in next event"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.3 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B2.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "1, pause"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "7098ea5d-9182-45fd-836a-4284ab2b9918",
+        "measureNumber": 7,
+        "startTime": 11771943321600,
+        "duration": 1961990553600,
+        "meterId": "b95fa931e5dd4e3f828c55f6969b5bf4",
+        "channelBars": [
+          {
+            "barId": "73e56ac9-d22f-4f59-ba3c-9995e20e0c87",
+            "channelIndex": 1,
+            "measureNumber": 7,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "e4d20dc3-0140-4132-933f-ffc735be4693",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 11771943321600,
+                "measureNumber": 7,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 67,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false
+              }
+            ]
+          },
+          {
+            "barId": "29e570f6-c7ba-4f5e-b1fe-f08a7ac30f78",
+            "channelIndex": 2,
+            "measureNumber": 7,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyArtifact",
+                "eventId": "c7885950-6e48-461f-a9b8-3758f7a6b3c0",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 11771943321600,
+                "measureNumber": 7,
+                "channel": 2,
+                "sourceKind": "Artifact",
+                "accentLevel": 0
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "53578b1a-8240-4fc6-9001-272dbc7b024d",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 12752938598400,
+                "measureNumber": 7,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 62,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 68 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G open, root in bass (bare fourth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "21, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "aac23ce9-b34f-4458-8ba5-53c40e5ec089",
+            "channelIndex": 3,
+            "measureNumber": 7,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "d08e0775-02f0-4e6a-b646-aefaf1724785",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 11771943321600,
+                "measureNumber": 7,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 55,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false
+              }
+            ]
+          },
+          {
+            "barId": "a665b162-0c4c-4ffb-8e6d-30884e4a5250",
+            "channelIndex": 4,
+            "measureNumber": 7,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "07a82d6b-0128-4748-98b3-ea8e09c92d87",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 11771943321600,
+                "measureNumber": 7,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 55,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "tieFlags": "Right"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "e4ae4abc-59bb-4d1b-9a64-9dcc4e033a4a",
+        "measureNumber": 8,
+        "startTime": 13733933875200,
+        "duration": 1961990553600,
+        "meterId": "4069e12cb3a84600aef19a23dbe326f4",
+        "channelBars": [
+          {
+            "barId": "f36d0f38-df29-448a-bf5e-c3a77fccb5fd",
+            "channelIndex": 1,
+            "measureNumber": 8,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyArtifact",
+                "eventId": "48595dff-67a4-498b-9c4f-02bc523b36b8",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 13733933875200,
+                "measureNumber": 8,
+                "channel": 1,
+                "sourceKind": "Artifact",
+                "accentLevel": 0
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "c5af1e96-09b9-438a-833b-5bff4960e16d",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 14714929152000,
+                "measureNumber": 8,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 74,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 68 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G open, root in bass (bare fourth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.2 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "19, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "616c427d-fbfd-4066-b424-4c4da5001b1b",
+            "channelIndex": 2,
+            "measureNumber": 8,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "e08ada0a-9f44-4a2b-a3fc-bde56c596207",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 13733933875200,
+                "measureNumber": 8,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 63,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 68 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Eb maj, third in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B8 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.68"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Eb agrees, rank 3.3, strength 0.60"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-0.9 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "20, cadence"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "83b693a7-63e0-4417-b15f-b6841ceb5a96",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 14714929152000,
+                "measureNumber": 8,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 62,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 68 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G open, root in bass (bare fourth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.2 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B3.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "19, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "62be94fc-51e0-4845-8b9c-c5d952598319",
+            "channelIndex": 3,
+            "measureNumber": 8,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyArtifact",
+                "eventId": "d3337414-d959-4603-8108-402912e25ad3",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 13733933875200,
+                "measureNumber": 8,
+                "channel": 3,
+                "sourceKind": "Artifact",
+                "accentLevel": 0
+              }
+            ]
+          },
+          {
+            "barId": "b009f365-13a7-4a01-8d41-cbd803bb7fdd",
+            "channelIndex": 4,
+            "measureNumber": 8,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "f9dbce9b-5d84-4ab6-b7b4-9616744ec625",
+                "startTime": 0,
+                "metricChronons": 1961990553600,
+                "absoluteStartTime": 13733933875200,
+                "measureNumber": 8,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 55,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "tieFlags": "Left"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "79e4eafd-d29e-4c8f-9c90-ab75a2312007",
+        "measureNumber": 9,
+        "startTime": 15695924428800,
+        "duration": 1961990553600,
+        "meterId": "472e97a228f5457dbb727eb23bef493d",
+        "channelBars": [
+          {
+            "barId": "fcdce91f-7559-4fb1-b1f9-8b6663af2997",
+            "channelIndex": 1,
+            "measureNumber": 9,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "a4b50bc2-0bb1-49cf-8312-57ff38a908d0",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 15695924428800,
+                "measureNumber": 9,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 75,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.81"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.2 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.4 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "18, cadence"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "e9eade48-7945-4a72-b64e-da6545c91ab4",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 16676919705600,
+                "measureNumber": 9,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 74,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B0.9 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "17, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "061601c3-4955-430e-87a2-dd872a4f0895",
+            "channelIndex": 2,
+            "measureNumber": 9,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "f1a7b937-f2e5-4f11-b2a7-48c3e13ca9eb",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 15695924428800,
+                "measureNumber": 9,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 60,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 1, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.81"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B2.2 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B2.4 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.2 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.1 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "18, cadence"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "83b75dce-4557-4557-9fcb-b984e913ec3f",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 16676919705600,
+                "measureNumber": 9,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 58,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B0.9 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "17, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "392854f9-4294-4b54-a125-eb90b60ae722",
+            "channelIndex": 3,
+            "measureNumber": 9,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyArtifact",
+                "eventId": "05718296-efb7-4048-a675-7254ef8cc920",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 15695924428800,
+                "measureNumber": 9,
+                "channel": 3,
+                "sourceKind": "Artifact",
+                "accentLevel": 0
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "a4bec0ca-6553-42f3-9dd7-269a3424ce5b",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 16676919705600,
+                "measureNumber": 9,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 62,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B0.9 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "17, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "8fce1ec3-d7e1-412c-9a7b-f454fbc9b683",
+            "channelIndex": 4,
+            "measureNumber": 9,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyArtifact",
+                "eventId": "cbfa21a4-a883-4c32-8d28-905bef1b66e2",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 15695924428800,
+                "measureNumber": 9,
+                "channel": 4,
+                "sourceKind": "Artifact",
+                "accentLevel": 0
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "c650d103-f95b-43df-b90a-b9ebbb32f94d",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 16676919705600,
+                "measureNumber": 9,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 55,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 3, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "G min, root in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B0 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "G agrees, rank 1, strength 0.88"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.8 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "\u002B0.9 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "17, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "measureId": "fce9a72d-2f8e-4858-8911-832941dedffb",
+        "measureNumber": 10,
+        "startTime": 17657914982400,
+        "duration": 1961990553600,
+        "meterId": "0ba64791477f47008447e0dac8225f1d",
+        "channelBars": [
+          {
+            "barId": "f0443bea-88b0-44ca-bf7a-e0b015cf3942",
+            "channelIndex": 1,
+            "measureNumber": 10,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "b61873fb-a2dc-47ff-b42b-04552557e168",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 17657914982400,
+                "measureNumber": 10,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 72,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.97"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-0.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-2.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "16, cadence"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "123d0697-415c-4f5b-933e-9e51dd5cc738",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 18638910259200,
+                "measureNumber": 10,
+                "channel": 1,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 70,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb maj, third in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-6.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-5.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.0 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "15, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "cea0da15-b510-4f06-be88-a91bea480278",
+            "channelIndex": 2,
+            "measureNumber": 10,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "8f7f5616-1b1a-40b7-b0f5-1f183eae28bc",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 17657914982400,
+                "measureNumber": 10,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 60,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.97"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-0.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-2.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "16, cadence"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "cbcbda01-3be6-4e78-ab3b-aacbff9e13f9",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 18638910259200,
+                "measureNumber": 10,
+                "channel": 2,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 65,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb maj, third in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-6.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-5.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.0 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "15, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "f9e8e0ee-3400-4535-9e6f-904e7e45342f",
+            "channelIndex": 3,
+            "measureNumber": 10,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "52b101f0-63f1-4ece-b9f1-e04abeb3de96",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 17657914982400,
+                "measureNumber": 10,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 63,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Flat",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.97"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-0.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-2.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "16, cadence"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "c6c6f171-d954-4a22-9334-5958be8f990b",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 18638910259200,
+                "measureNumber": 10,
+                "channel": 3,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 62,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb maj, third in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-6.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-5.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.0 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "15, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "barId": "06896f31-bb5f-4551-8eaa-a186f165f6b3",
+            "channelIndex": 4,
+            "measureNumber": 10,
+            "isMuted": false,
+            "isSolo": false,
+            "events": [
+              {
+                "type": "ZyNote",
+                "eventId": "feec65de-1076-46a4-8671-08c175297c21",
+                "startTime": 0,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 17657914982400,
+                "measureNumber": 10,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 48,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 5, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "C min, root in bass, no 5th (bare third/sixth)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B5 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "0.97"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "C agrees, rank 4, strength 0.50"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "\u002B1.7 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-0.3 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "-2.0 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "\u002B1.2 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "16, cadence"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ZyNote",
+                "eventId": "be972933-0f45-460c-b573-e9360b3bf282",
+                "startTime": 980995276800,
+                "metricChronons": 980995276800,
+                "absoluteStartTime": 18638910259200,
+                "measureNumber": 10,
+                "channel": 4,
+                "sourceKind": "Generated",
+                "accentLevel": 0,
+                "midiPitch": 50,
+                "velocity": 80,
+                "offVelocity": 64,
+                "accidental": "Natural",
+                "isSpellingManual": false,
+                "analysisAnnotation": {
+                  "provenance": "harmonic-cogency round one, 2026-09-06",
+                  "lines": [
+                    {
+                      "label": "Source",
+                      "value": "Kyrie_77 m. 69 beat 7, Mixolydian on G"
+                    },
+                    {
+                      "label": "Root",
+                      "value": "Bb maj, third in bass (complete triad)"
+                    },
+                    {
+                      "label": "Degree",
+                      "value": "\u002B3 semitones over the final"
+                    },
+                    {
+                      "label": "Authority",
+                      "value": "1.00"
+                    },
+                    {
+                      "label": "Hindemith",
+                      "value": "Bb agrees, rank 2, strength 1.00"
+                    },
+                    {
+                      "label": "Obligation in",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Obligation out",
+                      "value": "\u2014"
+                    },
+                    {
+                      "label": "Prospect",
+                      "value": "-6.0 bits over chance"
+                    },
+                    {
+                      "label": "Retrospect",
+                      "value": "-5.1 bits over chance"
+                    },
+                    {
+                      "label": "Revelation",
+                      "value": "0.9 bits"
+                    },
+                    {
+                      "label": "Piece so far",
+                      "value": "-1.0 bits over chance"
+                    },
+                    {
+                      "label": "Events to close",
+                      "value": "15, cadence"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "rootSheaf": {
+      "id": "03d40385152c4554b6f353c24d00bfa8",
+      "name": "Composition",
+      "offset": 0,
+      "length": 19619905536000,
+      "depthFromRoot": 0,
+      "distanceToSurface": 0,
+      "isSurface": false,
+      "role": "Foundation",
+      "branchIndex": 0,
+      "isUserAuthored": false,
+      "isSheaf": true,
+      "isProjector": false,
+      "isSchematicProcessor": false,
+      "abstractionIds": [],
+      "children": []
+    },
+    "keyManagerCounters": [
+      5,
+      0,
+      0
+    ],
+    "localResources": [],
+    "surfaceSpans": [],
+    "rhythmTuning": {
+      "parameterizationBlend": 1,
+      "shortToNormalRatio": 0.65,
+      "longToNormalRatio": 2,
+      "strictMensural": true,
+      "clusterWindowSize": 0,
+      "clusterDensityThreshold": 0.75,
+      "clusterThinningStrength": 0.5,
+      "clusterRedistributionStrength": 0.5,
+      "enableMeteredGradient": false,
+      "gradientRealization": 0,
+      "phraseRampBias": 1,
+      "phraseLevelAbrupt": false,
+      "usageWeightPrimum": 0,
+      "usageWeightDuplex": 0.45,
+      "usageWeightQuadruplex": 0.35,
+      "usageWeightOctuplum": 0.12,
+      "usageWeightSedecuplum": 0,
+      "minSixteenthSpacing": 3
+    }
+  },
+  "globalResourceSnapshots": []
+}

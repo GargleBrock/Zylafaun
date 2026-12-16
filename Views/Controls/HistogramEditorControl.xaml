@@ -1,0 +1,71 @@
+<UserControl x:Class="Zylafaun.Views.Controls.HistogramEditorControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Zylafaun.Views.Controls"
+             Background="#1E1E1E"
+             MinHeight="100">
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Header with title and value display -->
+        <Grid Grid.Row="0" Margin="0,0,0,4">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <TextBlock x:Name="TitleText"
+                       Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                       Foreground="#F1F1F1"
+                       FontSize="12"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <CheckBox x:Name="AbsoluteScaleCheckBox"
+                           Content="absolute scale"
+                           Foreground="#888888"
+                           FontSize="10"
+                           VerticalAlignment="Center"
+                           Margin="0,0,12,0"
+                           Visibility="Collapsed"
+                           IsChecked="{Binding UseAbsoluteScale, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
+                           Checked="AbsoluteScaleCheckBox_Changed"
+                           Unchecked="AbsoluteScaleCheckBox_Changed"/>
+            </StackPanel>
+        </Grid>
+        
+        <!-- Histogram Canvas Area -->
+        <Border Grid.Row="1" 
+                Background="#252526" 
+                BorderBrush="#3F3F46" 
+                BorderThickness="1" 
+                CornerRadius="3"
+                Margin="0,4">
+            <Canvas x:Name="HistogramCanvas" 
+                    ClipToBounds="True"
+                    SizeChanged="HistogramCanvas_SizeChanged"
+                    MouseMove="HistogramCanvas_MouseMove"
+                    MouseLeave="HistogramCanvas_MouseLeave"
+                    MouseWheel="HistogramCanvas_MouseWheel"
+                    MouseLeftButtonDown="HistogramCanvas_MouseLeftButtonDown"
+                    MouseLeftButtonUp="HistogramCanvas_MouseLeftButtonUp"
+                    Background="Transparent"
+                    Focusable="True"/>
+        </Border>
+        
+        <!-- Domain labels row -->
+        <Canvas x:Name="LabelCanvas" 
+                Grid.Row="2" 
+                Height="16"
+                ClipToBounds="True"/>
+    </Grid>
+</UserControl>

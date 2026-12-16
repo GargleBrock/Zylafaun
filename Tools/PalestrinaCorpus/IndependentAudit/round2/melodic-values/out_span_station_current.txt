@@ -1,0 +1,23 @@
+frame=current
+L=384 spans=1096202
+  rule=startopen: arrival=41216 suspension=41135 approach=78834 body=682459 opening=148963 after-last-arrival=103595
+     arrival H2=50.71% (n=41216)  suspension A1A1=0.47%  body A1A1=4.42%
+  rule=majstart: arrival=41216 suspension=41135 approach=78834 body=682459 opening=148963 after-last-arrival=103595
+     arrival H2=50.71% (n=41216)  suspension A1A1=0.47%  body A1A1=4.42%
+  rule=majfar: arrival=41216 suspension=41135 approach=78834 body=682459 opening=148963 after-last-arrival=103595
+     arrival H2=50.71% (n=41216)  suspension A1A1=0.47%  body A1A1=4.42%
+  rule=majnear: arrival=41216 suspension=41135 approach=78834 body=682462 opening=148960 after-last-arrival=103595
+     arrival H2=50.71% (n=41216)  suspension A1A1=0.47%  body A1A1=4.42%
+  rule=end: arrival=41216 suspension=41135 approach=78834 body=682462 opening=148960 after-last-arrival=103595
+     arrival H2=50.71% (n=41216)  suspension A1A1=0.47%  body A1A1=4.42%
+L=768 spans=548542
+  rule=startopen: arrival=762 suspension=40454 approach=39417 body=341231 opening=74868 after-last-arrival=51810
+     arrival H2A2=305 of 762 = 40.03%  suspension A4=42.98% (n=40454)
+  rule=majstart: arrival=762 suspension=40454 approach=39417 body=341231 opening=74868 after-last-arrival=51810
+     arrival H2A2=305 of 762 = 40.03%  suspension A4=42.98% (n=40454)
+  rule=majfar: arrival=5 suspension=40459 approach=39443 body=341779 opening=74797 after-last-arrival=52059
+     arrival H2A2=0 of 5 = 0.00%  suspension A4=42.98% (n=40459)
+  rule=majnear: arrival=41216 suspension=691 approach=39396 body=340777 opening=74652 after-last-arrival=51810
+     arrival H2A2=7919 of 41216 = 19.21%  suspension A4=28.08% (n=691)
+  rule=end: arrival=40459 suspension=696 approach=39422 body=341328 opening=74578 after-last-arrival=52059
+     arrival H2A2=7614 of 40459 = 18.82%  suspension A4=28.02% (n=696)

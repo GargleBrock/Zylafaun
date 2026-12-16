@@ -1,0 +1,213 @@
+<UserControl x:Class="Zylafaun.Views.NotationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             Background="{StaticResource ZyWndBackground}">
+
+    <!-- Notation — a TAB of the main window, beside Sketch and Piano Roll (his order
+         2026-10-08): opened from View ▸ Notation, carrying an X to close it, and not
+         brought back at the next launch (D116, like the Motivic Row Studio tab). From
+         its first build until that order it was a separate resizable DialogLite window
+         (NotationWindow) opened from Inspector Test Routines button 5. Being a tab, it
+         takes the main window's size and can be dragged out to float like any other
+         tab, so the window's Close button, corner resize grip and chrome are gone. The
+         chrome title bar doubled as the status line; that readout now stands at the
+         right end of the control lane.
+
+         Since D395 (2026-10-23) the engraving is alphaTab's ENGINE on an element of our
+         own (AlphaTabEngineHost) inside OUR ScrollViewer — the stock AlphaTab control,
+         with its own scroll viewer, centring, cursor machinery and footer line, is gone
+         from this tab. The host's coordinate space is the engine's page space, and the
+         overlay canvases share its cell, so cursor, bar numbers and selection marker are
+         placed straight from the bounds tables and scroll with the engraving. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Notation renders on a light ground so the black engraving reads clearly against
+             the dark chrome. Page layout folds systems to the tab's width, so horizontal
+             scrolling is off; vertical scrolls. -->
+        <!-- The hot-spot advisor (counterpoint thread, RULINGS C118, 2026-11-06): the score
+             and, at its right, the advisor pane — collapsed until a Counterpoint Agent
+             Studio Audit stops at a hot spot (Views/Controls/HotSpotAdvisorPane.cs). -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ContentControl x:Name="AdvisorHost" Grid.Column="1" Visibility="Collapsed"
+                            VerticalAlignment="Stretch"/>
+        <Border x:Name="NotationGround" Grid.Column="0" Background="#F7F7F7" CornerRadius="2" Margin="2">
+            <Grid>
+            <ScrollViewer x:Name="NotationScroll"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          ScrollChanged="NotationScroll_ScrollChanged">
+                <ScrollViewer.Resources>
+                    <!-- The project's dark scrollbar, keyed, applied to this viewer's bars. -->
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}">
+                        <!-- Not the score's crosshair (D579). -->
+                        <Setter Property="Cursor" Value="Arrow"/>
+                    </Style>
+                </ScrollViewer.Resources>
+                <Grid x:Name="NotationContent" Margin="12" VerticalAlignment="Top">
+                    <!-- The engraving: one tile per system, rasterized as it comes into view. -->
+                    <controls:AlphaTabEngineHost x:Name="NotationHost"/>
+                    <!-- The hot spot (C118): a translucent amber band across every staff at
+                         the column where a counterpoint Audit was stuck, placed like the
+                         cursor from the bounds tables. -->
+                    <Canvas x:Name="HotSpotOverlay" IsHitTestVisible="False">
+                        <Rectangle x:Name="HotSpotBand" Fill="#40FFA020" Stroke="#D0FF9000"
+                                   StrokeThickness="1.5" Visibility="Collapsed"/>
+                    </Canvas>
+                    <!-- The span lane (D566, his words 2026-12-04: "To place spans in the score,
+                         we'll need a demarcated lane similar to the one for the piano roll."): a
+                         white lane above every line, under its bar number, where the edit span is
+                         marked and shown as on the roll's cursor lane. Drawn by
+                         NotationView.SpanLane.cs; its presses are read from the engraving's
+                         coordinates, so the canvas itself takes no mouse. Under the cursor, whose
+                         grab rides in the lane's lower half. -->
+                    <Canvas x:Name="SpanLaneOverlay" IsHitTestVisible="False" SnapsToDevicePixels="True"/>
+                    <!-- The cursor (D299, D419): a line at the piano roll's cursor, placed by
+                         NotationCursorGeometry from the bounds tables. The yellow shade over
+                         the current bar is gone at his order (D419). D419 third amendment (his
+                         order 2026-11-25): the line is one pixel wide and magenta, the piano
+                         roll's cursor colour, with the roll's triangular grab (12 by 8, point
+                         down) standing on its top end; the grab drags the cursor here, and the
+                         roll's cursor moves with it. The canvas has no ground, so only the grab
+                         takes the mouse; the line lets clicks through to the notes. -->
+                    <Canvas x:Name="CursorOverlay">
+                        <Rectangle x:Name="CursorLine" Fill="#FFFF00FF" Width="1" Visibility="Collapsed"
+                                   IsHitTestVisible="False" SnapsToDevicePixels="True"/>
+                        <Polygon x:Name="CursorGrab" Fill="#FFFF00FF" Stroke="#FFFF00FF" StrokeThickness="1"
+                                 Points="0,0 12,0 6,8" Visibility="Collapsed" Cursor="SizeWE"
+                                 help:HelpCard.Title="Cursor"
+                                 help:HelpCard.Text="The magenta line is the piano roll's cursor, shown on the score. Drag this triangle to move it: the line follows the pointer through the bar under it, and onto another line of the score when the pointer goes there. It acts as dragging the piano roll's cursor does: the piano roll's cursor moves with it and the notes it crosses sound.&#10;&#10;While the piece plays, the line follows the playback; a drag made then moves the playback to where the triangle is let go."/>
+                    </Canvas>
+                    <!-- D561: the box a drag begun off the noteheads draws, to select what it
+                         touches; drawn as the piano roll's selection box is. -->
+                    <Canvas x:Name="SelectionBoxOverlay" IsHitTestVisible="False"/>
+                    <!-- D408 eleventh amendment: the key's or mode's name, above the staff whose
+                         key signature the left button is held on. -->
+                    <Canvas x:Name="KeyNameOverlay" IsHitTestVisible="False"/>
+                    <!-- The selected note is ENGRAVED in the selection color (#FF4242, D559 first amendment) — head, accidental,
+                         stem and flag — through the host, which repaints that one system (D395
+                         first amendment, his 2026-10-23 report). The overlay marker of
+                         2026-09-08, drawn here because an engraved color then cost a full
+                         re-render per click, is gone. -->
+                </Grid>
+            </ScrollViewer>
+            <!-- The zip advance (D564): while the piece plays, the part of the next line of
+                 the score that would show below the last whole line is covered with the
+                 ground, so only whole lines are seen, as on the page of the page turn. Placed
+                 over the scroll viewer's view (not its scroll bar) by NotationView.Zip.cs. A
+                 click on the cover does nothing: the notes under it are not seen. -->
+            <Canvas x:Name="ZipCoverOverlay" ClipToBounds="True">
+                <Rectangle x:Name="ZipCover" Visibility="Collapsed"/>
+            </Canvas>
+            </Grid>
+        </Border>
+        </Grid>
+
+        <!-- Control lane. The darkest gray that still reads black text easily (~4.7:1), so the
+             sliders' black rails and the swatch button's black half stay visible. The sliders'
+             implicit style carries a 4px bottom margin — zeroed here so the lane's height is
+             just the 5px padding above and below the controls.
+             D415 eighth amendment (his words 2026-11-26: "The Control lanes could fold to
+             fit"): the lane is four groups, each kept whole, that move onto further rows when
+             the Notation is narrow (FoldingLanePanel); the status readout takes the rest of
+             the last row, or a row of its own when less than 160 is left there. Each group's
+             space follows it, so a group that begins a row stands at the lane's left edge. -->
+        <Border Grid.Row="1" Background="#767676" Padding="8,5">
+            <controls:FoldingLanePanel x:Name="ControlLane" LastChildMinWidth="160" RowGap="4">
+
+                <!-- The help-card silencing button and the "?" at the FAR LEFT, in the
+                     arrangement the Motivic Row Studio tab set (his order 2026-08-17):
+                     ⊝ turns this tab's help cards off and on and carries no card of its
+                     own; the "?" opens the help page the window's chrome "?" opened. -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="HelpCardsButton"
+                            Margin="0,0,4,0"
+                            Width="14"
+                            FontSize="11"
+                            Content="&#x229D;"
+                            Style="{StaticResource OneShotIconButton}"
+                            Click="HelpCardsButton_Click"/>
+                    <Button x:Name="HelpButton"
+                            Margin="0,0,12,0"
+                            FontFamily="Segoe UI" FontSize="12" FontWeight="SemiBold"
+                            Content="?"
+                            help:HelpCard.Title="?"
+                            help:HelpCard.Text="Opens the Notation help page, which describes this tab and every control on it.&#10;&#10;It acts on nothing: no note, no composition and no setting is changed by opening it."
+                            Style="{StaticResource OneShotIconButton}"
+                            Click="HelpButton_Click"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="Size" Foreground="Black" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <controls:ZySlider x:Name="ScaleSlider" Width="120" Margin="0" VerticalAlignment="Center"
+                                       Minimum="0.35" Maximum="1.25" Value="0.75"
+                                       ToolTip="Scales the engraving in the notation area above; the score is unchanged."
+                                       Slider.ValueChanged="ScaleSlider_ValueChanged"/>
+                    <TextBlock x:Name="ScaleReadout" Text="75%" Foreground="#1E1E1E"
+                               VerticalAlignment="Center" Margin="8,0,0,0" Width="40"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <!-- Engraving-font gray for the black ground (persisted to shared settings). -->
+                    <TextBlock Text="Gray" Foreground="Black" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <controls:ZySlider x:Name="GraySlider" Width="120" Margin="0" VerticalAlignment="Center"
+                                       Minimum="20" Maximum="100" Value="78"
+                                       ToolTip="Lightness of the light side: notation on black, ground on white."
+                                       Slider.ValueChanged="GraySlider_ValueChanged"/>
+                    <TextBlock x:Name="GrayReadout" Text="78%" Foreground="#1E1E1E"
+                               VerticalAlignment="Center" Margin="8,0,0,0" Width="40"/>
+
+                    <!-- Ground toggle: half-white / half-black swatch; click flips the notation
+                         between black-on-white and white-on-black. -->
+                    <Button x:Name="InvertButton" Width="24" Height="16" Margin="8,0,0,0"
+                            VerticalAlignment="Center" Cursor="Hand"
+                            Click="InvertButton_Click"
+                            help:HelpCard.Title="Notation ground"
+                            help:HelpCard.Text="Acts on the notation area above — the ground color and the engraving color together. Clicking flips between a white ground with black notation and a black ground with light notation.&#10;&#10;The Gray slider to the left acts on whichever side is light: on the black ground it sets how light the notation is drawn; on the white ground it sets how light the ground itself is — 100% is pure white, lower values darken it toward gray.">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border BorderBrush="#8A8A8A" BorderThickness="1" CornerRadius="2"
+                                        SnapsToDevicePixels="True">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#F7F7F7"/>
+                                        <Border Grid.Column="1" Background="#0D0D0D"/>
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+
+                <!-- D564 (his order 2026-12-04, ISS-231; D299's second behaviour): how the
+                     score moves on during playback. Saved as NotationAdvance in the shared
+                     settings. -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <TextBlock Text="Advance" Foreground="Black" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <controls:DropList x:Name="AdvanceList" Width="90" Height="22" VerticalAlignment="Center"
+                                       help:HelpCard.Title="Advance"
+                                       help:HelpCard.Text="How the score moves on while the piece plays. It acts on the notation area above during playback only; the score is not changed.&#10;&#10;Page turn: the area shows a page of whole lines that stands still while the cursor reads it; when the cursor finishes the page's last bar, the next page is shown in its place.&#10;&#10;Zip: the area shows whole lines that stand still while the cursor reads them from the top. When the cursor goes on from the bottom line to the next, every line slides up by one line: the top line leaves, the line just read stands above, and the next line comes in at the bottom, where the cursor then reads. The part of a line that does not fit below the last whole line is covered while the piece plays.&#10;&#10;The choice is kept for the next time the program starts."/>
+                </StackPanel>
+
+                <!-- A live status readout, not standing text: it starts empty and carries
+                     what the window's chrome title bar used to say — what is notated, and
+                     which bars the playback page holds. -->
+                <TextBlock x:Name="StatusReadout" Foreground="#1E1E1E"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+            </controls:FoldingLanePanel>
+        </Border>
+    </Grid>
+</UserControl>

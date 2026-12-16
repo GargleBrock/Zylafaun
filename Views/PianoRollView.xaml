@@ -1,0 +1,1035 @@
+﻿<UserControl x:Class="Zylafaun.Views.PianoRollView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+             x:Name="PianoRollRoot"
+             AllowDrop="True"
+             DragOver="PianoRollRoot_DragOver"
+             Drop="PianoRollRoot_Drop"
+             DragLeave="PianoRollRoot_DragLeave"
+             PreviewMouseLeftButtonDown="PianoRollRoot_PreviewMouseLeftButtonDown"
+             PreviewMouseRightButtonDown="PianoRollRoot_PreviewMouseRightButtonDown"
+             PreviewMouseRightButtonUp="PianoRollRoot_PreviewMouseRightButtonUp"
+             mc:Ignorable="d"
+             d:DesignHeight="700"
+             d:DesignWidth="1200"
+             Background="#FF2D2D30"
+             Loaded="UserControl_Loaded"
+             KeyDown="UserControl_KeyDown"
+             KeyUp="UserControl_KeyUp"
+             MouseWheel="UserControl_MouseWheel"
+             PreviewMouseWheel="UserControl_PreviewMouseWheel"
+             Focusable="True">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <!-- The house dark scroll bars (D554). -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+
+        <!-- Reusable two-state mode toggle style -->
+        <Style x:Key="TwoFunctionToggle"
+               TargetType="ToggleButton">
+            <Setter Property="Background"
+                    Value="Black" />
+            <Setter Property="Foreground"
+                    Value="#FF1DDDE0" />
+            <Setter Property="BorderBrush"
+                    Value="Black" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="Padding"
+                    Value="4,2" />
+            <Setter Property="Content"
+                    Value="Composition" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <TextBlock Text="{TemplateBinding Content}"
+                                       Foreground="#FF1DDDE0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="#FF1DDDE0" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled"
+                                     Value="False">
+                                <Setter TargetName="Bd"
+                                        Property="Opacity"
+                                        Value="0.6" />
+                            </Trigger>
+                            <Trigger Property="IsChecked"
+                                     Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="#FF1DDDE0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsChecked"
+                         Value="True">
+                    <Setter Property="Content"
+                            Value="Performance" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Modaless dialog button template-style -->
+        <Style x:Key="OnOffBorder"
+               TargetType="Button">
+            <Setter Property="Background"
+                    Value="Black" />
+            <Setter Property="BorderBrush"
+                    Value="Black" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="Foreground"
+                    Value="White" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="White" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsHelpOpen, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                         Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="#FF1DDDE0" />
+                            </DataTrigger>
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="#FF1DDDE0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle version of OnOffBorder for ToggleButtons -->
+        <Style x:Key="OnOffBorderToggle"
+               TargetType="ToggleButton">
+            <Setter Property="Background"
+                    Value="Black" />
+            <Setter Property="BorderBrush"
+                    Value="Black" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="Foreground"
+                    Value="White" />
+            <Setter Property="Padding"
+                    Value="4,2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="#FF1DDDE0" />
+                            </Trigger>
+                            <Trigger Property="IsChecked"
+                                     Value="True">
+                                <Setter TargetName="Bd"
+                                        Property="BorderBrush"
+                                        Value="#FF1DDDE0" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled"
+                                     Value="False">
+                                <Setter TargetName="Bd"
+                                        Property="Opacity"
+                                        Value="0.6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Highlight style for Channel View Sets button using same template as OnOffBorder -->
+        <Style x:Key="OnOffBorderChannel"
+               TargetType="Button"
+               BasedOn="{StaticResource OnOffBorder}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChannelViewSetsOpen, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="True">
+                    <Setter Property="BorderBrush"
+                            Value="#FF1DDDE0" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0"
+                Background="#FF3E3E42"
+                BorderBrush="#FF555555"
+                BorderThickness="0,0,0,1"
+                Padding="4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Help + Mode selector + Input Mode + Snap -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <!-- The help-card silencing half-button (his order 2026-08-29,
+                         D262, taking the D187 form): the house ⊝ glyph, U+229D,
+                         turning THIS tab's help cards off and on —
+                         the same switch a DialogLite's title-bar ⊝ is (D123).
+                         Half the neighboring "?" button's width, the glyph in a
+                         font that just fits, in front of the "?" at the lane's
+                         far left. Its tooltip is set in code, naming what a
+                         click would DO, and it deliberately carries no
+                         HelpCard — a card on the button that silences
+                         cards would have to outrank its own switch. -->
+                    <Button x:Name="HelpCardsButton"
+                            Width="14"
+                            Height="28"
+                            Margin="0,0,4,0"
+                            Content="&#x229D;"
+                            FontSize="11"
+                            Focusable="False"
+                            Style="{StaticResource OnOffBorder}"
+                            Click="HelpCardsButton_Click"/>
+                    <Button x:Name="HelpButton"
+                            Width="28"
+                            Height="28"
+                            help:HelpCard.Title="?"
+                            help:HelpCard.Text="Opens the piano roll's help page, which describes this surface and every control on it.&#10;&#10;It acts on nothing in the composition: no note, no channel and no asset is changed by opening it."
+                            Click="HelpButton_Click"
+                            Style="{StaticResource OnOffBorder}"
+                            Focusable="False">?</Button>
+                    <TextBlock Text="Mode:"
+                               Foreground="#FFD0D0D0"
+                               FontWeight="SemiBold"
+                               Margin="8,0,6,0"
+                               VerticalAlignment="Center" />
+
+                    <!-- Mode drop list (ruling D422): Composition, Performance, and Asset,
+                         whose click opens the submenu of asset kinds, or, while an asset
+                         stands set aside, the set-aside question (third amendment).
+                         Width 80, a third off the 120 it was (D422 fourth amendment):
+                         "Composition", the longest entry, is 62 at this size. -->
+                    <controls:DropList x:Name="ModeSelector"
+                              Width="80"
+                              Height="22"
+                              FontSize="11"
+                              ItemsSource="{Binding ModeMenuOptions}"
+                              SelectionChanged="ModeSelector_SelectionChanged"
+                              SubmenuOpening="ModeSelector_SubmenuOpening"
+                              SubmenuEntryPicked="ModeSelector_SubmenuEntryPicked"
+                              help:HelpCard.Title="Mode"
+                              help:HelpCard.Text="Chooses what the piano roll is showing and editing: Composition, Performance, or Asset.&#10;&#10;Composition and Performance need a loaded composition: until one is loaded they are greyed and cannot be picked, and the list shows Asset. Asset being then the only choice, a click on the list opens the kinds of asset at once.&#10;&#10;Asset is not picked itself: a click on it opens a second list to its right, of the kinds of asset — Melody, Motifs, Rows, Idée Fixe and Leitmotifs. A click on a kind asks for the new asset's name; a name a saved asset already carries is refused. The accepted name begins a new, empty asset in the piano roll. An asset is left by the Save or Clear button.&#10;&#10;Loading a composition puts the piano roll in Composition mode. An asset holding notes not yet saved is set aside as it stands, and a message says so. Leaving such an asset by this list or Ctrl+R offers to keep it as work in progress, set aside the same way.&#10;&#10;While an asset stands set aside, a click on Asset asks first: Resume and the asset's name returns to it; Discard it drops its notes and shows the kinds of asset; Cancel changes nothing.&#10;&#10;While an asset is open the list shows Asset.&#10;&#10;Ctrl+R also enters Asset mode.&#10;&#10;The name shown to the right of the colon follows this choice: the loaded composition in Composition mode, the asset in Asset mode.">
+                        <controls:DropList.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="11" />
+                            </DataTemplate>
+                        </controls:DropList.ItemTemplate>
+                        <controls:DropList.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Static controls:DropList.EntryStyleKey}}">
+                                <Style.Triggers>
+                                    <!-- D420 third amendment: Composition and Performance are
+                                         greyed until a composition is loaded. -->
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding}" Value="Composition"/>
+                                            <Condition Binding="{Binding DataContext.HasComposition, RelativeSource={RelativeSource AncestorType=ComboBox}}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="Focusable" Value="False"/>
+                                    </MultiDataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding}" Value="Performance"/>
+                                            <Condition Binding="{Binding DataContext.HasComposition, RelativeSource={RelativeSource AncestorType=ComboBox}}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="Focusable" Value="False"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </controls:DropList.ItemContainerStyle>
+                    </controls:DropList>
+
+                    <!-- Colon separator + name of currently loaded composition or asset -->
+                    <TextBlock Text=":"
+                               Foreground="#FFD0D0D0"
+                               FontSize="16"
+                               Margin="4,0,4,0"
+                               VerticalAlignment="Center" />
+                    <TextBox x:Name="LoadedItemNameBox"
+                             MinWidth="160"
+                             MaxWidth="320"
+                             Height="24"
+                             VerticalAlignment="Center"
+                             VerticalContentAlignment="Center"
+                             Margin="0,0,4,0"
+                             Background="#FF2A2A2D"
+                             Foreground="#FFE8E8E8"
+                             BorderBrush="#FF555555"
+                             BorderThickness="1"
+                             Padding="4,0"
+                             Text="{Binding LoadedItemName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             help:HelpCard.Title="Name"
+                             help:HelpCard.Text="The name of the loaded composition or asset. It can be typed in, in every mode: in Composition and Performance mode it is the composition's title, in Asset mode the asset's name.&#10;&#10;Typing here saves nothing by itself. When Save finds a name here that is not the one the piece or asset was saved under, it asks which you want:&#10;&#10;Save as a new file (or asset) under the new name — the old one stays as it was.&#10;&#10;Rename — the old one is saved under the new name, and the old name is gone.&#10;&#10;Cancel — nothing is saved, and the new name stays in the box.&#10;&#10;If something of the new name already exists, a second question asks before it is replaced." />
+
+                    <!-- Save / Clear buttons -->
+                    <StackPanel Orientation="Horizontal"
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center">
+                        <!-- D506: the button is usable only while what the roll shows holds
+                             unsaved changes; then its icon is drawn in the highlight colour
+                             (ApplySaveLight). Otherwise it is dimmed and does nothing. -->
+                        <Button x:Name="SaveButton"
+                                Content="&#x1F4BE;"
+                                Width="28"
+                                Height="28"
+                                FontSize="16"
+                                Padding="0"
+                                IsEnabled="False"
+                                Opacity="0.4"
+                                ToolTipService.ShowOnDisabled="True"
+                                Style="{StaticResource OnOffBorder}"
+                                Click="SaveButton_Click"
+                                help:HelpCard.Title="Save"
+                                help:HelpCard.Text="Saves what the piano roll is showing. It can be pressed only while that content holds changes not yet saved; then its disk icon is lit in the highlight colour. With nothing unsaved it is dimmed and does nothing. Opening a composition does not light it; only a change made after it was opened does.&#10;&#10;In Asset mode it saves the asset under the name in the Name box to the left. Click and Shift+Click do the same.&#10;&#10;In Composition and Performance mode it saves the composition, as File ▸ Save does: Click writes the piece to its file, asking for one the first time; Shift+Click is Save As. With nothing unsaved, File ▸ Save As still saves a copy under another name.&#10;&#10;In either mode, when the Name box holds a name other than the one last saved, the button is lit, and Save first asks: save a new file (or asset) under the new name, leaving the old one as it was; rename the old one to the new name; or cancel.&#10;&#10;The light follows the mode. An asset's unsaved notes do not light it while the roll shows a composition with nothing unsaved, and light it again when the roll returns to the asset."
+                                Focusable="False" />
+                        <Button x:Name="ClearButton"
+                                Content="∅"
+                                Width="28"
+                                Height="28"
+                                FontSize="16"
+                                Margin="4,0,0,0"
+                                Padding="0"
+                                Style="{StaticResource OnOffBorder}"
+                                Command="{Binding ClearWorkspaceCommand}"
+                                help:HelpCard.Title="Clear"
+                                help:HelpCard.Text="Empties every view in the piano roll workspace.&#10;&#10;Nothing is saved first, and nothing is deleted from the library: the assets and compositions already stored are untouched. What is cleared is what is on screen, and any unsaved change in it is gone."
+                                Focusable="False" />
+                    </StackPanel>
+
+                    <!-- KeyPad visibility toggle -->
+                    <ToggleButton x:Name="KeyPadToggle"
+                                  Width="28"
+                                  Height="28"
+                                  Margin="12,0,0,0"
+                                  help:HelpCard.Title="Key Pad"
+                                  help:HelpCard.Text="Shows and hides the key pad, which opens directly below this button.&#10;&#10;It changes nothing in the composition — it only puts the pad on screen or takes it away. Whatever the pad was last set to is still set when it is shown again.&#10;&#10;The K key opens the pad as well, from anywhere in this window, so it can be reached without the pointer. K only opens: it never closes the pad, and a K pressed while the pad is already open leaves it exactly where it stands. Closing is this button's alone, because closing the pad also leaves marker mode. K types the letter as usual while you are in a text box."
+                                  Focusable="False">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton" BasedOn="{StaticResource OnOffBorderToggle}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Opacity" Value="0.3" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                        <Viewbox Width="14" Height="18" Stretch="Uniform">
+                            <Path Fill="White"
+                                  Data="M0,0 h5v5h-5z M6.5,0 h5v5h-5z M13,0 h5v5h-5z M0,6.5 h5v5h-5z M6.5,6.5 h5v5h-5z M13,6.5 h5v5h-5z M0,13 h5v5h-5z M6.5,13 h5v5h-5z M13,13 h5v5h-5z M0,19.5 h5v5h-5z M6.5,19.5 h5v5h-5z M13,19.5 h5v5h-5z" />
+                        </Viewbox>
+                    </ToggleButton>
+
+                    <!-- Snap-to metric -->
+                    <ToggleButton x:Name="SnapToggle"
+                                  Width="28"
+                                  Height="28"
+                                  Margin="12,0,6,0"
+                                  help:HelpCard.Title="Snap"
+                                  help:HelpCard.Text="Turns snapping on and off for notes placed and dragged in the piano roll.&#10;&#10;While it is on, a note lands on the nearest metric position of the note value shown by the teal glyph to the right of this button; that glyph, not this one, is where the value is chosen.&#10;&#10;While it is off, a note lands where the pointer put it. Notes already placed are not moved by turning this on."
+                                  Style="{StaticResource OnOffBorderToggle}"
+                                  BorderBrush="Transparent"
+                                  IsChecked="{Binding SnapEnabled, Mode=TwoWay}">
+                        <TextBlock Text="⇥"
+                                   FontSize="16"
+                                   FontFamily="Segoe UI Symbol"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </ToggleButton>
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Canvas Width="0"
+                                Height="24"
+                                IsHitTestVisible="False">
+                            <TextBlock Text=":"
+                                       Width="4"
+                                       Foreground="#FFD0D0D0"
+                                       FontSize="16"
+                                       TextAlignment="Center"
+                                       Canvas.Left="-4"
+                                       Canvas.Top="1" />
+                        </Canvas>
+                        <TextBlock x:Name="SnapToDisplayGlyph"
+                                   Text="{Binding SelectedSnapTo.Symbol}"
+                                   Margin="2,0,0,0"
+                                   Foreground="#FF1DDDE0"
+                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                   FontSize="18"
+                                   VerticalAlignment="Center"
+                                   Cursor="Hand"
+                                   help:HelpCard.Title="Snap value"
+                                   help:HelpCard.Text="Shows the note value that snapping lands on, and clicking it opens the list of values to choose from.&#10;&#10;Choosing a value here does not turn snapping on. That is the ⇥ button to the left, and while that button is off this value is not applied to anything."
+                                   MouseLeftButtonUp="SnapToDisplayGlyph_Click" />
+                        <Popup x:Name="SnapToSelectorPopup"
+                               PlacementTarget="{Binding ElementName=SnapToDisplayGlyph}"
+                               Placement="Bottom"
+                               StaysOpen="False"
+                               AllowsTransparency="True">
+                            <Border Background="#FF1E1E1E"
+                                    BorderBrush="#FF555555"
+                                    BorderThickness="1"
+                                    Padding="2">
+                                <StackPanel>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="Whole"
+                                            Click="SnapToMenuItem_Click">
+                                        <TextBlock Text="𝅝"
+                                                   Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="1/2"
+                                            Click="SnapToMenuItem_Click">
+                                        <TextBlock Text="𝅗𝅥"
+                                                   Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="1/4"
+                                            Click="SnapToMenuItem_Click">
+                                        <TextBlock Text="♩"
+                                                   Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="1/8"
+                                            Click="SnapToMenuItem_Click">
+                                        <TextBlock Text="♪"
+                                                   Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="1/16"
+                                            Click="SnapToMenuItem_Click">
+                                        <TextBlock Text="♬"
+                                                   Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
+
+                    <!-- Pitch-range focus (bullseye) -->
+                    <ToggleButton x:Name="PitchFocusToggle"
+                                  Width="28"
+                                  Height="28"
+                                  Margin="12,0,0,0"
+                                  help:HelpCard.Title="Pitch focus"
+                                  help:HelpCard.Text="Fits the vertical view to the pitch range of the notes now loaded, so the highest and lowest sounding notes are both on screen.&#10;&#10;It moves the view only. No note is changed, moved or re-pitched. Turning it off restores the view you had."
+                                  Style="{StaticResource OnOffBorderToggle}"
+                                  Focusable="False"
+                                  Checked="PitchFocusToggle_Checked"
+                                  Unchecked="PitchFocusToggle_Unchecked">
+                        <TextBlock Text="◎"
+                                   FontSize="18"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </ToggleButton>
+                </StackPanel>
+
+                <!-- Center: (Transport controls moved to TransportDialogLite) -->
+
+                <!-- Center-left: Viewing (Channel sets) + Bar Lines, left-justified after focus button -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="12,0,0,0">
+                    <TextBlock Text="Viewing:"
+                               Foreground="#FFD0D0D0"
+                               Margin="0,0,6,0"
+                               VerticalAlignment="Center" />
+                    <!-- A DropList since D422 (his order: both of the lane's combo boxes). -->
+                    <controls:DropList x:Name="ChannelSetSelector"
+                              Width="180"
+                              Height="22"
+                              FontSize="11"
+                              ItemsSource="{Binding ChannelSets}"
+                              SelectedItem="{Binding SelectedChannelSet}"
+                              DisplayMemberPath="Name"
+                              help:HelpCard.Title="Viewing"
+                              help:HelpCard.Text="Chooses which channels the piano roll shows. The loaded composition's channel view sets are listed here by name.&#10;&#10;Picking a set changes only what is shown: no note and no channel is changed. The sets themselves are made and edited in the Channel View Sets window, opened by the ＋ button to the right." />
+                    <Button x:Name="ChannelViewSetsButton"
+                            Width="28"
+                            Height="28"
+                            Style="{StaticResource OnOffBorderChannel}"
+                            Margin="6,0"
+                            help:HelpCard.Title="Channel View Sets"
+                            help:HelpCard.Text="Opens the Channel View Sets window, where the named sets of channels are made and edited.&#10;&#10;It acts on the sets themselves, NOT on the set now being viewed — that is chosen in the Viewing list to the left. Opening this window changes nothing until an edit is made in it."
+                            Command="{Binding OpenChannelViewSetsCommand}">＋</Button>
+                    <Grid x:Name="TimeSignatureDisplay"
+                          VerticalAlignment="Center"
+                          Margin="8,0,4,0"
+                          help:HelpCard.Title="Time signature"
+                          help:HelpCard.Text="Reports the time signature of the measure the piano-roll cursor is standing in, and re-reads it as the cursor moves.&#10;&#10;It is a readout only. Nothing here can be clicked or typed in, and the meter is not set from this place.">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="TimeSigNumerator"
+                                   Grid.Row="0"
+                                   Text="4"
+                                   Foreground="#FFD0D0D0"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   LineHeight="11"
+                                   HorizontalAlignment="Center"/>
+                        <Border Grid.Row="1"
+                                Height="1"
+                                MinWidth="12"
+                                Background="#FFD0D0D0"
+                                Margin="0,1,0,1"/>
+                        <TextBlock x:Name="TimeSigDenominator"
+                                   Grid.Row="2"
+                                   Text="4"
+                                   Foreground="#FFD0D0D0"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   LineHeight="11"
+                                   HorizontalAlignment="Center"/>
+                    </Grid>
+                    <!-- Each turns ONE thing on and off, so they take the
+                         on/off look: white label when off, LightTeal when on
+                         (ruling D46 third amendment, 2026-08-03). They wore
+                         the split-border look between 2026-07-29 and then,
+                         which that amendment reserves for buttons choosing
+                         between two PATHS. -->
+                    <ToggleButton x:Name="BarLinesToggle"
+                                  Style="{StaticResource OnOffTextToggle}"
+                                  Width="68"
+                                  Height="28"
+                                  FontSize="11"
+                                  Padding="0"
+                                  Margin="8,0"
+                                  Content="Bar Lines"
+                                  IsChecked="{Binding ElementName=DeepHost, Path=ShowDeepMeasureLines, Mode=TwoWay}" />
+                    <ToggleButton x:Name="BeatLinesToggle"
+                                  Style="{StaticResource OnOffTextToggle}"
+                                  Width="68"
+                                  Height="28"
+                                  FontSize="11"
+                                  Padding="0"
+                                  Margin="0,0,4,0"
+                                  Content="Beat Lines"
+                                  IsChecked="{Binding ElementName=PianoRollRoot, Path=ShowBeatLines, Mode=TwoWay}" />
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Canvas Width="0"
+                                Height="24"
+                                IsHitTestVisible="False">
+                            <TextBlock Text=":"
+                                       Width="4"
+                                       Foreground="#FFD0D0D0"
+                                       FontSize="16"
+                                       TextAlignment="Center"
+                                       Canvas.Left="2"
+                                       Canvas.Top="1" />
+                        </Canvas>
+                        <TextBlock x:Name="BeatLineDisplayButton"
+                                   Text="{Binding ElementName=PianoRollRoot, Path=SelectedBeatLineDisplayText}"
+                                   Margin="8,0,0,0"
+                                   Foreground="#FF1DDDE0"
+                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                   FontSize="20"
+                                   VerticalAlignment="Center"
+                                   Cursor="Hand"
+                                   help:HelpCard.Title="Beat lines"
+                                   help:HelpCard.Text="Shows which beat-line level is drawn across the piano roll, and clicking it opens the list of levels to choose from.&#10;&#10;It changes the lines drawn behind the notes and nothing else. No note is moved by it, and it is a separate setting from the snap value — the lines you see and the value a note lands on need not agree."
+                                   MouseLeftButtonUp="BeatLineDisplayButton_Click" />
+                        <Popup x:Name="BeatLineSelectorPopup"
+                               PlacementTarget="{Binding ElementName=BeatLineDisplayButton}"
+                               Placement="Bottom"
+                               StaysOpen="False"
+                               AllowsTransparency="True">
+                            <Border Background="#FF1E1E1E"
+                                    BorderBrush="#FF555555"
+                                    BorderThickness="1"
+                                    Padding="2">
+                                <StackPanel>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="whole"
+                                            Click="BeatLineMenuItem_Click">
+                                        <TextBlock Text="𝅝"
+                                                    Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="dotted-half"
+                                            Click="BeatLineMenuItem_Click">
+                                        <TextBlock Text="𝅗𝅥."
+                                                    Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="half"
+                                            Click="BeatLineMenuItem_Click">
+                                        <TextBlock Text="𝅗𝅥"
+                                                    Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="dotted-quarter"
+                                            Click="BeatLineMenuItem_Click">
+                                        <TextBlock Text="♩."
+                                                    Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="quarter"
+                                            Click="BeatLineMenuItem_Click">
+                                        <TextBlock Text="♩"
+                                                    Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Margin="0,0,0,2"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="eighth"
+                                            Click="BeatLineMenuItem_Click">
+                                        <TextBlock Text="♪"
+                                                    Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button Style="{StaticResource OnOffBorder}"
+                                            Padding="6,2"
+                                            HorizontalContentAlignment="Center"
+                                            Tag="sixteenth"
+                                            Click="BeatLineMenuItem_Click">
+                                        <TextBlock Text="♬"
+                                                    Foreground="White"
+                                                   FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS"
+                                                   FontSize="16"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
+                    <!--
+                        Selection-to-Navigator-tree highlight toggle.
+                        When ON, selecting a note in the piano roll pushes its SchematicProvenance.SourceWordId
+                        to the Deep Structure (Navigator) tree, highlighting the originating WordNode.
+                        When OFF, no highlight is pushed and any previously pushed highlight is cleared.
+                        Square (28x28) to match the neighboring Beat Lines toggle visual height.
+                    -->
+                    <ToggleButton x:Name="LinkToTreeToggle"
+                                  Style="{StaticResource OnOffBorderToggle}"
+                                  Width="28"
+                                  Height="28"
+                                  Padding="2"
+                                  Margin="6,0,0,0"
+                                  help:HelpCard.Title="Link to tree"
+                                  help:HelpCard.Text="While this is on, double-clicking a note in the piano roll lights up the word node the note came from in the Navigator tree. Turning it on does the same for the note selected at that moment.&#10;&#10;It acts on the note you select here, and on the Navigator's display — no node and no note is changed by it.&#10;&#10;Turning it off clears any highlight it had already put there. A note that carries no record of its source word lights nothing."
+                                  IsChecked="{Binding ElementName=PianoRollRoot, Path=LinkSelectionToTree, Mode=TwoWay}">
+                        <svgc:SvgViewbox Width="18" Height="18" Stretch="Uniform"
+                                         Source="pack://application:,,,/Zylafaun;component/Resources/Icon_DataTree.svg"/>
+                    </ToggleButton>
+                    <!--
+                        Hover note-info toggle (αⁿₓ). When ON its border highlights and
+                        hovering a note shows its name/accidental/octave label; when OFF
+                        the label is suppressed. Drives the inherited
+                        NoteChannelLane.HoverNoteInfoEnabled attached property set on the
+                        root, so every note lane (current or created later) honors it.
+                    -->
+                    <ToggleButton x:Name="HoverNoteInfoToggle"
+                                  Style="{StaticResource OnOffBorderToggle}"
+                                  Width="28"
+                                  Height="28"
+                                  Padding="2"
+                                  Margin="6,0,0,0"
+                                  help:HelpCard.Title="Note info on hover"
+                                  help:HelpCard.Text="While this is on, resting the pointer on a note shows that note's name, accidental and octave beside it. When more than one note occupies the same spot — as two channels can — one entry per note is shown, stacked one above the other in the notes' front-to-back drawing order, the frontmost note's entry on top; each entry's background is its own note's channel color.&#10;&#10;Holding Shift while such a stack is showing freezes it in place, and the pointer can then be moved onto the entries and one of them clicked: the clicked note becomes the frontmost note of the stack, on the roll and in the label alike. This changes drawing order only — no note's data changes — and redrawing the lane restores the default order.&#10;&#10;It applies to every note lane, including lanes created after it was turned on. It only labels what is there; no note is changed, and turning it off removes the label and nothing else."
+                                  Checked="HoverNoteInfoToggle_Toggled"
+                                  Unchecked="HoverNoteInfoToggle_Toggled">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="&#x03B1;" FontSize="15" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Vertical" Margin="1,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="x" FontSize="8" Margin="0,0,0,-2"/>
+                                <TextBlock Text="n" FontSize="8" Margin="0,-2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ToggleButton>
+                    <!--
+                        Chord-at-the-cursor toggle. When ON a small gray window opens showing
+                        the interval or chord the cursor line is crossing on a grand staff,
+                        with its name, its tension and root strength, and the analyzer's
+                        root-position arrangement of it; in the sounding column the lowest
+                        root head draws in its channel color inside a black border (D250,
+                        first amendment: only the lowest root is colored).
+                        Moving the cursor re-reads the notes. Double-clicking that window
+                        closes it and turns this button off again. The toggle's state is
+                        persisted (D250): the next launch restores it, except that a close
+                        performed by application exit is not recorded.
+                    -->
+                    <ToggleButton x:Name="CursorChordToggle"
+                                  Style="{StaticResource OnOffBorderToggle}"
+                                  Width="28"
+                                  Height="28"
+                                  Padding="2"
+                                  Margin="6,0,0,0"
+                                  help:HelpCard.Title="Chord at the cursor"
+                                  help:HelpCard.Text="Opens a small gray window showing the interval or chord that the cursor line is crossing, written on a grand staff, with its name, its tension and its root strength, and the analyzer's root-position arrangement of it as a second column.&#10;&#10;In the first column — the notes exactly as they stand in the composition — the lowest notehead of the root's pitch class is filled with its channel color inside a black border, the same marking the root carries in the root-position column; every other notehead is black, a root doubled in a higher octave included. So the root can be read directly off the sounding notes.&#10;&#10;Moving the cursor re-reads the notes. It reads only — no note is changed by it.&#10;&#10;That window is also closed by double-clicking it, which turns this button off as well. The button keeps its state between runs: when the application is closed while the window is open, the next launch opens it again."
+                                  Checked="CursorChordToggle_Checked"
+                                  Unchecked="CursorChordToggle_Unchecked">
+                        <svgc:SvgViewbox Width="18" Height="18" Stretch="Uniform"
+                                         Source="pack://application:,,,/Zylafaun;component/Resources/Icon_Chord.svg"/>
+                    </ToggleButton>
+                    <!--
+                        Floating notation toggle (D415 and its first amendment). When ON the
+                        Notation view opens in a window of our own (NotationFloatingWindow),
+                        no tab; a Notation tab standing in the pane is closed, one Notation
+                        view at a time. When OFF the window closes. The button is lit exactly
+                        while the window stands open and goes dark when its X closes it or
+                        View > Notation replaces it with the tab. The main window does the
+                        opening and closing (NotationWindowToggled) and the following
+                        (SetNotationWindowToggle); the state is not kept between runs.
+                    -->
+                    <ToggleButton x:Name="NotationWindowToggle"
+                                  Style="{StaticResource OnOffBorderToggle}"
+                                  Width="28"
+                                  Height="28"
+                                  Padding="2"
+                                  Margin="6,0,0,0"
+                                  help:HelpCard.Title="Notation window"
+                                  help:HelpCard.Text="Opens the Notation view in a window of its own, apart from the tabs, showing what the piano roll shows.&#10;&#10;The Notation is open in one place at a time: a Notation tab standing open beside the piano roll is closed and the window opens instead; View, Notation does the reverse.&#10;&#10;The button is lit while the window is open. Turning it off closes the window; closing the window with its red X turns the button off too. Nothing in the composition is changed by this button."
+                                  Checked="NotationWindowToggle_Checked"
+                                  Unchecked="NotationWindowToggle_Unchecked">
+                        <TextBlock Text="&#x1D11E;" FontSize="20"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </ToggleButton>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Keypad Popup -->
+        <Popup x:Name="KeyPadPopup"
+               IsOpen="{Binding ElementName=KeyPadToggle, Path=IsChecked, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=KeyPadToggle}"
+               Placement="Bottom"
+               StaysOpen="True"
+               Closed="KeyPadPopup_Closed"
+               AllowsTransparency="True">
+            <Border BorderBrush="#FF7F7F7F" BorderThickness="1">
+                <controls:KeypadControl x:Name="PianoKeypad"
+                                        Width="200"
+                                        CurrentMode="{Binding KeypadMode}"/>
+            </Border>
+        </Popup>
+
+        <!-- Piano Roll Area (single, cleaned structure) -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <!-- Search Replay transport: Auto so it collapses to 0 unless an
+                     Audit left a search trace to replay. Sits ABOVE the
+                     measure-number lane (ruling D41). -->
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="16" />
+                <!-- Marker quick-info lane: Auto so it collapses to 0 when hidden and
+                     pushes the piano roll down when a marker is selected. -->
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Over the keyboard (D577, 2026-12-12): what the numbers below count in. -->
+            <Button x:Name="TransposeUnitButton" Grid.Row="1" Grid.Column="0"
+                    Style="{StaticResource SplitBorderToggleButton}"
+                    controls:SplitBorderToggle.State="Initial"
+                    Content="Degrees" Width="54" Height="16" MinHeight="0" Padding="0"
+                    FontSize="10" FontWeight="SemiBold" Focusable="False"
+                    Click="TransposeUnitButton_Click"
+                    ToolTip="The numbers below count scale degrees, or semitones." />
+            <!-- Top bar (measure labels) -->
+            <!-- A double-click on the measure-number lane opens the bar-signatures window
+                 for the measure under the pointer (D398, 2026-10-24; a right-click until
+                 D471, 2026-11-08); a right-click opens the Add bars window (D471). -->
+            <Grid x:Name="MeasureNumberLane" Grid.Row="1" Grid.Column="1" ClipToBounds="True"
+                  Background="Transparent"
+                  MouseLeftButtonDown="MeasureNumberLane_MouseLeftButtonDown"
+                  MouseRightButtonUp="MeasureNumberLane_MouseRightButtonUp">
+                <Border Background="#FF2F2F2F" BorderBrush="#FF555555" BorderThickness="0,0,0,1" />
+                <Canvas x:Name="TopLaneCanvas" Height="16" Margin="-125,0,0,0" HorizontalAlignment="Left" />
+            </Grid>
+
+            <!-- Over the keyboard (D577): the strip of numbers that transposes. -->
+            <Border Grid.Row="2" Grid.Column="0"
+                    Background="#FFFFFFFF" BorderBrush="#FF555555" BorderThickness="0,0,1,1">
+                <controls:TranspositionStrip x:Name="TransposeStrip"
+                        help:HelpCard.Title="Transpose"
+                        help:HelpCard.Text="Transposes the notes selected in the note lanes, or every note when none is selected.&#10;&#10;Drag left to raise them and right to lower them. The button above sets whether the numbers are scale degrees or semitones." />
+            </Border>
+            <!-- Marker lane -->
+            <Grid Grid.Row="2" Grid.Column="1" ClipToBounds="True">
+                <Border Background="#FFFFFFFF" BorderBrush="#FF555555" BorderThickness="0,0,0,1" />
+                <Canvas x:Name="MarkerLaneCanvas" Height="16" Width="1128" Background="Transparent"
+                        MouseLeftButtonDown="MarkerLaneCanvas_MouseLeftButtonDown"
+                        MouseRightButtonUp="MarkerLaneCanvas_MouseRightButtonUp"
+                        SnapsToDevicePixels="True"
+                        UseLayoutRounding="True" HorizontalAlignment="Left" Margin="4,0,0,0">
+                    <Canvas x:Name="MarkerBarsCanvas" Height="16" Width="1181" Panel.ZIndex="0" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    <!-- Context/meta marker triangles occupy the TOP half of the band; the playhead grip
+                         owns the bottom half. Invisible divider at y=8. Rendering-only for now (no hit-test). -->
+                    <Canvas x:Name="MarkerTrianglesCanvas" Height="16" Panel.ZIndex="5" Background="{x:Null}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    <!-- Keep a name for code-behind but hide the short stem -->
+                    <Line x:Name="PlayheadLine" Panel.ZIndex="9" Y1="0" Y2="16" Stroke="#FFFF00FF" StrokeThickness="1" Visibility="Collapsed" />
+                    <Polygon x:Name="PlayheadHandle" Panel.ZIndex="10" Fill="#FFFF00FF" Stroke="#FFFF00FF" StrokeThickness="1"
+                             Cursor="SizeWE" MouseLeftButtonDown="PlayheadHandle_MouseLeftButtonDown" MouseMove="PlayheadHandle_MouseMove" MouseLeftButtonUp="PlayheadHandle_MouseLeftButtonUp" />
+                </Canvas>
+            </Grid>
+
+            <!-- Marker quick-info lane (row 3): hidden until a marker is selected. Spans the
+                 keyboard + timeline columns only; the right-edge dialog lane stays put. -->
+            <Border x:Name="MarkerInfoLane" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                    Background="#FF2A2A2E" BorderBrush="#FF555555" BorderThickness="0,0,0,1"
+                    Visibility="Collapsed" Height="26">
+                <Grid Margin="8,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="MarkerInfoName" Foreground="#FFEFEFEF" FontWeight="SemiBold"
+                                   FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock x:Name="MarkerInfoDesc" Foreground="#FFAAAAAA" FontSize="11"
+                                   Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="MarkerEditButton" Content="Edit" Height="20" MinWidth="44"
+                                FontSize="11" Padding="8,0" Style="{StaticResource OnOffBorder}"
+                                Click="MarkerEditButton_Click" Focusable="False"
+                                help:HelpCard.Title="Edit"
+                                help:HelpCard.Text="Acts on the marker named at the left of this same strip — not on any note, and not on the marker lane as a whole.&#10;&#10;It opens the dialog belonging to that marker's kind, where its value is set. Closing that dialog without accepting it leaves the marker as it was." />
+                        <Button x:Name="MarkerDeleteButton" Content="Delete" Height="20" MinWidth="52"
+                                FontSize="11" Padding="8,0" Margin="6,0,0,0" Style="{StaticResource OnOffBorder}"
+                                Click="MarkerDeleteButton_Click" Focusable="False"
+                                help:HelpCard.Title="Delete"
+                                help:HelpCard.Text="Removes the marker named at the left of this same strip. It acts on that one marker only; no note and no other marker is touched.&#10;&#10;It asks first, so the marker is not gone until that is answered." />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Keyboard + Timeline -->
+            <Border x:Name="KeyboardBorder" Grid.Row="4" Grid.Column="0" Width="54"
+                    Background="#FF2D2D30" BorderBrush="#FF555555" BorderThickness="0,0,1,0"
+                    Visibility="Visible">
+                <ScrollViewer x:Name="PianoKeysScrollViewer" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                              Background="#FF2D2D30" VerticalContentAlignment="Top" HorizontalContentAlignment="Left">
+                    <Canvas x:Name="PianoKeysCanvas" Width="54" Height="2640" Background="#FF2D2D30" VerticalAlignment="Top" HorizontalAlignment="Left" />
+                </ScrollViewer>
+            </Border>
+
+            <Grid Grid.Row="4" Grid.Column="1">
+                <!-- Full-height cursor line OUTSIDE ScrollViewer so it stays fixed in viewport -->
+                <Canvas x:Name="CursorOverlayCanvas"
+                        Panel.ZIndex="1000"
+                        IsHitTestVisible="False"
+                        ClipToBounds="True"
+                        SnapsToDevicePixels="True"
+                        UseLayoutRounding="True">
+                    <Line x:Name="CursorLine"
+                          X1="0" X2="0" Y1="0" Y2="0"
+                          Stroke="#FFFF00FF" StrokeThickness="2"
+                          SnapsToDevicePixels="True" />
+                </Canvas>
+
+                <ScrollViewer x:Name="TimelineScrollViewer"
+                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                              Background="#FF1E1E1E" ScrollChanged="TimelineScrollViewer_ScrollChanged" Margin="0,0,0,0">
+                    <ScrollViewer.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Export MIDI…" Click="ExportMidi_Click"/>
+                        </ContextMenu>
+                    </ScrollViewer.ContextMenu>
+                    <Grid x:Name="TimelineContentHost" HorizontalAlignment="Left">
+                        <controls:ChannelSetHost x:Name="DeepHost"
+                                                 Composition="{Binding Composition}"
+                                                 ChannelIndices="{Binding SelectedChannelIndices}"
+                                                 ClipToBounds="False" />
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Right-edge lane for minimized DialogLite windows -->
+            <controls:MinimizedDialogsLane Grid.Row="0" Grid.RowSpan="5" Grid.Column="2" />
+        </Grid>
+
+        <!-- Overlay for lane labels (e.g., tempo selection) spanning keyboard + lanes -->
+        <Canvas x:Name="LaneLabelOverlay"
+                Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                Panel.ZIndex="1200"
+                IsHitTestVisible="False"
+                ClipToBounds="True">
+            <TextBlock x:Name="TempoAnchorLabel"
+                       Visibility="Collapsed"
+                       Foreground="#FFD0D0D0"
+                       Background="#AA000000"
+                       Padding="4,2"
+                       FontSize="10"
+                       Text="" />
+        </Canvas>
+
+        <!-- Status Bar (single instance) -->
+        <Border Grid.Row="2" Background="#FF252526" BorderBrush="#FF3E3E42" BorderThickness="0,1,0,0" Padding="8,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding StatusText, FallbackValue='Ready - MVVM Piano Roll | Q+Wheel=Scroll H, W+Wheel=Scale H, Y/E+Wheel=Scale V'}" Foreground="#FF888888" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <TextBlock x:Name="ZoomHorizontalText" Text="H-Zoom:100%" Foreground="#FF666666" Margin="0,0,15,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ZoomVerticalText" Text="V-Zoom:100%" Foreground="#FF666666" Margin="0,0,15,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Notes:0" Foreground="#FF666666" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

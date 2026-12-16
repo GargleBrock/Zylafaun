@@ -1,0 +1,191 @@
+cadences 71251; Susp values: FourThree=15207, None=44718, SevenSix=9278, TwoThree=2048; suspension cadences 26533, non-evaded 9806 (doc 9,806)
+
+== Finding 21: slice counts ==
+slices 297556 (doc §1 297,565); order violations 0; general pauses 134 gaps, 78912 ticks; sounding 92209728
+  0                  0 slices  0.00% of sounding time
+  D-dissonant     3837 slices  0.91% of sounding time
+  D-imperfect    42187 slices  14.62% of sounding time
+  D-open         14653 slices  4.85% of sounding time
+  T             157152 slices  58.17% of sounding time
+  U               5768 slices  2.97% of sounding time
+  X              73959 slices  18.47% of sounding time
+Beat column: frac=4507, int=293049
+bar lengths (ticks) by movement: 768=1, 1152=114, 1536=1204
+
+== Finding 1/2: strict runs and blocks from slices ==
+strict T runs (gap breaks) 72476; (gap does not break) 72366; file 72,476; doc 72,479
+blocks >=1536 ticks 9026, 25.45% of sounding time (file 9,026; doc 9,015 / 25.4)
+
+== Finding 2: tolerant blocks (doc 13,635 / 46.6% / 41.4% / median 14q) ==
+  R1_run<=192                      n= 13644  span 46.62%  net triad 41.37%  median 14 q  motet 23
+  R2_single<=192                   n= 13612  span 45.70%  net triad 40.70%  median 13 q  motet 23
+  R3_Xonly<=192                    n= 13389  span 45.30%  net triad 40.37%  median 13 q  motet 23
+  R4_run<=384                      n= 11345  span 66.80%  net triad 52.63%  median 20 q  motet 29
+  R5_single1attack<=192            n= 12364  span 37.65%  net triad 34.90%  median 12 q  motet 18
+  R6_run<=192_sameRoot             n= 11417  span 33.98%  net triad 32.11%  median 12 q  motet 20
+  R7_run<=96                       n=  9134  span 25.81%  net triad 25.77%  median 11 q  motet 15
+  R8_run<=192_Tcontent>=1536       n= 11950  span 43.60%  net triad 39.03%  median 14 q  motet 18
+  R9_run<192_strict                n=  9136  span 25.81%  net triad 25.78%  median 11 q  motet 15
+  R10_run<=192_min>=1536+bridge    n=  9813  span 35.96%  net triad 30.71%  median 14 q  motet 16
+motet estimates: motet_now_b192_m1536=23, motet_oldframe_b384_m3072=13, motet_oldframe_b96_m3072=4
+
+== Finding 5: chord changes inside blocks (doc 61.5 / 33.7 / 4.8; 30,532 changes) ==
+changes 30532
+  rule A (document §4.0: triple bar only first minim strong): 0 0.00%, off 4.83%, strong 61.50%, weak 33.68%
+  rule B (brief: beats 1 and 5 strong in every bar):          off 4.83%, strong 63.36%, weak 31.82%
+
+== Finding 6: triad share by decile (doc 39.5 first; 63.4 / 68.6 last two) ==
+  by start tick (span from first slice): 39.54 57.34 59.17 58.55 58.50 59.07 58.48 59.79 63.41 68.63
+  by start tick (span from tick 0):      39.54 57.34 59.17 58.55 58.50 59.07 58.48 59.79 63.41 68.63
+  exact split:                           39.24 57.15 59.06 58.60 58.59 58.94 58.59 59.50 62.46 69.57
+  D-open by start tick: 10.15 4.55 4.03 4.87 4.49 4.23 4.86 3.87 3.43 3.94
+  D-open exact split:   10.24 4.60 4.04 4.86 4.48 4.23 4.87 3.89 3.49 3.84
+
+== Finding 8: D-open with <= 3 voices (doc 70% of D-open time) ==
+  slices 10251 of 14653 = 69.96%; time 3068384 of 4475584 = 68.56%
+
+== Finding 7: triad share near suspension-cadence arrivals (doc 72.8% within a quarter) ==
+  all_nonevaded|any_T_in_arr+-1slice                 91.74%  (n=54524)
+  all_nonevaded|arr+-1slice_count                    58.54%  (n=162737)
+  all_nonevaded|arr+-1slice_time                     65.20%  (n=52894464)
+  all_nonevaded|arrival_slice_count                  56.63%  (n=54524)
+  all_nonevaded|arrival_slice_time                   60.48%  (n=19748064)
+  all_nonevaded|slices_overlapping+-192_count        59.24%  (n=111258)
+  all_nonevaded|slices_overlapping+-192_time         65.76%  (n=37184288)
+  all_nonevaded|slices_starting_in+-192_count        45.36%  (n=98207)
+  all_nonevaded|slices_starting_in+-192_time         52.44%  (n=28435680)
+  susp_all|any_T_in_arr+-1slice                      94.34%  (n=26533)
+  susp_all|arr+-1slice_count                         57.92%  (n=78984)
+  susp_all|arr+-1slice_time                          61.84%  (n=26217024)
+  susp_all|arrival_slice_count                       69.74%  (n=26533)
+  susp_all|arrival_slice_time                        70.20%  (n=9457472)
+  susp_all|slices_overlapping+-192_count             59.06%  (n=53715)
+  susp_all|slices_overlapping+-192_time              61.89%  (n=18280448)
+  susp_all|slices_starting_in+-192_count             56.18%  (n=46979)
+  susp_all|slices_starting_in+-192_time              62.09%  (n=13969856)
+  susp_nonevaded_len2|any_T_in_arr+-1slice           97.27%  (n=9019)
+  susp_nonevaded_len2|arr+-1slice_count              67.32%  (n=26507)
+  susp_nonevaded_len2|arr+-1slice_time               70.86%  (n=10726304)
+  susp_nonevaded_len2|arrival_slice_count            54.42%  (n=9019)
+  susp_nonevaded_len2|arrival_slice_time             59.44%  (n=4649440)
+  susp_nonevaded_len2|slices_overlapping+-192_count  70.97%  (n=18074)
+  susp_nonevaded_len2|slices_overlapping+-192_time   72.98%  (n=7975616)
+  susp_nonevaded_len2|slices_starting_in+-192_count  47.85%  (n=11906)
+  susp_nonevaded_len2|slices_starting_in+-192_time   56.04%  (n=5194528)
+  susp_nonevaded|any_T_in_arr+-1slice                97.32%  (n=9806)
+  susp_nonevaded|arr+-1slice_count                   67.43%  (n=28843)
+  susp_nonevaded|arr+-1slice_time                    70.90%  (n=11573120)
+  susp_nonevaded|arrival_slice_count                 54.33%  (n=9806)
+  susp_nonevaded|arrival_slice_time                  59.16%  (n=4990080)
+  susp_nonevaded|slices_overlapping+-192_count       70.82%  (n=19696)
+  susp_nonevaded|slices_overlapping+-192_time        72.81%  (n=8581824)
+  susp_nonevaded|slices_starting_in+-192_count       48.06%  (n=13089)
+  susp_nonevaded|slices_starting_in+-192_time        55.80%  (n=5600256)
+  susp_nonevaded|union+-192_time                     70.91%  (n=3764736)
+  --- time windows [t-a, t+b) pooled, time-weighted
+  all_nonevaded|[-0,+192)                            56.74%  (ticks or n=10468608)
+  all_nonevaded|[-0,+384)                            52.73%  (ticks or n=20937216)
+  all_nonevaded|[-0,+768)                            57.27%  (ticks or n=41871072)
+  all_nonevaded|[-0,+96)                             56.63%  (ticks or n=5234304)
+  all_nonevaded|[-192,+0)                            62.89%  (ticks or n=10468608)
+  all_nonevaded|[-192,+192)                          59.82%  (ticks or n=20937216)
+  all_nonevaded|[-192,+192)_percad_mean              59.82%  (ticks or n=54524)
+  all_nonevaded|[-192,+384)                          56.12%  (ticks or n=31405824)
+  all_nonevaded|[-192,+768)                          58.40%  (ticks or n=52339680)
+  all_nonevaded|[-192,+96)                           60.80%  (ticks or n=15702912)
+  all_nonevaded|[-384,+0)                            72.12%  (ticks or n=20937216)
+  all_nonevaded|[-384,+192)                          66.99%  (ticks or n=31405824)
+  all_nonevaded|[-384,+384)                          62.43%  (ticks or n=41874432)
+  all_nonevaded|[-384,+768)                          62.22%  (ticks or n=62808288)
+  all_nonevaded|[-384,+96)                           69.02%  (ticks or n=26171520)
+  all_nonevaded|[-768,+0)                            63.90%  (ticks or n=41873664)
+  all_nonevaded|[-768,+192)                          62.47%  (ticks or n=52342272)
+  all_nonevaded|[-768,+384)                          60.18%  (ticks or n=62810880)
+  all_nonevaded|[-768,+768)                          60.59%  (ticks or n=83744736)
+  all_nonevaded|[-768,+96)                           63.09%  (ticks or n=47107968)
+  all_nonevaded|[-96,+0)                             62.69%  (ticks or n=5234304)
+  all_nonevaded|[-96,+192)                           58.73%  (ticks or n=15702912)
+  all_nonevaded|[-96,+384)                           54.73%  (ticks or n=26171520)
+  all_nonevaded|[-96,+768)                           57.88%  (ticks or n=47105376)
+  all_nonevaded|[-96,+96)                            59.66%  (ticks or n=10468608)
+  susp_all|[-0,+192)                                 69.34%  (ticks or n=5094336)
+  susp_all|[-0,+384)                                 63.86%  (ticks or n=10188672)
+  susp_all|[-0,+768)                                 61.52%  (ticks or n=20353152)
+  susp_all|[-0,+96)                                  69.74%  (ticks or n=2547168)
+  susp_all|[-192,+0)                                 49.36%  (ticks or n=5094336)
+  susp_all|[-192,+192)                               59.35%  (ticks or n=10188672)
+  susp_all|[-192,+192)_percad_mean                   59.35%  (ticks or n=26533)
+  susp_all|[-192,+384)                               59.03%  (ticks or n=15283008)
+  susp_all|[-192,+768)                               59.08%  (ticks or n=25447488)
+  susp_all|[-192,+96)                                56.15%  (ticks or n=7641504)
+  susp_all|[-384,+0)                                 54.10%  (ticks or n=10188672)
+  susp_all|[-384,+192)                               59.18%  (ticks or n=15283008)
+  susp_all|[-384,+384)                               58.98%  (ticks or n=20377344)
+  susp_all|[-384,+768)                               59.04%  (ticks or n=30541824)
+  susp_all|[-384,+96)                                57.23%  (ticks or n=12735840)
+  susp_all|[-768,+0)                                 49.89%  (ticks or n=20377344)
+  susp_all|[-768,+192)                               53.78%  (ticks or n=25471680)
+  susp_all|[-768,+384)                               54.55%  (ticks or n=30566016)
+  susp_all|[-768,+768)                               55.70%  (ticks or n=40730496)
+  susp_all|[-768,+96)                                52.10%  (ticks or n=22924512)
+  susp_all|[-96,+0)                                  49.42%  (ticks or n=2547168)
+  susp_all|[-96,+192)                                62.70%  (ticks or n=7641504)
+  susp_all|[-96,+384)                                60.97%  (ticks or n=12735840)
+  susp_all|[-96,+768)                                60.17%  (ticks or n=22900320)
+  susp_all|[-96,+96)                                 59.58%  (ticks or n=5094336)
+  susp_nonevaded_len2|[-0,+192)                      54.42%  (ticks or n=1731648)
+  susp_nonevaded_len2|[-0,+384)                      50.30%  (ticks or n=3463296)
+  susp_nonevaded_len2|[-0,+768)                      55.11%  (ticks or n=6926592)
+  susp_nonevaded_len2|[-0,+96)                       54.42%  (ticks or n=865824)
+  susp_nonevaded_len2|[-192,+0)                      87.65%  (ticks or n=1731648)
+  susp_nonevaded_len2|[-192,+192)                    71.04%  (ticks or n=3463296)
+  susp_nonevaded_len2|[-192,+192)_percad_mean        71.04%  (ticks or n=9019)
+  susp_nonevaded_len2|[-192,+384)                    62.75%  (ticks or n=5194944)
+  susp_nonevaded_len2|[-192,+768)                    61.62%  (ticks or n=8658240)
+  susp_nonevaded_len2|[-192,+96)                     76.58%  (ticks or n=2597472)
+  susp_nonevaded_len2|[-384,+0)                      89.93%  (ticks or n=3463296)
+  susp_nonevaded_len2|[-384,+192)                    78.09%  (ticks or n=5194944)
+  susp_nonevaded_len2|[-384,+384)                    70.12%  (ticks or n=6926592)
+  susp_nonevaded_len2|[-384,+768)                    66.71%  (ticks or n=10389888)
+  susp_nonevaded_len2|[-384,+96)                     82.83%  (ticks or n=4329120)
+  susp_nonevaded_len2|[-768,+0)                      49.94%  (ticks or n=6926592)
+  susp_nonevaded_len2|[-768,+192)                    50.84%  (ticks or n=8658240)
+  susp_nonevaded_len2|[-768,+384)                    50.06%  (ticks or n=10389888)
+  susp_nonevaded_len2|[-768,+768)                    52.52%  (ticks or n=13853184)
+  susp_nonevaded_len2|[-768,+96)                     50.44%  (ticks or n=7792416)
+  susp_nonevaded_len2|[-96,+0)                       87.79%  (ticks or n=865824)
+  susp_nonevaded_len2|[-96,+192)                     65.54%  (ticks or n=2597472)
+  susp_nonevaded_len2|[-96,+384)                     57.80%  (ticks or n=4329120)
+  susp_nonevaded_len2|[-96,+768)                     58.74%  (ticks or n=7792416)
+  susp_nonevaded_len2|[-96,+96)                      71.11%  (ticks or n=1731648)
+  susp_nonevaded|[-0,+192)                           54.33%  (ticks or n=1882752)
+  susp_nonevaded|[-0,+384)                           50.27%  (ticks or n=3765504)
+  susp_nonevaded|[-0,+768)                           55.36%  (ticks or n=7531008)
+  susp_nonevaded|[-0,+96)                            54.33%  (ticks or n=941376)
+  susp_nonevaded|[-192,+0)                           87.47%  (ticks or n=1882752)
+  susp_nonevaded|[-192,+192)                         70.90%  (ticks or n=3765504)
+  susp_nonevaded|[-192,+192)_percad_mean             70.90%  (ticks or n=9806)
+  susp_nonevaded|[-192,+384)                         62.67%  (ticks or n=5648256)
+  susp_nonevaded|[-192,+768)                         61.78%  (ticks or n=9413760)
+  susp_nonevaded|[-192,+96)                          76.43%  (ticks or n=2824128)
+  susp_nonevaded|[-384,+0)                           89.68%  (ticks or n=3765504)
+  susp_nonevaded|[-384,+192)                         77.90%  (ticks or n=5648256)
+  susp_nonevaded|[-384,+384)                         69.97%  (ticks or n=7531008)
+  susp_nonevaded|[-384,+768)                         66.80%  (ticks or n=11296512)
+  susp_nonevaded|[-384,+96)                          82.61%  (ticks or n=4706880)
+  susp_nonevaded|[-768,+0)                           50.72%  (ticks or n=7531008)
+  susp_nonevaded|[-768,+192)                         51.45%  (ticks or n=9413760)
+  susp_nonevaded|[-768,+384)                         50.57%  (ticks or n=11296512)
+  susp_nonevaded|[-768,+768)                         53.04%  (ticks or n=15062016)
+  susp_nonevaded|[-768,+96)                          51.12%  (ticks or n=8472384)
+  susp_nonevaded|[-96,+0)                            87.69%  (ticks or n=941376)
+  susp_nonevaded|[-96,+192)                          65.45%  (ticks or n=2824128)
+  susp_nonevaded|[-96,+384)                          57.75%  (ticks or n=4706880)
+  susp_nonevaded|[-96,+768)                          58.95%  (ticks or n=8472384)
+  susp_nonevaded|[-96,+96)                           71.01%  (ticks or n=1882752)
+
+== Finding 3: 7.2 table by window reading (doc n 7,751; 2.59/2.01/2.79; 2.31/2.85/2.30; 41.5/60.7/41.4; 3.96/4.20/4.08) ==
+  covered                    n= 7556 | attack 2.629 2.020 2.806 | simul 2.285 2.828 2.286 | >=3 40.81% 60.20% 41.01% | voices 3.988 4.199 4.084
+  covered_and_nonempty       n= 7554 | attack 2.630 2.020 2.807 | simul 2.286 2.828 2.286 | >=3 40.83% 60.19% 41.01% | voices 3.988 4.199 4.084
+  nonempty                   n= 7761 | attack 2.592 2.008 2.792 | simul 2.308 2.846 2.300 | >=3 41.43% 60.66% 41.36% | voices 3.958 4.201 4.075
+  nonempty_but_not_covered   n=  207 | attack 1.213 1.561 2.278 | simul 3.115 3.507 2.812 | >=3 63.64% 77.47% 54.18% | voices 2.845 4.269 3.739

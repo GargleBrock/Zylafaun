@@ -1,0 +1,239 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- THE HOUSE MENU LOOK (ruling D505, his order 2026-11-14: "I want consistent menu
+         highlighting across the application. Menu headings and their menu items should have
+         black backgrounds and white text. When they are highlighted, the text highlights with
+         our highlight color. The background does not change.")
+
+         Every menu of the program takes these styles with no per-window work: they are
+         implicit and merged at application level (App.xaml), so the main window's menu bar,
+         every context menu written in XAML or built in code, and the Cut / Copy / Paste menu
+         of a text box all draw the same way:
+
+           - a black plate, white text;
+           - the item under the pointer, the item reached by the keyboard, and a heading
+             whose list is open show their TEXT in ZySplitBorderHighlight; the plate behind
+             them stays black;
+           - an item that cannot be used is dimmed;
+           - a list that drops or flies out is a black plate with NO border round it
+             (D505 first amendment, his order the same day: "Eliminate the borders around
+             the menus").
+
+         The highlight is set on the item's own label, not on the item's Foreground: a
+         heading's Foreground is inherited by the items of its list, which would light all
+         of them with it.
+
+         A menu that must differ carries its own explicit style; none does today. The
+         code-built DarkContextMenu draws the same look from its own template. -->
+
+    <SolidColorBrush x:Key="MenuPlateBrush" Color="#FF000000"/>
+
+    <!-- The menu bar. -->
+    <Style TargetType="{x:Type Menu}">
+        <Setter Property="Background" Value="{StaticResource MenuPlateBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <!-- An item of a list that has no list of its own (File > Save). -->
+    <ControlTemplate x:Key="MenuLeafItemTemplate" TargetType="{x:Type MenuItem}">
+        <Border x:Name="ItemBorder" Background="{StaticResource MenuPlateBrush}" Padding="8,3" SnapsToDevicePixels="True">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="CheckMark" Grid.Column="0" Text="✓" Margin="0,0,6,0"
+                           VerticalAlignment="Center" Visibility="Collapsed"/>
+                <ContentPresenter x:Name="Label" Grid.Column="1" ContentSource="Header"
+                                  RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Gesture" Grid.Column="2" Text="{TemplateBinding InputGestureText}"
+                           Margin="24,0,0,0" Opacity="0.55" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                <Setter TargetName="CheckMark" Property="Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                <Setter TargetName="Gesture" Property="Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- An item of a list that flies out a list of its own (Asset Creation > Melodies). -->
+    <ControlTemplate x:Key="MenuSubmenuHeaderTemplate" TargetType="{x:Type MenuItem}">
+        <Grid SnapsToDevicePixels="True">
+            <Border x:Name="ItemBorder" Background="{StaticResource MenuPlateBrush}" Padding="8,3">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ContentPresenter x:Name="Label" Grid.Column="0" ContentSource="Header"
+                                      RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                    <!-- Right-pointing arrow marking a list that flies out. -->
+                    <Path x:Name="Arrow" Grid.Column="1" Data="M0,0 L4,3.5 L0,7 Z" Fill="White"
+                          Margin="24,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+            <Popup x:Name="PART_Popup"
+                   AllowsTransparency="True"
+                   Placement="Right"
+                   IsOpen="{TemplateBinding IsSubmenuOpen}"
+                   Focusable="False"
+                   PopupAnimation="None">
+                <Border Background="{StaticResource MenuPlateBrush}" SnapsToDevicePixels="True">
+                    <ScrollViewer CanContentScroll="True"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                    </ScrollViewer>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                <Setter TargetName="Arrow" Property="Fill" Value="{DynamicResource ZySplitBorderHighlight}"/>
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                <Setter TargetName="Arrow" Property="Fill" Value="{DynamicResource ZySplitBorderHighlight}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- A heading of the menu bar that drops a list (File, Edit, View). -->
+    <ControlTemplate x:Key="MenuTopLevelHeaderTemplate" TargetType="{x:Type MenuItem}">
+        <Grid SnapsToDevicePixels="True">
+            <Border x:Name="HeaderBorder" Background="{StaticResource MenuPlateBrush}" Padding="8,3">
+                <ContentPresenter x:Name="Label" ContentSource="Header"
+                                  RecognizesAccessKey="True" VerticalAlignment="Center"/>
+            </Border>
+            <Popup x:Name="PART_Popup"
+                   AllowsTransparency="True"
+                   Placement="Bottom"
+                   IsOpen="{TemplateBinding IsSubmenuOpen}"
+                   Focusable="False"
+                   PopupAnimation="None"
+                   HorizontalOffset="0"
+                   VerticalOffset="0">
+                <Border Background="{StaticResource MenuPlateBrush}" SnapsToDevicePixels="True">
+                    <ScrollViewer CanContentScroll="True"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                    </ScrollViewer>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- A heading of the menu bar with no list: a click acts at once. -->
+    <ControlTemplate x:Key="MenuTopLevelItemTemplate" TargetType="{x:Type MenuItem}">
+        <Border x:Name="HeaderBorder" Background="{StaticResource MenuPlateBrush}" Padding="8,3" SnapsToDevicePixels="True">
+            <ContentPresenter x:Name="Label" ContentSource="Header"
+                              RecognizesAccessKey="True" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource ZySplitBorderHighlight}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Every menu item, whatever its place: the template follows its role. -->
+    <Style x:Key="HouseMenuItemStyle" TargetType="{x:Type MenuItem}">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Background" Value="{StaticResource MenuPlateBrush}"/>
+        <Setter Property="Template" Value="{StaticResource MenuLeafItemTemplate}"/>
+        <Style.Triggers>
+            <Trigger Property="Role" Value="SubmenuHeader">
+                <Setter Property="Template" Value="{StaticResource MenuSubmenuHeaderTemplate}"/>
+            </Trigger>
+            <Trigger Property="Role" Value="TopLevelHeader">
+                <Setter Property="Template" Value="{StaticResource MenuTopLevelHeaderTemplate}"/>
+            </Trigger>
+            <Trigger Property="Role" Value="TopLevelItem">
+                <Setter Property="Template" Value="{StaticResource MenuTopLevelItemTemplate}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource HouseMenuItemStyle}"/>
+
+    <!-- Every context menu: the same borderless black plate as a dropped list. -->
+    <Style x:Key="HouseContextMenuStyle" TargetType="{x:Type ContextMenu}">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Background" Value="{StaticResource MenuPlateBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <!-- HasDropShadow=True makes the popup transparent, so Windows draws no chrome of its
+             own round the plate; the template draws no shadow. -->
+        <Setter Property="HasDropShadow" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ContextMenu}">
+                    <Border Background="{StaticResource MenuPlateBrush}"
+                            SnapsToDevicePixels="True">
+                        <ScrollViewer CanContentScroll="True"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource HouseContextMenuStyle}"/>
+
+    <!-- The two names the function lane and the velocity lane have long asked the
+         application for by key; until D505 no resource carried them. -->
+    <Style x:Key="DarkContextMenuStyle" TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource HouseContextMenuStyle}"/>
+    <Style x:Key="DarkMenuItemStyle" TargetType="{x:Type MenuItem}" BasedOn="{StaticResource HouseMenuItemStyle}"/>
+
+    <!-- The dividing line between groups of items in any menu. -->
+    <Style x:Key="HouseMenuSeparatorStyle" TargetType="{x:Type Separator}">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Margin" Value="0,2,0,2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Rectangle Height="1" Fill="#FF5A5A5A" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="{x:Type Separator}"
+           BasedOn="{StaticResource HouseMenuSeparatorStyle}"/>
+    <Style x:Key="DarkSeparatorStyle" TargetType="{x:Type Separator}"
+           BasedOn="{StaticResource HouseMenuSeparatorStyle}"/>
+</ResourceDictionary>

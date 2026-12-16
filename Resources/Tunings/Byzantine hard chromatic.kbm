@@ -1,0 +1,34 @@
+! Byzantine hard chromatic.kbm
+!
+! The seven Byzantine degrees Ni Pa Vou Ga Di Ke Zo on the seven white keys from middle C upward. The black keys sound nothing: this genus has no pitch for them.
+!
+! Size of the repeating pattern, in keys:
+ 12
+! First MIDI key to retune:
+ 0
+! Last MIDI key to retune:
+ 127
+! Middle key, where the first entry of the pattern lands:
+ 60
+! Reference key, whose frequency the next line states. It is the scale's own
+! first degree, not A, so that this note keeps its pitch when the scale is
+! swapped for another of a different genus.
+ 60
+! Frequency for that key, in Hz: middle C as it stands when A is 440 Hz.
+ 261.625565
+! Scale degree counted as the formal octave:
+ 7
+! The pattern. A number is the scale degree that key sounds; x is a key that
+! sounds nothing at all.
+ 0
+ x
+ 1
+ x
+ 2
+ 3
+ x
+ 4
+ x
+ 5
+ x
+ 6

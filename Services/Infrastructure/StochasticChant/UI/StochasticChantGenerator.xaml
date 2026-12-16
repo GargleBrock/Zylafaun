@@ -1,0 +1,702 @@
+<UserControl x:Class="Zylafaun.Views.StochasticChantGenerator"
+xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+Background="#1E1E1E"
+             ToolTipService.ShowOnDisabled="True"
+             ToolTipService.InitialShowDelay="250"
+             ToolTipService.ShowDuration="60000">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/ButtonStyles.xaml"/>
+                <ResourceDictionary Source="/Styles/Colors.xaml"/>
+                <ResourceDictionary Source="/Styles/ScrollBarStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- BooleanToVisibility converter for expandable sections -->
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+            <Style x:Key="FormSegmentRadio" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Background" Value="Black"/>
+                <Setter Property="BorderBrush" Value="White"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Padding" Value="8,2"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Margin" Value="6,0,0,0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Border" Property="BorderBrush" Value="#02D1D4"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Border" Property="BorderBrush" Value="#02D1D4"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style TargetType="GroupBox">
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Margin" Value="5"/>
+                <Setter Property="Padding" Value="8"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="GroupBox">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <ToggleButton x:Name="HeaderToggle"
+                                              Grid.Row="0" Grid.Column="0"
+                                              IsChecked="True"
+                                              Background="Transparent"
+                                              BorderThickness="0"
+                                              Focusable="False"
+                                              Padding="0"
+                                              Foreground="White"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <ContentPresenter HorizontalAlignment="Left"
+                                                              VerticalAlignment="Center"
+                                                              RecognizesAccessKey="True"/>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="Chevron" Text="▲" Foreground="#02D1D4" Margin="0,0,8,0" FontSize="18" FontWeight="SemiBold"/>
+                                        <ContentPresenter ContentSource="Header"
+                                                          RecognizesAccessKey="True"
+                                                          VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </ToggleButton>
+
+                                <Border x:Name="HeaderLine" Grid.Row="0" Grid.Column="1"
+                                        Height="1"
+                                        Background="White"
+                                        VerticalAlignment="Center"
+                                        Margin="6,0,0,0"/>
+
+                                <ContentPresenter x:Name="ContentHost"
+                                                  Grid.Row="1" Grid.ColumnSpan="2"
+                                                  Margin="0,6,0,0"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  ContentStringFormat="{TemplateBinding ContentStringFormat}"/>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger SourceName="HeaderToggle" Property="IsChecked" Value="False">
+                                    <Setter TargetName="Chevron" Property="Text" Value="▼"/>
+                                    <Setter TargetName="Chevron" Property="Foreground" Value="White"/>
+                                    <Setter TargetName="HeaderLine" Property="Background" Value="White"/>
+                                    <Setter TargetName="ContentHost" Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                                <Trigger SourceName="HeaderToggle" Property="IsChecked" Value="True">
+                                    <Setter TargetName="Chevron" Property="Foreground" Value="#02D1D4"/>
+                                    <Setter TargetName="HeaderLine" Property="Background" Value="#02D1D4"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style TargetType="Label">
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+
+            <Style TargetType="CheckBox">
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+
+            <Style TargetType="RadioButton">
+                <Setter Property="Foreground" Value="#D4D4D4"/>
+            </Style>
+
+            <Style TargetType="ComboBox">
+                <Setter Property="Background" Value="#2D2D30"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="BorderBrush" Value="#FF3A3A3A"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="ItemContainerStyle">
+                    <Setter.Value>
+                        <Style TargetType="ComboBoxItem">
+                            <Setter Property="Padding" Value="4,6,4,6"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Background" Value="#2D2D30"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#414146"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#02D1D4"/>
+                                    <Setter Property="Foreground" Value="#1A1A1A"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style TargetType="TextBox">
+                <Setter Property="Background" Value="#2D2D30"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="BorderBrush" Value="#3F3F46"/>
+            </Style>
+
+            <!-- Slider track colors -->
+            <SolidColorBrush x:Key="SliderTrackBackgroundBrush" Color="#3F3F46"/>
+            <SolidColorBrush x:Key="SliderTrackFillBrush" Color="#02D1D4"/>
+
+            <Style TargetType="Slider">
+                <Style.Resources>
+                    <Style TargetType="Thumb">
+                        <Setter Property="Width" Value="6"/>
+                        <Setter Property="Height" Value="14"/>
+                        <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type Slider}}, Path=ToolTip}"/>
+                    </Style>
+                </Style.Resources>
+                <Setter Property="Foreground" Value="{StaticResource SliderTrackFillBrush}"/>
+                <Setter Property="Height" Value="18"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Slider">
+                            <Grid SnapsToDevicePixels="True">
+                                <Track x:Name="PART_Track" IsDirectionReversed="False"
+                                       ToolTip="{TemplateBinding ToolTip}">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate TargetType="RepeatButton">
+                                                    <Border Height="4" CornerRadius="2" Background="{TemplateBinding Foreground}"/>
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseRepeatButton>
+                                    <Track.Thumb>
+                                        <Thumb Background="#CFCFCF" BorderBrush="#000000" BorderThickness="1"/>
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate TargetType="RepeatButton">
+                                                    <Border Height="4" CornerRadius="2" Background="{StaticResource SliderTrackBackgroundBrush}"/>
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseRepeatButton>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="PlayButton" TargetType="Button">
+                <Setter Property="Background" Value="#02D1D4"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Padding" Value="15,8"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Margin" Value="5"/>
+            </Style>
+
+            <Style x:Key="ActionButton" TargetType="Button">
+                <Setter Property="Background" Value="#3F3F46"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Padding" Value="10,6"/>
+                <Setter Property="Margin" Value="3"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Foreground" Value="#5EFCFF"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- The vertical scroll bar is intentionally always visible
+             (VerticalScrollBarVisibility="Visible") so it is a fixed
+             feature of this control regardless of how much content is
+             currently expanded. The ScrollViewer's MaxHeight is updated
+             from code-behind (see HostScroller_SizeChanged / Loaded) so
+             it tracks the actual room available inside the host
+             DiatonicModalMonophonyStudioWindow. Without that, when the dialog uses
+             SizeToContent="Height" (AutoFitContentHeight="True") the
+             ScrollViewer would always be arranged tall enough to show
+             every child, the thumb would fill the whole track, and the
+             scroll bar would look empty / non-scrollable. -->
+        <ScrollViewer x:Name="HostScroller"
+                      VerticalScrollBarVisibility="Visible">
+            <ScrollViewer.Resources>
+                <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource DarkHalfWidthScrollBar}">
+                    <Style.Triggers>
+                        <Trigger Property="Orientation" Value="Horizontal">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Resources>
+            <StackPanel x:Name="MainStack">
+                <GroupBox Header="Reciting Tone Policy">
+                    <controls:RecitingTonePolicyEditor x:Name="RecitingTonePolicyControl"/>
+                </GroupBox>
+
+                <GroupBox Header="Leap Policy">
+                    <StackPanel>
+                        <CheckBox x:Name="StrictModeCheckBox"
+                                  Content="Strict Mode (hard constraints)"
+                                  Margin="0,0,0,10"
+                                  Checked="StrictModeCheckBox_CheckedChanged"
+                                  Unchecked="StrictModeCheckBox_CheckedChanged"
+                                  ToolTip="STRICT MODE:
+When ON, leap rules are enforced as hard rejections (candidates are filtered out).
+When OFF, leap behavior is guided mainly by scoring (penalties/bonuses), so violations may still occur occasionally."/>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="250"/>
+                                <ColumnDefinition Width="300"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Label Grid.Row="0" Grid.Column="0" Content="Small Leap Penalty (+/- 2 scale degrees):"/>
+                            <controls:ZySlider x:Name="SmallLeapPenaltySlider" Grid.Row="0" Grid.Column="1"
+                                    Minimum="-10" Maximum="0" Value="-2" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                    Slider.ValueChanged="LeapPenaltySlider_ValueChanged"
+                                    ToolTip="SOFT MODE ONLY.
+Score adjustment applied when the interval is ±2 degrees.
+More negative = candidates with small leaps are less likely to be chosen."/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding ElementName=SmallLeapPenaltySlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                       VerticalAlignment="Center" Margin="0"/>
+
+                            <Label Grid.Row="1" Grid.Column="0" Content="Medium Leap Penalty (+/- 3 scale degrees):"/>
+                            <controls:ZySlider x:Name="MediumLeapPenaltySlider" Grid.Row="1" Grid.Column="1"
+                                    Minimum="-15" Maximum="0" Value="-5" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                    Slider.ValueChanged="LeapPenaltySlider_ValueChanged"
+                                    ToolTip="SOFT MODE ONLY.
+Score adjustment applied when the interval is ±3 degrees.
+More negative = discourage medium leaps."/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding ElementName=MediumLeapPenaltySlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                       VerticalAlignment="Center" Margin="0"/>
+
+                            <Label Grid.Row="2" Grid.Column="0" Content="Large Leap Penalty (+/- 4-5 scale degrees):"/>
+                            <controls:ZySlider x:Name="LargeLeapPenaltySlider" Grid.Row="2" Grid.Column="1"
+                                    Minimum="-25" Maximum="0" Value="-10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Slider.ValueChanged="LeapPenaltySlider_ValueChanged"
+                                    ToolTip="SOFT MODE ONLY.
+Score adjustment applied when the interval is ±4 or ±5 degrees.
+More negative = strongly discourage large leaps."/>
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding ElementName=LargeLeapPenaltySlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                       VerticalAlignment="Center" Margin="0"/>
+
+                            <Label Grid.Row="3" Grid.Column="0" Content="Unhealed Leap Penalty:"/>
+                            <controls:ZySlider x:Name="UnhealedLeapPenaltySlider" Grid.Row="3" Grid.Column="1"
+                                    Minimum="-20" Maximum="0" Value="-8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Slider.ValueChanged="LeapPenaltySlider_ValueChanged"
+                                    ToolTip="SOFT MODE ONLY.
+Penalty when a leap is NOT followed by immediate healing motion (an opposite-direction step).
+More negative = prefer leap → step-back patterns."/>
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding ElementName=UnhealedLeapPenaltySlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                       VerticalAlignment="Center" Margin="0"/>
+
+                            <Label Grid.Row="4" Grid.Column="0" Content="Max Leap Size (degree steps):"/>
+                            <controls:ZySlider x:Name="MaxAllowedLeapSizeSlider" Grid.Row="4" Grid.Column="1"
+                                    Minimum="2" Maximum="12" Value="3" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Slider.ValueChanged="MaxAllowedLeapSizeSlider_ValueChanged"
+                                    ToolTip="Maximum allowed leap size (in degrees).
+If 'Reject leaps above max allowed size' is enabled, any candidate interval larger than this is filtered out."/>
+                            <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding ElementName=MaxAllowedLeapSizeSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                       VerticalAlignment="Center" Margin="0"/>
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Motion and Contour">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="250"/>
+                            <ColumnDefinition Width="300"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Step Bonus:"/>
+                        <controls:ZySlider x:Name="StepBonusSlider" Grid.Row="0" Grid.Column="1"
+                                Minimum="0" Maximum="10" Value="5" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="MotionSlider_ValueChanged"
+                                ToolTip="Scoring bonus for stepwise motion (±1). Higher = prefer stepwise lines over leaps/repeats."/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding ElementName=StepBonusSlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Direction Change Penalty:"/>
+                        <controls:ZySlider x:Name="DirectionChangePenaltySlider" Grid.Row="1" Grid.Column="1"
+                                Minimum="-5" Maximum="0" Value="-1" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="MotionSlider_ValueChanged"
+                                ToolTip="Penalty when the melody changes direction (up then down, or down then up). More negative = smoother, longer runs."/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding ElementName=DirectionChangePenaltySlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="New Extreme Penalty:"/>
+                        <controls:ZySlider x:Name="NewExtremePenaltySlider" Grid.Row="2" Grid.Column="1"
+                                Minimum="-10" Maximum="0" Value="-3" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="MotionSlider_ValueChanged"
+                                ToolTip="Penalty for creating a new highest/lowest pitch so far. More negative = keep the melody within an established range."/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding ElementName=NewExtremePenaltySlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Directional Run Bonus:"/>
+                        <controls:ZySlider x:Name="DirectionalRunBonusSlider" Grid.Row="3" Grid.Column="1"
+                                Minimum="0" Maximum="5" Value="2" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="MotionSlider_ValueChanged"
+                                ToolTip="Bonus for longer consecutive motion in one direction. Higher = prefer rising/falling runs."/>
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding ElementName=DirectionalRunBonusSlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Modal Centering">
+                    <StackPanel>
+                        <!-- Phrase Style (discrete choice - kept as ComboBox) -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="250"/>
+                                <ColumnDefinition Width="300"/>
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="Phrase Style:"/>
+                            <ComboBox x:Name="PhraseStyleComboBox" Grid.Column="1" Height="26"
+                                      SelectionChanged="PhraseStyleComboBox_SelectionChanged"
+                                      ToolTip="Controls melodic weighting behavior for phrases.&#x0a;&#x0a;Melodic: Corpus-derived frequency distribution.&#x0a;Recitative: Dominant emphasis (psalm-tone style).&#x0a;Mixed: Alternates between styles.">
+                                <ComboBoxItem Content="Melodic (corpus-derived)" Tag="Melodic"/>
+                                <ComboBoxItem Content="Recitative (dominant emphasis)" Tag="Recitative"/>
+                                <ComboBoxItem Content="Mixed (alternating)" Tag="Mixed"/>
+                            </ComboBox>
+                        </Grid>
+
+                        <!-- Ceiling Policy Distribution: Combines ceiling-related parameters -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                            <ToggleButton x:Name="CeilingPolicyToggle"
+                                          Style="{StaticResource HeaderOpenCloseToggle}"
+                                          IsChecked="False"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,8,0"/>
+                            <Label Content="Ceiling Policy" VerticalAlignment="Center" Padding="0"/>
+                            <TextBlock Text=" (upper range behavior)" Foreground="#888" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </StackPanel>
+                        <controls:DistributionRangeControl 
+                            x:Name="CeilingPolicyDistribution"
+                            Visibility="{Binding IsChecked, ElementName=CeilingPolicyToggle, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Height="120"
+                            Margin="0,0,0,12"
+                            DomainLabel="Degree"
+                            PrimaryParameterLabel="Ceiling"
+                            PrimaryParameterValue="7"
+                            PrimaryParameterMinimum="{Binding LowerBoundValue, RelativeSource={RelativeSource Self}}"
+                            PrimaryParameterMaximum="{Binding UpperBoundValue, RelativeSource={RelativeSource Self}}"
+                            PrimaryParameterStep="1"
+                            PrimaryParameterUseInteger="True"
+                            PrimaryParameterToolTip="Soft ceiling (primary upper limit)"
+                            SecondaryParameterLabel="Flex"
+                            SecondaryParameterValue="1"
+                            SecondaryParameterMinimum="0.1"
+                            SecondaryParameterMaximum="3"
+                            SecondaryParameterStep="0.1"
+                            SecondaryParameterUseInteger="False"
+                            SecondaryParameterDecimalPlaces="1"
+                            SecondaryParameterToolTip="Ceiling flexibility (low=hard, high=soft/allows excursions)"
+                            UpperBoundLabel="Hard"
+                            UpperBoundValue="8"
+                            UpperBoundMinimum="6"
+                            UpperBoundMaximum="10"
+                            UpperBoundStep="1"
+                            UpperBoundToolTip="Hard ceiling (absolute maximum)"
+                            LowerBoundLabel="Dom"
+                            LowerBoundValue="5"
+                            LowerBoundMinimum="3"
+                            LowerBoundMaximum="6"
+                            LowerBoundStep="1"
+                            LowerBoundToolTip="Dominant degree (reciting tone)"
+                            BoundsUseInteger="True"/>
+
+                        <TextBlock Foreground="{StaticResource ExplanatoryText}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="11">
+                            Modal Attraction: Controls pull toward final (0) and dominant degrees.
+                            Ceiling Policy: Controls how strictly the upper range is enforced.
+                        </TextBlock>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Pattern and Contour Controls">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="250"/>
+                            <ColumnDefinition Width="300"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Max Repeated Notes (consecutive):"/>
+                        <controls:ZySlider x:Name="MaxRepeatRunSlider" Grid.Row="0" Grid.Column="1"
+                                Minimum="0" Maximum="5" Value="2" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="MaxRepeatRunSlider_ValueChanged"
+                                ToolTip="Sets maximum consecutive repeats (same degree). 0 means never repeat. This replaces the old 'Allow Repeated Notes' + 'Max Repeat Run' controls."/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding ElementName=MaxRepeatRunSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Oscillation Allowance (0=reject, 10=allow):"/>
+                        <controls:ZySlider x:Name="OscillationAllowanceSlider" Grid.Row="1" Grid.Column="1"
+                                Minimum="0" Maximum="10" Value="0" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="PatternContourSlider_ValueChanged"
+                                ToolTip="Controls probability of allowing oscillation patterns (0=always reject, 10=always allow). Prevents ABAB toggles and pivot oscillations."/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding ElementName=OscillationAllowanceSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Smooth Hill Contour Limit (2-7 notes):"/>
+                        <controls:ZySlider x:Name="SmoothHillContourLimitSlider" Grid.Row="2" Grid.Column="1"
+                                Minimum="2" Maximum="7" Value="7" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="PatternContourSlider_ValueChanged"
+                                ToolTip="Maximum length of smooth ascending/descending hills (e.g., 0,+1,+2,+3,+2,+1,0). Set to 2 to effectively disable."/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding ElementName=SmoothHillContourLimitSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Repeated Pattern Allowance (0=reject, 10=allow):"/>
+                        <controls:ZySlider x:Name="RepeatedPatternAllowanceSlider" Grid.Row="3" Grid.Column="1"
+                                Minimum="0" Maximum="10" Value="0" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="PatternContourSlider_ValueChanged"
+                                ToolTip="Controls probability of allowing repeated 3-6 note patterns. 0=always reject, 10=always allow."/>
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding ElementName=RepeatedPatternAllowanceSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Consecutive Leaps Allowance (0=reject, 10=allow):"/>
+                        <controls:ZySlider x:Name="ConsecutiveLeapsAllowanceSlider" Grid.Row="4" Grid.Column="1"
+                                Minimum="0" Maximum="10" Value="0" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="PatternContourSlider_ValueChanged"
+                                ToolTip="Probability of allowing consecutive leaps (applies in both soft and strict mode). 0=always reject, 10=always allow. Reject is the chant-corpus default; raise only for experimental textures."/>
+                        <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding ElementName=ConsecutiveLeapsAllowanceSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="5" Grid.Column="0" Content="Unhealed Leaps Allowance (0=reject, 10=allow):"/>
+                        <controls:ZySlider x:Name="UnhealedLeapsAllowanceSlider" Grid.Row="5" Grid.Column="1"
+                                Minimum="0" Maximum="10" Value="0" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="PatternContourSlider_ValueChanged"
+                                ToolTip="In strict mode: probability of allowing leaps without immediate opposite-direction healing. 0=always reject, 10=always allow."/>
+                        <TextBlock Grid.Row="5" Grid.Column="2" Text="{Binding ElementName=UnhealedLeapsAllowanceSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Max Directional Run (3-10 notes):"/>
+                        <controls:ZySlider x:Name="MaxDirectionalRunSlider" Grid.Row="6" Grid.Column="1"
+                                Minimum="3" Maximum="10" Value="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="PatternContourSlider_ValueChanged"
+                                ToolTip="Maximum number of consecutive ascending or descending notes before direction change is required."/>
+                        <TextBlock Grid.Row="6" Grid.Column="2" Text="{Binding ElementName=MaxDirectionalRunSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Hard Constraints">
+                    <StackPanel>
+                        <CheckBox x:Name="HardRejectAmbitusViolationCheckBox" Content="Reject ambitus violations" IsChecked="True" IsEnabled="False"
+                                  Checked="HardConstraintToggle_Changed" Unchecked="HardConstraintToggle_Changed"/>
+                        <CheckBox x:Name="HardRejectMaxRepeatRunExceededCheckBox" Content="Reject max repeat-run exceeded" IsChecked="True" IsEnabled="False"
+                                  Checked="HardConstraintToggle_Changed" Unchecked="HardConstraintToggle_Changed"/>
+                        <CheckBox x:Name="HardRejectMaxLeapSizeExceededCheckBox" Content="Reject leaps above max allowed size" IsChecked="True" IsEnabled="False"
+                                  Checked="HardConstraintToggle_Changed" Unchecked="HardConstraintToggle_Changed"/>
+                        <CheckBox x:Name="HardRejectForbiddenDegreesCheckBox" Content="Reject forbidden degrees" IsChecked="True" IsEnabled="False"
+                                  Checked="HardConstraintToggle_Changed" Unchecked="HardConstraintToggle_Changed"/>
+                        <CheckBox x:Name="HardRejectUnreachableCadenceCheckBox" Content="Reject unreachable cadence" IsChecked="True" IsEnabled="False"
+                                  Checked="HardConstraintToggle_Changed" Unchecked="HardConstraintToggle_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Advanced Scoring">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="250"/>
+                            <ColumnDefinition Width="300"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Range Compression Bias:"/>
+                        <controls:ZySlider x:Name="RangeCompressionSlider" Grid.Row="0" Grid.Column="1"
+                                Minimum="-5" Maximum="5" Value="0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="AdvancedScoring_ValueChanged"
+                                ToolTip="Bias that compresses or expands the effective pitch range. Positive values encourage staying near center; negative values allow wider range."/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding ElementName=RangeCompressionSlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Repeat Penalty:"/>
+                        <controls:ZySlider x:Name="RepeatPenaltySlider" Grid.Row="1" Grid.Column="1"
+                                Minimum="-10" Maximum="0" Value="-1" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="AdvancedScoring_ValueChanged"
+                                ToolTip="Scoring penalty for repeating the same degree (interval 0). More negative = fewer repeated notes."/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding ElementName=RepeatPenaltySlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Recitation Stability Bonus:"/>
+                        <controls:ZySlider x:Name="RecitationStabilitySlider" Grid.Row="2" Grid.Column="1"
+                                Minimum="0" Maximum="10" Value="3" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Slider.ValueChanged="AdvancedScoring_ValueChanged"
+                                ToolTip="Bonus for staying on/near the reciting tone during recitation zone. Higher = more stable recitation."/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding ElementName=RecitationStabilitySlider, Path=Value, StringFormat='{}{0:F1}'}"
+                                   VerticalAlignment="Center" Margin="0"/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Cadence Configuration">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="250"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Cadence Window (notes from end):"/>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal"
+                                    ToolTip="Sets how many notes from the end are treated as the cadence approach/window.">
+                            <controls:ZySlider x:Name="CadenceWindowSlider" Width="200"
+                                    Minimum="2" Maximum="8" Value="4" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Slider.ValueChanged="CadenceConfig_ValueChanged"
+                                    ToolTip="Sets _config.CadenceWindowK: the last K notes are treated as cadential approach (more K = earlier cadence planning)."/>
+                            <TextBlock Text="{Binding ElementName=CadenceWindowSlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                       VerticalAlignment="Center" Margin="10,0"/>
+                        </StackPanel>
+
+                        <CheckBox x:Name="CadenceExactMatchCheckBox" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                  Content="Cadence Must Match Exactly" Margin="0,8,0,0" IsChecked="False"
+                                  Checked="CadenceConfig_CheckChanged" Unchecked="CadenceConfig_CheckChanged"
+                                  ToolTip="If enabled, enforce that the ending degrees match the selected cadence formula exactly. If disabled, cadence may be approached more loosely."/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Soundfont Playback">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Soundfont File:"/>
+                        <TextBox x:Name="SoundfontPathTextBox" Grid.Row="0" Grid.Column="1"
+                                 Text="" IsReadOnly="True" VerticalAlignment="Center"
+                                 ToolTip="Currently loaded SoundFont (.sf2). Load one to enable soundfont playback."/>
+                        <Button Grid.Row="0" Grid.Column="2" Style="{StaticResource ActionButton}"
+                                Click="BrowseSoundfontButton_Click" Width="80" Margin="5,0,0,0"
+                                ToolTip="Browse for a .sf2 SoundFont and load it for playback.">
+                            <TextBlock Text="Browse..."/>
+                        </Button>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Instrument (GM Program):"/>
+                        <ComboBox x:Name="InstrumentComboBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                  Height="30" SelectionChanged="InstrumentComboBox_SelectionChanged"
+                                  ToolTip="Select the General MIDI program used for playback (applied when a soundfont is loaded)."/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Base Pitch (MIDI Note):"/>
+                        <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal"
+                                    ToolTip="Sets the MIDI pitch that corresponds to degree 0 (the final).">
+                            <TextBox x:Name="BasePitchTextBox" Width="80" Text="60" TextChanged="BasePitchTextBox_TextChanged"
+                                     ToolTip="MIDI note number used as the reference for degree 0 (final). Example: C4 = 60."/>
+                            <TextBlock Text="(C4 = 60)" VerticalAlignment="Center" Margin="10,0" Foreground="#999"/>
+                        </StackPanel>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Velocity:"/>
+                        <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal"
+                                    ToolTip="Playback only: MIDI note velocity (0..127).">
+                            <controls:ZySlider x:Name="VelocitySlider" Width="200"
+                                    Minimum="0" Maximum="127" Value="80" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    ToolTip="MIDI velocity used for playback. Higher = louder."/>
+                            <TextBlock Text="{Binding ElementName=VelocitySlider, Path=Value, StringFormat='{}{0:F0}'}"
+                                       VerticalAlignment="Center" Margin="0"/>
+                        </StackPanel>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Note Duration (ms):"/>
+                        <StackPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal"
+                                    ToolTip="Playback only: duration of each generated note in milliseconds.">
+                            <controls:ZySlider x:Name="NoteDurationSlider" Width="200"
+                                    Minimum="100" Maximum="2000" Value="750" TickFrequency="50" IsSnapToTickEnabled="True"
+                                    ToolTip="Playback note length in milliseconds (does not affect generation)."/>
+                            <TextBlock Text="{Binding ElementName=NoteDurationSlider, Path=Value, StringFormat='{}{0:F0} ms'}"
+                                       VerticalAlignment="Center" Margin="0"/>
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Analysis">
+                    <StackPanel>
+                        <CheckBox x:Name="VerboseLoggingCheckBox" Content="Trace analysis to the Inspector."
+                                  IsChecked="False" Checked="VerboseLogging_Changed" Unchecked="VerboseLogging_Changed"
+                                  ToolTip="If enabled, export detailed per-step generation trace to the Inspector/debug output."/>
+
+                        <TextBox x:Name="AnalysisTextBox"
+                                 Margin="0,8,0,0"
+                                 Height="120"
+                                 IsReadOnly="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 TextWrapping="Wrap"
+                                 FontFamily="Consolas"
+                                 Foreground="#D4D4D4"
+                                 Background="#1E1E1E"
+                                 BorderBrush="#3F3F46"
+                                 ToolTip="Read-only analysis and stats for the current generated melody."/>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

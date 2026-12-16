@@ -1,0 +1,195 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.HarmonicCogencyWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+ xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+ xmlns:help="clr-namespace:Zylafaun.Views.Help"
+ Width="1010" MinWidth="1010" SizeToContent="Height" ContentMargin="0"
+ Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+ CornerButtonMode="MinusClose"
+ DialogTitle="Harmonic Flow Analysis">
+
+ <dialogs:DialogLiteWindow.Resources>
+  <!-- The dialog's dark action button, the EventPropertiesDialog look. -->
+  <Style x:Key="DarkActionButtonStyle" TargetType="Button">
+   <Setter Property="Background" Value="#FF000000" />
+   <Setter Property="Foreground" Value="#FFEEEEEE" />
+   <Setter Property="BorderBrush" Value="#FF555555" />
+   <Setter Property="BorderThickness" Value="1" />
+   <Setter Property="FontFamily" Value="Consolas" />
+   <Setter Property="FontSize" Value="12" />
+   <Setter Property="Padding" Value="8,2" />
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="Bd"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              SnapsToDevicePixels="True">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Margin="{TemplateBinding Padding}" />
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Bd" Property="BorderBrush" Value="#FF888888" />
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
+  <!-- The lane's glyph toggle: the piano roll's OnOffBorderToggle (its toolbar's
+       Snap, note-info and chord buttons) copied here as the other dialogs copy it —
+       a black plate whose BORDER lights teal while the button is on, white under
+       the pointer (C91 twelfth amendment, his order 2026-11-01: the play state
+       "indicated by highlighting the button's border"). -->
+  <Style x:Key="LaneGlyphToggle" TargetType="ToggleButton">
+   <Setter Property="Background" Value="Black" />
+   <Setter Property="BorderBrush" Value="Black" />
+   <Setter Property="BorderThickness" Value="1" />
+   <Setter Property="Foreground" Value="White" />
+   <Setter Property="Padding" Value="4,2" />
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ToggleButton">
+      <Border x:Name="Bd"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="3"
+              Padding="{TemplateBinding Padding}">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Bd" Property="BorderBrush" Value="White" />
+       </Trigger>
+       <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0" />
+       </Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0" />
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Bd" Property="Opacity" Value="0.6" />
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </dialogs:DialogLiteWindow.Resources>
+
+ <!-- The window stretches sideways by the strip along its right edge (C91 eleventh
+      amendment's second amendment): the value column keeps its margin to the right
+      edge, the lane and the button row keep theirs to the left, and the plot takes
+      the width between. ContentMargin is 0 so the strip lies on the window's true
+      edge and the lane runs the window's full width; the body grid's margin is the
+      frame's 8 plus the layout's own. -->
+ <Grid>
+ <Grid>
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto" />
+   <RowDefinition Height="Auto" />
+  </Grid.RowDefinitions>
+
+  <!-- ═══ The control lane (C91 twelfth amendment, his order 2026-11-01: "Place the
+       controls at the top in a lane and give it a look similar to the main window"):
+       the main window's lane gray, #FF2D2D30 — the menu bar's and the piano roll's
+       toolbar's — the window's full width under the title, a 1 px line of the menu
+       edge's #FF3E3E42 above and below it, its controls centered in its height. ═══ -->
+  <Border Grid.Row="0" Background="#FF2D2D30" BorderBrush="#FF3E3E42" BorderThickness="0,1,0,1"
+   Padding="14,5,14,5">
+   <StackPanel Orientation="Horizontal">
+    <TextBlock Text="Mode:" FontFamily="Consolas" FontSize="12" Foreground="#FFEEEEEE"
+     VerticalAlignment="Center" Margin="0,0,6,0" />
+    <controls:DropList x:Name="ModeList" Width="104" VerticalAlignment="Center"
+     help:HelpCard.Title="Mode"
+     help:HelpCard.Text="Picks the mode the measurement reads the composition in. The list holds the modes the shipped corpus-trained tables were measured for; the degrees of every event are taken above the final picked at the right, and the prospect, retrospect and revelation curves compare those degrees against what the Palestrina corpus does in this mode.&#10;&#10;When the composition itself declares or reveals its mode and final, the window fills both picks on opening and measures at once — this pick stays yours to change. Both this and Final must be picked before anything is measured; picking either runs the measurement at once, and the plot and the value column fill. Picking a different mode remeasures the same composition against that mode's table." />
+    <TextBlock Text="Final:" FontFamily="Consolas" FontSize="12" Foreground="#FFEEEEEE"
+     VerticalAlignment="Center" Margin="14,0,6,0" />
+    <controls:DropList x:Name="FinalList" Width="52" VerticalAlignment="Center"
+     help:HelpCard.Title="Final"
+     help:HelpCard.Text="Picks the pitch class of the final — the tone every event's degree is measured above. Any final is accepted with any mode, including transposed finals (Dorian on A is measured as Dorian). A final other than the mode's untransposed one is stated by the remark at the right of the lane.&#10;&#10;Both this and Mode must be picked before anything is measured; picking either runs the measurement at once. Picking a different final remeasures the same composition with degrees taken above the new final." />
+    <Button x:Name="RemeasureButton" Content="Remeasure" Style="{StaticResource DarkActionButtonStyle}"
+     VerticalAlignment="Center" Margin="16,0,0,0" Click="Remeasure_Click"
+     help:HelpCard.Title="Remeasure"
+     help:HelpCard.Text="Measures the composition this window was opened on again, with the Mode and Final picked at the left — for after the composition has been edited, since the plot does not follow edits on its own.&#10;&#10;Mode and Final must both be picked, or this button does nothing. The result replaces the plot and clears the value column until the pointer touches an event." />
+    <!-- The speaker: sounding on hover is OFF until this is on (C91 twelfth
+         amendment); the border lights while it is on. -->
+    <ToggleButton x:Name="SoundToggle" Style="{StaticResource LaneGlyphToggle}"
+     Width="28" Height="28" Padding="0" Margin="16,0,0,0" VerticalAlignment="Center"
+     Focusable="False" IsChecked="False"
+     Unchecked="SoundToggle_Unchecked"
+     help:HelpCard.Title="Sound on hover"
+     help:HelpCard.Text="While this is on, resting the pointer on an event in the plot sounds the event's opening voicing — the notes sounding at its start, the same voicing the Hindemith reading is taken from — until the pointer moves to another event or off the plot. Its border lights while it is on.&#10;&#10;It is off each time the window opens. It sounds only while the transport is stopped and the piano roll shows this composition; while the piece plays, the plot's highlight follows the playing position instead. On or off, the pointer still moves the piano roll's cursor to the event under it — this turns the sound alone on and off.">
+     <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+      HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </ToggleButton>
+    <!-- The anomalous-final remark (his word 2026-09-07): filled by the code-behind
+         when the picked final is not the mode's untransposed final, empty otherwise. -->
+    <TextBlock x:Name="FinalRemark" FontFamily="Consolas" FontSize="12" Foreground="#FFAAAAAA"
+     VerticalAlignment="Center" Margin="16,0,0,0" />
+   </StackPanel>
+  </Border>
+
+  <!-- ═══ The body: the plot, the value column, and the curve buttons ═══ -->
+  <Grid Grid.Row="1" Margin="14,10,14,14">
+   <Grid.RowDefinitions>
+    <RowDefinition Height="Auto" />
+    <RowDefinition Height="Auto" />
+   </Grid.RowDefinitions>
+
+   <!-- ═══ The plot and the value column ═══ -->
+   <Grid Grid.Row="0">
+    <Grid.ColumnDefinitions>
+     <ColumnDefinition Width="*" />
+     <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+
+    <!-- The plot's and the value column's help cards are GENERATED (D292): their
+         texts are built in the code-behind from the same wording table the
+         Annotations tab's card uses (AnalysisRowDescription — the single wording
+         source), so no Text is authored here, and IsGenerated turns the ✎ off.
+         Tag="Interactive" keeps the DialogLite frame from taking a press on the plot
+         as a window drag, which swallowed the scale-column clicks (C91 eleventh
+         amendment's first amendment). -->
+    <controls:CogencyPlotControl x:Name="Plot" Grid.Column="0" Height="300" Tag="Interactive"
+     help:HelpCard.Title="Flow plot"
+     help:HelpCard.SuppressionKey="harmonic-cogency-plot"
+     help:HelpCard.IsGenerated="True" />
+
+    <Border x:Name="ReadoutBorder" Grid.Column="1" Width="264" Margin="8,0,0,0"
+     Background="#FF2A2A2A" BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+     help:HelpCard.Title="Event values"
+     help:HelpCard.SuppressionKey="harmonic-cogency-readout"
+     help:HelpCard.IsGenerated="True">
+     <TextBlock x:Name="ReadoutBlock" Margin="8,6"
+      TextWrapping="NoWrap"
+      FontFamily="Consolas"
+      FontSize="12"
+      Foreground="#FFEEEEEE" />
+    </Border>
+   </Grid>
+
+   <!-- ═══ One solo button per curve (D46 third amendment look; label lights in the
+        curve's own color, his order 2026-09-07; solo, C91 eighth amendment). Each
+        button carries its own GENERATED card, built in the code-behind, saying what
+        its dimension is; the row itself has none. ═══ -->
+   <StackPanel x:Name="TogglesPanel" Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0" />
+  </Grid>
+ </Grid>
+
+ <Thumb x:Name="WidthGrip" Width="6" HorizontalAlignment="Right" Tag="Interactive"
+  Cursor="SizeWE" Thumb.DragDelta="WidthGrip_DragDelta"
+  ToolTip="Drag sideways: widens or narrows this window; the plot stretches with it.">
+  <Thumb.Template>
+   <ControlTemplate TargetType="Thumb">
+    <Border Background="Transparent" />
+   </ControlTemplate>
+  </Thumb.Template>
+ </Thumb>
+ </Grid>
+</dialogs:DialogLiteWindow>

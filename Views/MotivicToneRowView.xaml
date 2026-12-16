@@ -1,0 +1,522 @@
+<UserControl x:Class="Zylafaun.Views.MotivicToneRowView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             xmlns:converters="clr-namespace:Zylafaun.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="400" d:DesignWidth="1000"
+             Background="{StaticResource ZyWndBackground}"
+             IsVisibleChanged="UserControl_IsVisibleChanged"
+             Loaded="UserControl_Loaded">
+
+    <UserControl.Resources>
+        <!-- Turns the row display's rendered rectangle width into the spans
+             display's left margin, with the 8px gap as the parameter (D122). -->
+        <converters:LeftInsetFromWidthConverter x:Key="LeftInsetFromWidth"/>
+
+        <!-- The keypad glyph button's look, the Piano Roll's own (PianoRollView.xaml's
+             OnOffBorderToggle, a style local to that file): black, its border white under
+             the pointer and teal while the pad is shown. -->
+        <Style x:Key="KeypadGlyphToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Black"/>
+            <Setter Property="BorderBrush" Value="Black"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Motivic Row Studio — a TAB of the main window, beside Sketch and Piano
+         Roll (his ruling 2026-08-07, D113 first amendment). It was briefly a
+         separate resizable window earlier the same day; he corrected that:
+         "I want to be able to appear as a tab in the main window, the same as
+         where the Sketch, and the Piano Roll are." Being a tab, it takes the
+         main window's size and needs no resize machinery of its own — the
+         window's own frame is the resize, and the corner grip is gone.
+         NAMED by his order 2026-08-08 (D114): it was "Tone Row Atonality"
+         until the Chromatic Atonality menu gave the three kinds their names,
+         and this surface is the MOTIVIC one — the row read through its named
+         spans, which the lower staff writes out.
+         The surface shows a SAVED tone row on two staves. Nothing is pushed
+         in from elsewhere: the Row list is read from the assets (D113). -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- control lane -->
+            <RowDefinition Height="*"/>      <!-- the two staves, then the span sequence -->
+        </Grid.RowDefinitions>
+
+        <!-- Control lane in the house look the Piano Roll tab's lane carries:
+             the same plate, the same 1px bottom line, the same padding, so the
+             three tabs read as one program. It spans the full width; the
+             controls inside it keep the alignment his 2026-08-05 order set. -->
+        <Border Grid.Row="0"
+                Background="#FF3E3E42"
+                BorderBrush="#FF555555"
+                BorderThickness="0,0,0,1"
+                Padding="4">
+            <!-- The group's WIDTH is bound to the staff block's rendered width
+                 (his order 2026-08-05): the block ends half a note-spacing past
+                 the last note, a render-time fact the layout cannot know, so the
+                 staff control publishes it as BackdropWidth. The Row drop list is
+                 the fill child, so it gives up exactly the room the other
+                 controls take.
+                 MinWidth keeps the lane usable before the first row is loaded,
+                 when the staff has rendered nothing and publishes a width of 0.
+                 LoadEditRowButton (his order 2026-08-10, D129) replaces the old
+                 EditRowInRowCreationButton that stood at the group's right: a
+                 plain "Load" label, no border, until a row is loaded, then a
+                 bordered "Edit" button doing exactly what that deleted button
+                 did — see MotivicToneRowView.xaml.cs, SetLoadEditButtonState. -->
+            <!-- The row's control group stands at its own left edge. A Grid,
+                 because a Border takes one child (the spans staff's Clear
+                 button stood here too until 2026-08-17, when its ⊝ glyph was
+                 given its correct house function — see HelpCardsButton). -->
+            <Grid>
+            <DockPanel x:Name="RowControlGroup"
+                       HorizontalAlignment="Left"
+                       MinWidth="320"
+                       Width="{Binding BackdropWidth, ElementName=AtonalityRowStaff}">
+                <!-- The help-card silencing button (his order 2026-08-17): the
+                     house ⊝ glyph, U+229D, with its correct house function —
+                     turning this tab's help cards off and on, the
+                     same thing it does in every DialogLite's title bar (D123).
+                     FAR LEFT, to the LEFT of the "?" (his order; a DialogLite
+                     carries it to the "?"'s right). Half the house icon
+                     button's width, the glyph in a smaller font that just fits
+                     that width (his order: "cut the button's width in half...
+                     much smaller font so it will just barely fit"). Its
+                     tooltip is set in code, naming what a click would DO, and
+                     it deliberately carries no HelpCard - a card on the
+                     button that silences cards would have to outrank its own
+                     switch. -->
+                <Button x:Name="HelpCardsButton"
+                        DockPanel.Dock="Left"
+                        Margin="0,0,4,0"
+                        Width="14"
+                        FontSize="11"
+                        Content="&#x229D;"
+                        Style="{StaticResource OneShotIconButton}"
+                        Click="HelpCardsButton_Click"/>
+                <!-- The house icon button, NOT the Piano Roll tab's help-button
+                     look: that one (OnOffBorder) is a style local to
+                     PianoRollView.xaml's own resources, so referencing it from
+                     another file throws "Cannot find resource" at window load.
+                     OneShotIconButton is the app-merged house icon button and
+                     is already the 28x28 the lane wants. -->
+                <Button x:Name="HelpButton"
+                        DockPanel.Dock="Left"
+                        Margin="0,0,8,0"
+                        FontFamily="Segoe UI" FontSize="12" FontWeight="SemiBold"
+                        Content="?"
+                        help:HelpCard.Title="?"
+                        help:HelpCard.Text="Opens the Motivic Row Studio help page, which describes this surface and every control on it.&#10;&#10;It acts on nothing: no saved row, no marker and no asset is changed by opening it."
+                        Style="{StaticResource OneShotIconButton}"
+                        Click="HelpButton_Click"/>
+                <!-- NEW ROW (his order 2026-08-16): "there was supposed to be a
+                     way to open the 12-tone row studio to create a new row, to
+                     call it from within the Motivic Row Studio." The Load/Edit
+                     button beside it reaches that studio only with a SAVED row
+                     in hand, so before this there was no route from this tab to
+                     a fresh one. Wears the same PhraseWordButton as Load/Edit,
+                     but is always live — it needs no row and so has no inert
+                     state. MY placement, first in the lane after the "?": a row
+                     is made before it can be loaded or edited. -->
+                <Button x:Name="NewRowButton"
+                        DockPanel.Dock="Left"
+                        Margin="0,0,10,0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource PhraseWordButton}"
+                        BorderThickness="1"
+                        Focusable="False"
+                        Cursor="Hand"
+                        Content="New"
+                        help:HelpCard.Title="New"
+                        help:HelpCard.Text="Opens the 12 Tone Row Studio with an empty piano roll, ready to build a row from nothing. It acts on no row: the Row list beside it and whatever stands on the staves below are left exactly as they are.&#10;&#10;When that studio is already open and holding a series, a box asks first, since starting a new row replaces it along with its locks and markers. Answering Cancel there leaves that series untouched.&#10;&#10;Nothing is written to the assets by this button. A new row reaches them only when you name it and press Save in that studio, and this tab's Row list picks it up from there."
+                        Click="NewRowButton_Click"/>
+                <!-- D129 (2026-08-10): a plain label reading "Load" until a row
+                     stands on the tab, then a bordered button reading "Edit" —
+                     see SetLoadEditButtonState in the code-behind for the two
+                     states. WidestLabelWidth holds its width steady between
+                     them.
+                     NARROWED 2026-08-10 (D133) to read as a word inside the
+                     phrase "Load Row:" rather than a control parked beside the
+                     label: it wears PhraseWordButton, whose half-character
+                     padding replaces the house button's 10px, and the 8px
+                     margin that stood between it and "Row:" is cut to 3 so the
+                     two words sit a space apart. The style also lights the
+                     LABEL when the pointer enters, in the "Edit" state only —
+                     the inert state has hit testing off, so it cannot react.
+                     Foreground is NOT set here: a local value would outrank the
+                     style's hover trigger and the highlight would never show. -->
+                <Button x:Name="LoadEditRowButton"
+                        DockPanel.Dock="Left"
+                        Margin="0,0,3,0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource PhraseWordButton}"
+                        Focusable="False"
+                        IsHitTestVisible="False"
+                        Content="Load"
+                        controls:WidestLabelWidth.FirstLabel="Load"
+                        controls:WidestLabelWidth.SecondLabel="Edit"
+                        help:HelpCard.Title="Load / Edit"
+                        help:HelpCard.Text="The row named at the left, in the Row list beside it. Before a row is loaded here it reads &quot;Load&quot; and is inert — no border, no reaction to the pointer, and a click does nothing, exactly like the plain label it stands beside.&#10;&#10;Once a row is loaded it reads &quot;Edit&quot; and gains its border, and the word lights when the pointer enters it: clicking it puts that row into the 12 Tone Row Studio's piano roll and marker lane, ready to edit, opening that studio if it is not already open. Its spans and point markers go with it, and its name goes into that studio's Name box.&#10;&#10;The studio's Save button then writes the edited row back over this one, closes the studio, and returns here with the saved row loaded. This button itself writes nothing to the assets."
+                        Click="LoadEditRowButton_Click"/>
+                <!-- CLEAR (his order 2026-10-25, D406: "a clear button like the one in
+                     the piano roll"): the piano roll's ∅ glyph at the house icon
+                     button's size, at the group's right end. -->
+                <Button x:Name="ClearTabButton"
+                        DockPanel.Dock="Right"
+                        Margin="8,0,0,0"
+                        FontSize="16"
+                        Padding="0"
+                        Content="∅"
+                        Focusable="False"
+                        Style="{StaticResource OneShotIconButton}"
+                        help:HelpCard.Title="Clear"
+                        help:HelpCard.Text="Empties everything in this tab: the Row list goes blank and both staves with it, the arrow switches go back to → ↑, no 12 Tone Composition Set stays selected, every span in the spans lane goes with the parts it holds, and the rhythm staff is emptied. When any span holds parts, a box asks first.&#10;&#10;Nothing is deleted from the assets, and Ctrl+Z brings it all back — the row included."
+                        Click="ClearTabButton_Click"/>
+                <!-- THE KEYPAD (his order 2026-11-02, D388 tenth amendment: "Remove the
+                     keypad button from the notation area and place the glyph Button of the
+                     keypad on the control lane at the top"): the Piano Roll's keypad glyph
+                     button, beside Clear; the pad opens below it. -->
+                <ToggleButton x:Name="RhythmKeypadToggle"
+                              DockPanel.Dock="Right"
+                              Width="28"
+                              Height="28"
+                              Margin="8,0,0,0"
+                              Focusable="False"
+                              Style="{StaticResource KeypadGlyphToggle}"
+                              help:HelpCard.Title="Keypad"
+                              help:HelpCard.Text="Shows and hides the row keypad, which opens directly below this button; the K key opens it too, from anywhere in this tab. It acts on the notes selected on the rhythm staff at the foot of the tab: its Notes and Rests palettes (N and R, or a right click on the pad) give them their lengths and place rests or artifacts before them, and the drop list at its foot says what a length key does — Insert a repeat before the note, Resize it, Overwrite, Decompose it into shorter notes — and whether the other staves move.&#10;&#10;Showing or hiding the pad changes nothing in the notes. One keypad is on screen in the whole program: opening this one puts another window's away, and moving into another window brings that window's.">
+                    <Viewbox Width="14" Height="18" Stretch="Uniform">
+                        <Path Fill="White"
+                              Data="M0,0 h5v5h-5z M6.5,0 h5v5h-5z M13,0 h5v5h-5z M0,6.5 h5v5h-5z M6.5,6.5 h5v5h-5z M13,6.5 h5v5h-5z M0,13 h5v5h-5z M6.5,13 h5v5h-5z M13,13 h5v5h-5z M0,19.5 h5v5h-5z M6.5,19.5 h5v5h-5z M13,19.5 h5v5h-5z"/>
+                    </Viewbox>
+                </ToggleButton>
+                <TextBlock DockPanel.Dock="Left" Text="Row:"
+                           Foreground="#FFBBBBBB" VerticalAlignment="Center"/>
+                <controls:DropList x:Name="AtonalityRowNameList"
+                                   Height="22"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   help:HelpCard.Title="Row"
+                                   help:HelpCard.Text="The saved tone row this tab works on. The list holds every row standing in Musica Semina &gt; Rows — the loaded composition's own rows and the system assets' — and it refreshes whenever this tab is shown or a row is saved or deleted. A row must have been saved there (the 12 Tone Row Studio's Save button does that) or the list is empty.&#10;&#10;It shows no row when the tab opens, and none after Clear; the spans lane keeps its spans meanwhile, their motifs gray until the row is picked again and its set pressed. Picking a name loads that row onto the two staves below. The list drops when clicked."/>
+            </DockPanel>
+
+            </Grid>
+        </Border>
+
+        <!-- The two displays stand SIDE BY SIDE, the row at the upper left and
+             the spans to its right (his order 2026-08-08, D120). They were
+             stacked one above the other until then.
+             The two BLACK RECTANGLES are the same height and the staves ALIGN
+             VERTICALLY (his orders 2026-08-08, D120 and D121). Both are facts
+             about the two controls' sizes, not about this layout: each control
+             paints its rectangle over its own full height, and draws its staff
+             frame from its top edge downward with its name band underneath. So
+             equal rectangles means equal control heights, and level staff lines
+             means equal FRAMES — which together mean equal NAME BANDS. Both
+             controls are therefore 74 with a 16 band and a 58 frame; the span
+             control's band was 34 until D121, and the 18px that went was empty
+             black, since a span name lands inside the frame.
+             HEIGHT AGAIN (his order 2026-08-09): "increase the height of the
+             containers holding the staves by lowering the bottoms" to make room,
+             under each span, for its four buttons and its integer field. Both
+             controls grew by the same 36px, added below the 16px name band, so
+             the black rectangles stay equal (D121) and the 58px staff frame in
+             each is untouched — neither staff's notation changed size. Only the
+             span control draws anything in its new band; the row control's is
+             blank, carried only to keep the two rectangles the same height. Both
+             are therefore 110 now (58 frame + 16 name band + 36 controls band).
+             (History: since 2026-08-17 the span control's bands are gone and
+             its staff sits at its rectangle's bottom — see
+             SpanSequenceStaffControl.NonFrameHeight — so the two staves'
+             lines no longer stand level, which D130's arrow-lane growth had
+             already broken with his "that's fine".)
+             THE WIDTHS (his correction 2026-08-09, D122 and its amendment the
+             same day): ONLY the spans display was to expand. The row display is
+             UNCHANGED — it keeps the first of the two half-width columns, so it
+             is drawn at exactly the size and note spacing it had under D121.
+             The spans display no longer takes the second column: it SPANS all
+             three, so it reaches the window's right edge, and a left margin
+             pushes it clear of the row display's black rectangle plus the 8px
+             gap. It therefore fills everything the row display does not use.
+             The margin, not a column, because that rectangle's right edge is a
+             RENDER-time fact: the row control draws its rectangle only as far
+             as its last note — half of the column it is given — and publishes
+             that edge as BackdropWidth. D121's equal columns left the empty
+             remainder of the row's column as a wide band between the two
+             rectangles; that band is what the span now covers.
+             Reading the width does not feed back: the row control's width comes
+             from its column, not from the spans control.
+             The scroll viewer's horizontal bar is DISABLED on purpose — an
+             enabled one measures its child at infinite width, which collapses
+             the star columns to nothing. -->
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="8,8,4,4">
+            <StackPanel>
+            <Grid VerticalAlignment="Top">
+                <!-- The three columns D121 set, kept EXACTLY as they were so the
+                     row display is drawn at the size it was. The spans display
+                     spans all three rather than sitting in the third. -->
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>    <!-- the row display's column -->
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- The row itself as quarter notes, its point markers standing
+                     over the notes they name. A clicked marker's name shows
+                     centered BELOW the staff, inside the black rectangle (his
+                     order 2026-08-05 - it replaced a text box that stood to
+                     the staff's right; the box and its space are gone).
+                     Height 132 (his order 2026-08-10, D130 second amendment:
+                     "the staff for the transformations below the source row
+                     should be the same size... if it doesn't fit, increase the
+                     height of the control") = the 58 staff frame + the 16px
+                     name band + a SECOND 58px staff frame, the same size as
+                     the first, for the transformed row when one shows. It was
+                     110 (58 + 16 + a 36px band that only D125's SPANS control
+                     ever drew anything in) until this order — the transformed
+                     staff no longer fits in that smaller band at full size. -->
+                <controls:SeriesQuarterNoteStaffControl x:Name="AtonalityRowStaff"
+                                                        Grid.Column="0"
+                                                        Height="132"
+                                                        VerticalAlignment="Top"
+                                                        HorizontalAlignment="Stretch"
+                                                        help:HelpCard.Title="The row"
+                                                        help:HelpCard.Text="The tone row named in the Row list above, written as quarter notes in order on the upper staff. A triangle over a note is a point marker standing on that position; clicking it highlights the marker in teal and shows its name centered below the staff. Only one point marker may stand on a note.&#10;&#10;The lower staff always shows a row too: while neither arrow switch at the left is turned it carries the SAME row as the upper staff, drawn in gray; turning either switch replaces it with the transformed row those switches name, drawn in white. Clicking either staff plays the row it shows, and either staff can be dragged to the span sequence below.&#10;&#10;Markers are added, renamed and removed in the 12 Tone Row Studio — the Edit Row button above takes this row there."/>
+
+                <!-- The 12 Tone Composition Set buttons, standing in the lane
+                     BETWEEN the row display and the spans display (his order
+                     2026-08-12, D150). One button per allowed composition of
+                     12, its label the composition as he writes it.
+                     THE ARRANGEMENT, 3 wide and 4 tall, read left to right and
+                     top to bottom, banded by how many DIFFERENT part sizes a
+                     set uses — the one thing that groups the twelve into
+                     whole rows with no ragged cell:
+                       row 1  one size    3, 3, 3, 3 | 4, 4, 4 | 6, 6
+                       row 2  two sizes   3, 3, 6 | 3, 6, 3 | 6, 3, 3
+                       rows 3-4  three    the six orderings of 3-4-5
+                     Within each band the order is his own. `InGridOrder` on
+                     `_12ToneCompositionSet` is that sequence; the buttons are
+                     built from it in the code-behind, so the model's table is
+                     the one place the twelve live.
+                     GEOMETRY: 3 columns x 68 = 204 wide (each button 64 with a
+                     2px margin all round), 4 rows x 32 = 128 tall — under the
+                     132 and 140 of the two displays beside it, so the lane
+                     adds no height to the tab. It sits at the row display's
+                     rendered right edge plus 8, the same 8px gap the spans
+                     display used to take (D122); the spans display now starts
+                     8 + 204 + 8 = 220 past that edge instead. -->
+                <UniformGrid x:Name="CompositionSetButtonGrid"
+                             Grid.Column="0" Grid.ColumnSpan="3"
+                             Columns="3" Width="204"
+                             HorizontalAlignment="Left"
+                             VerticalAlignment="Top"
+                             Margin="{Binding BackdropWidth, ElementName=AtonalityRowStaff, Converter={StaticResource LeftInsetFromWidth}, ConverterParameter=8}"/>
+
+                <!-- The named spans written out one after another, separated by
+                     double barlines, per-span colors, each name horizontal under
+                     its span's first note. -->
+                <!-- Height was 110, the SAME as the row control (his order
+                     2026-08-08, D121: "make the black rectangles that hold the
+                     two staves the same height"). Each control's black
+                     rectangle is its own full height, so equal rectangles means
+                     equal control heights; the span control's name band went
+                     from 34 to 16 to match the row control's in the same order,
+                     which keeps the two staff frames equal at 58 and the five
+                     lines level. It was 92 for the few minutes between D120 and
+                     D121, and 95 while it stood BELOW the row. The 36px
+                     controls band (2026-08-09) is where THIS control draws its
+                     integer field per span, under its name.
+                     It SPANS all three columns, and its LEFT MARGIN is the row
+                     display's rendered rectangle width plus the gap (D122), so
+                     it begins clear of that rectangle and runs on to the right
+                     edge, covering the unused remainder of the row's own
+                     column on the way. The gap was 8 until D150 (2026-08-12)
+                     put the 12 Tone Composition Set buttons in it: 220 now =
+                     8 + the 204-wide button grid + 8.
+                     Height grew to 140 (his order 2026-08-11) for an arrow
+                     lane above the staff. That lane, the name band and the
+                     controls band are all gone since 2026-08-17: the staff
+                     sits at the BOTTOM of its rectangle, the count numbers
+                     draw ON the staff before each double bar, the arrows ride
+                     two ledger lines above the staff at each span's starting
+                     barline, and the span names' text bottoms land on the
+                     rectangle's own bottom edge, 3px under the staff frame.
+                     The height stays 140 and the staff is unchanged in size —
+                     the freed room stands empty above the staff (see
+                     SpanSequenceStaffControl.NonFrameHeight). -->
+                <controls:SpanSequenceStaffControl x:Name="AtonalitySpanStaff"
+                                                   Grid.Column="0" Grid.ColumnSpan="3"
+                                                   Height="140"
+                                                   VerticalAlignment="Top"
+                                                   HorizontalAlignment="Stretch"
+                                                   Margin="{Binding BackdropWidth, ElementName=AtonalityRowStaff, Converter={StaticResource LeftInsetFromWidth}, ConverterParameter=220}"
+                                                   help:HelpCard.Title="The named spans"
+                                                   help:HelpCard.Text="The named spans of the row shown at the left, written in score one after another from the left and separated by double barlines, each span a sequence of quarter notes with its name standing under its first note. Spans that overlap in the row are each written out in full, so a position they share appears in both.&#10;&#10;No surface marks a span at present: the 12 Tone Row Studio marked them until 2026-08-12 and nothing has taken that over, so a row carries only the spans it already had. The Edit Row button above carries this row's spans into that studio and back again untouched."/>
+
+                <!-- The Repetitions drop list that stood here (2026-08-16) went with
+                     D406 (2026-10-25): each span now carries its own repetitions, set
+                     in the New Span box. It overlaid the spans control's rectangle, so
+                     nothing else moves. -->
+            </Grid>
+
+            <!-- The SPAN SEQUENCE (his name, 2026-08-18, D190 — it was the
+                 "assembly lane" from D154 until then, a coinage he never
+                 approved): a strip across the whole window, standing below
+                 the two displays and the 12-tone composition set buttons. A
+                 span or a row dragged out of its own display and released
+                 here becomes a button in it. There will eventually be
+                 multiple span sequences in parallel (his words); today this
+                 strip is the only one.
+                 HEIGHT 25 = the medium-sized button's 21 plus the 4 he asked
+                 for. "Medium-sized" is the row display's own button column
+                 (D128), whose buttons are 21px — midway between the spans
+                 display's 14px buttons and the house 28px icon button. A
+                 dropped SPAN becomes a 21 x 21 button in that span's own
+                 color, unlabeled; a dropped ROW becomes an 84 x 21 button
+                 (four times a medium button's length), white, carrying the two
+                 arrow characters that name its transformation.
+                 The buttons are built in the code-behind as they are dropped —
+                 see MotivicToneRowView.xaml.cs, AddSpanToSpanSequence and
+                 AddRowToSpanSequence. -->
+            <!-- THE SPANS LANE (his order 2026-10-25, D406): the span sequence strip
+                 and the sequences lane below it COMBINED. A span is defined first —
+                 the New Span button, its repetitions and an optional name tag — and
+                 stands here as a button reading "S" and its lane position, selected
+                 when created. A motif (a span of the spans staff) or a row dragged
+                 into the SELECTED span opens it, showing the motifs it holds, and
+                 goes where it is let go among them. Built in the code-behind — see
+                 MotivicToneRowView.xaml.cs, AddSpan and OnDragOverLane. -->
+            <!-- THE SPANS LANE'S BUTTONS (his order 2026-11-04, D406 tenth amendment: "Place
+                 the new span button in a column above the spans column. Place a play button
+                 to its left, which plays the span when pressed"): a strip of their own above
+                 the lane, at its left. New Span stood inside the lane, at its left end,
+                 until then. -->
+            <StackPanel x:Name="SpanLaneButtons"
+                        Orientation="Horizontal"
+                        Margin="4,8,0,0">
+                <ToggleButton x:Name="PlaySpanButton"
+                              Style="{StaticResource PlayStopToggleButton}"
+                              Tag="▶" Content="■"
+                              Width="24" Height="21"
+                              Margin="0,0,6,0"
+                              VerticalAlignment="Center"
+                              Focusable="False"
+                              help:HelpCard.Title="Play"
+                              help:HelpCard.Text="A click plays the span SELECTED in the spans lane below — the span whose button is highlighted there — from its first note. A DOUBLE-CLICK plays every span in the lane, left to right, one straight after another; a span holding no motifs is passed over.&#10;&#10;Each span shows on the rhythm staff while it plays and goes when the next begins. The span written out on the rhythm staff plays the rhythm written there — each note for its own length, a tied note as one, rests and artifacts silent; any other span shows and plays as even quarters. That showing is for the eye only: the rhythm you wrote is not touched, and is back on the staff when playing ends; nothing on the staff can be edited while another span shows.&#10;&#10;While it plays the button shows a stop square with a teal border; pressing it again stops. A click on a staff above cuts it short.&#10;&#10;With no span selected (or none holding motifs, for a double-click) a box says so and nothing plays. Nothing in any span is changed."
+                              Click="PlaySpanButton_Click"
+                              PreviewMouseLeftButtonDown="PlaySpanButton_PreviewMouseLeftButtonDown"/>
+                <Button x:Name="NewSpanButton"
+                        Height="21"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource PhraseWordButton}"
+                        BorderThickness="1"
+                        Focusable="False"
+                        Cursor="Hand"
+                        Content="New Span"
+                        help:HelpCard.Title="New Span"
+                        help:HelpCard.Text="Opens a box defining a new span: how many row repetitions it holds, and an optional name tag. Create there adds the span at the right end of the spans lane below, reading S and its position, and selects it — the selected span is the one a dragged motif goes into.&#10;&#10;A composition of 12 must be selected too — one of the composition buttons (3, 3, 3, 3 and the others), its border lit — or a box says so and nothing is defined; the new span takes that composition's motifs only, and it stays selected until the span is complete.&#10;&#10;Nothing already in the lane is changed, and nothing is added if the box is cancelled."
+                        Click="NewSpanButton_Click"/>
+            </StackPanel>
+
+            <Border x:Name="SpanSequence"
+                    Height="25"
+                    Margin="0,4,0,0"
+                    Background="#FF1D1D1D"
+                    BorderBrush="{StaticResource ZyPassiveOutline}"
+                    BorderThickness="0,1,0,1"
+                    help:HelpCard.Title="Spans"
+                    help:HelpCard.Text="The spans, left to right, each a button reading S and its position in this lane. New Span, above the lane at its left, defines one: how many row repetitions it holds, and an optional name tag. A new span stands selected.&#10;&#10;An open span shows the motifs it holds between two braces, one right after its button and one after its last motif: a drop goes between them. Drag a motif from the spans staff, or a row from the row display, onto the SELECTED span: a thin bar marks where the dragged one will go. Let go and it stands there. A motif is refused once it stands in the span as many times as the span's repetitions; the span is complete when every motif on the spans staff stands in it that many times, and a complete span takes no more. A dropped whole row counts once for every motif, so in a span of one repetition one row completes it; a row is refused once any motif already stands its full number of times. A span holds the motifs of one composition only, the 12 Tone Composition Set selected when it was defined: while the spans staff shows any other, its motifs stand gray and it takes nothing until its own set is pressed again. New Span needs a set selected; spans still unfinished stay in the lane, their borders red.&#10;&#10;Clicking a span selects it and opens it, showing its motifs; clicking it again releases and closes it, hiding them. Selecting a span lights its 12 Tone Composition Set's button; a span that has just completed puts it out, and selecting it again later lights it again. Holding the left button down on a span and moving sideways moves it among the spans. Right-clicking a span opens its box: Tag, Repetitions, Transposition, Direction of Play, and an Actions list of Copy, Delete and Apply Rhythm; right-clicking a motif or a row inside an open span opens its own menu. A motif or row clicked to select it is deleted by the Delete key at once. A complete span's motifs can be moved, reversed and deleted, and deleting one, or a row, reopens the span. Ctrl+Z takes back the last change in this tab — a motif placed, moved, reversed or deleted, a span defined, moved, tagged or deleted, a set pressed, Clear, or an edit on the rhythm staff — and Ctrl+Shift+Z puts it again, in the order the changes were made.&#10;&#10;Nothing here is saved with the row. It is saved with the studio, in the Motivic Row Division, and comes back when the tab next opens.">
+                <ItemsControl x:Name="SpanSequenceItems" Margin="4,0,4,0"
+                              VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </Border>
+
+            <!-- THE RHYTHM STAFF (slice 3 of the ROW STUDIO build order, 2026-10-22; D388,
+                 D390 and their amendments): one staff engraved by the Notation tab's
+                 engraver under our own editing layer, where a completed span sequence —
+                 Apply Rhythm in its button's box (D453; "Give it a rhythm" on its
+                 right-click menu until 2026-11-06) — is written out as even
+                 quarters for the ROW KEYPAD to work on. The keypad is this tab's own
+                 (IKeypadHost, D175's K key, D392's one-keypad rule): the keypad glyph
+                 button in the control lane at the top of the tab, the pad a popup below
+                 it (D388 tenth amendment; until then a Keypad toggle in the lane below
+                 the staff). What the staff starts from is the session's guess, flagged
+                 on the card. -->
+            <Border x:Name="RhythmSection"
+                    Margin="0,8,0,0"
+                    Background="#F7F7F7"
+                    CornerRadius="2"
+                    help:HelpCard.Title="The rhythm staff"
+                    help:HelpCard.Text="A span written out as even quarter notes, for giving the row its rhythm. Right-click a span in the spans lane above and choose Apply Rhythm in the list at the foot of its box; its motifs' notes stand here in its direction of play, raised by its transposition, four to a bar. Click a notehead to select it, drag a box on empty staff or Shift+click to select several; every selected note gets a bright ground. Lengths and rests come from the keypad — the keypad button at the top of the tab, beside Clear, or the K key — and the Up and Down arrows move a selected note a semitone; and the list at the pad's foot says what a key does: Insert, Resize, Overwrite, Decompose, this staff or every staff. A rest shape drawn in purple is an artifact: time nobody wrote — what a note shortened under Overwrite gives up, or a deleted note's place — still to be filled; a black one is a rest you placed. Click either to select it: a rest key makes it a rest of that length, a purple artifact key an artifact, a Notes key a note repeating the pitch before it, and Delete takes it away. The Delete key removes a note only when it stands beside a repeat of its pitch class, and Overwrite writes one over whole only on the same condition, unless the rule box is overridden. Ctrl+Z takes an edit back. Nothing here is saved yet.">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="170"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <controls:EngravedStaffControl x:Name="RhythmStaff" Grid.Row="0" Margin="2"/>
+                    <Border Grid.Row="1" Background="#767676" Padding="8,4" CornerRadius="0,0,2,2">
+                        <DockPanel LastChildFill="True">
+                            <TextBlock x:Name="RhythmReadout" Foreground="Black" VerticalAlignment="Center"
+                                       Margin="4,0,8,0" TextTrimming="CharacterEllipsis"
+                                       Text="No span written out — right-click a span in the lane above and choose Apply Rhythm."/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- The row keypad's popup: the house pad with RowKeypad's palettes, floating
+                 below its glyph button in the control lane at the top (D390; D388 tenth
+                 amendment). The tab answers the K key and the numpad for it. -->
+            <Popup x:Name="RhythmKeypadPopup"
+                   IsOpen="{Binding ElementName=RhythmKeypadToggle, Path=IsChecked, Mode=TwoWay}"
+                   PlacementTarget="{Binding ElementName=RhythmKeypadToggle}"
+                   Placement="Bottom"
+                   StaysOpen="True"
+                   AllowsTransparency="True">
+                <Border BorderBrush="#FF7F7F7F" BorderThickness="1">
+                    <controls:KeypadControl x:Name="RowPad" Width="200"/>
+                </Border>
+            </Popup>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

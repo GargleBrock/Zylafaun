@@ -1,0 +1,294 @@
+<UserControl x:Class="Zylafaun.Views.Controls.ContrapuntalStyleSelector.ContrapuntalTexturePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Zylafaun.Views.Controls.ContrapuntalStyleSelector"
+             xmlns:timeline="clr-namespace:Zylafaun.Views.Controls.UniversalTimeline"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls">
+
+    <UserControl.Resources>
+        <!-- Note-length items: NOTATION glyphs render large (they are notation,
+             not text — user, 2026-07-09); the parenthesized prose options keep
+             the field-label size. The converter keys on the leading "(". -->
+        <local:NoteLengthFontSizeConverter x:Key="NoteLengthFontSize"/>
+        <DataTemplate x:Key="NoteLengthItemTemplate">
+            <TextBlock Text="{Binding}"
+                       FontSize="{Binding Converter={StaticResource NoteLengthFontSize}}"
+                       VerticalAlignment="Center"/>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- One frame encloses the palette, the timeline, the inline texture-detail
+         control, and the clear lane. The detail control lives UNDER the timeline
+         (user, 2026-07-06): double-clicking a unit rolls it open there and its
+         settings apply live — no save/cancel, only a rollup. The Clear lane sits
+         under both, so rolling the detail open pushes the Clear button down.
+         The transparent background makes the frame's whole rectangle hit-testable:
+         while the palette is rolled up (user, 2026-07-10), hovering any
+         unoccupied spot shows the how-to-reopen tooltip and double-clicking one
+         reopens the palette. -->
+    <Border x:Name="FrameBorder" BorderBrush="Gray" BorderThickness="1" VerticalAlignment="Top"
+            Background="Transparent" MouseLeftButtonDown="Frame_MouseLeftButtonDown">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Texture palette: the ten units. Click appends; drag drops at a boundary. -->
+            <UniformGrid Grid.Row="0" x:Name="PaletteGrid" Columns="5" Margin="4"
+                         help:ElementExplanation.Label="Texture palette"
+                         help:ElementExplanation.Text="The available texture units. Clicking one appends it to the timeline below; dragging one drops it at a chosen boundary. Double-clicking an unoccupied spot of the frame reopens the palette after it has been rolled up."/>
+
+            <!-- The texture timeline: always contiguous; fixed height, grows horizontally.
+                 Side margins match the palette buttons above (UniformGrid margin 4 +
+                 per-item border margin 2 = 6), so the strip aligns with the chips.
+                 Vertical margins separate the lanes (user, 2026-07-09: more room);
+                 while the palette is rolled up they become 6px top and bottom
+                 (user, 2026-07-10) — set in code-behind. -->
+            <ScrollViewer Grid.Row="1" x:Name="TimelineScroller" Margin="6,8,6,8"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled">
+                <timeline:UniversalTimelineControl x:Name="TextureTimeline" Height="55"
+                          help:ElementExplanation.Label="Texture timeline"
+                          help:ElementExplanation.Text="The agent's texture sequence, always contiguous, in composition order. Double-clicking a unit rolls its detail settings open below the strip; the settings apply live as they are changed."/>
+            </ScrollViewer>
+
+            <!-- Inline texture-detail control, collapsed until a unit is activated.
+                 Live-apply: every change writes straight to the unit's parameters. -->
+            <Border Grid.Row="2" x:Name="DetailPanel" Visibility="Collapsed"
+                    Background="#FF2D2D33" BorderBrush="#FF55555E" BorderThickness="0,1,0,1"
+                    Padding="8,8">
+                <StackPanel>
+                    <!-- Header (user spec 2026-07-27): the twirly chevron on the
+                         LEFT rolls the detail closed (replaces the old ▲ button
+                         on the right); the texture name is centered. -->
+                    <Grid Margin="0,0,0,8">
+                        <Border x:Name="DetailRollupChevron" HorizontalAlignment="Left"
+                                VerticalAlignment="Center" Background="Transparent"
+                                Padding="6,4" Cursor="Hand"
+                                help:ElementExplanation.Label="Chevron (roll up)"
+                                help:ElementExplanation.Text="Rolls the detail settings closed. There is no save or cancel — every change has already been applied to the unit as it was made."
+                                MouseLeftButtonUp="DetailChevron_Click"
+                                ToolTip="Roll up (settings are already applied)">
+                            <Path Stroke="#FFDDDDDD" StrokeThickness="1.6"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" Data="M 0,0 L 5,5 L 10,0"
+                                  RenderTransformOrigin="0.5,0.5">
+                                <Path.RenderTransform>
+                                    <RotateTransform x:Name="DetailChevronRotate" Angle="180"/>
+                                </Path.RenderTransform>
+                            </Path>
+                        </Border>
+                        <TextBlock x:Name="DetailTextureName" Foreground="White"
+                                   FontWeight="SemiBold" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Text="Texture"/>
+                    </Grid>
+
+                    <!-- Free-voice counts — variable-voice textures only; the row
+                         is centered in the detail area (user spec 2026-07-27). -->
+                    <StackPanel x:Name="DetailFreeVoicesRow" Orientation="Horizontal" Margin="0,0,0,8"
+                                HorizontalAlignment="Center"
+                                help:ElementExplanation.Label="Free voices"
+                                help:ElementExplanation.Text="Variable-voice textures only: how many free voices sound above and how many below the cantus firmus.">
+                        <TextBlock Foreground="#FFB0B0B0" Text="Free voices:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Foreground="#FFB0B0B0" Text="above" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                        <controls:DropList x:Name="AboveCountPicker" Width="44" Height="22" VerticalAlignment="Center"
+                                  SelectionChanged="AboveCountPicker_SelectionChanged"/>
+                        <TextBlock Foreground="#FFB0B0B0" Text="below" VerticalAlignment="Center" Margin="14,0,4,0"/>
+                        <controls:DropList x:Name="BelowCountPicker" Width="44" Height="22" VerticalAlignment="Center"
+                                  SelectionChanged="BelowCountPicker_SelectionChanged"/>
+                    </StackPanel>
+
+                    <!-- Fux species per free voice (RULINGS C10-11/13): rows built
+                         in code, one per composed voice, live only under the
+                         Fux (pedagogical) realization manner. -->
+                    <StackPanel x:Name="DetailFuxSpeciesRows" HorizontalAlignment="Center"
+                                Margin="0,0,0,8"
+                                help:ElementExplanation.Label="Species per voice"
+                                help:ElementExplanation.Text="The classical species each free voice writes under the Fux (pedagogical) realization manner, one row per voice: one note per given note, two, four, the syncopated tie, or the fifth species' mixture under Fux's rules. Each row starts on the species nearest the chosen style's own surface; the pick is yours after that. Under Style approximation each row reads N/A — the pick is not in effect there; the style's researched fabric decides the rhythm instead, and the stored pick returns with the Fux manner."/>
+
+                    <!-- Drone extent — drone textures EXCEPT the intermittent one,
+                         whose segment/solo rows below replace this (user, 2026-07-10) -->
+                    <StackPanel x:Name="DetailDroneRow" Orientation="Horizontal"
+                                help:ElementExplanation.Label="Drone runs"
+                                help:ElementExplanation.Text="Drone textures (except the intermittent one): how far the drone runs — the whole piece or a percent of it, typed in the box that appears when the percent option is chosen.">
+                        <TextBlock Foreground="#FFB0B0B0" Text="Drone runs:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <controls:DropList x:Name="DroneExtentPicker" Width="150" Height="22" VerticalAlignment="Center"
+                                  SelectionChanged="DroneExtentPicker_SelectionChanged"/>
+                        <TextBox x:Name="DronePercentBox" Width="44" Height="22" Margin="8,0,2,0"
+                                 VerticalContentAlignment="Center" Visibility="Collapsed"
+                                 Background="#2D2D30" Foreground="#FFE6E6E6" CaretBrush="#FFE6E6E6"
+                                 BorderBrush="#3F3F46" BorderThickness="1"
+                                 TextChanged="DronePercent_Changed"/>
+                        <TextBlock x:Name="DronePercentLabel" Text="%" Foreground="#FFB0B0B0"
+                                   VerticalAlignment="Center" Visibility="Collapsed"/>
+                    </StackPanel>
+
+                    <!-- Segment termination + solo length — the C.F.-with-INTERMITTENT-
+                         drone texture only (user, 2026-07-10). The intermittent drone
+                         alternates drone segments and solos (drone-silent periods);
+                         each ends at a structural break of the chosen level (the
+                         chant breathing hierarchy), reached either by COUNTING that
+                         many such breaks or at the such break NEAREST a percent
+                         point — before or after it, whichever is nearer. -->
+                    <StackPanel x:Name="DetailSegmentTerminationRow" Orientation="Horizontal"
+                                help:ElementExplanation.Label="Segment Termination"
+                                help:ElementExplanation.Text="Intermittent-drone texture only: where a drone segment ends — at a structural break of the chosen level, reached either by counting that many such breaks or at the such break nearest a typed percent point (before or after it, whichever is nearer).">
+                        <TextBlock Foreground="#FFB0B0B0" Text="Segment Termination:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   ToolTip="Where a drone segment ends: at a structural break of the chosen level"/>
+                        <controls:DropList x:Name="SegmentBreakLevelPicker" Width="164" Height="22" VerticalAlignment="Center"
+                                  ToolTip="The structural level whose breaks can end a drone segment"
+                                  SelectionChanged="BreakBoundPicker_SelectionChanged"/>
+                        <controls:DropList x:Name="SegmentBreakModePicker" Width="110" Height="22" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  ToolTip="After counting: run through this many breaks of the level, ending at the last. Nearest to: end at the level's break nearest this percent point — before or after it, whichever is nearer."
+                                  SelectionChanged="BreakBoundModePicker_SelectionChanged"/>
+                        <TextBox x:Name="SegmentBreakValueBox" Width="44" Height="22" Margin="8,0,2,0"
+                                 VerticalContentAlignment="Center"
+                                 Background="#2D2D30" Foreground="#FFE6E6E6" CaretBrush="#FFE6E6E6"
+                                 BorderBrush="#3F3F46" BorderThickness="1"
+                                 TextChanged="BreakBoundValue_Changed"/>
+                        <TextBlock x:Name="SegmentBreakPercentLabel" Text="%" Foreground="#FFB0B0B0"
+                                   VerticalAlignment="Center" Visibility="Collapsed"/>
+                    </StackPanel>
+                    <StackPanel x:Name="DetailSoloLengthRow" Orientation="Horizontal" Margin="0,8,0,0"
+                                help:ElementExplanation.Label="Solo Length"
+                                help:ElementExplanation.Text="Intermittent-drone texture only: how long the drone stays silent before retaking, bounded the same two ways as a segment — by counting structural breaks of the chosen level or by the break nearest a percent point.">
+                        <TextBlock Foreground="#FFB0B0B0" Text="Solo Length:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   ToolTip="How long the drone stays silent before retaking — bounded the same way as a segment"/>
+                        <controls:DropList x:Name="SoloBreakLevelPicker" Width="164" Height="22" VerticalAlignment="Center"
+                                  ToolTip="The structural level whose breaks can end a solo period"
+                                  SelectionChanged="BreakBoundPicker_SelectionChanged"/>
+                        <controls:DropList x:Name="SoloBreakModePicker" Width="110" Height="22" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  ToolTip="After counting: the solo runs through this many breaks of the level. Nearest to: the solo ends at the level's break nearest this percent point — before or after it, whichever is nearer."
+                                  SelectionChanged="BreakBoundModePicker_SelectionChanged"/>
+                        <TextBox x:Name="SoloBreakValueBox" Width="44" Height="22" Margin="8,0,2,0"
+                                 VerticalContentAlignment="Center"
+                                 Background="#2D2D30" Foreground="#FFE6E6E6" CaretBrush="#FFE6E6E6"
+                                 BorderBrush="#3F3F46" BorderThickness="1"
+                                 TextChanged="BreakBoundValue_Changed"/>
+                        <TextBlock x:Name="SoloBreakPercentLabel" Text="%" Foreground="#FFB0B0B0"
+                                   VerticalAlignment="Center" Visibility="Collapsed"/>
+                    </StackPanel>
+
+                    <!-- Drone octave — drone textures only. The drone sounds the modal
+                         final; this picks how many octaves below the final's own
+                         register, down to a low organ pedal (user, 2026-07-08). -->
+                    <StackPanel x:Name="DetailDroneOctaveRow" Orientation="Horizontal" Margin="0,8,0,0"
+                                help:ElementExplanation.Label="Drone pitch"
+                                help:ElementExplanation.Text="Drone textures: the drone sounds the mode's final; this picks how many octaves below the final's own register it sounds, down to a low organ pedal.">
+                        <TextBlock Foreground="#FFB0B0B0" Text="Drone pitch:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   ToolTip="The drone sounds the mode's final; this sets its octave relative to the melody's register"/>
+                        <controls:DropList x:Name="DroneOctavePicker" Width="190" Height="22" VerticalAlignment="Center"
+                                  SelectionChanged="DroneOctavePicker_SelectionChanged"/>
+                    </StackPanel>
+
+                    <!-- Structural rests — the C.F.-with-drone texture only (user,
+                         2026-07-08): a kind of CONTINUOUS drone that rests during the
+                         C.F.'s longest structural rests and retakes after each. -->
+                    <StackPanel x:Name="DetailDroneStructuralRow" Orientation="Horizontal" Margin="0,8,0,0">
+                        <CheckBox x:Name="DroneStructuralRestCheck" Foreground="#FFB0B0B0"
+                                  VerticalAlignment="Center"
+                                  help:ElementExplanation.Label="Rest during the C.F.'s longest structural rests"
+                                  help:ElementExplanation.Text="Continuous-drone texture: the drone holds through ordinary breaths but releases during the deepest structural rests, retaking after each."
+                                  Content="Rest during the C.F.'s longest structural rests"
+                                  ToolTip="The drone holds through ordinary breaths but releases during the deepest structural rests, retaking after the set rest length"
+                                  Checked="DroneStructuralRest_Changed"
+                                  Unchecked="DroneStructuralRest_Changed"/>
+                    </StackPanel>
+
+                    <!-- DroneIntro (user, 2026-07-10 rename; was "Head start",
+                         2026-07-09): the drone enters alone and sounds this long
+                         before the chant begins. BOTH C.F. drone dialogs carry it —
+                         continuous AND intermittent. -->
+                    <!-- Note lengths display as NOTATION (user, 2026-07-09); the font
+                         falls back to Segoe UI Symbol for the note glyphs while plain
+                         labels keep Segoe UI, same as the field labels. -->
+                    <StackPanel x:Name="DetailDroneIntroRow" Orientation="Horizontal" Margin="0,8,0,0"
+                                help:ElementExplanation.Label="DroneIntro"
+                                help:ElementExplanation.Text="Both C.F.-drone textures: the drone enters alone and sounds this long before the chant begins. Note lengths display as notation glyphs.">
+                        <TextBlock Foreground="#FFB0B0B0" Text="DroneIntro:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   ToolTip="The drone enters alone and sounds this long before the chant begins"/>
+                        <controls:DropList x:Name="DroneHeadStartPicker" Width="110" Height="26" VerticalAlignment="Center"
+                                  FontFamily="Segoe UI, Segoe UI Symbol"
+                                  ItemTemplate="{StaticResource NoteLengthItemTemplate}"
+                                  SelectionChanged="DroneLengthPicker_SelectionChanged"/>
+                    </StackPanel>
+
+                    <!-- Re-intro (user, 2026-07-10) — the INTERMITTENT texture only:
+                         at each drone re-entry after a solo, the drone sounds ALONE
+                         this long before the melody resumes. This time is INSERTED,
+                         so the piece (and every other voice) lengthens by it. Besides
+                         the fixed note lengths there is a percent option: a
+                         floating-point percent of the actual rest at the structural
+                         seam where the re-entry lands (deeper break = longer re-intro;
+                         values over 100 are allowed). -->
+                    <StackPanel x:Name="DetailReintroRow" Orientation="Horizontal" Margin="0,8,0,0"
+                                help:ElementExplanation.Label="Re-intro"
+                                help:ElementExplanation.Text="Intermittent texture only: at each drone re-entry after a solo, the drone sounds alone this long before the melody resumes. This time is inserted, so the piece and every other voice lengthen by it. Besides the fixed note lengths there is a percent option — a percent of the actual rest at the structural seam where the re-entry lands (deeper break = longer re-intro; decimals allowed, values over 100 allowed).">
+                        <TextBlock Foreground="#FFB0B0B0" Text="Re-intro:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   ToolTip="At each re-entry the drone sounds alone this long before the melody resumes — this time is inserted, lengthening the piece"/>
+                        <controls:DropList x:Name="DroneReintroPicker" Width="150" Height="26" VerticalAlignment="Center"
+                                  FontFamily="Segoe UI, Segoe UI Symbol"
+                                  ItemTemplate="{StaticResource NoteLengthItemTemplate}"
+                                  SelectionChanged="DroneReintroPicker_SelectionChanged"/>
+                        <TextBox x:Name="ReintroPercentBox" Width="52" Height="22" Margin="8,0,2,0"
+                                 VerticalContentAlignment="Center" Visibility="Collapsed"
+                                 Background="#2D2D30" Foreground="#FFE6E6E6" CaretBrush="#FFE6E6E6"
+                                 BorderBrush="#3F3F46" BorderThickness="1"
+                                 ToolTip="Percent of the rest at the re-entry's structural seam; decimals allowed, values over 100 allowed"
+                                 TextChanged="ReintroPercent_Changed"/>
+                        <TextBlock x:Name="ReintroPercentLabel" Text="%" Foreground="#FFB0B0B0"
+                                   VerticalAlignment="Center" Visibility="Collapsed"/>
+                    </StackPanel>
+
+                    <!-- End with drone (user, 2026-07-10) — the INTERMITTENT texture
+                         only. Unchecked: the piece ends however the alternation lands,
+                         with or without a drone. Checked: when the alternation would
+                         end without a drone, the drone segment that released into the
+                         final stretch is instead extended to the end of the cantus
+                         firmus, uninterrupted. -->
+                    <StackPanel x:Name="DetailEndWithDroneRow" Orientation="Horizontal" Margin="0,8,0,0">
+                        <CheckBox x:Name="DroneEndWithDroneCheck" Foreground="#FFB0B0B0"
+                                  VerticalAlignment="Center"
+                                  help:ElementExplanation.Label="End with the drone sounding"
+                                  help:ElementExplanation.Text="Intermittent texture only. Unchecked: the piece ends however the alternation lands, with or without a drone. Checked: when the alternation would end without a drone, the drone segment that released into the final stretch is instead held to the end of the cantus firmus, uninterrupted."
+                                  Content="End with the drone sounding"
+                                  ToolTip="When the alternation pattern would end the piece without a drone, the last drone segment is instead held to the end of the cantus firmus, uninterrupted"
+                                  Checked="DroneEndWithDrone_Changed"
+                                  Unchecked="DroneEndWithDrone_Changed"/>
+                    </StackPanel>
+
+                    <!-- Break rests (user, 2026-07-09) — the C.F.-with-CONTINUOUS-
+                         drone texture only: at each structural break the drone rests
+                         exactly this long from the seam, retaking before the chant
+                         when shorter than the chant's own rest. -->
+                    <StackPanel x:Name="DetailDroneBreakRestsRow" Orientation="Horizontal" Margin="0,8,0,0"
+                                help:ElementExplanation.Label="Break rests"
+                                help:ElementExplanation.Text="Continuous-drone texture only: at each structural break the drone rests exactly this long from the seam, then retakes — before the chant when shorter than the chant's own rest.">
+                        <TextBlock Foreground="#FFB0B0B0" Text="Break rests:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   ToolTip="At each structural break the drone rests exactly this long from the seam, then retakes — before the chant when shorter than the chant's own rest"/>
+                        <controls:DropList x:Name="DroneInternalRestPicker" Width="150" Height="26" VerticalAlignment="Center"
+                                  FontFamily="Segoe UI, Segoe UI Symbol"
+                                  ItemTemplate="{StaticResource NoteLengthItemTemplate}"
+                                  SelectionChanged="DroneLengthPicker_SelectionChanged"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Clear lane: removes every texture from the timeline. Under the timeline
+                 and under the detail control, so it moves down when the detail rolls open.
+                 Hidden with the palette while it is rolled up (just the timeline shows). -->
+            <Border Grid.Row="3" x:Name="ClearLane" Background="#FF2D2D33" BorderBrush="#FF55555E" BorderThickness="0,1,0,0"
+                    Padding="6,4">
+                <Button x:Name="ClearTimelineButton" Content="Clear" Width="70" Height="22"
+                        HorizontalAlignment="Left" Click="ClearTimeline_Click"
+                        help:ElementExplanation.Label="Clear"
+                        help:ElementExplanation.Text="Removes every texture from the timeline."
+                        ToolTip="Remove every texture from the timeline"/>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

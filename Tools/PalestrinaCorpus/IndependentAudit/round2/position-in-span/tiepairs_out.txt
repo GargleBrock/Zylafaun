@@ -1,0 +1,64 @@
+pairs: 70321 (motet 133; without the motet 70188)
+cantizans at arrival: 1236 (1.76%); second is suspension: 1032 (1.47%); at cadence arrival: 8233 (11.71%)
+== SecondBeat distribution (beat => count, share, of which SecondOnStrongQuarter True)
+   beat 1      15611  22.20%  strong-flag True 15611
+   beat 2       1033   1.47%  strong-flag True 0
+   beat 3      16630  23.65%  strong-flag True 0
+   beat 3.67      23   0.03%  strong-flag True 0
+   beat 4       1904   2.71%  strong-flag True 0
+   beat 5      14507  20.63%  strong-flag True 13558
+   beat 6       1171   1.67%  strong-flag True 0
+   beat 6.33       1   0.00%  strong-flag True 0
+   beat 7      17748  25.24%  strong-flag True 0
+   beat 7.67       9   0.01%  strong-flag True 0
+   beat 8       1684   2.39%  strong-flag True 0
+== by metre (bar quarters => beat counts)
+   bar 4q: 1=5 3=3
+   bar 6q: 1=744 2=5 3=548 4=120 5=949 6=32
+   bar 8q: 1=14862 2=1028 3=16079 3.67=23 4=1784 5=13558 6=1139 6.33=1 7=17748 7.67=9 8=1684
+== tactus classes of the second note
+   barline                 15611  22.20%
+   off (odd quarter)        5792   8.24%
+   off (sub-quarter)          33   0.05%
+   strong minim mid-bar    13558  19.28%
+   weak minim              35327  50.24%
+   strong minims (beat 1 + beat 5 of 4/2) 41.48%; weak minims 50.24%; off the tactus 8.28%; barline alone 22.20%
+   document's 'off-grid' (not beats 1-4): 49.98%; of which beats 5 and 7: 45.87 points
+== merged value: MergedIsStandardValue flag
+   False 10593 (15.06%)
+   True 59728 (84.94%)
+== merged duration (quarters) => count, flagged standard?
+       2     823  std True 823 False 0
+     2.5       1  std True 0 False 1
+       3    4206  std True 4206 False 0
+     3.5       3  std True 0 False 3
+       4   30779  std True 30779 False 0
+       5    5485  std True 0 False 5485
+   5.333      11  std True 0 False 11
+       6   15208  std True 15208 False 0
+   6.667       1  std True 0 False 1
+       7     594  std True 0 False 594
+       8    7947  std True 7947 False 0
+       9      30  std True 0 False 30
+      10    1015  std True 0 False 1015
+      11      74  std True 0 False 74
+      12    2014  std True 0 False 2014
+      13       5  std True 0 False 5
+      14     120  std True 0 False 120
+      15       8  std True 0 False 8
+      16     765  std True 765 False 0
+      17      11  std True 0 False 11
+      18     112  std True 0 False 112
+      19       1  std True 0 False 1
+      20     392  std True 0 False 392
+   21.333       1  std True 0 False 1
+      22       4  std True 0 False 4
+      24     256  std True 0 False 256
+      25       1  std True 0 False 1
+      26       3  std True 0 False 3
+      28      82  std True 0 False 82
+      32     254  std True 0 False 254
+      36      22  std True 0 False 22
+      40      76  std True 0 False 76
+      48      17  std True 0 False 17
+   unwritten if 'written' = standard values incl. dotted breve and 24q: 8323 (11.84%); if 'written' = any duration occurring in notes.csv: 2762 (3.93%)

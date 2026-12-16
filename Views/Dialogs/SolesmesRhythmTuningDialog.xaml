@@ -1,0 +1,326 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.SolesmesRhythmTuningDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        Height="690" Width="500"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="Window_KeyDown">
+
+    <dialogs:DialogLiteWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/ScrollBarStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="Padding" Value="0,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="IsSnapToTickEnabled" Value="True"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="Margin" Value="0,2,0,6"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#3F3F46"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+        <!-- Group header -->
+        <Style x:Key="GroupHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#A0C4FF"/>
+            <Setter Property="Margin" Value="0,12,0,6"/>
+        </Style>
+        <Style x:Key="SectionSub" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="#808080"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style x:Key="ValueText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#CCCCCC"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+        <!-- One slider row: label (180) | slider (*) | value (44) -->
+        <Style x:Key="RowGrid" TargetType="Grid">
+            <Setter Property="Margin" Value="0,0,0,0"/>
+        </Style>
+        </ResourceDictionary>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0" FontSize="14" FontWeight="Bold" x:Name="TitleLabel"
+                   Text="Solesmes Rhythm Tuning" Margin="0,0,0,4"/>
+
+        <!-- Row 1 carries no standing text: what this dialog does is on its
+             help page, opened by the chrome "?" (solesmes-rhythm-tuning.md). -->
+
+        <!-- Sections -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+            </ScrollViewer.Resources>
+            <StackPanel>
+
+                <!-- ══ TEMPO — the crotchet reference (D479), shared by every rhythm ══ -->
+                <TextBlock Style="{StaticResource GroupHeader}" Margin="0,0,0,6" Text="Tempo"/>
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Crotchet"
+                           help:HelpCard.Title="Crotchet"
+                           help:HelpCard.Text="How long a crotchet (quarter note) lasts, from 200 to 800 milliseconds; 400 at start. The reading at the right of the slider is in the unit picked in the Settings window, Tempo shown as: beats per minute (300 down to 75) or milliseconds per crotchet. Every other note value follows from it: a quaver lasts half as long, a minim twice as long, a semibreve four times, a breve eight times.&#10;&#10;It sets the tempo written on the melody, which is the tempo it plays at. It also sets how the breath marks and the rests at mid-phrase cadences are timed: they fall after the same number of seconds sung, so with a shorter crotchet more notes come between them.&#10;&#10;One value for every rhythm: this slider stands at the top of the Pseudo-metric, Free Metric, Solesmes and Semiological pages, and setting it on one sets it on all.&#10;&#10;OK lands it; it takes effect at the next Generate and is kept with the melody on Save Asset. Cancel leaves it as it was. Reset sets it back to 400; the three presets leave it alone."/>
+                    <controls:ZySlider Grid.Column="1" x:Name="CrotchetSlider" Minimum="200" Maximum="800" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="2" x:Name="CrotchetValue" Style="{StaticResource ValueText}" Margin="-14,0,0,0"/>
+                </Grid>
+
+                <!-- ══ SUBDIVISION ══ -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="① Subdivision — indivisibility (fixed)"
+                           help:HelpCard.Title="① Subdivision"
+                           help:HelpCard.Text="The elementary value — the primary beat — is indivisible. Solesmes admits no subdivision of the beat, so this level has nothing to set."/>
+
+                <!-- ══ AGGREGATION (ictus grouping) ══ -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="② Aggregation — ictus grouping (rhythme ondulant)"/>
+                <CheckBox x:Name="EnableIctusCheck" Content="Enable ictus grouping"
+                          help:HelpCard.Title="Enable ictus grouping"
+                          help:HelpCard.Text="Ticked: Mocquereau's binary and ternary ictus grouping shapes the note lengths of every Solesmes word. It is added on top of the shaping by melodic direction (ascending runs quicken, descending runs slow) that the Thesis Ritardando and Arsis Urgency set in the Arsis / Thesis drawer of Chant Suite Properties; it does not replace it. Unticked: no grouping.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Label Grid.Row="0" Grid.Column="0" Content="Grouping strength"
+                           help:HelpCard.Title="Grouping strength" help:HelpCard.Text="How strongly the ictus grouping acts, 0 to 1. It scales both the Ictus touch and the Undulation below. 0 = no grouping effect: the other shaping acts alone; 1 = the full effect.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="0" Grid.Column="1" x:Name="IctusStrengthSlider" Minimum="0" Maximum="1.0" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" x:Name="IctusStrengthValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="1" Grid.Column="0" Content="Binary ↔ Ternary"
+                           help:HelpCard.Title="Binary ↔ Ternary" help:HelpCard.Text="Decides a span of notes that can be grouped either in twos or in threes. 0 = always twos; 1 = always threes. The same notes always give the same grouping; the seed is not consulted.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="1" Grid.Column="1" x:Name="BinaryTernarySlider" Minimum="0" Maximum="1.0" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" x:Name="BinaryTernaryValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="2" Grid.Column="0" Content="Ictus touch"
+                           help:HelpCard.Title="Ictus touch" help:HelpCard.Text="How much the first note of each ictus group (its landing) is lengthened. 1.0 = not at all. It changes note length only, never loudness.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="2" Grid.Column="1" x:Name="IctusTouchSlider" Minimum="1.0" Maximum="1.4" TickFrequency="0.01"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" x:Name="IctusTouchValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="3" Grid.Column="0" Content="Undulation"
+                           help:HelpCard.Title="Undulation" help:HelpCard.Text="The wave inside each ictus group: the notes after the landing shorten toward the next landing, the last most. 1.0 = no wave.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="3" Grid.Column="1" x:Name="IctusUndulationSlider" Minimum="1.0" Maximum="1.25" TickFrequency="0.01"/>
+                    <TextBlock Grid.Row="3" Grid.Column="2" x:Name="IctusUndulationValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <CheckBox x:Name="IctusFromCadenceCheck" Content="Anchor ictus on cadence landings"
+                          ToolTip="Force cadence-flagged notes to be ictus points the count-back fills toward."/>
+
+                <!-- ══ DURATION (lengthenings) ══ -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="③ Duration — lengthenings"/>
+
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Label Grid.Row="0" Grid.Column="0" Content="Episema"
+                           help:HelpCard.Title="Episema" help:HelpCard.Text="How much a note marked with an episema — the defining Solesmes mark — is lengthened, without doubling it. The corpus carries no episema marks, so melodic peaks stand in for them.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="0" Grid.Column="1" x:Name="EpisemaSlider" Minimum="1.0" Maximum="2.0" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" x:Name="EpisemaValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="1" Grid.Column="0" Content="Cadence — final"
+                           ToolTip="Broadening of the melody-final note (mora vocis)."/>
+                    <controls:ZySlider Grid.Row="1" Grid.Column="1" x:Name="CadenceFinalSlider" Minimum="1.0" Maximum="2.5" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" x:Name="CadenceFinalValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="2" Grid.Column="0" Content="Cadence — confinal"
+                           ToolTip="Broadening at phrase endings (medial / confinal cadences)."/>
+                    <controls:ZySlider Grid.Row="2" Grid.Column="1" x:Name="CadenceConfinalSlider" Minimum="1.0" Maximum="2.0" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" x:Name="CadenceConfinalValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="3" Grid.Column="0" Content="Cadence — tenor"
+                           ToolTip="Broadening at reciting-tone resting points (imperfect cadences)."/>
+                    <controls:ZySlider Grid.Row="3" Grid.Column="1" x:Name="CadenceTenorSlider" Minimum="1.0" Maximum="2.0" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="3" Grid.Column="2" x:Name="CadenceTenorValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="4" Grid.Column="0" Content="Cadence — internal"
+                           ToolTip="Broadening at word-level internal cadence pauses."/>
+                    <controls:ZySlider Grid.Row="4" Grid.Column="1" x:Name="CadenceInternalSlider" Minimum="1.0" Maximum="1.6" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="4" Grid.Column="2" x:Name="CadenceInternalValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <CheckBox x:Name="MoraVocisCheck" Content="Enforce mora vocis on the finalis"
+                          help:HelpCard.Title="Enforce mora vocis on the finalis" help:HelpCard.Text="Ticked: the final note of the melody is made at least the Mora vocis ratio below times the note before it. Unticked: the final keeps the length the other settings give it.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Label Grid.Row="0" Grid.Column="0" Content="Mora vocis ratio"
+                           ToolTip="Minimum ratio of finalis duration to its preceding note."/>
+                    <controls:ZySlider Grid.Row="0" Grid.Column="1" x:Name="MoraVocisRatioSlider" Minimum="1.0" Maximum="3.0" TickFrequency="0.1"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" x:Name="MoraVocisRatioValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="1" Grid.Column="0" Content="Quilisma"
+                           ToolTip="Quick passing tone — slight shortening."/>
+                    <controls:ZySlider Grid.Row="1" Grid.Column="1" x:Name="QuilismaSlider" Minimum="0.4" Maximum="1.0" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" x:Name="QuilismaValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="2" Grid.Column="0" Content="Quilisma preparation"
+                           ToolTip="Lengthening of the note preceding a quilisma."/>
+                    <controls:ZySlider Grid.Row="2" Grid.Column="1" x:Name="QuilismaPrepSlider" Minimum="1.0" Maximum="1.6" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" x:Name="QuilismaPrepValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="3" Grid.Column="0" Content="Liquescent"
+                           ToolTip="Shortened articulation for liquescent notes."/>
+                    <controls:ZySlider Grid.Row="3" Grid.Column="1" x:Name="LiquescentSlider" Minimum="0.4" Maximum="1.0" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="3" Grid.Column="2" x:Name="LiquescentValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="4" Grid.Column="0" Content="Oriscus"
+                           ToolTip="Subtle anticipatory ornament lengthening."/>
+                    <controls:ZySlider Grid.Row="4" Grid.Column="1" x:Name="OriscusSlider" Minimum="0.9" Maximum="1.3" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="4" Grid.Column="2" x:Name="OriscusValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <CheckBox x:Name="ClosureCheck" Content="Closure broadening (cadential rallentando)"
+                          ToolTip="Progressive broadening over the final region of the melody."/>
+
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Label Grid.Row="0" Grid.Column="0" Content="Closure strength"
+                           ToolTip="Depth of the closure broadening effect."/>
+                    <controls:ZySlider Grid.Row="0" Grid.Column="1" x:Name="ClosureStrengthSlider" Minimum="0" Maximum="0.5" TickFrequency="0.01"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" x:Name="ClosureStrengthValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="1" Grid.Column="0" Content="Closure region"
+                           ToolTip="Fraction of the melody (from the end) affected by broadening."/>
+                    <controls:ZySlider Grid.Row="1" Grid.Column="1" x:Name="ClosureRegionSlider" Minimum="0.05" Maximum="0.4" TickFrequency="0.01"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" x:Name="ClosureRegionValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+
+                <!-- ══ PACING (agogics) ══ -->
+                <!-- The contour shaping (ascending runs quicken, descending runs slow) and its
+                     three sliders left this page on 2026-11-05 (D443): it is set by the Thesis
+                     Ritardando and Arsis Urgency in Chant Suite Properties' Arsis / Thesis
+                     drawer, with every other arsis–thesis tempo control. -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="④ Pacing — agogics"/>
+
+                <Grid Style="{StaticResource RowGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Label Grid.Row="0" Grid.Column="0" Content="Smoothing"
+                           help:HelpCard.Title="Smoothing"
+                           help:HelpCard.Text="Smooths the note lengths of every Solesmes word with a three-note moving average, for a flowing rhythm. 0 = none; 1 = the full average.&#10;&#10;OK lands it, at the next Generate; Cancel leaves it as it was."/>
+                    <controls:ZySlider Grid.Row="0" Grid.Column="1" x:Name="SmoothingSlider" Minimum="0" Maximum="1.0" TickFrequency="0.05"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" x:Name="SmoothingValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="1" Grid.Column="0" Content="Word accent boost"
+                           ToolTip="Additive lengthening for tonic word accents."/>
+                    <controls:ZySlider Grid.Row="1" Grid.Column="1" x:Name="WordAccentSlider" Minimum="0" Maximum="0.5" TickFrequency="0.01"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" x:Name="WordAccentValue" Style="{StaticResource ValueText}"/>
+
+                    <Label Grid.Row="2" Grid.Column="0" Content="Phrase accent boost"
+                           ToolTip="Additive lengthening for phrase accents."/>
+                    <controls:ZySlider Grid.Row="2" Grid.Column="1" x:Name="PhraseAccentSlider" Minimum="0" Maximum="0.5" TickFrequency="0.01"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" x:Name="PhraseAccentValue" Style="{StaticResource ValueText}"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Presets -->
+        <DockPanel Grid.Row="3" LastChildFill="False" Margin="0,10,0,0">
+            <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Foreground="#777777" FontSize="11"
+                       Text="Presets:"/>
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="6,0,0,0">
+                <Button Content="Default" Click="PresetDefault_Click" ToolTip="Standard Solesmes defaults"/>
+                <Button Content="Expressive" Click="PresetExpressive_Click" ToolTip="Stronger episema + cadential broadening"/>
+                <Button Content="Equalist" Click="PresetEqualist_Click" ToolTip="Flat, near-pure equalist (ictus grouping off)"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Bottom bar -->
+        <DockPanel Grid.Row="4" LastChildFill="False" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Reset" Click="ResetButton_Click" ToolTip="Reset to Solesmes defaults"/>
+                <Button Content="Cancel" Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"
+                        ToolTip="Closes this page; nothing on it is applied."/>
+                <Button Content="OK" Click="OkButton_Click" IsDefault="True"
+                        ToolTip="Applies every value on this page, then closes."/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

@@ -1,0 +1,19 @@
+<Window x:Class="Zylafaun.Views.SurfaceChannelInitializationDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        mc:Ignorable="d"
+        Title="Voice/Surface Channel Initialization"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        Background="#FF2D2D30">
+
+    <!-- The dialog body lives in SurfaceChannelInitializationControl so the
+         Composition Initialization dialog can host the same control in its
+         channel-initialization drop bar. This window is the modal host for the
+         remaining window callers (main-window channel creation, channel-list
+         double-click edit). -->
+    <controls:SurfaceChannelInitializationControl x:Name="InitControl" Margin="6"/>
+</Window>

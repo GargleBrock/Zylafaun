@@ -1,0 +1,603 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.ChantSuitePropertiesDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+    xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+    xmlns:help="clr-namespace:Zylafaun.Views.Help"
+    Width="380" SizeToContent="Height" ContentMargin="0"
+    Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+    DialogTitle="Chant Suite Properties">
+
+    <!-- No margin on this grid: every drop bar runs from one side of the window to the
+         other (ruling D7; his order 2026-11-05, D443). The rows that are not bars carry
+         their own 14-pixel side margins (the window's content margin is 0 for the same reason). -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Name ID -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="14,14,14,10">
+            <TextBlock Text="Name ID:" Foreground="#FFB0B0B0" FontWeight="SemiBold" Margin="0,0,6,0"
+                       VerticalAlignment="Center"/>
+            <TextBlock x:Name="NameIdTextBlock" Foreground="White" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Lock against parental reprogramming (ISS-033) — first control element. -->
+        <CheckBox x:Name="LockCheckBox" Grid.Row="1" Margin="14,0,14,10" Foreground="White"
+                  Content="Lock (protect from parental regeneration)"
+                  help:HelpCard.Title="Lock"
+                  help:HelpCard.Text="Acts on this suite node and everything above it toward the surface. When checked, regenerating an ancestor leaves this node and its subtree unchanged; only direct edits made here change it. Unchecked, ancestor regeneration may replace this subtree."/>
+
+        <!-- Auto-complete structure on close (ISS-020). The old "Autocomplete
+             structure on creation" toggle was removed; the assemblage chooser
+             moved to the timeline palette (ISS-005). -->
+        <CheckBox x:Name="AutoCompleteOnCloseCheckBox" Grid.Row="2" Margin="14,0,14,10" Foreground="White"
+                  Content="Auto-complete structure on close"
+                  help:HelpCard.Title="Auto-complete structure on close"
+                  help:HelpCard.Text="Acts on this suite's structure when the dialog closes with OK: missing units, phrases, and words are filled in. User-defined (Inventio/Ficta) nodes prompt before any stochastic completion touches them. Unchecked, closing changes no structure."/>
+
+        <!-- Arsis / Thesis (D443, his order 2026-11-05): every control of the arsis–thesis
+             breath in pitch and in tempo, in one drawer, above the rest lengths. It replaced
+             the "A/T breath (test)" lane and its separate test dialog. Sibling content moved
+             into the bar's drawer in the constructor. -->
+        <controls:DropdownBar x:Name="ArsisThesisBar" Grid.Row="3"
+                              Title="Arsis / Thesis"
+                              HelpTopic="chant-suite-arsis-thesis"
+                              DrawerContentAlignment="Stretch"
+                              />
+        <StackPanel x:Name="ArsisThesisContent" Grid.Row="4" Margin="10,6,10,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="40"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Registral Bias" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="RegistralBiasSlider" Grid.Row="0" Grid.Column="1"
+                        Minimum="-1" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Registral Bias"
+                        help:ElementExplanation.Text="The lean of the melodic line's height in every phrase: toward +1 (arsis) it climbs, toward −1 (thesis) it settles. Needs the Registral Weight above 0; acts on words made by the Walker only."
+                        help:HelpCard.Title="Registral Bias"
+                        help:HelpCard.Text="Acts on the height of the melodic line in every phrase of this suite, read at the next Generate. Toward +1 (arsis) the line climbs; toward −1 (thesis) it settles; 0 leans neither way.&#10;&#10;It acts only while the Registral Weight below is above 0. It reshapes only words made by the WALKER (the Profile / Walker button in the Mode &amp; Mode Framework lane), and of those only the stochastic ones — words from the cento formulas or the corpus are not changed. Under the PROFILE it does nothing."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="RegistralBiasValueText" Grid.Row="0" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Registral Weight" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,12"/>
+                <controls:ZySlider x:Name="RegistralWeightSlider" Grid.Row="1" Grid.Column="1"
+                        Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,12"
+                        help:ElementExplanation.Label="Registral Weight"
+                        help:ElementExplanation.Text="How strongly the Registral Bias acts, 0 to 1. At 0 the line's height is not reshaped at any bias."
+                        help:HelpCard.Title="Registral Weight"
+                        help:HelpCard.Text="How strongly the Registral Bias above acts on every phrase of this suite, 0 to 1, read at the next Generate. 0: the line's height is not reshaped, whatever the bias. 1: the full climb or settling the bias asks for."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="RegistralWeightValueText" Grid.Row="1" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,12"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Thesis Ritardando" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="ThesisRitardandoSlider" Grid.Row="2" Grid.Column="1"
+                        Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Thesis Ritardando"
+                        help:ElementExplanation.Text="How much the notes approaching each cadence slow, 0 to 1, times the Rhythmic Weight, in every rhythm. Under Solesmes it also slows descending runs. A slowed phrase is longer."
+                        help:HelpCard.Title="Thesis Ritardando"
+                        help:HelpCard.Text="Acts on the notes approaching every cadence in this suite, in every rhythm, read at the next Generate. Toward 1 they slow more, and the slowing reaches further back — through the word that carries the cadence, from its first note (at most the eight notes before the cadence note); the words before it are the arsis. At 1 the cadence note sounds the Ritardando Depth below times the length of the slowing's first note (×2: twice as long), whatever lengths the rhythm drew; the notes between rise toward it. That full slowing needs this slider and the Rhythmic Weight below both at 1; the effect is the one times the other. A slowed phrase is longer.&#10;&#10;Under Pseudo-metric the written lengths stay as the rhythm drew them and the slowing plays through the TEMPO instead, as the melody's tempo curve, which the piano roll's Tempo lane shows and its playback follows.&#10;&#10;Under Solesmes it also sets that rhythm's slowing of descending runs: the last note of a descending run is lengthened by up to half.&#10;&#10;0 adds no slowing. At any value the notes approaching a cadence never get shorter. Nothing happens while the Rhythmic Weight is 0.&#10;&#10;0.5 (half) is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="ThesisRitardandoValueText" Grid.Row="2" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <!-- D443 seventh amendment (his words 2026-11-11: "the accelerandos and ritardandos
+                     are not extreme enough. We need to be able to set them so that they are rather
+                     extreme"): how deep the ritardando goes at full Thesis Ritardando. -->
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Ritardando Depth" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="RitardandoDepthSlider" Grid.Row="3" Grid.Column="1"
+                        Minimum="1" Maximum="4" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Ritardando Depth"
+                        help:ElementExplanation.Text="How long the cadence note sounds at full Thesis Ritardando, against the first note of the slowing: ×1 (no slowing) to ×4 (four times as long). ×2 is twice as long."
+                        help:HelpCard.Title="Ritardando Depth"
+                        help:HelpCard.Text="How deep the ritardando into every cadence of this suite goes, read at the next Generate: at full Thesis Ritardando and Rhythmic Weight the cadence note sounds this many times the length of the slowing's first note — ×2 twice as long, ×4 four times. It is measured as the notes sound, whatever lengths the rhythm drew; the notes between rise toward it. Less Thesis Ritardando, less of it.&#10;&#10;×2 is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="RitardandoDepthValueText" Grid.Row="3" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Arsis Urgency" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="ArsisUrgencySlider" Grid.Row="4" Grid.Column="1"
+                        Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Arsis Urgency"
+                        help:ElementExplanation.Text="How hard the arsis hurries, 0 to 1, times the Rhythmic Weight, in every rhythm: each recitation quickens, to twice as fast (half their length) at 1, and in a melisma each rise quickens. Where it acts is read from the shape of the notes."
+                        help:HelpCard.Title="Arsis Urgency"
+                        help:HelpCard.Text="How hard the arsis of every phrase in this suite hurries, 0 to 1, in every rhythm, read at the next Generate. Where it acts is read from the shape of the notes, not from a share of the phrase's time.&#10;&#10;A RECITATION is a note sounded at least three times, twice in a row at least once, with no other note but one a step away and back. It begins at drawn speed (after an initium, its first note quickens a little), and from its third note it runs twice as fast as drawn (half the length) at 1. Each accelerando is measured as it sounds, against its own beginning: at 1 its first notes sound twice the length of its fastest notes (the Top Speed's ratio), and where the rhythm drew them shorter, or the fastest notes cannot get shorter, the first notes are lengthened to make it so. A note a step away and back slows slightly (three quarters of its length at 1), and the recitation recovers over the next two notes. Its last free note eases back (the consequent slowing). A descent that lands on a recitation starts it again.&#10;&#10;A phrase that opens on a recitation, or rises into one within its first ten notes without going above it, takes the arsis at full strength, its notes before the recitation a little slow (up to a quarter longer). A phrase that opens melodically takes it at the Melodic Opening strength below, its first rise quickening too.&#10;&#10;In a MELISMA (a Cauda, an Internal Melisma, a Terminal Melisma Appendage) every rise of two steps or more quickens toward its top, the top of a rise of three steps or more eases, and the descent slows back to drawn length, at the Melisma strength below.&#10;&#10;That full effect needs this slider and the Rhythmic Weight below both at 1; the effect is the one times the other. The word carrying each cadence (at most its eight notes before the mark) keeps its lengths; the words before it quicken right up to it. An initium ending inside a phrase holds nothing. Lengths stay on the rhythm's grid, never below one step.&#10;&#10;Under Pseudo-metric the written lengths stay as the rhythm drew them and the arsis plays through the TEMPO instead: the quickened notes are played faster, as the melody's tempo curve, which the piano roll's Tempo lane shows and its playback follows. The lane runs from 40 to 208 BPM: where the quickest notes would pass 208, the whole chant plays slower in proportion so they reach 208 and no more.&#10;&#10;Under Solesmes it also sets that rhythm's quickening of ascending runs: the last note of an ascending run is shortened by up to 40%.&#10;&#10;0 = no arsis. Nothing happens while the Rhythmic Weight is 0.&#10;&#10;0.5 (half) is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="ArsisUrgencyValueText" Grid.Row="4" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="Melodic Opening" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="ArsisMelodicOpeningSlider" Grid.Row="5" Grid.Column="1"
+                        Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Melodic Opening"
+                        help:ElementExplanation.Text="How strongly the arsis acts, 0 to 1, in a phrase that opens melodically rather than into a recitation. A phrase opening into a recitation always takes it at full strength."
+                        help:HelpCard.Title="Melodic Opening"
+                        help:HelpCard.Text="How strongly the arsis acts in a phrase of this suite that opens MELODICALLY, 0 to 1, read at the next Generate: its recitations quicken this much less, and so does its first rise of two steps or more within its first ten notes, shaped as a melisma's rise.&#10;&#10;A phrase opening on a recitation, or with an initium rising into one, takes the arsis at full strength whatever this slider says.&#10;&#10;0.5 (half) is where it starts. It is not scaled by the Rhythmic Weight; nothing happens while the Arsis Urgency is 0."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="ArsisMelodicOpeningValueText" Grid.Row="5" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="Melisma" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="ArsisMelismaSlider" Grid.Row="6" Grid.Column="1"
+                        Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Melisma"
+                        help:ElementExplanation.Text="How strongly the arsis acts on a melisma, 0 to 1: each rise quickens toward its top, the top of a longer rise eases, and the descent slows back."
+                        help:HelpCard.Title="Melisma"
+                        help:HelpCard.Text="How strongly the arsis acts on the melismas of this suite, 0 to 1, read at the next Generate. A melisma is a word of the Cauda, Internal Melisma or Terminal Melisma Appendage kind; a generated chant has no text, so its word kind is how a melisma is known.&#10;&#10;In a melisma every rise of two steps or more quickens from its first note to its top; the top of a rise of three steps or more eases (keeps half the quickening); the descent after it slows back to drawn length by its foot. A recitation inside a melisma is shaped as a recitation.&#10;&#10;0.5 (half) is where it starts. It is not scaled by the Rhythmic Weight; nothing happens while the Arsis Urgency is 0."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="ArsisMelismaValueText" Grid.Row="6" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="7" Grid.Column="0" Text="Rhythmic Weight" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,10"/>
+                <controls:ZySlider x:Name="RhythmicWeightSlider" Grid.Row="7" Grid.Column="1"
+                        Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,10"
+                        help:ElementExplanation.Label="Rhythmic Weight"
+                        help:ElementExplanation.Text="How strongly the Thesis Ritardando and the Arsis Urgency act, 0 to 1: each one's effect is its value times this weight. It also deepens each phrase's loudness rise and fall."
+                        help:HelpCard.Title="Rhythmic Weight"
+                        help:HelpCard.Text="How strongly the Thesis Ritardando and the Arsis Urgency above act on every phrase of this suite, 0 to 1, read at the next Generate: each one's effect is its own value times this weight (the Melodic Opening and Melisma strengths are not scaled). 0: neither acts.&#10;&#10;It also adds to the depth of each phrase's loudness rise and fall (set by Arsis Thesis Strength in the Dynamics drawer), more for a longer phrase.&#10;&#10;1 is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="RhythmicWeightValueText" Grid.Row="7" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,10"/>
+            </Grid>
+            <!-- D463: the Contour gate box was removed with the Form drawer's Fine contour box;
+                 the contour path, which the Registral Bias needs, is always on. -->
+        </StackPanel>
+
+        <!-- Arsis Shape (D443 sixth amendment, his words 2026-11-06: "we need to be able to make
+             the rate changes greater and over fewer notes so they are felt more distinctly.
+             We're going to want all these adjustments on knobs"): every amount and reach of
+             the arsis read from the notes. Its own drawer, so the window stays short until it
+             is opened. Moved into the bar's drawer in the constructor. -->
+        <controls:DropdownBar x:Name="ArsisShapeBar" Grid.Row="5"
+                              Title="Arsis Shape"
+                              HelpTopic="chant-suite-arsis-thesis"
+                              DrawerContentAlignment="Stretch"
+                              />
+        <StackPanel x:Name="ArsisShapeContent" Grid.Row="6" Margin="10,6,10,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="58"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Top Speed" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="TopSpeedSlider" Grid.Row="0" Grid.Column="1"
+                        Minimum="1" Maximum="4" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Top Speed"
+                        help:ElementExplanation.Text="How fast the quickest notes of the arsis run at full Arsis Urgency, from drawn speed (×1) to four times as fast (×4). ×2 is twice as fast."
+                        help:HelpCard.Title="Top Speed"
+                        help:HelpCard.Text="How fast the quickest notes of the arsis run, in every phrase of this suite, read at the next Generate: ×2 is twice as fast (half the drawn length), ×4 four times as fast (a quarter of it). This is at full Arsis Urgency and Rhythmic Weight; less of either, less of it.&#10;&#10;Every other amount in this drawer is measured against it: a slowing of 50% gives up half of this quickening.&#10;&#10;It is also the ratio each accelerando keeps as it sounds: at full Arsis Urgency its first notes are this many times the length of its fastest notes (×2: twice), its first notes lengthened where needed.&#10;&#10;×2 is where it starts. Lengths stay on the rhythm's grid, never below one step."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="TopSpeedValueText" Grid.Row="0" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Opening Hold" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="OpeningHoldSlider" Grid.Row="1" Grid.Column="1"
+                        Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Opening Hold"
+                        help:ElementExplanation.Text="How much longer than drawn the notes before an opening recitation are, 0 to 100%, at full Arsis Urgency."
+                        help:HelpCard.Title="Opening Hold"
+                        help:HelpCard.Text="In a phrase that opens into a recitation, the notes before it (the initium rising to it) are this much longer than drawn, 0 to 100%, at full Arsis Urgency and Rhythmic Weight — a little slow, to give the quickening room to grow. A phrase that opens melodically has no hold.&#10;&#10;25% is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="OpeningHoldValueText" Grid.Row="1" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Recitation Onset" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="RecitationOnsetSlider" Grid.Row="2" Grid.Column="1"
+                        Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Recitation Onset"
+                        help:ElementExplanation.Text="In how many notes a recitation reaches full speed, 1 to 6. At 1 its first note is already at full speed."
+                        help:HelpCard.Title="Recitation Onset"
+                        help:HelpCard.Text="In how many notes a recitation reaches the Top Speed, 1 to 6: a recitation that begins its own accelerando starts at drawn speed and the rest come in even steps; after a phrase's initium its first note takes half the quickening; at 1 the first note takes it all. Fewer notes make the change sharper.&#10;&#10;A recitation is one note sounded at least three times, twice in a row at least once, with nothing between but a note a step away and back.&#10;&#10;3 is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="RecitationOnsetValueText" Grid.Row="2" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Step-away Slowing" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="NeighbourSlowingSlider" Grid.Row="3" Grid.Column="1"
+                        Minimum="0" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Step-away Slowing"
+                        help:ElementExplanation.Text="How much of the recitation's quickening a note a step away and back gives up, 0 to 150%. At 100% it is at drawn length; above, slower than drawn."
+                        help:HelpCard.Title="Step-away Slowing"
+                        help:HelpCard.Text="A note a step away from the reciting note, and back, gives up this much of the quickening around it, 0 to 150%: at 0 it runs as fast as the recitation, at 100% it is back at its drawn length, above 100% it is slower than drawn.&#10;&#10;50% is where it starts (at ×2, three quarters of its drawn length between notes at half)."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="NeighbourSlowingValueText" Grid.Row="3" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Step-away Recovery" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="NeighbourRecoverySlider" Grid.Row="4" Grid.Column="1"
+                        Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Step-away Recovery"
+                        help:ElementExplanation.Text="In how many reciting notes after a step away the recitation is back at full speed, 1 to 6."
+                        help:HelpCard.Title="Step-away Recovery"
+                        help:HelpCard.Text="After a note a step away and back, the recitation regains its full speed over this many reciting notes, 1 to 6, in even steps. At 1 the very next note is at full speed.&#10;&#10;2 is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="NeighbourRecoveryValueText" Grid.Row="4" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="Recitation Ease-out" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="RecitationEaseOutSlider" Grid.Row="5" Grid.Column="1"
+                        Minimum="0" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Recitation Ease-out"
+                        help:ElementExplanation.Text="How much of the quickening a recitation's last note gives up before what follows, 0 to 150%. Above 100% it is slower than drawn."
+                        help:HelpCard.Title="Recitation Ease-out"
+                        help:HelpCard.Text="The last note of a recitation (the last one outside a cadence approach) gives up this much of the quickening, 0 to 150% — the slowing that follows the quickening. At 100% it is at drawn length; above, slower than drawn.&#10;&#10;50% is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="RecitationEaseOutValueText" Grid.Row="5" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="Rise Onset" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="RiseOnsetSlider" Grid.Row="6" Grid.Column="1"
+                        Minimum="0" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Rise Onset"
+                        help:ElementExplanation.Text="In how many notes a rise reaches full speed from its first note, 1 to 6; at 0 the quickening is spread over the entire rise up to its top."
+                        help:HelpCard.Title="Rise Onset"
+                        help:HelpCard.Text="A rise of two steps or more (in a melisma, or a melodic opening's first rise) quickens from its first note. At 0 the quickening is spread evenly over the entire rise, full at its top; at 1 to 6 it is full that many notes after the rise begins and holds to the top. Fewer notes make the change sharper.&#10;&#10;0 (the entire rise) is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="RiseOnsetValueText" Grid.Row="6" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="7" Grid.Column="0" Text="Top Ease" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="TopEaseSlider" Grid.Row="7" Grid.Column="1"
+                        Minimum="0" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Top Ease"
+                        help:ElementExplanation.Text="How much of the quickening the top of a rise of three steps or more gives up, 0 to 150%. Above 100% the top is slower than drawn."
+                        help:HelpCard.Title="Top Ease"
+                        help:HelpCard.Text="The top note of a rise of three steps or more gives up this much of the quickening, 0 to 150%: the easing at the top. At 100% it is at drawn length; above, slower than drawn — a lingering top. A rise of two steps keeps its full speed at the top.&#10;&#10;50% is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="TopEaseValueText" Grid.Row="7" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="8" Grid.Column="0" Text="Descent Reach" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <controls:ZySlider x:Name="DescentReachSlider" Grid.Row="8" Grid.Column="1"
+                        Minimum="0" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,6"
+                        help:ElementExplanation.Label="Descent Reach"
+                        help:ElementExplanation.Text="In how many notes the descent after a top slows back, 1 to 6; at 0 the slowing is spread over the entire descent down to its foot."
+                        help:HelpCard.Title="Descent Reach"
+                        help:HelpCard.Text="After the top of a rise, the descent slows from the top's speed back to drawn length (or past it, by the Descent Slowing below). At 0 the slowing is spread evenly over the entire descent, down to its lowest note; at 1 to 6 it is done that many notes after the top, and the rest of the descent stays there. Fewer notes make the change sharper.&#10;&#10;0 (the entire descent) is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="DescentReachValueText" Grid.Row="8" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="9" Grid.Column="0" Text="Descent Slowing" Foreground="#FFB0B0B0"
+                           VerticalAlignment="Center" Margin="0,0,8,10"/>
+                <controls:ZySlider x:Name="DescentSlowingSlider" Grid.Row="9" Grid.Column="1"
+                        Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                        VerticalAlignment="Center" Margin="0,0,0,10"
+                        help:ElementExplanation.Label="Descent Slowing"
+                        help:ElementExplanation.Text="How much slower than drawn a descent ends, 0 to 100%, measured as a share of the Top Speed's quickening. At 0 it slows back to drawn length."
+                        help:HelpCard.Title="Descent Slowing"
+                        help:HelpCard.Text="Where the descent after a top ends, its notes are this much slower than drawn, 0 to 100%, measured as a share of the Top Speed's quickening (at ×2 and 100%, half again as long as drawn). At 0 the descent slows back to drawn length and no further.&#10;&#10;0 is where it starts."
+                        Slider.ValueChanged="ArsisThesisSlider_ValueChanged"/>
+                <TextBlock x:Name="DescentSlowingValueText" Grid.Row="9" Grid.Column="2" Foreground="White"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,10"/>
+            </Grid>
+        </StackPanel>
+
+        <!-- Rest lengths (ISS-073): graded breathing hierarchy. The editor is declared
+             as a SIBLING below and moved into the bar's drawer in the constructor
+             (MC3093: no x:Name inside a DropdownBar drawer — it owns its own name scope). -->
+        <controls:DropdownBar x:Name="RestLengthsBar" Grid.Row="7"
+                              Title="Rest Lengths"
+                              HelpTopic="chant-suite-rest-lengths"
+                              DrawerContentAlignment="Stretch"
+                              />
+        <controls:RestLengthEditorControl x:Name="RestLengthEditor" Grid.Row="8"/>
+
+        <!-- Dynamics: velocity envelope constraints + shaping strengths. Sibling
+             content moved into the bar's drawer in the constructor. -->
+        <controls:DropdownBar x:Name="DynamicsBar" Grid.Row="9"
+                              Title="Dynamics"
+                              HelpTopic="chant-suite-dynamics"
+                              DrawerContentAlignment="Stretch"
+                              />
+        <StackPanel x:Name="DynamicsContent" Grid.Row="10">
+            <StackPanel Orientation="Horizontal" Margin="10,6,10,0"
+                        help:ElementExplanation.Label="Dynamics status"
+                        help:ElementExplanation.Text="Shows whether the current values engage the dynamics machinery: 'Engaged', or 'Off' when they describe the flat @100 shape (no velocity variation)."
+                        help:HelpCard.Title="Status"
+                        help:HelpCard.Text="Reads the values now in this Dynamics drawer, before OK. Engaged: they shape the loudness. Off: they describe the flat @100 shape — Min and Max within 2 of each other, Arsis Thesis Strength 0, Pitch Contour 0 and Max Δ 0 — so every note sounds at the same velocity.">
+                <TextBlock Text="Status:" Foreground="#FFB0B0B0" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock x:Name="DynamicsStatusLabel" Text="Engaged"
+                           Foreground="#FFB0B0B0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <controls:DynamicsEditorControl x:Name="DynamicsEditor"/>
+        </StackPanel>
+
+        <!-- Realization Vector (D375): one slider from Stochastic (the walker) to
+             Centonization, in place of the three-point mixer. Sibling content moved
+             into the bar's drawer in the constructor. -->
+        <controls:DropdownBar x:Name="RealizationBar" Grid.Row="11"
+                              Title="Realization Vector"
+                              HelpTopic="chant-suite-realization-vector"
+                              DrawerContentAlignment="Stretch"
+                              />
+        <controls:RealizationMixSlider x:Name="RealizationSlider" Grid.Row="12"
+            help:ElementExplanation.Label="Realization slider"
+            help:ElementExplanation.Text="How this suite's words are made, from Stochastic (made by the Profile or the Walker) to Centonization (real chant words drawn whole from the word store). In between, the share of words drawn from the store."
+            help:HelpCard.Title="Realization Vector"
+            help:HelpCard.Text="Acts on how this suite's words are made, between two ends. Stochastic = each word made by the Profile or the Walker (the Profile / Walker button in the Mode &amp; Mode Framework lane). Centonization = each word drawn whole from the word store: real chant words of the mode, cut loose from the corpus, chosen by their place in the phrase (opening, interior, mid-phrase close, last word). In between, the slider sets the share of words drawn from the store; the line under it reads both shares. A new suite starts in the middle.&#10;&#10;Where no stored word fits, the word is made as at the Stochastic end: a kind the store does not hold (a verse, a Cauda, a Preparatio and the like), a close in a mode with few stored closes (modes 4, 5 and 6 at the chant's last word), or no stored word that joins well with the note before.&#10;&#10;A unit, phrase or word whose own slider is set overrides this one for its words.&#10;&#10;OK lands the value; it takes effect at the next Generate and is kept in the recipe on Save Asset."/>
+
+        <!-- Stochastic walk dials (suite defaults; units may override). -->
+        <TextBlock Grid.Row="13" Text="Stochastic Walk" Foreground="#FFB0B0B0" FontWeight="SemiBold"
+                   Margin="14,20,14,4"/>
+
+        <!-- Conjunct dominance lane -->
+        <Grid Grid.Row="14" Margin="30,0,14,4"
+              help:HelpCard.Title="Conjunct dominance"
+              help:HelpCard.Text="Acts on the Conjunct slider in this lane: how stepwise the stochastic melodic walk is — 1 = maximally stepwise (chant-like), 0 = unconstrained (denser, more disjunct).&#10;&#10;It acts on words made by the WALKER. With words made by the PROFILE (the Profile / Walker button) it reaches only the few words the Walker still makes there — the closing formulas and any word the profile cannot make — so it changes little.&#10;&#10;This is the suite default; a chant unit can override it in its own properties. The value lands at the next generation and is captured into the recipe on Save Asset.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Conjunct" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:ZySlider x:Name="ConjunctDominanceSlider" Grid.Column="1"
+                    Minimum="0" Maximum="1" Value="1"
+                    VerticalAlignment="Center"
+                    Slider.ValueChanged="ConjunctDominanceSlider_ValueChanged"/>
+            <TextBlock x:Name="ConjunctDominanceValueText" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="34" TextAlignment="Left" Text="1.00"/>
+        </Grid>
+
+        <!-- Repercussion lane -->
+        <Grid Grid.Row="15" Margin="30,0,14,4"
+              help:HelpCard.Title="Repercussion"
+              help:HelpCard.Text="Acts on the Repercuss slider in this lane: the tenor fraction of a recitation (Sustained) word — 1 = every reciting-tone note repeats (a drone), 0 = none (every note moves). Below 1, a same-pitch run never exceeds three soundings (the corpus cap).&#10;&#10;It acts on words made by the WALKER. With words made by the PROFILE (the Profile / Walker button) it reaches only the few words the Walker still makes there, so it changes little.&#10;&#10;This is the suite default; a chant unit can override it in its own properties. The value lands at the next generation and is captured into the recipe on Save Asset.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Repercuss" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:ZySlider x:Name="RepercussionSlider" Grid.Column="1"
+                    Minimum="0" Maximum="1" Value="1"
+                    VerticalAlignment="Center"
+                    Slider.ValueChanged="RepercussionSlider_ValueChanged"/>
+            <TextBlock x:Name="RepercussionValueText" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="34" TextAlignment="Left" Text="1.00"/>
+        </Grid>
+
+        <!-- Cell elaboration (suite dials): ornaments the interior of the authored
+             functional cells (Mediatio / phrase-final cadences). -->
+        <TextBlock Grid.Row="16" Text="Cell Elaboration" Foreground="#FFB0B0B0" FontWeight="SemiBold"
+                   Margin="14,20,14,4"/>
+
+        <!-- Elaboration amount lane -->
+        <Grid Grid.Row="17" Margin="30,0,14,4"
+              help:HelpCard.Title="Cell elaboration"
+              help:HelpCard.Text="Acts on the Elaborate slider in this lane: the target share of cadential cell words carrying an ornament figure. 0 = cells sound exactly as authored (feature off); 1 = every cadential cell word carries a figure. The fresh-suite default 0.55 is the corpus's measured share. The authored cells' own written figures already give about 0.48 of words a figure, so settings at or below 0.48 add nothing — the slider cannot remove authored figures.&#10;&#10;A word that fires gains ONE figure, at a position and size drawn from the corpus's measured distributions. A figure begins on the elaborated note, moves stepwise (at most one leap of a third), ends one step above or below the elaborated note, and the authored tone follows. The authored tones themselves are never changed.&#10;&#10;The cells are the WALKER's: with words made by the PROFILE (the Profile / Walker button) the cells are mostly not used, so this slider and the four below it change little. The value lands at the next generation and is captured into the recipe on Save Asset.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Elaborate" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:ZySlider x:Name="CellElaborationSlider" Grid.Column="1"
+                    Minimum="0" Maximum="1" Value="0.548"
+                    VerticalAlignment="Center"
+                    Slider.ValueChanged="CellElaborationSlider_ValueChanged"/>
+            <TextBlock x:Name="CellElaborationValueText" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="34" TextAlignment="Left" Text="0.55"/>
+        </Grid>
+
+        <!-- Elaboration extent lane -->
+        <Grid Grid.Row="18" Margin="30,0,14,4"
+              help:HelpCard.Title="Elaboration extent"
+              help:HelpCard.Text="Acts on the Extent slider in this lane: the maximum number of ornament notes inserted at the chosen site (2–5; 2 is the smallest figure that can open on the elaborated note and end one step away). The actual figure size is drawn from the corpus's measured size distribution, capped at this value — the small two-note figure dominates, larger figures are rare. At 2 every figure is the two-note neighbor shape. It matters only while Elaborate is above the authored floor. The value lands at the next generation and is captured into the recipe on Save Asset.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Extent" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:ZySlider x:Name="CellElaborationExtentSlider" Grid.Column="1"
+                    Minimum="2" Maximum="5" Value="4"
+                    TickFrequency="1" IsSnapToTickEnabled="True"
+                    VerticalAlignment="Center"
+                    Slider.ValueChanged="CellElaborationExtentSlider_ValueChanged"/>
+            <TextBlock x:Name="CellElaborationExtentValueText" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="34" TextAlignment="Left" Text="4"/>
+        </Grid>
+
+        <!-- Elaboration degree lane -->
+        <Grid Grid.Row="19" Margin="30,0,14,4"
+              help:HelpCard.Title="Elaboration degree"
+              help:HelpCard.Text="Acts on the Degree slider in this lane: how many scale steps an ornament note may stray from the authored tone it decorates (1–3).&#10;&#10;The value lands on this suite's cell elaborations at the next generation and is captured into the recipe on Save Asset. The authored tones themselves are never changed.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Degree" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:ZySlider x:Name="CellElaborationDegreeSlider" Grid.Column="1"
+                    Minimum="1" Maximum="3" Value="1"
+                    TickFrequency="1" IsSnapToTickEnabled="True"
+                    VerticalAlignment="Center"
+                    Slider.ValueChanged="CellElaborationDegreeSlider_ValueChanged"/>
+            <TextBlock x:Name="CellElaborationDegreeValueText" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="34" TextAlignment="Left" Text="1"/>
+        </Grid>
+
+        <!-- Elaboration lower-bias lane (corpus cell treatment, 2026-09-04) -->
+        <Grid Grid.Row="20" Margin="30,0,14,4"
+              help:HelpCard.Title="Elaboration lower bias"
+              help:HelpCard.Text="Acts on the Lower bias slider in this lane: the probability that an ornament figure ends one step BELOW the note it decorates (arriving from below — the lower-neighbor sound) rather than one step above. The corpus's cadential figures decorate from below 56% of the time, the default. 0.50 means no preference.&#10;&#10;It matters only while Elaborate is above 0 — with elaboration off this slider does nothing. The value lands at the next generation and is captured into the recipe on Save Asset.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Lower bias" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:ZySlider x:Name="CellElaborationLowerBiasSlider" Grid.Column="1"
+                    Minimum="0" Maximum="1" Value="0.56"
+                    VerticalAlignment="Center"
+                    Slider.ValueChanged="CellElaborationLowerBiasSlider_ValueChanged"/>
+            <TextBlock x:Name="CellElaborationLowerBiasValueText" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="34" TextAlignment="Left" Text="0.56"/>
+        </Grid>
+
+        <!-- Elaboration quick-share lane (D280 second amendment, 2026-09-04) -->
+        <Grid Grid.Row="21" Margin="30,0,14,4"
+              help:HelpCard.Title="Elaboration quick share"
+              help:HelpCard.Text="Acts on the Quick share slider in this lane: the probability that an ornament figure's inserted notes are delivered QUICK — held at the eighth-note value, with the time they give up added to the note the figure decorates, so the word's total length never changes. Figures that do not draw the quick delivery take full syllable-paced values from the rhythm allocator, exactly as before this knob existed.&#10;&#10;The fresh-suite default 0.39 is the corpus's share of cadential figures lying wholly inside one syllable — the closest measurable stand-in for a quick-sung ornament in a pitch-only corpus. 0 = every figure syllable-paced; 1 = every figure quick. It matters only while Elaborate is above the authored floor. The value lands at the next generation and is captured into the recipe on Save Asset.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Quick share" Foreground="#FFB0B0B0"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:ZySlider x:Name="CellElaborationQuickShareSlider" Grid.Column="1"
+                    Minimum="0" Maximum="1" Value="0.394"
+                    VerticalAlignment="Center"
+                    Slider.ValueChanged="CellElaborationQuickShareSlider_ValueChanged"/>
+            <TextBlock x:Name="CellElaborationQuickShareValueText" Grid.Column="2"
+                       Foreground="White" VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="34" TextAlignment="Left" Text="0.39"/>
+        </Grid>
+
+        <!-- Buttons — pushed close to the lower-right corner via negative offsets.
+             The gear spinner runs while the velocity recompute triggered by changed
+             dynamics values finishes before the dialog closes. -->
+        <StackPanel Grid.Row="22" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,7,7">
+            <!-- Pair of counter-rotating gears, shown while the velocity recompute runs -->
+            <StackPanel x:Name="DynamicsSpinner" Orientation="Horizontal"
+                        Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,10,0">
+                <StackPanel.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="Forever">
+                                <DoubleAnimation Storyboard.TargetName="LeftGearRotate"
+                                                 Storyboard.TargetProperty="Angle"
+                                                 From="0" To="360" Duration="0:0:1.2"/>
+                                <DoubleAnimation Storyboard.TargetName="RightGearRotate"
+                                                 Storyboard.TargetProperty="Angle"
+                                                 From="0" To="-360" Duration="0:0:1.2"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </StackPanel.Triggers>
+                <TextBlock Text="&#x2699;" FontSize="14" Foreground="#FF02D1D4"
+                           FontFamily="Segoe UI Symbol"
+                           VerticalAlignment="Center"
+                           RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.RenderTransform>
+                        <RotateTransform x:Name="LeftGearRotate"/>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock Text="&#x2699;" FontSize="14" Foreground="#FF02D1D4"
+                           FontFamily="Segoe UI Symbol"
+                           VerticalAlignment="Center"
+                           Margin="-2,0,0,0"
+                           RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.RenderTransform>
+                        <RotateTransform x:Name="RightGearRotate"/>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+            </StackPanel>
+            <Button Content="OK" Click="OK_Click" Padding="10,4" Margin="0,0,8,0" IsDefault="True"
+                    ToolTip="Applies every value in this dialog to the suite, then closes."/>
+            <Button Content="Cancel" Click="Cancel_Click" Padding="10,4" IsCancel="True"
+                    ToolTip="Closes this dialog; nothing in it is applied."/>
+        </StackPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

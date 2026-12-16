@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>AspectDependence</AssemblyName>
+    <RootNamespace>AspectDependence</RootNamespace>
+  </PropertyGroup>
+
+  <!-- The shared sources below live in the PalestrinaAnalysis namespace; this tool's own code
+       is in AspectDependence, so the corpus model needs a global using to be visible. -->
+  <ItemGroup>
+    <Using Include="PalestrinaAnalysis" />
+  </ItemGroup>
+
+  <!-- Corpus reading is shared with the corpus analyzer, by source, so this tool sees identical
+       notes (the MelodicFigures pattern). No Zylafaun.dll reference: every measurement here is
+       on the melodic surface, so this stays a plain console project that builds and runs
+       whatever holds the app's bin lock. -->
+  <ItemGroup>
+    <Compile Include="..\PalestrinaAnalysis\CorpusModel.cs" />
+    <Compile Include="..\PalestrinaAnalysis\CorpusSources.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Merge.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Midi.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Kern.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Paths.cs" />
+  </ItemGroup>
+</Project>

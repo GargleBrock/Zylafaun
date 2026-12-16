@@ -1,0 +1,394 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+                    xmlns:controls="clr-namespace:Zylafaun.Views.Controls">
+
+    <Style TargetType="{x:Type dialogs:DialogLiteWindow}">
+        <Setter Property="WindowStyle" Value="None"/>
+        <Setter Property="ResizeMode" Value="NoResize"/>
+        <Setter Property="ShowInTaskbar" Value="False"/>
+        <Setter Property="AllowsTransparency" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type dialogs:DialogLiteWindow}">
+                    <Border BorderThickness="1,0,1,1"
+                            BorderBrush="{TemplateBinding AccentBrush}"
+                            Background="{TemplateBinding Background}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="1"/>
+                                <RowDefinition x:Name="TitleBarRow" Height="18"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 1px accent line -->
+                            <Border Grid.Row="0"
+                                    Background="{TemplateBinding AccentBrush}"/>
+
+                            <!-- Title bar strip -->
+                            <Border Grid.Row="1"
+                                    Background="{TemplateBinding dialogs:DialogLiteWindow.TitleBarBackground}"/>
+
+                            <!-- Content area -->
+                            <Border Grid.Row="2" Background="{TemplateBinding dialogs:DialogLiteWindow.ContentBackground}">
+                                <AdornerDecorator>
+                                    <ContentPresenter Margin="{TemplateBinding dialogs:DialogLiteWindow.ContentMargin}"
+                                                      Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                </AdornerDecorator>
+                            </Border>
+
+                            <!-- Top-left buttons - inset by 1 pixel inside border. A
+                                 StackPanel, not fixed margins, so that a dialog with
+                                 ShowHelpButton="False" leaves no gap: the collapsed
+                                 help button takes no width and ⊝ slides left into
+                                 its place. The title's left margin follows, by the
+                                 ShowHelpButton trigger below.
+                                 Every button in this template sets Margin="0" itself:
+                                 a window whose own resources give Button a margin
+                                 (the help window's 6,0,0,0 did) would otherwise move
+                                 these too, and the ⊝ landed under the title text (his
+                                 report 2026-11-04). -->
+                            <StackPanel x:Name="TopLeftButtons"
+                                        Grid.Row="0" Grid.RowSpan="3"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Top"
+                                        Margin="1,1,0,0">
+                            <Button x:Name="HelpButton"
+                                    Background="Black"
+                                    BorderBrush="Black"
+                                    BorderThickness="1"
+                                    Padding="0"
+                                    Margin="0"
+                                    Focusable="False"
+                                    Width="16"
+                                    Height="16">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd"
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                SnapsToDevicePixels="True">
+                                            <!-- The glyph is centered directly in the button. It used
+                                                 to sit at (0,0) inside a Canvas, where alignment does
+                                                 nothing, so the "?" rendered high-left and the ⊝ beside
+                                                 it elsewhere — the pair read as mis-justified (his
+                                                 report, 2026-09-05). Centered by its ink, not its
+                                                 line box, which left it 2 screen pixels low (his
+                                                 report 2026-11-03). -->
+                                            <controls:CenteredGlyph x:Name="Glyph"
+                                                       Text="?"
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="White"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <!-- Explanation help cards on/off (his ruling 2026-08-08).
+                                 U+229D CIRCLED DASH. The glyph is the state: LightTeal
+                                 while the cards show, white once they are hidden -
+                                 the D46 third-amendment on/off colouring, the glyph
+                                 standing in for the label. -->
+                            <Button x:Name="HelpCardsButton"
+                                    Background="Black"
+                                    BorderBrush="Black"
+                                    BorderThickness="1"
+                                    Padding="0"
+                                    Margin="0"
+                                    Focusable="False"
+                                    Width="16"
+                                    Height="16">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd"
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                SnapsToDevicePixels="True">
+                                            <!-- Centered by its ink, matching the "?" beside it. -->
+                                            <controls:CenteredGlyph x:Name="Glyph"
+                                                       Text="&#x229D;"
+                                                       FontSize="10"
+                                                       Foreground="{StaticResource LightTeal}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <!-- This dialog carries its own state; the glyph follows it. -->
+                                            <DataTrigger Binding="{Binding HelpCardsHidden,
+                                                                  RelativeSource={RelativeSource AncestorType={x:Type dialogs:DialogLiteWindow}}}"
+                                                         Value="True">
+                                                <Setter TargetName="Glyph" Property="Foreground" Value="White"/>
+                                            </DataTrigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            </StackPanel>
+
+                            <!-- Title label. Its left margin clears both top-left
+                                 buttons; the ShowHelpButton trigger below pulls it
+                                 back when only ⊝ is there. -->
+                            <TextBlock x:Name="TitleLabel"
+                                       Grid.Row="0" Grid.RowSpan="3"
+                                       Text="{TemplateBinding DialogTitle}"
+                                       Foreground="{StaticResource LightTeal}"
+                                       FontSize="11"
+                                       VerticalAlignment="Top"
+                                       HorizontalAlignment="Left"
+                                       Margin="36,2,0,0"
+                                       IsHitTestVisible="False"/>
+
+
+                            <!-- Top-right contiguous buttons - positioned to overlap into content area.
+                                 The window's own TitleBarButtons come first, immediately left
+                                 of the corner buttons (D415 second amendment); empty by
+                                 default, taking no width. -->
+                            <StackPanel x:Name="TopRightButtons"
+                                        Grid.Row="0" Grid.RowSpan="3"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Margin="0,1,0,0">
+                            <ContentPresenter Content="{TemplateBinding TitleBarButtons}"/>
+                            <StackPanel x:Name="AcceptCancelButtons"
+                                        Orientation="Horizontal">
+
+                                <!-- Accept (check): green glyph, border highlights green on hover -->
+                                <Button x:Name="AcceptButton"
+                                        Command="{x:Static dialogs:DialogLiteWindow.AcceptCommand}"
+                                        Background="Black"
+                                        BorderBrush="Black"
+                                        BorderThickness="1"
+                                        Padding="0"
+                                        Margin="0"
+                                        Focusable="False"
+                                        Width="16"
+                                        Height="16">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    SnapsToDevicePixels="True">
+                                                <Viewbox Stretch="Uniform" Margin="2">
+                                                    <Canvas Width="12" Height="12">
+                                                        <!-- The Viewbox scales this 12-unit canvas to 10px,
+                                                             so 1.2 units render as a 1px line. -->
+                                                        <Path x:Name="Glyph"
+                                                              Stroke="#FF00FF00"
+                                                              StrokeThickness="1.2"
+                                                              Data="M 1 7 L 5 11 L 11 3"
+                                                              SnapsToDevicePixels="True"/>
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF00FF00"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF00FF00"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <!-- Cancel (X): red glyph, border highlights red on hover -->
+                                <Button Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"
+                                        Background="Black"
+                                        BorderBrush="Black"
+                                        BorderThickness="1"
+                                        Padding="0"
+                                        Margin="0"
+                                        Focusable="False"
+                                        Width="16"
+                                        Height="16">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    SnapsToDevicePixels="True">
+                                                <Viewbox Stretch="Uniform" Margin="2">
+                                                    <Canvas Width="12" Height="12">
+                                                        <Path x:Name="Glyph"
+                                                              Stroke="#FFFF0000"
+                                                              StrokeThickness="2"
+                                                              Data="M 1 1 L 11 11 M 11 1 L 1 11"
+                                                              SnapsToDevicePixels="True"/>
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFFF0000"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFFF0000"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                            </StackPanel>
+
+                            <!-- Top-right minus button / minus+close combination -->
+                            <StackPanel x:Name="MinusCloseButtons"
+                                        Orientation="Horizontal"
+                                        Visibility="Collapsed">
+                                <Button x:Name="MinusButton"
+                                        Command="{x:Static dialogs:DialogLiteWindow.MinusCommand}"
+                                        Background="Black"
+                                        BorderBrush="Black"
+                                        BorderThickness="1"
+                                        Padding="0"
+                                        Margin="0"
+                                        Focusable="False"
+                                        Width="16"
+                                        Height="16"
+                                        ToolTip="Hide">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    SnapsToDevicePixels="True">
+                                                <Viewbox Stretch="Uniform" Margin="2">
+                                                    <Canvas Width="12" Height="12">
+                                                        <Path x:Name="Glyph"
+                                                              Stroke="#FF3CABAD"
+                                                              StrokeThickness="2"
+                                                              Data="M 1 6 L 11 6"
+                                                              SnapsToDevicePixels="True"/>
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF3CABAD"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF3CABAD"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Button x:Name="MinusCloseCancelButton"
+                                        Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"
+                                        Background="Black"
+                                        BorderBrush="Black"
+                                        BorderThickness="1"
+                                        Padding="0"
+                                        Margin="0"
+                                        Focusable="False"
+                                        Width="16"
+                                        Height="16">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    SnapsToDevicePixels="True">
+                                                <Viewbox Stretch="Uniform" Margin="2">
+                                                    <Canvas Width="12" Height="12">
+                                                        <Path x:Name="Glyph"
+                                                              Stroke="#FFFF0000"
+                                                              StrokeThickness="2"
+                                                              Data="M 1 1 L 11 11 M 11 1 L 1 11"
+                                                              SnapsToDevicePixels="True"/>
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFFF0000"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFFF0000"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="CornerButtonMode" Value="Minus">
+                            <Setter TargetName="AcceptCancelButtons" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="MinusCloseButtons" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="MinusCloseCancelButton" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="CornerButtonMode" Value="MinusClose">
+                            <Setter TargetName="AcceptCancelButtons" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="MinusCloseButtons" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="MinusCloseCancelButton" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="CornerButtonMode" Value="Close">
+                            <Setter TargetName="AcceptButton" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ShowHelpButton" Value="False">
+                            <Setter TargetName="HelpButton" Property="Visibility" Value="Collapsed"/>
+                            <!-- ⊝ has slid left into the "?" position, so the title
+                                 closes up behind it and no blank lane is left. -->
+                            <Setter TargetName="TitleLabel" Property="Margin" Value="20,2,0,0"/>
+                        </Trigger>
+                        <!-- A box with no title bar (D453, 2026-11-06): the strip's row
+                             closes to nothing and every button in it goes, so the content
+                             starts right under the accent line. -->
+                        <!-- A title bar holding the corner buttons only (D500 first
+                             amendment, 2026-11-13, the transport): no title, no "?", no
+                             help-cards switch, and the strip as tall as the 16-unit corner
+                             buttons, which keep their size. Before ShowTitleBar so that a
+                             box with no title bar at all still closes the row to nothing. -->
+                        <Trigger Property="CornerButtonsOnlyTitleBar" Value="True">
+                            <Setter TargetName="TitleBarRow" Property="Height" Value="16"/>
+                            <Setter TargetName="TopLeftButtons" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="TitleLabel" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ShowTitleBar" Value="False">
+                            <Setter TargetName="TitleBarRow" Property="Height" Value="0"/>
+                            <Setter TargetName="TopLeftButtons" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="TitleLabel" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="TopRightButtons" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

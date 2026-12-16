@@ -1,0 +1,639 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:reskeys="clr-namespace:AvalonDock.Themes.VS2013.Themes;assembly=AvalonDock.Themes.VS2013"
+                    xmlns:avalonDockControls="clr-namespace:AvalonDock.Controls;assembly=AvalonDock"
+                    xmlns:avalonDockConverters="clr-namespace:AvalonDock.Converters;assembly=AvalonDock"
+                    xmlns:avalonDock="clr-namespace:AvalonDock;assembly=AvalonDock"
+                    xmlns:controls="clr-namespace:Zylafaun.Views.Controls">
+
+    <!--
+        Dirkster.AvalonDock.Themes.VS2013 (4.72.1) defines its theme brushes as
+        ComponentResourceKey instances on AvalonDock.Themes.VS2013.Themes.ResourceKeys.
+        Overrides MUST use {x:Static reskeys:ResourceKeys.X}; plain string keys do
+        nothing (which is why every prior attempt failed).
+
+        Teal palette mapping (replacing the VS2013 blue palette):
+            #3CABAD   primary       (was #007ACC)
+            #4DC5C5   hover bright  (was #52B0EF)
+            #2A8A8C   pressed dark  (was #0E6198)
+            #7DD0D2   grip / mid    (was #59A8DE)
+            #C9E8E8   light glyph   (was #D0E6F5)
+            #4DC5C5   active text   (was #0097FB)
+    -->
+
+    <!-- Master accent (cascades to many controls) -->
+    <Color x:Key="{x:Static reskeys:ResourceKeys.ControlAccentColorKey}">#FF3CABAD</Color>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ControlAccentBrushKey}" Color="#FF3CABAD"/>
+
+    <!-- Tool window caption (the title bar of every docked tool/anchorable pane) -->
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowCaptionActiveBackground}" Color="#FF3CABAD"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowCaptionActiveGrip}" Color="#FF7DD0D2"/>
+
+    <!-- Tool window caption buttons (close/pin) -->
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowCaptionButtonActiveHoveredBackground}" Color="#FF4DC5C5"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowCaptionButtonActiveHoveredBorder}" Color="#FF4DC5C5"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowCaptionButtonActivePressedBackground}" Color="#FF2A8A8C"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowCaptionButtonActivePressedBorder}" Color="#FF2A8A8C"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowCaptionButtonInactivePressedBackground}" Color="#FF2A8A8C"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowCaptionButtonInactivePressedBorder}" Color="#FF2A8A8C"/>
+
+    <!-- Tool window tabs (selected anchorable tab text): the house highlight
+         #1DDDE0 (his ruling D18, 2026-07-22). -->
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowTabSelectedActiveText}" Color="#FF1DDDE0"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ToolWindowTabSelectedInactiveText}" Color="#FF1DDDE0"/>
+
+    <!-- Document well selected tab (Sketch / Piano Roll): styled like the
+         tool-window (Assets) tabs — dark #252526 background (the theme's
+         ToolWindowTabSelectedActiveBackground value), selection carried by
+         the text in the house highlight #1DDDE0 (his ruling D18,
+         2026-07-22, replacing the filled teal tab). -->
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabSelectedActiveBackground}" Color="#FF252526"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabSelectedActiveText}" Color="#FF1DDDE0"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabSelectedInactiveBackground}" Color="#FF252526"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabSelectedInactiveText}" Color="#FF1DDDE0"/>
+
+    <!-- Document well overflow button -->
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonHoveredGlyph}" Color="#FF3CABAD"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonPressedBackground}" Color="#FF3CABAD"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonPressedBorder}" Color="#FF3CABAD"/>
+
+    <!-- Document well tab buttons -->
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabButtonSelectedActiveGlyph}" Color="#FFC9E8E8"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabButtonSelectedActivePressedBackground}" Color="#FF2A8A8C"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabButtonSelectedActivePressedBorder}" Color="#FF2A8A8C"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabButtonUnselectedTabHoveredGlyph}" Color="#FFC9E8E8"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabButtonUnselectedTabHoveredButtonHoveredBackground}" Color="#FF4DC5C5"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabButtonUnselectedTabHoveredButtonHoveredBorder}" Color="#FF4DC5C5"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabButtonUnselectedTabHoveredButtonPressedBackground}" Color="#FF2A8A8C"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.DocumentWellTabButtonUnselectedTabHoveredButtonPressedBorder}" Color="#FF2A8A8C"/>
+
+    <!-- Auto-hide pinned-edge strip -->
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.AutoHideTabHoveredBorder}" Color="#FF3CABAD"/>
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.AutoHideTabHoveredText}" Color="#FF4DC5C5"/>
+
+    <!-- Navigator (Ctrl+Tab) selection -->
+    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.NavigatorWindowSelectedBackground}" Color="#FF3CABAD"/>
+
+    <!--
+        ====================================================================
+        LayoutAnchorablePaneControl: tabs on top, never collapsed
+        ====================================================================
+        This is a copy of AvalonDockThemeVs2013AnchorablePaneControlStyle from
+        AvalonDock.Themes.VS2013/Themes/Generic.xaml (v4.72.1) with two
+        intentional changes — every other setter, brush key, and template
+        attribute MUST stay byte-for-byte identical to the original or the
+        VS2013 theme will look subtly broken.
+
+        Change 1 — TabStripPlacement: "Bottom" -> "Top", and the inner Grid
+        rows are swapped so the AnchorablePaneTabPanel renders in the top
+        row (Auto height) and the content panel in the bottom row (* height).
+
+        Change 2 — the ItemContainerStyle's Style.Triggers no longer contains
+        the "collapse the only TabItem when Items.Count == 1" DataTrigger.
+        With it removed, a single-anchorable pane still shows its tab strip.
+
+        AvalonDock assigns its keyed theme style to every
+        LayoutAnchorablePaneControl by setting DockingManager.
+        AnchorablePaneControlStyle, which is a property-level Style
+        assignment that beats any implicit Style. So this Style is x:Key'd
+        and MainWindow.xaml binds DockingManager.AnchorablePaneControlStyle
+        to it.
+    -->
+    <Style x:Key="ZyAnchorablePaneControlStyle"
+           TargetType="{x:Type avalonDockControls:LayoutAnchorablePaneControl}">
+        <Setter Property="TabStripPlacement" Value="Top"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{Binding Model.Root.Manager.Foreground, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.TabBackground}}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type avalonDockControls:LayoutAnchorablePaneControl}">
+                    <!-- Three-row layout, top to bottom:
+                           Row 0  AnchorablePaneTitle (window-style chrome)
+                           Row 1  Tab strip
+                           Row 2  Selected-tab content (the user's view)
+                         The title bar was originally inside each
+                         LayoutAnchorableControl (rendered with the view),
+                         which put it BELOW the tabs once we moved the tab
+                         strip up. Lifting it into the pane control's own
+                         template puts it where window chrome belongs:
+                         above everything. The companion implicit style for
+                         LayoutAnchorableControl below removes the now-
+                         redundant per-tab title bar. -->
+                    <Grid ClipToBounds="true" KeyboardNavigation.TabNavigation="Local" SnapsToDevicePixels="true">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.RowSpan="3" Background="Transparent"/>
+                        <avalonDockControls:AnchorablePaneTitle x:Name="PaneTitle"
+                                                                Grid.Row="0"
+                                                                Model="{Binding SelectedItem, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        <avalonDockControls:AnchorablePaneTabPanel x:Name="HeaderPanel"
+                                                                   Grid.Row="1"
+                                                                   Margin="0"
+                                                                   Panel.ZIndex="1"
+                                                                   IsItemsHost="true"
+                                                                   KeyboardNavigation.TabIndex="1"/>
+                        <Border x:Name="ContentPanel" Grid.Row="2" Grid.Column="0" Margin="0"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource {x:Static reskeys:ResourceKeys.PanelBorderBrush}}"
+                                BorderThickness="0"
+                                KeyboardNavigation.DirectionalNavigation="Contained"
+                                KeyboardNavigation.TabIndex="2"
+                                KeyboardNavigation.TabNavigation="Cycle">
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              Margin="{TemplateBinding Padding}"
+                                              ContentSource="SelectedContent"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="false">
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                        </Trigger>
+                        <!-- A pane that is the only pane of a floating window shows no
+                             title bar of its own: the floating window's title bar is
+                             already there. This is the rule AvalonDock's own
+                             LayoutAnchorableControl template carries for its header
+                             (Model.Parent.IsDirectlyHostedInFloatingWindow); it was lost
+                             when the title bar was lifted into this template, and every
+                             floating tool window showed two title bars — the side panels
+                             dragged off, and the Notation made dockable (his report
+                             2026-10-29, D415 third amendment). A float holding two panes
+                             side by side keeps each pane's title bar, as AvalonDock does. -->
+                        <DataTrigger Binding="{Binding Model.IsDirectlyHostedInFloatingWindow, RelativeSource={RelativeSource Self}}"
+                                     Value="True">
+                            <Setter TargetName="PaneTitle" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <!-- The right-hand tabbed window — the pane immediately right of the
+                             tab row — has no title bar, so its tabs stand level with the tab
+                             row's (his order 2026-11-09, D474). Panes docked anywhere else
+                             keep theirs. RightHandWindowCollapse marks the pane. -->
+                        <Trigger Property="controls:RightHandWindowChrome.IsRightHandWindow" Value="True">
+                            <Setter TargetName="PaneTitle" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <!-- Collapsed (D474 first amendment), the pane is a tenth of a pixel
+                             wide and shows nothing: the band is the dividing line beside it
+                             (ZyDividingLineStyle below). The panels stay loaded. -->
+                        <Trigger Property="controls:RightHandWindowChrome.IsCollapsed" Value="True">
+                            <Setter TargetName="PaneTitle" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="HeaderPanel" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ContentPanel" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type TabItem}">
+                    <Setter Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabUnselectedBackground}}"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabUnselectedText}}"/>
+                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                    <Setter Property="ToolTip" Value="{Binding ToolTip}"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type TabItem}">
+                                <Grid SnapsToDevicePixels="true">
+                                    <Border x:Name="SelectedBD" Margin="1,-1,1,0"
+                                            BorderBrush="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabSelectedActiveBackground}}"
+                                            BorderThickness="0,1,0,0"
+                                            Visibility="Collapsed"/>
+                                    <Border x:Name="Bd" Margin="0"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding Background}"
+                                            BorderThickness="1,0,1,1">
+                                        <ContentPresenter x:Name="Content" Margin="6,1,6,3"
+                                                          HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                          VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                          ContentSource="Header"
+                                                          RecognizesAccessKey="True"
+                                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                    </Border>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="Selector.IsSelected" Value="true">
+                                        <Setter TargetName="SelectedBD" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.PanelBorderBrush}}"/>
+                                        <Setter Property="Panel.ZIndex" Value="1"/>
+                                    </Trigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsSelected}" Value="True"/>
+                                            <Condition Binding="{Binding IsActive}" Value="True"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabSelectedActiveBackground}}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabSelectedActiveText}}"/>
+                                    </MultiDataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsSelected}" Value="True"/>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabSelectedInactiveBackground}}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabSelectedInactiveText}}"/>
+                                    </MultiDataTrigger>
+                                    <MultiTrigger>
+                                        <MultiTrigger.Conditions>
+                                            <Condition Property="IsMouseOver" Value="true"/>
+                                            <Condition Property="Selector.IsSelected" Value="false"/>
+                                        </MultiTrigger.Conditions>
+                                        <Setter Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabUnselectedHoveredBackground}}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.ToolWindowTabUnselectedHoveredText}}"/>
+                                        <Setter Property="Panel.ZIndex" Value="0"/>
+                                    </MultiTrigger>
+                                    <Trigger Property="IsEnabled" Value="false">
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <!--
+                        Original style had a DataTrigger here that collapsed
+                        the single TabItem when Items.Count == 1. Removed so
+                        a single-anchorable pane still shows its tab strip.
+                    -->
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <avalonDockControls:LayoutAnchorableTabItem Model="{Binding}"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <avalonDockControls:LayoutAnchorableControl Model="{Binding}"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        ====================================================================
+        LayoutAnchorableControl: strip the built-in per-tab title bar
+        ====================================================================
+        The AvalonDock default template (in the main library's generic.xaml,
+        v4.72.1) wraps each tab's content in a 2-row Grid whose Row 0 is a
+        `Border x:Name="Header"` hosting an AnchorablePaneTitle. With the
+        tab strip moved to the top of the pane control above, that per-tab
+        title bar rendered BELOW the tabs, so each tab carried its own
+        title bar mid-pane.
+
+        ZyAnchorablePaneControlStyle already places ONE AnchorablePaneTitle
+        at the pane's chrome row (above the tabs), so this override
+        retemplates LayoutAnchorableControl to render JUST the view — no
+        header row. The MultiDataTrigger that hid the header for
+        floating-window-direct hosts moved with the title bar: it is the
+        DataTrigger on PaneTitle in ZyAnchorablePaneControlStyle above
+        (restored 2026-10-29; until then a floating pane showed two title bars).
+
+        Declared implicit (no x:Key). LayoutAnchorableControl picks up its
+        style via DefaultStyleKey lookup, not via a DockingManager
+        property, so an implicit Style in resource scope wins.
+    -->
+    <Style TargetType="{x:Type avalonDockControls:LayoutAnchorableControl}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type avalonDockControls:LayoutAnchorableControl}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            KeyboardNavigation.TabNavigation="Cycle">
+                        <ContentPresenter Content="{Binding LayoutItem.View, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ContentTemplate="{Binding LayoutItem.View.ContentTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ContentTemplateSelector="{Binding LayoutItem.View.ContentTemplateSelector, RelativeSource={RelativeSource TemplatedParent}}"
+                                          FlowDirection="{TemplateBinding FlowDirection}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        ====================================================================
+        LayoutDocumentPaneControl: the tab row, with the collapse button
+        ====================================================================
+        A copy of AvalonDockThemeVs2013DocumentPaneControlStyle from
+        AvalonDock.Themes.VS2013/Themes/Generic.xaml (v4.72.1) with two changes
+        (D474, his order 2026-11-09):
+
+        Change 1 - a third column in the tab row's header grid holds the button
+        that collapses the right-hand tabbed window to a band and restores it,
+        at the far right of the row, against that window. It shows only on the
+        document pane RightHandWindowCollapse marks (CarriesCollapseButton): the
+        one whose tab row ends against the right-hand window.
+
+        Change 2 - the theme's {StaticResource AvalonDockThemeVs2013ToolButtonStyle}
+        is a DynamicResource here: this dictionary is parsed before the theme's
+        is merged into the DockingManager, so a static lookup would fail.
+
+        Everything else is the original. MainWindow.xaml binds
+        DockingManager.DocumentPaneControlStyle to this key, as it does
+        AnchorablePaneControlStyle to ZyAnchorablePaneControlStyle.
+    -->
+    <Style x:Key="ZyDocumentPaneControlStyle"
+           TargetType="{x:Type avalonDockControls:LayoutDocumentPaneControl}">
+        <Setter Property="BorderBrush" Value="{x:Null}"/>
+        <Setter Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.TabBackground}}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type avalonDockControls:LayoutDocumentPaneControl}">
+                    <Grid ClipToBounds="true" KeyboardNavigation.TabNavigation="Local" SnapsToDevicePixels="true">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <!--  Following border is required to catch mouse events  -->
+                        <Border Grid.RowSpan="2" Background="Transparent"/>
+                        <Grid Margin="1,0" Grid.Row="0" Panel.ZIndex="1"
+                              Visibility="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type avalonDockControls:LayoutDocumentPaneControl}}, Path=Model.ShowHeader, Converter={avalonDockConverters:BoolToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="BD" Grid.ColumnSpan="3"
+                                    BorderBrush="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabSelectedActiveBackground}}"
+                                    BorderThickness="0,0,0,2"/>
+                            <avalonDockControls:DocumentPaneTabPanel x:Name="HeaderPanel"
+                                                                     Grid.Row="0" Grid.Column="0" Margin="0"
+                                                                     IsItemsHost="true"
+                                                                     KeyboardNavigation.TabIndex="1"/>
+                            <avalonDockControls:DropDownButton x:Name="MenuDropDownButton"
+                                                               Width="14" Height="14" Margin="0,0,-1,5"
+                                                               Grid.Column="1"
+                                                               VerticalAlignment="Bottom"
+                                                               Focusable="False"
+                                                               Style="{DynamicResource AvalonDockThemeVs2013ToolButtonStyle}">
+                                <avalonDockControls:DropDownButton.DropDownContextMenu>
+                                    <avalonDockControls:ContextMenuEx ItemsSource="{Binding Model.ChildrenSorted, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                </avalonDockControls:DropDownButton.DropDownContextMenu>
+                                <Path x:Name="MenuDropDownButtonImage"
+                                      Height="8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Data="{DynamicResource PinDocMenu}"
+                                      Fill="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonDefaultGlyph}}"
+                                      Stretch="Uniform"/>
+                            </avalonDockControls:DropDownButton>
+                            <!-- D474: collapses the right-hand tabbed window to a band, and
+                                 restores it. Double chevron: pointing right while the window is
+                                 open (it goes to the right), left while it is the band. Its own
+                                 colours (D474 first amendment): white, teal under the pointer,
+                                 on no plate, so the glyph never sinks into a hover colour. -->
+                            <Button x:Name="RightHandWindowCollapseButton"
+                                    Grid.Column="2"
+                                    Width="22" Height="20" Margin="6,0,1,1"
+                                    VerticalAlignment="Center"
+                                    Focusable="False"
+                                    Visibility="Collapsed"
+                                    Cursor="Arrow"
+                                    Command="{x:Static controls:RightHandWindowChrome.ToggleCollapseCommand}"
+                                    ToolTip="Collapses the right-hand tabbed window to a narrow band, or restores it at the width it had. Ctrl+B does the same.">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="{x:Type Button}">
+                                        <Border Background="Transparent">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Path x:Name="RightHandWindowCollapseGlyph"
+                                      Width="12" Height="12"
+                                      Data="M1,1 L6,6 L1,11 M6,1 L11,6 L6,11"
+                                      Stroke="White"
+                                      StrokeThickness="1.75"/>
+                            </Button>
+                        </Grid>
+                        <Border x:Name="ContentPanel" Grid.Row="1" Grid.Column="0"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource {x:Static reskeys:ResourceKeys.PanelBorderBrush}}"
+                                BorderThickness="1,0,1,1"
+                                KeyboardNavigation.DirectionalNavigation="Contained"
+                                KeyboardNavigation.TabIndex="2"
+                                KeyboardNavigation.TabNavigation="Cycle">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" Margin="0"
+                                              ContentSource="SelectedContent"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger SourceName="MenuDropDownButton" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="MenuDropDownButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonHoveredBackground}}"/>
+                            <Setter TargetName="MenuDropDownButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonHoveredBorder}}"/>
+                            <Setter TargetName="MenuDropDownButtonImage" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonHoveredGlyph}}"/>
+                        </Trigger>
+                        <Trigger SourceName="MenuDropDownButton" Property="IsChecked" Value="True">
+                            <Setter TargetName="MenuDropDownButton" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonPressedBackground}}"/>
+                            <Setter TargetName="MenuDropDownButton" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonPressedBorder}}"/>
+                            <Setter TargetName="MenuDropDownButtonImage" Property="Fill" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellOverflowButtonPressedGlyph}}"/>
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding SelectedItem.IsActive, RelativeSource={RelativeSource Self}}" Value="False"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="BD" Property="BorderBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabSelectedInactiveBackground}}"/>
+                        </MultiDataTrigger>
+                        <Trigger Property="IsEnabled" Value="false">
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Model.ChildrenCount}" Value="0">
+                            <Setter TargetName="BD" Property="BorderBrush" Value="Transparent"/>
+                            <Setter TargetName="ContentPanel" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="MenuDropDownButton" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Model.ShowHeader}" Value="False">
+                            <Setter TargetName="ContentPanel" Property="BorderThickness" Value="1"/>
+                        </DataTrigger>
+                        <!-- D474 -->
+                        <Trigger Property="controls:RightHandWindowChrome.CarriesCollapseButton" Value="True">
+                            <Setter TargetName="RightHandWindowCollapseButton" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="controls:RightHandWindowChrome.IsCollapsed" Value="True">
+                            <Setter TargetName="RightHandWindowCollapseGlyph" Property="Data" Value="M6,1 L1,6 L6,11 M11,1 L6,6 L11,11"/>
+                        </Trigger>
+                        <Trigger SourceName="RightHandWindowCollapseButton" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="RightHandWindowCollapseGlyph" Property="Stroke" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type TabItem}">
+                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                    <Setter Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabUnselectedBackground}}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabUnselectedText}}"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                    <Setter Property="ToolTip" Value="{Binding ToolTip}"/>
+                    <Setter Property="Padding" Value="6,1"/>
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type TabItem}">
+                                <Grid SnapsToDevicePixels="true">
+                                    <Border x:Name="Bd"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{Binding Background, RelativeSource={RelativeSource Self}}"
+                                            BorderThickness="0,0,0,2"/>
+                                    <ContentPresenter x:Name="Content"
+                                                      HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                      VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                      ContentSource="Header"
+                                                      RecognizesAccessKey="True"
+                                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="Selector.IsSelected" Value="true">
+                                        <Setter Property="Panel.ZIndex" Value="1"/>
+                                    </Trigger>
+                                    <!--  Document Well : Tab / Selected, active  -->
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabSelectedActiveBackground}}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabSelectedActiveText}}"/>
+                                        <Setter Property="Panel.ZIndex" Value="1"/>
+                                    </DataTrigger>
+                                    <!--  Document Well : Tab / Selected, inactive  -->
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding IsSelected}" Value="True"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabSelectedInactiveBackground}}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabSelectedInactiveText}}"/>
+                                    </MultiDataTrigger>
+                                    <!--  Document Well : Tab / Unselected  -->
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding IsSelected}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent"/>
+                                    </MultiDataTrigger>
+                                    <!--  Document Well : Tab / Unselected, hovered  -->
+                                    <MultiTrigger>
+                                        <MultiTrigger.Conditions>
+                                            <Condition Property="IsMouseOver" Value="true"/>
+                                            <Condition Property="Selector.IsSelected" Value="false"/>
+                                        </MultiTrigger.Conditions>
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabUnselectedHoveredBackground}}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static reskeys:ResourceKeys.DocumentWellTabUnselectedHoveredText}}"/>
+                                        <Setter Property="Panel.ZIndex" Value="0"/>
+                                    </MultiTrigger>
+                                    <Trigger Property="IsEnabled" Value="false">
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <avalonDockControls:LayoutDocumentTabItem Model="{Binding}"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <avalonDockControls:LayoutDocumentControl Model="{Binding}"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        ====================================================================
+        The docking area's edge strips, for pinned (auto-hidden) panels
+        ====================================================================
+        A copy of AvalonDockThemeVs2013AnchorSideTemplate (v4.72.1): each of the
+        four sides of the docking area keeps an empty strip 6 pixels deep, where
+        the tabs of panels pinned to that side would stand. One change (D474
+        first amendment): while the right-hand tabbed window is collapsed, the
+        RIGHT strip has no minimum width, so the band stands against the main
+        window's right edge with nothing beyond it. A panel pinned to the right
+        still widens that strip with its tab. MainWindow.xaml binds
+        DockingManager.AnchorSideTemplate to this key; RightHandWindowCollapse
+        sets RightHandWindowChrome.IsCollapsed on the DockingManager.
+    -->
+    <ControlTemplate x:Key="ZyAnchorSideTemplate" TargetType="{x:Type avalonDockControls:LayoutAnchorSideControl}">
+        <ItemsControl ItemsSource="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Children}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="{Binding Path=Model.Side, RelativeSource={RelativeSource AncestorType={x:Type avalonDockControls:LayoutAnchorSideControl}, Mode=FindAncestor}, Converter={avalonDockConverters:AnchorSideToOrientationConverter}}">
+                        <StackPanel.Style>
+                            <Style TargetType="{x:Type StackPanel}">
+                                <Setter Property="MinWidth" Value="6"/>
+                                <Setter Property="MinHeight" Value="6"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Path=Model.Side, RelativeSource={RelativeSource AncestorType={x:Type avalonDockControls:LayoutAnchorSideControl}}}" Value="Right"/>
+                                            <Condition Binding="{Binding Path=(controls:RightHandWindowChrome.IsCollapsed), RelativeSource={RelativeSource AncestorType={x:Type avalonDock:DockingManager}}}" Value="True"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="MinWidth" Value="0"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                    </StackPanel>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
+    </ControlTemplate>
+
+    <!--
+        ====================================================================
+        Vertical dividing line between side-by-side docking panes (D474)
+        ====================================================================
+        AvalonDock's splitter between two panes standing side by side. The
+        theme draws it as blank background; here a 1-pixel ZyPassiveOutline
+        line stands at its right edge, against the pane to its right, from the
+        top of the tab row to the bottom: the right-hand tabbed window's left
+        edge. The whole splitter width (DockingManager.GridSplitterWidth) still
+        takes the drag. While the right-hand window is collapsed (D474 first
+        amendment), the splitter left of it IS the band: RightHandWindowCollapse
+        widens its column to 10 pixels and the window itself to nothing, and the
+        line moves to the band's left edge, 2 pixels wide in
+        ZySplitBorderHighlight. The whole band takes the drag that reopens the
+        window. MainWindow.xaml binds DockingManager.GridSplitterVerticalStyle to
+        this key; splitters between panes stacked one above the other keep the
+        theme's look.
+    -->
+    <Style x:Key="ZyDividingLineStyle"
+           TargetType="{x:Type avalonDockControls:LayoutGridResizerControl}">
+        <Setter Property="Background" Value="{DynamicResource {x:Static reskeys:ResourceKeys.Background}}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type avalonDockControls:LayoutGridResizerControl}">
+                    <Grid Background="{TemplateBinding Background}"
+                          UseLayoutRounding="True" SnapsToDevicePixels="True">
+                        <Border x:Name="Line" Width="1" HorizontalAlignment="Right"
+                                Background="{DynamicResource ZyPassiveOutline}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="controls:RightHandWindowChrome.IsCollapsed" Value="True">
+                            <Setter TargetName="Line" Property="Width" Value="2"/>
+                            <Setter TargetName="Line" Property="HorizontalAlignment" Value="Left"/>
+                            <Setter TargetName="Line" Property="Background" Value="{DynamicResource ZySplitBorderHighlight}"/>
+                            <Setter Property="ToolTip" Value="Drag this band leftward to reopen the tabbed window."/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

@@ -1,0 +1,50 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.KeySignatureMarkerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Key signature"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <!--
+        The value editor for a key-signature marker: the tonic by note name, the mode (or
+        Atonal), and for a mode drawn as a letter authentic or plagal. The chrome's green check stores
+        the choice; the red X leaves the marker unchanged.
+    -->
+    <Grid Margin="6,4,6,6">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Tonic" Foreground="#D4D4D4"
+                   VerticalAlignment="Center" Margin="0,0,10,8"/>
+        <controls:DropList x:Name="TonicCombo" Grid.Row="0" Grid.Column="1"
+                  Width="76" Height="22" Margin="0,0,0,8"
+                  ToolTip="The key's tonic by note name; each black key offered both ways."/>
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Mode" Foreground="#D4D4D4"
+                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <controls:DropList x:Name="ModeCombo" Grid.Row="1" Grid.Column="1"
+                  Width="176" Height="22"
+                  help:HelpCard.Title="Mode"
+                  help:HelpCard.Text="The mode of this marker's key, or Atonal. The choice decides what kind of marker this is, from the marker's place to the next key-signature marker on the same channel.&#10;&#10;**Major, Minor and the minor forms**&#10;  A tonal key, drawn as its sharps and flats. Each staff may have its own.&#10;**Dorian, Phrygian, Lydian, Mixolydian; Aeolian, Ionian**&#10;  The first four are the chant modes; Aeolian and Ionian are modes of polyphony. Choose authentic or plagal in the Mode letter list below. The notation draws the mode's letter where the sharps and flats would stand, after the staff's own clef. In a modal piece all staves share one mode, so a mode chosen here is set on every staff at this point; so is a tonal key chosen where the staves stand in a mode.&#10;**Atonal**&#10;  No key: the staff draws nothing at the marker and every note shows its own accidental. The Tonic list above is not used.&#10;**Locrian, PhrygianDominant**&#10;  Drawn as their sharps and flats; they belong to no idiom until modes can be defined."/>
+
+        <!-- D408 and D414: a mode drawn as a letter, always authentic or plagal. -->
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Mode letter" Foreground="#D4D4D4"
+                   VerticalAlignment="Center" Margin="0,8,10,0"/>
+        <controls:DropList x:Name="AmbitusCombo" Grid.Row="2" Grid.Column="1"
+                  Width="176" Height="22" Margin="0,8,0,0"
+                  help:HelpCard.Title="Mode letter"
+                  help:HelpCard.Text="Whether the mode chosen in the Mode list above is authentic or plagal. It is greyed unless that mode is Dorian, Phrygian, Lydian, Mixolydian, Aeolian or Ionian.&#10;&#10;The notation draws the mode's letter with a subscript A (authentic) or P (plagal) where the sharps and flats would stand, after the staff's own clef; the marker lane names a plagal mode with Hypo, as D Hypodorian. Authentic and plagal are two modes: in a modal piece every staff takes the same one."/>
+    </Grid>
+</dialogs:DialogLiteWindow>

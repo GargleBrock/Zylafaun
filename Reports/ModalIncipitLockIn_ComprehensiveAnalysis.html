@@ -1,0 +1,2549 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modal Incipit Lock-In Analysis</title>
+<style>
+    :root {
+        --bg: #fafaf8;
+        --fg: #1a1a1a;
+        --accent: #6b3a2a;
+        --accent-light: #d4a574;
+        --border: #d0c8b8;
+        --section-bg: #ffffff;
+        --code-bg: #f0ece4;
+        --table-header: #4a3728;
+        --table-header-fg: #f5f0e8;
+        --table-stripe: #f8f4ee;
+        --muted: #888878;
+        --link: #5a6e3a;
+        --chart-grid: #e0d8c8;
+        --lockin-mark: #c0392b;
+        --positive: #2d7d46;
+        --negative: #c0392b;
+        --caution: #b8860b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+        background: var(--bg);
+        color: var(--fg);
+        line-height: 1.65;
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 2rem 2.5rem;
+    }
+    header {
+        text-align: center;
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+    header h1 {
+        font-size: 1.9rem;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+        margin-bottom: 0.3rem;
+    }
+    .subtitle {
+        font-size: 1.1rem;
+        font-style: italic;
+        color: var(--muted);
+    }
+    .meta {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 0.4rem;
+    }
+    section {
+        background: var(--section-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1.6rem 2rem;
+        margin-bottom: 2rem;
+    }
+    h2 {
+        font-size: 1.35rem;
+        color: var(--accent);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    h3 {
+        font-size: 1.1rem;
+        color: var(--accent);
+        margin-top: 1.2rem;
+        margin-bottom: 0.5rem;
+    }
+    p { margin-bottom: 0.9rem; }
+    ol, ul { margin: 0.5rem 0 0.9rem 1.5rem; }
+    li { margin-bottom: 0.3rem; }
+    .columns { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 280px; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+        font-size: 0.92rem;
+    }
+    th {
+        background: var(--table-header);
+        color: var(--table-header-fg);
+        padding: 0.55rem 0.8rem;
+        text-align: left;
+        font-weight: 600;
+    }
+    td {
+        padding: 0.45rem 0.8rem;
+        border-bottom: 1px solid var(--border);
+    }
+    tr:nth-child(even) td { background: var(--table-stripe); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .lockin-val { font-weight: 700; color: var(--accent); }
+    .corpus-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+    .stat-card {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.8rem 1rem;
+        text-align: center;
+    }
+    .stat-card .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .chart-container {
+        margin: 1rem 0;
+        overflow-x: auto;
+    }
+    svg text { font-family: 'Palatino Linotype', Palatino, Georgia, serif; }
+    .mode-section { page-break-inside: avoid; }
+    .mode-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .mode-badge {
+        display: inline-block;
+        background: var(--accent);
+        color: var(--table-header-fg);
+        padding: 0.2rem 0.7rem;
+        border-radius: 3px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    .mode-stats { font-size: 0.88rem; color: var(--muted); }
+    .confusion-cell {
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.88rem;
+        padding: 0.5rem;
+    }
+    .ref-item { margin-bottom: 0.6rem; }
+    .ref-item .authors { font-variant: small-caps; }
+    blockquote {
+        border-left: 3px solid var(--accent-light);
+        padding: 0.6rem 1rem;
+        margin: 0.8rem 0;
+        background: var(--code-bg);
+        font-style: italic;
+        color: #555;
+    }
+    code {
+        background: var(--code-bg);
+        padding: 0.1rem 0.35rem;
+        border-radius: 3px;
+        font-size: 0.88em;
+        font-family: Consolas, 'Courier New', monospace;
+    }
+    .toc {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1.2rem 2rem;
+        margin-bottom: 2rem;
+    }
+    .toc h2 { border-bottom: none; margin-bottom: 0.5rem; }
+    .toc ol { margin-left: 1.2rem; }
+    .toc li { margin-bottom: 0.2rem; font-size: 0.95rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .finding-card {
+        background: var(--code-bg);
+        border-left: 4px solid var(--accent);
+        padding: 0.8rem 1rem;
+        margin: 0.8rem 0;
+        border-radius: 0 4px 4px 0;
+    }
+    .finding-card .finding-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+    }
+    .corr-positive { color: var(--positive); font-weight: 600; }
+    .corr-negative { color: var(--negative); font-weight: 600; }
+    .corr-negligible { color: var(--muted); }
+    .validation-before { background: #fce4e4; border-color: var(--negative); }
+    .validation-after { background: #e4f5e4; border-color: var(--positive); }
+    footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.8rem;
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+        margin-top: 2rem;
+    }
+    @media print {
+        body { max-width: none; padding: 1cm; }
+        section { break-inside: avoid; }
+    }
+</style>
+</head>
+<body>
+<header>
+<h1>Modal Incipit Lock-In Analysis</h1>
+<p class="subtitle">Comprehensive Corpus Measurements, Dimensional Relationships &amp; Algorithm Validation</p>
+<p class="meta">Generated 2026-04-11 04:28:34 UTC &middot; Zylaphon2025 Gregorian Chant Studio</p>
+</header>
+<main>
+<section>
+<h2>Executive Summary</h2>
+<div class="corpus-stats">
+<div class="stat-card">
+<div class="label">Melodies Analysed</div>
+<div class="value">658</div>
+</div>
+<div class="stat-card">
+<div class="label">Modes Discriminated</div>
+<div class="value">5 of 8</div>
+</div>
+<div class="stat-card">
+<div class="label">Fastest Lock-In</div>
+<div class="value">Mode 6 (1n)</div>
+</div>
+<div class="stat-card">
+<div class="label">Per-Melody Never Lock-In</div>
+<div class="value">41.4%</div>
+</div>
+</div>
+    <p>This report presents a comprehensive empirical analysis of modal incipit
+    lock-in behaviour across the Volpiano corpus. It integrates three complementary
+    investigations: <strong>corpus-level lock-in measurement</strong> (at what window
+    size does each mode become discriminable?), <strong>proportionality analysis</strong>
+    (how does lock-in relate to melody length?), and <strong>cross-dimensional
+    relationship mapping</strong> (what melodic features predict early or late
+    lock-in?). The report also documents an algorithm validation that corrected a
+    critical defect in the original lock-in criterion.</p>
+</section>
+<div class="toc">
+<h2>Contents</h2>
+<ol>
+<li><a href="#sec-background">Background: What Is an Incipit?</a></li>
+<li><a href="#sec-methodology">Methodology</a></li>
+<li><a href="#sec-corpus">Corpus Overview</a></li>
+<li><a href="#sec-lockin">Corpus-Level Lock-In Summary</a></li>
+<li><a href="#sec-profiles">Per-Mode Detailed Profiles</a></li>
+<li><a href="#sec-confusion">Cross-Mode Confusion Matrix</a></li>
+<li><a href="#sec-proportionality">Incipit Proportionality Analysis</a></li>
+<li><a href="#sec-relationships">Cross-Dimensional Relationships</a></li>
+<li><a href="#sec-validation">Algorithm Validation</a></li>
+<li><a href="#sec-synthesis">Synthesis &amp; Conclusions</a></li>
+<li><a href="#sec-references">References</a></li>
+</ol>
+</div>
+<section>
+<h2>1. Background: What Is an Incipit?</h2>
+    <p>In Gregorian chant, the <strong>incipit</strong> (Latin <em>incipit</em>, "it begins") denotes
+    the opening melodic gesture of a chant. The incipit is not merely an arbitrary starting point;
+    it is the singer's first declaration of modal identity. Before a listener (or, in our case,
+    a statistical classifier) has heard the full melody, the incipit must establish which of the
+    eight church modes governs the piece.</p>
+
+    <p>The eight modes of the <em>Octoechos</em> are organized into four pairs (<em>maneria</em>),
+    each sharing a <strong>final</strong> (the pitch on which the melody conclusively cadences)
+    but differing in <strong>ambitus</strong> — authentic modes span roughly an octave above the
+    final, while plagal modes extend a fourth below and a fifth above it. Within each pair the
+    <strong>dominant</strong> (or <em>tenor</em>, the reciting tone) sits at a different pitch,
+    giving the two modes distinct melodic centres of gravity.</p>
+
+    <p>The question this analysis answers is: <em>How many notes of the incipit must a chant
+    sing before its mode becomes unambiguously identifiable?</em> We call this the
+    <strong>lock-in window</strong> — the minimum number of opening pitches after which the
+    pitch-class distribution of the incipit correlates strongly and uniquely with the correct
+    mode's reference profile.</p>
+</section>
+<section id="sec-methodology">
+<h2>2. Methodology</h2>
+<h3>2.1 Pitch-Class Profiles (Krumhansl-Schmuckler Adaptation)</h3>
+    <p>The foundational technique adapts the <strong>Krumhansl-Schmuckler key-finding
+    algorithm</strong> (Krumhansl, 1990; Temperley, 2007) from tonal key identification
+    to diatonic modal identification. Where the original algorithm correlates a piece's
+    pitch-class distribution against 24 major/minor key profiles, our adaptation builds
+    eight reference profiles from the Volpiano corpus itself, making the profiles
+    empirically grounded rather than theoretically prescribed.</p>
+
+    <p>For each mode, we aggregate every pitch occurrence across all corpus melodies
+    assigned to that mode, transposing all pitches to scale degrees relative to the
+    modal final (degree 0). The resulting normalized histogram constitutes the
+    <strong>reference pitch-class profile</strong>.</p>
+<h3>2.2 Pearson Correlation</h3>
+    <p>Similarity between an observed pitch distribution and each reference profile
+    is measured using the <strong>Pearson product-moment correlation coefficient</strong>.
+    Unlike cosine similarity or Euclidean distance, Pearson correlation captures the
+    <em>shape</em> of the distribution irrespective of absolute magnitude, which is
+    appropriate because the number of pitches in a window varies while the relative
+    proportions carry the modal signal.</p>
+<h3>2.3 Corpus-Level Lock-In (Aggregate Discrimination)</h3>
+    <p>Corpus-level lock-in measures when a mode becomes <strong>discriminable
+    on aggregate</strong>. For each window size <em>w</em> (1 to
+    30 notes), we compute the mean Pearson
+    <em>r</em> between the first <em>w</em> notes of every corpus melody in the mode
+    and <em>each</em> mode's reference profile. Lock-in occurs at the smallest
+    <em>w</em> where the target mode's mean <em>r</em> exceeds every competing mode's
+    mean <em>r</em> by at least 0.05
+    (the win margin), with a noise floor of <em>r</em> &ge; 0.30.</p>
+
+    <p>This measures the aggregate signal, not individual classification accuracy.
+    A mode can "lock in" even if some individual melodies would be misclassified at
+    that window size, provided the overall distributional pattern is unambiguously
+    modal.</p>
+<h3>2.4 Per-Melody Lock-In (Individual Classification)</h3>
+    <p>Per-melody lock-in asks a stricter question: at what window size does
+    <em>this specific melody</em> achieve a Pearson <em>r</em> &ge;
+    0.8 with its mode's reference
+    profile while simultaneously outscoring every competing mode? This is the
+    generation-time criterion used by <code>ScorePartialIncipit</code> to guide the
+    stochastic chant generator.</p>
+<h3>2.5 Dimensional Analysis</h3>
+    <p>To understand what drives early or late lock-in, we compute a feature vector
+    for each melody (length, ambitus, starting pitch, opening interval, phrase count,
+    melismatic density) and measure Pearson correlations between these dimensions and
+    the per-melody lock-in window. A full cross-dimension correlation matrix reveals
+    the dependency structure among all measured features.</p>
+</section>
+<section>
+<h2>3. Corpus Overview</h2>
+<p>Analysis corpus: <strong>Cantus Index (https://cantusindex.org/melodies-list)</strong></p>
+<div class="corpus-stats">
+<div class="stat-card">
+<div class="label">Total Entries</div>
+<div class="value">2,132</div>
+</div>
+<div class="stat-card">
+<div class="label">Full Melodies</div>
+<div class="value">1,407</div>
+</div>
+<div class="stat-card">
+<div class="label">With Mode 1–8</div>
+<div class="value">658</div>
+</div>
+<div class="stat-card">
+<div class="label">Exclusion Rate</div>
+<div class="value">69.1%</div>
+</div>
+</div>
+    <p>Only entries flagged as full melodies with a mode assignment in the range 1–8
+    participate in the analysis. Fragmentary entries, melodies without mode
+    attribution, and melodies with modes outside the standard Octoechos are excluded
+    to avoid contaminating the reference profiles.</p>
+</section>
+<section id="sec-lockin">
+<h2>4. Corpus-Level Lock-In Summary</h2>
+    <p>The table below reports the minimum number of incipit notes required for
+    each mode's aggregate pitch-class distribution to become unambiguously
+    discriminable from all competing modes. Lock-in requires the target mode's
+    mean <em>r</em> to exceed every competitor by at least
+    0.05, with a noise floor of
+    <em>r</em> &ge; 0.30. A lock-in of 30
+    indicates the mode was never discriminated within the analysis window.</p>
+<table>
+<thead><tr>
+<th>Mode</th><th>Classification</th><th>Final</th>
+<th class="num">Lock-In (notes)</th>
+<th class="num">Corpus <em>N</em></th>
+<th>Status</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Mode 1 – Protus authentic (Dorian)</td>
+<td>D</td>
+<td class="num lockin-val">15</td>
+<td class="num">221</td>
+<td style="color:var(--positive);font-weight:600;">Discriminated</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Mode 2 – Protus plagal (Hypodorian)</td>
+<td>D</td>
+<td class="num">30</td>
+<td class="num">63</td>
+<td style="color:var(--caution);">Not discriminated</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Mode 3 – Deuterus authentic (Phrygian)</td>
+<td>E</td>
+<td class="num lockin-val">7</td>
+<td class="num">74</td>
+<td style="color:var(--positive);font-weight:600;">Discriminated</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Mode 4 – Deuterus plagal (Hypophrygian)</td>
+<td>E</td>
+<td class="num">30</td>
+<td class="num">56</td>
+<td style="color:var(--caution);">Not discriminated</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Mode 5 – Tritus authentic (Lydian)</td>
+<td>F</td>
+<td class="num">30</td>
+<td class="num">36</td>
+<td style="color:var(--caution);">Not discriminated</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Mode 6 – Tritus plagal (Hypolydian)</td>
+<td>F</td>
+<td class="num lockin-val">1</td>
+<td class="num">15</td>
+<td style="color:var(--positive);font-weight:600;">Discriminated</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Mode 7 – Tetrardus authentic (Mixolydian)</td>
+<td>G</td>
+<td class="num lockin-val">10</td>
+<td class="num">84</td>
+<td style="color:var(--positive);font-weight:600;">Discriminated</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Mode 8 – Tetrardus plagal (Hypomixolydian)</td>
+<td>G</td>
+<td class="num lockin-val">20</td>
+<td class="num">106</td>
+<td style="color:var(--positive);font-weight:600;">Discriminated</td>
+</tr>
+</tbody></table>
+<div class="finding-card">
+<div class="finding-label">Finding</div>
+<p>Modes 2, 4, 5 remain undiscriminated within the 30-note window. These are all modes that share a final with a more distinctively-profiled partner in the same <em>maneria</em>: Mode 2 shares D with Mode 1, Mode 4 shares E with Mode 3, and Mode 5 shares F with Mode 6. Their authentic/plagal ambitus difference 
+is insufficiently captured by the pitch-class profile alone.</p>
+</div>
+</section>
+<section class="mode-section">
+<div class="mode-header">
+<h2>5.1. Mode 1 – Protus authentic (Dorian)</h2>
+<span class="mode-stats">
+<span class="mode-badge">Lock-in: 15 notes</span>
+&ensp;Corpus <em>N</em> = 221
+&ensp;&middot;&ensp;Threshold: <em>r</em> = 0.80
+</span>
+</div>
+<div class="columns">
+<div class="col">
+<h3>Reference Pitch Profile</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Normalized frequency of each scale degree across all corpus melodies in this mode. Degree 0 = modal final.</p>
+<div class="chart-container">
+<svg width="420" height="338" viewBox="0 0 420 338" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="2" width="1" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="60" y="17" font-size="10" fill="#666">0.001</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="24" width="1" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="60" y="39" font-size="10" fill="#666">0.001</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="46" width="103" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="162" y="61" font-size="10" fill="#666">0.067</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="68" width="315" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="374" y="83" font-size="10" fill="#666">0.203</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="90" width="185" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="244" y="105" font-size="10" fill="#666">0.120</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="112" width="311" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="370" y="127" font-size="10" fill="#666">0.201</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="134" width="265" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="324" y="149" font-size="10" fill="#666">0.171</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="156" width="232" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="291" y="171" font-size="10" fill="#666">0.150</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="178" width="48" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="107" y="193" font-size="10" fill="#666">0.031</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="200" width="48" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="107" y="215" font-size="10" fill="#666">0.031</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="222" width="22" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="81" y="237" font-size="10" fill="#666">0.015</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="244" width="8" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="67" y="259" font-size="10" fill="#666">0.006</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+9</text>
+<rect x="55" y="266" width="3" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="62" y="281" font-size="10" fill="#666">0.003</text>
+<text x="49" y="303" text-anchor="end" font-size="11" fill="#444">+10</text>
+<rect x="55" y="288" width="2" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="61" y="303" font-size="10" fill="#666">0.002</text>
+<text x="49" y="325" text-anchor="end" font-size="11" fill="#444">+11</text>
+<rect x="55" y="310" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="325" font-size="10" fill="#666">0.000</text>
+</svg>
+</div>
+</div>
+<div class="col">
+<h3>Incipit Window Distribution (first 15 notes)</h3>
+<p style="font-size:0.85rem;color:var(--muted);">How often each degree appears in the opening window across all corpus entries.</p>
+<div class="chart-container">
+<svg width="420" height="338" viewBox="0 0 420 338" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="2" width="0" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="59" y="17" font-size="10" fill="#666">0.000</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="24" width="2" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="61" y="39" font-size="10" fill="#666">0.002</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="46" width="109" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="168" y="61" font-size="10" fill="#666">0.077</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="68" width="315" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="374" y="83" font-size="10" fill="#666">0.222</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="90" width="135" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="194" y="105" font-size="10" fill="#666">0.096</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="112" width="251" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="310" y="127" font-size="10" fill="#666">0.177</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="134" width="231" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="290" y="149" font-size="10" fill="#666">0.163</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="156" width="249" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="308" y="171" font-size="10" fill="#666">0.176</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="178" width="47" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="106" y="193" font-size="10" fill="#666">0.034</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="200" width="42" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="101" y="215" font-size="10" fill="#666">0.030</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="222" width="17" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="76" y="237" font-size="10" fill="#666">0.013</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="244" width="8" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="67" y="259" font-size="10" fill="#666">0.006</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+9</text>
+<rect x="55" y="266" width="4" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="63" y="281" font-size="10" fill="#666">0.003</text>
+<text x="49" y="303" text-anchor="end" font-size="11" fill="#444">+10</text>
+<rect x="55" y="288" width="1" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="60" y="303" font-size="10" fill="#666">0.001</text>
+<text x="49" y="325" text-anchor="end" font-size="11" fill="#444">+11</text>
+<rect x="55" y="310" width="0" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="59" y="325" font-size="10" fill="#666">0.000</text>
+</svg>
+</div>
+</div>
+</div>
+<h3>Confidence Curve</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Mean Pearson <em>r</em> between the first <em>w</em> notes of each corpus melody and this mode's reference profile, plotted for window sizes 1–20. The red marker indicates the lock-in point.</p>
+<div class="chart-container">
+<svg width="700" height="220" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="15" width="630" height="170" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="50" y1="185" x2="680" y2="185" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="189" text-anchor="end" font-size="10" fill="#888">0.0</text>
+<line x1="50" y1="151" x2="680" y2="151" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="155" text-anchor="end" font-size="10" fill="#888">0.2</text>
+<line x1="50" y1="117" x2="680" y2="117" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="121" text-anchor="end" font-size="10" fill="#888">0.4</text>
+<line x1="50" y1="83" x2="680" y2="83" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="87" text-anchor="end" font-size="10" fill="#888">0.6</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="53" text-anchor="end" font-size="10" fill="#888">0.8</text>
+<line x1="50" y1="15" x2="680" y2="15" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="19" text-anchor="end" font-size="10" fill="#888">1.0</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#c0392b" stroke-width="1" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="682" y="52" font-size="9" fill="#c0392b">r=0.8</text>
+<text x="65" y="201" text-anchor="middle" font-size="10" fill="#888">1</text>
+<text x="97" y="201" text-anchor="middle" font-size="10" fill="#888">2</text>
+<text x="128" y="201" text-anchor="middle" font-size="10" fill="#888">3</text>
+<text x="160" y="201" text-anchor="middle" font-size="10" fill="#888">4</text>
+<text x="191" y="201" text-anchor="middle" font-size="10" fill="#888">5</text>
+<text x="223" y="201" text-anchor="middle" font-size="10" fill="#888">6</text>
+<text x="254" y="201" text-anchor="middle" font-size="10" fill="#888">7</text>
+<text x="286" y="201" text-anchor="middle" font-size="10" fill="#888">8</text>
+<text x="317" y="201" text-anchor="middle" font-size="10" fill="#888">9</text>
+<text x="349" y="201" text-anchor="middle" font-size="10" fill="#888">10</text>
+<text x="380" y="201" text-anchor="middle" font-size="10" fill="#888">11</text>
+<text x="412" y="201" text-anchor="middle" font-size="10" fill="#888">12</text>
+<text x="443" y="201" text-anchor="middle" font-size="10" fill="#888">13</text>
+<text x="475" y="201" text-anchor="middle" font-size="10" fill="#888">14</text>
+<text x="506" y="201" text-anchor="middle" font-size="10" fill="#888">15</text>
+<text x="538" y="201" text-anchor="middle" font-size="10" fill="#888">16</text>
+<text x="569" y="201" text-anchor="middle" font-size="10" fill="#888">17</text>
+<text x="601" y="201" text-anchor="middle" font-size="10" fill="#888">18</text>
+<text x="632" y="201" text-anchor="middle" font-size="10" fill="#888">19</text>
+<text x="664" y="201" text-anchor="middle" font-size="10" fill="#888">20</text>
+<text x="365" y="218" text-anchor="middle" font-size="11" fill="#666">Window size (notes)</text>
+<text x="12" y="100" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90,12,100)">Mean Pearson r</text>
+<polygon points="65,185 65,132 97,117 128,106 160,99 191,94 223,88 254,84 286,82 317,79 349,78 380,76 412,74 443,73 475,71 506,69 538,68 569,65 601,64 632,63 664,61 664,185" fill="#8b5e3c" opacity="0.1"/>
+<polyline points="65,132 97,117 128,106 160,99 191,94 223,88 254,84 286,82 317,79 349,78 380,76 412,74 443,73 475,71 506,69 538,68 569,65 601,64 632,63 664,61 " fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="65" cy="132" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="97" cy="117" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="128" cy="106" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="160" cy="99" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="191" cy="94" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="223" cy="88" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="254" cy="84" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="286" cy="82" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="317" cy="79" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="349" cy="78" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="380" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="412" cy="74" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="443" cy="73" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="475" cy="71" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="506" cy="69" r="5" fill="#c0392b" stroke="white" stroke-width="1"/>
+<circle cx="538" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="569" cy="65" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="601" cy="64" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="632" cy="63" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="664" cy="61" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<line x1="506" y1="61" x2="506" y2="15" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+<text x="506" y="12" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="bold">Lock-in (w=15)</text>
+</svg>
+</div>
+</section>
+<section class="mode-section">
+<div class="mode-header">
+<h2>5.2. Mode 2 – Protus plagal (Hypodorian)</h2>
+<span class="mode-stats">
+<span class="mode-badge">Lock-in: 30 notes</span>
+&ensp;Corpus <em>N</em> = 63
+&ensp;&middot;&ensp;Threshold: <em>r</em> = 0.80
+</span>
+</div>
+<div class="columns">
+<div class="col">
+<h3>Reference Pitch Profile</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Normalized frequency of each scale degree across all corpus melodies in this mode. Degree 0 = modal final.</p>
+<div class="chart-container">
+<svg width="420" height="294" viewBox="0 0 420 294" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="2" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="17" font-size="10" fill="#666">0.000</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="24" width="14" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="73" y="39" font-size="10" fill="#666">0.012</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="46" width="10" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="69" y="61" font-size="10" fill="#666">0.008</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="68" width="139" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="198" y="83" font-size="10" fill="#666">0.118</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="90" width="315" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="374" y="105" font-size="10" fill="#666">0.266</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="112" width="198" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="257" y="127" font-size="10" fill="#666">0.168</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="134" width="221" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="280" y="149" font-size="10" fill="#666">0.187</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="156" width="139" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="198" y="171" font-size="10" fill="#666">0.118</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="178" width="96" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="155" y="193" font-size="10" fill="#666">0.081</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="200" width="20" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="79" y="215" font-size="10" fill="#666">0.017</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="222" width="22" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="81" y="237" font-size="10" fill="#666">0.019</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="244" width="5" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="64" y="259" font-size="10" fill="#666">0.005</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+9</text>
+<rect x="55" y="266" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="281" font-size="10" fill="#666">0.001</text>
+</svg>
+</div>
+</div>
+<div class="col">
+<h3>Incipit Window Distribution (first 30 notes)</h3>
+<p style="font-size:0.85rem;color:var(--muted);">How often each degree appears in the opening window across all corpus entries.</p>
+<div class="chart-container">
+<svg width="420" height="294" viewBox="0 0 420 294" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="2" width="0" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="59" y="17" font-size="10" fill="#666">0.001</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="24" width="15" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="74" y="39" font-size="10" fill="#666">0.013</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="46" width="10" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="69" y="61" font-size="10" fill="#666">0.008</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="68" width="139" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="198" y="83" font-size="10" fill="#666">0.111</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="90" width="315" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="374" y="105" font-size="10" fill="#666">0.252</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="112" width="204" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="263" y="127" font-size="10" fill="#666">0.163</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="134" width="228" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="287" y="149" font-size="10" fill="#666">0.182</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="156" width="160" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="219" y="171" font-size="10" fill="#666">0.128</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="178" width="117" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="176" y="193" font-size="10" fill="#666">0.094</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="200" width="23" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="82" y="215" font-size="10" fill="#666">0.019</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="222" width="27" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="86" y="237" font-size="10" fill="#666">0.022</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="244" width="8" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="67" y="259" font-size="10" fill="#666">0.007</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+9</text>
+<rect x="55" y="266" width="1" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="60" y="281" font-size="10" fill="#666">0.001</text>
+</svg>
+</div>
+</div>
+</div>
+<h3>Confidence Curve</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Mean Pearson <em>r</em> between the first <em>w</em> notes of each corpus melody and this mode's reference profile, plotted for window sizes 1–30. The red marker indicates the lock-in point.</p>
+<div class="chart-container">
+<svg width="700" height="220" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="15" width="630" height="170" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="50" y1="185" x2="680" y2="185" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="189" text-anchor="end" font-size="10" fill="#888">0.0</text>
+<line x1="50" y1="151" x2="680" y2="151" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="155" text-anchor="end" font-size="10" fill="#888">0.2</text>
+<line x1="50" y1="117" x2="680" y2="117" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="121" text-anchor="end" font-size="10" fill="#888">0.4</text>
+<line x1="50" y1="83" x2="680" y2="83" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="87" text-anchor="end" font-size="10" fill="#888">0.6</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="53" text-anchor="end" font-size="10" fill="#888">0.8</text>
+<line x1="50" y1="15" x2="680" y2="15" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="19" text-anchor="end" font-size="10" fill="#888">1.0</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#c0392b" stroke-width="1" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="682" y="52" font-size="9" fill="#c0392b">r=0.8</text>
+<text x="60" y="201" text-anchor="middle" font-size="10" fill="#888">1</text>
+<text x="81" y="201" text-anchor="middle" font-size="10" fill="#888">2</text>
+<text x="123" y="201" text-anchor="middle" font-size="10" fill="#888">4</text>
+<text x="165" y="201" text-anchor="middle" font-size="10" fill="#888">6</text>
+<text x="207" y="201" text-anchor="middle" font-size="10" fill="#888">8</text>
+<text x="249" y="201" text-anchor="middle" font-size="10" fill="#888">10</text>
+<text x="291" y="201" text-anchor="middle" font-size="10" fill="#888">12</text>
+<text x="333" y="201" text-anchor="middle" font-size="10" fill="#888">14</text>
+<text x="375" y="201" text-anchor="middle" font-size="10" fill="#888">16</text>
+<text x="417" y="201" text-anchor="middle" font-size="10" fill="#888">18</text>
+<text x="459" y="201" text-anchor="middle" font-size="10" fill="#888">20</text>
+<text x="501" y="201" text-anchor="middle" font-size="10" fill="#888">22</text>
+<text x="543" y="201" text-anchor="middle" font-size="10" fill="#888">24</text>
+<text x="585" y="201" text-anchor="middle" font-size="10" fill="#888">26</text>
+<text x="627" y="201" text-anchor="middle" font-size="10" fill="#888">28</text>
+<text x="669" y="201" text-anchor="middle" font-size="10" fill="#888">30</text>
+<text x="365" y="218" text-anchor="middle" font-size="11" fill="#666">Window size (notes)</text>
+<text x="12" y="100" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90,12,100)">Mean Pearson r</text>
+<polygon points="60,185 60,119 81,105 102,95 123,87 144,80 165,79 186,74 207,71 228,69 249,70 270,69 291,67 312,66 333,65 354,63 375,60 396,58 417,58 438,58 459,57 480,57 501,56 522,55 543,55 564,55 585,55 606,54 627,53 648,54 669,53 669,185" fill="#8b5e3c" opacity="0.1"/>
+<polyline points="60,119 81,105 102,95 123,87 144,80 165,79 186,74 207,71 228,69 249,70 270,69 291,67 312,66 333,65 354,63 375,60 396,58 417,58 438,58 459,57 480,57 501,56 522,55 543,55 564,55 585,55 606,54 627,53 648,54 669,53 " fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="60" cy="119" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="81" cy="105" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="102" cy="95" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="123" cy="87" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="144" cy="80" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="165" cy="79" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="186" cy="74" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="207" cy="71" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="228" cy="69" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="249" cy="70" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="270" cy="69" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="291" cy="67" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="312" cy="66" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="333" cy="65" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="354" cy="63" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="375" cy="60" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="396" cy="58" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="417" cy="58" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="438" cy="58" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="459" cy="57" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="480" cy="57" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="501" cy="56" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="522" cy="55" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="543" cy="55" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="564" cy="55" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="585" cy="55" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="606" cy="54" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="627" cy="53" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="648" cy="54" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="669" cy="53" r="5" fill="#c0392b" stroke="white" stroke-width="1"/>
+<line x1="669" y1="45" x2="669" y2="15" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+<text x="669" y="12" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="bold">Lock-in (w=30)</text>
+</svg>
+</div>
+</section>
+<section class="mode-section">
+<div class="mode-header">
+<h2>5.3. Mode 3 – Deuterus authentic (Phrygian)</h2>
+<span class="mode-stats">
+<span class="mode-badge">Lock-in: 7 notes</span>
+&ensp;Corpus <em>N</em> = 74
+&ensp;&middot;&ensp;Threshold: <em>r</em> = 0.80
+</span>
+</div>
+<div class="columns">
+<div class="col">
+<h3>Reference Pitch Profile</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Normalized frequency of each scale degree across all corpus melodies in this mode. Degree 0 = modal final.</p>
+<div class="chart-container">
+<svg width="420" height="316" viewBox="0 0 420 316" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="2" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="17" font-size="10" fill="#666">0.000</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="24" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="39" font-size="10" fill="#666">0.000</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="46" width="20" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="79" y="61" font-size="10" fill="#666">0.014</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="68" width="115" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="174" y="83" font-size="10" fill="#666">0.080</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="90" width="202" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="261" y="105" font-size="10" fill="#666">0.139</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="112" width="176" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="235" y="127" font-size="10" fill="#666">0.122</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="134" width="315" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="374" y="149" font-size="10" fill="#666">0.216</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="156" width="290" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="349" y="171" font-size="10" fill="#666">0.199</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="178" width="120" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="179" y="193" font-size="10" fill="#666">0.083</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="200" width="167" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="226" y="215" font-size="10" fill="#666">0.115</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="222" width="35" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="94" y="237" font-size="10" fill="#666">0.024</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="244" width="9" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="68" y="259" font-size="10" fill="#666">0.007</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="266" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="281" font-size="10" fill="#666">0.000</text>
+<text x="49" y="303" text-anchor="end" font-size="11" fill="#444">+9</text>
+<rect x="55" y="288" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="303" font-size="10" fill="#666">0.000</text>
+</svg>
+</div>
+</div>
+<div class="col">
+<h3>Incipit Window Distribution (first 7 notes)</h3>
+<p style="font-size:0.85rem;color:var(--muted);">How often each degree appears in the opening window across all corpus entries.</p>
+<div class="chart-container">
+<svg width="420" height="250" viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="2" width="34" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="93" y="17" font-size="10" fill="#666">0.021</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="24" width="205" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="264" y="39" font-size="10" fill="#666">0.127</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="46" width="243" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="302" y="61" font-size="10" fill="#666">0.151</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="68" width="190" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="249" y="83" font-size="10" fill="#666">0.118</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="90" width="315" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="374" y="105" font-size="10" fill="#666">0.195</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="112" width="277" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="336" y="127" font-size="10" fill="#666">0.172</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="134" width="115" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="174" y="149" font-size="10" fill="#666">0.071</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="156" width="205" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="264" y="171" font-size="10" fill="#666">0.127</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="178" width="12" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="71" y="193" font-size="10" fill="#666">0.008</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="200" width="12" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="71" y="215" font-size="10" fill="#666">0.008</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="222" width="3" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="62" y="237" font-size="10" fill="#666">0.002</text>
+</svg>
+</div>
+</div>
+</div>
+<h3>Confidence Curve</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Mean Pearson <em>r</em> between the first <em>w</em> notes of each corpus melody and this mode's reference profile, plotted for window sizes 1–15. The red marker indicates the lock-in point.</p>
+<div class="chart-container">
+<svg width="700" height="220" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="15" width="630" height="170" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="50" y1="185" x2="680" y2="185" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="189" text-anchor="end" font-size="10" fill="#888">0.0</text>
+<line x1="50" y1="151" x2="680" y2="151" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="155" text-anchor="end" font-size="10" fill="#888">0.2</text>
+<line x1="50" y1="117" x2="680" y2="117" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="121" text-anchor="end" font-size="10" fill="#888">0.4</text>
+<line x1="50" y1="83" x2="680" y2="83" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="87" text-anchor="end" font-size="10" fill="#888">0.6</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="53" text-anchor="end" font-size="10" fill="#888">0.8</text>
+<line x1="50" y1="15" x2="680" y2="15" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="19" text-anchor="end" font-size="10" fill="#888">1.0</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#c0392b" stroke-width="1" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="682" y="52" font-size="9" fill="#c0392b">r=0.8</text>
+<text x="71" y="201" text-anchor="middle" font-size="10" fill="#888">1</text>
+<text x="113" y="201" text-anchor="middle" font-size="10" fill="#888">2</text>
+<text x="155" y="201" text-anchor="middle" font-size="10" fill="#888">3</text>
+<text x="197" y="201" text-anchor="middle" font-size="10" fill="#888">4</text>
+<text x="239" y="201" text-anchor="middle" font-size="10" fill="#888">5</text>
+<text x="280" y="201" text-anchor="middle" font-size="10" fill="#888">6</text>
+<text x="323" y="201" text-anchor="middle" font-size="10" fill="#888">7</text>
+<text x="365" y="201" text-anchor="middle" font-size="10" fill="#888">8</text>
+<text x="407" y="201" text-anchor="middle" font-size="10" fill="#888">9</text>
+<text x="449" y="201" text-anchor="middle" font-size="10" fill="#888">10</text>
+<text x="491" y="201" text-anchor="middle" font-size="10" fill="#888">11</text>
+<text x="533" y="201" text-anchor="middle" font-size="10" fill="#888">12</text>
+<text x="575" y="201" text-anchor="middle" font-size="10" fill="#888">13</text>
+<text x="617" y="201" text-anchor="middle" font-size="10" fill="#888">14</text>
+<text x="659" y="201" text-anchor="middle" font-size="10" fill="#888">15</text>
+<text x="365" y="218" text-anchor="middle" font-size="11" fill="#666">Window size (notes)</text>
+<text x="12" y="100" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90,12,100)">Mean Pearson r</text>
+<polygon points="71,185 71,146 113,132 155,117 197,97 239,86 280,85 323,83 365,79 407,77 449,76 491,77 533,78 575,78 617,76 659,73 659,185" fill="#8b5e3c" opacity="0.1"/>
+<polyline points="71,146 113,132 155,117 197,97 239,86 280,85 323,83 365,79 407,77 449,76 491,77 533,78 575,78 617,76 659,73 " fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="71" cy="146" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="113" cy="132" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="155" cy="117" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="197" cy="97" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="239" cy="86" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="280" cy="85" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="323" cy="83" r="5" fill="#c0392b" stroke="white" stroke-width="1"/>
+<circle cx="365" cy="79" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="407" cy="77" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="449" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="491" cy="77" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="533" cy="78" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="575" cy="78" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="617" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="659" cy="73" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<line x1="323" y1="75" x2="323" y2="15" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+<text x="323" y="12" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="bold">Lock-in (w=7)</text>
+</svg>
+</div>
+</section>
+<section class="mode-section">
+<div class="mode-header">
+<h2>5.4. Mode 4 – Deuterus plagal (Hypophrygian)</h2>
+<span class="mode-stats">
+<span class="mode-badge">Lock-in: 30 notes</span>
+&ensp;Corpus <em>N</em> = 56
+&ensp;&middot;&ensp;Threshold: <em>r</em> = 0.80
+</span>
+</div>
+<div class="columns">
+<div class="col">
+<h3>Reference Pitch Profile</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Normalized frequency of each scale degree across all corpus melodies in this mode. Degree 0 = modal final.</p>
+<div class="chart-container">
+<svg width="420" height="316" viewBox="0 0 420 316" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="2" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="17" font-size="10" fill="#666">0.000</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="24" width="1" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="60" y="39" font-size="10" fill="#666">0.001</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="46" width="59" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="118" y="61" font-size="10" fill="#666">0.040</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="68" width="200" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="259" y="83" font-size="10" fill="#666">0.133</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="90" width="315" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="374" y="105" font-size="10" fill="#666">0.209</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="112" width="301" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="360" y="127" font-size="10" fill="#666">0.200</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="134" width="279" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="338" y="149" font-size="10" fill="#666">0.186</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="156" width="206" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="265" y="171" font-size="10" fill="#666">0.137</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="178" width="53" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="112" y="193" font-size="10" fill="#666">0.036</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="200" width="64" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="123" y="215" font-size="10" fill="#666">0.043</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="222" width="15" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="74" y="237" font-size="10" fill="#666">0.010</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="244" width="6" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="65" y="259" font-size="10" fill="#666">0.004</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="266" width="1" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="60" y="281" font-size="10" fill="#666">0.001</text>
+<text x="49" y="303" text-anchor="end" font-size="11" fill="#444">+9</text>
+<rect x="55" y="288" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="303" font-size="10" fill="#666">0.000</text>
+</svg>
+</div>
+</div>
+<div class="col">
+<h3>Incipit Window Distribution (first 30 notes)</h3>
+<p style="font-size:0.85rem;color:var(--muted);">How often each degree appears in the opening window across all corpus entries.</p>
+<div class="chart-container">
+<svg width="420" height="272" viewBox="0 0 420 272" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="2" width="70" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="129" y="17" font-size="10" fill="#666">0.044</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="24" width="233" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="292" y="39" font-size="10" fill="#666">0.144</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="46" width="315" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="374" y="61" font-size="10" fill="#666">0.194</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="68" width="312" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="371" y="83" font-size="10" fill="#666">0.192</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="90" width="289" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="348" y="105" font-size="10" fill="#666">0.178</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="112" width="215" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="274" y="127" font-size="10" fill="#666">0.133</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="134" width="70" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="129" y="149" font-size="10" fill="#666">0.044</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="156" width="90" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="149" y="171" font-size="10" fill="#666">0.055</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="178" width="18" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="77" y="193" font-size="10" fill="#666">0.011</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="200" width="6" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="65" y="215" font-size="10" fill="#666">0.004</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="222" width="2" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="61" y="237" font-size="10" fill="#666">0.001</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+9</text>
+<rect x="55" y="244" width="1" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="60" y="259" font-size="10" fill="#666">0.001</text>
+</svg>
+</div>
+</div>
+</div>
+<h3>Confidence Curve</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Mean Pearson <em>r</em> between the first <em>w</em> notes of each corpus melody and this mode's reference profile, plotted for window sizes 1–30. The red marker indicates the lock-in point.</p>
+<div class="chart-container">
+<svg width="700" height="220" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="15" width="630" height="170" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="50" y1="185" x2="680" y2="185" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="189" text-anchor="end" font-size="10" fill="#888">0.0</text>
+<line x1="50" y1="151" x2="680" y2="151" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="155" text-anchor="end" font-size="10" fill="#888">0.2</text>
+<line x1="50" y1="117" x2="680" y2="117" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="121" text-anchor="end" font-size="10" fill="#888">0.4</text>
+<line x1="50" y1="83" x2="680" y2="83" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="87" text-anchor="end" font-size="10" fill="#888">0.6</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="53" text-anchor="end" font-size="10" fill="#888">0.8</text>
+<line x1="50" y1="15" x2="680" y2="15" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="19" text-anchor="end" font-size="10" fill="#888">1.0</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#c0392b" stroke-width="1" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="682" y="52" font-size="9" fill="#c0392b">r=0.8</text>
+<text x="60" y="201" text-anchor="middle" font-size="10" fill="#888">1</text>
+<text x="81" y="201" text-anchor="middle" font-size="10" fill="#888">2</text>
+<text x="123" y="201" text-anchor="middle" font-size="10" fill="#888">4</text>
+<text x="165" y="201" text-anchor="middle" font-size="10" fill="#888">6</text>
+<text x="207" y="201" text-anchor="middle" font-size="10" fill="#888">8</text>
+<text x="249" y="201" text-anchor="middle" font-size="10" fill="#888">10</text>
+<text x="291" y="201" text-anchor="middle" font-size="10" fill="#888">12</text>
+<text x="333" y="201" text-anchor="middle" font-size="10" fill="#888">14</text>
+<text x="375" y="201" text-anchor="middle" font-size="10" fill="#888">16</text>
+<text x="417" y="201" text-anchor="middle" font-size="10" fill="#888">18</text>
+<text x="459" y="201" text-anchor="middle" font-size="10" fill="#888">20</text>
+<text x="501" y="201" text-anchor="middle" font-size="10" fill="#888">22</text>
+<text x="543" y="201" text-anchor="middle" font-size="10" fill="#888">24</text>
+<text x="585" y="201" text-anchor="middle" font-size="10" fill="#888">26</text>
+<text x="627" y="201" text-anchor="middle" font-size="10" fill="#888">28</text>
+<text x="669" y="201" text-anchor="middle" font-size="10" fill="#888">30</text>
+<text x="365" y="218" text-anchor="middle" font-size="11" fill="#666">Window size (notes)</text>
+<text x="12" y="100" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90,12,100)">Mean Pearson r</text>
+<polygon points="60,185 60,134 81,114 102,105 123,96 144,90 165,87 186,85 207,82 228,80 249,78 270,76 291,76 312,74 333,74 354,72 375,71 396,69 417,68 438,68 459,67 480,67 501,66 522,64 543,63 564,62 585,60 606,60 627,59 648,59 669,59 669,185" fill="#8b5e3c" opacity="0.1"/>
+<polyline points="60,134 81,114 102,105 123,96 144,90 165,87 186,85 207,82 228,80 249,78 270,76 291,76 312,74 333,74 354,72 375,71 396,69 417,68 438,68 459,67 480,67 501,66 522,64 543,63 564,62 585,60 606,60 627,59 648,59 669,59 " fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="60" cy="134" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="81" cy="114" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="102" cy="105" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="123" cy="96" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="144" cy="90" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="165" cy="87" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="186" cy="85" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="207" cy="82" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="228" cy="80" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="249" cy="78" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="270" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="291" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="312" cy="74" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="333" cy="74" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="354" cy="72" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="375" cy="71" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="396" cy="69" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="417" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="438" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="459" cy="67" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="480" cy="67" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="501" cy="66" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="522" cy="64" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="543" cy="63" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="564" cy="62" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="585" cy="60" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="606" cy="60" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="627" cy="59" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="648" cy="59" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="669" cy="59" r="5" fill="#c0392b" stroke="white" stroke-width="1"/>
+<line x1="669" y1="51" x2="669" y2="15" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+<text x="669" y="12" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="bold">Lock-in (w=30)</text>
+</svg>
+</div>
+</section>
+<section class="mode-section">
+<div class="mode-header">
+<h2>5.5. Mode 5 – Tritus authentic (Lydian)</h2>
+<span class="mode-stats">
+<span class="mode-badge">Lock-in: 30 notes</span>
+&ensp;Corpus <em>N</em> = 36
+&ensp;&middot;&ensp;Threshold: <em>r</em> = 0.80
+</span>
+</div>
+<div class="columns">
+<div class="col">
+<h3>Reference Pitch Profile</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Normalized frequency of each scale degree across all corpus melodies in this mode. Degree 0 = modal final.</p>
+<div class="chart-container">
+<svg width="420" height="294" viewBox="0 0 420 294" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="2" width="3" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="62" y="17" font-size="10" fill="#666">0.002</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="24" width="63" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="122" y="39" font-size="10" fill="#666">0.036</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="46" width="67" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="126" y="61" font-size="10" fill="#666">0.037</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="68" width="99" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="158" y="83" font-size="10" fill="#666">0.055</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="90" width="309" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="368" y="105" font-size="10" fill="#666">0.172</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="112" width="312" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="371" y="127" font-size="10" fill="#666">0.174</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="134" width="315" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="374" y="149" font-size="10" fill="#666">0.176</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="156" width="178" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="237" y="171" font-size="10" fill="#666">0.099</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="178" width="238" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="297" y="193" font-size="10" fill="#666">0.133</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="200" width="109" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="168" y="215" font-size="10" fill="#666">0.061</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="222" width="55" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="114" y="237" font-size="10" fill="#666">0.031</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="244" width="36" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="95" y="259" font-size="10" fill="#666">0.020</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="266" width="5" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="64" y="281" font-size="10" fill="#666">0.003</text>
+</svg>
+</div>
+</div>
+<div class="col">
+<h3>Incipit Window Distribution (first 30 notes)</h3>
+<p style="font-size:0.85rem;color:var(--muted);">How often each degree appears in the opening window across all corpus entries.</p>
+<div class="chart-container">
+<svg width="420" height="294" viewBox="0 0 420 294" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="2" width="1" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="60" y="17" font-size="10" fill="#666">0.001</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="24" width="44" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="103" y="39" font-size="10" fill="#666">0.026</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="46" width="49" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="108" y="61" font-size="10" fill="#666">0.028</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="68" width="87" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="146" y="83" font-size="10" fill="#666">0.050</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="90" width="273" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="332" y="105" font-size="10" fill="#666">0.157</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="112" width="308" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="367" y="127" font-size="10" fill="#666">0.176</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="134" width="315" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="374" y="149" font-size="10" fill="#666">0.180</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="156" width="182" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="241" y="171" font-size="10" fill="#666">0.104</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="178" width="270" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="329" y="193" font-size="10" fill="#666">0.155</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="200" width="107" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="166" y="215" font-size="10" fill="#666">0.062</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="222" width="58" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="117" y="237" font-size="10" fill="#666">0.033</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="244" width="41" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="100" y="259" font-size="10" fill="#666">0.024</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="266" width="6" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="65" y="281" font-size="10" fill="#666">0.004</text>
+</svg>
+</div>
+</div>
+</div>
+<h3>Confidence Curve</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Mean Pearson <em>r</em> between the first <em>w</em> notes of each corpus melody and this mode's reference profile, plotted for window sizes 1–30. The red marker indicates the lock-in point.</p>
+<div class="chart-container">
+<svg width="700" height="220" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="15" width="630" height="170" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="50" y1="185" x2="680" y2="185" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="189" text-anchor="end" font-size="10" fill="#888">0.0</text>
+<line x1="50" y1="151" x2="680" y2="151" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="155" text-anchor="end" font-size="10" fill="#888">0.2</text>
+<line x1="50" y1="117" x2="680" y2="117" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="121" text-anchor="end" font-size="10" fill="#888">0.4</text>
+<line x1="50" y1="83" x2="680" y2="83" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="87" text-anchor="end" font-size="10" fill="#888">0.6</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="53" text-anchor="end" font-size="10" fill="#888">0.8</text>
+<line x1="50" y1="15" x2="680" y2="15" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="19" text-anchor="end" font-size="10" fill="#888">1.0</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#c0392b" stroke-width="1" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="682" y="52" font-size="9" fill="#c0392b">r=0.8</text>
+<text x="60" y="201" text-anchor="middle" font-size="10" fill="#888">1</text>
+<text x="81" y="201" text-anchor="middle" font-size="10" fill="#888">2</text>
+<text x="123" y="201" text-anchor="middle" font-size="10" fill="#888">4</text>
+<text x="165" y="201" text-anchor="middle" font-size="10" fill="#888">6</text>
+<text x="207" y="201" text-anchor="middle" font-size="10" fill="#888">8</text>
+<text x="249" y="201" text-anchor="middle" font-size="10" fill="#888">10</text>
+<text x="291" y="201" text-anchor="middle" font-size="10" fill="#888">12</text>
+<text x="333" y="201" text-anchor="middle" font-size="10" fill="#888">14</text>
+<text x="375" y="201" text-anchor="middle" font-size="10" fill="#888">16</text>
+<text x="417" y="201" text-anchor="middle" font-size="10" fill="#888">18</text>
+<text x="459" y="201" text-anchor="middle" font-size="10" fill="#888">20</text>
+<text x="501" y="201" text-anchor="middle" font-size="10" fill="#888">22</text>
+<text x="543" y="201" text-anchor="middle" font-size="10" fill="#888">24</text>
+<text x="585" y="201" text-anchor="middle" font-size="10" fill="#888">26</text>
+<text x="627" y="201" text-anchor="middle" font-size="10" fill="#888">28</text>
+<text x="669" y="201" text-anchor="middle" font-size="10" fill="#888">30</text>
+<text x="365" y="218" text-anchor="middle" font-size="11" fill="#666">Window size (notes)</text>
+<text x="12" y="100" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90,12,100)">Mean Pearson r</text>
+<polygon points="60,185 60,127 81,114 102,94 123,86 144,83 165,84 186,80 207,76 228,78 249,76 270,77 291,77 312,76 333,77 354,77 375,78 396,77 417,76 438,75 459,75 480,73 501,71 522,70 543,68 564,69 585,68 606,68 627,68 648,66 669,66 669,185" fill="#8b5e3c" opacity="0.1"/>
+<polyline points="60,127 81,114 102,94 123,86 144,83 165,84 186,80 207,76 228,78 249,76 270,77 291,77 312,76 333,77 354,77 375,78 396,77 417,76 438,75 459,75 480,73 501,71 522,70 543,68 564,69 585,68 606,68 627,68 648,66 669,66 " fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="60" cy="127" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="81" cy="114" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="102" cy="94" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="123" cy="86" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="144" cy="83" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="165" cy="84" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="186" cy="80" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="207" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="228" cy="78" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="249" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="270" cy="77" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="291" cy="77" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="312" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="333" cy="77" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="354" cy="77" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="375" cy="78" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="396" cy="77" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="417" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="438" cy="75" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="459" cy="75" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="480" cy="73" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="501" cy="71" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="522" cy="70" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="543" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="564" cy="69" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="585" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="606" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="627" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="648" cy="66" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="669" cy="66" r="5" fill="#c0392b" stroke="white" stroke-width="1"/>
+<line x1="669" y1="58" x2="669" y2="15" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+<text x="669" y="12" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="bold">Lock-in (w=30)</text>
+</svg>
+</div>
+</section>
+<section class="mode-section">
+<div class="mode-header">
+<h2>5.6. Mode 6 – Tritus plagal (Hypolydian)</h2>
+<span class="mode-stats">
+<span class="mode-badge">Lock-in: 1 notes</span>
+&ensp;Corpus <em>N</em> = 15
+&ensp;&middot;&ensp;Threshold: <em>r</em> = 0.80
+</span>
+</div>
+<div class="columns">
+<div class="col">
+<h3>Reference Pitch Profile</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Normalized frequency of each scale degree across all corpus melodies in this mode. Degree 0 = modal final.</p>
+<div class="chart-container">
+<svg width="420" height="316" viewBox="0 0 420 316" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-5</text>
+<rect x="55" y="2" width="1" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="60" y="17" font-size="10" fill="#666">0.002</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="24" width="1" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="60" y="39" font-size="10" fill="#666">0.002</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="46" width="55" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="114" y="61" font-size="10" fill="#666">0.059</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="68" width="80" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="139" y="83" font-size="10" fill="#666">0.086</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="90" width="53" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="112" y="105" font-size="10" fill="#666">0.057</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="112" width="315" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="374" y="127" font-size="10" fill="#666">0.336</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="134" width="208" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="267" y="149" font-size="10" fill="#666">0.223</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="156" width="102" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="161" y="171" font-size="10" fill="#666">0.110</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="178" width="37" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="96" y="193" font-size="10" fill="#666">0.040</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="200" width="45" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="104" y="215" font-size="10" fill="#666">0.049</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="222" width="18" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="77" y="237" font-size="10" fill="#666">0.020</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="244" width="9" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="68" y="259" font-size="10" fill="#666">0.010</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="266" width="3" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="62" y="281" font-size="10" fill="#666">0.003</text>
+<text x="49" y="303" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="288" width="3" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="62" y="303" font-size="10" fill="#666">0.003</text>
+</svg>
+</div>
+</div>
+<div class="col">
+<h3>Incipit Window Distribution (first 1 notes)</h3>
+<p style="font-size:0.85rem;color:var(--muted);">How often each degree appears in the opening window across all corpus entries.</p>
+<div class="chart-container">
+<svg width="420" height="140" viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="2" width="70" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="129" y="17" font-size="10" fill="#666">0.133</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="24" width="35" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="94" y="39" font-size="10" fill="#666">0.067</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="46" width="35" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="94" y="61" font-size="10" fill="#666">0.067</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="68" width="315" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="374" y="83" font-size="10" fill="#666">0.600</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="90" width="35" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="94" y="105" font-size="10" fill="#666">0.067</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="112" width="35" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="94" y="127" font-size="10" fill="#666">0.067</text>
+</svg>
+</div>
+</div>
+</div>
+<h3>Confidence Curve</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Mean Pearson <em>r</em> between the first <em>w</em> notes of each corpus melody and this mode's reference profile, plotted for window sizes 1–15. The red marker indicates the lock-in point.</p>
+<div class="chart-container">
+<svg width="700" height="220" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="15" width="630" height="170" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="50" y1="185" x2="680" y2="185" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="189" text-anchor="end" font-size="10" fill="#888">0.0</text>
+<line x1="50" y1="151" x2="680" y2="151" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="155" text-anchor="end" font-size="10" fill="#888">0.2</text>
+<line x1="50" y1="117" x2="680" y2="117" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="121" text-anchor="end" font-size="10" fill="#888">0.4</text>
+<line x1="50" y1="83" x2="680" y2="83" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="87" text-anchor="end" font-size="10" fill="#888">0.6</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="53" text-anchor="end" font-size="10" fill="#888">0.8</text>
+<line x1="50" y1="15" x2="680" y2="15" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="19" text-anchor="end" font-size="10" fill="#888">1.0</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#c0392b" stroke-width="1" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="682" y="52" font-size="9" fill="#c0392b">r=0.8</text>
+<text x="71" y="201" text-anchor="middle" font-size="10" fill="#888">1</text>
+<text x="113" y="201" text-anchor="middle" font-size="10" fill="#888">2</text>
+<text x="155" y="201" text-anchor="middle" font-size="10" fill="#888">3</text>
+<text x="197" y="201" text-anchor="middle" font-size="10" fill="#888">4</text>
+<text x="239" y="201" text-anchor="middle" font-size="10" fill="#888">5</text>
+<text x="280" y="201" text-anchor="middle" font-size="10" fill="#888">6</text>
+<text x="323" y="201" text-anchor="middle" font-size="10" fill="#888">7</text>
+<text x="365" y="201" text-anchor="middle" font-size="10" fill="#888">8</text>
+<text x="407" y="201" text-anchor="middle" font-size="10" fill="#888">9</text>
+<text x="449" y="201" text-anchor="middle" font-size="10" fill="#888">10</text>
+<text x="491" y="201" text-anchor="middle" font-size="10" fill="#888">11</text>
+<text x="533" y="201" text-anchor="middle" font-size="10" fill="#888">12</text>
+<text x="575" y="201" text-anchor="middle" font-size="10" fill="#888">13</text>
+<text x="617" y="201" text-anchor="middle" font-size="10" fill="#888">14</text>
+<text x="659" y="201" text-anchor="middle" font-size="10" fill="#888">15</text>
+<text x="365" y="218" text-anchor="middle" font-size="11" fill="#666">Window size (notes)</text>
+<text x="12" y="100" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90,12,100)">Mean Pearson r</text>
+<polygon points="71,185 71,102 113,83 155,76 197,75 239,75 280,78 323,73 365,68 407,65 449,62 491,57 533,57 575,56 617,54 659,53 659,185" fill="#8b5e3c" opacity="0.1"/>
+<polyline points="71,102 113,83 155,76 197,75 239,75 280,78 323,73 365,68 407,65 449,62 491,57 533,57 575,56 617,54 659,53 " fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="71" cy="102" r="5" fill="#c0392b" stroke="white" stroke-width="1"/>
+<circle cx="113" cy="83" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="155" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="197" cy="75" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="239" cy="75" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="280" cy="78" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="323" cy="73" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="365" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="407" cy="65" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="449" cy="62" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="491" cy="57" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="533" cy="57" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="575" cy="56" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="617" cy="54" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="659" cy="53" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<line x1="71" y1="94" x2="71" y2="15" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+<text x="71" y="12" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="bold">Lock-in (w=1)</text>
+</svg>
+</div>
+</section>
+<section class="mode-section">
+<div class="mode-header">
+<h2>5.7. Mode 7 – Tetrardus authentic (Mixolydian)</h2>
+<span class="mode-stats">
+<span class="mode-badge">Lock-in: 10 notes</span>
+&ensp;Corpus <em>N</em> = 84
+&ensp;&middot;&ensp;Threshold: <em>r</em> = 0.80
+</span>
+</div>
+<div class="columns">
+<div class="col">
+<h3>Reference Pitch Profile</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Normalized frequency of each scale degree across all corpus melodies in this mode. Degree 0 = modal final.</p>
+<div class="chart-container">
+<svg width="420" height="338" viewBox="0 0 420 338" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-6</text>
+<rect x="55" y="2" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="17" font-size="10" fill="#666">0.001</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-5</text>
+<rect x="55" y="24" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="39" font-size="10" fill="#666">0.000</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="46" width="17" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="76" y="61" font-size="10" fill="#666">0.012</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="68" width="34" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="93" y="83" font-size="10" fill="#666">0.024</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="90" width="37" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="96" y="105" font-size="10" fill="#666">0.026</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="112" width="99" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="158" y="127" font-size="10" fill="#666">0.070</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="134" width="315" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="374" y="149" font-size="10" fill="#666">0.222</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="156" width="248" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="307" y="171" font-size="10" fill="#666">0.175</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="178" width="161" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="220" y="193" font-size="10" fill="#666">0.114</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="200" width="236" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="295" y="215" font-size="10" fill="#666">0.167</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="222" width="173" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="232" y="237" font-size="10" fill="#666">0.122</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="244" width="63" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="122" y="259" font-size="10" fill="#666">0.045</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="266" width="17" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="76" y="281" font-size="10" fill="#666">0.012</text>
+<text x="49" y="303" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="288" width="11" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="70" y="303" font-size="10" fill="#666">0.008</text>
+<text x="49" y="325" text-anchor="end" font-size="11" fill="#444">+8</text>
+<rect x="55" y="310" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="325" font-size="10" fill="#666">0.000</text>
+</svg>
+</div>
+</div>
+<div class="col">
+<h3>Incipit Window Distribution (first 10 notes)</h3>
+<p style="font-size:0.85rem;color:var(--muted);">How often each degree appears in the opening window across all corpus entries.</p>
+<div class="chart-container">
+<svg width="420" height="294" viewBox="0 0 420 294" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-6</text>
+<rect x="55" y="2" width="2" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="61" y="17" font-size="10" fill="#666">0.002</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="24" width="20" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="79" y="39" font-size="10" fill="#666">0.018</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="46" width="30" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="89" y="61" font-size="10" fill="#666">0.026</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="68" width="33" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="92" y="83" font-size="10" fill="#666">0.029</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="90" width="88" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="147" y="105" font-size="10" fill="#666">0.076</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="112" width="315" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="374" y="127" font-size="10" fill="#666">0.273</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="134" width="199" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="258" y="149" font-size="10" fill="#666">0.173</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="156" width="127" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="186" y="171" font-size="10" fill="#666">0.111</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="178" width="188" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="247" y="193" font-size="10" fill="#666">0.163</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="200" width="107" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="166" y="215" font-size="10" fill="#666">0.093</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="222" width="34" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="93" y="237" font-size="10" fill="#666">0.030</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="244" width="4" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="63" y="259" font-size="10" fill="#666">0.004</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="266" width="4" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="63" y="281" font-size="10" fill="#666">0.004</text>
+</svg>
+</div>
+</div>
+</div>
+<h3>Confidence Curve</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Mean Pearson <em>r</em> between the first <em>w</em> notes of each corpus melody and this mode's reference profile, plotted for window sizes 1–15. The red marker indicates the lock-in point.</p>
+<div class="chart-container">
+<svg width="700" height="220" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="15" width="630" height="170" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="50" y1="185" x2="680" y2="185" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="189" text-anchor="end" font-size="10" fill="#888">0.0</text>
+<line x1="50" y1="151" x2="680" y2="151" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="155" text-anchor="end" font-size="10" fill="#888">0.2</text>
+<line x1="50" y1="117" x2="680" y2="117" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="121" text-anchor="end" font-size="10" fill="#888">0.4</text>
+<line x1="50" y1="83" x2="680" y2="83" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="87" text-anchor="end" font-size="10" fill="#888">0.6</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="53" text-anchor="end" font-size="10" fill="#888">0.8</text>
+<line x1="50" y1="15" x2="680" y2="15" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="19" text-anchor="end" font-size="10" fill="#888">1.0</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#c0392b" stroke-width="1" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="682" y="52" font-size="9" fill="#c0392b">r=0.8</text>
+<text x="71" y="201" text-anchor="middle" font-size="10" fill="#888">1</text>
+<text x="113" y="201" text-anchor="middle" font-size="10" fill="#888">2</text>
+<text x="155" y="201" text-anchor="middle" font-size="10" fill="#888">3</text>
+<text x="197" y="201" text-anchor="middle" font-size="10" fill="#888">4</text>
+<text x="239" y="201" text-anchor="middle" font-size="10" fill="#888">5</text>
+<text x="280" y="201" text-anchor="middle" font-size="10" fill="#888">6</text>
+<text x="323" y="201" text-anchor="middle" font-size="10" fill="#888">7</text>
+<text x="365" y="201" text-anchor="middle" font-size="10" fill="#888">8</text>
+<text x="407" y="201" text-anchor="middle" font-size="10" fill="#888">9</text>
+<text x="449" y="201" text-anchor="middle" font-size="10" fill="#888">10</text>
+<text x="491" y="201" text-anchor="middle" font-size="10" fill="#888">11</text>
+<text x="533" y="201" text-anchor="middle" font-size="10" fill="#888">12</text>
+<text x="575" y="201" text-anchor="middle" font-size="10" fill="#888">13</text>
+<text x="617" y="201" text-anchor="middle" font-size="10" fill="#888">14</text>
+<text x="659" y="201" text-anchor="middle" font-size="10" fill="#888">15</text>
+<text x="365" y="218" text-anchor="middle" font-size="11" fill="#666">Window size (notes)</text>
+<text x="12" y="100" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90,12,100)">Mean Pearson r</text>
+<polygon points="71,185 71,112 113,101 155,94 197,89 239,85 280,79 323,76 365,74 407,73 449,72 491,73 533,71 575,71 617,70 659,68 659,185" fill="#8b5e3c" opacity="0.1"/>
+<polyline points="71,112 113,101 155,94 197,89 239,85 280,79 323,76 365,74 407,73 449,72 491,73 533,71 575,71 617,70 659,68 " fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="71" cy="112" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="113" cy="101" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="155" cy="94" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="197" cy="89" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="239" cy="85" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="280" cy="79" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="323" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="365" cy="74" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="407" cy="73" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="449" cy="72" r="5" fill="#c0392b" stroke="white" stroke-width="1"/>
+<circle cx="491" cy="73" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="533" cy="71" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="575" cy="71" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="617" cy="70" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="659" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<line x1="449" y1="64" x2="449" y2="15" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+<text x="449" y="12" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="bold">Lock-in (w=10)</text>
+</svg>
+</div>
+</section>
+<section class="mode-section">
+<div class="mode-header">
+<h2>5.8. Mode 8 – Tetrardus plagal (Hypomixolydian)</h2>
+<span class="mode-stats">
+<span class="mode-badge">Lock-in: 20 notes</span>
+&ensp;Corpus <em>N</em> = 106
+&ensp;&middot;&ensp;Threshold: <em>r</em> = 0.80
+</span>
+</div>
+<div class="columns">
+<div class="col">
+<h3>Reference Pitch Profile</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Normalized frequency of each scale degree across all corpus melodies in this mode. Degree 0 = modal final.</p>
+<div class="chart-container">
+<svg width="420" height="294" viewBox="0 0 420 294" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-5</text>
+<rect x="55" y="2" width="0" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="59" y="17" font-size="10" fill="#666">0.000</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="24" width="11" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="70" y="39" font-size="10" fill="#666">0.011</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="46" width="35" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="94" y="61" font-size="10" fill="#666">0.034</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="68" width="41" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="100" y="83" font-size="10" fill="#666">0.039</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="90" width="126" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="185" y="105" font-size="10" fill="#666">0.120</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="112" width="315" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="374" y="127" font-size="10" fill="#666">0.300</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="134" width="239" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="298" y="149" font-size="10" fill="#666">0.228</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="156" width="84" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="143" y="171" font-size="10" fill="#666">0.080</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="178" width="135" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="194" y="193" font-size="10" fill="#666">0.129</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="200" width="43" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="102" y="215" font-size="10" fill="#666">0.041</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="222" width="11" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="70" y="237" font-size="10" fill="#666">0.011</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="244" width="3" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="62" y="259" font-size="10" fill="#666">0.003</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="266" width="1" height="18" fill="#8b5e3c" rx="2" opacity="0.85"/>
+<text x="60" y="281" font-size="10" fill="#666">0.002</text>
+</svg>
+</div>
+</div>
+<div class="col">
+<h3>Incipit Window Distribution (first 20 notes)</h3>
+<p style="font-size:0.85rem;color:var(--muted);">How often each degree appears in the opening window across all corpus entries.</p>
+<div class="chart-container">
+<svg width="420" height="294" viewBox="0 0 420 294" xmlns="http://www.w3.org/2000/svg">
+<text x="49" y="17" text-anchor="end" font-size="11" fill="#444">-5</text>
+<rect x="55" y="2" width="0" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="59" y="17" font-size="10" fill="#666">0.000</text>
+<text x="49" y="39" text-anchor="end" font-size="11" fill="#444">-4</text>
+<rect x="55" y="24" width="8" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="67" y="39" font-size="10" fill="#666">0.010</text>
+<text x="49" y="61" text-anchor="end" font-size="11" fill="#444">-3</text>
+<rect x="55" y="46" width="27" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="86" y="61" font-size="10" fill="#666">0.029</text>
+<text x="49" y="83" text-anchor="end" font-size="11" fill="#444">-2</text>
+<rect x="55" y="68" width="30" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="89" y="83" font-size="10" fill="#666">0.033</text>
+<text x="49" y="105" text-anchor="end" font-size="11" fill="#444">-1</text>
+<rect x="55" y="90" width="113" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="172" y="105" font-size="10" fill="#666">0.120</text>
+<text x="49" y="127" text-anchor="end" font-size="11" fill="#444">0</text>
+<rect x="55" y="112" width="315" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="374" y="127" font-size="10" fill="#666">0.335</text>
+<text x="49" y="149" text-anchor="end" font-size="11" fill="#444">+1</text>
+<rect x="55" y="134" width="207" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="266" y="149" font-size="10" fill="#666">0.221</text>
+<text x="49" y="171" text-anchor="end" font-size="11" fill="#444">+2</text>
+<rect x="55" y="156" width="62" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="121" y="171" font-size="10" fill="#666">0.066</text>
+<text x="49" y="193" text-anchor="end" font-size="11" fill="#444">+3</text>
+<rect x="55" y="178" width="121" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="180" y="193" font-size="10" fill="#666">0.130</text>
+<text x="49" y="215" text-anchor="end" font-size="11" fill="#444">+4</text>
+<rect x="55" y="200" width="36" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="95" y="215" font-size="10" fill="#666">0.038</text>
+<text x="49" y="237" text-anchor="end" font-size="11" fill="#444">+5</text>
+<rect x="55" y="222" width="12" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="71" y="237" font-size="10" fill="#666">0.014</text>
+<text x="49" y="259" text-anchor="end" font-size="11" fill="#444">+6</text>
+<rect x="55" y="244" width="3" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="62" y="259" font-size="10" fill="#666">0.004</text>
+<text x="49" y="281" text-anchor="end" font-size="11" fill="#444">+7</text>
+<rect x="55" y="266" width="0" height="18" fill="#5a7a3a" rx="2" opacity="0.85"/>
+<text x="59" y="281" font-size="10" fill="#666">0.000</text>
+</svg>
+</div>
+</div>
+</div>
+<h3>Confidence Curve</h3>
+<p style="font-size:0.85rem;color:var(--muted);">Mean Pearson <em>r</em> between the first <em>w</em> notes of each corpus melody and this mode's reference profile, plotted for window sizes 1–25. The red marker indicates the lock-in point.</p>
+<div class="chart-container">
+<svg width="700" height="220" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="15" width="630" height="170" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="50" y1="185" x2="680" y2="185" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="189" text-anchor="end" font-size="10" fill="#888">0.0</text>
+<line x1="50" y1="151" x2="680" y2="151" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="155" text-anchor="end" font-size="10" fill="#888">0.2</text>
+<line x1="50" y1="117" x2="680" y2="117" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="121" text-anchor="end" font-size="10" fill="#888">0.4</text>
+<line x1="50" y1="83" x2="680" y2="83" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="87" text-anchor="end" font-size="10" fill="#888">0.6</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#999" stroke-width="0.5" opacity="0.15"/>
+<text x="44" y="53" text-anchor="end" font-size="10" fill="#888">0.8</text>
+<line x1="50" y1="15" x2="680" y2="15" stroke="#999" stroke-width="0.5" opacity="0.4"/>
+<text x="44" y="19" text-anchor="end" font-size="10" fill="#888">1.0</text>
+<line x1="50" y1="49" x2="680" y2="49" stroke="#c0392b" stroke-width="1" stroke-dasharray="6,3" opacity="0.6"/>
+<text x="682" y="52" font-size="9" fill="#c0392b">r=0.8</text>
+<text x="62" y="201" text-anchor="middle" font-size="10" fill="#888">1</text>
+<text x="87" y="201" text-anchor="middle" font-size="10" fill="#888">2</text>
+<text x="138" y="201" text-anchor="middle" font-size="10" fill="#888">4</text>
+<text x="188" y="201" text-anchor="middle" font-size="10" fill="#888">6</text>
+<text x="239" y="201" text-anchor="middle" font-size="10" fill="#888">8</text>
+<text x="289" y="201" text-anchor="middle" font-size="10" fill="#888">10</text>
+<text x="339" y="201" text-anchor="middle" font-size="10" fill="#888">12</text>
+<text x="390" y="201" text-anchor="middle" font-size="10" fill="#888">14</text>
+<text x="440" y="201" text-anchor="middle" font-size="10" fill="#888">16</text>
+<text x="491" y="201" text-anchor="middle" font-size="10" fill="#888">18</text>
+<text x="541" y="201" text-anchor="middle" font-size="10" fill="#888">20</text>
+<text x="591" y="201" text-anchor="middle" font-size="10" fill="#888">22</text>
+<text x="642" y="201" text-anchor="middle" font-size="10" fill="#888">24</text>
+<text x="365" y="218" text-anchor="middle" font-size="11" fill="#666">Window size (notes)</text>
+<text x="12" y="100" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90,12,100)">Mean Pearson r</text>
+<polygon points="62,185 62,99 87,87 113,76 138,68 163,65 188,63 213,58 239,56 264,55 289,55 314,54 339,53 365,52 390,51 415,50 440,50 465,49 491,48 516,47 541,47 566,48 591,47 617,47 642,48 667,48 667,185" fill="#8b5e3c" opacity="0.1"/>
+<polyline points="62,99 87,87 113,76 138,68 163,65 188,63 213,58 239,56 264,55 289,55 314,54 339,53 365,52 390,51 415,50 440,50 465,49 491,48 516,47 541,47 566,48 591,47 617,47 642,48 667,48 " fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="62" cy="99" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="87" cy="87" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="113" cy="76" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="138" cy="68" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="163" cy="65" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="188" cy="63" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="213" cy="58" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="239" cy="56" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="264" cy="55" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="289" cy="55" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="314" cy="54" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="339" cy="53" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="365" cy="52" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="390" cy="51" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="415" cy="50" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="440" cy="50" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="465" cy="49" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="491" cy="48" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="516" cy="47" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="541" cy="47" r="5" fill="#c0392b" stroke="white" stroke-width="1"/>
+<circle cx="566" cy="48" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="591" cy="47" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="617" cy="47" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="642" cy="48" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<circle cx="667" cy="48" r="3" fill="#8b5e3c" stroke="white" stroke-width="1"/>
+<line x1="541" y1="39" x2="541" y2="15" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+<text x="541" y="12" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="bold">Lock-in (w=20)</text>
+</svg>
+</div>
+</section>
+<section>
+<h2>6. Cross-Mode Confusion Matrix</h2>
+    <p>Pearson <em>r</em> between the full-melody reference profiles of each mode pair.
+    High off-diagonal values indicate modes whose pitch distributions are similar,
+    predicting where the classifier is most likely to confuse one mode for another during
+    early-window identification. Authentic–plagal pairs sharing a final are expected
+    to show the highest mutual correlation.</p>
+<table style="width:auto;">
+<thead><tr><th></th>
+<th class="confusion-cell">M1</th>
+<th class="confusion-cell">M2</th>
+<th class="confusion-cell">M3</th>
+<th class="confusion-cell">M4</th>
+<th class="confusion-cell">M5</th>
+<th class="confusion-cell">M6</th>
+<th class="confusion-cell">M7</th>
+<th class="confusion-cell">M8</th>
+</tr></thead>
+<tbody>
+<tr><td><strong>M1</strong></td><td class="confusion-cell" style="background:#e8e0d4;">—</td><td class="confusion-cell" style="background:rgb(215,172,127);">0.92</td><td class="confusion-cell" style="background:rgb(216,173,129);">0.90</td><td class="confusion-cell" style="background:rgb(218,178,136);">0.85</td><td class="confusion-cell" style="background:rgb(215,171,126);">0.93</td><td class="confusion-cell" style="background:rgb(225,193,160);">0.68</td><td class="confusion-cell" style="background:rgb(215,171,126);">0.93</td><td class="confusion-cell" style="background:rgb(222,187,150);">0.75</td></tr>
+<tr><td><strong>M2</strong></td><td class="confusion-cell" style="background:rgb(215,172,127);">0.92</td><td class="confusion-cell" style="background:#e8e0d4;">—</td><td class="confusion-cell" style="background:rgb(220,183,144);">0.79</td><td class="confusion-cell" style="background:rgb(213,169,122);">0.95</td><td class="confusion-cell" style="background:rgb(216,173,129);">0.90</td><td class="confusion-cell" style="background:rgb(217,177,135);">0.86</td><td class="confusion-cell" style="background:rgb(215,171,125);">0.93</td><td class="confusion-cell" style="background:rgb(215,173,128);">0.91</td></tr>
+<tr><td><strong>M3</strong></td><td class="confusion-cell" style="background:rgb(216,173,129);">0.90</td><td class="confusion-cell" style="background:rgb(220,183,144);">0.79</td><td class="confusion-cell" style="background:#e8e0d4;">—</td><td class="confusion-cell" style="background:rgb(218,179,138);">0.84</td><td class="confusion-cell" style="background:rgb(219,180,139);">0.83</td><td class="confusion-cell" style="background:rgb(233,209,184);">0.51</td><td class="confusion-cell" style="background:rgb(219,180,140);">0.83</td><td class="confusion-cell" style="background:rgb(228,198,168);">0.62</td></tr>
+<tr><td><strong>M4</strong></td><td class="confusion-cell" style="background:rgb(218,178,136);">0.85</td><td class="confusion-cell" style="background:rgb(213,169,122);">0.95</td><td class="confusion-cell" style="background:rgb(218,179,138);">0.84</td><td class="confusion-cell" style="background:#e8e0d4;">—</td><td class="confusion-cell" style="background:rgb(217,176,133);">0.87</td><td class="confusion-cell" style="background:rgb(220,182,142);">0.81</td><td class="confusion-cell" style="background:rgb(216,174,130);">0.90</td><td class="confusion-cell" style="background:rgb(216,174,130);">0.90</td></tr>
+<tr><td><strong>M5</strong></td><td class="confusion-cell" style="background:rgb(215,171,126);">0.93</td><td class="confusion-cell" style="background:rgb(216,173,129);">0.90</td><td class="confusion-cell" style="background:rgb(219,180,139);">0.83</td><td class="confusion-cell" style="background:rgb(217,176,133);">0.87</td><td class="confusion-cell" style="background:#e8e0d4;">—</td><td class="confusion-cell" style="background:rgb(221,185,147);">0.78</td><td class="confusion-cell" style="background:rgb(215,172,127);">0.92</td><td class="confusion-cell" style="background:rgb(221,185,147);">0.77</td></tr>
+<tr><td><strong>M6</strong></td><td class="confusion-cell" style="background:rgb(225,193,160);">0.68</td><td class="confusion-cell" style="background:rgb(217,177,135);">0.86</td><td class="confusion-cell" style="background:rgb(233,209,184);">0.51</td><td class="confusion-cell" style="background:rgb(220,182,142);">0.81</td><td class="confusion-cell" style="background:rgb(221,185,147);">0.78</td><td class="confusion-cell" style="background:#e8e0d4;">—</td><td class="confusion-cell" style="background:rgb(219,181,141);">0.82</td><td class="confusion-cell" style="background:rgb(215,171,126);">0.93</td></tr>
+<tr><td><strong>M7</strong></td><td class="confusion-cell" style="background:rgb(215,171,126);">0.93</td><td class="confusion-cell" style="background:rgb(215,171,125);">0.93</td><td class="confusion-cell" style="background:rgb(219,180,140);">0.83</td><td class="confusion-cell" style="background:rgb(216,174,130);">0.90</td><td class="confusion-cell" style="background:rgb(215,172,127);">0.92</td><td class="confusion-cell" style="background:rgb(219,181,141);">0.82</td><td class="confusion-cell" style="background:#e8e0d4;">—</td><td class="confusion-cell" style="background:rgb(215,173,128);">0.91</td></tr>
+<tr><td><strong>M8</strong></td><td class="confusion-cell" style="background:rgb(222,187,150);">0.75</td><td class="confusion-cell" style="background:rgb(215,173,128);">0.91</td><td class="confusion-cell" style="background:rgb(228,198,168);">0.62</td><td class="confusion-cell" style="background:rgb(216,174,130);">0.90</td><td class="confusion-cell" style="background:rgb(221,185,147);">0.77</td><td class="confusion-cell" style="background:rgb(215,171,126);">0.93</td><td class="confusion-cell" style="background:rgb(215,173,128);">0.91</td><td class="confusion-cell" style="background:#e8e0d4;">—</td></tr>
+</tbody></table>
+</section>
+<section id="sec-proportionality">
+<h2>7. Incipit Proportionality Analysis</h2>
+    <p>This section examines how the corpus-level lock-in window relates to melody
+    length. For each melody, the <strong>incipit percentage</strong> is the lock-in
+    window expressed as a fraction of the melody's total note count. Values above
+    100% indicate melodies shorter than the lock-in window.</p>
+<h3>7.1 Per-Mode Statistics</h3>
+<table>
+<thead><tr>
+<th>Mode</th><th class="num">Lock-in</th>
+<th class="num">Median length</th>
+<th class="num">Mean %</th><th class="num">Median %</th>
+<th class="num">Std dev</th><th class="num"><em>N</em></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1 Protus auth.</td>
+<td class="num">15</td>
+<td class="num">51</td>
+<td class="num">32.9%</td>
+<td class="num">29.4%</td>
+<td class="num">18.5%</td>
+<td class="num">221</td>
+</tr>
+<tr>
+<td>2 Protus plag.</td>
+<td class="num">30</td>
+<td class="num">40</td>
+<td class="num">81.6%</td>
+<td class="num">75.0%</td>
+<td class="num">33.2%</td>
+<td class="num">63</td>
+</tr>
+<tr>
+<td>3 Deuterus auth.</td>
+<td class="num">7</td>
+<td class="num">53</td>
+<td class="num">14.1%</td>
+<td class="num">13.2%</td>
+<td class="num">7.5%</td>
+<td class="num">74</td>
+</tr>
+<tr>
+<td>4 Deuterus plag.</td>
+<td class="num">30</td>
+<td class="num">46</td>
+<td class="num">76.2%</td>
+<td class="num">65.9%</td>
+<td class="num">54.0%</td>
+<td class="num">56</td>
+</tr>
+<tr>
+<td>5 Tritus auth.</td>
+<td class="num">30</td>
+<td class="num">43</td>
+<td class="num">76.8%</td>
+<td class="num">69.8%</td>
+<td class="num">23.0%</td>
+<td class="num">36</td>
+</tr>
+<tr>
+<td>6 Tritus plag.</td>
+<td class="num">1</td>
+<td class="num">36</td>
+<td class="num">3.0%</td>
+<td class="num">2.8%</td>
+<td class="num">1.3%</td>
+<td class="num">15</td>
+</tr>
+<tr>
+<td>7 Tetrardus auth.</td>
+<td class="num">10</td>
+<td class="num">50</td>
+<td class="num">21.2%</td>
+<td class="num">19.8%</td>
+<td class="num">6.6%</td>
+<td class="num">84</td>
+</tr>
+<tr>
+<td>8 Tetrardus plag.</td>
+<td class="num">20</td>
+<td class="num">48</td>
+<td class="num">46.7%</td>
+<td class="num">41.7%</td>
+<td class="num">24.7%</td>
+<td class="num">106</td>
+</tr>
+</tbody></table>
+<h3>7.2 Length-Bucket Breakdown</h3>
+    <p>How does melody length affect the proportion consumed by the incipit?
+    Shorter melodies have proportionally larger incipits, as expected from the
+    fixed lock-in window.</p>
+<table style="width:auto;">
+<thead><tr><th>Length bucket</th><th class="num"><em>N</em></th><th class="num">Mean %</th><th class="num">Median %</th></tr></thead>
+<tbody>
+<tr><td>Very short (2–15)</td><td class="num">10</td><td class="num">199.5%</td><td class="num">207.1%</td></tr>
+<tr><td>Short (16–30)</td><td class="num">55</td><td class="num">80.2%</td><td class="num">80.0%</td></tr>
+<tr><td>Medium (31–60)</td><td class="num">428</td><td class="num">41.1%</td><td class="num">35.7%</td></tr>
+<tr><td>Long (61–120)</td><td class="num">148</td><td class="num">20.9%</td><td class="num">19.7%</td></tr>
+<tr><td>Very long (121+)</td><td class="num">14</td><td class="num">11.9%</td><td class="num">11.1%</td></tr>
+</tbody></table>
+<h3>7.3 Incipit Percentage Distribution</h3>
+<div class="chart-container">
+<svg width="700" height="200" viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg">
+<rect x="45" y="10" width="640" height="150" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="45" y1="160" x2="685" y2="160" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="164" text-anchor="end" font-size="9" fill="#888">0</text>
+<line x1="45" y1="123" x2="685" y2="123" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="127" text-anchor="end" font-size="9" fill="#888">21</text>
+<line x1="45" y1="85" x2="685" y2="85" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="89" text-anchor="end" font-size="9" fill="#888">42</text>
+<line x1="45" y1="48" x2="685" y2="48" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="52" text-anchor="end" font-size="9" fill="#888">63</text>
+<line x1="45" y1="10" x2="685" y2="10" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="14" text-anchor="end" font-size="9" fill="#888">84</text>
+<rect x="46" y="137" width="23" height="23" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="71" y="123" width="23" height="37" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="97" y="66" width="23" height="94" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="122" y="10" width="23" height="150" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="148" y="48" width="23" height="112" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="174" y="32" width="23" height="128" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="199" y="59" width="23" height="101" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="225" y="93" width="23" height="67" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="250" y="100" width="23" height="60" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="276" y="102" width="23" height="58" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="302" y="125" width="23" height="35" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="327" y="134" width="23" height="26" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="353" y="119" width="23" height="41" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="378" y="107" width="23" height="53" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="404" y="132" width="23" height="28" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="430" y="137" width="23" height="23" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="455" y="139" width="23" height="21" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="481" y="125" width="23" height="35" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="506" y="143" width="23" height="17" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="532" y="157" width="23" height="3" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="558" y="155" width="23" height="5" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="583" y="155" width="23" height="5" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="609" y="157" width="23" height="3" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="634" y="159" width="23" height="1" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<rect x="660" y="130" width="23" height="30" fill="#8b5e3c" opacity="0.8" rx="1"/>
+<text x="57" y="174" text-anchor="middle" font-size="9" fill="#888">0</text>
+<text x="109" y="174" text-anchor="middle" font-size="9" fill="#888">10</text>
+<text x="160" y="174" text-anchor="middle" font-size="9" fill="#888">20</text>
+<text x="211" y="174" text-anchor="middle" font-size="9" fill="#888">30</text>
+<text x="262" y="174" text-anchor="middle" font-size="9" fill="#888">40</text>
+<text x="313" y="174" text-anchor="middle" font-size="9" fill="#888">50</text>
+<text x="365" y="174" text-anchor="middle" font-size="9" fill="#888">60</text>
+<text x="416" y="174" text-anchor="middle" font-size="9" fill="#888">70</text>
+<text x="467" y="174" text-anchor="middle" font-size="9" fill="#888">80</text>
+<text x="518" y="174" text-anchor="middle" font-size="9" fill="#888">90</text>
+<text x="569" y="174" text-anchor="middle" font-size="9" fill="#888">100</text>
+<text x="621" y="174" text-anchor="middle" font-size="9" fill="#888">110</text>
+<text x="672" y="174" text-anchor="middle" font-size="9" fill="#888">120+</text>
+<text x="365" y="198" text-anchor="middle" font-size="11" fill="#666">Incipit %</text>
+</svg>
+</div>
+<h3>7.4 Length-Incipit Correlation</h3>
+<p>Pearson <em>r</em> (melody length vs. incipit %): <span class="corr-negative">-0.5377</span> (strong negative correlation).</p>
+<div class="finding-card">
+<div class="finding-label">Interpretation</div>
+    <p>The strong negative correlation is expected for modes whose lock-in window
+    is large relative to typical melody length. For modes with very early lock-in
+    (e.g., Mode 3 at 7 notes), the incipit percentage varies primarily with melody
+    length. For modes that never lock in (window = 30), the relationship is
+    purely mechanical: percentage = 30 / length.</p>
+</div>
+</section>
+<section id="sec-relationships">
+<h2>8. Cross-Dimensional Relationships</h2>
+    <p>This section investigates what melodic features predict early or late per-melody
+    lock-in. For each melody, a feature vector captures nine dimensions: per-melody
+    lock-in window, lock-in correlation, incipit percentage, melody length, ambitus,
+    starting pitch, opening interval, phrase count, and melismatic density.</p>
+<h3>8.1 Correlations with Per-Melody Lock-In Window</h3>
+<table style="width:auto;">
+<thead><tr><th>Dimension</th><th class="num">Pearson <em>r</em></th><th>Strength</th></tr></thead>
+<tbody>
+<tr><td>Melody length</td><td class="num"><span class="corr-negligible">0.0367</span></td><td>negligible positive</td></tr>
+<tr><td>Ambitus</td><td class="num"><span class="corr-negligible">0.0523</span></td><td>negligible positive</td></tr>
+<tr><td>Starting pitch</td><td class="num"><span class="corr-negligible">0.0701</span></td><td>negligible positive</td></tr>
+<tr><td>Opening interval</td><td class="num"><span class="corr-negligible">0.0338</span></td><td>negligible positive</td></tr>
+<tr><td>Phrase count</td><td class="num"><span class="corr-negligible">-0.0109</span></td><td>negligible negative</td></tr>
+<tr><td>Melismatic density</td><td class="num"><span class="corr-negligible">0.0352</span></td><td>negligible positive</td></tr>
+<tr><td>Lock-in correlation</td><td class="num"><span class="corr-negative">-0.4314</span></td><td>moderate negative</td></tr>
+</tbody></table>
+<div class="finding-card">
+<div class="finding-label">Key Finding</div>
+    <p>Per-melody lock-in window is essentially <strong>uncorrelated with melody
+    length, ambitus, phrase count, and melismatic density</strong> (all |<em>r</em>| &lt; 0.07).
+    The only meaningful correlate is lock-in correlation itself (<em>r</em> &asymp; &minus;0.43):
+    melodies that lock in early tend to achieve higher final correlation.
+    This means modal clarity is about <em>which</em> pitches you sing first,
+    not how long or complex the melody is.</p>
+</div>
+<h3>8.2 Per-Mode Breakdown</h3>
+<table>
+<thead><tr>
+<th>Mode</th><th class="num"><em>N</em></th>
+<th class="num">Mean lock-in</th><th class="num">Mean %</th>
+<th class="num">Mean length</th><th class="num">Mean ambitus</th>
+<th class="num">Mean phrases</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1 Protus auth.</td>
+<td class="num">221</td>
+<td class="num">21.6</td>
+<td class="num">45.5%</td>
+<td class="num">57</td>
+<td class="num">6.4</td>
+<td class="num">5.0</td>
+</tr>
+<tr>
+<td>2 Protus plag.</td>
+<td class="num">63</td>
+<td class="num">18.1</td>
+<td class="num">52.6%</td>
+<td class="num">41</td>
+<td class="num">5.6</td>
+<td class="num">4.2</td>
+</tr>
+<tr>
+<td>3 Deuterus auth.</td>
+<td class="num">74</td>
+<td class="num">19.9</td>
+<td class="num">41.8%</td>
+<td class="num">56</td>
+<td class="num">7.1</td>
+<td class="num">4.4</td>
+</tr>
+<tr>
+<td>4 Deuterus plag.</td>
+<td class="num">56</td>
+<td class="num">21.9</td>
+<td class="num">56.4%</td>
+<td class="num">53</td>
+<td class="num">5.7</td>
+<td class="num">4.4</td>
+</tr>
+<tr>
+<td>5 Tritus auth.</td>
+<td class="num">36</td>
+<td class="num">21.7</td>
+<td class="num">55.2%</td>
+<td class="num">42</td>
+<td class="num">7.1</td>
+<td class="num">3.9</td>
+</tr>
+<tr>
+<td>6 Tritus plag.</td>
+<td class="num">15</td>
+<td class="num">8.9</td>
+<td class="num">23.1%</td>
+<td class="num">40</td>
+<td class="num">6.0</td>
+<td class="num">4.1</td>
+</tr>
+<tr>
+<td>7 Tetrardus auth.</td>
+<td class="num">84</td>
+<td class="num">24.0</td>
+<td class="num">51.8%</td>
+<td class="num">52</td>
+<td class="num">7.0</td>
+<td class="num">5.0</td>
+</tr>
+<tr>
+<td>8 Tetrardus plag.</td>
+<td class="num">106</td>
+<td class="num">13.2</td>
+<td class="num">32.6%</td>
+<td class="num">53</td>
+<td class="num">6.5</td>
+<td class="num">5.3</td>
+</tr>
+</tbody></table>
+<h3>8.3 Per-Melody Lock-In Distribution</h3>
+<p>Distribution of the window size at which individual melodies achieve lock-in. The spike at w=30 represents melodies that never locked in.</p>
+<div class="chart-container">
+<svg width="700" height="200" viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg">
+<rect x="45" y="10" width="640" height="150" fill="#faf8f4" stroke="#ccc" stroke-width="0.5"/>
+<line x1="45" y1="160" x2="685" y2="160" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="164" text-anchor="end" font-size="9" fill="#888">0</text>
+<line x1="45" y1="123" x2="685" y2="123" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="127" text-anchor="end" font-size="9" fill="#888">67</text>
+<line x1="45" y1="86" x2="685" y2="86" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="90" text-anchor="end" font-size="9" fill="#888">135</text>
+<line x1="45" y1="48" x2="685" y2="48" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="52" text-anchor="end" font-size="9" fill="#888">203</text>
+<line x1="45" y1="10" x2="685" y2="10" stroke="#ddd" stroke-width="0.5"/>
+<text x="41" y="14" text-anchor="end" font-size="9" fill="#888">271</text>
+<rect x="67" y="158" width="20" height="2" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="88" y="147" width="20" height="13" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="110" y="141" width="20" height="19" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="131" y="149" width="20" height="11" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="152" y="148" width="20" height="12" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="174" y="148" width="20" height="12" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="195" y="148" width="20" height="12" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="216" y="149" width="20" height="11" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="238" y="150" width="20" height="10" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="259" y="152" width="20" height="8" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="280" y="156" width="20" height="4" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="302" y="152" width="20" height="8" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="323" y="152" width="20" height="8" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="344" y="157" width="20" height="3" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="366" y="152" width="20" height="8" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="387" y="152" width="20" height="8" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="408" y="155" width="20" height="5" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="430" y="154" width="20" height="6" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="451" y="157" width="20" height="3" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="472" y="156" width="20" height="4" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="494" y="157" width="20" height="3" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="515" y="154" width="20" height="6" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="536" y="156" width="20" height="4" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="558" y="157" width="20" height="3" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="579" y="157" width="20" height="3" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="600" y="153" width="20" height="7" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="622" y="157" width="20" height="3" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="643" y="158" width="20" height="2" fill="#8b5e3c" opacity="0.75" rx="1"/>
+<rect x="664" y="10" width="20" height="150" fill="#c0392b" opacity="0.9" rx="1"/>
+<text x="55" y="174" text-anchor="middle" font-size="9" fill="#888">1</text>
+<text x="141" y="174" text-anchor="middle" font-size="9" fill="#888">5</text>
+<text x="247" y="174" text-anchor="middle" font-size="9" fill="#888">10</text>
+<text x="354" y="174" text-anchor="middle" font-size="9" fill="#888">15</text>
+<text x="461" y="174" text-anchor="middle" font-size="9" fill="#888">20</text>
+<text x="567" y="174" text-anchor="middle" font-size="9" fill="#888">25</text>
+<text x="674" y="174" text-anchor="middle" font-size="9" fill="#888">30</text>
+<text x="365" y="198" text-anchor="middle" font-size="11" fill="#666">Per-melody lock-in window (notes)</text>
+<text x="674" y="5" text-anchor="middle" font-size="9" fill="#c0392b" font-weight="bold">271 never locked in</text>
+</svg>
+</div>
+<h3>8.4 Melodies That Never Locked In</h3>
+<p><strong>271</strong> of 655 melodies (41.4%) never achieved per-melody lock-in within the 30-note window.</p>
+<table style="width:auto;">
+<thead><tr><th>Mode</th><th class="num">Never locked in</th><th class="num">% of mode</th></tr></thead>
+<tbody>
+<tr><td>1 Protus auth.</td><td class="num">94</td><td class="num">42.5%</td></tr>
+<tr><td>7 Tetrardus auth.</td><td class="num">48</td><td class="num">57.1%</td></tr>
+<tr><td>3 Deuterus auth.</td><td class="num">29</td><td class="num">39.2%</td></tr>
+<tr><td>4 Deuterus plag.</td><td class="num">27</td><td class="num">48.2%</td></tr>
+<tr><td>8 Tetrardus plag.</td><td class="num">26</td><td class="num">24.5%</td></tr>
+<tr><td>2 Protus plag.</td><td class="num">24</td><td class="num">38.1%</td></tr>
+<tr><td>5 Tritus auth.</td><td class="num">21</td><td class="num">58.3%</td></tr>
+<tr><td>6 Tritus plag.</td><td class="num">2</td><td class="num">13.3%</td></tr>
+</tbody></table>
+<h3>8.5 Full Cross-Dimension Correlation Matrix</h3>
+<p>Pearson <em>r</em> between all measured dimensions. Strong off-diagonal values indicate redundant or coupled features.</p>
+<div class="chart-container">
+<svg width="548" height="548" viewBox="0 0 548 548" xmlns="http://www.w3.org/2000/svg">
+<text x="96" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,96,64)">Lock-in</text>
+<text x="148" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,148,64)">Incipit%</text>
+<text x="200" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,200,64)">Length</text>
+<text x="252" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,252,64)">Ambitus</text>
+<text x="304" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,304,64)">StartPch</text>
+<text x="356" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,356,64)">OpenInt</text>
+<text x="408" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,408,64)">Phrases</text>
+<text x="460" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,460,64)">MelDens</text>
+<text x="512" y="64" text-anchor="middle" font-size="9" fill="#444" transform="rotate(-45,512,64)">LockCorr</text>
+<text x="64" y="100" text-anchor="end" font-size="9" fill="#444">Lock-in</text>
+<rect x="70" y="70" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+<rect x="122" y="70" width="52" height="52" fill="rgb(178,148,126)" stroke="#fff" stroke-width="1"/>
+<text x="148" y="100" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">0.66</text>
+<rect x="174" y="70" width="52" height="52" fill="rgb(250,249,247)" stroke="#fff" stroke-width="1"/>
+<text x="200" y="100" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.04</text>
+<rect x="226" y="70" width="52" height="52" fill="rgb(248,246,244)" stroke="#fff" stroke-width="1"/>
+<text x="252" y="100" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.05</text>
+<rect x="278" y="70" width="52" height="52" fill="rgb(246,243,241)" stroke="#fff" stroke-width="1"/>
+<text x="304" y="100" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.07</text>
+<rect x="330" y="70" width="52" height="52" fill="rgb(251,249,248)" stroke="#fff" stroke-width="1"/>
+<text x="356" y="100" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.03</text>
+<rect x="382" y="70" width="52" height="52" fill="rgb(252,253,254)" stroke="#fff" stroke-width="1"/>
+<text x="408" y="100" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.01</text>
+<rect x="434" y="70" width="52" height="52" fill="rgb(250,249,248)" stroke="#fff" stroke-width="1"/>
+<text x="460" y="100" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.04</text>
+<rect x="486" y="70" width="52" height="52" fill="rgb(175,188,218)" stroke="#fff" stroke-width="1"/>
+<text x="512" y="100" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">-0.43</text>
+<text x="64" y="152" text-anchor="end" font-size="9" fill="#444">Incipit%</text>
+<rect x="70" y="122" width="52" height="52" fill="rgb(178,148,126)" stroke="#fff" stroke-width="1"/>
+<text x="96" y="152" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">0.66</text>
+<rect x="122" y="122" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+<rect x="174" y="122" width="52" height="52" fill="rgb(170,184,216)" stroke="#fff" stroke-width="1"/>
+<text x="200" y="152" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">-0.46</text>
+<rect x="226" y="122" width="52" height="52" fill="rgb(207,215,233)" stroke="#fff" stroke-width="1"/>
+<text x="252" y="152" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.25</text>
+<rect x="278" y="122" width="52" height="52" fill="rgb(240,234,230)" stroke="#fff" stroke-width="1"/>
+<text x="304" y="152" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.12</text>
+<rect x="330" y="122" width="52" height="52" fill="rgb(246,243,240)" stroke="#fff" stroke-width="1"/>
+<text x="356" y="152" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.07</text>
+<rect x="382" y="122" width="52" height="52" fill="rgb(182,194,221)" stroke="#fff" stroke-width="1"/>
+<text x="408" y="152" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">-0.39</text>
+<rect x="434" y="122" width="52" height="52" fill="rgb(248,246,244)" stroke="#fff" stroke-width="1"/>
+<text x="460" y="152" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.05</text>
+<rect x="486" y="122" width="52" height="52" fill="rgb(193,203,226)" stroke="#fff" stroke-width="1"/>
+<text x="512" y="152" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">-0.33</text>
+<text x="64" y="204" text-anchor="end" font-size="9" fill="#444">Length</text>
+<rect x="70" y="174" width="52" height="52" fill="rgb(250,249,247)" stroke="#fff" stroke-width="1"/>
+<text x="96" y="204" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.04</text>
+<rect x="122" y="174" width="52" height="52" fill="rgb(170,184,216)" stroke="#fff" stroke-width="1"/>
+<text x="148" y="204" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">-0.46</text>
+<rect x="174" y="174" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+<rect x="226" y="174" width="52" height="52" fill="rgb(213,196,184)" stroke="#fff" stroke-width="1"/>
+<text x="252" y="204" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">0.36</text>
+<rect x="278" y="174" width="52" height="52" fill="rgb(235,238,245)" stroke="#fff" stroke-width="1"/>
+<text x="304" y="204" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.11</text>
+<rect x="330" y="174" width="52" height="52" fill="rgb(244,246,250)" stroke="#fff" stroke-width="1"/>
+<text x="356" y="204" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.06</text>
+<rect x="382" y="174" width="52" height="52" fill="rgb(160,123,96)" stroke="#fff" stroke-width="1"/>
+<text x="408" y="204" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">0.81</text>
+<rect x="434" y="174" width="52" height="52" fill="rgb(253,252,251)" stroke="#fff" stroke-width="1"/>
+<text x="460" y="204" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.02</text>
+<rect x="486" y="174" width="52" height="52" fill="rgb(247,244,242)" stroke="#fff" stroke-width="1"/>
+<text x="512" y="204" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.07</text>
+<text x="64" y="256" text-anchor="end" font-size="9" fill="#444">Ambitus</text>
+<rect x="70" y="226" width="52" height="52" fill="rgb(248,246,244)" stroke="#fff" stroke-width="1"/>
+<text x="96" y="256" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.05</text>
+<rect x="122" y="226" width="52" height="52" fill="rgb(207,215,233)" stroke="#fff" stroke-width="1"/>
+<text x="148" y="256" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.25</text>
+<rect x="174" y="226" width="52" height="52" fill="rgb(213,196,184)" stroke="#fff" stroke-width="1"/>
+<text x="200" y="256" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">0.36</text>
+<rect x="226" y="226" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+<rect x="278" y="226" width="52" height="52" fill="rgb(251,252,253)" stroke="#fff" stroke-width="1"/>
+<text x="304" y="256" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.02</text>
+<rect x="330" y="226" width="52" height="52" fill="rgb(248,246,244)" stroke="#fff" stroke-width="1"/>
+<text x="356" y="256" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.05</text>
+<rect x="382" y="226" width="52" height="52" fill="rgb(226,214,206)" stroke="#fff" stroke-width="1"/>
+<text x="408" y="256" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.25</text>
+<rect x="434" y="226" width="52" height="52" fill="rgb(243,238,235)" stroke="#fff" stroke-width="1"/>
+<text x="460" y="256" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.10</text>
+<rect x="486" y="226" width="52" height="52" fill="rgb(254,254,254)" stroke="#fff" stroke-width="1"/>
+<text x="512" y="256" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.00</text>
+<text x="64" y="308" text-anchor="end" font-size="9" fill="#444">StartPch</text>
+<rect x="70" y="278" width="52" height="52" fill="rgb(246,243,241)" stroke="#fff" stroke-width="1"/>
+<text x="96" y="308" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.07</text>
+<rect x="122" y="278" width="52" height="52" fill="rgb(240,234,230)" stroke="#fff" stroke-width="1"/>
+<text x="148" y="308" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.12</text>
+<rect x="174" y="278" width="52" height="52" fill="rgb(235,238,245)" stroke="#fff" stroke-width="1"/>
+<text x="200" y="308" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.11</text>
+<rect x="226" y="278" width="52" height="52" fill="rgb(251,252,253)" stroke="#fff" stroke-width="1"/>
+<text x="252" y="308" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.02</text>
+<rect x="278" y="278" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+<rect x="330" y="278" width="52" height="52" fill="rgb(195,205,227)" stroke="#fff" stroke-width="1"/>
+<text x="356" y="308" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">-0.32</text>
+<rect x="382" y="278" width="52" height="52" fill="rgb(213,220,236)" stroke="#fff" stroke-width="1"/>
+<text x="408" y="308" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.22</text>
+<rect x="434" y="278" width="52" height="52" fill="rgb(252,251,250)" stroke="#fff" stroke-width="1"/>
+<text x="460" y="308" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.02</text>
+<rect x="486" y="278" width="52" height="52" fill="rgb(188,199,224)" stroke="#fff" stroke-width="1"/>
+<text x="512" y="308" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">-0.36</text>
+<text x="64" y="360" text-anchor="end" font-size="9" fill="#444">OpenInt</text>
+<rect x="70" y="330" width="52" height="52" fill="rgb(251,249,248)" stroke="#fff" stroke-width="1"/>
+<text x="96" y="360" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.03</text>
+<rect x="122" y="330" width="52" height="52" fill="rgb(246,243,240)" stroke="#fff" stroke-width="1"/>
+<text x="148" y="360" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.07</text>
+<rect x="174" y="330" width="52" height="52" fill="rgb(244,246,250)" stroke="#fff" stroke-width="1"/>
+<text x="200" y="360" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.06</text>
+<rect x="226" y="330" width="52" height="52" fill="rgb(248,246,244)" stroke="#fff" stroke-width="1"/>
+<text x="252" y="360" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.05</text>
+<rect x="278" y="330" width="52" height="52" fill="rgb(195,205,227)" stroke="#fff" stroke-width="1"/>
+<text x="304" y="360" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">-0.32</text>
+<rect x="330" y="330" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+<rect x="382" y="330" width="52" height="52" fill="rgb(245,247,250)" stroke="#fff" stroke-width="1"/>
+<text x="408" y="360" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.05</text>
+<rect x="434" y="330" width="52" height="52" fill="rgb(252,251,251)" stroke="#fff" stroke-width="1"/>
+<text x="460" y="360" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.02</text>
+<rect x="486" y="330" width="52" height="52" fill="rgb(240,242,248)" stroke="#fff" stroke-width="1"/>
+<text x="512" y="360" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.08</text>
+<text x="64" y="412" text-anchor="end" font-size="9" fill="#444">Phrases</text>
+<rect x="70" y="382" width="52" height="52" fill="rgb(252,253,254)" stroke="#fff" stroke-width="1"/>
+<text x="96" y="412" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.01</text>
+<rect x="122" y="382" width="52" height="52" fill="rgb(182,194,221)" stroke="#fff" stroke-width="1"/>
+<text x="148" y="412" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">-0.39</text>
+<rect x="174" y="382" width="52" height="52" fill="rgb(160,123,96)" stroke="#fff" stroke-width="1"/>
+<text x="200" y="412" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">0.81</text>
+<rect x="226" y="382" width="52" height="52" fill="rgb(226,214,206)" stroke="#fff" stroke-width="1"/>
+<text x="252" y="412" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.25</text>
+<rect x="278" y="382" width="52" height="52" fill="rgb(213,220,236)" stroke="#fff" stroke-width="1"/>
+<text x="304" y="412" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.22</text>
+<rect x="330" y="382" width="52" height="52" fill="rgb(245,247,250)" stroke="#fff" stroke-width="1"/>
+<text x="356" y="412" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.05</text>
+<rect x="382" y="382" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+<rect x="434" y="382" width="52" height="52" fill="rgb(246,248,251)" stroke="#fff" stroke-width="1"/>
+<text x="460" y="412" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.04</text>
+<rect x="486" y="382" width="52" height="52" fill="rgb(229,220,212)" stroke="#fff" stroke-width="1"/>
+<text x="512" y="412" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.22</text>
+<text x="64" y="464" text-anchor="end" font-size="9" fill="#444">MelDens</text>
+<rect x="70" y="434" width="52" height="52" fill="rgb(250,249,248)" stroke="#fff" stroke-width="1"/>
+<text x="96" y="464" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.04</text>
+<rect x="122" y="434" width="52" height="52" fill="rgb(248,246,244)" stroke="#fff" stroke-width="1"/>
+<text x="148" y="464" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.05</text>
+<rect x="174" y="434" width="52" height="52" fill="rgb(253,252,251)" stroke="#fff" stroke-width="1"/>
+<text x="200" y="464" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.02</text>
+<rect x="226" y="434" width="52" height="52" fill="rgb(243,238,235)" stroke="#fff" stroke-width="1"/>
+<text x="252" y="464" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.10</text>
+<rect x="278" y="434" width="52" height="52" fill="rgb(252,251,250)" stroke="#fff" stroke-width="1"/>
+<text x="304" y="464" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.02</text>
+<rect x="330" y="434" width="52" height="52" fill="rgb(252,251,251)" stroke="#fff" stroke-width="1"/>
+<text x="356" y="464" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.02</text>
+<rect x="382" y="434" width="52" height="52" fill="rgb(246,248,251)" stroke="#fff" stroke-width="1"/>
+<text x="408" y="464" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.04</text>
+<rect x="434" y="434" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+<rect x="486" y="434" width="52" height="52" fill="rgb(253,253,254)" stroke="#fff" stroke-width="1"/>
+<text x="512" y="464" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.01</text>
+<text x="64" y="516" text-anchor="end" font-size="9" fill="#444">LockCorr</text>
+<rect x="70" y="486" width="52" height="52" fill="rgb(175,188,218)" stroke="#fff" stroke-width="1"/>
+<text x="96" y="516" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">-0.43</text>
+<rect x="122" y="486" width="52" height="52" fill="rgb(193,203,226)" stroke="#fff" stroke-width="1"/>
+<text x="148" y="516" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">-0.33</text>
+<rect x="174" y="486" width="52" height="52" fill="rgb(247,244,242)" stroke="#fff" stroke-width="1"/>
+<text x="200" y="516" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.07</text>
+<rect x="226" y="486" width="52" height="52" fill="rgb(254,254,254)" stroke="#fff" stroke-width="1"/>
+<text x="252" y="516" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.00</text>
+<rect x="278" y="486" width="52" height="52" fill="rgb(188,199,224)" stroke="#fff" stroke-width="1"/>
+<text x="304" y="516" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">-0.36</text>
+<rect x="330" y="486" width="52" height="52" fill="rgb(240,242,248)" stroke="#fff" stroke-width="1"/>
+<text x="356" y="516" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.08</text>
+<rect x="382" y="486" width="52" height="52" fill="rgb(229,220,212)" stroke="#fff" stroke-width="1"/>
+<text x="408" y="516" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">0.22</text>
+<rect x="434" y="486" width="52" height="52" fill="rgb(253,253,254)" stroke="#fff" stroke-width="1"/>
+<text x="460" y="516" text-anchor="middle" font-size="10" fill="#333" font-weight="normal">-0.01</text>
+<rect x="486" y="486" width="52" height="52" fill="#d0c8b8" stroke="#fff" stroke-width="1"/>
+</svg>
+</div>
+<div class="finding-card">
+<div class="finding-label">Key Finding</div>
+    <p>The strongest coupling in the matrix is <strong>Length &harr; Phrases</strong>
+    (<em>r</em> &asymp; 0.82) &mdash; these are nearly redundant dimensions.
+    Starting pitch and lock-in correlation show a moderate negative relationship
+    (<em>r</em> &asymp; &minus;0.36), suggesting melodies that start further from
+    the final have harder-to-classify openings.</p>
+</div>
+</section>
+<section id="sec-validation">
+<h2>9. Algorithm Validation</h2>
+    <p>During the analysis process, a critical defect was identified in the
+    corpus-level lock-in algorithm that rendered all lock-in measurements
+    meaningless. This section documents the defect, its correction, and the
+    resulting impact on the analysis.</p>
+<h3>9.1 The Defect: Unanimity Criterion</h3>
+<div class="finding-card validation-before">
+<div class="finding-label">Original (Defective) Algorithm</div>
+    <p>The original lock-in criterion required <strong>every single melody</strong>
+    in the corpus to have the target mode achieve the highest correlation at window
+    size <em>w</em> (<code>targetAlwaysWins = true</code>). With hundreds of
+    melodies per mode, this is statistically impossible: there will always be some
+    melodies whose opening notes happen to correlate better with a different mode's
+    profile. This is analogous to requiring a classifier to have 100% accuracy.</p>
+    <p><strong>Result:</strong> Lock-in = 30 for all eight modes. No differentiation.
+    Every mode appeared to require the maximum window, making all downstream analyses
+    (including the percentage-length report) meaningless.</p>
+</div>
+<h3>9.2 The Fix: Aggregate Discrimination with Win Margin</h3>
+<div class="finding-card validation-after">
+<div class="finding-label">Corrected Algorithm</div>
+    <p>The corrected algorithm computes the <strong>mean correlation</strong> between
+    all target-mode melodies and <em>each</em> mode's reference profile at window
+    size <em>w</em>. Lock-in occurs when the target mode's mean <em>r</em> exceeds
+    every competing mode's mean by at least
+    <strong>0.05</strong>
+    (the win margin threshold), with a noise floor of <em>r</em> &ge; 0.30.</p>
+    <p>This measures aggregate discriminability: the distributional signal averaged
+    across the corpus, not the impossible requirement that every individual melody
+    be correctly classified. The approach is consistent with how the
+    Krumhansl&ndash;Schmuckler algorithm is evaluated in the literature (Temperley,
+    2007) &mdash; by aggregate performance, not unanimity.</p>
+</div>
+<h3>9.3 Impact</h3>
+    <p>The correction produced differentiated lock-in values for the first time:</p>
+    <table style="width:auto;">
+    <thead><tr><th>Mode</th><th class="num">Before (defective)</th><th class="num">After (corrected)</th></tr></thead>
+    <tbody>
+    <tr><td>1 Protus auth.</td><td class="num">30</td><td class="num lockin-val">15</td></tr>
+    <tr><td>2 Protus plag.</td><td class="num">30</td><td class="num">30</td></tr>
+    <tr><td>3 Deuterus auth.</td><td class="num">30</td><td class="num lockin-val">7</td></tr>
+    <tr><td>4 Deuterus plag.</td><td class="num">30</td><td class="num">30</td></tr>
+    <tr><td>5 Tritus auth.</td><td class="num">30</td><td class="num">30</td></tr>
+    <tr><td>6 Tritus plag.</td><td class="num">30</td><td class="num lockin-val">1</td></tr>
+    <tr><td>7 Tetrardus auth.</td><td class="num">30</td><td class="num lockin-val">10</td></tr>
+    <tr><td>8 Tetrardus plag.</td><td class="num">30</td><td class="num lockin-val">20</td></tr>
+    </tbody></table>
+
+    <p>Five of eight modes now show distinct lock-in windows, and the pattern aligns
+    with musicological expectations: modes with distinctive pitch vocabularies (Mode 3
+    Phrygian, Mode 6 Hypolydian) lock in earliest, while modes sharing a final with
+    a more distinctive partner (Modes 2, 4, 5) remain undiscriminated.</p>
+<h3>9.4 Verification of Unaffected Components</h3>
+    <p>The following components were audited and confirmed correct:</p>
+    <ul>
+        <li><strong>Pearson correlation</strong> &mdash; correctly handles sparse
+            distributions over their key union.</li>
+        <li><strong>Pitch extraction</strong> (<code>CantusPitchExtractor</code>)
+            &mdash; correct Volpiano character mapping including skipped 'i' and
+            low pitches 8/9.</li>
+        <li><strong>Reference profile construction</strong> &mdash; correct normalized
+            histogram aggregation.</li>
+        <li><strong>Per-melody lock-in</strong> (<code>ScorePartialIncipit</code>)
+            &mdash; operates on individual melodies; unaffected by the corpus-level
+            defect. All per-melody findings in this report are valid.</li>
+        <li><strong>Phrase segmenter</strong> (<code>CorpusPhraseSegmenter</code>)
+            &mdash; separate subsystem; unaffected.</li>
+    </ul>
+</section>
+<section id="sec-synthesis">
+<h2>10. Synthesis &amp; Conclusions</h2>
+<h3>10.1 The Discriminability Hierarchy</h3>
+    <p>The eight church modes form a clear discriminability hierarchy based on
+    how quickly their incipits establish modal identity. From the corpus of
+    655 melodies:</p>
+<ol>
+<li><strong>Mode 6</strong> (Tritus plag.): locks in at <strong>1 notes</strong> (N = 15)</li>
+<li><strong>Mode 3</strong> (Deuterus auth.): locks in at <strong>7 notes</strong> (N = 74)</li>
+<li><strong>Mode 7</strong> (Tetrardus auth.): locks in at <strong>10 notes</strong> (N = 84)</li>
+<li><strong>Mode 1</strong> (Protus auth.): locks in at <strong>15 notes</strong> (N = 221)</li>
+<li><strong>Mode 8</strong> (Tetrardus plag.): locks in at <strong>20 notes</strong> (N = 106)</li>
+<li><strong>Mode 2</strong> (Protus plag.): <em>never discriminated</em> (window = 30) (N = 63)</li>
+<li><strong>Mode 4</strong> (Deuterus plag.): <em>never discriminated</em> (window = 30) (N = 56)</li>
+<li><strong>Mode 5</strong> (Tritus auth.): <em>never discriminated</em> (window = 30) (N = 36)</li>
+</ol>
+<h3>10.2 The Maneria Effect</h3>
+    <p>The three undiscriminated modes (2, 4, 5) are all the <em>subordinate</em>
+    partner in their <em>maneria</em> pairing. The highest cross-mode confusion
+    is between <strong>Mode 2</strong> and <strong>Mode 4</strong>
+    (<em>r</em> = 0.95). Authentic&ndash;plagal pairs sharing a final
+    naturally have overlapping pitch-class distributions since both modes emphasise
+    the same final and share much of the same gamut. The pitch-class profile alone
+    cannot distinguish them; <strong>ambitus</strong> (the range above and below
+    the final) is the distinguishing feature, and it requires a different analytical
+    approach (e.g., range tracking rather than frequency counting).</p>
+<h3>10.3 What Drives Early Lock-In?</h3>
+    <p>The cross-dimensional analysis reveals that per-melody lock-in is
+    <strong>not predicted by melody length, ambitus, phrase count, or melismatic
+    density</strong>. These negligible correlations (all |<em>r</em>| &lt; 0.07)
+    mean that whether a melody locks in early or late depends entirely on
+    <em>which specific pitches</em> it opens with, not on any structural feature
+    of the melody as a whole.</p>
+
+    <p>The one meaningful correlate is lock-in correlation
+    (<em>r</em> &asymp; &minus;0.43): melodies that lock in early achieve stronger
+    final correlations. This is a self-reinforcing pattern &mdash; melodies that open
+    with the mode's characteristic pitches continue to accumulate evidence for
+    the correct mode.</p>
+
+    <p>At the per-melody level, 271 of 655 melodies
+    (41.4%) never achieved lock-in.
+    This is not a failure of the algorithm but a genuine property of the
+    repertoire: many chant melodies, especially in the less distinctive modes,
+    have opening gestures that are modally ambiguous.</p>
+<h3>10.4 Implications for the Stochastic Generator</h3>
+    <p>These findings directly inform the stochastic chant generator:</p>
+    <ul>
+        <li><strong>Mode 6</strong> incipits can be generated freely &mdash; the
+            mode's pitch distribution is self-identifying from the first note.</li>
+        <li><strong>Mode 3</strong> incipits benefit from the unique half-step
+            above the E final; the generator should favour E and F early.</li>
+        <li><strong>Modes 5 and 7</strong> need the most aggressive pitch-steering
+            via <code>EvaluateCandidateDegree</code> to achieve early modal clarity.</li>
+        <li><strong>Modes 2, 4, 5</strong> cannot be distinguished by pitch-class
+            distribution alone. The generator should use ambitus constraints
+            (plagal range for Mode 2/4, authentic range for Mode 1/3) rather than
+            relying on the incipit scoring model for these modes.</li>
+    </ul>
+</section>
+<section id="sec-references">
+<h2>11. References</h2>
+    <div class="ref-item">
+        <span class="authors">Cohen, J.</span> (1988).
+        <em>Statistical Power Analysis for the Behavioral Sciences</em> (2nd ed.).
+        Lawrence Erlbaum Associates.
+        &mdash; Establishes conventional thresholds for correlation strength.
+    </div>
+
+    <div class="ref-item">
+        <span class="authors">Huron, D.</span> (2006).
+        <em>Sweet Anticipation: Music and the Psychology of Expectation</em>.
+        MIT Press.
+        &mdash; Discusses statistical regularities in melodic distributions.
+    </div>
+
+    <div class="ref-item">
+        <span class="authors">Krumhansl, C. L.</span> (1990).
+        <em>Cognitive Foundations of Musical Pitch</em>.
+        Oxford University Press.
+        &mdash; Foundational work establishing key profiles from probe-tone
+        experiments. The key-finding algorithm is the direct ancestor of the
+        technique used in this analysis.
+    </div>
+
+    <div class="ref-item">
+        <span class="authors">Temperley, D.</span> (2007).
+        <em>Music and Probability</em>.
+        MIT Press.
+        &mdash; Refines the Krumhansl&ndash;Schmuckler algorithm and provides
+        the computational framework adapted for modal identification.
+    </div>
+
+    <div class="ref-item">
+        <span class="authors">Lacoste, D.</span> (2012&ndash;present).
+        Cantus Index &amp; Cantus Database.
+        <em>https://cantus.uwaterloo.ca/</em>
+        &mdash; Primary source of Volpiano-encoded chant transcriptions.
+    </div>
+</section>
+</main>
+<footer>
+<p>Zylaphon2025 &middot; Modal Incipit Lock-In Analysis &middot; Comprehensive Corpus Report</p>
+</footer>
+</body>
+</html>

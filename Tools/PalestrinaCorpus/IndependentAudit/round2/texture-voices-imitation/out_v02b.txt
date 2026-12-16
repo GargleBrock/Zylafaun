@@ -1,0 +1,7 @@
+sounding ticks 92209728
+  R1_run<=192                              n= 13644  span 46.62%  net triad 41.37%  median 14 q  motet 23
+  R11_each_slice<=192                      n= 14705  span 58.09%  net triad 47.31%  median 14 q  motet 28
+  R12_run<=192_gap_passes                  n= 13592  span 46.75%  net triad 41.50%  median 14 q  motet 23
+  R15_run<=192_count_only_T_slices>=2      n= 13644  span 46.62%  net triad 41.37%  median 14 q  motet 23
+motet strict T runs: ge1536=15, ge3072=4, ge768=47, runs=139
+motet-explanation arithmetic: blocks 9,026 - 15 + 4 = 9015 (doc 9,015); semibreve runs 24,532 - 47 + 15 = 24500 (doc 24,499); tolerant 13,644 - 23 + 13 = 13634 (doc 13,635)

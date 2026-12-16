@@ -1,0 +1,40 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.ImportedVoicesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Voices from the MIDI file"
+        CornerButtonMode="AcceptCancel"
+        SizeToContent="WidthAndHeight"
+        MaxHeight="900"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+
+    <!--
+        D411, its first amendment, D412's first amendment and D407 (his rulings 2026-10-25 and
+        2026-10-26), pared down by D411's third amendment (2026-10-28): shown as a MIDI file is
+        opened, before the piece opens, the file's name after the title. One row per voice: its
+        MIDI channel; the General MIDI sound number the file selects for it, the sound's name in
+        its tooltip; a text box for its instrument, whose text becomes both the voice's name and
+        its instrument's name, starting with the file's track name; and a drop list for the key
+        its instrument is in, starting at the key the track's name states, C otherwise. The
+        green check writes each row; the
+        red X keeps the import's names and gives no voice an instrument. The rows are built in
+        the code-behind from the import's result.
+    -->
+    <dialogs:DialogLiteWindow.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="Black"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+            <Setter Property="CaretBrush" Value="#FFFFFF"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="4,1"/>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid x:Name="Table" Margin="6,4,6,6"/>
+    </ScrollViewer>
+</dialogs:DialogLiteWindow>

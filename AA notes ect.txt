@@ -1,0 +1,84 @@
+﻿Do not generate summary documents unless requested:
+Do not generate code unless my prompt ends with >> 
+A prompt that ends with >> indicates I want code generated.
+If a prompt does not end with >> , respond with analysss or discussion only.
+The enter key  in the prompt window should NOT activvate the prompt, only the submit button should do that.
+
+
+
+In the front-on view, the left-to-right, x,  axis is time.  
+This time domain runs from the beginning of the composition to the end. 
+The root node is always the composition, and it runs the entire length of the composition. 
+So its width should  run the entire length of the composition left to right. 
+There should be a scale below the root node running left to right with measure numbers
+
+
+
+No readable text between the title and "Generators write dir..."
+Background is white
+
+limit the virtical zoom to a range of 4 to 12 pixels. Dont show units, just the zoom slider.
+The default zoom is 4 pixels per semitone, the roll is fixed to its  top position.
+if the piano roll full pitch range won't fit in the window, scroll the vertical view to best fit 
+note and rest events that fall within its time.
+
+Make the paino roll graph black note pitch rows darker than white note pitch rows.
+We will need a Composition Definition/Initialization dialog.
+     Manual Channel Initialization will not be simple and will need its own dialog
+     and will be opened from the Composition Definition/Initialization dialog. 
+     Only implement a blank window as a stub for this until we get to that later.
+
+
+Below the surface channels which map to score and midi, 
+    lie the deep structure channels that generate the surface structures. 
+At the deepeset level are abstractions that apply to all surface events such tempo. musical Mode and 
+    other general specifications 
+Above that might be the level that specifies the structural aspects, sectional data and secetion level
+And above that phrase structure modulations and their tonal centers and cadences. Etc
+
+
+We will have a channel initialization dialog as antecedent to generation. This will include
+  selecting the deep structure channels to be used in generation
+  setting their initial parameters
+  selecting the surface channels to be used
+  mapping deep structure channels to surface channels
+  setting initial parameters for surface channels
+
+
+ For the pianorolleditorview (hence forth, PREV) 
+ 
+ Notes are displayed as the standared pianoroll rectangle on horizontal time vs vertical pitch grid.
+ 
+ The PREV will have modes of display. 
+
+ Mode 1 the Composition view; here all notes have exact metric lengths and fall on exact metric boundaries.
+ Rest events are displayed as open rectangles on the same grid. The rest outlines are light grey if 
+     artifact/filler rests, white otherwise. 
+ Left mouse select and hold allows for moving notes vertically in pitch. 
+     Horizontal movement is context dependent
+ A single left click on a note will select it, and a double left click will open its properties editor menu.
+     First editor menu option will be to open the note's note properties editor.
+     Below that will be options for viewing and editing each of its active deepstructure components.
+ 
+ Mode 2 the Performance view which displays in midi ticks time as is standard. Editing in this mode edits
+ only performance data. Rest events are not displayed.
+
+  
+ a second left click will open its properties editor menu.
+ 
+ First editor menu option will be to open the note's note properties editor.
+ Below that will be options for viewing and editing each of its active deepstructure components.
+
+
+
+ For composing we use 1 * 2 * 4 * 8  * 16 * 32 *  64 * 128 *  3 * 5 * 7 * 11 * 13 * 17 * 19 * 23 Chronons = 1 whole note.
+ ZyNote lengths are specified both in Chronons and in standard metric note lengths.
+
+
+
+ •	Multi-event undo (box select and drag).
+•	Additional actions (delete, insert, duration changes, move to channel, etc.).
+•	Command bindings and menu items enabled/disabled based on CanUndo/CanRedo.
+
+The pianoroll needs to be able to zoom out to show the whole composition.
+At present cant fit more than 14 measures.

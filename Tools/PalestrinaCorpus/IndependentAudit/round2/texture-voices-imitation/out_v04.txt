@@ -1,0 +1,52 @@
+ranks shared by two voice names within a movement: 0
+
+== GAP tolerance 0 ticks ==
+dyad transitions 1162961 (doc 1,162,935); re-struck dyads not counted 107060; oblique 735936 = 63.28% (doc 63.3); both-moved 427025 (doc 426,797)
+contrary 241310 = 56.51% (doc 56.5); similar 185715 = 43.49%
+  same     par3  28009 6.56% (doc 6.6) | par6   7934 1.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel 139604 32.69% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  exact    par3  28009 6.56% (doc 6.6) | par6   7934 1.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel 139604 32.69% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  generic  par3  81224 19.02% (doc 6.6) | par6  20767 4.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel  73556 17.23% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  chains of parallel 3rds/6ths (doc 2,422: 2x2,091 3x255 4x69 5x6 one of 6+, max 7)
+    same     oblique_breaks  total   2462 : 2x2128 3x255 4x71 5x7 7x1
+    same     oblique_passes  total   3176 : 2x2733 3x344 4x87 5x10 6x1 7x1
+    same     same_kind_only  total   2451 : 2x2117 3x255 4x71 5x7 7x1
+    exact    oblique_breaks  total   2462 : 2x2128 3x255 4x71 5x7 7x1
+    exact    oblique_passes  total   3176 : 2x2733 3x344 4x87 5x10 6x1 7x1
+    exact    same_kind_only  total   2451 : 2x2117 3x255 4x71 5x7 7x1
+    generic  oblique_breaks  total  19829 : 2x11949 3x3686 4x2126 5x923 6x499 7x323 8x151 9x92 10x30 11x21 12x15 13x9 16x2 17x1 21x1 22x1
+    generic  oblique_passes  total  22158 : 2x12489 3x4478 4x2567 5x1152 6x646 7x381 8x198 9x117 10x52 11x32 12x16 13x12 14x4 15x3 16x3 17x3 18x2 21x1 22x2
+    generic  same_kind_only  total  19792 : 2x11932 3x3670 4x2125 5x924 6x498 7x321 8x152 9x90 10x30 11x21 12x15 13x9 16x2 17x1 21x1 22x1
+
+== GAP tolerance 96 ticks ==
+dyad transitions 1162961 (doc 1,162,935); re-struck dyads not counted 107060; oblique 735936 = 63.28% (doc 63.3); both-moved 427025 (doc 426,797)
+contrary 241310 = 56.51% (doc 56.5); similar 185715 = 43.49%
+  same     par3  28009 6.56% (doc 6.6) | par6   7934 1.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel 139604 32.69% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  exact    par3  28009 6.56% (doc 6.6) | par6   7934 1.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel 139604 32.69% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  generic  par3  81224 19.02% (doc 6.6) | par6  20767 4.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel  73556 17.23% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  chains of parallel 3rds/6ths (doc 2,422: 2x2,091 3x255 4x69 5x6 one of 6+, max 7)
+    same     oblique_breaks  total   2462 : 2x2128 3x255 4x71 5x7 7x1
+    same     oblique_passes  total   3176 : 2x2733 3x344 4x87 5x10 6x1 7x1
+    same     same_kind_only  total   2451 : 2x2117 3x255 4x71 5x7 7x1
+    exact    oblique_breaks  total   2462 : 2x2128 3x255 4x71 5x7 7x1
+    exact    oblique_passes  total   3176 : 2x2733 3x344 4x87 5x10 6x1 7x1
+    exact    same_kind_only  total   2451 : 2x2117 3x255 4x71 5x7 7x1
+    generic  oblique_breaks  total  19829 : 2x11949 3x3686 4x2126 5x923 6x499 7x323 8x151 9x92 10x30 11x21 12x15 13x9 16x2 17x1 21x1 22x1
+    generic  oblique_passes  total  22158 : 2x12489 3x4478 4x2567 5x1152 6x646 7x381 8x198 9x117 10x52 11x32 12x16 13x12 14x4 15x3 16x3 17x3 18x2 21x1 22x2
+    generic  same_kind_only  total  19792 : 2x11932 3x3670 4x2125 5x924 6x498 7x321 8x152 9x90 10x30 11x21 12x15 13x9 16x2 17x1 21x1 22x1
+
+== GAP tolerance 191 ticks ==
+dyad transitions 1162961 (doc 1,162,935); re-struck dyads not counted 107060; oblique 735936 = 63.28% (doc 63.3); both-moved 427025 (doc 426,797)
+contrary 241310 = 56.51% (doc 56.5); similar 185715 = 43.49%
+  same     par3  28009 6.56% (doc 6.6) | par6   7934 1.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel 139604 32.69% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  exact    par3  28009 6.56% (doc 6.6) | par6   7934 1.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel 139604 32.69% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  generic  par3  81224 19.02% (doc 6.6) | par6  20767 4.86% (doc 1.9) | par4   9906 2.32% (doc 2.3) | similar non-parallel  73556 17.23% (doc 32.7) | p5 76 p8 76 (doc 76/76) unison 110 (doc 110)
+  chains of parallel 3rds/6ths (doc 2,422: 2x2,091 3x255 4x69 5x6 one of 6+, max 7)
+    same     oblique_breaks  total   2462 : 2x2128 3x255 4x71 5x7 7x1
+    same     oblique_passes  total   3176 : 2x2733 3x344 4x87 5x10 6x1 7x1
+    same     same_kind_only  total   2451 : 2x2117 3x255 4x71 5x7 7x1
+    exact    oblique_breaks  total   2462 : 2x2128 3x255 4x71 5x7 7x1
+    exact    oblique_passes  total   3176 : 2x2733 3x344 4x87 5x10 6x1 7x1
+    exact    same_kind_only  total   2451 : 2x2117 3x255 4x71 5x7 7x1
+    generic  oblique_breaks  total  19829 : 2x11949 3x3686 4x2126 5x923 6x499 7x323 8x151 9x92 10x30 11x21 12x15 13x9 16x2 17x1 21x1 22x1
+    generic  oblique_passes  total  22158 : 2x12489 3x4478 4x2567 5x1152 6x646 7x381 8x198 9x117 10x52 11x32 12x16 13x12 14x4 15x3 16x3 17x3 18x2 21x1 22x2
+    generic  same_kind_only  total  19792 : 2x11932 3x3670 4x2125 5x924 6x498 7x321 8x152 9x90 10x30 11x21 12x15 13x9 16x2 17x1 21x1 22x1

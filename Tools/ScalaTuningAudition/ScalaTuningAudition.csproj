@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ScalaTuningAudition</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Tool project should not compile app UI markup even if opened outside the solution -->
+    <Compile Remove="..\..\Views\**" />
+    <Page Remove="..\..\Views\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Zylafaun.csproj" />
+  </ItemGroup>
+
+  <!--
+    NFluidsynth's P/Invoke asks the operating system for a module named
+    "fluidsynth", but the library ships as libfluidsynth-3.dll. The app project
+    solves this by copying an alias next to its own exe; a tool project has its own
+    output folder and needs the same copy, or every FluidSynth call fails here while
+    working perfectly in the app.
+  -->
+  <Target Name="CopyFluidSynthImportAlias" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\..\lib\FluidSynth\libfluidsynth-3.dll"
+          DestinationFiles="$(TargetDir)fluidsynth.dll"
+          SkipUnchangedFiles="true"
+          Condition="Exists('$(MSBuildProjectDirectory)\..\..\lib\FluidSynth\libfluidsynth-3.dll')" />
+  </Target>
+</Project>

@@ -1,0 +1,509 @@
+<UserControl x:Class="Zylafaun.Views.AssetExplorer"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:Zylafaun.Views"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="500" d:DesignWidth="700"
+             Background="#FF252526">
+    <UserControl.Resources>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+        <local:AssetGroupCountConverter x:Key="AssetCountConverter"/>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFDCDCDC"/>
+        </Style>
+
+        <!-- Group header style -->
+        <Style x:Key="GroupHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#FF007ACC"/>
+            <Setter Property="Margin" Value="4,8,0,2"/>
+        </Style>
+
+        <!-- Asset item style -->
+        <Style x:Key="AssetItemStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFDCDCDC"/>
+            <Setter Property="Margin" Value="12,2,4,2"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- ListBox dark style -->
+        <Style x:Key="DarkListBoxStyle" TargetType="ListBox">
+            <Setter Property="Background" Value="#FF1E1E1E"/>
+            <Setter Property="Foreground" Value="#FFDCDCDC"/>
+            <Setter Property="BorderBrush" Value="#FF3F3F46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- Expander style for collapsible group headers (system assets) -->
+        <Style x:Key="GroupExpanderStyle" TargetType="Expander">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFDCDCDC"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <DockPanel>
+                            <ToggleButton x:Name="HeaderSite"
+                                          DockPanel.Dock="Top"
+                                          IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          Cursor="Hand"
+                                          HorizontalContentAlignment="Stretch">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{TemplateBinding Background}" Padding="0,2">
+                                            <DockPanel LastChildFill="True">
+                                                <TextBlock x:Name="Arrow" Text="▸" DockPanel.Dock="Left"
+                                                           FontSize="10" Foreground="#FF808080"
+                                                           VerticalAlignment="Center" Margin="4,0,4,0"/>
+                                                <ContentPresenter VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Arrow" Property="Text" Value="▾"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#FF2A2A2E"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                                <ContentPresenter ContentSource="Header"/>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="ExpandSite" 
+                                              DockPanel.Dock="Bottom"
+                                              Visibility="Collapsed"/>
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Panel button style -->
+        <Style x:Key="PanelButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#FF3F3F46"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="2">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF555555"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF007ACC"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- The choose-an-asset strip. It exists only while an atom's Asset value
+             has a request outstanding; then double-clicking an asset below answers
+             the request instead of opening that asset's editor. Cancel is the way
+             out. The strip's background is swept teal-to-resting once when the
+             request arrives — the panel's announcement, without any blinking. -->
+        <Border x:Name="PickRequestStrip" Grid.Row="0"
+                Visibility="Collapsed"
+                Background="#FF2D2D30"
+                BorderBrush="#FF02D1D4" BorderThickness="0,0,0,1"
+                Padding="8,4">
+            <DockPanel>
+                <Button x:Name="PickRequestCancelButton" DockPanel.Dock="Right"
+                        Content="Cancel"
+                        Style="{StaticResource PanelButtonStyle}"
+                        Click="PickRequestCancelButton_Click"
+                        ToolTip="Stop choosing; the atom keeps whatever it had"/>
+                <!-- Wraps rather than trims: the panel is narrow and the symbol's
+                     name can be long, so the whole instruction must survive by
+                     taking a second line, not by losing its end. -->
+                <TextBlock x:Name="PickRequestText"
+                           Foreground="White" FontSize="11"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Symbolic hover preview: while the pointer rests on a lane holding an asset the
+             panel can show in symbolic form (today: a metric melody, drawn as its first
+             measure of notation), this popup floats just above that lane. Black on white,
+             a 1-pixel border in the app's highlight teal; clef, staff, and notes only.
+             It follows the pointer lane to lane and closes when the pointer reaches a lane
+             holding nothing displayable. Hit-test-invisible: it never traps the mouse. -->
+        <Popup x:Name="AssetPreviewPopup"
+               AllowsTransparency="True"
+               Placement="Custom"
+               PopupAnimation="None"
+               Focusable="False"
+               IsHitTestVisible="False">
+            <Border x:Name="AssetPreviewBox"
+                    Background="White"
+                    BorderBrush="{StaticResource MediumTeal}"
+                    BorderThickness="1"
+                    Padding="2,1"
+                    Width="150" Height="46"
+                    IsHitTestVisible="False">
+                <controls:VoiceStaffControl x:Name="AssetPreviewStaff"
+                                            NotationBrush="Black"
+                                            StaffLineBrush="Black"
+                                            ShowBeatLevelLines="False"
+                                            BeamNotes="True"
+                                            IsHitTestVisible="False"/>
+            </Border>
+        </Popup>
+
+        <!-- Vertically stacked content: Local on top, System on bottom -->
+        <ScrollViewer x:Name="AssetPanesScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      ScrollChanged="AssetPanes_ScrollChanged">
+            <StackPanel>
+
+                <!-- TOP SECTION: Composition (Local) Assets -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" 
+                               Text="Composition Assets" 
+                               FontSize="11" FontWeight="SemiBold"
+                               Foreground="#FF999999"
+                               Margin="8,6,8,2"/>
+
+                    <!-- Composition asset action buttons -->
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="8,2,8,4">
+                        <Button x:Name="BtnEditCompositionAsset"
+                                Content="Edit"
+                                Style="{StaticResource PanelButtonStyle}"
+                                Click="BtnEditCompositionAsset_Click"
+                                IsEnabled="False"
+                                ToolTip="Edit the selected composition asset"/>
+                        <Button x:Name="BtnRemoveCompositionAsset"
+                                Content="Remove"
+                                Style="{StaticResource PanelButtonStyle}"
+                                Click="BtnRemoveCompositionAsset_Click"
+                                IsEnabled="False"/>
+                        <Button x:Name="BtnCompositionExpandAll"
+                                Content="Expand All"
+                                Style="{StaticResource PanelButtonStyle}"
+                                Click="BtnCompositionExpandAll_Click"
+                                ToolTip="Expand all composition asset groups"/>
+                        <Button x:Name="BtnCompositionCollapseAll"
+                                Content="Collapse All"
+                                Style="{StaticResource PanelButtonStyle}"
+                                Click="BtnCompositionCollapseAll_Click"
+                                ToolTip="Collapse all composition asset groups"/>
+                    </StackPanel>
+
+                    <ListBox x:Name="CompositionAssetsList"
+                             Grid.Row="2"
+                             Style="{StaticResource DarkListBoxStyle}"
+                             Margin="4,0,4,4"
+                             MouseDoubleClick="CompositionAssetsList_MouseDoubleClick"
+                             SelectionChanged="CompositionAssetsList_SelectionChanged"
+                             MouseMove="AssetList_PreviewHover_MouseMove"
+                             MouseLeave="AssetList_PreviewHover_MouseLeave"
+                             PreviewMouseWheel="AssetList_PreviewHover_MouseWheel">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type GroupItem}">
+                                                    <Expander IsExpanded="False"
+                                                              Style="{StaticResource GroupExpanderStyle}">
+                                                        <Expander.Header>
+                                                            <TextBlock Text="{Binding Name}"
+                                                                       Style="{StaticResource GroupHeaderStyle}"/>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter Margin="0,0,0,4"/>
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="2">
+                                    <!-- The gear column. Collapsed in a lane with no generator-backed
+                                         asset; in a lane holding one, EVERY row shows it (empty on a
+                                         plain asset) so the names stand aligned. -->
+                                    <TextBlock x:Name="GearText"
+                                               Text="{Binding GeneratorGlyph}"
+                                               Width="20"
+                                               Margin="12,2,0,2"
+                                               FontSize="12"
+                                               Visibility="Collapsed"/>
+                                    <TextBlock x:Name="NameText"
+                                               Text="{Binding DisplayName}"
+                                               Style="{StaticResource AssetItemStyle}"/>
+                                    <TextBlock Text="{Binding Detail}"
+                                               Foreground="#FF808080"
+                                               Margin="6,2,0,2"
+                                               FontSize="11"/>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <!-- Synthetic "(empty)" row that keeps an empty lane visible -->
+                                    <DataTrigger Binding="{Binding IsPlaceholder}" Value="True">
+                                        <Setter TargetName="NameText" Property="Foreground" Value="#FF6E6E6E"/>
+                                        <Setter TargetName="NameText" Property="FontStyle" Value="Italic"/>
+                                    </DataTrigger>
+                                    <!-- The gear column takes over the name's 12px lane indent. -->
+                                    <DataTrigger Binding="{Binding AlignGeneratorColumn}" Value="True">
+                                        <Setter TargetName="GearText" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="NameText" Property="Margin" Value="0,2,4,2"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+
+                <!-- Separator -->
+                <Border Height="1" Background="#FF3F3F46" Margin="4,2"/>
+
+                <!-- BOTTOM SECTION: System (Global) Assets -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" 
+                               Text="System Assets" 
+                               FontSize="11" FontWeight="SemiBold"
+                               Foreground="#FF999999"
+                               Margin="8,6,8,2"/>
+
+                    <!-- System asset action buttons -->
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="8,2,8,4">
+                        <Button x:Name="BtnEditSystemAsset"
+                                Content="Edit"
+                                Style="{StaticResource PanelButtonStyle}"
+                                Click="BtnEditSystemAsset_Click"
+                                IsEnabled="False"
+                                ToolTip="Edit the selected system asset"/>
+                        <Button x:Name="BtnDeleteSystemAsset"
+                                Content="Delete"
+                                Style="{StaticResource PanelButtonStyle}"
+                                Click="BtnDeleteSystemAsset_Click"
+                                IsEnabled="False"
+                                ToolTip="Delete the selected system asset(s)"/>
+                        <Button x:Name="BtnSystemExpandAll"
+                                Content="Expand All"
+                                Style="{StaticResource PanelButtonStyle}"
+                                Click="BtnSystemExpandAll_Click"
+                                ToolTip="Expand all system asset groups"/>
+                        <Button x:Name="BtnSystemCollapseAll"
+                                Content="Collapse All"
+                                Style="{StaticResource PanelButtonStyle}"
+                                Click="BtnSystemCollapseAll_Click"
+                                ToolTip="Collapse all system asset groups"/>
+                    </StackPanel>
+
+                    <ListBox x:Name="SystemAssetsList"
+                             Grid.Row="2"
+                             Style="{StaticResource DarkListBoxStyle}"
+                             Margin="4,0,4,4"
+                             SelectionMode="Extended"
+                             AllowDrop="True"
+                             MouseDoubleClick="SystemAssetsList_MouseDoubleClick"
+                             SelectionChanged="SystemAssetsList_SelectionChanged"
+                             PreviewMouseLeftButtonDown="SystemAssetsList_PreviewMouseLeftButtonDown"
+                             MouseMove="SystemAssetsList_MouseMove"
+                             MouseLeave="AssetList_PreviewHover_MouseLeave"
+                             PreviewMouseWheel="AssetList_PreviewHover_MouseWheel">
+                        <ListBox.GroupStyle>
+                            <!-- Level 0: asset type (Meters / Cadences / Melodies) -->
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type GroupItem}">
+                                                    <Expander IsExpanded="False"
+                                                              Tag="Type"
+                                                              Loaded="GroupExpander_Loaded"
+                                                              Expanded="GroupExpander_ExpandChanged"
+                                                              Collapsed="GroupExpander_ExpandChanged"
+                                                              Style="{StaticResource GroupExpanderStyle}">
+                                                        <Expander.Header>
+                                                            <!-- Right-click to add a sub-folder; drop here to unfile -->
+                                                            <Border Background="Transparent"
+                                                                    HorizontalAlignment="Stretch"
+                                                                    AllowDrop="True"
+                                                                    DataContext="{Binding}"
+                                                                    DragOver="AssetHeader_DragOver"
+                                                                    Drop="CategoryHeader_Drop">
+                                                                <Border.ContextMenu>
+                                                                    <ContextMenu>
+                                                                        <MenuItem Header="New sub-folder…"
+                                                                                  Click="NewSubfolder_Click"
+                                                                                  Tag="{Binding Name}"/>
+                                                                    </ContextMenu>
+                                                                </Border.ContextMenu>
+                                                                <DockPanel LastChildFill="True">
+                                                                    <TextBlock DockPanel.Dock="Right"
+                                                                               Text="{Binding Converter={StaticResource AssetCountConverter}}"
+                                                                               Foreground="#FF808080"
+                                                                               FontSize="11"
+                                                                               VerticalAlignment="Center"
+                                                                               Margin="8,0,6,0"/>
+                                                                    <TextBlock Text="{Binding Name}"
+                                                                               Style="{StaticResource GroupHeaderStyle}"/>
+                                                                </DockPanel>
+                                                            </Border>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter Margin="0,0,0,4"/>
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                            <!-- Level 1: sub-folder (empty name = unfiled, shown inline) -->
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <!-- Default: a collapsible sub-folder with a drop-target header -->
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type GroupItem}">
+                                                    <Expander IsExpanded="True"
+                                                              Margin="14,0,0,0"
+                                                              Tag="Folder"
+                                                              Loaded="GroupExpander_Loaded"
+                                                              Expanded="GroupExpander_ExpandChanged"
+                                                              Collapsed="GroupExpander_ExpandChanged"
+                                                              Style="{StaticResource GroupExpanderStyle}">
+                                                        <Expander.Header>
+                                                            <!-- Same look as an asset-type header; drop here to file; right-click to delete -->
+                                                            <Border Background="Transparent"
+                                                                    HorizontalAlignment="Stretch"
+                                                                    AllowDrop="True"
+                                                                    DataContext="{Binding}"
+                                                                    DragOver="AssetHeader_DragOver"
+                                                                    Drop="FolderHeader_Drop">
+                                                                <Border.ContextMenu>
+                                                                    <ContextMenu>
+                                                                        <MenuItem Header="Delete"
+                                                                                  Click="DeleteSubfolder_Click"/>
+                                                                    </ContextMenu>
+                                                                </Border.ContextMenu>
+                                                                <DockPanel LastChildFill="True">
+                                                                    <TextBlock DockPanel.Dock="Right"
+                                                                               Text="{Binding Converter={StaticResource AssetCountConverter}}"
+                                                                               Foreground="#FF808080"
+                                                                               FontSize="11"
+                                                                               VerticalAlignment="Center"
+                                                                               Margin="8,0,6,0"/>
+                                                                    <TextBlock Text="{Binding Name}"
+                                                                               Style="{StaticResource GroupHeaderStyle}"/>
+                                                                </DockPanel>
+                                                            </Border>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter Margin="0,0,0,2"/>
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <!-- Unfiled bucket: no sub-folder chrome, items sit under the type -->
+                                            <DataTrigger Binding="{Binding Name}" Value="">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="{x:Type GroupItem}">
+                                                            <ItemsPresenter/>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="2">
+                                    <!-- The gear column. Collapsed in a lane with no generator-backed
+                                         asset; in a lane holding one, EVERY row shows it (empty on a
+                                         plain asset) so the names stand aligned. -->
+                                    <TextBlock x:Name="GearText"
+                                               Text="{Binding GeneratorGlyph}"
+                                               Width="20"
+                                               Margin="12,2,0,2"
+                                               FontSize="12"
+                                               Visibility="Collapsed"/>
+                                    <TextBlock x:Name="NameText"
+                                               Text="{Binding DisplayName}"
+                                               Style="{StaticResource AssetItemStyle}"/>
+                                    <TextBlock x:Name="DetailText"
+                                               Text="{Binding Detail}"
+                                               Foreground="#FF808080"
+                                               Margin="6,2,0,2"
+                                               FontSize="11"/>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <!-- Synthetic "(empty)" row for an empty sub-folder -->
+                                    <DataTrigger Binding="{Binding IsPlaceholder}" Value="True">
+                                        <Setter TargetName="NameText" Property="Foreground" Value="#FF6E6E6E"/>
+                                        <Setter TargetName="NameText" Property="FontStyle" Value="Italic"/>
+                                    </DataTrigger>
+                                    <!-- The gear column takes over the name's 12px lane indent. -->
+                                    <DataTrigger Binding="{Binding AlignGeneratorColumn}" Value="True">
+                                        <Setter TargetName="GearText" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="NameText" Property="Margin" Value="0,2,4,2"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

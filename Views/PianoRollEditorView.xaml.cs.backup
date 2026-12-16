@@ -1,0 +1,622 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using System.Windows.Input;
+using Zylaphon2025.Models;
+using Zylaphon2025.ViewModels;
+using Zylaphon2025.Services;
+
+namespace Zylaphon2025
+{
+ public partial class PianoRollEditorView : UserControl
+ {
+ private PianoRollViewModel? ViewModel => DataContext as PianoRollViewModel;
+
+ private DispatcherTimer? _playbackTimer;
+ private bool _isPlaying = false;
+ private long _playbackStartTicks =0;
+ private DateTime _playbackStartTime;
+
+ private readonly SimpleMidiPlayer _midiPlayer = new();
+
+ public PianoRollEditorView()
+ {
+ InitializeComponent();
+ DataContext = new PianoRollViewModel();
+ Loaded += PianoRollEditorView_Loaded;
+ 
+ // Subscribe to scroll changed if control is available after InitializeComponent
+ if (this.scrollViewerPianoRoll != null)
+ {
+ this.scrollViewerPianoRoll.ScrollChanged += ScrollViewerPianoRoll_ScrollChanged;
+ }
+ }
+
+ private void PianoRollEditorView_Loaded(object sender, RoutedEventArgs e)
+ {
+ // Initial draw of pitch rows and grid lines
+ DrawPianoKeys();
+ DrawPitchRowBackgrounds();
+ var vm = ViewModel;
+ if (vm?.Composition != null)
+ {
+ DrawGridLines();
+ }
+ }
+
+ private void BtnPlay_Click(object sender, RoutedEventArgs e)
+ {
+ if (ViewModel?.Composition == null) return;
+
+ if (_isPlaying)
+ {
+ StopPlayback();
+ SetPlayButtonGlyph("?");
+ }
+ else
+ {
+ StartPlayback();
+ SetPlayButtonGlyph("?");
+ }
+ }
+
+ private void StartPlayback()
+ {
+ if (ViewModel?.Composition == null) return;
+ _isPlaying = true;
+ _playbackStartTicks =0;
+ _playbackStartTime = DateTime.Now;
+
+ var cursor = FindName("playbackCursor") as Line;
+ if (cursor != null)
+ {
+ cursor.Visibility = Visibility.Visible;
+ }
+
+ _playbackTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+ _playbackTimer.Tick += PlaybackTimer_Tick;
+ _playbackTimer.Start();
+ }
+
+ private void StopPlayback()
+ {
+ _isPlaying = false;
+ _playbackTimer?.Stop();
+ _playbackTimer = null;
+ _midiPlayer.StopAll();
+
+ var cursor = FindName("playbackCursor") as Line;
+ if (cursor != null)
+ {
+ cursor.Visibility = Visibility.Collapsed;
+ }
+ }
+
+ private void PlaybackTimer_Tick(object? sender, EventArgs e)
+ {
+ if (!_isPlaying || ViewModel?.Composition == null) return;
+
+ int tempo = ViewModel.Composition.Tempo;
+ int ppq = ViewModel.Composition.TicksPerQuarterNote;
+
+ var elapsed = DateTime.Now - _playbackStartTime;
+ long currentTicks = (long)(elapsed.TotalSeconds * (tempo /60.0) * ppq) + _playbackStartTicks;
+
+ var cursor = FindName("playbackCursor") as Line;
+ if (cursor != null)
+ {
+ double x = currentTicks * ViewModel.PixelsPerTick;
+ cursor.X1 = x; cursor.X2 = x;
+ AutoScrollToCursor(x);
+ }
+
+ var timeDisplay = FindName("txtTimeDisplay") as TextBlock;
+ if (timeDisplay != null)
+ {
+ double currentSeconds = TicksToSeconds(currentTicks);
+ double totalSeconds = TicksToSeconds((long)ViewModel.Composition.TotalDuration);
+ timeDisplay.Text = $"{FormatTime(currentSeconds)} / {FormatTime(totalSeconds)}";
+ }
+
+ if (currentTicks >= ViewModel.Composition.TotalDuration)
+ {
+ StopPlayback();
+ SetPlayButtonGlyph("?");
+ }
+ }
+
+ private void AutoScrollToCursor(double cursorX)
+ {
+ if (scrollViewerPianoRoll == null) return;
+ double viewportWidth = scrollViewerPianoRoll.ViewportWidth;
+ double currentOffset = scrollViewerPianoRoll.HorizontalOffset;
+ double leftThird = currentOffset + (viewportWidth /3);
+ double rightThird = currentOffset + (2 * viewportWidth /3);
+
+ if (cursorX < leftThird || cursorX > rightThird)
+ {
+ double targetOffset = cursorX - (viewportWidth /2);
+ targetOffset = Math.Max(0, Math.Min(targetOffset, scrollViewerPianoRoll.ScrollableWidth));
+ scrollViewerPianoRoll.ScrollToHorizontalOffset(targetOffset);
+ }
+ }
+
+ private void BtnStop_Click(object sender, RoutedEventArgs e)
+ {
+ StopPlayback();
+ var timeDisplay = FindName("txtTimeDisplay") as TextBlock;
+ if (timeDisplay != null) timeDisplay.Text = "00:00 /00:00";
+ SetPlayButtonGlyph("?");
+ }
+
+ // Public API used by other views
+ public void SetExplorer(Explorer explorer)
+ {
+ if (ViewModel != null) ViewModel.Explorer = explorer;
+ }
+
+ public void LoadComposition(Composition composition)
+ {
+ // minimal behavior: assign composition to viewmodel
+ ViewModel.Composition = composition;
+ }
+
+ public void Clear()
+ {
+ // minimal clear: remove composition and reset time display
+ ViewModel.VisibleNotes.Clear();
+ ViewModel.Composition = null;
+ var timeDisplay = FindName("txtTimeDisplay") as TextBlock;
+ if (timeDisplay != null) timeDisplay.Text = "00:00 /00:00";
+ }
+
+ private double TicksToSeconds(long ticks)
+ {
+ if (ViewModel?.Composition == null) return 0.0;
+ int tempo = ViewModel.Composition.Tempo;
+ int ppq = ViewModel.Composition.TicksPerQuarterNote;
+ return (ticks / (double)ppq) * (60.0 / tempo);
+ }
+
+ private string FormatTime(double seconds)
+ {
+ int minutes = (int)(seconds /60);
+ int secs = (int)(seconds %60);
+ return $"{minutes:D2}:{secs:D2}";
+ }
+
+ private void SetPlayButtonGlyph(string glyph)
+ {
+ if (btnPlay == null) return;
+ if (btnPlay.Content is TextBlock tb) tb.Text = glyph;
+ else btnPlay.Content = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe UI Symbol"), FontSize =16, TextAlignment = TextAlignment.Center };
+ }
+
+ // Navigation handlers
+ private void BtnBegin_Click(object sender, RoutedEventArgs e) => SeekToTick(0);
+ private void BtnEnd_Click(object sender, RoutedEventArgs e)
+ {
+ if (ViewModel?.Composition == null) return;
+ SeekToTick(ViewModel.Composition.TotalDuration);
+ }
+
+ private void BtnNextMarker_Click(object sender, RoutedEventArgs e)
+ {
+ if (ViewModel?.Composition == null) return;
+ var next = FindNextSpanStartAfterCurrentTick();
+ if (next.HasValue) SeekToTick(next.Value);
+ }
+
+ private void BtnPrevMarker_Click(object sender, RoutedEventArgs e)
+ {
+ if (ViewModel?.Composition == null) return;
+ var prev = FindPreviousSpanStartBeforeCurrentTick();
+ if (prev.HasValue) SeekToTick(prev.Value);
+ }
+
+ private void SeekToTick(long tick)
+ {
+ StopPlayback();
+ var cursor = FindName("playbackCursor") as Line;
+ if (cursor != null)
+ {
+ double x = tick * ViewModel.PixelsPerTick;
+ cursor.X1 = x; cursor.X2 = x; cursor.Visibility = Visibility.Visible;
+ }
+
+ var timeDisplay = FindName("txtTimeDisplay") as TextBlock;
+ if (timeDisplay != null && ViewModel?.Composition != null)
+ {
+ double currentSeconds = TicksToSeconds(tick);
+ double totalSeconds = TicksToSeconds((long)ViewModel.Composition.TotalDuration);
+ timeDisplay.Text = $"{FormatTime(currentSeconds)} / {FormatTime(totalSeconds)}";
+ }
+ }
+
+ // Find next span start (prefer Composition.Spans). Fallback: advance4 measures.
+ private long? FindNextSpanStartAfterCurrentTick()
+ {
+ if (ViewModel?.Composition == null) return null;
+ long currentTick = GetCurrentTickPosition();
+
+ var spansProp = ViewModel.Composition.GetType().GetProperty("Spans");
+ if (spansProp != null)
+ {
+ var spans = spansProp.GetValue(ViewModel.Composition) as IEnumerable<Span>;
+ if (spans != null && spans.Any())
+ {
+ var candidate = spans.Where(s => s.StartTick > currentTick).OrderBy(s => s.StartTick).FirstOrDefault();
+ if (candidate != null) return candidate.StartTick;
+ }
+ }
+
+ // Fallback: jump forward by4 measures
+ var measures = ViewModel.Composition.Measures;
+ if (measures == null || measures.Count ==0) return null;
+
+ int currentIndex =0;
+ for (int i =0; i < measures.Count; i++)
+ {
+ if (measures[i].StartTime <= currentTick) currentIndex = i;
+ else break;
+ }
+
+ int targetIndex = Math.Min(currentIndex +4, measures.Count -1);
+ return measures[targetIndex].StartTime;
+ }
+
+ // Find previous span start (prefer Composition.Spans). Fallback: back4 measures.
+ private long? FindPreviousSpanStartBeforeCurrentTick()
+ {
+ if (ViewModel?.Composition == null) return null;
+ long currentTick = GetCurrentTickPosition();
+
+ var spansProp = ViewModel.Composition.GetType().GetProperty("Spans");
+ if (spansProp != null)
+ {
+ var spans = spansProp.GetValue(ViewModel.Composition) as IEnumerable<Span>;
+ if (spans != null && spans.Any())
+ {
+ var candidate = spans.Where(s => s.StartTick < currentTick).OrderByDescending(s => s.StartTick).FirstOrDefault();
+ if (candidate != null) return candidate.StartTick;
+ }
+ }
+
+ var measures = ViewModel.Composition.Measures;
+ if (measures == null || measures.Count ==0) return null;
+
+ int currentIndex =0;
+ for (int i =0; i < measures.Count; i++)
+ {
+ if (measures[i].StartTime <= currentTick) currentIndex = i;
+ else break;
+ }
+
+ int targetIndex = Math.Max(0, currentIndex -4);
+ return measures[targetIndex].StartTime;
+ }
+
+ /// <summary>
+ /// Returns current tick position based on playback state or cursor position.
+ /// </summary>
+ private long GetCurrentTickPosition()
+ {
+ if (ViewModel?.Composition == null) return 0L;
+
+ if (_isPlaying)
+ {
+ var elapsed = DateTime.Now - _playbackStartTime;
+ int tempo = ViewModel.Composition.Tempo;
+ int ppq = ViewModel.Composition.TicksPerQuarterNote;
+ long elapsedTicks = (long)(elapsed.TotalSeconds * (tempo /60.0) * ppq);
+ return _playbackStartTicks + elapsedTicks;
+ }
+
+ var cursor = this.FindName("playbackCursor") as Line;
+ if (cursor != null && ViewModel != null && ViewModel.PixelsPerTick >0)
+ {
+ return (long)Math.Round(cursor.X1 / ViewModel.PixelsPerTick);
+ }
+
+ return 0L;
+ }
+
+ // Minimal redraw helpers used by UI interactions.
+ // Full implementations exist elsewhere in the original code; these placeholders ensure the app compiles
+ // and performs a safe visual update when zoom/scroll shortcuts are used.
+ private void DrawPianoKeys()
+ {
+ // reuse pitch backgrounds drawing for visual consistency
+ DrawPitchRowBackgrounds();
+ }
+
+ private void DrawGridLines()
+ {
+ if (canvasGridLines == null || ViewModel?.Composition == null) return;
+ 
+ canvasGridLines.Children.Clear();
+
+ double canvasWidth = ViewModel.CanvasWidth;
+ if (scrollViewerPianoRoll != null && scrollViewerPianoRoll.ViewportWidth >0)
+ canvasWidth = Math.Max(canvasWidth, scrollViewerPianoRoll.ViewportWidth);
+ canvasWidth = Math.Max(canvasWidth,1920);
+
+ // Horizontal pitch grid lines
+ for (int pitch = ViewModel.MinPitch; pitch <= ViewModel.MaxPitch; pitch++)
+ {
+ double y = (ViewModel.MaxPitch - pitch) * ViewModel.PixelsPerSemitone;
+ var line = new Line
+ {
+ X1 =0,
+ X2 = canvasWidth,
+ Y1 = y,
+ Y2 = y,
+ Stroke = new SolidColorBrush(Color.FromRgb(60,60,60)),
+ StrokeThickness =0.5
+ };
+ canvasGridLines.Children.Add(line);
+ }
+
+ // Vertical measure lines
+ int measureCount = ViewModel.Composition.Measures?.Count ??0;
+ for (int i =0; i < measureCount; i++)
+ {
+ var measure = ViewModel.Composition.Measures[i];
+ double x = measure.StartTime * ViewModel.PixelsPerTick;
+
+ // Draw measure separator line inside content
+ var mainLine = new Line
+ {
+ X1 = x,
+ X2 = x,
+ Y1 =0,
+ Y2 = ViewModel.CanvasHeight,
+ Stroke = new SolidColorBrush(Color.FromRgb(100,100,100)),
+ StrokeThickness =1.0
+ };
+ canvasGridLines.Children.Add(mainLine);
+ }
+
+ // Force redraw
+ canvasGridLines.InvalidateVisual();
+ canvasGridLines.UpdateLayout();
+ 
+ // Populate fixed measure bar canvas with measure numbers and short markers
+ var measureBar = this.FindName("canvasMeasureBar") as Canvas;
+ var timeMarkerCanvas = this.FindName("canvasTimeMarkers") as Canvas;
+ if (measureBar != null && timeMarkerCanvas != null && ViewModel?.Composition != null)
+ {
+ measureBar.Children.Clear();
+ timeMarkerCanvas.Children.Clear();
+
+ foreach (var item in ViewModel.MeasureRenderItems)
+ {
+ // short top marker into timeMarkerCanvas
+ var topLine = new Line
+ {
+ X1 = item.X,
+ X2 = item.X,
+ Y1 =0,
+ Y2 =15,
+ Stroke = new SolidColorBrush(Color.FromRgb(2,209,212)),
+ StrokeThickness =1.2
+ };
+ timeMarkerCanvas.Children.Add(topLine);
+
+ // measure number in measureBar
+ var tb = new TextBlock
+ {
+ Text = item.MeasureNumber.ToString(),
+ Foreground = Brushes.Gray,
+ FontSize =12,
+ Tag = item.MeasureNumber,
+ Cursor = System.Windows.Input.Cursors.Hand,
+ Background = Brushes.Transparent,
+ Padding = new Thickness(2,0,2,0)
+ };
+ Canvas.SetLeft(tb, item.X +3);
+ Canvas.SetTop(tb,4);
+ tb.MouseLeftButtonDown += MeasureNumber_MouseLeftButtonDown;
+ tb.MouseEnter += (s, e) => { if (s is TextBlock t) t.Background = new SolidColorBrush(Color.FromArgb(40,255,255,255)); };
+ tb.MouseLeave += (s, e) => { if (s is TextBlock t) t.Background = Brushes.Transparent; };
+ measureBar.Children.Add(tb);
+ }
+
+ measureBar.InvalidateVisual();
+ measureBar.UpdateLayout();
+ timeMarkerCanvas.InvalidateVisual();
+ timeMarkerCanvas.UpdateLayout();
+ }
+ }
+
+ private void MeasureNumber_MouseLeftButtonDown(object? sender, System.Windows.Input.MouseButtonEventArgs e)
+ {
+ if (sender is TextBlock tb && tb.Tag is Measure measure)
+ {
+ var dlg = new MeasurePropertiesDialog(measure);
+ dlg.Owner = Window.GetWindow(this);
+ dlg.ShowDialog();
+ e.Handled = true;
+ }
+ }
+ 
+ private void DrawPitchRowBackgrounds()
+ {
+ if (canvasPitchBackgrounds == null || ViewModel == null) return;
+ canvasPitchBackgrounds.Children.Clear();
+
+ double width = ViewModel.CanvasWidth;
+ if (scrollViewerPianoRoll != null && scrollViewerPianoRoll.ViewportWidth >0)
+ width = Math.Max(width, scrollViewerPianoRoll.ViewportWidth);
+ width = Math.Max(width,1920);
+
+ bool[] blackKeyPattern = { false, true, false, true, false, false, true, false, true, false, true, false };
+
+ for (int pitch = ViewModel.MinPitch; pitch <= ViewModel.MaxPitch; pitch++)
+ {
+ int noteIndex = pitch %12;
+ bool isBlackKey = blackKeyPattern[noteIndex];
+ bool isCNote = noteIndex ==0;
+
+ double y = (ViewModel.MaxPitch - pitch) * ViewModel.PixelsPerSemitone;
+ double height = ViewModel.PixelsPerSemitone;
+
+ Color fillColor = isBlackKey ? Color.FromRgb(30,30,30) : Color.FromRgb(45,45,46);
+
+ var rect = new Rectangle
+ {
+ Width = width,
+ Height = height,
+ Fill = new SolidColorBrush(fillColor),
+ StrokeThickness =0
+ };
+ Canvas.SetLeft(rect,0);
+ Canvas.SetTop(rect, y);
+ canvasPitchBackgrounds.Children.Add(rect);
+
+ if (isCNote)
+ {
+ // Adaptive C line brightness
+ double zoomRange =12.0 -4.0;
+ double currentZoom = ViewModel.PixelsPerSemitone -4.0;
+ double zoomFactor = Math.Clamp(currentZoom / zoomRange,0.0,1.0);
+ byte grayValue = (byte)(64 + (191 * zoomFactor));
+ var bottomStroke = new Line
+ {
+ X1 =0,
+ X2 = width,
+ Y1 = y + height,
+ Y2 = y + height,
+ Stroke = new SolidColorBrush(Color.FromRgb(grayValue, grayValue, grayValue)),
+ StrokeThickness =1
+ };
+ canvasPitchBackgrounds.Children.Add(bottomStroke);
+ }
+ }
+
+ canvasPitchBackgrounds.InvalidateVisual();
+ canvasPitchBackgrounds.UpdateLayout();
+ }
+
+ private void ScrollViewerPianoRoll_ScrollChanged(object? sender, ScrollChangedEventArgs e)
+ {
+ // Sync horizontal position of time markers and measure bar
+ var timeMarkerCanvas = this.FindName("canvasTimeMarkers") as Canvas;
+ var measureBarCanvas = this.FindName("canvasMeasureBar") as Canvas;
+ if (timeMarkerCanvas != null && scrollViewerPianoRoll != null)
+ {
+ var tx = new TranslateTransform(-scrollViewerPianoRoll.HorizontalOffset,0);
+ timeMarkerCanvas.RenderTransform = tx;
+ }
+ if (measureBarCanvas != null && scrollViewerPianoRoll != null)
+ {
+ var tx2 = new TranslateTransform(-scrollViewerPianoRoll.HorizontalOffset,0);
+ measureBarCanvas.RenderTransform = tx2;
+ }
+ }
+
+ private void BtnHelp_Click(object sender, RoutedEventArgs e)
+ {
+ var helpWindow = new HelpWindow();
+ helpWindow.Owner = Window.GetWindow(this);
+ helpWindow.ShowDialog();
+ }
+
+ private void BtnRest_Click(object sender, RoutedEventArgs e)
+ {
+ Clear();
+ ViewModel.Explorer?.LogPianoRollEvent("Piano roll cleared via Reset button", PianoRollEventCategory.NoteOperation);
+ }
+
+ private void ScrollViewerPianoRoll_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+ {
+ if (ViewModel == null) return;
+
+ // W = horizontal zoom (pixels per quarter note)
+ if (Keyboard.IsKeyDown(Key.W))
+ {
+ double currentZoom = ViewModel.PixelsPerQuarterNote;
+ double zoomDelta = e.Delta >0 ?5.0 : -5.0;
+ double newZoom = currentZoom + zoomDelta;
+
+ double viewportWidth = scrollViewerPianoRoll?.ViewportWidth ?? double.NaN;
+ if (!double.IsNaN(viewportWidth) && viewportWidth >0 && ViewModel?.Composition != null)
+ {
+ long totalTicks = ViewModel.Composition.TotalDuration;
+ if (totalTicks >0)
+ {
+ double minZoomToFitWindow = (viewportWidth / totalTicks) * ViewModel.Composition.TicksPerQuarterNote;
+ newZoom = Math.Max(newZoom, minZoomToFitWindow);
+ }
+ }
+
+ newZoom = Math.Clamp(newZoom,1.0,200.0);
+ ViewModel.PixelsPerQuarterNote = newZoom;
+ DrawGridLines();
+ e.Handled = true;
+ return;
+ }
+
+ // E = vertical zoom (pixels per semitone)
+ if (Keyboard.IsKeyDown(Key.E))
+ {
+ double currentZoom = ViewModel.PixelsPerSemitone;
+ double zoomDelta = e.Delta >0 ?1.0 : -1.0;
+ double newZoom = Math.Clamp(currentZoom + zoomDelta,4.0,12.0);
+
+ ViewModel.PixelsPerSemitone = newZoom;
+ DrawPianoKeys();
+ DrawGridLines();
+ e.Handled = true;
+ return;
+ }
+
+ // Q = horizontal scroll
+ if (Keyboard.IsKeyDown(Key.Q))
+ {
+ if (scrollViewerPianoRoll != null)
+ {
+ double offset = scrollViewerPianoRoll.HorizontalOffset;
+ double delta = -e.Delta; // invert so wheel up scrolls right
+ double scrollAmount = delta *0.5; // tuning factor
+ scrollViewerPianoRoll.ScrollToHorizontalOffset(offset + scrollAmount);
+ e.Handled = true;
+ return;
+ }
+ }
+
+ // Otherwise let default vertical scrolling occur
+ }
+
+ private void Note_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+ {
+ // Placeholder: actual note handling implemented in viewmodel/other partial class
+ }
+
+ private void Note_MouseMove(object sender, MouseEventArgs e)
+ {
+ // Placeholder
+ }
+
+ private void Note_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+ {
+ // Placeholder
+ }
+
+ private void MeasureArea_Click(object sender, MouseButtonEventArgs e)
+ {
+ if (sender is Rectangle rect && rect.Tag is Measure measure)
+ {
+ var dialog = new MeasurePropertiesDialog(measure);
+ dialog.Owner = Window.GetWindow(this);
+ dialog.ShowDialog();
+ e.Handled = true;
+ }
+ }
+ }
+}

@@ -1,0 +1,484 @@
+﻿<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.PaletteCreationStudioDialog"
+                          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+                          xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+                          xmlns:help="clr-namespace:Zylafaun.Views.Help"
+                          Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+                          DialogTitle="Palette Creation Studio"
+                          CornerButtonMode="MinusClose"
+                          ContentBackground="{StaticResource ZyWndBackground}"
+                          TitleBarBackground="#FF101010"
+                          SizeToContent="WidthAndHeight"
+                          ShowInTaskbar="False"
+                          WindowStartupLocation="CenterOwner">
+    <!-- 800 wide since D258 third amendment (2026-11-28), when the Saved palettes
+         list took the left end of the source lane; 620 before. -->
+    <Grid Margin="6" Width="800">
+        <Grid.Resources>
+            <!-- The stock WPF button paints its own light plate when disabled, which
+                 reads as white on this dark window; the same dark template the other
+                 DialogLite windows use is kept here. -->
+            <Style x:Key="DarkActionButton" TargetType="Button">
+                <Setter Property="Background" Value="Black"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Padding" Value="8,0"/>
+                <Setter Property="Height" Value="22"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#FF222222"/>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Foreground" Value="#FF777777"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="StudioListBox" TargetType="ListBox">
+                <Setter Property="Background" Value="#FF1E1E1E"/>
+                <Setter Property="Foreground" Value="#FFE8E8E8"/>
+                <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="Height" Value="150"/>
+            </Style>
+
+            <!-- The house dark scroll bar on everything in this window: the stock
+                 bar draws a light plate that reads as white here. -->
+            <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+
+            <!-- The Search box (D538 third amendment). It looks as the Name box does: gray
+                 outline, blue while the pointer is over it or the typing cursor is in it.
+                 The stock text box draws that blue straight onto its frame, over any
+                 outline the window sets, so the magenta of a search that cannot be made
+                 never showed while he typed (his report 2026-12-14, step 86). Here the
+                 blue comes from the style, and the outline the window sets wins. -->
+            <Style x:Key="StudioSearchBox" TargetType="TextBox">
+                <Setter Property="Background" Value="Black"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="CaretBrush" Value="White"/>
+                <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="4,0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TextBox">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    SnapsToDevicePixels="True">
+                                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              VerticalScrollBarVisibility="Hidden"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="BorderBrush" Value="#FF7EB4EA"/>
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#FF569DE5"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="StudioLabel" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#FF999999"/>
+                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- The top lane (D258 tenth amendment, his order 2026-12-14: "Right-justify
+             the current contents of the top lane. Move the label "Available" and its
+             drop list up to the top lane. Maintain its horizontal position within the
+             window."). At the right, the Available label and its type drop list, in a
+             column as wide as the column beside the lists below and directly above it,
+             so they stand where they stood, one lane higher. Left of them the
+             palette's own properties, set against that column's left side; they stood
+             centered from 2026-10-21 (D258 second amendment) until then. -->
+        <Grid Grid.Row="0" Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Which saved palettes the list below shows (D258 eleventh amendment, his
+                 order 2026-12-14: "Place a toggle above the list box that holds the
+                 system palettes and local palettes. The toggle should read "System
+                 Palettes" and the other state, <Name of loaded composition: >
+                 "Palettes.""). A two-path button (D46): System Palettes the starting
+                 state, top edge lit; the open composition's palettes the alternate,
+                 bottom edge lit. As wide as the list, standing straight above it; a
+                 long composition name is cut short with "…" and given whole in the
+                 tooltip. Its label is set from code. -->
+            <Button x:Name="SavedPalettesToggle" Grid.Column="0"
+                    Width="200" Height="22" Margin="0,0,8,0" FontSize="11"
+                    HorizontalAlignment="Left"
+                    Style="{StaticResource SplitBorderToggleButton}"
+                    controls:SplitBorderToggle.State="Initial"
+                    Click="SavedPalettesToggle_Click"
+                    help:HelpCard.Title="System Palettes / Composition Palettes"
+                    help:HelpCard.Text="Which saved palettes the list below shows: the System palettes, for every composition, or the palettes of the composition open now.">
+                <TextBlock x:Name="SavedPalettesToggleLabel" Text="System Palettes"
+                           TextTrimming="CharacterEllipsis" Margin="6,0"/>
+            </Button>
+
+            <Grid Grid.Column="2" Width="180" Margin="8,0,0,0">
+                <StackPanel x:Name="CandidateTypeLane" Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock Text="Available" Style="{StaticResource StudioLabel}" Margin="0,0,6,0"/>
+                    <controls:DropList x:Name="CandidateTypeList"
+                                       Width="120" Height="20"
+                                       VerticalAlignment="Center"
+                                       SelectedItemChanged="CandidateTypeList_SelectedItemChanged"
+                                       help:HelpCard.Title="Candidate type"
+                                       help:HelpCard.Text="What the lists below show. New Attribute opens the attribute editor instead, to make a new attribute for the palette."/>
+                </StackPanel>
+            </Grid>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <TextBlock Text="Name" Style="{StaticResource StudioLabel}" Margin="0,0,6,0"/>
+            <TextBox x:Name="NameBox"
+                     Width="180" Height="22"
+                     TextChanged="NameBox_TextChanged"
+                     Background="Black" Foreground="White" CaretBrush="White"
+                     BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+                     VerticalContentAlignment="Center" Padding="4,0"
+                     help:HelpCard.Title="Palette name"
+                     help:HelpCard.Text="The name the palette is saved under. A palette opened for editing can be saved under another name as a second palette."/>
+
+            <Button x:Name="ScopeToggle"
+                    Style="{StaticResource SplitBorderToggleButton}"
+                    controls:SplitBorderToggle.State="Initial"
+                    controls:WidestLabelWidth.FirstLabel="System"
+                    controls:WidestLabelWidth.SecondLabel="Local"
+                    Height="22" Margin="8,0,0,0" FontSize="11"
+                    Click="ScopeToggle_Click"
+                    help:HelpCard.Title="System / Local"
+                    help:HelpCard.Text="Where the palette is saved, and what it may hold.&#10;&#10;**System** — saved for every composition; holds System attributes only.&#10;**Local** — saved in the open composition; may also hold that composition's own attributes.&#10;&#10;Attributes made here go to the same place."/>
+
+            <!-- The same two-state button as System / Local beside it (his order
+                 2026-10-20, D252 fourth amendment): System Fixed is the starting state,
+                 top edge lit; User Extensible the alternate, bottom edge lit. On a
+                 Local palette it reads User Extensible and is greyed out: a Local
+                 palette is always extensible (D252 thirteenth amendment). -->
+            <Button x:Name="ExtensibleToggle"
+                    Style="{StaticResource SplitBorderToggleButton}"
+                    controls:SplitBorderToggle.State="Initial"
+                    controls:WidestLabelWidth.FirstLabel="System Fixed"
+                    controls:WidestLabelWidth.SecondLabel="User Extensible"
+                    Height="22" Margin="8,0,0,0" FontSize="11"
+                    Click="ExtensibleToggle_Click"
+                    help:HelpCard.Title="System Fixed / User Extensible"
+                    help:HelpCard.Text="Whether users may add buttons to a System palette where it is used.&#10;&#10;**System Fixed** — the palette changes only here.&#10;**User Extensible** — users may add buttons of the kinds it already holds, and remove only those they added.&#10;&#10;The choice is saved but not in effect yet."/>
+        </StackPanel>
+        </Grid>
+
+        <!-- The source lane: the Available list of the chosen type, and beside it a
+             column holding, top to bottom, the Available type lane, the enlarged
+             button preview, and Add. The On the palette list box that stood at the
+             right went on 2026-10-21 (D258 second amendment): the palette below is
+             selectable, and the controls that act on its selection stand in the lane
+             directly above it. -->
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- The Saved palettes list (his order 2026-11-28, D258 third amendment:
+                 "The Palette Studio needs a list of currently defined palettes both
+                 local and global"); the palette open here is drawn in teal. Since D258
+                 eleventh amendment (2026-12-14) it shows one tree at a time, the one
+                 the toggle above names: every System palette, or every palette of the
+                 open composition; until then both, under a heading each. Filled from
+                 code. -->
+            <ListBox x:Name="SavedPalettesList" Grid.Column="0" Width="200" Margin="0,0,8,0"
+                     Style="{StaticResource StudioListBox}"
+                     SelectionMode="Single"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     MouseDoubleClick="SavedPalettesList_MouseDoubleClick"
+                     PreviewKeyDown="SavedPalettesList_PreviewKeyDown"
+                     help:HelpCard.Title="Saved palettes"
+                     help:HelpCard.Text="The saved palettes the button above names.&#10;&#10;Double-click a palette to open it here. The Delete key deletes the highlighted palette; the things its buttons stand for are not touched."/>
+
+            <!-- The lists of what can go on the palette, 150 high like the Saved
+                 palettes list. For every type but Library Attribute the Available
+                 list alone fills the area. For Library Attribute (D538 third
+                 amendment, his order 2026-12-14: "the name, simim, and atom tags that
+                 come closest to alphabetically matching what the user is typing
+                 appear in all three list boxes") the area holds three lists side by
+                 side, each under its heading: the Available list as the list of
+                 names, the Sememe tags, the atom tags. The headings and the two tag
+                 lists are collapsed for the other types and take no room. -->
+            <Grid x:Name="AvailableArea" Grid.Column="1" Height="150">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="NameListHeading" Text="Names"
+                           Style="{StaticResource StudioLabel}" Margin="0,0,0,2"
+                           Visibility="Collapsed"/>
+                <TextBlock x:Name="SememeTagListHeading" Grid.Column="1" Text="Sememes"
+                           Style="{StaticResource StudioLabel}" Margin="4,0,0,2"
+                           Visibility="Collapsed"/>
+                <TextBlock x:Name="AtomTagListHeading" Grid.Column="2" Text="Atoms"
+                           Style="{StaticResource StudioLabel}" Margin="4,0,0,2"
+                           Visibility="Collapsed"/>
+
+                <ListBox x:Name="AvailableList" Grid.Row="1"
+                         Style="{StaticResource StudioListBox}"
+                         Height="NaN"
+                         SelectionMode="Extended"
+                         SelectionChanged="AvailableList_SelectionChanged"
+                         MouseDoubleClick="AvailableList_MouseDoubleClick"
+                         MouseMove="AvailableList_MouseMove"
+                         MouseLeave="AvailableList_MouseLeave"
+                         help:HelpCard.Title="Available list"
+                         help:HelpCard.Text="The entries of the type chosen in the drop list above. Select entries and click Add, or double-click one.&#10;&#10;For attributes, click a name to see its Sememe and its atoms in the two lists beside it.">
+                    <ListBox.Resources>
+                        <!-- The square where the two scroll bars meet, which Windows
+                             fills with its own light color; here the list's own. -->
+                        <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#FF1E1E1E"/>
+                    </ListBox.Resources>
+                </ListBox>
+
+                <ListBox x:Name="SememeTagList" Grid.Row="1" Grid.Column="1"
+                         Width="118" Margin="4,0,0,0"
+                         Style="{StaticResource StudioListBox}"
+                         Height="NaN"
+                         Visibility="Collapsed"
+                         SelectionMode="Single"
+                         SelectionChanged="TagList_SelectionChanged"
+                         PreviewMouseLeftButtonDown="TagList_PreviewMouseLeftButtonDown"
+                         help:HelpCard.Title="Sememes"
+                         help:HelpCard.Text="The Sememes of the attributes, those nearest the Search box's second entry first.&#10;&#10;Click a Sememe to list only its attributes in Names and only their atoms in Atoms. Click it again to list all."/>
+
+                <ListBox x:Name="AtomTagList" Grid.Row="1" Grid.Column="2"
+                         Width="118" Margin="4,0,0,0"
+                         Style="{StaticResource StudioListBox}"
+                         Height="NaN"
+                         Visibility="Collapsed"
+                         SelectionMode="Single"
+                         SelectionChanged="TagList_SelectionChanged"
+                         PreviewMouseLeftButtonDown="TagList_PreviewMouseLeftButtonDown"
+                         help:HelpCard.Title="Atoms"
+                         help:HelpCard.Text="What the attributes' atoms hold, those nearest the Search box's third entry first: symbols, and a rhythm's meter (3/4) and number of bars (2bars).&#10;&#10;Click one to list only the attributes that hold it in Names. Click it again to list all."/>
+            </Grid>
+
+            <!-- The column beside the lists (his orders 2026-10-21 and 2026-10-22): it
+                 starts the standard 8 from the lists' right side and is exactly their
+                 height. Add stands at the column's left edge with its bottom level
+                 with the lists' bottom; the preview stands midway between the top (or
+                 the Search box) and Add. Width fixed at 180, so the column does not
+                 change width as previews come and go. The Available label and its
+                 type drop list stood at this column's top until D258 tenth amendment
+                 (2026-12-14) moved them straight up into the top lane. -->
+            <Grid Grid.Column="2" Margin="8,0,0,0" Width="180"
+                  Height="{Binding ActualHeight, ElementName=AvailableArea}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+            <!-- The Search lane (D538, 2026-11-21), shown only while Library Attribute
+                 is the type chosen; collapsed, it takes no room, and nothing else in
+                 the window moves when it shows: the preview beneath scales to the
+                 height left. The label stands above the box, and the box runs from
+                 where the label began to where the drop list above ends (D538 third
+                 amendment, his order 2026-12-14: "place the search label above the
+                 search text box, and extend the width of the search text box to begin
+                 where the label "Search" began"). -->
+            <StackPanel Grid.Row="0" HorizontalAlignment="Left">
+                <TextBlock x:Name="AttributeSearchLabel" Text="Search"
+                           Style="{StaticResource StudioLabel}" Margin="0,0,0,2"
+                           HorizontalAlignment="Left"
+                           Visibility="Collapsed"/>
+                <TextBox x:Name="AttributeSearchBox"
+                         Width="{Binding ActualWidth, ElementName=CandidateTypeLane}"
+                         Height="20" FontSize="11"
+                         HorizontalAlignment="Left"
+                         Style="{StaticResource StudioSearchBox}"
+                         Visibility="Collapsed"
+                         TextChanged="AttributeSearchBox_TextChanged"
+                         help:HelpCard.Title="Search"
+                         help:HelpCard.Text="Up to three entries with a space between them: the first for the name, the second for the Sememe, the third for the atoms. A question mark stands for any.&#10;&#10;One entry alone, with no space after it, is looked for in all three lists.&#10;&#10;More than three entries, or three question marks, cannot be searched."/>
+            </StackPanel>
+
+                <Button x:Name="AddButton" Grid.Row="2" Content="Add" Width="68"
+                        HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,8,0,0"
+                        Style="{StaticResource DarkActionButton}" IsEnabled="False"
+                        Click="AddButton_Click"
+                        help:HelpCard.Title="Add"
+                        help:HelpCard.Text="Puts the selected entries on the palette, each with the others of its kind. An asset (a rhythm, a meter, a melody ...) goes on as an attribute that holds a copy of it."/>
+
+                <!-- The preview area: the button of the entry the pointer is over or last
+                     clicked, driven from code. A type pick alone previews nothing. It stands
+                     midway between the type lane and Add (his order 2026-10-22) and scales
+                     down to fit the height left between them. The notice of a type with no
+                     button visual (D257) is gone: every entry goes on a palette as an
+                     attribute, and every attribute has a button (D252 sixteenth amendment). -->
+                <Border x:Name="PreviewVisualHost" Grid.Row="1" Margin="0,6,0,0"
+                        Background="Transparent" Visibility="Collapsed"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        help:HelpCard.Title="Button preview"
+                        help:HelpCard.Text="An enlarged view of the button of the entry you point at.">
+                    <!-- MaxWidth is the width of the Add/Remove row above, which sizes
+                         this column. The visual scales BOTH ways to fill that width
+                         (his report 2026-08-30: at true size the previewed buttons
+                         were too small to read), MaxHeight keeping a tall one from
+                         stretching the row; the palette box below is where true size
+                         shows. -->
+                    <Viewbox x:Name="PreviewVisualBox" Stretch="Uniform"
+                             StretchDirection="Both" MaxWidth="142" MaxHeight="142"/>
+                </Border>
+            </Grid>
+
+        </Grid>
+
+        <!-- The palette lane (D258 second amendment): everything that acts on the
+             palette below stands directly above it — Remove and the two arrows at the
+             left, the button height at the right. Undo and Redo are Ctrl+Z and
+             Ctrl+Shift+Z only (D258 eighth amendment: their buttons removed). -->
+        <Grid Grid.Row="2" Margin="0,0,0,4">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Button x:Name="RemoveButton" Content="Remove" Width="68"
+                        Style="{StaticResource DarkActionButton}" IsEnabled="False"
+                        Click="RemoveButton_Click"
+                        help:HelpCard.Title="Remove"
+                        help:HelpCard.Text="Takes the selected buttons off the palette; what they stand for is not touched. The buttons a saved System palette was saved with cannot be removed."/>
+                <Button x:Name="MoveEarlierButton" Content="⭠" Width="22" Padding="0" FontSize="16" Margin="6,0,0,0"
+                        Style="{StaticResource DarkActionButton}" IsEnabled="False"
+                        Click="MoveEarlierButton_Click"
+                        help:HelpCard.Title="⭠ (move earlier)"
+                        help:HelpCard.Text="Moves the selected button one place earlier among the buttons of its kind."/>
+                <Button x:Name="MoveLaterButton" Content="⭢" Width="22" Padding="0" FontSize="16" Margin="4,0,0,0"
+                        Style="{StaticResource DarkActionButton}" IsEnabled="False"
+                        Click="MoveLaterButton_Click"
+                        help:HelpCard.Title="⭢ (move later)"
+                        help:HelpCard.Text="Moves the selected button one place later among the buttons of its kind."/>
+            </StackPanel>
+
+            <!-- The physical specification: one height for every button. -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="Button height" Style="{StaticResource StudioLabel}" Margin="0,0,6,0"/>
+                <controls:ZySlider x:Name="ButtonHeightSlider"
+                                   Width="150" Height="20"
+                                   Minimum="12" Maximum="64"
+                                   TickFrequency="1" IsSnapToTickEnabled="True"
+                                   Value="21"
+                                   Slider.ValueChanged="ButtonHeightSlider_ValueChanged"
+                                   help:HelpCard.Title="Button height"
+                                   help:HelpCard.Text="The height of every button on this palette."/>
+                <TextBlock x:Name="ButtonHeightReadout" Text="21"
+                           Style="{StaticResource StudioLabel}" Margin="8,0,0,0" Width="24"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- The palette itself, at the size this window gives it. A palette is
+             configured when it is made and not after (D252 point 1 as amended
+             2026-10-20), so the studio makes a new one into this box at every change;
+             the box is sized here and the code reads that size. -->
+        <Border Grid.Row="3" Margin="0,0,0,8" Height="122"
+                x:Name="PreviewHost" SizeChanged="PreviewHost_SizeChanged"
+                BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+                help:HelpCard.Title="The palette"
+                help:HelpCard.Text="The palette as it will look where it is used. Remove and the arrows above act on the selected buttons; right-click a button for more.&#10;&#10;Double-click a button to change its attribute in the editor below; its name cannot be changed there.&#10;&#10;Buttons of one kind share an outline color and stand together. The kind is the Sememe's symbol group."/>
+
+        <!-- The attribute editor's bar (D258): unlabeled and inactive until New
+             Attribute is picked in the type drop list; it then takes that label and
+             the attribute editor unrolls from it. It stands BELOW the palette (D258
+             sixth amendment, his note 2026-12-01: "It is above the sample Palette
+             controls. Move it below the sample palette"); until then it stood between
+             the lists and the palette lane. The negative side margins carry the strip
+             to the window edges (D7) past this Grid's own 6px margin. -->
+        <controls:DropdownBar x:Name="AttributeEditorBar" Grid.Row="4"
+                              Margin="-6,0,-6,8"
+                              Title=""
+                              IsActionable="False"
+                              HelpTopic="attribute-creation"
+                              DrawerContentAlignment="Stretch"/>
+
+        <!-- The editor, authored as a sibling so its x:Name registers in this
+             window's name scope, and relocated into the bar's drawer at
+             construction — the same arrangement the Composition Initialization
+             dialog uses for this control. -->
+        <Grid x:Name="AttributeEditorDrawerContent" Grid.Row="4">
+            <!-- ShowsScopeChoice False (D469): this window's System / Local switch
+                 decides where the attribute goes (D260), so the control's own
+                 Global / Local pair is not offered here. -->
+            <controls:AttributeDefinitionControl x:Name="AttributeDefiner"
+                HorizontalAlignment="Stretch"
+                ShowsScopeChoice="False"
+                help:ElementExplanation.Label="Attribute definition control"
+                help:ElementExplanation.Text="Defines one attribute: in the Attribute column at the left, its Name, Sememe, time shape and its own value if it carries one; its atom list with values; and one submit button reading &quot;Add attribute to Palette&quot;: the new attribute's button goes on the palette just above this bar, and the attribute itself into the tree the System / Local button at the top of the window names — the system attribute library, or the open composition. Clicking a symbol in the list places it in the Symbol box; until a symbol is selected, the value entries and the Add Atom button are inactive. In the atom list, Shift+click picks a run of atoms and Ctrl+click adds or removes one; above it, the two arrows reorder a single selected atom and the red-on-hover minus button deletes every selected atom outright, with nothing asked first. OK submits the attribute the same way and also rolls this bar shut; Cancel discards the entry in progress and rolls the bar shut without adding. Only these buttons act; Enter never submits. An attribute added here also appears in the Available list when Library Attribute is the chosen type."/>
+        </Grid>
+
+        <!-- The bottom lane: finishing — a new palette, or saving this one. A
+             background of its own (D258 eleventh amendment, his order 2026-12-14:
+             "should have a background that sets it apart from both the control
+             background and its buttons"): the look of the idiom bar's bottom lane,
+             which he ordered 2026-12-12 (D9 second amendment), darker than the window
+             and lighter than the black buttons, under a gray line, from side to side
+             and down to the window's foot (the negative margins undo the window
+             Grid's 6). -->
+        <Border x:Name="BottomLaneBackground" Grid.Row="5"
+                Margin="-6,0,-6,-6" Padding="6,6,6,6"
+                Background="#FF1E1E1E"
+                BorderBrush="#FF555555" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="StartOverButton" Content="Start a New Palette" Width="130" Margin="0,0,8,0"
+                    Style="{StaticResource DarkActionButton}"
+                    Click="StartOverButton_Click"
+                    help:HelpCard.Title="Start a New Palette"
+                    help:HelpCard.Text="Empties this window to begin a new palette. Ctrl+Z brings the old one back."/>
+            <Button x:Name="SaveButton" Content="Save" Width="90"
+                    Style="{StaticResource DarkActionButton}"
+                    Click="SaveButton_Click"
+                    help:HelpCard.Title="Save"
+                    help:HelpCard.Text="Saves the palette: for every composition (System) or in the open composition (Local). A Local palette reaches the composition's file when the composition is saved.&#10;&#10;Saved palettes are listed under Palettes in the Assets panel; double-click one there to open it here again."/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</dialogs:DialogLiteWindow>

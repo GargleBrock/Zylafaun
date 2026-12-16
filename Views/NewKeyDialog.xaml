@@ -1,0 +1,44 @@
+<Window x:Class="Zylafaun.Views.NewKeyDialog"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ mc:Ignorable="d"
+ Title="Create Key"
+ Height="200"
+ Width="460"
+ WindowStartupLocation="CenterOwner"
+ Background="#FF2D2D30">
+ <Grid Margin="12">
+ <Grid.RowDefinitions>
+ <RowDefinition Height="Auto"/>
+ <RowDefinition Height="Auto"/>
+ <RowDefinition Height="Auto"/>
+ </Grid.RowDefinitions>
+ <Grid.ColumnDefinitions>
+ <ColumnDefinition Width="Auto"/>
+ <ColumnDefinition Width="*"/>
+ </Grid.ColumnDefinitions>
+
+ <!-- Note name (dropdown) -->
+ <TextBlock Grid.Row="0" Grid.Column="0" Text="Note" VerticalAlignment="Center" Foreground="#FFBBBBBB" Margin="0,0,10,0"/>
+ <ComboBox x:Name="NoteCombo" Grid.Row="0" Grid.Column="1" Height="26" Width="140"
+ ItemsSource="{Binding NoteNames}"
+ SelectedItem="{Binding SelectedNote, Mode=TwoWay}"
+ Background="#FF2D2D30" Foreground="White" BorderBrush="#FF555555"/>
+
+ <!-- Mode (dropdown) -->
+ <TextBlock Grid.Row="1" Grid.Column="0" Text="Mode" VerticalAlignment="Center" Foreground="#FFBBBBBB" Margin="0,10,10,0"/>
+ <ComboBox x:Name="ModeCombo" Grid.Row="1" Grid.Column="1" Height="26" Width="260" Margin="0,10,0,0"
+ ItemsSource="{Binding ModeNames}"
+ SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
+ Background="#FF2D2D30" Foreground="White" BorderBrush="#FF555555"/>
+
+ <!-- Buttons and error -->
+ <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+ <TextBlock x:Name="ErrorText" Foreground="#FFFF8080" Margin="0,0,8,0" Visibility="Collapsed"/>
+ <Button Content="OK" Width="90" Margin="5" IsDefault="True" Click="OK_Click"/>
+ <Button Content="Cancel" Width="90" Margin="5" IsCancel="True"/>
+ </StackPanel>
+ </Grid>
+</Window>

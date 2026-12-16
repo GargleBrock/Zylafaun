@@ -1,0 +1,359 @@
+<UserControl x:Class="Zylafaun.Views.Controls.KeypadControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help"
+             mc:Ignorable="d"
+             d:DesignHeight="360" d:DesignWidth="240"
+             Background="#FF808080"
+             PreviewMouseRightButtonDown="Keypad_PreviewMouseRightButtonDown">
+    <UserControl.Resources>
+        <Style x:Key="KeypadButtonStyle" TargetType="Button">
+            <!-- Key face: a grey dark enough to give good contrast to the white glyphs.
+                 Must match KeypadControl.KeyFaceBrush in code-behind (restore after flash/latch). -->
+            <Setter Property="Background" Value="#FF555555"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Black"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0.5"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <!-- D350: a grayed key still explains itself. -->
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="Black"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <!-- D350 (his order 2026-10-10): a key that cannot act in the
+                                 present state is grayed. Opacity on the whole face, so a
+                                 glyph carrying its own colour (the purple artifacts) dims
+                                 with the rest. -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SmallFunctionButtonStyle" TargetType="Button" BasedOn="{StaticResource KeypadButtonStyle}">
+            <Setter Property="FontFamily" Value="Book Antiqua"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="KeypadGrid" Background="Black" Margin="4" SizeChanged="KeypadGrid_SizeChanged"> <!-- Black background shows through gaps as lines -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Status/Mode Text -->
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/> <!-- The small-button lane (his order 2026-08-14) -->
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Mode Display — the keypad's title bar, and the surface it is dragged
+             by. Its "?" stands in the upper-left corner (his order 2026-08-09).
+             The title stays centered across the WHOLE bar, exactly where it was:
+             the button is an addition, and nothing else moves for it. -->
+        <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="4" Background="#FF666666" BorderBrush="Black" BorderThickness="0,0,0,1"
+                Cursor="SizeAll"
+                MouseLeftButtonDown="Header_MouseLeftButtonDown"
+                MouseMove="Header_MouseMove"
+                MouseLeftButtonUp="Header_MouseLeftButtonUp">
+            <Grid>
+                <!-- D382 third amendment (his order 2026-10-19): the palette name is no longer
+                     shown; the letter buttons say which palette shows. The block stays, Hidden,
+                     only so the bar keeps its height and nothing below it moves. -->
+                <TextBlock x:Name="ModeDisplayTextBlock"
+                           Text="{Binding CurrentMode.Name, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           Foreground="White"
+                           FontSize="11"
+                           FontFamily="Segoe UI"
+                           Padding="4"
+                           HorizontalAlignment="Center"
+                           Visibility="Hidden"/>
+                <!-- D428 (his order 2026-11-02): the ⊝ in the standard place, left of the
+                     "?" — the house glyph, U+229D, in the same 16x16 chrome box a
+                     DialogLite's title bar carries. Here it turns off the keypad's
+                     TOOLTIPS: the keys' ordinary tooltips and the help cards of its
+                     buttons. LightTeal while they show, white once they are off; its own
+                     tooltip, set in code, names what a click would do and stays on so
+                     the switch can always be found again. -->
+                <Button x:Name="KeypadTooltipsButton"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Margin="2,0,0,0"
+                        Width="16" Height="16"
+                        Background="Black"
+                        BorderBrush="Black"
+                        BorderThickness="1"
+                        Padding="0"
+                        Focusable="False"
+                        Cursor="Arrow"
+                        Click="KeypadTooltipsButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    SnapsToDevicePixels="True">
+                                <!-- Centered by its ink (CenteredGlyph, his report 2026-11-03). -->
+                                <controls:CenteredGlyph Text="&#x229D;"
+                                                        FontSize="10"
+                                                        Foreground="{TemplateBinding Foreground}"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <!-- The house 16x16 chrome help button, the same look and size the
+                     DropdownBar and every DialogLite carry in their own corners.
+                     A Button marks its own mouse-down handled, so clicking it never
+                     starts the title bar's drag. -->
+                <Button x:Name="KeypadHelpButton"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Margin="20,0,0,0"
+                        Width="16" Height="16"
+                        Background="Black"
+                        BorderBrush="Black"
+                        BorderThickness="1"
+                        Padding="0"
+                        Focusable="False"
+                        Cursor="Arrow"
+                        help:HelpCard.Title="?"
+                        help:HelpCard.Text="Opens the keypad's help page, which describes every key of the layout, the palettes the keys can carry, and the right-click that opens the palette list beside the pointer.&#10;&#10;It acts on nothing else: no key is pressed, the palette now showing does not change, and nothing is written to the notation you are editing."
+                        Click="KeypadHelpButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    SnapsToDevicePixels="True">
+                                <!-- Centered by its ink, as the DialogLite chrome "?" is (his
+                                     report 2026-11-03). It sat at (0,0) in a Canvas inside a
+                                     Viewbox, where alignment does nothing: 16 screen pixels
+                                     left of centre at 225%, and drawn a sixth smaller. -->
+                                <controls:CenteredGlyph Text="?"
+                                                        FontSize="10"
+                                                        FontWeight="Bold"
+                                                        Foreground="White"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <!-- D382 (his order 2026-10-19): the mode buttons — one letter button per
+                     palette the mode declares, N R A C M in the piano roll, N R in the
+                     Rhythm Studio — in a row at the right end of the bar, the palette
+                     showing lit in teal. Built in UpdateModeLetters(). Like the "?", they
+                     are an addition: the title stays centred across the whole bar. -->
+                <StackPanel x:Name="ModeLetterPanel" Orientation="Horizontal"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="0,0,2,0"
+                            help:ElementExplanation.Label="Mode buttons"
+                            help:ElementExplanation.Text="The row of letter buttons at the right end of the title bar, one per palette this pad offers: N Notes, R Rests/Artifacts (the rests and, in purple, the artifacts), A Articulations (the articulation marks other than the fermata, which is on Notes), C Chords, M MIDI. The letter of the palette showing is teal, the others white. A click shows that palette, as the same letter key does from anywhere in the window and as the palette list a right click opens does."/>
+            </Grid>
+        </Border>
+
+        <!-- Row 0 -->
+        <Button Grid.Row="1" Grid.Column="0" x:Name="BtnNumLock" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="1" Grid.Column="1" x:Name="BtnDivide"  Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="1" Grid.Column="2" x:Name="BtnMultiply" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="1" Grid.Column="3" x:Name="BtnSubtract" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+
+        <!-- Row 1 -->
+        <Button Grid.Row="2" Grid.Column="0" x:Name="BtnNum7" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="2" Grid.Column="1" x:Name="BtnNum8" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="2" Grid.Column="2" x:Name="BtnNum9" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="2" Grid.Column="3" Grid.RowSpan="2" x:Name="BtnAdd" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+
+        <!-- Row 2 -->
+        <Button Grid.Row="3" Grid.Column="0" x:Name="BtnNum4" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="3" Grid.Column="1" x:Name="BtnNum5" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="3" Grid.Column="2" x:Name="BtnNum6" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+
+        <!-- Row 3 -->
+        <Button Grid.Row="4" Grid.Column="0" x:Name="BtnNum1" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="4" Grid.Column="1" x:Name="BtnNum2" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="4" Grid.Column="2" x:Name="BtnNum3" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="4" Grid.Column="3" Grid.RowSpan="2" x:Name="BtnEnter" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+
+        <!-- Row 4 -->
+        <Button Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" x:Name="BtnNum0" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <Button Grid.Row="5" Grid.Column="2" x:Name="BtnDecimal" Style="{StaticResource KeypadButtonStyle}" Click="OnKeyClick"/>
+        <!-- D381: on the Chords palette only, 0 and the decimal key are one wide key that
+             names the chord in edit, in hand or selected (standard triads and seventh
+             chords; blank otherwise). It presses nothing. -->
+        <Border Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" x:Name="ChordNameKey"
+                Background="#FF555555" Margin="0.5" Visibility="Collapsed"
+                ToolTip="Names the chord being edited, built or selected.">
+            <TextBlock x:Name="ChordNameKeyText" Foreground="White" FontSize="11"
+                       TextAlignment="Center" TextWrapping="Wrap"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+
+        <!-- The small-button lane (his order 2026-08-14), across the pad's full width
+             below the keys. It is NOT the bottom lane removed on 2026-08-09 — that one
+             held the palette drop list, which stays where his order put it, reached by a
+             right click. This lane holds small buttons that set how the keys BEHAVE
+             rather than keys that write anything.
+
+             Height is Auto so the lane is exactly as tall as the buttons in it and no
+             taller; the keys above keep their * rows and so their proportions.
+
+             The lane is FILLED by three mutually exclusive text buttons (ruling D269,
+             2026-08-30, replacing D167's single two-state Write Over / Push Right
+             button). A UniformGrid gives them exactly equal thirds of the lane's width.
+             Each carries the house lit-label look (OnOffTextToggle, D46 third
+             amendment): white while it is not the chosen one, LightTeal while it is.
+             The mutual exclusion is enforced in the code behind — WPF's own RadioButton
+             grouping is not used, because these are ToggleButtons wearing the house
+             look and the group has to survive a programmatic restore at startup. -->
+        <Border Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="4"
+                Background="{StaticResource ZyWndBackground}"
+                BorderBrush="Black" BorderThickness="0,1,0,0"
+                Padding="3,2">
+            <UniformGrid x:Name="SmallButtonLane" Rows="1" Columns="3"
+                         help:ElementExplanation.Label="Small-button lane"
+                         help:ElementExplanation.Text="The narrow lane along the bottom of the pad, filled by three buttons that choose one sub-mode between them. They write nothing — they set what happens to the events on the side a note GROWS INTO when that note is made LONGER: the events after it when its end moves later or a duration key lengthens it, the events before it when its start is dragged earlier. The chosen one shows its label in teal; the other two show theirs in white. On the Chords palette the lane holds two other buttons instead, Chord and All notes, choosing which notes the Chord at the cursor window analyzes while a chord is being edited.">
+                <ToggleButton x:Name="OverwriteModeButton" Content="Overwrite"
+                        Style="{StaticResource OnOffTextToggle}"
+                        FontSize="10" Padding="2,0" Height="18" Margin="0,0,3,0"
+                        Click="LengthenModeButton_Click"
+                        help:HelpCard.Title="Overwrite"
+                        help:HelpCard.Text="One of the three sub-modes in this lane, and the one in force until another is chosen. It sets what happens to the events on the side a note GROWS INTO when that note is made LONGER — the events after it when its end moves later, the events before it when its start moves earlier. It acts on the note lanes of the piano roll, not on anything in this pad.&#10;&#10;Under Overwrite a lengthened note is written straight over whatever stands in its way on its own channel: those events are shortened — from their front when the note's end moves later, from their end when its start moves earlier — and removed outright where the growth covers them whole. Nothing moves.&#10;&#10;Its label shows TEAL while it is the chosen sub-mode and white while it is not. Clicking it makes it the chosen one and un-chooses whichever of the other two was; clicking it when it is already chosen changes nothing, one of the three always being in force.&#10;&#10;It governs every way a note's length is changed — pressing a duration key while a note is selected, and dragging either edge of a note. Holding Shift through a DRAG gives Push for that one drag.&#10;&#10;It does NOT affect a note made SHORTER: the span such a note gives up becomes artifacts either way, which is not a choice.&#10;&#10;The choice is saved and is still in force the next time the program is opened."/>
+                <ToggleButton x:Name="PushModeButton" Content="Push"
+                        Style="{StaticResource OnOffTextToggle}"
+                        FontSize="10" Padding="2,0" Height="18" Margin="0,0,3,0"
+                        Click="LengthenModeButton_Click"
+                        help:HelpCard.Title="Push"
+                        help:HelpCard.Text="One of the three sub-modes in this lane. It sets what happens to the events on the side a note GROWS INTO when that note is made LONGER — the events after it when its end moves later, the events before it when its start moves earlier. It acts on the note lanes of the piano roll, not on anything in this pad.&#10;&#10;Under Push everything beyond the growing edge ON THE LENGTHENED NOTE'S OWN CHANNEL is moved out of the way by as much as the note grew — later when the note's end moves later, earlier when its start moves earlier — so nothing on that channel is lost. Nothing can move before the start of the piece: a push earlier is limited to the room the channel's first event has before it, and moves nothing when that event begins at the start of the piece. The other channels stand where they are, which moves this voice out of alignment with them — Push All is the button that keeps them together.&#10;&#10;Its label shows TEAL while it is the chosen sub-mode and white while it is not. Clicking it makes it the chosen one and un-chooses whichever of the other two was; clicking it when it is already chosen changes nothing, one of the three always being in force.&#10;&#10;It governs every way a note's length is changed — pressing a duration key while a note is selected, and dragging either edge of a note. Holding Shift through a DRAG gives Overwrite for that one drag.&#10;&#10;It does NOT affect a note made SHORTER: the span such a note gives up becomes artifacts either way, which is not a choice.&#10;&#10;The choice is saved and is still in force the next time the program is opened."/>
+                <ToggleButton x:Name="PushAllModeButton" Content="Push All"
+                        Style="{StaticResource OnOffTextToggle}"
+                        FontSize="10" Padding="2,0" Height="18"
+                        Click="LengthenModeButton_Click"
+                        help:HelpCard.Title="Push All"
+                        help:HelpCard.Text="One of the three sub-modes in this lane. It sets what happens to the events on the side a note GROWS INTO when that note is made LONGER — the events after it when its end moves later, the events before it when its start moves earlier. It acts on the note lanes of the piano roll, not on anything in this pad.&#10;&#10;Under Push All everything beyond the growing edge on EVERY channel is moved out of the way by as much as the note grew — later when the note's end moves later, earlier when its start moves earlier — not only on the lengthened note's own channel. Nothing is lost anywhere and the voices keep their alignment with each other. Nothing can move before the start of the piece: a push earlier is limited to the room the earliest moved event on any of those channels has before it, and moves nothing when one of them begins at the start of the piece. With a channel solo running, only the soloed channels move, plus the lengthened note's own; that is the same rule the delete menu's Close the Gap follows.&#10;&#10;Its label shows TEAL while it is the chosen sub-mode and white while it is not. Clicking it makes it the chosen one and un-chooses whichever of the other two was; clicking it when it is already chosen changes nothing, one of the three always being in force.&#10;&#10;It governs every way a note's length is changed — pressing a duration key while a note is selected, and dragging either edge of a note. Holding Shift through a DRAG gives Overwrite for that one drag; this sub-mode is reached from this button only.&#10;&#10;It does NOT affect a note made SHORTER: the span such a note gives up becomes artifacts either way, which is not a choice.&#10;&#10;The choice is saved and is still in force the next time the program is opened."/>
+                <!-- D381 second amendment: on the Chords palette the lane holds two
+                     choices instead of the three above, choosing which notes the Chord at
+                     the cursor window analyzes while a chord is being edited. -->
+                <ToggleButton x:Name="ChordAnalysisChordButton" Content="Chord"
+                        Style="{StaticResource OnOffTextToggle}"
+                        FontSize="10" Padding="2,0" Height="18" Margin="0,0,3,0"
+                        Visibility="Collapsed" IsChecked="True"
+                        Click="ChordAnalysisButton_Click"
+                        help:HelpCard.Title="Chord"
+                        help:HelpCard.Text="One of the two choices in this lane on the Chords palette. It acts on the Chord at the cursor window while a chord is being edited (Edit Chord on a chord note's right-click menu), not on the piano roll's notes.&#10;&#10;Under Chord the window's chord name, its root-position column and its tension and root-strength values are worked out from the notes of the chord being edited only. Notes of other channels sounding at the chord's start are still drawn on the window's staff, in gray, but are left out of the analysis.&#10;&#10;Its label shows TEAL while it is the chosen one and white while it is not. Clicking it makes it the chosen one; one of the two is always in force. Chord is in force when the program opens."/>
+                <ToggleButton x:Name="ChordAnalysisAllNotesButton" Content="All notes"
+                        Style="{StaticResource OnOffTextToggle}"
+                        FontSize="10" Padding="2,0" Height="18"
+                        Visibility="Collapsed"
+                        Click="ChordAnalysisButton_Click"
+                        help:HelpCard.Title="All notes"
+                        help:HelpCard.Text="One of the two choices in this lane on the Chords palette. It acts on the Chord at the cursor window while a chord is being edited (Edit Chord on a chord note's right-click menu), not on the piano roll's notes.&#10;&#10;Under All notes the window's chord name, its root-position column and its tension and root-strength values are worked out from every note sounding at the chord's start: the chord being edited together with the notes of the other channels, which the staff draws in gray.&#10;&#10;Its label shows TEAL while it is the chosen one and white while it is not. Clicking it makes it the chosen one; one of the two is always in force."/>
+                <!-- D390 fifth amendment: a mode may put a house drop list in the lane in
+                     place of the buttons - the row keypad's five stream terms. Collapsed
+                     unless the mode declares one (KeypadModeDefinition.LaneList). -->
+                <controls:DropList x:Name="LaneList"
+                                   Visibility="Collapsed"
+                                   FontSize="10" Height="18"
+                                   VerticalAlignment="Center"
+                                   SelectedItemChanged="LaneList_SelectedItemChanged"
+                                   help:ElementExplanation.Label="Lane list"
+                                   help:ElementExplanation.Text="A drop list standing in the lane in place of its buttons, on a pad whose palette offers more choices than three buttons hold: the row keypad's five, which say what a length key or a rest key does to the row's stream. The entry shown is the one in force; the list drops when the pointer enters it, and a pick becomes the choice, saved for next time."/>
+            </UniformGrid>
+        </Border>
+
+        <!-- The palette drop list, holding whatever palettes the current mode
+             declares (D115). It has NO standing place on the keypad: his order of
+             2026-08-09 removed the bottom lane it used to occupy, and the lane's row
+             went with it, so the pad is shorter by exactly that much and nothing else
+             moved. The list is reached by a RIGHT CLICK anywhere on the pad, which
+             opens it at the pointer, by the N/R/A/C/M keyboard shortcuts, and by the title bar's letter buttons (D382).
+
+             It is kept in the tree at ZERO SIZE rather than removed, because a
+             DropList must be measured and arranged for its template — and so the
+             PART_Popup the open list lives in — to exist at all. MinWidth and
+             MinHeight are cleared explicitly: the DropList style sets MinHeight="22",
+             which would otherwise give the control a height and leave a gap at the top
+             of the pad. Nothing is drawn at zero size, and the open list sizes itself
+             to its widest entry (its popup's MinWidth follows this control's
+             ActualWidth, now 0, so the entries decide the width).
+
+             Its top-left corner sits at the pad's top-left corner. That is the
+             coordinate space Keypad_PreviewMouseRightButtonDown measures the pointer
+             in and hands to OpenNearPoint, so the two always agree. -->
+        <controls:DropList x:Name="ModePaletteList"
+                           Grid.Row="0" Grid.Column="0"
+                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                           Width="0" Height="0" MinWidth="0" MinHeight="0"
+                           FontSize="11"
+                           BorderThickness="0"
+                           SelectedItemChanged="ModePaletteList_SelectedItemChanged"/>
+
+        <!-- A second zero-size drop list, for a KEY that offers a list of choices
+             rather than doing one thing: the MIDI page's Channels key opens it with
+             one entry per voice channel, each in its channel's color (ruling D332).
+             It is opened beside the key by OpenChoiceList and holds nothing between
+             uses. Zero size and pinned at the pad's corner for the same reasons as
+             the palette list above. -->
+        <controls:DropList x:Name="KeyChoiceList"
+                           Grid.Row="0" Grid.Column="0"
+                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                           Width="0" Height="0" MinWidth="0" MinHeight="0"
+                           FontSize="11"
+                           BorderThickness="0"
+                           SelectedItemChanged="KeyChoiceList_SelectedItemChanged">
+            <controls:DropList.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Label}" Foreground="{Binding Brush}"/>
+                </DataTemplate>
+            </controls:DropList.ItemTemplate>
+        </controls:DropList>
+    </Grid>
+</UserControl>

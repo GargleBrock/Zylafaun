@@ -1,0 +1,127 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.CantusCorpusBuilderDialog"
+xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+xmlns:help="clr-namespace:Zylafaun.Views.Help"
+Title="Cantus Corpus Tools"
+DialogTitle="Cantus Corpus Tools"
+AccentBrush="#FF4A9A6A"
+Height="480" Width="560"
+WindowStartupLocation="CenterOwner"
+Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Margin="0,8,0,0"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#FFDCDCDC"
+                   Text="Cantus Corpus Analysis &amp; Derived Dataset Tools"/>
+
+        <!-- License Attribution -->
+        <Border Grid.Row="1" Margin="0,8,0,0" Padding="8"
+                Background="#FF252526" BorderBrush="#FF3F3F46" BorderThickness="1" CornerRadius="2">
+            <StackPanel>
+                <TextBlock Foreground="#FFDCDCDC" FontWeight="SemiBold" Text="Data Source &amp; License"/>
+                <TextBlock Foreground="#FFB0B0B0" Margin="0,4,0,0" TextWrapping="Wrap"
+                           Text="Melody data from cantusindex.org"/>
+                <TextBlock Foreground="#FF808080" FontSize="10" Margin="0,2,0,0" TextWrapping="Wrap"
+                           Text="Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Mode Inference -->
+        <Border Grid.Row="2" Margin="0,8,0,0" Padding="8"
+                Background="#FF252526" BorderBrush="#FF3F3F46" BorderThickness="1" CornerRadius="2">
+            <StackPanel>
+                <TextBlock Foreground="#FFDCDCDC" FontWeight="SemiBold" Text="Mode inference (unknown modes)"
+                           help:HelpCard.Title="Mode inference (unknown modes)"
+                           help:HelpCard.Text="Acts on the corpus rebuild started by the Rebuild derived datasets button below, for melodies whose stored mode value is unknown.&#10;&#10;During the rebuild a mode (1-8) is inferred for each such melody when the inference confidence reaches the threshold set on the slider at the left; below the threshold the melody keeps an unknown mode. The two boxes at the right are readouts filled by the rebuild: how many melodies had unknown modes, and how many received an inferred one."/>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Foreground="#FFB0B0B0" Text="Confidence:" Margin="0,0,8,0"/>
+                    <controls:ZySlider Grid.Column="1" x:Name="SldInferenceThreshold" Width="120" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.05"
+                            TickFrequency="0.05" IsSnapToTickEnabled="False" Slider.ValueChanged="SldInferenceThreshold_ValueChanged"/>
+                    <TextBlock Grid.Column="2" VerticalAlignment="Center" Foreground="#FFB0B0B0" Margin="8,0,8,0"
+                               Text="{Binding ElementName=SldInferenceThreshold, Path=Value, StringFormat={}{0:F2}}"/>
+
+                    <TextBox Grid.Column="3" x:Name="TxtUnknownModeCount" Width="60" Height="22" Margin="0,0,8,0"
+                             Foreground="#FFB0B0B0" Background="#2D2D30" BorderBrush="#FF3A3A3A"
+                             IsReadOnly="True" TextAlignment="Center" FontSize="11"/>
+
+                    <TextBox Grid.Column="4" x:Name="TxtInferredModeCount" Width="60" Height="22"
+                             Foreground="#FFB0B0B0" Background="#2D2D30" BorderBrush="#FF3A3A3A"
+                             IsReadOnly="True" TextAlignment="Center" FontSize="11"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Derived Datasets -->
+        <Border Grid.Row="3" Margin="0,8,0,0" Padding="8"
+                Background="#FF252526" BorderBrush="#FF3F3F46" BorderThickness="1" CornerRadius="2">
+            <StackPanel>
+                <TextBlock Foreground="#FFDCDCDC" FontWeight="SemiBold" Text="Derived functional datasets"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="BtnRebuildDerived" Content="Rebuild derived datasets" Padding="8,3"
+                            ToolTip="Rebuilds the derived datasets from the embedded corpus."
+                            Click="BtnRebuildDerived_Click"/>
+                    <Button x:Name="BtnReparseGenerated" Margin="8,0,0,0" Content="Reparse generated corpus" Padding="8,3"
+                            ToolTip="Reads the generated corpus again through the current parsers."
+                            Click="BtnReparseGenerated_Click"/>
+                    <Button x:Name="BtnAnalyzeIncipits" Margin="8,0,0,0" Content="Analyze Incipits" Padding="8,3"
+                            Click="BtnAnalyzeIncipits_Click"
+                            help:HelpCard.Title="Analyze Incipits"
+                            help:HelpCard.Text="Acts on the embedded Cantus corpus as it stands - no rebuild is needed first. It reads the FULL melodies only (modes 1-8; the corpus's ductus template entries are excluded).&#10;&#10;For each mode it measures the first five notes' distance from the final and writes the per-mode incipit profile summary into the log panel below. Nothing on disk is changed."/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Status/Log Area -->
+        <Border Grid.Row="4" Margin="0,8,0,0" Padding="8"
+                Background="#FF252526" BorderBrush="#FF3F3F46" BorderThickness="1" CornerRadius="2">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal">
+                    <TextBlock Foreground="#FFB0B0B0" Text="Status:" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="TxtStatus" Foreground="#FFDCDCDC" Text="Idle"/>
+                </StackPanel>
+
+                <ProgressBar Grid.Row="1" x:Name="Progress" Height="14" Margin="0,6,0,0" Minimum="0" Maximum="100"/>
+
+                <TextBox Grid.Row="2" x:Name="TxtLog" Margin="0,8,0,0"
+                         Foreground="#FFB0B0B0" Background="#FF1E1E1E" BorderBrush="#FF3F3F46"
+                         FontFamily="Consolas" FontSize="10"
+                         TextWrapping="Wrap" IsReadOnly="True" AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="BtnCancel" Content="Close" Width="90" Click="BtnCancel_Click"/>
+        </StackPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

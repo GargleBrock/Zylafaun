@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="80px" height="170px" version="1.0" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 2.19 4.63"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <font id="FontID0" horiz-adv-x="666" font-variant="normal" style="fill-rule:nonzero" font-style="normal" font-weight="400">
+	<font-face 
+		font-family="Arial">
+		<font-face-src>
+			<font-face-name name="Arial"/>
+		</font-face-src>
+	</font-face>
+   <missing-glyph><path d="M0 0z"/></missing-glyph>
+   <glyph unicode="1" horiz-adv-x="555" d="M371.45 0l-87.87 0 0 559.5c-21.13,-20.3 -48.92,-40.44 -83.2,-60.57 -34.28,-20.14 -65.24,-35.29 -92.53,-45.26l0 84.87c49.1,22.97 92.03,50.92 128.81,83.88 36.77,32.79 62.91,64.57 78.22,95.53l56.59 0 0 -717.93z"/>
+   <glyph unicode="4" horiz-adv-x="555" d="M322.52 0l0 170.75 -310.54 0 0 80.88 326.52 463.31 71.89 0 0 -463.31 96.85 0 0 -80.88 -96.85 0 0 -170.75 -87.87 0zm0 251.63l0 321.52 -224.16 -321.52 224.16 0z"/>
+  </font>
+  <style type="text/css">
+   <![CDATA[
+    @font-face { font-family:"Arial";font-variant:normal;font-style:normal;font-weight:normal;src:url("#FontID0") format(svg)}
+    .str0 {stroke:black;stroke-width:0.22;stroke-miterlimit:2.61313}
+    .fil1 {fill:none}
+    .fil0 {fill:black}
+    .fnt0 {font-weight:normal;font-size:2.73px;font-family:'Arial'}
+   ]]>
+  </style>
+ </defs>
+ <g id="Layer_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <text x="0.21" y="1.96"  class="fil0 fnt0">1</text>
+  <text x="0.39" y="4.63"  class="fil0 fnt0">4</text>
+  <path class="fil1 str0" d="M0 2.31l2.19 0"/>
+ </g>
+</svg>

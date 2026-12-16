@@ -1,0 +1,183 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.TransportDialogLite"
+                          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+                          xmlns:help="clr-namespace:Zylafaun.Views.Help"
+                          Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+                          DialogTitle="Transport"
+                          CornerButtonMode="Minus"
+                          CornerButtonsOnlyTitleBar="True"
+                          ContentBackground="#FF2D2D30"
+                          TitleBarBackground="#FF101010"
+                          SizeToContent="WidthAndHeight"
+                          ShowInTaskbar="False"
+                          Topmost="True"
+                          AllowsTransparency="False"
+                          Background="{StaticResource ZyWndBackground}">
+    <!-- Never Focusable="False" here (D579, his check 2026-12-14): after a click on the
+         transport nothing in the program then had the keyboard focus, and WPF gave the keys
+         to no one, so Space over the lanes did nothing. -->
+    <!-- An ordinary window, not a see-through one (2026-12-08). Its running time changes
+         many times a second during playback, and a see-through window is copied back from
+         the graphics card at every change: with it open, the piano roll's playback ran at
+         half its frame rate. It still fades in when it opens; Windows fades it
+         (OrdinaryWindowFade), and it is an ordinary window again once the fade is over. -->
+    <!-- D513: the pin, left of the minus. Out (the default), the transport follows the main
+         window (D511); in, it stays where it stands on the screen. Lit in the highlight
+         colour while pinned. -->
+    <dialogs:DialogLiteWindow.TitleBarButtons>
+        <ToggleButton x:Name="PinButton"
+                      Background="Black"
+                      BorderBrush="Black"
+                      BorderThickness="1"
+                      Padding="0"
+                      Focusable="False"
+                      Width="16"
+                      Height="16"
+                      Checked="PinButton_Changed"
+                      Unchecked="PinButton_Changed"
+                      help:HelpCard.Title="Pin"
+                      help:HelpCard.Text="Pinned, the transport stays where it stands on the screen. Unpinned, it goes with the main window.&#10;&#10;Click the bar beside the pin to send the transport back beside the menus.">
+            <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                        <Viewbox Stretch="Uniform" Margin="2">
+                            <Canvas Width="12" Height="12">
+                                <!-- A push-pin: cap, body, flared base, needle. -->
+                                <Path x:Name="PinHead"
+                                      Stroke="#FFD0D0D0"
+                                      StrokeThickness="1"
+                                      Fill="Transparent"
+                                      Data="M 3.5 0.5 L 8.5 0.5 L 8.5 1.5 L 7.5 1.5 L 7.5 5 L 9.5 7.5 L 2.5 7.5 L 4.5 5 L 4.5 1.5 L 3.5 1.5 Z"/>
+                                <Path x:Name="PinNeedle"
+                                      Stroke="#FFD0D0D0"
+                                      StrokeThickness="1"
+                                      Data="M 6 7.5 L 6 11.5"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="PinHead" Property="Fill" Value="{StaticResource ZySplitBorderHighlight}"/>
+                            <Setter TargetName="PinHead" Property="Stroke" Value="{StaticResource ZySplitBorderHighlight}"/>
+                            <Setter TargetName="PinNeedle" Property="Stroke" Value="{StaticResource ZySplitBorderHighlight}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource LightTeal}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </ToggleButton.Template>
+        </ToggleButton>
+    </dialogs:DialogLiteWindow.TitleBarButtons>
+    <StackPanel x:Name="ControlsPanel" Orientation="Horizontal"
+                VerticalAlignment="Center"
+                Margin="4,2,4,0"
+                Height="26">
+        <!-- The two read-outs are not buttons (D500 first amendment): a Border answers the
+             pointer, so its help card shows, and a press on it still drags the window. -->
+        <Border x:Name="PlaybackTimeDisplay"
+                Width="110"
+                Height="26"
+                Margin="0,0,8,0"
+                Background="Black"
+                CornerRadius="3"
+                help:HelpCard.Title="Running time"
+                help:HelpCard.Text="The time that has passed since playback started, as minutes:seconds|frames.&#10;&#10;It starts again at 00:00|00 each time playback starts, wherever the playhead stands, so it is NOT the time from the start of the piece. When playback stops it keeps the last time it reached.&#10;&#10;The frames count the parts of a second at the rate chosen under Settings ▸ Other ▸ Playback frames / second: 24, 30 or 100 to the second.">
+            <TextBlock x:Name="PlaybackTimeText"
+                       Text="00:00|00"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontFamily="Consolas"
+                       FontSize="14"
+                       Foreground="#FFD0D0D0" />
+        </Border>
+        <Button Style="{StaticResource OneShotIconButton}"
+                Width="28"
+                Height="26"
+                Margin="4,0"
+                Background="Black"
+                ToolTip="Rewind to start"
+                Click="RewindToStart_Click">
+            <TextBlock Text="⏮"
+                       FontSize="18"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       FontFamily="Segoe UI Symbol" />
+        </Button>
+        <Button Style="{StaticResource OneShotIconButton}"
+                x:Name="RewindPreviousButton"
+                Width="28"
+                Height="26"
+                Margin="4,0"
+                Background="Black"
+                ToolTip="Rewind to previous marker or -8 bars"
+                ToolTipOpening="RewindPreviousButton_ToolTipOpening"
+                Click="RewindPrevious_Click">
+            <TextBlock Text="⏪"
+                       FontSize="18"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       FontFamily="Segoe UI Symbol" />
+        </Button>
+        <ToggleButton Style="{StaticResource IconToggleButton}"
+                      x:Name="ToggleRunStopButton"
+                      Width="28"
+                      Height="26"
+                      Margin="4,0"
+                      Background="Black"
+                      ToolTip="Play"
+                      Tag="▶"
+                      Content="■"
+                      Checked="ToggleRunStop_Checked"
+                      Unchecked="ToggleRunStop_Unchecked" />
+        <Button Style="{StaticResource OneShotIconButton}"
+                x:Name="AdvanceNextButton"
+                Width="28"
+                Height="26"
+                Margin="4,0"
+                Background="Black"
+                ToolTip="Advance to next marker or +8 bars"
+                ToolTipOpening="AdvanceNextButton_ToolTipOpening"
+                Click="AdvanceNext_Click">
+            <TextBlock Text="⏩"
+                       FontSize="18"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       FontFamily="Segoe UI Symbol" />
+        </Button>
+        <Button Style="{StaticResource OneShotIconButton}"
+                Width="28"
+                Height="26"
+                Margin="4,0"
+                Background="Black"
+                ToolTip="Advance to end"
+                Click="AdvanceToEnd_Click">
+            <TextBlock Text="⏭"
+                       FontSize="18"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       FontFamily="Segoe UI Symbol" />
+        </Button>
+        <Border x:Name="MeasureBeatDisplay"
+                Width="100"
+                Height="26"
+                Margin="8,0,0,0"
+                Background="Black"
+                CornerRadius="3"
+                help:HelpCard.Title="Measure and beat"
+                help:HelpCard.Text="Where the cursor is in the piece, as measure:beat. The first number is the measure number; the second is the beat within that measure, counted in the beat unit of its time signature (in 6/8, beats 1 to 6 are eighths).&#10;&#10;It stands where the cursor (the playhead line) stands: it follows playback while it runs, and follows the cursor when you move it by hand.&#10;&#10;In Asset mode the measures are the asset's own.">
+            <TextBlock x:Name="MeasureBeatText"
+                       Text="000:00"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontFamily="Consolas"
+                       FontSize="14"
+                       Foreground="#FFD0D0D0" />
+        </Border>
+    </StackPanel>
+</dialogs:DialogLiteWindow>

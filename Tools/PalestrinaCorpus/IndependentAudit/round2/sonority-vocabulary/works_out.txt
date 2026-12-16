@@ -1,0 +1,8 @@
+distinct movements: 1319
+file-name number 15 carries: Agnus x1, Agnus_I x1, Agnus_II x1, Benedictus x2, Credo x6, Gloria x9, Kyrie x1, Kyrie_II x1, Sanctus x3
+numbers whose movements repeat a movement type (so the number is not one Mass): 99 of 106
+corpus_overlap.csv rows=87 distinct Work values=10: Missa Brevis; Missa Nasce la gioia mia; Missa Nigra sum; Missa Papae Marcelli; Missa Sicut lilium inter spinas; Missa_Brevis; Missa_Nasce_la_gioja_mia; Missa_Nigra_sum; Missa_Papae_Marcelli; Missa_Sicut_lilium_inter_spinas
+   header with Work/Mass column: corpus_overlap.csv: ﻿Work,NormalizedWork,Decision,Source,RelPath,Movement,Voices,Notes,Reason
+   header with Work/Mass column: outer_motion_events.csv: File,Mode,Mass,VoiceCount,Tick,Measure,BeatClass,TopDelta,BotDelta,Class
+   header with Work/Mass column: source_comparison.csv: Work,Group,Metric,Reference,Other,OtherHealed,Diff,DiffHealed,TwoSE,ReferenceSource,OtherSource
+   header with Work/Mass column: source_comparison_movements.csv: Work,MovementKey,Source,File,Title,Voices,Notes,SoundingSemibreves

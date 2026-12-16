@@ -1,0 +1,17 @@
+outer_motion_events.csv rows=43263; movements with a Mass value=1314; movements with conflicting values=0; distinct Mass values=102
+   sample Mass values: Missa Ad coenam Agni | Missa Ad fugam | Missa Aeterna Christi munera | Missa Alma Redemptoris mater | Missa Ascendo ad Patrem | Missa Aspice Domine | Missa Assumpta est Maria | Missa Ave Maria (1594) | Missa Ave Maria (1596) | Missa Ave regina coelorum
+   movements in slices.csv without a Mass: 5 (Palestrina_Kern\Benedictus_29_a.krn Palestrina_Kern\Credo_15_b.krn Palestrina_Kern\Credo_16_c.krn Palestrina_Kern\Gloria_90_b.krn Palestrina_Kern\Kyrie_II_11_a.krn)
+   Mass-bearing files not in slices.csv: 0
+
+== by-mode: movements and distinct Mass values (document: Dorian 360/53, Mixolydian 346/56, Aeolian 223/54, Lydian 174/25, Ionian 94/28, Phrygian 117/16, unclassified 4/3)
+   Dorian       movements=360 works=53
+   Mixolydian   movements=346 works=56
+   Aeolian      movements=223 works=54
+   Lydian       movements=174 works=25
+   Ionian       movements=94 works=28
+   Phrygian     movements=117 works=16
+   unclassified movements=4 works=3
+   unknown      movements=1 works=1
+   unclassified movements and their Mass: Palestrina_Kern\Credo_13_c.krn -> Missa De beata virgine (1567); Palestrina_Kern\Credo_16_d.krn -> Missa De beata virgine (1570); Palestrina_Kern\Credo_16_g.krn -> Missa De beata virgine (1570); Palestrina_Kern\Credo_54_e.krn -> Missa Spem In Alium
+   the motet: Palestrina_Curated_MIDI\Motets\Sicut_cervus_and_Sitivit_anima_mea.mid -> Motets
+   file-name numbers mapping to more than one Mass: 100 of 106; Masses spanning more than one number: 99 of 100

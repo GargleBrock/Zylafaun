@@ -1,0 +1,44 @@
+blocks: 9026
+per-block agreement of my window statistics with the triad_runs columns (|diff| < 0.002): DurAttackDensity 9026, DurSimul3Share 9026, PostAttackDensity 9026, PostMeanSimul 7989, PreAttackDensity 9026, PreMeanSimul 8794, PreSimul3Share 8794
+
+all blocks: n = 9026
+  before mean of per-block values: attacks/semibreve 2.559, voices attacking together 2.307, >=3 together 41.27%, >=4 together 17.34%   | pooled: 2.559, 2.252, 39.25%, 16.29%
+  during mean of per-block values: attacks/semibreve 1.842, voices attacking together 2.896, >=3 together 61.35%, >=4 together 35.76%   | pooled: 1.763, 2.927, 62.67%, 37.99%
+  after  mean of per-block values: attacks/semibreve 2.472, voices attacking together 2.306, >=3 together 41.54%, >=4 together 17.28%   | pooled: 2.472, 2.268, 39.96%, 16.58%
+  per-block deltas (n 7761): simultaneity in +0.538 out -0.546; attack density in -0.584 out +0.784
+
+c1 windows inside extent [first attack, last release]: n = 7710
+  before mean of per-block values: attacks/semibreve 2.602, voices attacking together 2.307, >=3 together 41.41%, >=4 together 17.01%   | pooled: 2.602, 2.249, 39.38%, 15.87%
+  during mean of per-block values: attacks/semibreve 2.009, voices attacking together 2.847, >=3 together 60.67%, >=4 together 33.97%   | pooled: 1.951, 2.886, 61.70%, 36.29%
+  after  mean of per-block values: attacks/semibreve 2.795, voices attacking together 2.299, >=3 together 41.32%, >=4 together 17.04%   | pooled: 2.795, 2.263, 39.82%, 16.41%
+  per-block deltas (n 7705): simultaneity in +0.539 out -0.547; attack density in -0.595 out +0.786
+
+c2 pre and post windows each hold >= 1 attack: n = 7761
+  before mean of per-block values: attacks/semibreve 2.592, voices attacking together 2.308, >=3 together 41.43%, >=4 together 17.07%   | pooled: 2.592, 2.250, 39.40%, 15.91%
+  during mean of per-block values: attacks/semibreve 2.008, voices attacking together 2.846, >=3 together 60.66%, >=4 together 33.94%   | pooled: 1.951, 2.887, 61.74%, 36.33%
+  after  mean of per-block values: attacks/semibreve 2.792, voices attacking together 2.300, >=3 together 41.36%, >=4 together 17.05%   | pooled: 2.792, 2.264, 39.85%, 16.42%
+  per-block deltas (n 7761): simultaneity in +0.538 out -0.546; attack density in -0.584 out +0.784
+
+c3 c1 and c2: n = 7705
+  before mean of per-block values: attacks/semibreve 2.604, voices attacking together 2.307, >=3 together 41.41%, >=4 together 17.01%   | pooled: 2.604, 2.249, 39.38%, 15.87%
+  during mean of per-block values: attacks/semibreve 2.009, voices attacking together 2.846, >=3 together 60.66%, >=4 together 33.94%   | pooled: 1.951, 2.886, 61.69%, 36.27%
+  after  mean of per-block values: attacks/semibreve 2.795, voices attacking together 2.299, >=3 together 41.31%, >=4 together 17.03%   | pooled: 2.795, 2.263, 39.81%, 16.41%
+  per-block deltas (n 7705): simultaneity in +0.539 out -0.547; attack density in -0.595 out +0.786
+
+c4 pre inside extent, post holds >= 1 attack: n = 7718
+  before mean of per-block values: attacks/semibreve 2.602, voices attacking together 2.308, >=3 together 41.43%, >=4 together 17.05%   | pooled: 2.602, 2.250, 39.39%, 15.90%
+  during mean of per-block values: attacks/semibreve 2.009, voices attacking together 2.847, >=3 together 60.68%, >=4 together 33.98%   | pooled: 1.951, 2.887, 61.71%, 36.31%
+  after  mean of per-block values: attacks/semibreve 2.793, voices attacking together 2.299, >=3 together 41.32%, >=4 together 17.04%   | pooled: 2.793, 2.263, 39.82%, 16.41%
+  per-block deltas (n 7713): simultaneity in +0.538 out -0.547; attack density in -0.595 out +0.785
+
+c5 pre window starts >= 0, post window ends <= last attack + 1536: n = 7718
+  before mean of per-block values: attacks/semibreve 2.602, voices attacking together 2.308, >=3 together 41.43%, >=4 together 17.05%   | pooled: 2.602, 2.250, 39.39%, 15.90%
+  during mean of per-block values: attacks/semibreve 2.009, voices attacking together 2.847, >=3 together 60.68%, >=4 together 33.98%   | pooled: 1.951, 2.887, 61.71%, 36.31%
+  after  mean of per-block values: attacks/semibreve 2.793, voices attacking together 2.299, >=3 together 41.32%, >=4 together 17.04%   | pooled: 2.793, 2.263, 39.82%, 16.41%
+  per-block deltas (n 7713): simultaneity in +0.538 out -0.547; attack density in -0.595 out +0.785
+
+c6 pre window starts >= 0, post window ends <= last attack: n = 7633
+  before mean of per-block values: attacks/semibreve 2.601, voices attacking together 2.306, >=3 together 41.37%, >=4 together 16.96%   | pooled: 2.601, 2.247, 39.34%, 15.80%
+  during mean of per-block values: attacks/semibreve 2.008, voices attacking together 2.845, >=3 together 60.62%, >=4 together 33.90%   | pooled: 1.950, 2.883, 61.61%, 36.17%
+  after  mean of per-block values: attacks/semibreve 2.803, voices attacking together 2.297, >=3 together 41.30%, >=4 together 16.94%   | pooled: 2.803, 2.262, 39.81%, 16.36%
+  per-block deltas (n 7628): simultaneity in +0.538 out -0.547; attack density in -0.594 out +0.795

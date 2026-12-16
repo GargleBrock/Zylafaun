@@ -1,0 +1,12 @@
+
+breve blocks with >= 1 attack in both the pre and the post window: n = 7761 of 9026
+  AttackDensity  before 2.5917  during 2.0081  after 2.7925  | per-block delta in -0.5837 out +0.7844
+  MeanSimul      before 2.3082  during 2.8459  after 2.3003  | per-block delta in +0.5378 out -0.5456
+  Simul3Share    before 0.4143  during 0.6066  after 0.4136  | per-block delta in +0.1922 out -0.1930
+  MeanVoices     before 3.9575  during 4.2009  after 4.0748  | per-block delta in +0.2434 out -0.1261
+
+semibreve-minimum runs (old bound) with >= 1 attack in both the pre and the post window: n = 23192 of 24532
+  AttackDensity  before 2.6945  during 2.1673  after 2.7906  | per-block delta in -0.5272 out +0.6232
+  MeanSimul      before 2.2480  during 2.7066  after 2.2585  | per-block delta in +0.4586 out -0.4481
+  Simul3Share    before 0.3929  during 0.5598  after 0.4006  | per-block delta in +0.1668 out -0.1591
+  MeanVoices     before 3.9156  during 4.0971  after 4.0065  | per-block delta in +0.1815 out -0.0907

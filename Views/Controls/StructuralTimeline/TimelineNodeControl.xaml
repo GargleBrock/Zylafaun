@@ -1,0 +1,79 @@
+<UserControl x:Class="Zylafaun.Views.Controls.StructuralTimeline.TimelineNodeControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="42"
+             Height="42"
+             AllowDrop="True"
+             ClipToBounds="False"
+             Cursor="Hand">
+
+    <!-- Square element that sits on the timeline center line -->
+    <Grid x:Name="RootGrid" ClipToBounds="False">
+        <!-- Percentage Indicator (visible on hover/select) -->
+        <TextBlock x:Name="PercentageIndicator"
+                   Text="{Binding TimelinePercentage, RelativeSource={RelativeSource AncestorType=UserControl}, StringFormat={}{0:P1}}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Top"
+                   Margin="0,-14,0,0"
+                   FontSize="10"
+                   FontWeight="SemiBold"
+                   Foreground="#02D1D4"
+                   Visibility="Collapsed"
+                   IsHitTestVisible="False"/>
+
+        <!-- First Colon indicator (DCSE: initializes Mode and establishes prosodic template) -->
+        <Border x:Name="FirstColonIndicator"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="-1,-1,0,0"
+                Width="8"
+                Height="8"
+                Background="#02D1D4"
+                CornerRadius="0,0,4,0"
+                Visibility="Collapsed"
+                ToolTip="First Colon: Initializes Mode (Finalis, Tenor, Ambitus) and establishes the prosodic template"/>
+
+        <!-- Main element border with tooltip showing full component name (set in code-behind) -->
+        <Border x:Name="ElementBorder"
+                Background="Black"
+                BorderBrush="#5A5A5A"
+                BorderThickness="1"
+                CornerRadius="0"/>
+
+        <!-- Label indicator: hosted inside a Canvas so WPF's layout system never
+             constrains the TextBlock to the control's narrow Width.  Canvas gives
+             children infinite arrange space, preventing LayoutClip from hiding text.
+             Centering is handled in code-behind (OnRenderSizeChanged). -->
+        <Canvas ClipToBounds="False" IsHitTestVisible="False">
+            <TextBlock x:Name="LetterContent"
+                       Text="I"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       FontFamily="Segoe UI"
+                       FontWeight="Normal"
+                       Foreground="White"
+                       FontSize="10"
+                       IsHitTestVisible="False"/>
+        </Canvas>
+
+        <!-- Mora Voci right border overlay (DCSE: Intervalic Gravity triggers rhythmic lengthening) -->
+        <Border x:Name="MoraVociRightBorder"
+                HorizontalAlignment="Right"
+                Width="2"
+                Background="White"
+                Visibility="Collapsed"
+                ToolTip="Mora Vocis: Rhythmic lengthening to stabilize high-tension movement"/>
+
+        <!-- Differentia linkage indicator (DCSE: Terminal Compliance to next Incipit) -->
+        <Path x:Name="DifferentiaLinkIndicator"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Margin="0,0,-6,0"
+              Data="M0,0 L4,4 L0,8"
+              Stroke="#888888"
+              StrokeThickness="1"
+              Fill="Transparent"
+              Visibility="Collapsed"
+              ToolTip="Differentia: Force-fit to subsequent Incipit"/>
+    </Grid>
+</UserControl>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="216px" height="223px" version="1.0" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 50.54 52.22"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .str1 {stroke:black;stroke-width:1.87;stroke-miterlimit:2.61313}
+    .str2 {stroke:black;stroke-width:0.47;stroke-miterlimit:2.61313}
+    .str0 {stroke:black;stroke-width:0.94;stroke-linecap:round;stroke-miterlimit:2.61313}
+    .fil0 {fill:none}
+    .fil1 {fill:#0D0D0D}
+   ]]>
+  </style>
+ </defs>
+ <g id="Layer_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <g id="_1494213858848">
+   <path class="fil0 str0" d="M0.47 5.67c6.53,-2.16 13.19,-4.31 20.06,-4.31 7.77,0 13.15,1.31 19.65,4.31"/>
+   <path class="fil0 str0" d="M0.47 5.67c6.61,-3.21 12.99,-5.2 19.85,-5.2 7.78,0 13.44,1.68 19.86,5.2"/>
+  </g>
+  <g id="_1494213863408">
+   <path class="fil0 str1" d="M38 52.22l0 -37.81"/>
+   <ellipse class="fil1 str2" transform="matrix(-0.885918 0.297097 -0.330642 -1.00018 43.7949 15.3947)" rx="7.04" ry="5.57"/>
+  </g>
+ </g>
+</svg>

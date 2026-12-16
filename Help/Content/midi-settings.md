@@ -1,0 +1,88 @@
+# MIDI
+
+The MIDI drop bar of the **Settings → Audio/MIDI** dialog holds the MIDI
+device choices and the open composition's playback output toggles (ruling
+D281). Its neighbor, the Audio bar, holds the soundfont engine's controls;
+opening either bar closes the other, and the dialog reopens with whichever
+bar you last left open.
+
+## Keyboard
+
+The row of piano keys at the top of the bar uses two of the devices chosen
+below it: the device of **MIDI out port 1** and the **MIDI in device**. Play a
+note on the MIDI in device and its key lights for as long as the note is held,
+and the note is sent on to the device of MIDI out port 1, where it sounds.
+Click a key with the mouse and its note is sent to the device of MIDI out
+port 1 for as long as the button is held; drag along the keys and the note
+follows the pointer. The keys drawn are five octaves, C2 to C7; a note outside
+them lights nothing but is still sent on. The keyboard sends nothing to MIDI
+out port 2 or MIDI out port 3.
+
+With **(none)** as MIDI out port 1 the keys still light but nothing sounds, and
+the line at the bottom left of the dialog says so. Where the MIDI in device and
+the device of MIDI out port 1 are the same instrument, each note played on it
+is sent back to it and sounds twice unless its local control is off. The
+keyboard writes nothing into any composition and does not use the soundfont
+engine.
+
+## Devices
+
+**MIDI out port 1**, **MIDI out port 2** and **MIDI out port 3** name the three
+output devices that playback sends notes to when the composition's MIDI Out
+toggle is on. Each staff of a composition has a MIDI number, 1 to 48 — the
+**Channel** value in the staff's channel entry, in the Sketch's Voice / Surface
+Channel Creation drawer — and the number decides which port the staff is sent
+to:
+
+- **MIDI out port 1** carries the staves numbered 1 to 16.
+- **MIDI out port 2** carries the staves numbered 17 to 32.
+- **MIDI out port 3** carries the staves numbered 33 to 48.
+
+Each port sends its sixteen staves to its own device as MIDI channels 1 to 16:
+on port 2, number 17 goes out as MIDI channel 1 and number 32 as MIDI channel
+16; on port 3, number 33 goes out as MIDI channel 1 and number 48 as MIDI
+channel 16. A port left on **(none)** sends nothing: its staves are not sent
+over MIDI, and the other ports still send theirs.
+
+One device can be chosen for one port only. If you pick a device that another
+port already has, the pick is not made: the list goes back to the entry it
+showed before, and the line at the bottom left of the dialog names the port
+that has the device. To give that device to a different port, first choose
+**(none)** or another device in the list of the port that has it.
+
+**MIDI in device** names the input the application listens to.
+
+All four lists show every device Windows offers, headed by **(none)**, which
+closes that port or the input. Choices are stored in your settings by device
+NAME, so they survive restarts and unplugged hardware. A chosen device that is
+switched off leaves its port, or the input, closed and is listed as
+**(not present)**; when it is switched on, it is opened within a few seconds,
+with no restart, and the four lists are read again while this window is open.
+A pick in any of the lists takes effect at once, so the keyboard above can try
+MIDI out port 1 and the MIDI in device; it is written to your settings when
+you press OK, and Cancel puts back the devices the dialog opened with.
+
+What goes out: note on/off with velocity, and aftertouch as polyphonic key
+pressure. Each staff goes out on the port and MIDI channel its MIDI number
+gives it, as listed above. No program changes are sent — set the receiving
+synth's patches on the synth itself.
+
+What comes in: note on/off with velocity only; every other message kind is
+discarded. Each received note lights its key on the keyboard above and is
+written to the Inspector log as one line, so a connected keyboard can be
+confirmed working in either place. To write what you play into a composition,
+use the MIDI page of the piano roll's keypad.
+
+## Playback outputs
+
+The **Soundfont** and **MIDI Out** buttons act on THE COMPOSITION OPEN IN THE
+PIANO ROLL, not on your settings: each independently turns that destination
+on (teal label) or off (white) for its playback — either, both, or neither,
+where neither plays silently while the cursor still moves. With MIDI Out on,
+each staff is sent to the device of its MIDI out port, as listed under Devices
+above; a port left on **(none)** sends nothing, and with no device open on any
+of the three ports nothing is sent and the Inspector log says so at Play. The
+pair is saved with the composition. With no composition open, both buttons are
+disabled;
+asset-mode playback always uses the soundfont engine. Changes apply when you
+press OK, from the next press of Play.

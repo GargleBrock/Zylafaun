@@ -1,0 +1,557 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Zylafaun.Services.Generators.GregorianChant.Navigation;
+
+/// <summary>
+/// D532 FIRST AMENDMENT (2026-11-21). AN ANTIPHON'S PLAN IS DRAWN FROM THE CORPUS'S ANTIPHONS OF
+/// ITS OWN MODE: how many phrases, how many words each phrase holds (D517), and each word's kind
+/// by its place given the kind of the word before it (D532). A mode's line holding fewer than
+/// <see cref="ThinLine"/> antiphons (phrases, words) is too thin to draw from; the draw takes the
+/// pooled line of every mode instead (the tables in <c>AntiphonPlan.cs</c>), as it does for a
+/// unit with no mode.
+/// <para>MEASURED as the pooled tables are (the same antiphons, the same classifier, the same
+/// marks between notes, mostly the manuscript's staff-line ends: D295 first amendment, counted
+/// again 2026-11-30): every line here, summed over the eight modes, is the pooled line exactly;
+/// <c>AntiphonPlanTests</c> checks both and measures them again when the corpus folder is
+/// present.</para>
+/// <para>Before this amendment every mode drew the same plan. Against each mode's own corpus
+/// (12 stored recipes x 240 seeds): a closing word straight after the opening word, mode 3 20.4%
+/// (corpus 0.4%), mode 1 22.6% (12.6%); antiphons with one closing word only, mode 3 51.3%
+/// (84.6%), mode 2 48.3% (36.8%); antiphons with no recitation word, mode 6 74.8% (93.2%).</para>
+/// </summary>
+public static partial class AntiphonPlan
+{
+    /// <summary>A mode's line holding fewer than this many is too thin to draw from; the pooled
+    /// line of every mode is drawn instead.</summary>
+    public const int ThinLine = 20;
+
+    /// <summary>Antiphons by their number of phrases, 2 to 8, by mode (lines, modes 1 to 8); the
+    /// columns of <see cref="PhraseCounts"/>.</summary>
+    internal static readonly long[][] PhraseCountsByMode =
+    [
+        [1592, 913, 324, 147, 62, 21, 20], // mode 1
+        [505, 237, 80, 23, 13, 8, 5], // mode 2
+        [490, 262, 73, 28, 13, 6, 4], // mode 3
+        [764, 273, 109, 45, 26, 16, 6], // mode 4
+        [257, 126, 56, 21, 11, 3, 1], // mode 5
+        [299, 151, 40, 16, 8, 9, 3], // mode 6
+        [1207, 525, 144, 54, 19, 8, 3], // mode 7
+        [2154, 957, 315, 109, 36, 17, 9], // mode 8
+    ];
+
+    /// <summary>First phrases by their number of words, 1 to 16, by mode; the columns of
+    /// <see cref="FirstPhraseWords"/>.</summary>
+    internal static readonly long[][] FirstPhraseWordsByMode =
+    [
+        [866, 354, 289, 308, 237, 265, 207, 190, 139, 80, 58, 48, 16, 20, 12, 4], // mode 1
+        [139, 112, 108, 92, 100, 81, 80, 54, 41, 22, 19, 7, 6, 2, 5, 4], // mode 2
+        [136, 113, 107, 97, 87, 73, 80, 61, 46, 27, 18, 14, 7, 6, 7, 1], // mode 3
+        [425, 151, 146, 108, 96, 60, 82, 61, 47, 29, 23, 10, 10, 3, 0, 2], // mode 4
+        [89, 57, 49, 51, 64, 47, 34, 30, 11, 14, 8, 12, 6, 2, 1, 1], // mode 5
+        [138, 67, 74, 61, 39, 39, 34, 30, 15, 11, 10, 3, 2, 3, 0, 0], // mode 6
+        [308, 229, 242, 207, 199, 199, 168, 153, 99, 65, 38, 25, 14, 7, 9, 1], // mode 7
+        [889, 417, 376, 351, 321, 340, 240, 220, 142, 120, 85, 46, 23, 15, 11, 4], // mode 8
+    ];
+
+    /// <summary>Phrases between the first and the last by their number of words, 1 to 16, by
+    /// mode; the columns of <see cref="InnerPhraseWords"/>.</summary>
+    internal static readonly long[][] InnerPhraseWordsByMode =
+    [
+        [34, 71, 245, 315, 317, 239, 295, 293, 239, 177, 119, 106, 51, 43, 23, 6], // mode 1
+        [7, 14, 46, 96, 75, 88, 68, 71, 54, 32, 21, 17, 9, 7, 0, 2], // mode 2
+        [0, 14, 57, 93, 81, 86, 59, 59, 63, 42, 33, 19, 16, 9, 4, 0], // mode 3
+        [12, 40, 94, 141, 105, 118, 108, 100, 72, 50, 47, 27, 20, 9, 7, 1], // mode 4
+        [3, 8, 26, 53, 59, 43, 47, 41, 42, 17, 9, 13, 4, 5, 1, 1], // mode 5
+        [2, 5, 31, 42, 35, 48, 53, 43, 34, 31, 15, 17, 8, 5, 2, 1], // mode 6
+        [6, 28, 94, 131, 155, 130, 161, 112, 113, 93, 44, 24, 24, 14, 12, 3], // mode 7
+        [27, 71, 220, 304, 251, 262, 235, 214, 206, 136, 97, 75, 45, 41, 23, 7], // mode 8
+    ];
+
+    /// <summary>Last phrases by their number of words, 1 to 16, by mode; the columns of
+    /// <see cref="LastPhraseWords"/>.</summary>
+    internal static readonly long[][] LastPhraseWordsByMode =
+    [
+        [415, 418, 377, 336, 314, 285, 236, 198, 105, 92, 56, 32, 20, 17, 5, 5], // mode 1
+        [131, 116, 108, 101, 85, 96, 49, 37, 38, 21, 18, 6, 4, 3, 0, 2], // mode 2
+        [124, 132, 121, 104, 92, 60, 58, 51, 29, 29, 14, 8, 6, 3, 3, 1], // mode 3
+        [183, 166, 157, 133, 127, 137, 82, 76, 51, 25, 21, 16, 9, 6, 3, 0], // mode 4
+        [73, 62, 57, 49, 54, 35, 35, 19, 20, 13, 12, 8, 4, 1, 1, 1], // mode 5
+        [81, 80, 75, 58, 45, 35, 41, 22, 22, 15, 7, 6, 5, 1, 0, 0], // mode 6
+        [260, 263, 250, 218, 198, 199, 153, 133, 86, 39, 25, 15, 8, 3, 0, 4], // mode 7
+        [537, 489, 468, 437, 342, 290, 246, 190, 159, 100, 54, 54, 24, 13, 10, 2], // mode 8
+    ];
+
+    /// <summary>Words by kind (columns as <see cref="WordKinds"/>), by mode, keyed as
+    /// <see cref="WordKindCounts"/> ("place|position|kind of the word before"). A key a mode does
+    /// not hold, or holds fewer than <see cref="ThinLine"/> words for, is drawn from the pooled
+    /// table under the same key (and, missing there, its "any" row).</summary>
+    internal static readonly (int Mode, string Key, long[] Counts)[] WordKindCountsByMode =
+    [
+        (1, "first|closing|Body", [0, 1385, 32, 59, 123]),
+        (1, "first|closing|Initium", [0, 187, 65, 67, 35]),
+        (1, "first|closing|Mediatio", [0, 112, 16, 2, 2]),
+        (1, "first|closing|Tenor", [0, 44, 0, 4, 0]),
+        (1, "first|closing|Termination", [0, 89, 0, 1, 5]),
+        (1, "first|closing|any", [0, 1817, 113, 133, 165]),
+        (1, "first|inside|Body", [0, 4433, 65, 263, 233]),
+        (1, "first|inside|Initium", [0, 1020, 195, 400, 259]),
+        (1, "first|inside|Mediatio", [0, 502, 39, 12, 13]),
+        (1, "first|inside|Tenor", [0, 231, 0, 19, 3]),
+        (1, "first|inside|Termination", [0, 407, 2, 4, 9]),
+        (1, "first|inside|any", [0, 6593, 301, 698, 517]),
+        (1, "first|opening|any", [2228, 0, 0, 0, 0]),
+        (1, "first|opening|none", [2228, 0, 0, 0, 0]),
+        (1, "first|sole|any", [866, 0, 0, 0, 0]),
+        (1, "first|sole|none", [866, 0, 0, 0, 0]),
+        (1, "inner|closing|Body", [0, 1855, 35, 104, 255]),
+        (1, "inner|closing|Mediatio", [0, 120, 9, 5, 2]),
+        (1, "inner|closing|Tenor", [0, 41, 0, 4, 1]),
+        (1, "inner|closing|Termination", [0, 102, 0, 2, 12]),
+        (1, "inner|closing|any", [0, 2118, 44, 115, 270]),
+        (1, "inner|inside|Body", [0, 9645, 161, 654, 615]),
+        (1, "inner|inside|Mediatio", [0, 731, 29, 12, 18]),
+        (1, "inner|inside|Tenor", [0, 210, 0, 31, 4]),
+        (1, "inner|inside|Termination", [0, 693, 6, 8, 19]),
+        (1, "inner|inside|any", [0, 11279, 196, 705, 656]),
+        (1, "inner|opening|Body", [0, 1366, 26, 101, 108]),
+        (1, "inner|opening|Initium", [0, 326, 53, 106, 66]),
+        (1, "inner|opening|Mediatio", [0, 133, 11, 4, 6]),
+        (1, "inner|opening|Tenor", [0, 96, 0, 8, 0]),
+        (1, "inner|opening|Termination", [0, 124, 5, 2, 6]),
+        (1, "inner|opening|any", [0, 2045, 95, 221, 186]),
+        (1, "inner|sole|Body", [0, 4, 0, 0, 0]),
+        (1, "inner|sole|Initium", [0, 17, 0, 6, 4]),
+        (1, "inner|sole|Tenor", [0, 2, 0, 0, 0]),
+        (1, "inner|sole|Termination", [0, 1, 0, 0, 0]),
+        (1, "inner|sole|any", [0, 24, 0, 6, 4]),
+        (1, "last|closing|Body", [0, 0, 0, 0, 2407]),
+        (1, "last|closing|Mediatio", [0, 0, 0, 0, 23]),
+        (1, "last|closing|Termination", [0, 0, 0, 0, 69]),
+        (1, "last|closing|any", [0, 0, 0, 0, 2499]),
+        (1, "last|inside|Body", [0, 6865, 34, 239, 381]),
+        (1, "last|inside|Mediatio", [0, 345, 4, 5, 11]),
+        (1, "last|inside|Tenor", [0, 64, 0, 8, 0]),
+        (1, "last|inside|Termination", [0, 428, 1, 8, 7]),
+        (1, "last|inside|any", [0, 7702, 39, 260, 399]),
+        (1, "last|opening|Body", [0, 1782, 15, 71, 92]),
+        (1, "last|opening|Initium", [0, 205, 14, 45, 21]),
+        (1, "last|opening|Mediatio", [0, 87, 4, 1, 0]),
+        (1, "last|opening|Tenor", [0, 46, 0, 5, 0]),
+        (1, "last|opening|Termination", [0, 104, 0, 6, 1]),
+        (1, "last|opening|any", [0, 2224, 33, 128, 114]),
+        (1, "last|sole|Body", [0, 0, 0, 0, 394]),
+        (1, "last|sole|Initium", [0, 0, 0, 0, 3]),
+        (1, "last|sole|Mediatio", [0, 0, 0, 0, 8]),
+        (1, "last|sole|Termination", [0, 0, 0, 0, 10]),
+        (1, "last|sole|any", [0, 0, 0, 0, 415]),
+        (2, "first|closing|Body", [0, 400, 11, 33, 67]),
+        (2, "first|closing|Initium", [0, 74, 3, 10, 25]),
+        (2, "first|closing|Mediatio", [0, 24, 2, 0, 2]),
+        (2, "first|closing|Tenor", [0, 10, 0, 1, 0]),
+        (2, "first|closing|Termination", [0, 67, 3, 3, 0]),
+        (2, "first|closing|any", [0, 575, 19, 47, 94]),
+        (2, "first|inside|Body", [0, 1338, 29, 81, 169]),
+        (2, "first|inside|Initium", [0, 460, 9, 37, 117]),
+        (2, "first|inside|Mediatio", [0, 86, 2, 0, 4]),
+        (2, "first|inside|Tenor", [0, 30, 0, 1, 2]),
+        (2, "first|inside|Termination", [0, 214, 4, 1, 1]),
+        (2, "first|inside|any", [0, 2128, 44, 120, 293]),
+        (2, "first|opening|any", [735, 0, 0, 0, 0]),
+        (2, "first|opening|none", [735, 0, 0, 0, 0]),
+        (2, "first|sole|any", [139, 0, 0, 0, 0]),
+        (2, "first|sole|none", [139, 0, 0, 0, 0]),
+        (2, "inner|closing|Body", [0, 375, 17, 28, 65]),
+        (2, "inner|closing|Mediatio", [0, 29, 2, 1, 9]),
+        (2, "inner|closing|Tenor", [0, 13, 0, 5, 4]),
+        (2, "inner|closing|Termination", [0, 49, 2, 0, 2]),
+        (2, "inner|closing|any", [0, 466, 21, 34, 80]),
+        (2, "inner|inside|Body", [0, 1927, 56, 138, 234]),
+        (2, "inner|inside|Mediatio", [0, 125, 2, 0, 3]),
+        (2, "inner|inside|Tenor", [0, 35, 0, 2, 12]),
+        (2, "inner|inside|Termination", [0, 249, 6, 2, 9]),
+        (2, "inner|inside|any", [0, 2336, 64, 142, 258]),
+        (2, "inner|opening|Body", [0, 366, 5, 27, 35]),
+        (2, "inner|opening|Initium", [0, 64, 0, 2, 21]),
+        (2, "inner|opening|Mediatio", [0, 28, 1, 0, 1]),
+        (2, "inner|opening|Tenor", [0, 3, 0, 0, 2]),
+        (2, "inner|opening|Termination", [0, 43, 1, 0, 2]),
+        (2, "inner|opening|any", [0, 504, 7, 29, 61]),
+        (2, "inner|sole|Body", [0, 3, 0, 0, 1]),
+        (2, "inner|sole|Initium", [0, 2, 0, 0, 0]),
+        (2, "inner|sole|Termination", [0, 1, 0, 0, 0]),
+        (2, "inner|sole|any", [0, 6, 0, 0, 1]),
+        (2, "last|closing|Body", [0, 0, 0, 0, 612]),
+        (2, "last|closing|Mediatio", [0, 0, 0, 0, 20]),
+        (2, "last|closing|Tenor", [0, 0, 0, 0, 14]),
+        (2, "last|closing|Termination", [0, 0, 0, 0, 39]),
+        (2, "last|closing|any", [0, 0, 0, 0, 685]),
+        (2, "last|inside|Body", [0, 1482, 34, 88, 199]),
+        (2, "last|inside|Mediatio", [0, 92, 5, 0, 3]),
+        (2, "last|inside|Tenor", [0, 50, 0, 4, 7]),
+        (2, "last|inside|Termination", [0, 212, 14, 3, 6]),
+        (2, "last|inside|any", [0, 1836, 53, 95, 215]),
+        (2, "last|opening|Body", [0, 416, 14, 19, 46]),
+        (2, "last|opening|Initium", [0, 35, 1, 2, 9]),
+        (2, "last|opening|Mediatio", [0, 43, 2, 0, 0]),
+        (2, "last|opening|Tenor", [0, 24, 0, 4, 3]),
+        (2, "last|opening|Termination", [0, 61, 5, 0, 1]),
+        (2, "last|opening|any", [0, 579, 22, 25, 59]),
+        (2, "last|sole|Body", [0, 0, 0, 0, 115]),
+        (2, "last|sole|Initium", [0, 0, 0, 0, 3]),
+        (2, "last|sole|Mediatio", [0, 0, 0, 0, 6]),
+        (2, "last|sole|Tenor", [0, 0, 0, 0, 4]),
+        (2, "last|sole|Termination", [0, 0, 0, 0, 3]),
+        (2, "last|sole|any", [0, 0, 0, 0, 131]),
+        (3, "first|closing|Body", [0, 541, 2, 11, 24]),
+        (3, "first|closing|Initium", [0, 74, 31, 7, 1]),
+        (3, "first|closing|Mediatio", [0, 19, 1, 0, 0]),
+        (3, "first|closing|Tenor", [0, 27, 0, 1, 0]),
+        (3, "first|closing|Termination", [0, 4, 0, 0, 2]),
+        (3, "first|closing|any", [0, 665, 34, 19, 27]),
+        (3, "first|inside|Body", [0, 1697, 24, 90, 22]),
+        (3, "first|inside|Initium", [0, 462, 111, 56, 3]),
+        (3, "first|inside|Mediatio", [0, 128, 5, 0, 0]),
+        (3, "first|inside|Tenor", [0, 105, 0, 7, 0]),
+        (3, "first|inside|Termination", [0, 19, 0, 0, 0]),
+        (3, "first|inside|any", [0, 2411, 140, 153, 25]),
+        (3, "first|opening|any", [745, 0, 0, 0, 0]),
+        (3, "first|opening|none", [745, 0, 0, 0, 0]),
+        (3, "first|sole|any", [136, 0, 0, 0, 0]),
+        (3, "first|sole|none", [136, 0, 0, 0, 0]),
+        (3, "inner|closing|Body", [0, 533, 6, 11, 50]),
+        (3, "inner|closing|Mediatio", [0, 10, 0, 0, 0]),
+        (3, "inner|closing|Tenor", [0, 15, 0, 0, 0]),
+        (3, "inner|closing|Termination", [0, 12, 0, 0, 0]),
+        (3, "inner|closing|any", [0, 570, 6, 11, 50]),
+        (3, "inner|inside|Body", [0, 2684, 52, 87, 55]),
+        (3, "inner|inside|Mediatio", [0, 110, 0, 0, 0]),
+        (3, "inner|inside|Tenor", [0, 64, 0, 4, 0]),
+        (3, "inner|inside|Termination", [0, 53, 0, 0, 1]),
+        (3, "inner|inside|any", [0, 2911, 52, 91, 56]),
+        (3, "inner|opening|Body", [0, 429, 14, 20, 8]),
+        (3, "inner|opening|Initium", [0, 78, 15, 8, 1]),
+        (3, "inner|opening|Mediatio", [0, 16, 1, 0, 0]),
+        (3, "inner|opening|Tenor", [0, 28, 0, 1, 0]),
+        (3, "inner|opening|Termination", [0, 16, 1, 0, 1]),
+        (3, "inner|opening|any", [0, 567, 31, 29, 10]),
+        (3, "last|closing|Body", [0, 0, 0, 0, 709]),
+        (3, "last|closing|Mediatio", [0, 0, 0, 0, 1]),
+        (3, "last|closing|Termination", [0, 0, 0, 0, 1]),
+        (3, "last|closing|any", [0, 0, 0, 0, 711]),
+        (3, "last|inside|Body", [0, 2053, 14, 31, 30]),
+        (3, "last|inside|Mediatio", [0, 50, 1, 0, 0]),
+        (3, "last|inside|Tenor", [0, 22, 0, 2, 0]),
+        (3, "last|inside|Termination", [0, 34, 0, 0, 0]),
+        (3, "last|inside|any", [0, 2159, 15, 33, 30]),
+        (3, "last|opening|Body", [0, 617, 6, 15, 5]),
+        (3, "last|opening|Initium", [0, 27, 3, 4, 0]),
+        (3, "last|opening|Mediatio", [0, 11, 0, 0, 0]),
+        (3, "last|opening|Tenor", [0, 11, 0, 0, 0]),
+        (3, "last|opening|Termination", [0, 12, 0, 0, 0]),
+        (3, "last|opening|any", [0, 678, 9, 19, 5]),
+        (3, "last|sole|Body", [0, 0, 0, 0, 121]),
+        (3, "last|sole|Mediatio", [0, 0, 0, 0, 2]),
+        (3, "last|sole|Termination", [0, 0, 0, 0, 1]),
+        (3, "last|sole|any", [0, 0, 0, 0, 124]),
+        (4, "first|closing|Body", [0, 486, 23, 17, 37]),
+        (4, "first|closing|Initium", [0, 83, 10, 25, 33]),
+        (4, "first|closing|Mediatio", [0, 42, 2, 1, 0]),
+        (4, "first|closing|Tenor", [0, 13, 0, 2, 3]),
+        (4, "first|closing|Termination", [0, 51, 0, 0, 0]),
+        (4, "first|closing|any", [0, 675, 35, 45, 73]),
+        (4, "first|inside|Body", [0, 1398, 42, 71, 94]),
+        (4, "first|inside|Initium", [0, 363, 24, 135, 155]),
+        (4, "first|inside|Mediatio", [0, 159, 6, 1, 1]),
+        (4, "first|inside|Tenor", [0, 50, 0, 4, 1]),
+        (4, "first|inside|Termination", [0, 198, 1, 1, 4]),
+        (4, "first|inside|any", [0, 2168, 73, 212, 255]),
+        (4, "first|opening|any", [828, 0, 0, 0, 0]),
+        (4, "first|opening|none", [828, 0, 0, 0, 0]),
+        (4, "first|sole|any", [425, 0, 0, 0, 0]),
+        (4, "first|sole|none", [425, 0, 0, 0, 0]),
+        (4, "inner|closing|Body", [0, 648, 10, 28, 105]),
+        (4, "inner|closing|Mediatio", [0, 46, 5, 2, 7]),
+        (4, "inner|closing|Tenor", [0, 19, 0, 4, 1]),
+        (4, "inner|closing|Termination", [0, 57, 0, 1, 6]),
+        (4, "inner|closing|any", [0, 770, 15, 35, 119]),
+        (4, "inner|inside|Body", [0, 3227, 68, 181, 267]),
+        (4, "inner|inside|Mediatio", [0, 176, 13, 2, 5]),
+        (4, "inner|inside|Tenor", [0, 67, 0, 7, 5]),
+        (4, "inner|inside|Termination", [0, 296, 2, 2, 15]),
+        (4, "inner|inside|any", [0, 3766, 83, 192, 292]),
+        (4, "inner|opening|Body", [0, 492, 7, 18, 41]),
+        (4, "inner|opening|Initium", [0, 153, 11, 44, 40]),
+        (4, "inner|opening|Mediatio", [0, 35, 1, 1, 3]),
+        (4, "inner|opening|Tenor", [0, 17, 0, 1, 0]),
+        (4, "inner|opening|Termination", [0, 71, 1, 0, 3]),
+        (4, "inner|opening|any", [0, 768, 20, 64, 87]),
+        (4, "inner|sole|Body", [0, 1, 0, 0, 0]),
+        (4, "inner|sole|Initium", [0, 9, 0, 0, 2]),
+        (4, "inner|sole|any", [0, 10, 0, 0, 2]),
+        (4, "last|closing|Body", [0, 0, 0, 0, 962]),
+        (4, "last|closing|Mediatio", [0, 0, 0, 0, 20]),
+        (4, "last|closing|Tenor", [0, 0, 0, 0, 2]),
+        (4, "last|closing|Termination", [0, 0, 0, 0, 25]),
+        (4, "last|closing|any", [0, 0, 0, 0, 1009]),
+        (4, "last|inside|Body", [0, 2703, 16, 86, 167]),
+        (4, "last|inside|Mediatio", [0, 111, 5, 1, 3]),
+        (4, "last|inside|Tenor", [0, 43, 0, 1, 1]),
+        (4, "last|inside|Termination", [0, 192, 1, 1, 3]),
+        (4, "last|inside|any", [0, 3049, 22, 89, 174]),
+        (4, "last|opening|Body", [0, 647, 14, 26, 40]),
+        (4, "last|opening|Initium", [0, 118, 8, 25, 6]),
+        (4, "last|opening|Mediatio", [0, 35, 3, 0, 1]),
+        (4, "last|opening|Tenor", [0, 31, 0, 0, 1]),
+        (4, "last|opening|Termination", [0, 54, 0, 0, 0]),
+        (4, "last|opening|any", [0, 885, 25, 51, 48]),
+        (4, "last|sole|Body", [0, 0, 0, 0, 169]),
+        (4, "last|sole|Initium", [0, 0, 0, 0, 9]),
+        (4, "last|sole|Mediatio", [0, 0, 0, 0, 1]),
+        (4, "last|sole|Termination", [0, 0, 0, 0, 4]),
+        (4, "last|sole|any", [0, 0, 0, 0, 183]),
+        (5, "first|closing|Body", [0, 184, 22, 34, 27]),
+        (5, "first|closing|Initium", [0, 35, 6, 14, 2]),
+        (5, "first|closing|Mediatio", [0, 36, 4, 1, 0]),
+        (5, "first|closing|Tenor", [0, 9, 0, 1, 0]),
+        (5, "first|closing|Termination", [0, 9, 1, 0, 2]),
+        (5, "first|closing|any", [0, 273, 33, 50, 31]),
+        (5, "first|inside|Body", [0, 569, 27, 93, 62]),
+        (5, "first|inside|Initium", [0, 190, 41, 92, 7]),
+        (5, "first|inside|Mediatio", [0, 148, 9, 8, 2]),
+        (5, "first|inside|Tenor", [0, 54, 0, 14, 0]),
+        (5, "first|inside|Termination", [0, 57, 1, 1, 4]),
+        (5, "first|inside|any", [0, 1018, 78, 208, 75]),
+        (5, "first|opening|any", [387, 0, 0, 0, 0]),
+        (5, "first|opening|none", [387, 0, 0, 0, 0]),
+        (5, "first|sole|any", [89, 0, 0, 0, 0]),
+        (5, "first|sole|none", [89, 0, 0, 0, 0]),
+        (5, "inner|closing|Body", [0, 217, 19, 27, 40]),
+        (5, "inner|closing|Mediatio", [0, 27, 1, 4, 2]),
+        (5, "inner|closing|Tenor", [0, 7, 0, 1, 3]),
+        (5, "inner|closing|Termination", [0, 15, 0, 0, 6]),
+        (5, "inner|closing|any", [0, 266, 20, 32, 51]),
+        (5, "inner|inside|Body", [0, 1095, 48, 168, 71]),
+        (5, "inner|inside|Mediatio", [0, 175, 5, 13, 6]),
+        (5, "inner|inside|Tenor", [0, 54, 0, 4, 3]),
+        (5, "inner|inside|Termination", [0, 85, 1, 2, 4]),
+        (5, "inner|inside|any", [0, 1409, 54, 187, 84]),
+        (5, "inner|opening|Body", [0, 173, 11, 28, 23]),
+        (5, "inner|opening|Initium", [0, 33, 5, 12, 5]),
+        (5, "inner|opening|Mediatio", [0, 36, 2, 0, 1]),
+        (5, "inner|opening|Tenor", [0, 18, 0, 6, 0]),
+        (5, "inner|opening|Termination", [0, 16, 0, 0, 0]),
+        (5, "inner|opening|any", [0, 276, 18, 46, 29]),
+        (5, "inner|sole|Body", [0, 1, 0, 1, 0]),
+        (5, "inner|sole|Initium", [0, 1, 0, 0, 0]),
+        (5, "inner|sole|any", [0, 2, 0, 1, 0]),
+        (5, "last|closing|Body", [0, 0, 0, 0, 317]),
+        (5, "last|closing|Mediatio", [0, 0, 0, 0, 9]),
+        (5, "last|closing|Tenor", [0, 0, 0, 0, 15]),
+        (5, "last|closing|Termination", [0, 0, 0, 0, 30]),
+        (5, "last|closing|any", [0, 0, 0, 0, 371]),
+        (5, "last|inside|Body", [0, 803, 25, 93, 89]),
+        (5, "last|inside|Mediatio", [0, 116, 9, 4, 0]),
+        (5, "last|inside|Tenor", [0, 33, 0, 3, 1]),
+        (5, "last|inside|Termination", [0, 83, 0, 1, 1]),
+        (5, "last|inside|any", [0, 1035, 34, 101, 91]),
+        (5, "last|opening|Body", [0, 189, 10, 23, 22]),
+        (5, "last|opening|Initium", [0, 17, 6, 9, 1]),
+        (5, "last|opening|Mediatio", [0, 38, 2, 1, 1]),
+        (5, "last|opening|Tenor", [0, 15, 0, 4, 0]),
+        (5, "last|opening|Termination", [0, 33, 0, 0, 0]),
+        (5, "last|opening|any", [0, 292, 18, 37, 24]),
+        (5, "last|sole|Body", [0, 0, 0, 0, 60]),
+        (5, "last|sole|Mediatio", [0, 0, 0, 0, 2]),
+        (5, "last|sole|Tenor", [0, 0, 0, 0, 10]),
+        (5, "last|sole|Termination", [0, 0, 0, 0, 1]),
+        (5, "last|sole|any", [0, 0, 0, 0, 73]),
+        (6, "first|closing|Body", [0, 196, 2, 24, 24]),
+        (6, "first|closing|Initium", [0, 30, 0, 24, 13]),
+        (6, "first|closing|Mediatio", [0, 33, 0, 0, 6]),
+        (6, "first|closing|Termination", [0, 34, 0, 0, 2]),
+        (6, "first|closing|any", [0, 293, 2, 48, 45]),
+        (6, "first|inside|Body", [0, 558, 2, 55, 44]),
+        (6, "first|inside|Initium", [0, 145, 6, 87, 83]),
+        (6, "first|inside|Mediatio", [0, 101, 0, 0, 3]),
+        (6, "first|inside|Tenor", [0, 5, 0, 0, 3]),
+        (6, "first|inside|Termination", [0, 96, 0, 1, 1]),
+        (6, "first|inside|any", [0, 905, 8, 143, 134]),
+        (6, "first|opening|any", [388, 0, 0, 0, 0]),
+        (6, "first|opening|none", [388, 0, 0, 0, 0]),
+        (6, "first|sole|any", [138, 0, 0, 0, 0]),
+        (6, "first|sole|none", [138, 0, 0, 0, 0]),
+        (6, "inner|closing|Body", [0, 232, 4, 29, 51]),
+        (6, "inner|closing|Mediatio", [0, 18, 0, 1, 8]),
+        (6, "inner|closing|Tenor", [0, 4, 0, 0, 0]),
+        (6, "inner|closing|Termination", [0, 21, 2, 0, 2]),
+        (6, "inner|closing|any", [0, 275, 6, 30, 61]),
+        (6, "inner|inside|Body", [0, 1377, 10, 113, 141]),
+        (6, "inner|inside|Mediatio", [0, 127, 2, 4, 2]),
+        (6, "inner|inside|Tenor", [0, 5, 0, 2, 3]),
+        (6, "inner|inside|Termination", [0, 154, 0, 2, 5]),
+        (6, "inner|inside|any", [0, 1663, 12, 121, 151]),
+        (6, "inner|opening|Body", [0, 194, 1, 16, 16]),
+        (6, "inner|opening|Initium", [0, 40, 1, 22, 15]),
+        (6, "inner|opening|Mediatio", [0, 25, 0, 1, 1]),
+        (6, "inner|opening|Tenor", [0, 2, 0, 2, 1]),
+        (6, "inner|opening|Termination", [0, 33, 0, 0, 2]),
+        (6, "inner|opening|any", [0, 294, 2, 41, 35]),
+        (6, "inner|sole|Body", [0, 0, 0, 0, 1]),
+        (6, "inner|sole|Initium", [0, 0, 0, 1, 0]),
+        (6, "inner|sole|any", [0, 0, 0, 1, 1]),
+        (6, "last|closing|Body", [0, 0, 0, 0, 314]),
+        (6, "last|closing|Mediatio", [0, 0, 0, 0, 84]),
+        (6, "last|closing|Tenor", [0, 0, 0, 0, 1]),
+        (6, "last|closing|Termination", [0, 0, 0, 0, 13]),
+        (6, "last|closing|any", [0, 0, 0, 0, 412]),
+        (6, "last|inside|Body", [0, 875, 5, 115, 77]),
+        (6, "last|inside|Mediatio", [0, 84, 0, 1, 2]),
+        (6, "last|inside|Tenor", [0, 6, 0, 1, 3]),
+        (6, "last|inside|Termination", [0, 96, 0, 0, 2]),
+        (6, "last|inside|any", [0, 1061, 5, 117, 84]),
+        (6, "last|opening|Body", [0, 222, 4, 34, 25]),
+        (6, "last|opening|Initium", [0, 33, 2, 20, 2]),
+        (6, "last|opening|Mediatio", [0, 34, 0, 0, 0]),
+        (6, "last|opening|Tenor", [0, 2, 0, 0, 0]),
+        (6, "last|opening|Termination", [0, 34, 0, 0, 0]),
+        (6, "last|opening|any", [0, 325, 6, 54, 27]),
+        (6, "last|sole|Body", [0, 0, 0, 0, 55]),
+        (6, "last|sole|Initium", [0, 0, 0, 0, 2]),
+        (6, "last|sole|Mediatio", [0, 0, 0, 0, 18]),
+        (6, "last|sole|Tenor", [0, 0, 0, 0, 1]),
+        (6, "last|sole|Termination", [0, 0, 0, 0, 5]),
+        (6, "last|sole|any", [0, 0, 0, 0, 81]),
+        (7, "first|closing|Body", [0, 960, 78, 84, 73]),
+        (7, "first|closing|Initium", [0, 132, 50, 44, 3]),
+        (7, "first|closing|Mediatio", [0, 121, 9, 1, 2]),
+        (7, "first|closing|Tenor", [0, 50, 0, 16, 3]),
+        (7, "first|closing|Termination", [0, 31, 0, 0, 0]),
+        (7, "first|closing|any", [0, 1294, 137, 145, 81]),
+        (7, "first|inside|Body", [0, 3119, 141, 281, 108]),
+        (7, "first|inside|Initium", [0, 916, 187, 305, 20]),
+        (7, "first|inside|Mediatio", [0, 474, 43, 9, 5]),
+        (7, "first|inside|Tenor", [0, 232, 0, 69, 1]),
+        (7, "first|inside|Termination", [0, 103, 0, 0, 0]),
+        (7, "first|inside|any", [0, 4844, 371, 664, 134]),
+        (7, "first|opening|any", [1657, 0, 0, 0, 0]),
+        (7, "first|opening|none", [1657, 0, 0, 0, 0]),
+        (7, "first|sole|any", [308, 0, 0, 0, 0]),
+        (7, "first|sole|none", [308, 0, 0, 0, 0]),
+        (7, "inner|closing|Body", [0, 810, 34, 58, 97]),
+        (7, "inner|closing|Mediatio", [0, 67, 5, 1, 2]),
+        (7, "inner|closing|Tenor", [0, 22, 0, 2, 0]),
+        (7, "inner|closing|Termination", [0, 40, 0, 0, 5]),
+        (7, "inner|closing|any", [0, 939, 39, 61, 104]),
+        (7, "inner|inside|Body", [0, 4221, 124, 372, 163]),
+        (7, "inner|inside|Mediatio", [0, 428, 19, 16, 8]),
+        (7, "inner|inside|Tenor", [0, 156, 0, 32, 1]),
+        (7, "inner|inside|Termination", [0, 154, 0, 2, 2]),
+        (7, "inner|inside|any", [0, 4959, 143, 422, 174]),
+        (7, "inner|opening|Body", [0, 609, 28, 64, 21]),
+        (7, "inner|opening|Initium", [0, 137, 27, 43, 2]),
+        (7, "inner|opening|Mediatio", [0, 83, 14, 2, 2]),
+        (7, "inner|opening|Tenor", [0, 63, 0, 15, 3]),
+        (7, "inner|opening|Termination", [0, 28, 1, 0, 1]),
+        (7, "inner|opening|any", [0, 920, 70, 124, 29]),
+        (7, "inner|sole|Body", [0, 1, 0, 0, 0]),
+        (7, "inner|sole|Initium", [0, 2, 1, 0, 0]),
+        (7, "inner|sole|Mediatio", [0, 0, 0, 1, 0]),
+        (7, "inner|sole|Tenor", [0, 1, 0, 0, 0]),
+        (7, "inner|sole|any", [0, 4, 1, 1, 0]),
+        (7, "last|closing|Body", [0, 0, 0, 0, 1554]),
+        (7, "last|closing|Mediatio", [0, 0, 0, 0, 6]),
+        (7, "last|closing|Termination", [0, 0, 0, 0, 34]),
+        (7, "last|closing|any", [0, 0, 0, 0, 1594]),
+        (7, "last|inside|Body", [0, 4217, 56, 171, 137]),
+        (7, "last|inside|Mediatio", [0, 258, 8, 3, 2]),
+        (7, "last|inside|Tenor", [0, 92, 0, 7, 4]),
+        (7, "last|inside|Termination", [0, 153, 0, 0, 0]),
+        (7, "last|inside|any", [0, 4720, 64, 181, 143]),
+        (7, "last|opening|Body", [0, 1138, 20, 60, 38]),
+        (7, "last|opening|Initium", [0, 62, 14, 18, 2]),
+        (7, "last|opening|Mediatio", [0, 95, 5, 2, 3]),
+        (7, "last|opening|Tenor", [0, 78, 0, 16, 1]),
+        (7, "last|opening|Termination", [0, 42, 0, 0, 0]),
+        (7, "last|opening|any", [0, 1415, 39, 96, 44]),
+        (7, "last|sole|Body", [0, 0, 0, 0, 258]),
+        (7, "last|sole|Termination", [0, 0, 0, 0, 2]),
+        (7, "last|sole|any", [0, 0, 0, 0, 260]),
+        (8, "first|closing|Body", [0, 1514, 100, 93, 188]),
+        (8, "first|closing|Initium", [0, 205, 35, 29, 148]),
+        (8, "first|closing|Mediatio", [0, 89, 9, 7, 4]),
+        (8, "first|closing|Tenor", [0, 54, 0, 8, 7]),
+        (8, "first|closing|Termination", [0, 209, 6, 3, 7]),
+        (8, "first|closing|any", [0, 2071, 150, 140, 354]),
+        (8, "first|inside|Body", [0, 4740, 155, 290, 537]),
+        (8, "first|inside|Initium", [0, 1229, 134, 105, 830]),
+        (8, "first|inside|Mediatio", [0, 302, 12, 9, 5]),
+        (8, "first|inside|Tenor", [0, 197, 0, 26, 30]),
+        (8, "first|inside|Termination", [0, 1149, 21, 7, 15]),
+        (8, "first|inside|any", [0, 7617, 322, 437, 1417]),
+        (8, "first|opening|any", [2715, 0, 0, 0, 0]),
+        (8, "first|opening|none", [2715, 0, 0, 0, 0]),
+        (8, "first|sole|any", [889, 0, 0, 0, 0]),
+        (8, "first|sole|none", [889, 0, 0, 0, 0]),
+        (8, "inner|closing|Body", [0, 1496, 46, 67, 285]),
+        (8, "inner|closing|Mediatio", [0, 81, 8, 0, 5]),
+        (8, "inner|closing|Tenor", [0, 40, 0, 6, 12]),
+        (8, "inner|closing|Termination", [0, 145, 1, 4, 2]),
+        (8, "inner|closing|any", [0, 1762, 55, 77, 304]),
+        (8, "inner|inside|Body", [0, 7617, 178, 383, 855]),
+        (8, "inner|inside|Mediatio", [0, 391, 17, 21, 10]),
+        (8, "inner|inside|Tenor", [0, 171, 0, 21, 22]),
+        (8, "inner|inside|Termination", [0, 1063, 12, 15, 19]),
+        (8, "inner|inside|any", [0, 9242, 207, 440, 906]),
+        (8, "inner|opening|Body", [0, 1035, 29, 52, 124]),
+        (8, "inner|opening|Initium", [0, 266, 28, 27, 212]),
+        (8, "inner|opening|Mediatio", [0, 66, 6, 2, 3]),
+        (8, "inner|opening|Tenor", [0, 64, 0, 9, 13]),
+        (8, "inner|opening|Termination", [0, 254, 2, 3, 3]),
+        (8, "inner|opening|any", [0, 1685, 65, 93, 355]),
+        (8, "inner|sole|Body", [0, 4, 0, 0, 0]),
+        (8, "inner|sole|Initium", [0, 10, 3, 3, 6]),
+        (8, "inner|sole|Tenor", [0, 0, 0, 0, 1]),
+        (8, "inner|sole|any", [0, 14, 3, 3, 7]),
+        (8, "last|closing|Body", [0, 0, 0, 0, 2783]),
+        (8, "last|closing|Mediatio", [0, 0, 0, 0, 32]),
+        (8, "last|closing|Tenor", [0, 0, 0, 0, 7]),
+        (8, "last|closing|Termination", [0, 0, 0, 0, 58]),
+        (8, "last|closing|any", [0, 0, 0, 0, 2880]),
+        (8, "last|inside|Body", [0, 6998, 100, 362, 538]),
+        (8, "last|inside|Mediatio", [0, 497, 6, 32, 7]),
+        (8, "last|inside|Tenor", [0, 138, 0, 6, 18]),
+        (8, "last|inside|Termination", [0, 721, 2, 10, 12]),
+        (8, "last|inside|any", [0, 8354, 108, 410, 575]),
+        (8, "last|opening|Body", [0, 1813, 36, 109, 144]),
+        (8, "last|opening|Initium", [0, 200, 19, 29, 68]),
+        (8, "last|opening|Mediatio", [0, 122, 4, 11, 1]),
+        (8, "last|opening|Tenor", [0, 92, 0, 11, 12]),
+        (8, "last|opening|Termination", [0, 200, 2, 4, 3]),
+        (8, "last|opening|any", [0, 2427, 61, 164, 228]),
+        (8, "last|sole|Body", [0, 0, 0, 0, 501]),
+        (8, "last|sole|Initium", [0, 0, 0, 0, 18]),
+        (8, "last|sole|Mediatio", [0, 0, 0, 0, 5]),
+        (8, "last|sole|Tenor", [0, 0, 0, 0, 6]),
+        (8, "last|sole|Termination", [0, 0, 0, 0, 7]),
+        (8, "last|sole|any", [0, 0, 0, 0, 537]),
+    ];
+
+    private static readonly Dictionary<(int Mode, string Key), long[]> KindsByModeAndKey =
+        WordKindCountsByMode.ToDictionary(e => (e.Mode, e.Key), e => e.Counts);
+
+    /// <summary>The line of <paramref name="byMode"/> for <paramref name="mode"/> when it holds at
+    /// least <see cref="ThinLine"/>; else <paramref name="pooled"/>.</summary>
+    private static long[] LineOfMode(long[][] byMode, int? mode, long[] pooled)
+        => mode is int m && m >= 1 && m <= byMode.Length && byMode[m - 1].Sum() >= ThinLine
+            ? byMode[m - 1]
+            : pooled;
+
+    /// <summary>The word-kind line for <paramref name="key"/> in <paramref name="mode"/> when the
+    /// mode holds at least <see cref="ThinLine"/> words under it; else null.</summary>
+    private static long[]? KindLineOfMode(int? mode, string key)
+        => mode is int m && KindsByModeAndKey.TryGetValue((m, key), out var line) && line.Sum() >= ThinLine
+            ? line
+            : null;
+}

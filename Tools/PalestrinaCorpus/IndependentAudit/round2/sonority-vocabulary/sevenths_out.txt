@@ -1,0 +1,21 @@
+seventh_onsets.csv rows=22996 PhraseOpening=True 444 Unprepared=True 10102 MovementOpening=True 0
+phrases.csv phrase starts=45719
+
+== Finding 4: phrase-opening counts under each reading (of 22996 onsets)
+   R1_any_attacking_voice_phrase_start      444
+   R1b_same_by_PhraseIndex                  444
+   R2_seventh_voice_phrase_start            9
+   R2b_same_by_PhraseIndex                  9
+   R3_lowest_voice_phrase_start             8
+   R4_all_attacking_voices_phrase_start     1
+   file PhraseOpening flag agrees with R1 on 22996 rows, disagrees on 0
+   the R2 cases:
+      Palestrina_Kern\Agnus_II_06.krn tick 41088 [58 62 69 74]
+      Palestrina_Kern\Agnus_II_20.krn tick 13440 [59 60 64 69 76]
+      Palestrina_Kern\Agnus_I_61.krn tick 36480 [57 62 67 71]
+      Palestrina_Kern\Credo_40_c.krn tick 19584 [50 60 60]
+      Palestrina_Kern\Credo_64_a.krn tick 42624 [57 62 67 72]
+      Palestrina_Kern\Credo_89_a.krn tick 77952 [57 62 67 67]
+      Palestrina_Kern\Kyrie_29.krn tick 14976 [52 55 65 74]
+      Palestrina_Kern\Sanctus_22_b.krn tick 26496 [50 65 69 72]
+      Palestrina_Kern\Sanctus_85.krn tick 18816 [57 64 67 67 67]

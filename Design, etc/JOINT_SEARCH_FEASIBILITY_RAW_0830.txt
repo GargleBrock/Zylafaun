@@ -1,0 +1,52 @@
+4-voice seed 1: solved, 0.6s; decisions 298, mean survivors 3.80; zeros 8 (classified 7: self 5, single 1, coalition 1); figure decisions 61, mean options 4.85
+4-voice seed 2: solved, 5.0s; decisions 40829, mean survivors 3.91; zeros 4048 (classified 400: self 87, single 312, coalition 1); figure decisions 12735, mean options 4.67
+4-voice seed 3: solved, 0.2s; decisions 816, mean survivors 3.36; zeros 96 (classified 95: self 30, single 63, coalition 2); figure decisions 122, mean options 4.61
+4-voice seed 4: solved, 0.3s; decisions 1580, mean survivors 2.38; zeros 279 (classified 278: self 102, single 173, coalition 3); figure decisions 242, mean options 4.48
+4-voice seed 5: solved, 0.1s; decisions 546, mean survivors 3.82; zeros 33 (classified 22: self 8, single 7, coalition 7); figure decisions 60, mean options 4.95
+4-voice seed 6: solved, 2.5s; decisions 19558, mean survivors 3.29; zeros 2153 (classified 400: self 215, single 178, coalition 7); figure decisions 7206, mean options 4.61
+4-voice seed 7: FAILED, 85.0s; decisions 886091, mean survivors 3.88; zeros 83824 (classified 400: self 83, single 300, coalition 17); figure decisions 340478, mean options 4.74
+4-voice seed 8: solved, 5.8s; decisions 55877, mean survivors 3.42; zeros 5356 (classified 400: self 139, single 143, coalition 118); figure decisions 19657, mean options 4.73
+4-voice seed 9: solved, 0.2s; decisions 1206, mean survivors 3.09; zeros 273 (classified 263: self 35, single 227, coalition 1); figure decisions 212, mean options 4.79
+4-voice seed 10: solved, 33.3s; decisions 304487, mean survivors 3.68; zeros 28620 (classified 400: self 181, single 189, coalition 30); figure decisions 104090, mean options 4.61
+4-voice seed 11: solved, 9.8s; decisions 106398, mean survivors 3.80; zeros 9600 (classified 400: self 65, single 322, coalition 13); figure decisions 40067, mean options 4.77
+4-voice seed 12: solved, 15.6s; decisions 155631, mean survivors 3.86; zeros 17123 (classified 400: self 63, single 295, coalition 42); figure decisions 50160, mean options 4.65
+4-voice seed 13: solved, 0.2s; decisions 1651, mean survivors 2.72; zeros 310 (classified 309: self 117, single 179, coalition 13); figure decisions 178, mean options 4.46
+4-voice seed 14: solved, 11.7s; decisions 124814, mean survivors 3.73; zeros 14849 (classified 400: self 134, single 220, coalition 46); figure decisions 46850, mean options 4.74
+4-voice seed 15: solved, 11.7s; decisions 125890, mean survivors 3.21; zeros 13804 (classified 400: self 109, single 290, coalition 1); figure decisions 44056, mean options 4.68
+4-voice seed 16: solved, 0.5s; decisions 4701, mean survivors 3.19; zeros 357 (classified 240: self 93, single 125, coalition 22); figure decisions 1704, mean options 4.72
+4-voice seed 17: solved, 21.7s; decisions 205291, mean survivors 4.25; zeros 18252 (classified 400: self 95, single 291, coalition 14); figure decisions 81469, mean options 4.67
+4-voice seed 18: solved, 25.4s; decisions 235028, mean survivors 3.85; zeros 21267 (classified 400: self 126, single 242, coalition 32); figure decisions 74074, mean options 4.69
+4-voice seed 19: FAILED, 25.6s; decisions 256296, mean survivors 3.53; zeros 20755 (classified 400: self 81, single 257, coalition 62); figure decisions 108678, mean options 4.62
+4-voice seed 20: solved, 0.1s; decisions 1136, mean survivors 2.67; zeros 310 (classified 307: self 121, single 182, coalition 4); figure decisions 195, mean options 4.79
+2-voice seed 1: solved, 0.0s; decisions 74, mean survivors 3.77; zeros 8 (classified 8: self 7, single 1, coalition 0); figure decisions 27, mean options 4.85
+2-voice seed 2: solved, 0.0s; decisions 226, mean survivors 3.34; zeros 78 (classified 69: self 24, single 45, coalition 0); figure decisions 56, mean options 4.75
+2-voice seed 3: solved, 0.1s; decisions 2888, mean survivors 2.38; zeros 212 (classified 62: self 10, single 52, coalition 0); figure decisions 549, mean options 4.33
+2-voice seed 4: solved, 0.0s; decisions 221, mean survivors 3.73; zeros 53 (classified 51: self 23, single 28, coalition 0); figure decisions 77, mean options 4.71
+2-voice seed 5: solved, 0.0s; decisions 106, mean survivors 3.24; zeros 16 (classified 0: self 0, single 0, coalition 0); figure decisions 42, mean options 4.93
+2-voice seed 6: solved, 0.0s; decisions 224, mean survivors 2.71; zeros 82 (classified 76: self 25, single 51, coalition 0); figure decisions 50, mean options 4.62
+2-voice seed 7: solved, 0.0s; decisions 310, mean survivors 3.16; zeros 94 (classified 89: self 30, single 59, coalition 0); figure decisions 62, mean options 4.66
+2-voice seed 8: solved, 0.1s; decisions 1930, mean survivors 4.25; zeros 207 (classified 90: self 21, single 69, coalition 0); figure decisions 483, mean options 4.30
+2-voice seed 9: solved, 0.0s; decisions 229, mean survivors 3.90; zeros 55 (classified 40: self 18, single 22, coalition 0); figure decisions 68, mean options 4.69
+2-voice seed 10: solved, 0.0s; decisions 175, mean survivors 3.31; zeros 52 (classified 52: self 20, single 32, coalition 0); figure decisions 46, mean options 4.65
+2-voice seed 11: solved, 0.0s; decisions 245, mean survivors 3.74; zeros 57 (classified 53: self 20, single 33, coalition 0); figure decisions 66, mean options 4.67
+2-voice seed 12: solved, 0.0s; decisions 319, mean survivors 3.18; zeros 94 (classified 73: self 22, single 51, coalition 0); figure decisions 53, mean options 4.74
+2-voice seed 13: solved, 0.0s; decisions 455, mean survivors 4.02; zeros 79 (classified 78: self 34, single 44, coalition 0); figure decisions 58, mean options 4.69
+2-voice seed 14: solved, 0.0s; decisions 364, mean survivors 3.19; zeros 92 (classified 86: self 32, single 54, coalition 0); figure decisions 70, mean options 4.74
+2-voice seed 15: solved, 0.0s; decisions 211, mean survivors 2.99; zeros 63 (classified 60: self 19, single 41, coalition 0); figure decisions 51, mean options 4.57
+2-voice seed 16: solved, 0.0s; decisions 251, mean survivors 2.56; zeros 86 (classified 56: self 19, single 37, coalition 0); figure decisions 43, mean options 4.56
+2-voice seed 17: solved, 0.0s; decisions 237, mean survivors 3.79; zeros 72 (classified 59: self 20, single 39, coalition 0); figure decisions 52, mean options 4.65
+2-voice seed 18: solved, 0.0s; decisions 284, mean survivors 3.31; zeros 72 (classified 71: self 33, single 38, coalition 0); figure decisions 85, mean options 4.72
+2-voice seed 19: solved, 0.0s; decisions 206, mean survivors 3.36; zeros 62 (classified 56: self 13, single 43, coalition 0); figure decisions 57, mean options 4.68
+2-voice seed 20: solved, 0.0s; decisions 250, mean survivors 2.95; zeros 81 (classified 51: self 18, single 33, coalition 0); figure decisions 52, mean options 4.63
+── totals: 40 runs, 38 solved ──
+decisions 2537329, mean survivors 3.78, zero-survivor decisions 242932 (9.6%)
+── mean survivors by judged-others count ──
+  judged 0: 193739 decisions, mean 6.92, zeros 2750 (1.4%)
+  judged 1: 246844 decisions, mean 3.77, zeros 22615 (9.2%)
+  judged 2: 960298 decisions, mean 3.24, zeros 107527 (11.2%)
+  judged 3: 1136448 decisions, mean 3.71, zeros 110040 (9.7%)
+── zero classification (sampled, cap 400/run) ──
+  classified 7501: self-kill 2297, single-blocker 4768, coalition 436
+  unblocking-mask-count histogram: 0:2733, 1:4104, 2:664
+── figure branching ──
+  934341 figure decisions, mean options 4.69

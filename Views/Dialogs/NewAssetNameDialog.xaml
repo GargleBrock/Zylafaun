@@ -1,0 +1,160 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.NewAssetNameDialog"
+                          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+                          xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+                          xmlns:help="clr-namespace:Zylafaun.Views.Help"
+                          Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+                          DialogTitle="Name the new asset"
+                          ContentBackground="{StaticResource ZyWndBackground}"
+                          TitleBarBackground="#FF101010"
+                          SizeToContent="WidthAndHeight"
+                          ShowInTaskbar="False"
+                          WindowStartupLocation="CenterOwner">
+    <!-- Ruling D422: the name asked for an asset begun from the piano roll's Mode list
+         (Asset ▸ a kind). Continue stands at the far right, Cancel to its left.
+         Continue refuses a name a saved asset already carries; the window stays open for
+         another. No key submits: Enter in the box does nothing (CLAUDE.md, D4).
+         D475 (his order 2026-11-09): the window also asks the asset's time signature (a
+         drop list of the meter library, 4/4 first chosen) and its key (the signatures
+         editor's three joined lists: letter, accidental, Major or Minor; C major first
+         chosen). -->
+    <Grid Margin="4" Width="260">
+        <Grid.Resources>
+            <!-- The CreateAssetDialog's button look (his report 2026-08-24): the black
+                 plate holds in every state, only the text changes — white enabled, gray
+                 disabled. The stock template would paint a light plate when disabled. -->
+            <Style x:Key="DarkActionButton" TargetType="Button">
+                <Setter Property="Background" Value="Black" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="BorderBrush" Value="#FF555555" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="8,0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#FF222222" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Foreground" Value="#FF777777" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0"
+                   Text="Name:"
+                   Foreground="#FFE8E8E8"
+                   VerticalAlignment="Center"
+                   Margin="0,0,6,6" />
+        <DockPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" LastChildFill="True">
+            <TextBox x:Name="AssetNameBox"
+                     Height="22"
+                     AcceptsReturn="False"
+                     Background="#FF1E1E1E"
+                     Foreground="#FFE8E8E8"
+                     CaretBrush="#FFE8E8E8"
+                     BorderBrush="#FF555555"
+                     BorderThickness="1"
+                     VerticalContentAlignment="Center"
+                     TextChanged="AssetNameBox_TextChanged"
+                     PreviewKeyDown="AssetNameBox_PreviewKeyDown"
+                     help:HelpCard.Title="Name"
+                     help:HelpCard.Text="The name the new asset will carry. It must differ from the name of every saved asset, letter case ignored: the Continue button checks it.&#10;&#10;The Enter key does nothing here; only the Continue button goes on." />
+        </DockPanel>
+
+        <!-- D475: the time signature, from the meter library. -->
+        <TextBlock Grid.Row="1" Grid.Column="0"
+                   Text="Time:"
+                   Foreground="#FFE8E8E8"
+                   VerticalAlignment="Center"
+                   Margin="0,0,6,6" />
+        <controls:DropList x:Name="MeterList" Grid.Row="1" Grid.Column="1"
+                           Width="62" Height="22" FontSize="11"
+                           HorizontalAlignment="Left"
+                           Margin="0,0,0,6"
+                           help:HelpCard.Title="Time signature"
+                           help:HelpCard.Text="The new asset's time signature: every bar of it stands in this meter. The list holds the meter library's meters; 4/4 is chosen when the window opens.&#10;&#10;The asset keeps it when saved." />
+
+        <!-- D475: the key, as the signatures editor asks it — letter, accidental, Major or Minor. -->
+        <TextBlock Grid.Row="2" Grid.Column="0"
+                   Text="Key:"
+                   Foreground="#FFE8E8E8"
+                   VerticalAlignment="Center"
+                   Margin="0,0,6,8" />
+        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <controls:LeftEndDropList x:Name="LetterList" Width="16" Height="22" FontSize="11"
+                                      help:HelpCard.Title="Key letter"
+                                      help:HelpCard.Text="The letter of the key's tonic, A to G. C is chosen when the window opens." />
+            <controls:CenterDropList x:Name="AccidentalList" Width="16" Height="22" FontSize="11"
+                                     help:HelpCard.Title="Key accidental"
+                                     help:HelpCard.Text="The tonic's accidental: natural, sharp or flat." />
+            <controls:RightEndDropList x:Name="ModeList" Width="76" Height="22" FontSize="11"
+                                       help:HelpCard.Title="Mode"
+                                       help:HelpCard.Text="The key's mode: Major, Minor, or one of the seven church modes, Ionian to Locrian. The key signature stands at the start of the asset, and the asset keeps it when saved.&#10;&#10;Dorian, Phrygian, Lydian and Mixolydian are written on the staff as the program writes a chant mode: the mode's sign in place of sharps and flats. Ionian, Aeolian and Locrian are written with the sharps and flats of their collection." />
+        </StackPanel>
+
+        <!-- D475 second amendment: how a pitch outside the key is written. -->
+        <TextBlock Grid.Row="3" Grid.Column="0"
+                   Text="Accidentals:"
+                   Foreground="#FFE8E8E8"
+                   VerticalAlignment="Center"
+                   Margin="0,0,6,8" />
+        <controls:DropList x:Name="SpellingList" Grid.Row="3" Grid.Column="1"
+                           Width="76" Height="22" FontSize="11"
+                           HorizontalAlignment="Left"
+                           Margin="0,0,0,8"
+                           help:HelpCard.Title="Accidentals"
+                           help:HelpCard.Text="How a pitch outside the key signature is written: as a flat (E♭, A♭) or as a sharp (D♯, G♯). C major with sharps, say, for chromatic or atonal music written by a composer who prefers sharps.&#10;&#10;A note given its own spelling keeps it. The choice is kept with the key at the asset's start, and the asset keeps it when saved. Flats are chosen when the window first opens." />
+
+        <!-- Continue at the far right (his order), Cancel to its left. -->
+        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button Content="Cancel"
+                    MinWidth="80"
+                    Height="24"
+                    Margin="0,0,6,0"
+                    Click="CancelButton_Click"
+                    Style="{StaticResource DarkActionButton}"
+                    ToolTip="Closes this window; no asset is begun." />
+            <Button x:Name="ContinueButton"
+                    Content="Continue"
+                    MinWidth="80"
+                    Height="24"
+                    IsEnabled="False"
+                    Click="ContinueButton_Click"
+                    Style="{StaticResource DarkActionButton}"
+                    help:HelpCard.Title="Continue"
+                    help:HelpCard.Text="Checks the name in the Name box against the names of the saved assets.&#10;&#10;The box must hold a name or this button is greyed. A name a saved asset already carries, letter case ignored, is refused: a message says so, and this window stays open for another name.&#10;&#10;An accepted name begins a new, empty asset of the kind picked in the Mode list, under that name, in the piano roll. Nothing is saved until the piano roll's Save button is clicked." />
+        </StackPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

@@ -1,0 +1,13 @@
+"my" variable $pend masks earlier declaration in same scope at sevenths.pl line 80.
+7th time 5.53% ; onsets A=22169 B=22996 C=22998
+definition A: in both=22169 only mine=0 only file=827
+definition B: in both=22996 only mine=0 only file=0
+definition C: in both=22983 only mine=15 only file=13
+figure agreement: ok=22169 bad=0 ; station agreement: ok=22169 bad=0 
+notes=670523 ordering violations within (file,rank)=0
+onsets (B) n=22996 ; unprepared (7th tone attacked)=10102 (43.9%) ; (7th tone or bass attacked)=22390 ; movement opening: first slice=0 first 2-voice slice=0
+phrase opening variants: 7th-tone phrase-first=9 (0.0%) ; any-attacked phrase-first=444 (1.9%) ; 7th-tone after rest>=1q=9 ; any-attacked after rest>=1q=444
+beat class: off-quarter=16472 strong-quarter=5297 weak-quarter=1227
+station: after-last-arrival=1256 approach=4260 arrival=496 body=12909 opening=3459 suspension=616
+vs file: unprepared agree=22996 disagree=0 ()
+vs file: phrase-opening agreement by variant: v1=22561 v2=22996 v3=22561 v4=22996 of 22996 ; station agree=22996 disagree=0 ; beat class agree=22996 disagree=0

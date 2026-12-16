@@ -1,0 +1,41 @@
+### phrase_extrema.csv
+rows = 45719
+outer-top: phrases>=4 9121 (all 9230); max once 57.6%, twice 25.1%; min once 64.3%; MaxPosFirst median 0.286, <0.1 27.4%; MinPosFirst median 0.459, <0.1 22.0%, >=0.9 18.1%
+  MaxDeparture classes: step: 71.7%; leap: 18.9%; phrase-final: 9.4%
+  MaxApproach classes: step: 46.9%; leap: 31.0%; phrase-initial: 22.1%
+  MinDeparture classes: : 100.0%
+internal: phrases>=4 26537 (all 26958); max once 53.8%, twice 25.3%; min once 62.2%; MaxPosFirst median 0.286, <0.1 29.3%; MinPosFirst median 0.462, <0.1 22.0%, >=0.9 17.8%
+  MaxDeparture classes: step: 60.0%; leap: 28.0%; phrase-final: 12.0%
+  MaxApproach classes: step: 43.4%; leap: 32.2%; phrase-initial: 24.4%
+  MinDeparture classes: : 100.0%
+outer-bottom: phrases>=4 9368 (all 9531); max once 52.5%, twice 27.4%; min once 56.8%; MaxPosFirst median 0.273, <0.1 31.9%; MinPosFirst median 0.529, <0.1 21.4%, >=0.9 24.6%
+  MaxDeparture classes: step: 48.0%; leap: 39.9%; phrase-final: 12.2%
+  MaxApproach classes: step: 37.8%; leap: 34.1%; phrase-initial: 28.1%
+  MinDeparture classes: : 100.0%
+MaxDeparture raw values (top 12): [-2]=15854; [-1]=11183; [phrase-final]=5642; [-3]=4071; [-7]=3467; [-5]=2733; [-4]=1883; [-12]=882; [-8]=3; [-9]=1; []=; []=
+MaxApproach raw values (top 12): [+2]=11701; [phrase-initial]=11581; [+1]=7749; [+5]=5684; [+3]=4242; [+12]=2095; [+7]=1626; [+4]=665; [+8]=354; [+9]=19; [+10]=2; [+6]=1
+
+### movement_extrema.csv
+rows = 6309
+outer-top voices 1319: MaxTouches median 3; MaxTouches==1 357; PhrasesTouchingMax==1 500; MaxPos median 0.225; PhraseCount sum 0
+voices by position: internal: 3671; outer-bottom: 1319; outer-top: 1319
+
+### ambitus.csv
+rows = 6309
+outer-top: voices 1319; SpanSemis median 12 [3..19]; range 52..81; TessituraWidth median ; P90-P10 median 7; P95-P05 median 10; TessituraWidth==P90-P10 in 0, ==P95-P05 in 0; SpanSemis==Max-Min in 1319
+internal: voices 3671; SpanSemis median 14 [3..19]; range 41..79; TessituraWidth median ; P90-P10 median 8; P95-P05 median 10; TessituraWidth==P90-P10 in 0, ==P95-P05 in 0; SpanSemis==Max-Min in 3671
+outer-bottom: voices 1319; SpanSemis median 14 [0..20]; range 40..72; TessituraWidth median ; P90-P10 median 10; P95-P05 median 12; TessituraWidth==P90-P10 in 1, ==P95-P05 in 1; SpanSemis==Max-Min in 1319
+
+### line_phrases.csv
+rows = 42115
+by position: internal: 24847; outer-bottom: 8598; outer-top: 8670
+NoteCount min 6, max 119, median 13; rows with NoteCount>=4: 42115
+FinalApproach values: step-from-above: 14637; step-from-below: 13330; leap-from-above: 7533; repeat: 3648; leap-from-below: 2967
+CadenceFinal: False: 26292; True: 15823
+distinct files in line_phrases = 1319
+outer-top rows 8670: ApexTouches==1 57.0%; ApexPos median 0.286
+
+### peak-measure disagreement variants and spelling (notes.csv pass)
+disagreement variants (phrases >= 4): exact: 29726; idx_over_n: 31152; n: 45026; r2: 28789; r3: 29710; tol005: 28904; tol01: 27294; tol02: 23918
+krn spelled pitch classes: A=101104, Ab=2714, B=41737, Bb=32187, C=99593, C#=5487, D=110722, E=81951, Eb=3463, F=78427, F#=7860, G=104155
+mid spelled pitch classes: A=138, Ab=1, B=168, C=137, C#=6, D=202, E=143, F=2, F#=96, G=230

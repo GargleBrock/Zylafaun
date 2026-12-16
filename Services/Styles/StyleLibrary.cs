@@ -1,0 +1,631 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Zylafaun.Services.Composing;
+using Zylafaun.Services.Generators.Counterpoint;
+
+namespace Zylafaun.Services.Styles
+{
+    // ─────────────────────────────────────────────────────────────────────────
+    // THE STYLE LIBRARY (ruling C155 and its amendments, 2026-11-24).
+    //
+    // His model: "A set of style parameters can only belong to one kind of
+    // idiom, but an idiom can have or be used by many styles. So style data
+    // must live in a style library, each style keyed by the kind of idiom it
+    // requires", and the key is the idiom plus monophony or polyphony (of four
+    // kinds: monophonic, polyphonic, homophonic, chordal).
+    //
+    // "The values are not locked. The ones that are shipped are the default
+    // values, so we need a 'Restore Defaults'." So the library holds, for each
+    // style, the values the program ships (they stay in the code: the settings
+    // presets, the profile blocks, a writing technique's settings) and beside
+    // them ONLY THE VALUES HE CHANGED, kept in one file on this computer. Every
+    // value he has not changed is read from the shipped values, so a style
+    // fitted again to its corpus reaches every value he left alone. Restore
+    // Defaults removes his changes of one style.
+    //
+    // The composing code reads a style through StyleSettingsPresets.For and a
+    // writing technique's settings through their own For; both ask this library
+    // for the values in force. With no change of his the shipped object itself
+    // is returned, so a copy that holds no changes composes exactly as before.
+    //
+    // A process reads his file only after LoadFrom is called (the program does
+    // so at its start). The test run never calls it: tests and probes compose
+    // on the shipped values.
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The second part of a style's key: how many lines the style writes
+    /// and how they stand to one another. His four kinds (2026-11-24).</summary>
+    public enum StyleVoiceKind
+    {
+        /// <summary>One line: chant.</summary>
+        Monophony,
+        /// <summary>Several independent voices.</summary>
+        Polyphony,
+        /// <summary>A leading voice with accompaniment.</summary>
+        Homophony,
+        /// <summary>All the voices moving together in one rhythm.</summary>
+        Chordal,
+    }
+
+    /// <summary>
+    /// One line of the library's index. A style stands under its idiom and its
+    /// kind. <paramref name="HeldBy"/> names the entry a style is reached through
+    /// (Palestrina through Late Renaissance polyphony; D546: such a style is a
+    /// style in its own right). <paramref name="HoldsStyles"/> marks an entry that
+    /// only holds other styles and has no settings of its own.
+    /// <paramref name="HasSettings"/> is false for such an entry and for a style
+    /// that has none yet (Byrd, Lassus). <paramref name="SameSettingsAs"/> names
+    /// the style whose one set of settings this entry reads (Roman school reads
+    /// Palestrina's).
+    /// </summary>
+    public sealed record StyleLibraryEntry(
+        string Name, string Idiom, StyleVoiceKind Kind,
+        string? HeldBy = null, bool HoldsStyles = false, bool HasSettings = true,
+        string? School = null, string? SameSettingsAs = null);
+
+    /// <summary>One value of a style as the library holds it: the value shipped
+    /// with the program and the value in force (his, where he changed it).</summary>
+    public sealed record StyleLibraryValue(
+        string Path, StyleValueKind Kind, object Shipped, object Current, IReadOnlyList<string>? Choices)
+    {
+        /// <summary>True where he changed the value.</summary>
+        public bool Changed => !Equals(Shipped, Current);
+    }
+
+    /// <summary>What <see cref="StyleLibrary.Changed"/> tells: for a shipped
+    /// preset, the preset that was in force before the change.</summary>
+    public sealed class StyleLibraryChangedEventArgs : EventArgs
+    {
+        public StyleLibraryChangedEventArgs(Func<StyleSettingsPreset, StyleSettingsPreset> presetBefore) =>
+            PresetBefore = presetBefore;
+
+        /// <summary>The preset in force before the change, for a shipped preset.</summary>
+        public Func<StyleSettingsPreset, StyleSettingsPreset> PresetBefore { get; }
+    }
+
+    /// <summary>The style library: the index of the styles defined, each style's
+    /// values, his changes and the file that keeps them.</summary>
+    public sealed class StyleLibrary
+    {
+        /// <summary>The library every part of the program reads. It holds the
+        /// shipped values only until <see cref="LoadFrom"/> is called.</summary>
+        public static StyleLibrary Current { get; } = new();
+
+        public const string DiatonicModality = "Diatonic Modality";
+        public const string Palestrina = "Palestrina";
+        public const string Byrd = "Byrd";
+        public const string Lassus = "Lassus";
+
+        /// <summary>The first name of the path of a value that belongs to the
+        /// writing technique ByLengthPitchTogether (C154), and the name that
+        /// stands for all its modes together.</summary>
+        public const string TechniquePrefix = "ByLengthPitchTogether";
+        public const string AllModes = "AllModes";
+
+        private const string MethodPath = nameof(StyleSettingsPreset.DissonanceMethodId);
+        private const string TablePath = nameof(StyleSettingsPreset.IntervalTableId);
+        private const string RefusedPath = nameof(StyleSettingsPreset.RefusedDevices);
+
+        /// <summary>The file that keeps his changes, at its usual place.</summary>
+        public static string DefaultFilePath => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Zylafaun", "StyleLibrary", "StyleLibrary.json");
+
+        private sealed class Snapshot
+        {
+            public IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> Changes { get; init; }
+                = new Dictionary<string, IReadOnlyDictionary<string, object>>(StringComparer.Ordinal);
+            public ConcurrentDictionary<StyleSettingsPreset, StyleSettingsPreset> Presets { get; }
+                = new(ReferenceEqualityComparer.Instance);
+            public ConcurrentDictionary<string, ByLengthPitchTogetherWritingSettings> Technique { get; }
+                = new(StringComparer.Ordinal);
+        }
+
+        private readonly object _gate = new();
+        private volatile Snapshot _snapshot = new();
+        private readonly Dictionary<string, IReadOnlyList<StyleValue>> _shipped = new(StringComparer.Ordinal);
+        private IReadOnlyList<StyleLibraryEntry>? _index;
+        private string? _filePath;
+        private bool _mayWrite;
+        private List<JsonObject> _unread = new();
+
+        /// <summary>Raised after his changes of any style have changed. The
+        /// argument gives the preset that was in force before, so that a window
+        /// holding a style's values can tell which of them it had from the style.</summary>
+        public event EventHandler<StyleLibraryChangedEventArgs>? Changed;
+
+        private void RaiseChanged(Snapshot before) =>
+            Changed?.Invoke(this, new StyleLibraryChangedEventArgs(shipped => EffectiveIn(before, shipped)));
+
+        // ── The index ────────────────────────────────────────────────────────────
+
+        /// <summary>The styles defined, in the order of their periods, each under
+        /// its idiom and kind; a style reached through another follows it.</summary>
+        public IReadOnlyList<StyleLibraryEntry> Index
+        {
+            get
+            {
+                lock (_gate) return _index ??= BuildIndex();
+            }
+        }
+
+        private static IReadOnlyList<StyleLibraryEntry> BuildIndex()
+        {
+            var entries = new List<StyleLibraryEntry>();
+            foreach (string label in StyleSettingsPresets.PresetLabels)
+            {
+                if (label == StyleSettingsPresets.LateRenaissancePolyphony)
+                {
+                    // D546 and C155 second amendment: the entry holds Palestrina,
+                    // Byrd and Lassus; the settings fitted to Palestrina are the
+                    // style Palestrina's. Byrd and Lassus have none yet.
+                    entries.Add(new(label, DiatonicModality, StyleVoiceKind.Polyphony, HoldsStyles: true, HasSettings: false));
+                    entries.Add(new(Palestrina, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Roman school"));
+                    entries.Add(new(Byrd, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, HasSettings: false, School: "English school"));
+                    entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, HasSettings: false, School: "Franco-Flemish school"));
+                }
+                else if (label == StyleSettingsPresets.RomanSchool)
+                {
+                    // One set of settings, two entries (the one-source rule of the presets).
+                    entries.Add(new(label, DiatonicModality, StyleVoiceKind.Polyphony, SameSettingsAs: Palestrina));
+                }
+                else
+                {
+                    entries.Add(new(label, DiatonicModality, StyleVoiceKind.Polyphony));
+                }
+            }
+            return entries;
+        }
+
+        /// <summary>The entry of that name; null when the library holds none.</summary>
+        public StyleLibraryEntry? Entry(string? styleName) =>
+            styleName is null ? null : Index.FirstOrDefault(e => e.Name == styleName);
+
+        /// <summary>
+        /// The style whose settings the entry of that name reads: itself; for an
+        /// entry that reads another's settings, that style (Roman school reads
+        /// Palestrina's); for the entry that holds Palestrina, Byrd and Lassus,
+        /// Palestrina, whose settings it gives until the three are mixed
+        /// (ISS-093). Null for a name the library does not hold or a style that
+        /// has no settings yet.
+        /// </summary>
+        public string? SettingsOwnerOf(string? styleName)
+        {
+            var entry = Entry(styleName);
+            if (entry is null) return null;
+            if (entry.SameSettingsAs is not null) return entry.SameSettingsAs;
+            if (entry.Name == StyleSettingsPresets.LateRenaissancePolyphony) return Palestrina;
+            return entry.HasSettings ? entry.Name : null;
+        }
+
+        private static StyleSettingsPreset ShippedPresetOf(string owner) =>
+            StyleSettingsPresets.ShippedFor(owner == Palestrina ? StyleSettingsPresets.LateRenaissancePolyphony : owner)
+            ?? throw new InvalidOperationException($"No settings are shipped for the style \"{owner}\".");
+
+        // ── A style's values ─────────────────────────────────────────────────────
+
+        /// <summary>Members of the data that are not a style's values: the style's
+        /// own name, and two fields of the last close that a composer sets while it
+        /// writes.</summary>
+        private static bool NotAStyleValue(PropertyInfo property) =>
+            (property.DeclaringType == typeof(StyleSettingsPreset) && property.Name == nameof(StyleSettingsPreset.StyleLabel))
+            || (property.DeclaringType == typeof(Generators.Counterpoint.Cadences.LastBassWays)
+                && property.Name is nameof(Generators.Counterpoint.Cadences.LastBassWays.WayOrder)
+                    or nameof(Generators.Counterpoint.Cadences.LastBassWays.ThirdKept));
+
+        /// <summary>
+        /// The preset with the tables it leaves unstated written out. A cadence
+        /// profile that names no last-bass ways and no last-close procedures reads
+        /// Palestrina's (StyleProfiles.cs: "Null = his figure for the mode");
+        /// written out, they are the same values, and they can be seen and changed.
+        /// </summary>
+        private static StyleSettingsPreset Filled(StyleSettingsPreset preset)
+        {
+            if (preset.CadenceProfile is not { } cadence) return preset;
+            return preset with
+            {
+                CadenceProfile = cadence with
+                {
+                    LastBassWaysDorian = cadence.LastBassWaysDorian ?? PalestrinaLastBassWays.Dorian,
+                    LastBassWaysPhrygian = cadence.LastBassWaysPhrygian ?? PalestrinaLastBassWays.Phrygian,
+                    LastBassWaysLydian = cadence.LastBassWaysLydian ?? PalestrinaLastBassWays.Lydian,
+                    LastBassWaysMixolydian = cadence.LastBassWaysMixolydian ?? PalestrinaLastBassWays.Mixolydian,
+                    LastBassWaysAeolian = cadence.LastBassWaysAeolian ?? PalestrinaLastBassWays.Aeolian,
+                    LastBassWaysIonian = cadence.LastBassWaysIonian ?? PalestrinaLastBassWays.Ionian,
+                    LastCloseProcedures = cadence.LastCloseProcedures ?? PalestrinaLastCloseProcedures.ByMode,
+                },
+            };
+        }
+
+        private IReadOnlyList<StyleValue> ShippedValues(string owner)
+        {
+            lock (_gate)
+            {
+                if (_shipped.TryGetValue(owner, out var known)) return known;
+                var values = StyleValueTree.Flatten(Filled(ShippedPresetOf(owner)), "", NotAStyleValue)
+                    .Select(WithItsChoices).ToList();
+                // The writing technique's settings were fitted to Palestrina and
+                // are his style's; today every style written by that technique
+                // reads them.
+                if (owner == Palestrina) values.AddRange(ShippedTechniqueValues());
+                return _shipped[owner] = values;
+            }
+        }
+
+        private static StyleValue WithItsChoices(StyleValue value) => value.Path switch
+        {
+            MethodPath => value with { Kind = StyleValueKind.Choice, Choices = DissonanceMethods.All.Select(m => m.MethodId).ToList() },
+            TablePath => value with { Kind = StyleValueKind.Choice, Choices = IntervalTables.All.Select(t => t.Id).ToList() },
+            _ => value,
+        };
+
+        /// <summary>The technique's values: one value for all modes where the eight
+        /// fitted modes agree, and a value a mode where they differ.</summary>
+        private static IEnumerable<StyleValue> ShippedTechniqueValues()
+        {
+            var modes = ByLengthPitchTogetherWritingSettings.FittedModes;
+            var byMode = modes.ToDictionary(
+                m => m,
+                m => StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(m)).ToDictionary(v => v.Path, StringComparer.Ordinal),
+                StringComparer.Ordinal);
+            foreach (var value in StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(modes[0])))
+            {
+                bool alike = modes.All(m => byMode[m].TryGetValue(value.Path, out var other) && Equals(other.Value, value.Value));
+                if (alike)
+                {
+                    yield return value with { Path = TechniquePath(AllModes, value.Path) };
+                    continue;
+                }
+                foreach (string mode in modes)
+                    if (byMode[mode].TryGetValue(value.Path, out var own))
+                        yield return own with { Path = TechniquePath(mode, value.Path) };
+            }
+        }
+
+        private static string TechniquePath(string mode, string path) =>
+            TechniquePrefix + StyleValueTree.Separator + mode + StyleValueTree.Separator + path;
+
+        private static bool IsTechniquePath(string path) =>
+            path.StartsWith(TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal);
+
+        /// <summary>
+        /// Every value of the style of that name, each with the value shipped and
+        /// the value in force. Empty for a name the library does not hold and for a
+        /// style that has no settings yet.
+        /// </summary>
+        public IReadOnlyList<StyleLibraryValue> ValuesOf(string? styleName)
+        {
+            string? owner = SettingsOwnerOf(styleName);
+            if (owner is null) return Array.Empty<StyleLibraryValue>();
+            _snapshot.Changes.TryGetValue(owner, out var changes);
+            return ShippedValues(owner)
+                .Select(v => new StyleLibraryValue(v.Path, v.Kind, v.Value,
+                    changes is not null && changes.TryGetValue(v.Path, out var his) ? his : v.Value, v.Choices))
+                .ToList();
+        }
+
+        /// <summary>How many values of that style he has changed.</summary>
+        public int ChangedCount(string? styleName)
+        {
+            string? owner = SettingsOwnerOf(styleName);
+            return owner is not null && _snapshot.Changes.TryGetValue(owner, out var changes) ? changes.Count : 0;
+        }
+
+        // ── Changing a value, restoring the defaults ─────────────────────────────
+
+        /// <summary>
+        /// Changes one value of a style, keeps the change in the file, and puts it
+        /// in force for the next piece composed. A value changed back to the
+        /// shipped value is no longer a change. Returns null when done; otherwise
+        /// the reason the value was refused, in plain words, and nothing is changed.
+        /// </summary>
+        public string? Change(string? styleName, string path, object value)
+        {
+            string? owner = SettingsOwnerOf(styleName);
+            if (owner is null) return $"The style \"{styleName}\" has no settings in the library.";
+            Snapshot before;
+            lock (_gate)
+            {
+                string? refusal = Read(owner, path, value, out object read, out object shipped);
+                if (refusal is not null) return refusal;
+                before = _snapshot;
+
+                var changes = _snapshot.Changes.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+                var own = changes.TryGetValue(owner, out var held)
+                    ? held.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal)
+                    : new Dictionary<string, object>(StringComparer.Ordinal);
+                if (Equals(read, shipped)) own.Remove(path);
+                else own[path] = read;
+                if (own.Count == 0) changes.Remove(owner);
+                else changes[owner] = own;
+                _snapshot = new Snapshot { Changes = changes };
+                Save();
+            }
+            RaiseChanged(before);
+            return null;
+        }
+
+        /// <summary>The value read as the kind the style holds at that path, and
+        /// tried on the style's data; the reason in plain words when it cannot be.</summary>
+        private string? Read(string owner, string path, object value, out object read, out object shipped)
+        {
+            read = value;
+            shipped = value;
+            var known = ShippedValues(owner).FirstOrDefault(v => v.Path == path);
+            if (known is null) return $"The style \"{owner}\" holds no value named \"{path}\".";
+            shipped = known.Value;
+            try
+            {
+                read = StyleValueTree.ReadAs(value, known.Value.GetType(), path);
+                if (known.Kind == StyleValueKind.Choice && known.Choices is { } choices
+                    && !choices.Contains((string)read, StringComparer.Ordinal))
+                    return $"\"{read}\" is not one of: {string.Join(", ", choices)}.";
+                if (path == RefusedPath)
+                {
+                    var names = ((string)read).Split(',').Select(n => n.Trim()).Where(n => n.Length > 0)
+                        .Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToList();
+                    var unknown = names.Where(n => !KnownRuleNames.Contains(n)).ToList();
+                    if (unknown.Count > 0) return $"No rule is named: {string.Join(", ", unknown)}.";
+                    read = string.Join(", ", names);
+                }
+                // Tried on the data itself, so that a value kept is a value that can be put in force.
+                if (IsTechniquePath(path))
+                {
+                    var (mode, rest) = SplitTechniquePath(path);
+                    StyleValueTree.With(ByLengthPitchTogetherWritingSettings.ShippedFor(
+                        mode == AllModes ? ByLengthPitchTogetherWritingSettings.FittedModes[0] : mode), rest, read);
+                }
+                else
+                {
+                    StyleValueTree.With(Filled(ShippedPresetOf(owner)), path, read);
+                }
+                return null;
+            }
+            catch (ArgumentException ex)
+            {
+                return ex.Message;
+            }
+        }
+
+        private static readonly Lazy<HashSet<string>> _knownRuleNames = new(() =>
+            new HashSet<string>(
+                typeof(ModalRuleKeys).GetFields(BindingFlags.Public | BindingFlags.Static)
+                    .Where(f => f.IsLiteral && f.FieldType == typeof(string))
+                    .Select(f => (string)f.GetRawConstantValue()!),
+                StringComparer.Ordinal));
+
+        private static HashSet<string> KnownRuleNames => _knownRuleNames.Value;
+
+        private static (string Mode, string Remainder) SplitTechniquePath(string path)
+        {
+            string afterPrefix = path.Substring(TechniquePrefix.Length + 1);
+            int at = afterPrefix.IndexOf(StyleValueTree.Separator);
+            return (afterPrefix.Substring(0, at), afterPrefix.Substring(at + 1));
+        }
+
+        /// <summary>
+        /// Removes every change of his in that style, so that the shipped values
+        /// are in force again, and takes them out of the file. Returns how many
+        /// values were restored. The caller asks him first (D212 fifth amendment).
+        /// </summary>
+        public int RestoreDefaults(string? styleName)
+        {
+            string? owner = SettingsOwnerOf(styleName);
+            if (owner is null) return 0;
+            int restored;
+            Snapshot before;
+            lock (_gate)
+            {
+                if (!_snapshot.Changes.TryGetValue(owner, out var held)) return 0;
+                restored = held.Count;
+                before = _snapshot;
+                var changes = _snapshot.Changes.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+                changes.Remove(owner);
+                _snapshot = new Snapshot { Changes = changes };
+                Save();
+            }
+            RaiseChanged(before);
+            return restored;
+        }
+
+        // ── The values in force, for the composing code ──────────────────────────
+
+        /// <summary>
+        /// The preset in force for a shipped preset: the shipped preset itself
+        /// where he changed nothing of its style; otherwise a copy that holds his
+        /// values. Read by <see cref="StyleSettingsPresets.For"/>.
+        /// </summary>
+        public StyleSettingsPreset Effective(StyleSettingsPreset shipped) => EffectiveIn(_snapshot, shipped);
+
+        private static StyleSettingsPreset EffectiveIn(Snapshot snapshot, StyleSettingsPreset shipped)
+        {
+            if (snapshot.Changes.Count == 0) return shipped;
+            return snapshot.Presets.GetOrAdd(shipped, preset =>
+            {
+                string owner = preset.StyleLabel == StyleSettingsPresets.LateRenaissancePolyphony
+                    || preset.StyleLabel == StyleSettingsPresets.RomanSchool
+                        ? Palestrina
+                        : preset.StyleLabel;
+                if (!snapshot.Changes.TryGetValue(owner, out var changes)) return preset;
+                var own = changes.Where(c => !IsTechniquePath(c.Key)).OrderBy(c => c.Key, StringComparer.Ordinal).ToList();
+                if (own.Count == 0) return preset;
+                object data = Filled(preset);
+                foreach (var (path, value) in own) data = StyleValueTree.With(data, path, value);
+                return (StyleSettingsPreset)data;
+            });
+        }
+
+        /// <summary>
+        /// The settings of the writing technique ByLengthPitchTogether in force for
+        /// a mode: the shipped settings themselves where he changed none of them;
+        /// otherwise a copy that holds his values, those for all modes and those
+        /// for this mode. Read by <see cref="ByLengthPitchTogetherWritingSettings.For"/>.
+        /// </summary>
+        public ByLengthPitchTogetherWritingSettings Effective(string modeName, ByLengthPitchTogetherWritingSettings shipped)
+        {
+            var snapshot = _snapshot;
+            if (snapshot.Changes.Count == 0) return shipped;
+            return snapshot.Technique.GetOrAdd(modeName, mode =>
+            {
+                if (!snapshot.Changes.TryGetValue(Palestrina, out var changes)) return shipped;
+                object data = shipped;
+                bool any = false;
+                foreach (var (path, value) in changes.OrderBy(c => c.Key, StringComparer.Ordinal))
+                {
+                    if (!IsTechniquePath(path)) continue;
+                    var (named, rest) = SplitTechniquePath(path);
+                    if (named != AllModes && named != mode) continue;
+                    data = StyleValueTree.With(data, rest, value);
+                    any = true;
+                }
+                return any ? (ByLengthPitchTogetherWritingSettings)data : shipped;
+            });
+        }
+
+        // ── The file ─────────────────────────────────────────────────────────────
+
+        /// <summary>How many values the file holds that this copy could not read: a
+        /// style, a value's name or a value this copy does not know. They are left
+        /// in the file as they are.</summary>
+        public int UnreadCount { get; private set; }
+
+        /// <summary>The file his changes are kept in; null while none is read.</summary>
+        public string? FilePath => _filePath;
+
+        /// <summary>False where this copy reads the file and never writes it (a
+        /// test copy, D417): a change made there is in force until that copy closes.</summary>
+        public bool KeepsChanges => _filePath is not null && _mayWrite;
+
+        /// <summary>
+        /// Reads his changes from the file and keeps later changes there. A file
+        /// that is not there is no changes. A value the file holds that this copy
+        /// cannot read (a style, a name or a value it does not know) is counted in
+        /// <see cref="UnreadCount"/>, is not put in force, and stays in the file.
+        /// A file that is there and cannot be read at all (it is not whole, or the
+        /// disk refuses) is left exactly as it is: nothing of it is put in force,
+        /// this copy never writes it, and <see cref="FileNotRead"/> says why.
+        /// </summary>
+        public void LoadFrom(string filePath, bool mayWrite = true)
+        {
+            Snapshot before;
+            lock (_gate)
+            {
+                before = _snapshot;
+                _filePath = filePath;
+                _mayWrite = mayWrite;
+                _unread = new List<JsonObject>();
+                UnreadCount = 0;
+                FileNotRead = null;
+                var changes = new Dictionary<string, IReadOnlyDictionary<string, object>>(StringComparer.Ordinal);
+                try
+                {
+                    if (File.Exists(filePath) && JsonNode.Parse(File.ReadAllText(filePath)) is JsonObject root
+                        && root["Styles"] is JsonArray styles)
+                    {
+                        foreach (var node in styles)
+                        {
+                            if (node is not JsonObject style) continue;
+                            ReadStyle(style, changes);
+                        }
+                    }
+                }
+                catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+                {
+                    changes.Clear();
+                    _unread = new List<JsonObject>();
+                    UnreadCount = 0;
+                    _mayWrite = false;
+                    FileNotRead = ex.Message;
+                }
+                _snapshot = new Snapshot { Changes = changes };
+            }
+            RaiseChanged(before);
+        }
+
+        /// <summary>Why the file could not be read at all; null when it was read, or
+        /// was not there. While it is set this copy does not write the file.</summary>
+        public string? FileNotRead { get; private set; }
+
+        private void ReadStyle(JsonObject style, Dictionary<string, IReadOnlyDictionary<string, object>> changes)
+        {
+            string? name = (string?)style["Style"];
+            var saved = style["ChangedValues"] as JsonObject;
+            var entry = Entry(name);
+            bool known = entry is not null && entry.HasSettings && entry.SameSettingsAs is null
+                && (string?)style["Idiom"] == entry.Idiom && (string?)style["Kind"] == entry.Kind.ToString()
+                && saved is not null;
+            var own = new Dictionary<string, object>(StringComparer.Ordinal);
+            var unread = new JsonObject();
+            foreach (var (path, node) in saved ?? new JsonObject())
+            {
+                object? value = node is JsonValue v ? PlainValue(v) : null;
+                if (known && value is not null && Read(name!, path, value, out object read, out object shipped) is null)
+                {
+                    if (!Equals(read, shipped)) own[path] = read;
+                    continue;
+                }
+                unread[path] = node?.DeepClone();
+            }
+            if (own.Count > 0) changes[name!] = own;
+            if (unread.Count > 0 || saved is null)
+            {
+                UnreadCount += Math.Max(unread.Count, 1);
+                var kept = (JsonObject)style.DeepClone();
+                kept["ChangedValues"] = unread;
+                _unread.Add(kept);
+            }
+        }
+
+        private static object? PlainValue(JsonValue value)
+        {
+            if (value.TryGetValue(out bool yesNo)) return yesNo;
+            if (value.TryGetValue(out long whole)) return whole;
+            if (value.TryGetValue(out double number)) return number;
+            if (value.TryGetValue(out string? text)) return text;
+            return null;
+        }
+
+        /// <summary>Writes his changes, and whatever the file held that this copy
+        /// could not read, beside the file and then in its place, so that a failure
+        /// leaves the file as it was.</summary>
+        private void Save()
+        {
+            if (_filePath is null || !_mayWrite) return;
+            var styles = new JsonArray();
+            foreach (var entry in Index)
+            {
+                if (!_snapshot.Changes.TryGetValue(entry.Name, out var changes) || entry.SameSettingsAs is not null) continue;
+                var values = new JsonObject();
+                foreach (var (path, value) in changes.OrderBy(c => c.Key, StringComparer.Ordinal))
+                    values[path] = value switch
+                    {
+                        bool yesNo => JsonValue.Create(yesNo),
+                        long whole => JsonValue.Create(whole),
+                        double number => JsonValue.Create(number),
+                        _ => JsonValue.Create(Convert.ToString(value, CultureInfo.InvariantCulture)),
+                    };
+                styles.Add(new JsonObject
+                {
+                    ["Idiom"] = entry.Idiom,
+                    ["Kind"] = entry.Kind.ToString(),
+                    ["Style"] = entry.Name,
+                    ["ChangedValues"] = values,
+                });
+            }
+            foreach (var unread in _unread) styles.Add(unread.DeepClone());
+            var root = new JsonObject { ["Version"] = 1, ["Styles"] = styles };
+
+            Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
+            string beside = _filePath + ".writing";
+            File.WriteAllText(beside, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(beside, _filePath, overwrite: true);
+        }
+    }
+}

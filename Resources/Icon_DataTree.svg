@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="592px" height="592px" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 65630000 65630000"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .str1 {stroke:white;stroke-width:1109000;stroke-miterlimit:2.61313}
+    .str0 {stroke:black;stroke-width:222000;stroke-miterlimit:2.61313}
+    .fil1 {fill:none}
+    .fil0 {fill:black}
+   ]]>
+  </style>
+ </defs>
+ <g id="Layer_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <rect class="fil0 str0" x="111000" y="111000" width="65408000" height="65408000"/>
+  <polyline class="fil1 str1" points="29046000,60974000 29046000,47393000 48225000,21250000 "/>
+  <polyline class="fil1 str1" points="29046000,47393000 9423000,25276000 18551000,16675000 "/>
+  <line class="fil1 str1" x1="9423000" y1="25276000" x2="5654000" y2= "11408000" />
+  <polyline class="fil1 str1" points="39023000,15295000 48225000,21250000 56429000,13258000 61958000,8010000 "/>
+  <line class="fil1 str1" x1="56429000" y1="13258000" x2="52770000" y2= "7538000" />
+  <polyline class="fil1 str1" points="43680000,11064000 39023000,15295000 34700000,10986000 "/>
+  <polyline class="fil1 str1" points="38635000,34322000 32372000,26828000 35587000,21507000 "/>
+  <polyline class="fil1 str1" points="14301000,10088000 17738000,17183000 27937000,8758000 "/>
+  <line class="fil1 str1" x1="32372000" y1="26828000" x2="26718000" y2= "22505000" />
+ </g>
+</svg>

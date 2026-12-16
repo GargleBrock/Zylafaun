@@ -1,0 +1,127 @@
+removal events by kind: anticipation=460 cambiata=659 escape=1502 neighbor=7944 passing=32025 total=42590
+removal distinct notes by kind: anticipation=460 cambiata=659 escape=1502 neighbor=7944 passing=32025 distinct notes=42590 notes with 2 kinds=0
+files=1319 notes=670523 removed notes=42590 (removal keys=42590, unmatched keys=0, keys matching 2+ notes=0)
+RAW+SANDWICH (no removal, chained sandwich): runs=220109 transitions=218924 GP=134 collapses=23590
+sounding ticks raw=92209728 canonical=92207424 ; 7th-above-bass time raw 5.53% canonical 3.79% (of raw sounding time 3.79%) ; removal takes 31.4%
+RAW: runs=267289 transitions=266104 GP crossings=134
+CANONICAL: runs before sandwich=248824 ; collapses chained=21696 single-pass=21686 ; runs=205432 transitions=204259 GP crossings=146
+raw/canonical runs = 1.301
+diminished-triad runs (raw, same pc set, contiguous): 6417 ; dissolved by removal (no run of the same set survives in the span): 260 (4.1%) ; no dim triad of any set survives: 260 ; gone after sandwich too: 378
+
+== CANONICAL: rows normalized (eight commonest named classes, other = everything else incl. GP) ==
+ranking by row total: 0,4,7(major triad)=53877  0,3,7(minor triad)=41793  0,4(3rd/6th maj)=20589  0,3(3rd/6th min)=18983  0,5(bare 5th)=18663  0,2,7(add-2)=8911  0(unison)=7668  0,3,6(dim triad)=5874  0,2,5(4/2 set)=4055  0,3,5,8(?)=2638  0,1,5,8(?)=1902  0,3,5(?)=1660
+from           major t minor t 3rd/6th 3rd/6th bare 5t   add-2  unison dim tri   other       n
+major triad      28.1%   23.5%    9.5%    6.7%    7.8%    4.1%    2.0%    1.5%   16.7%   53877
+minor triad      27.2%   19.3%    5.3%    8.9%   10.0%    5.2%    0.9%    4.5%   18.6%   41793
+3rd/6th maj      23.9%   15.3%    7.2%   11.0%   11.7%    5.2%    7.3%    0.8%   17.6%   20589
+3rd/6th min      16.3%   16.0%   12.1%    8.6%   14.4%    6.0%    9.3%    1.1%   16.4%   18983
+bare 5th         20.1%   14.9%   25.1%   19.6%    4.3%    6.3%    3.4%    0.7%    5.7%   18663
+add-2            60.7%   23.9%    3.4%    2.9%    5.5%    0.1%    0.2%    0.6%    2.7%    8911
+unison           14.0%   10.9%   16.5%   17.0%   20.5%    2.8%   11.0%    0.3%    7.0%    7668
+dim triad        33.3%   21.7%   14.8%    4.7%   13.1%    4.2%    0.4%    0.1%    7.7%    5874
+to a major or minor triad: major triad 51.7  minor triad 46.5  3rd/6th maj 39.2  3rd/6th min 32.2  bare 5th 35.0  add-2 84.6  unison 24.9  dim triad 55.0
+unison -> 3rd/6th: 33.4 ; bare 5th -> 3rd/6th: 44.7 ; dim->dim 0.07 ; add2->add2 0.10 ; GP transitions from named rows: 143
+
+== RAW (no sandwich): rows normalized (eight commonest named classes, other = everything else incl. GP) ==
+ranking by row total: 0,4,7(major triad)=71318  0,3,7(minor triad)=53116  0,2,7(add-2)=20167  0,3(3rd/6th min)=19704  0,4(3rd/6th maj)=19066  0,5(bare 5th)=13573  0,3,6(dim triad)=6410  0,2,5(4/2 set)=6241  0(unison)=5124  0,3,5,8(?)=4816  0,3,5(?)=3879  0,2,4,7(?)=3276
+from           major t minor t 3rd/6th 3rd/6th bare 5t   add-2  unison dim tri   other       n
+major triad      24.5%   19.4%    6.8%    4.6%    3.7%    9.6%    1.2%    1.4%   28.8%   71318
+minor triad      23.8%   17.0%    3.8%    6.7%    3.4%   11.5%    0.2%    3.8%   29.9%   53116
+3rd/6th maj      18.0%   11.1%    6.1%   11.2%   10.8%    6.3%    2.5%    0.9%   33.0%   19066
+3rd/6th min      12.6%   14.1%   11.4%    8.1%   12.1%    6.4%    4.1%    0.4%   30.9%   19704
+bare 5th         15.1%   15.8%   13.8%   18.2%    7.8%   12.0%    2.5%    0.5%   14.3%   13573
+add-2            59.3%   22.6%    3.6%    3.6%    6.7%    0.4%    0.2%    0.4%    3.2%   20167
+unison            6.7%    5.2%   11.2%   16.5%   18.6%    4.5%   17.5%    0.0%   19.9%    5124
+dim triad        31.5%   22.7%   14.5%    4.1%    4.2%   12.1%    0.2%    0.1%   10.6%    6410
+to a major or minor triad: major triad 43.9  minor triad 40.7  3rd/6th maj 29.1  3rd/6th min 26.7  bare 5th 30.9  add-2 82.0  unison 11.9  dim triad 54.2
+unison -> 3rd/6th: 27.6 ; bare 5th -> 3rd/6th: 32.0 ; dim->dim 0.06 ; add2->add2 0.40 ; GP transitions from named rows: 134
+
+== RAW + SANDWICH: rows normalized (eight commonest named classes, other = everything else incl. GP) ==
+ranking by row total: 0,4,7(major triad)=57591  0,3,7(minor triad)=43119  0,4(3rd/6th maj)=17418  0,3(3rd/6th min)=17399  0,2,7(add-2)=16252  0,5(bare 5th)=12184  0,3,6(dim triad)=6099  0,2,5(4/2 set)=5342  0(unison)=4713  0,3,5,8(?)=4542  0,3,5(?)=3199  0,1,5,8(?)=3024
+from           major t minor t 3rd/6th 3rd/6th bare 5t   add-2  unison dim tri   other       n
+major triad      26.4%   21.1%    7.9%    5.4%    4.0%    7.8%    1.4%    1.6%   24.4%   57591
+minor triad      25.3%   18.1%    4.4%    7.4%    3.4%   11.3%    0.2%    4.3%   25.7%   43119
+3rd/6th maj      17.9%   11.5%    6.5%   11.2%   11.1%    6.9%    2.5%    0.8%   31.5%   17418
+3rd/6th min      13.1%   13.8%   11.8%    8.6%   12.5%    7.3%    3.9%    0.5%   28.6%   17399
+bare 5th         14.3%   15.0%   14.3%   18.6%    8.2%   11.0%    2.5%    0.5%   15.4%   12184
+add-2            59.2%   20.2%    4.5%    4.4%    6.6%    0.5%    0.2%    0.5%    3.9%   16252
+unison            6.2%    5.6%   11.2%   15.5%   19.7%    4.9%   17.2%    0.0%   19.7%    4713
+dim triad        32.3%   21.0%   15.0%    4.3%    4.4%   12.7%    0.2%    0.1%   10.0%    6099
+to a major or minor triad: major triad 47.5  minor triad 43.4  3rd/6th maj 29.4  3rd/6th min 26.9  bare 5th 29.3  add-2 79.4  unison 11.8  dim triad 53.3
+unison -> 3rd/6th: 26.7 ; bare 5th -> 3rd/6th: 32.9 ; dim->dim 0.07 ; add2->add2 0.48 ; GP transitions from named rows: 134
+raw+sandwich major-triad row -> other: canonical-eight 24.4% ; raw-eight (4/2 set in, unison out) 23.6%
+raw major-triad row -> other: canonical-eight 28.8% ; raw-eight (4/2 set in, unison out) 27.5%
+canonical major-triad row -> other: canonical-eight 16.7% ; raw-eight (4/2 set in, unison out) 16.8%
+
+== root motion between adjacent complete triads ==
+canonical (maj/min/dim) n=53195 : fifth 46.2% step 24.6% third 27.9% tritone 1.2% same 0.1%
+canonical (maj/min only) n=47268 : fifth 51.5% step 22.0% third 26.3% tritone 0.0% same 0.1%
+raw runs, no sandwich (maj/min/dim) n=59461 : fifth 48.8% step 23.9% third 26.2% tritone 1.0% same 0.1%
+raw runs + sandwich (maj/min/dim) n=52113 : fifth 46.9% step 25.0% third 26.9% tritone 1.1% same 0.1%
+canonical incl. augmented (aug root = bass at run start) n=53339 : fifth 46.2% step 24.7% third 27.8% tritone 1.2% same 0.2%
+canonical incl. augmented (aug root = lowest pc number) n=53339 : fifth 46.1% step 24.6% third 27.9% tritone 1.2% same 0.1%
+raw+sandwich incl. augmented (aug root = bass) n=52265 : fifth 46.9% step 25.0% third 26.8% tritone 1.1% same 0.2%
+raw+sandwich incl. augmented (aug root = lowest pc number) n=52265 : fifth 46.8% step 25.0% third 26.9% tritone 1.2% same 0.1%
+
+by FINAL pc (canonical maj/min/dim triad->triad transitions; movements by mode):
+  final  0: n=  6116 (incl. aug   6119) movements: Ionian=94 Mixolydian=46
+  final  2: n=  7688 (incl. aug   7719) movements: Aeolian=69 Dorian=158
+  final  4: n=  4265 (incl. aug   4278) movements: Phrygian=116 unclassified=3
+  final  5: n=  6831 (incl. aug   6831) movements: Lydian=174
+  final  7: n= 21650 (incl. aug  21711) movements: Dorian=202 Mixolydian=300 unknown=1
+  final  9: n=  6639 (incl. aug   6675) movements: Aeolian=154 Phrygian=1
+  final 10: n=     6 (incl. aug      6) movements: unclassified=1
+
+by mode (canonical; maj/min/dim | incl. aug with bass root | incl. aug with lowest-pc root):
+  Dorian       mov= 360 works(file-number)= 96 n= 14344 : fifth 47.4 step 23.9 third 27.2 tritone 1.3 same 0.2 | n= 14405 : fifth 47.3 step 23.9 third 27.1 tritone 1.3 | fifth 47.2 step 23.9 third 27.3 tritone 1.4
+  Mixolydian   mov= 346 works(file-number)= 93 n= 13713 : fifth 47.6 step 24.4 third 26.8 tritone 1.1 same 0.1 | n= 13729 : fifth 47.5 step 24.4 third 26.8 tritone 1.1 | fifth 47.5 step 24.4 third 26.9 tritone 1.1
+  Aeolian      mov= 223 works(file-number)= 77 n=  9276 : fifth 45.5 step 24.5 third 28.6 tritone 1.3 same 0.1 | n=  9327 : fifth 45.3 step 24.6 third 28.5 tritone 1.3 | fifth 45.2 step 24.5 third 28.7 tritone 1.4
+  Lydian       mov= 174 works(file-number)= 63 n=  6831 : fifth 44.2 step 25.3 third 29.6 tritone 0.8 same 0.0 | n=  6831 : fifth 44.2 step 25.3 third 29.6 tritone 0.8 | fifth 44.2 step 25.3 third 29.6 tritone 0.8
+  Ionian       mov=  94 works(file-number)= 53 n=  4480 : fifth 46.6 step 24.6 third 27.7 tritone 1.1 same 0.0 | n=  4483 : fifth 46.6 step 24.6 third 27.6 tritone 1.1 | fifth 46.6 step 24.6 third 27.7 tritone 1.2
+  Phrygian     mov= 117 works(file-number)= 45 n=  4330 : fifth 42.8 step 26.8 third 29.1 tritone 1.0 same 0.2 | n=  4343 : fifth 42.7 step 26.9 third 29.1 tritone 1.0 | fifth 42.8 step 26.8 third 29.2 tritone 1.0
+  unclassified mov=   4 works(file-number)=  3 n=   120 : fifth 51.7 step 25.0 third 23.3 tritone 0.0 same 0.0 | n=   120 : fifth 51.7 step 25.0 third 23.3 tritone 0.0 | fifth 51.7 step 25.0 third 23.3 tritone 0.0
+  unknown      mov=   1 works(file-number)=  1 n=   101 : fifth 41.6 step 26.7 third 27.7 tritone 4.0 same 0.0 | n=   101 : fifth 41.6 step 26.7 third 27.7 tritone 4.0 | fifth 41.6 step 26.7 third 27.7 tritone 4.0
+
+== compare sonority_transitions.csv ==
+canonical (file reading canonical): file total=204259 mine=204259 ; file classes=68 mine=68
+  cells equal=907 cells differing (incl. one-sided)=36
+  row 0,4,7  file n= 53877 mine n= 53877 ; cells: 0,4,7:15150/15150 0,3,7:12678/12678 0,4:5103/5103 0,3:3588/3588 0,5:4215/4215 0,2,7:2230/2230 0:1077/1077 0,3,6:827/827 GP:115/115
+  row 0,3,7  file n= 41793 mine n= 41793 ; cells: 0,4,7:11379/11379 0,3,7:8061/8061 0,4:2219/2219 0,3:3736/3736 0,5:4187/4187 0,2,7:2166/2166 0:385/385 0,3,6:1866/1866 GP:2/2
+  row 0,4    file n= 20589 mine n= 20589 ; cells: 0,4,7:4914/4914 0,3,7:3158/3158 0,4:1485/1485 0,3:2262/2262 0,5:2408/2408 0,2,7:1066/1066 0:1502/1502 0,3,6:172/172 GP:6/6
+  row 0,3    file n= 18983 mine n= 18983 ; cells: 0,4,7:3085/3085 0,3,7:3032/3032 0,4:2301/2301 0,3:1624/1624 0,5:2729/2729 0,2,7:1133/1133 0:1758/1758 0,3,6:215/215 GP:1/1
+  row 0,5    file n= 18663 mine n= 18663 ; cells: 0,4,7:3754/3754 0,3,7:2777/2777 0,4:4679/4679 0,3:3660/3660 0,5:804/804 0,2,7:1178/1178 0:632/632 0,3,6:123/123 GP:16/16
+  row 0,2,7  file n=  8911 mine n=  8911 ; cells: 0,4,7:5409/5409 0,3,7:2127/2127 0,4:301/301 0,3:258/258 0,5:492/492 0,2,7:9/9 0:22/22 0,3,6:50/50 GP:0/0
+  row 0      file n=  7668 mine n=  7668 ; cells: 0,4,7:1076/1076 0,3,7:837/837 0,4:1263/1263 0,3:1301/1301 0,5:1572/1572 0,2,7:216/216 0:844/844 0,3,6:21/21 GP:3/3
+  row 0,3,6  file n=  5874 mine n=  5874 ; cells: 0,4,7:1955/1955 0,3,7:1275/1275 0,4:872/872 0,3:275/275 0,5:772/772 0,2,7:244/244 0:25/25 0,3,6:4/4 GP:0/0
+  row GP     file n=   146 mine n=   146 ; cells: 0,4,7:107/107 0,3,7:23/23 0,4:2/2 0,3:4/4 0,5:1/1 0,2,7:0/0 0:9/9 0,3,6:0/0 GP:0/0
+  row 0,2,5  file n=  4055 mine n=  4055 ; cells: 0,4,7:1452/1452 0,3,7:408/408 0,4:140/140 0,3:292/292 0,5:77/77 0,2,7:1/1 0:13/13 0,3,6:1579/1579 GP:0/0
+  classes only in mine: 0,1,3,7,8 0,1,5,7,8
+  classes only in file: 0,2,3,7,8 0,1,5,6,8
+raw (file reading raw): file total=218924 mine=266104 ; file classes=80 mine=83
+  cells equal=795 cells differing (incl. one-sided)=431
+  row 0,4,7  file n= 57591 mine n= 71318 ; cells: 0,4,7:15223/17489 0,3,7:12128/13831 0,4:4546/4867 0,3:3087/3289 0,5:2328/2634 0,2,7:4478/6831 0:801/852 0,3,6:933/983 GP:112/112
+  row 0,3,7  file n= 43119 mine n= 53116 ; cells: 0,4,7:10915/12618 0,3,7:7788/9024 0,4:1885/2000 0,3:3173/3551 0,5:1474/1790 0,2,7:4854/6123 0:86/89 0,3,6:1869/2039 GP:2/2
+  row 0,4    file n= 17418 mine n= 19066 ; cells: 0,4,7:3119/3440 0,3,7:2000/2115 0,4:1134/1158 0,3:1958/2144 0,5:1936/2066 0,2,7:1208/1209 0:432/475 0,3,6:148/168 GP:6/6
+  row 0,3    file n= 17399 mine n= 19704 ; cells: 0,4,7:2277/2479 0,3,7:2397/2775 0,4:2057/2243 0,3:1489/1597 0,5:2169/2377 0,2,7:1262/1263 0:686/799 0,3,6:85/87 GP:1/1
+  row 0,5    file n= 12184 mine n= 13573 ; cells: 0,4,7:1748/2054 0,3,7:1823/2139 0,4:1747/1877 0,3:2265/2473 0,5:1003/1063 0,2,7:1344/1628 0:310/334 0,3,6:64/66 GP:10/10
+  row 0,2,7  file n= 16252 mine n= 20167 ; cells: 0,4,7:9616/11969 0,3,7:3289/4558 0,4:724/725 0,3:716/717 0,5:1077/1361 0,2,7:78/80 0:38/38 0,3,6:81/83 GP:0/0
+  row 0      file n=  4713 mine n=  5124 ; cells: 0,4,7:292/343 0,3,7:264/267 0,4:529/572 0,3:731/844 0,5:927/951 0,2,7:229/229 0:811/897 0,3,6:2/2 GP:3/3
+  row 0,3,6  file n=  6099 mine n=  6410 ; cells: 0,4,7:1971/2021 0,3,7:1282/1452 0,4:912/932 0,3:264/266 0,5:269/271 0,2,7:774/776 0:11/11 0,3,6:4/4 GP:0/0
+  row GP     file n=   134 mine n=   134 ; cells: 0,4,7:107/107 0,3,7:22/22 0,4:1/1 0,3:2/2 0,5:0/0 0,2,7:0/0 0:2/2 0,3,6:0/0 GP:0/0
+  row 0,2,5  file n=  5342 mine n=  6241 ; cells: 0,4,7:1940/2438 0,3,7:715/938 0,4:295/331 0,3:374/467 0,5:130/164 0,2,7:38/39 0:11/11 0,3,6:1691/1694 GP:0/0
+  classes only in mine: 0,1,4,6 0,1,3,4,8 0,1,3,7,8 0,1,4,6,8 0,1,5,7,8
+  classes only in file: 0,2,3,7,8 0,1,5,6,8
+raw+sandwich (file reading raw): file total=218924 mine=218924 ; file classes=80 mine=80
+  cells equal=1152 cells differing (incl. one-sided)=52
+  row 0,4,7  file n= 57591 mine n= 57591 ; cells: 0,4,7:15223/15223 0,3,7:12128/12128 0,4:4546/4546 0,3:3087/3087 0,5:2328/2328 0,2,7:4478/4478 0:801/801 0,3,6:933/933 GP:112/112
+  row 0,3,7  file n= 43119 mine n= 43119 ; cells: 0,4,7:10915/10915 0,3,7:7788/7788 0,4:1885/1885 0,3:3173/3173 0,5:1474/1474 0,2,7:4854/4854 0:86/86 0,3,6:1869/1869 GP:2/2
+  row 0,4    file n= 17418 mine n= 17418 ; cells: 0,4,7:3119/3119 0,3,7:2000/2000 0,4:1134/1134 0,3:1958/1958 0,5:1936/1936 0,2,7:1208/1208 0:432/432 0,3,6:148/148 GP:6/6
+  row 0,3    file n= 17399 mine n= 17399 ; cells: 0,4,7:2277/2277 0,3,7:2397/2397 0,4:2057/2057 0,3:1489/1489 0,5:2169/2169 0,2,7:1262/1262 0:686/686 0,3,6:85/85 GP:1/1
+  row 0,5    file n= 12184 mine n= 12184 ; cells: 0,4,7:1748/1748 0,3,7:1823/1823 0,4:1747/1747 0,3:2265/2265 0,5:1003/1003 0,2,7:1344/1344 0:310/310 0,3,6:64/64 GP:10/10
+  row 0,2,7  file n= 16252 mine n= 16252 ; cells: 0,4,7:9616/9616 0,3,7:3289/3289 0,4:724/724 0,3:716/716 0,5:1077/1077 0,2,7:78/78 0:38/38 0,3,6:81/81 GP:0/0
+  row 0      file n=  4713 mine n=  4713 ; cells: 0,4,7:292/292 0,3,7:264/264 0,4:529/529 0,3:731/731 0,5:927/927 0,2,7:229/229 0:811/811 0,3,6:2/2 GP:3/3
+  row 0,3,6  file n=  6099 mine n=  6099 ; cells: 0,4,7:1971/1971 0,3,7:1282/1282 0,4:912/912 0,3:264/264 0,5:269/269 0,2,7:774/774 0:11/11 0,3,6:4/4 GP:0/0
+  row GP     file n=   134 mine n=   134 ; cells: 0,4,7:107/107 0,3,7:22/22 0,4:1/1 0,3:2/2 0,5:0/0 0,2,7:0/0 0:2/2 0,3,6:0/0 GP:0/0
+  row 0,2,5  file n=  5342 mine n=  5342 ; cells: 0,4,7:1940/1940 0,3,7:715/715 0,4:295/295 0,3:374/374 0,5:130/130 0,2,7:38/38 0:11/11 0,3,6:1691/1691 GP:0/0
+  classes only in mine: 0,1,3,7,8 0,1,5,7,8
+  classes only in file: 0,2,3,7,8 0,1,5,6,8

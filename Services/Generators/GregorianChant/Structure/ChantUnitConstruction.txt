@@ -1,0 +1,395 @@
+﻿Correct. Then the prior model still had too much residual text-theory in it.
+
+If text is excluded, the design should be rebuilt around **melodic morphology plus corpus-derived accent borrowing**. Traditional repertory names become, at most, **source-pool labels** or **morphological presets**, not form-defining categories.
+
+Volpiano is useful here because it gives a standardized encoded melodic representation in the Cantus ecosystem, and current computational chant work increasingly treats Cantus-style data as machine-processable repertory material rather than merely as a cataloguing aid. Cantus Database publishes detailed Volpiano transcription and editing protocols, and recent CantusCorpus/PyCantus work describes the broader Cantus network as a large computational chant resource. ([Cantus Database][1])
+
+## Revised core abstraction
+
+The system should not say:
+
+```text
+Generate an antiphon because the text calls for antiphonal behavior.
+```
+
+It should say:
+
+```text
+Generate a fragment with:
+    mode X
+    melodic density Y
+    contour class Z
+    cadence-goal behavior A
+    recitation-axis dependence B
+    ornament level C
+    corpus-accent overlay D
+```
+
+So the internal design becomes:
+
+```text
+ModeProfile
+    final
+    tenor
+    ambitus
+    structural degrees
+    likely cadence goals
+    characteristic contour tendencies
+
+FragmentProfile
+    length range
+    melodic density
+    contour class
+    recitation dependence
+    ornament density
+    intervallic volatility
+    cadence target
+    closure strength
+    continuation pressure
+
+CorpusSearchProfile
+    mode filter
+    contour-signature filter
+    ambitus filter
+    cadence-goal filter
+    length/tessitura filter
+    optional legacy-form pool
+
+AccentBorrowingProfile
+    source fragment
+    Volpiano-derived accent vector
+    alignment method
+    accent-transfer strength
+    smoothing / normalization
+```
+
+No text. No syntax. No prosody. No liturgical placement.
+
+## What replaces text-setting density?
+
+Earlier I used “syllabic / neumatic / melismatic.” If text is irrelevant, that should be replaced by **event density** or **ornamental density**.
+
+```text
+Melodic Density
+    Sparse
+        few notes per structural unit
+        low ornamentation
+        often recitational
+
+    Moderate
+        small note groups
+        clear contour
+        moderate cadential ornament
+
+    Dense
+        frequent internal turns
+        more local pitch activity
+
+    Highly Ornate
+        long note-groups
+        high local motion
+        cadence or span-level melisma-like behavior
+```
+
+The terms “syllabic” and “melismatic” can remain historically meaningful, but internally they should be translated into note-density behavior.
+
+## What distinguishes repertory/forms musically now?
+
+Only these internal features matter:
+
+| Axis                            | Meaning in the text-free system                                                                                                               |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Recitation-axis dependence**  | How strongly the fragment gravitates around the tenor or reciting pitch.                                                                      |
+| **Modal-pole behavior**         | How strongly final and tenor organize the phrase. Porterfield’s final–tenor melodic-function model remains relevant here. ([Hugo Ribeiro][2]) |
+| **Cadential grammar**           | Whether boundaries prefer final, tenor, mediant, participant, subfinal, or formula-specific goals.                                            |
+| **Contour type**                | Arch, descent, ascent, circling, tenor-oscillation, final-directed, formula-chain, etc.                                                       |
+| **Ambitus behavior**            | Narrow, moderate, wide, plagal-biased, authentic-biased, high-tenor, low-final-oriented.                                                      |
+| **Ornament density**            | How active the local note surface is.                                                                                                         |
+| **Formula dependence**          | Whether the fragment should be built from reusable melodic cells or freer modal motion.                                                       |
+| **Boundary scale**              | Whether the fragment behaves like a cell, subphrase, phrase, cadence, or larger span.                                                         |
+| **Repetition/return behavior**  | Whether the profile favors reprise, responsorial return, paired repetition, or through-motion.                                                |
+| **Accent-vector compatibility** | Whether a corpus-derived Volpiano accent profile can be transferred cleanly to the generated fragment.                                        |
+
+That last axis replaces text/prosody.
+
+## Revised internal families
+
+The traditional names can be retained only as **presets** or **search pools**. The generator itself should operate on families like these:
+
+### 1. Recitational axis family
+
+```text
+Primary behavior:
+    strong tenor dependence
+    narrow-to-moderate ambitus
+    long stability around structural pitch
+    formulaic openings and endings
+    cadences often distinguish medial/open from terminal/closed
+
+Former labels that may feed this pool:
+    psalm tone
+    canticle tone
+    tract-like ornate psalmody
+    verse tones
+```
+
+### 2. Compact modal family
+
+```text
+Primary behavior:
+    short-to-medium fragments
+    clear final–tenor polarity
+    moderate ornament density
+    strong modal declaration
+    few large internal expansions
+
+Former labels that may feed this pool:
+    antiphon
+    communion antiphon
+    simpler introit-type material
+```
+
+### 3. Ornate formula-chain family
+
+```text
+Primary behavior:
+    high formula dependence
+    higher note density
+    longer local turns
+    cadences often formula-specific
+    generic final/tenor logic is subordinate to learned melodic patterns
+
+Former labels that may feed this pool:
+    gradual
+    responsory
+    offertory
+```
+
+Hiley’s handbook and Saulnier’s guide both support the general idea that Gregorian repertory types differ by melodic elaboration, formulaic vocabulary, and genre-specific melodic behavior, though in your system these differences must be reinterpreted without liturgical or textual causation. ([Regensburg Pub Server][3])
+
+### 4. Jubilus-like expansion family
+
+```text
+Primary behavior:
+    short triggering cell
+    large ornamental continuation
+    high surface activity
+    weak dependence on text span
+    strong terminal or post-cadential expansion behavior
+
+Former labels that may feed this pool:
+    alleluia
+    highly melismatic acclamatory material
+```
+
+### 5. Long declamatory-derived family, reinterpreted
+
+Without text, this family becomes questionable. It should not mean “long text setting.” It should mean:
+
+```text
+Primary behavior:
+    long linear continuity
+    many weak-to-moderate internal boundaries
+    moderate density
+    frequent local cadences
+    low tolerance for extremely long ornamental interruption
+```
+
+Former labels may include Gloria/Credo-like material, but the reason for using the pool is now purely melodic: long-span continuity with relatively even surface.
+
+### 6. Patterned repetition family
+
+```text
+Primary behavior:
+    repeated or paired contour units
+    phrase-level recurrence
+    symmetry or near-symmetry
+    reusable melodic skeletons
+    accent vectors may be transferred by unit, not by continuous span
+
+Former labels that may feed this pool:
+    hymn
+    sequence-like material
+```
+
+## Revised data flow
+
+The actual generator should run like this:
+
+```text
+1. Choose ModeProfile.
+
+2. Choose FragmentProfile.
+       Not "chant form" in the liturgical sense.
+       Choose density, contour, ambitus, cadence behavior, ornament level.
+
+3. Generate provisional melodic fragment.
+       Pitch sequence only.
+       No text.
+       No syllable model.
+       No liturgical model.
+
+4. Extract fragment signature.
+       mode
+       length
+       ambitus
+       contour
+       structural pitch hits
+       cadence goal
+       local interval pattern
+       density class
+
+5. Search corpus.
+       same mode
+       compatible length
+       compatible contour
+       compatible cadence behavior
+       optionally compatible legacy-form pool
+
+6. Select matching corpus segment.
+
+7. Import Volpiano-derived accent vector.
+       Accent data is treated as surface-weight evidence,
+       not as text/prosody evidence.
+
+8. Align accent vector to generated fragment.
+       exact length match if possible
+       otherwise stretch, compress, or sample by structural anchors
+
+9. Apply accent vector.
+       modify note weights
+       choose emphasis points
+       condition boundary strength
+       refine cadence strength
+       refine ornament distribution
+
+10. Validate.
+       modal coherence
+       cadence plausibility
+       accent-fragment compatibility
+       no unwanted text/liturgy assumptions
+```
+
+## Design object: CorpusAccentBorrower
+
+At the design level, this is the new key subsystem.
+
+```text
+CorpusAccentBorrower
+
+Input:
+    generated fragment
+    mode
+    melodic signature
+    candidate-source constraints
+
+Searches:
+    Volpiano corpus segments in the same mode
+    optionally within a legacy-form pool
+    with matching contour/cadential profile
+
+Returns:
+    accent vector
+    confidence score
+    source similarity score
+    alignment map
+
+Applies:
+    accent weighting
+    local emphasis
+    boundary reinforcement
+    surface rhythm/weight shaping
+```
+
+The crucial rule:
+
+```text
+Accent data is borrowed as melodic-surface behavior,
+not as recovered text behavior.
+```
+
+Even if the original accent data historically came from text underlay, the generator treats it as a statistical/musical trace.
+
+## What to delete from the previous design
+
+Remove or demote these:
+
+```text
+TextSettingDensity
+Text/ProsodyAlignment
+SyntacticBoundary
+WordEnd as a theoretical driver
+Hemistich as a text-derived unit unless explicitly imported as a melodic boundary class
+Gloria/Credo as "long text" categories
+Alleluia as "word + jubilus + verse" structure
+```
+
+Replace with:
+
+```text
+MelodicDensity
+AccentVectorCompatibility
+CorpusBoundaryEvidence
+ContourContinuity
+LocalOrnamentLoad
+GeneratedBoundaryStrength
+CadentialGoalProfile
+```
+
+## Revised definition of “form”
+
+In this system, a “form” is not a liturgical or textual type.
+
+It is:
+
+> a reusable melodic-morphological profile that constrains how fragments are generated, searched, accented, and cadenced.
+
+So the better top-level name is probably not `ChantForm`.
+
+Use something like:
+
+```text
+MelodicMorphologyProfile
+```
+
+or:
+
+```text
+ChantFragmentBehaviorProfile
+```
+
+A profile contains:
+
+```text
+Mode behavior
+Density range
+Ambitus range
+Contour tendencies
+Recitation dependence
+Cadence-goal distribution
+Formula-dependence level
+Ornament distribution
+Boundary behavior
+Accent-borrowing policy
+Legacy corpus pools
+```
+
+## Clean correction to the earlier model
+
+Earlier:
+
+```text
+Form → text behavior → cadence behavior → melodic realization
+```
+
+Corrected:
+
+```text
+Melodic profile → generated pitch fragment → corpus search → Volpiano accent overlay → cadence/boundary refinement
+```
+
+That is a substantially different architecture. It strips the repertory labels down to what you actually need: **mode-filtered melodic behavior plus corpus-derived accent-weighting**.
+
+[1]: https://cantusdatabase.org/documents/?utm_source=chatgpt.com "Instructional Documents"
+[2]: https://hugoribeiro.com.br/biblioteca-digital/Poterfield-Melodic_Function_and_Modal_Process_Gregorian_Chant.pdf?utm_source=chatgpt.com "melodic function and modal process in gregorian chant"
+[3]: https://epub.uni-regensburg.de/25558/1/ubr12760_ocr.pdf?utm_source=chatgpt.com "Western Plainchant"

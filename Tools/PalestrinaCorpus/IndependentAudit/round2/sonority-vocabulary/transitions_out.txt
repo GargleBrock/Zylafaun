@@ -1,0 +1,74 @@
+ornament rows=42590 distinct (File,Rank,Tick,Pitch) keys=42590  by kind: anticipation=460 cambiata=659 escape=1502 neighbor=7944 passing=32025
+adjacent complete-triad SLICE pairs in the raw slice stream: all=84676, different pc-set=59617, different root=59546, neither augmented=84518
+notes read=670523; ornament notes removed=42590
+
+== Finding 1 / 5: run, GP, transition and collapse counts by variant (document: canonical 205,424 / 204,252 / 147 GP / 21,706 collapses; raw 220,101 / 218,917; file: canonical 204,259 with 146 GP, raw 218,924 with 134 GP)
+   a2_raw_from_notes          runs=267289 (motet 494) GP=134 transitions=266104 (motet 494) collapses=-
+   a_raw_nofilter             runs=267289 (motet 494) GP=134 transitions=266104 (motet 494) collapses=-
+   b_raw_sandwich_chain       runs=220131 (motet 418) GP=134 transitions=218946 (motet 418) collapses=23579
+   b_raw_sandwich_fixpoint    runs=220109 (motet 418) GP=134 transitions=218924 (motet 418) collapses=23590
+   b_raw_sandwich_single      runs=227177 (motet 428) GP=134 transitions=225992 (motet 428) collapses=20056
+   c_canonical_chain          runs=205452 (motet 402) GP=146 transitions=204279 (motet 402) collapses=21686
+   c_canonical_fixpoint       runs=205432 (motet 402) GP=146 transitions=204259 (motet 402) collapses=21696
+   c_canonical_single         runs=211204 (motet 412) GP=146 transitions=210031 (motet 412) collapses=18810
+   d_removal_only             runs=248824 (motet 466) GP=146 transitions=247651 (motet 466) collapses=-
+   raw/canonical run ratio: with sandwich 1.071; without 1.301
+
+== cell-by-cell comparison with sonority_transitions.csv
+   a_raw_nofilter             vs file 'raw': cells 795 of 1178 equal; my cells absent from file 48; row totals 12 of 80 equal
+   b_raw_sandwich_chain       vs file 'raw': cells 1139 of 1178 equal; my cells absent from file 26; row totals 71 of 80 equal
+   b_raw_sandwich_single      vs file 'raw': cells 963 of 1178 equal; my cells absent from file 33; row totals 20 of 80 equal
+   b_raw_sandwich_fixpoint    vs file 'raw': cells 1152 of 1178 equal; my cells absent from file 26; row totals 78 of 80 equal
+   d_removal_only             vs file 'canonical': cells 631 of 925 equal; my cells absent from file 32; row totals 10 of 68 equal
+   c_canonical_chain          vs file 'canonical': cells 896 of 925 equal; my cells absent from file 18; row totals 59 of 68 equal
+   c_canonical_single         vs file 'canonical': cells 741 of 925 equal; my cells absent from file 22; row totals 17 of 68 equal
+   c_canonical_fixpoint       vs file 'canonical': cells 907 of 925 equal; my cells absent from file 18; row totals 66 of 68 equal
+
+== Finding 5: the eight row totals, canonical (document / file / mine [fixpoint], of which motet)
+   0,4,7  major triad            doc= 53872 file= 53877 mine= 53877
+   0,3,7  minor triad            doc= 41790 file= 41793 mine= 41793
+   0,4    3rd/6th dyad (major)   doc= 20588 file= 20589 mine= 20589
+   0,3    3rd/6th dyad (minor)   doc= 18982 file= 18983 mine= 18983
+   0,5    bare 5th/4th           doc= 18663 file= 18663 mine= 18663
+   0,2,7  add-2 set              doc=  8911 file=  8911 mine=  8911
+   0      unison/octave          doc=  7670 file=  7668 mine=  7668
+   0,3,6  diminished triad       doc=  5874 file=  5874 mine=  5874
+   file class names: 0=unison/octave; 0,1=dissonant dyad (semitone); 0,1,3=set [0,1,3]; 0,1,3,4=set [0,1,3,4]; 0,1,3,5=set [0,1,3,5]; 0,1,3,5,6=set [0,1,3,5,6]; 0,1,3,5,6,8=set [0,1,3,5,6,8]; 0,1,3,5,7=set [0,1,3,5,7]; 0,1,3,5,7,8=set [0,1,3,5,7,8]; 0,1,3,5,8=set [0,1,3,5,8]; 0,1,3,6=set [0,1,3,6]; 0,1,3,6,8=set [0,1,3,6,8]; 0,1,3,7=set [0,1,3,7]; 0,1,4=set [0,1,4]; 0,1,4,6,7,9=set [0,1,4,6,7,9]; 0,1,4,7=set [0,1,4,7]; 0,1,4,8=set [0,1,4,8]; 0,1,5=set [0,1,5]; 0,1,5,6=set [0,1,5,6]; 0,1,5,6,8=set [0,1,5,6,8]; 0,1,5,7=set [0,1,5,7]; 0,1,5,8=set [0,1,5,8]; 0,1,6=set [0,1,6]; 0,2=dissonant dyad (tone); 0,2,3=set [0,2,3]; 0,2,3,5=set [0,2,3,5]; 0,2,3,5,7=set [0,2,3,5,7]; 0,2,3,5,7,8=set [0,2,3,5,7,8]; 0,2,3,5,7,9=set [0,2,3,5,7,9]; 0,2,3,5,8=set [0,2,3,5,8]; 0,2,3,7=set [0,2,3,7]; 0,2,3,7,8=set [0,2,3,7,8]; 0,2,4=set [0,2,4]; 0,2,4,5=set [0,2,4,5]; 0,2,4,5,7=set [0,2,4,5,7]; 0,2,4,5,7,9=set [0,2,4,5,7,9]; 0,2,4,6=set [0,2,4,6]; 0,2,4,6,7=set [0,2,4,6,7]; 0,2,4,6,7,9=set [0,2,4,6,7,9]; 0,2,4,6,9=set [0,2,4,6,9]; 0,2,4,7=triad + 2nd; 0,2,4,7,9=set [0,2,4,7,9]; 0,2,4,8=set [0,2,4,8]; 0,2,5=4/2 set; 0,2,5,6=set [0,2,5,6]; 0,2,5,6,7=set [0,2,5,6,7]; 0,2,5,7=stacked 4ths/5ths; 0,2,5,7,8=set [0,2,5,7,8]; 0,2,5,8=set [0,2,5,8]; 0,2,6=set [0,2,6]; 0,2,6,7=set [0,2,6,7]; 0,2,7=add-2 set; 0,3=3rd/6th dyad (minor); 0,3,4=set [0,3,4]; 0,3,4,6=set [0,3,4,6]; 0,3,4,6,8=set [0,3,4,6,8]; 0,3,4,7=set [0,3,4,7]; 0,3,4,8=set [0,3,4,8]; 0,3,5=4/3 set; 0,3,5,6=set [0,3,5,6]; 0,3,5,6,8=set [0,3,5,6,8]; 0,3,5,7=triad + added 4th; 0,3,5,7,8=set [0,3,5,7,8]; 0,3,5,8=triad + 4th; 0,3,6=diminished triad; 0,3,6,7=set [0,3,6,7]; 0,3,6,8=set [0,3,6,8]; 0,3,6,9=set [0,3,6,9]; 0,3,7=minor triad; 0,4=3rd/6th dyad (major); 0,4,5=set [0,4,5]; 0,4,5,7=triad + added 4th (major); 0,4,6=set [0,4,6]; 0,4,6,7=set [0,4,6,7]; 0,4,7=major triad; 0,4,8=augmented triad; 0,5=bare 5th/4th; 0,5,6=set [0,5,6]; 0,6=dissonant dyad (tritone); GP=set [general pause]
+   rows where my fixpoint total differs from the file's (class: mine / file):
+      canonical 0,1,3,7,8      (not in file): mine=4 file=0
+      canonical 0,1,5,6,8      set [0,1,5,6,8]: mine=0 file=4
+      canonical 0,1,5,7,8      (not in file): mine=23 file=0
+      canonical 0,2,3,7,8      set [0,2,3,7,8]: mine=0 file=23
+      raw       0,1,3,7,8      (not in file): mine=13 file=0
+      raw       0,1,5,6,8      set [0,1,5,6,8]: mine=0 file=13
+      raw       0,1,5,7,8      (not in file): mine=35 file=0
+      raw       0,2,3,7,8      set [0,2,3,7,8]: mine=0 file=35
+
+== Finding 8: root motion between adjacent complete triads (canonical, fixpoint sandwich = the file's construction)
+   minpc  n=53339  fifth 46.15% step 24.63% third 27.90% tritone 1.20% same 0.13%  | kern-only n=53238 motet n=101 | final G kern-only n=21610, G all n=21711
+   bass   n=53339  fifth 46.17% step 24.67% third 27.80% tritone 1.16% same 0.20%  | kern-only n=53238 motet n=101 | final G kern-only n=21610, G all n=21711
+   noaug  n=53195  fifth 46.24% step 24.62% third 27.86% tritone 1.17% same 0.11%  | kern-only n=53094 motet n=101 | final G kern-only n=21549, G all n=21650
+   pairs involving an augmented triad: 144
+   by mode (n with aug admitted, minpc root / n without aug; fifth-class % both):
+      Dorian       n=14405 fifth 47.2% step 23.9% third 27.3% tritone 1.4%  | no-aug n=14344 fifth 47.4%
+      Mixolydian   n=13729 fifth 47.5% step 24.4% third 26.9% tritone 1.1%  | no-aug n=13713 fifth 47.6%
+      Aeolian      n=9327 fifth 45.2% step 24.5% third 28.7% tritone 1.4%  | no-aug n=9276 fifth 45.5%
+      Lydian       n=6831 fifth 44.2% step 25.3% third 29.6% tritone 0.8%  | no-aug n=6831 fifth 44.2%
+      Ionian       n=4483 fifth 46.6% step 24.6% third 27.7% tritone 1.2%  | no-aug n=4480 fifth 46.6%
+      Phrygian     n=4343 fifth 42.8% step 26.8% third 29.2% tritone 1.0%  | no-aug n=4330 fifth 42.8%
+      unclassified n=120 fifth 51.7% step 25.0% third 23.3% tritone 0.0%  | no-aug n=120 fifth 51.7%
+      unknown      n=101 fifth 41.6% step 26.7% third 27.7% tritone 4.0%  | no-aug n=101 fifth 41.6%
+   b_raw_sandwich_fixpoint  minpc  n=52265 fifth 46.83%
+   b_raw_sandwich_fixpoint  noaug  n=52113 fifth 46.94%
+   a_raw_nofilter           minpc  n=59617 fifth 48.71%
+   a_raw_nofilter           noaug  n=59461 fifth 48.82%
+
+== Finding 14: major-triad row, share sent to 'other' under two column sets
+   canonical eight commonest (mine): 0,4,7 0,3,7 0,4 0,3 0,5 0,2,7 0 0,3,6
+   canonical eight commonest (file): 0,4,7 0,3,7 0,4 0,3 0,5 0,2,7 0 0,3,6
+   raw eight commonest (mine): 0,4,7 0,3,7 0,4 0,3 0,2,7 0,5 0,3,6 0,2,5
+   raw eight commonest (file): 0,4,7 0,3,7 0,4 0,3 0,2,7 0,5 0,3,6 0,2,5
+   file raw       major-triad row n=57591: other against raw-own eight    = 23.63%
+   file raw       major-triad row n=57591: other against canonical eight  = 24.43%
+   file canonical major-triad row n=53877: other against canonical eight  = 16.72%
+   file raw row totals: 4/2 set (0,2,6,9? see names) and unison: 0,2,5,8=1563 0,2,6,9=0 0,3,5,8=4542 0,2,5,9=0 0=4713

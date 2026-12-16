@@ -1,0 +1,396 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.AudioSettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        Width="520"
+        AutoFitContentHeight="True"
+        ContentMargin="0"
+        WindowStartupLocation="CenterOwner">
+
+    <dialogs:DialogLiteWindow.Resources>
+        <!-- The house dark scroll bar (ruling D554), for the scroll viewer that
+             holds the two drop bars. -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#3F3F46"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- The two drop bars run edge to edge — ContentMargin=0 on the window,
+             nothing horizontal here (D7: a bar touches both sides of its window).
+             Mutually exclusive: opening one closes the other (code-behind); which
+             one is open is remembered across runs. Top margin 6 + the bar's own
+             2px stacking margin (D8 second amendment) = his 8px to the title bar. -->
+        <ScrollViewer Grid.Row="0" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <controls:DropdownBar x:Name="AudioBar"
+                                      Title="Audio"
+                                      HelpTopic="audio-playback-settings"
+                                      DrawerContentAlignment="Stretch"/>
+
+                <!-- Audio drawer content, authored as a SIBLING (a DropdownBar
+                     drawer is its own name scope, MC3093 — x:Named children must
+                     register in this window's scope) and relocated into
+                     AudioBar.DrawerContent in the constructor. -->
+                <Grid x:Name="AudioDrawerContent" Margin="8,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <!-- Stops -->
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <!-- Aftertouch -->
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Label Grid.Row="0" Grid.Column="0" Content="Playback backend"/>
+                            <controls:DropList Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="PlaybackBackendComboBox"
+                                      Margin="0,0,0,8" VerticalAlignment="Center"
+                                      help:ElementExplanation.Label="Playback backend"
+                                      help:ElementExplanation.Text="Which engine sounds playback: Auto picks the SoundFont engine whenever one is available; SoundFont names it outright."/>
+
+                            <Label Grid.Row="1" Grid.Column="0" Content="Installed (SoundFonts\)"/>
+                            <controls:DropList Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="InstalledSoundfontComboBox"
+                                      Margin="0,0,0,8" VerticalAlignment="Center"
+                                      SelectionChanged="InstalledSoundfontComboBox_SelectionChanged"
+                                      help:ElementExplanation.Label="Installed (SoundFonts\)"
+                                      help:ElementExplanation.Text="Every .sf2 found in the SoundFonts folders beside the application. Picking one writes its full path into the Default .sf2 path box below — nothing else."
+                                      help:HelpCard.Title="Installed (SoundFonts\)"
+                                      help:HelpCard.Text="Lists every .sf2 file found in the SoundFonts folders beside the application. Picking one writes its full path into the Default .sf2 path box below.&#10;&#10;It acts on that box and nothing else: it does not switch any stop on or off, and it does not touch the Piano .sf2 box further down. For a soundfont living somewhere else, use Browse... instead.&#10;&#10;The path it fills in is the file the Diapason 8' stop plays."/>
+
+                            <Label Grid.Row="2" Grid.Column="0" Content="Default .sf2 path"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="SoundfontPathTextBox"
+                                     help:ElementExplanation.Label="Default .sf2 path"
+                                     help:ElementExplanation.Text="The soundfont file the Diapason 8' stop plays. Empty means the shipped Aeolus Open Diapason 8.sf2. Written to settings on OK."
+                                     help:HelpCard.Title="Default .sf2 path"
+                                     help:HelpCard.Text="The soundfont file the Diapason 8' stop plays. Left empty, that stop plays the shipped Aeolus Open Diapason 8.sf2 found in a SoundFonts folder beside the application.&#10;&#10;It does not affect the Diapason 4' or the Piano, each of which has its own file, and filling it in does not switch any stop on.&#10;&#10;The path is written to your settings when you press OK."/>
+                            <Button Grid.Row="2" Grid.Column="2" x:Name="BrowseSoundfontButton" Content="Browse..." Click="BrowseSoundfontButton_Click"
+                                    Style="{StaticResource DarkActionButton}" Height="24" Margin="6,0,0,8"
+                                    ToolTip="Choose the Diapason 8' soundfont file."
+                                    help:ElementExplanation.Label="Browse... (Default .sf2)"
+                                    help:ElementExplanation.Text="Opens a file picker and writes the chosen .sf2's path into the Default .sf2 path box."/>
+
+                            <Label Grid.Row="3" Grid.Column="0" Content="Default program"/>
+                            <controls:DropList Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" x:Name="DefaultProgramComboBox"
+                                      Margin="0,0,0,8" VerticalAlignment="Center"
+                                      help:ElementExplanation.Label="Default program"
+                                      help:ElementExplanation.Text="The General MIDI program number the soundfont engine starts channels on."/>
+
+                            <Label Grid.Row="4" Grid.Column="0" Content="Default velocity"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" x:Name="DefaultVelocityTextBox"
+                                     help:ElementExplanation.Label="Default velocity"
+                                     help:ElementExplanation.Text="The velocity, 0-127, a note is created with when nothing else supplies one."/>
+
+                            <!-- Reverb. Backend-agnostic perceptual controls (today: the post-synth
+                                 convolution node). Applied live to the playing chain while editing. -->
+                            <Separator Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,6,0,8" Background="#3F3F46"/>
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Reverb" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <CheckBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" x:Name="ReverbEnabledCheck"
+                                      Content="Enabled" Margin="0,0,0,8" Checked="ReverbEnabledCheck_Changed" Unchecked="ReverbEnabledCheck_Changed"
+                                      help:ElementExplanation.Label="Reverb Enabled"
+                                      help:ElementExplanation.Text="Turns the reverb on and off. Heard immediately; written to settings on OK."/>
+
+                            <Label Grid.Row="7" Grid.Column="0" Content="Room"/>
+                            <controls:DropList Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="2" x:Name="ReverbRoomDropList"
+                                    Margin="0,0,0,8" VerticalAlignment="Center"
+                                    SelectedItemChanged="ReverbRoomDropList_SelectedItemChanged"
+                                    help:ElementExplanation.Label="Room"
+                                    help:ElementExplanation.Text="Which recorded space the reverb places playback in — every impulse-response .wav in the ImpulseResponses folder, plus the built-in Synthetic stone room. Heard immediately on a pick; written to settings on OK."
+                                    help:HelpCard.Title="Room"
+                                    help:HelpCard.Text="Chooses the room the reverb places playback in. Each entry is a recording of a real space — an impulse-response .wav file found in the ImpulseResponses folder beside the application — except Synthetic stone room, which is a room built into the program and needs no file.&#10;&#10;A pick is heard immediately on anything playing, and the Room size, Damping, Width and Level (wet) sliders below all reshape whichever room is picked here. The choice is written to your settings when you press OK; Cancel puts back the room the dialog opened with.&#10;&#10;With the Enabled box above unchecked nothing is heard from any room until reverb is turned on again. A .wav dropped into the ImpulseResponses folder appears in this list the next time the dialog opens."/>
+
+                            <Label Grid.Row="8" Grid.Column="0" Content="Room size"/>
+                            <controls:ZySlider Grid.Row="8" Grid.Column="1" x:Name="ReverbSizeSlider" Minimum="0" Maximum="1"
+                                    SmallChange="0.01" LargeChange="0.1" Slider.ValueChanged="ReverbSlider_ValueChanged"
+                                    help:ElementExplanation.Label="Room size"
+                                    help:ElementExplanation.Text="How large the simulated room is, 0 to 1. Heard immediately while dragging."/>
+                            <TextBlock Grid.Row="8" Grid.Column="2" x:Name="ReverbSizeValue" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <Label Grid.Row="9" Grid.Column="0" Content="Damping"/>
+                            <controls:ZySlider Grid.Row="9" Grid.Column="1" x:Name="ReverbDampingSlider" Minimum="0" Maximum="1"
+                                    SmallChange="0.01" LargeChange="0.1" Slider.ValueChanged="ReverbSlider_ValueChanged"
+                                    help:ElementExplanation.Label="Damping"
+                                    help:ElementExplanation.Text="How quickly high frequencies die away in the reverb tail, 0 to 1. Heard immediately while dragging."/>
+                            <TextBlock Grid.Row="9" Grid.Column="2" x:Name="ReverbDampingValue" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <Label Grid.Row="10" Grid.Column="0" Content="Width"/>
+                            <controls:ZySlider Grid.Row="10" Grid.Column="1" x:Name="ReverbWidthSlider" Minimum="0" Maximum="10"
+                                    SmallChange="0.1" LargeChange="1" Slider.ValueChanged="ReverbSlider_ValueChanged"
+                                    help:ElementExplanation.Label="Width"
+                                    help:ElementExplanation.Text="The stereo spread of the reverb, 0 to 10. Heard immediately while dragging."/>
+                            <TextBlock Grid.Row="10" Grid.Column="2" x:Name="ReverbWidthValue" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <Label Grid.Row="11" Grid.Column="0" Content="Level (wet)"/>
+                            <controls:ZySlider Grid.Row="11" Grid.Column="1" x:Name="ReverbLevelSlider" Minimum="0" Maximum="1"
+                                    SmallChange="0.01" LargeChange="0.1" Slider.ValueChanged="ReverbSlider_ValueChanged"
+                                    help:ElementExplanation.Label="Level (wet)"
+                                    help:ElementExplanation.Text="How loud the reverberated sound is against the dry sound, 0 to 1. Heard immediately while dragging."/>
+                            <TextBlock Grid.Row="11" Grid.Column="2" x:Name="ReverbLevelValue" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <!-- Stops. The three sample sets that sound TOGETHER (his ruling of
+                                 2026-08-10). The 8' is the reference and deliberately carries no
+                                 slider — the other two are balanced against it. -->
+                            <Separator Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,6,0,8" Background="#3F3F46"/>
+
+                            <TextBlock Grid.Row="13" Grid.Column="0" Grid.ColumnSpan="3" Text="Stops" FontWeight="Bold" Margin="0,0,0,8"/>
+
+                            <Label Grid.Row="14" Grid.Column="0" Content="Master volume"/>
+                            <controls:ZySlider Grid.Row="14" Grid.Column="1" x:Name="MasterLevelSlider" Minimum="0" Maximum="1"
+                                    SmallChange="0.01" LargeChange="0.1" Slider.ValueChanged="StopLevelSlider_ValueChanged"
+                                    help:ElementExplanation.Label="Master volume"
+                                    help:ElementExplanation.Text="How loud the stops are after being added together — the height of the whole mix, and the only level governing the Diapason 8'. Lowering it prevents distortion on dense music."
+                                    help:HelpCard.Title="Master volume"
+                                    help:HelpCard.Text="Sets how loud the stops are AFTER they have been added together, and is the only control that governs all of them at once — including the Diapason 8', which has no level of its own.&#10;&#10;It exists to stop dense music distorting. Each stop is generated at a level that suits one note, so several notes sounding at once add up past what the sound card can carry, and the result is harsh. Turning this down is what prevents that; it does not change the balance between the stops, only the height of the whole mix.&#10;&#10;Measured on the 8' and 4' sounding together at velocity 100, the level that just fits is 1.05 for two voices, 0.61 for four, 0.39 for six and 0.33 for eight. The default of 0.30 is clean through eight voices at that velocity, and through six at the loudest velocity of 127. Raising it gives more level and starts to distort on thick chords; lowering it is always safe, and your computer's own volume control makes up the difference.&#10;&#10;The value is heard immediately and is written to your settings when you press OK."/>
+                            <TextBlock Grid.Row="14" Grid.Column="2" x:Name="MasterLevelValue" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <ToggleButton Grid.Row="15" Grid.Column="0" x:Name="Diapason8Toggle" Content="Diapason 8'"
+                                          Style="{StaticResource OnOffTextToggle}" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                          Checked="StopToggle_Changed" Unchecked="StopToggle_Changed"
+                                          help:ElementExplanation.Label="Diapason 8'"
+                                          help:ElementExplanation.Text="Turns the 8' Open Diapason on and off — the reference stop the other two are balanced against. Its file is the Default .sf2 path above."
+                                          help:HelpCard.Title="Diapason 8'"
+                                          help:HelpCard.Text="Turns the 8' Open Diapason on and off. Every stop switched on here sounds together, on every note the piano roll and the transport play. It does not act on the chant generator window, which chooses its own soundfont separately.&#10;&#10;This stop is the REFERENCE the other two are balanced against, which is why it has no volume slider of its own. Its file is whatever the Default .sf2 path box above names, or the shipped Aeolus Open Diapason 8.sf2 when that box is empty.&#10;&#10;Switching a stop rebuilds the player, so any note sounding at that moment is cut off. Turning every stop off leaves the composition silent."/>
+
+                            <ToggleButton Grid.Row="16" Grid.Column="0" x:Name="Diapason4Toggle" Content="Diapason 4'"
+                                          Style="{StaticResource OnOffTextToggle}" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                          Checked="StopToggle_Changed" Unchecked="StopToggle_Changed"
+                                          help:ElementExplanation.Label="Diapason 4'"
+                                          help:ElementExplanation.Text="Turns the 4' Open Diapason on and off. It sounds one octave above written pitch; the slider beside it balances it against the 8'."
+                                          help:HelpCard.Title="Diapason 4'"
+                                          help:HelpCard.Text="Turns the 4' Open Diapason on and off. It sounds one octave above written pitch, together with whichever other stops are on.&#10;&#10;The slider to its right sets how loud it is against the Diapason 8', where 1.00 is the soundfont's own level and 0.00 is silence. It starts at 0.90, the measured value at which the two stops are equally loud. Whether the 4' should in fact sit below the 8' is for your ear. The slider has no effect while this stop is off.&#10;&#10;Dragging the slider is heard at once, including on notes already sounding. Switching the stop itself cuts off anything sounding."/>
+                            <controls:ZySlider Grid.Row="16" Grid.Column="1" x:Name="Diapason4LevelSlider" Minimum="0" Maximum="1"
+                                    SmallChange="0.01" LargeChange="0.1" Slider.ValueChanged="StopLevelSlider_ValueChanged"
+                                    help:ElementExplanation.Label="Diapason 4' volume"
+                                    help:ElementExplanation.Text="How loud the 4' is against the fixed 8', 0.00 (silent) to 1.00 (the soundfont's own level). No effect while the 4' stop is off."
+                                    help:HelpCard.Title="Diapason 4' volume"
+                                    help:HelpCard.Text="Sets how loud the Diapason 4' is against the Diapason 8', which is fixed and has no slider. 1.00 is the 4' soundfont's own level; 0.00 silences it without switching it off.&#10;&#10;It acts on the 4' alone. With the Diapason 4' button to its left switched off, moving this slider changes nothing you can hear.&#10;&#10;The value is heard immediately and is written to your settings when you press OK."/>
+                            <TextBlock Grid.Row="16" Grid.Column="2" x:Name="Diapason4LevelValue" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <ToggleButton Grid.Row="17" Grid.Column="0" x:Name="PianoToggle" Content="Piano"
+                                          Style="{StaticResource OnOffTextToggle}" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                          Checked="StopToggle_Changed" Unchecked="StopToggle_Changed"
+                                          help:ElementExplanation.Label="Piano"
+                                          help:ElementExplanation.Text="Turns the piano stop on and off. It plays the file named in the Piano .sf2 box below; with that box empty nothing sounds from it."
+                                          help:HelpCard.Title="Piano"
+                                          help:HelpCard.Text="Turns the piano on and off, sounding it together with whichever other stops are on.&#10;&#10;It acts on the file named in the Piano .sf2 box below. With that box empty, or naming a file that is not on disk, this button switches on but no piano sounds and the other stops are unaffected.&#10;&#10;The slider to its right sets how loud the piano is against the Diapason 8', on the same scale as the 4'."/>
+                            <controls:ZySlider Grid.Row="17" Grid.Column="1" x:Name="PianoLevelSlider" Minimum="0" Maximum="1"
+                                    SmallChange="0.01" LargeChange="0.1" Slider.ValueChanged="StopLevelSlider_ValueChanged"
+                                    help:ElementExplanation.Label="Piano volume"
+                                    help:ElementExplanation.Text="How loud the piano is against the fixed 8', 0.00 (silent) to 1.00 (the soundfont's own level). No effect while the Piano stop is off."
+                                    help:HelpCard.Title="Piano volume"
+                                    help:HelpCard.Text="Sets how loud the piano is against the Diapason 8', which is fixed and has no slider. 1.00 is the piano soundfont's own level; 0.00 silences it without switching it off.&#10;&#10;It acts on the piano alone. With the Piano button to its left switched off, or with no piano file chosen, moving this slider changes nothing you can hear.&#10;&#10;The value is heard immediately and is written to your settings when you press OK."/>
+                            <TextBlock Grid.Row="17" Grid.Column="2" x:Name="PianoLevelValue" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <Label Grid.Row="18" Grid.Column="0" Content="Piano .sf2"/>
+                            <TextBox Grid.Row="18" Grid.Column="1" x:Name="PianoPathTextBox"
+                                     help:ElementExplanation.Label="Piano .sf2"
+                                     help:ElementExplanation.Text="The soundfont file the Piano stop plays. Nothing sounds from it until the Piano button above is on."
+                                     help:HelpCard.Title="Piano .sf2"
+                                     help:HelpCard.Text="The soundfont file the Piano stop plays. Browse... beside it opens a file picker, and the path can also be typed in directly.&#10;&#10;Nothing sounds from it until the Piano button above is switched on. A path naming a file that is not on disk leaves the piano silent and leaves the other stops playing normally.&#10;&#10;The path is written to your settings when you press OK, and applies to every composition you open — it is a preference, not part of any one composition."/>
+                            <Button Grid.Row="18" Grid.Column="2" x:Name="BrowsePianoButton" Content="Browse..." Click="BrowsePianoButton_Click"
+                                    Style="{StaticResource DarkActionButton}" Height="24" Margin="6,0,0,8"
+                                    ToolTip="Choose the piano soundfont file."
+                                    help:ElementExplanation.Label="Browse... (Piano .sf2)"
+                                    help:ElementExplanation.Text="Opens a file picker and writes the chosen .sf2's path into the Piano .sf2 box."/>
+
+                            <!-- Aftertouch headroom (D136). The ceiling belongs to the composition;
+                                 what lives here is the value a NEW composition starts from. -->
+                            <Separator Grid.Row="19" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,6,0,8" Background="#3F3F46"/>
+
+                            <Label Grid.Row="20" Grid.Column="0" Content="New composition ceiling"/>
+                            <controls:ZySlider Grid.Row="20" Grid.Column="1" x:Name="VelocityCeilingSlider" Minimum="1" Maximum="127"
+                                    SmallChange="1" LargeChange="8" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    Slider.ValueChanged="VelocityCeilingSlider_ValueChanged"
+                                    help:ElementExplanation.Label="New composition ceiling"
+                                    help:ElementExplanation.Text="The velocity ceiling a NEWLY CREATED composition starts with — the level an aftertouch-curved note is struck at, and the room its curve has to rise. Does not reach compositions that already exist."
+                                    help:HelpCard.Title="New composition ceiling"
+                                    help:HelpCard.Text="Sets the velocity ceiling a NEWLY CREATED composition starts with. A note carrying an aftertouch curve is struck at its composition's ceiling and its curve pulls the level down from there, so the ceiling is both the loudest the curve can reach and the room the curve has to rise into above the note's own level.&#10;&#10;It acts on compositions created after you press OK. It does NOT reach a composition that already exists, or the one open now: each composition carries its own ceiling, saved and reloaded with it. A note that carries no aftertouch curve is struck at its own velocity and is untouched by this at any setting.&#10;&#10;The reading beside the slider is the headroom the ceiling buys, measured: 100 gives 4.1 dB of rise, 80 gives 8.0 dB, 64 gives 11.9 dB. A lower ceiling buys more room to swell and spends more of the velocity range to get it.&#10;&#10;The value is written to your settings when you press OK."/>
+                            <TextBlock Grid.Row="20" Grid.Column="2" x:Name="VelocityCeilingValue" MinWidth="86"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+                </Grid>
+
+                <controls:DropdownBar x:Name="MidiBar"
+                                      Title="MIDI"
+                                      HelpTopic="midi-settings"
+                                      DrawerContentAlignment="Stretch"/>
+
+                <!-- MIDI drawer content, a sibling for the same MC3093 reason,
+                     relocated into MidiBar.DrawerContent in the constructor. -->
+                <Grid x:Name="MidiDrawerContent" Margin="8,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <!-- The test keyboard -->
+                                <RowDefinition Height="Auto"/>
+                                <!-- MIDI out port 1, port 2, port 3 -->
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <!-- MIDI in device -->
+                                <RowDefinition Height="Auto"/>
+                                <!-- Playback outputs -->
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- The test keyboard (ruling D330): above the controls. It sends
+                                 to the device of MIDI out port 1 and shows the notes of the
+                                 MIDI in device, both chosen below. -->
+                            <controls:MidiKeyboardStrip Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3"
+                                    x:Name="MidiTestKeyboard" Margin="0,0,0,10"
+                                    help:ElementExplanation.Label="Keyboard"
+                                    help:ElementExplanation.Text="Shows and plays notes through two of the devices chosen below: the device of MIDI out port 1 and the MIDI in device. A key lights while its note is held on the MIDI in device, and that note is sent on to the device of MIDI out port 1. Clicking a key with the mouse sends its note to the device of MIDI out port 1. Nothing is sent to MIDI out port 2 or MIDI out port 3. Five octaves, C2 to C7."
+                                    help:HelpCard.Title="Keyboard"
+                                    help:HelpCard.Text="Acts on the two devices chosen in the MIDI out port 1 and MIDI in device lists below, as they stand now — a pick in either list takes effect on this keyboard at once. It does NOT act on MIDI out port 2 or MIDI out port 3: nothing the keyboard sends goes to their devices.&#10;&#10;Play a note on the MIDI in device and its key lights here for as long as the note is held, and the note is sent on to the device of MIDI out port 1, so it sounds there. A note outside the five octaves drawn, C2 to C7, lights nothing but is still sent on.&#10;&#10;Click a key with the mouse and its note is sent to the device of MIDI out port 1 for as long as the button is held; drag along the keys with the button held and the note follows the pointer.&#10;&#10;With (none) chosen in the MIDI out port 1 list, or with the device chosen there switched off, keys still light but nothing sounds, and the line at the bottom left of the dialog says so. With (none) chosen as the MIDI in device, keys light and send notes only when clicked with the mouse.&#10;&#10;Where the MIDI in device and the device of MIDI out port 1 are the same instrument, each note you play on it is sent back to it and sounds twice, unless that instrument's local control is switched off.&#10;&#10;The keyboard writes nothing: it does not touch any composition, and it does not go through the soundfont engine."/>
+
+                            <!-- The three MIDI out ports (D281 fourth and seventh amendments):
+                                 one device for each. A staff's MIDI number decides its port
+                                 (1 to 16, 17 to 32, 33 to 48), and one device serves one port. -->
+                            <Label Grid.Row="1" Grid.Column="0" Content="MIDI out port 1"
+                                   help:HelpCard.Title="MIDI out port 1"
+                                   help:HelpCard.Text="Chooses the MIDI output device of MIDI out port 1. This port carries the staves whose MIDI number is 1 to 16, and sends them to its device as MIDI channels 1 to 16. The list shows (none) first, then every MIDI output device Windows offers.&#10;&#10;With (none) chosen here, the staves numbered 1 to 16 are not sent over MIDI. MIDI out port 2 and MIDI out port 3 still send their own staves.&#10;&#10;One device can be chosen for one port only. If you pick a device that MIDI out port 2 or MIDI out port 3 already has, the pick is not made: this list goes back to the entry it showed before, and the line at the bottom left of the dialog names the port that has the device. To give that device to this port, first choose (none) or another device in the list of the port that has it.&#10;&#10;Choosing a device here does not by itself send anything: the MIDI Out button in the Playback outputs row below must also be on. What is sent is note on/off with velocity, and aftertouch. No program changes are sent, so set the receiving synth's patches on the synth itself.&#10;&#10;A pick takes effect at once, so the keyboard above, which sends to this port, can try it. It is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the devices the three ports had when the dialog opened. A chosen device that is switched off or unplugged is listed with (not present) after its name and leaves this port closed until the device is switched on."/>
+                            <controls:DropList Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="MidiOutPort1DeviceList"
+                                      Margin="0,0,0,8" VerticalAlignment="Center"
+                                      help:ElementExplanation.Label="MIDI out port 1"
+                                      help:ElementExplanation.Text="The output device of MIDI out port 1, which carries the staves whose MIDI number is 1 to 16 and sends them as MIDI channels 1 to 16. With (none), those staves are not sent over MIDI; the other two ports still send theirs. One device serves one port: a pick of a device that another port has is not made, and the line at the bottom left of the dialog names that port. A pick takes effect at once; stored by name on OK."
+                                      help:HelpCard.Title="MIDI out port 1"
+                                      help:HelpCard.Text="Chooses the MIDI output device of MIDI out port 1. This port carries the staves whose MIDI number is 1 to 16, and sends them to its device as MIDI channels 1 to 16. The list shows (none) first, then every MIDI output device Windows offers.&#10;&#10;With (none) chosen here, the staves numbered 1 to 16 are not sent over MIDI. MIDI out port 2 and MIDI out port 3 still send their own staves.&#10;&#10;One device can be chosen for one port only. If you pick a device that MIDI out port 2 or MIDI out port 3 already has, the pick is not made: this list goes back to the entry it showed before, and the line at the bottom left of the dialog names the port that has the device. To give that device to this port, first choose (none) or another device in the list of the port that has it.&#10;&#10;Choosing a device here does not by itself send anything: the MIDI Out button in the Playback outputs row below must also be on. What is sent is note on/off with velocity, and aftertouch. No program changes are sent, so set the receiving synth's patches on the synth itself.&#10;&#10;A pick takes effect at once, so the keyboard above, which sends to this port, can try it. It is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the devices the three ports had when the dialog opened. A chosen device that is switched off or unplugged is listed with (not present) after its name and leaves this port closed until the device is switched on."/>
+
+                            <Label Grid.Row="2" Grid.Column="0" Content="MIDI out port 2"
+                                   help:HelpCard.Title="MIDI out port 2"
+                                   help:HelpCard.Text="Chooses the MIDI output device of MIDI out port 2. This port carries the staves whose MIDI number is 17 to 32, and sends them to its device as MIDI channels 1 to 16: number 17 as MIDI channel 1, number 18 as MIDI channel 2, and so on through number 32 as MIDI channel 16. The list shows (none) first, then every MIDI output device Windows offers.&#10;&#10;With (none) chosen here, the staves numbered 17 to 32 are not sent over MIDI. MIDI out port 1 and MIDI out port 3 still send their own staves.&#10;&#10;One device can be chosen for one port only. If you pick a device that MIDI out port 1 or MIDI out port 3 already has, the pick is not made: this list goes back to the entry it showed before, and the line at the bottom left of the dialog names the port that has the device. To give that device to this port, first choose (none) or another device in the list of the port that has it.&#10;&#10;Choosing a device here does not by itself send anything: the MIDI Out button in the Playback outputs row below must also be on. What is sent is note on/off with velocity, and aftertouch. No program changes are sent, so set the receiving synth's patches on the synth itself.&#10;&#10;A pick takes effect at once. The keyboard above does not send to this port; it sends to MIDI out port 1. The pick is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the devices the three ports had when the dialog opened. A chosen device that is switched off or unplugged is listed with (not present) after its name and leaves this port closed until the device is switched on."/>
+                            <controls:DropList Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="MidiOutPort2DeviceList"
+                                      Margin="0,0,0,8" VerticalAlignment="Center"
+                                      help:ElementExplanation.Label="MIDI out port 2"
+                                      help:ElementExplanation.Text="The output device of MIDI out port 2, which carries the staves whose MIDI number is 17 to 32 and sends them as MIDI channels 1 to 16. With (none), those staves are not sent over MIDI; the other two ports still send theirs. One device serves one port: a pick of a device that another port has is not made, and the line at the bottom left of the dialog names that port. A pick takes effect at once; stored by name on OK."
+                                      help:HelpCard.Title="MIDI out port 2"
+                                      help:HelpCard.Text="Chooses the MIDI output device of MIDI out port 2. This port carries the staves whose MIDI number is 17 to 32, and sends them to its device as MIDI channels 1 to 16: number 17 as MIDI channel 1, number 18 as MIDI channel 2, and so on through number 32 as MIDI channel 16. The list shows (none) first, then every MIDI output device Windows offers.&#10;&#10;With (none) chosen here, the staves numbered 17 to 32 are not sent over MIDI. MIDI out port 1 and MIDI out port 3 still send their own staves.&#10;&#10;One device can be chosen for one port only. If you pick a device that MIDI out port 1 or MIDI out port 3 already has, the pick is not made: this list goes back to the entry it showed before, and the line at the bottom left of the dialog names the port that has the device. To give that device to this port, first choose (none) or another device in the list of the port that has it.&#10;&#10;Choosing a device here does not by itself send anything: the MIDI Out button in the Playback outputs row below must also be on. What is sent is note on/off with velocity, and aftertouch. No program changes are sent, so set the receiving synth's patches on the synth itself.&#10;&#10;A pick takes effect at once. The keyboard above does not send to this port; it sends to MIDI out port 1. The pick is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the devices the three ports had when the dialog opened. A chosen device that is switched off or unplugged is listed with (not present) after its name and leaves this port closed until the device is switched on."/>
+
+                            <Label Grid.Row="3" Grid.Column="0" Content="MIDI out port 3"
+                                   help:HelpCard.Title="MIDI out port 3"
+                                   help:HelpCard.Text="Chooses the MIDI output device of MIDI out port 3. This port carries the staves whose MIDI number is 33 to 48, and sends them to its device as MIDI channels 1 to 16: number 33 as MIDI channel 1, number 34 as MIDI channel 2, and so on through number 48 as MIDI channel 16. The list shows (none) first, then every MIDI output device Windows offers.&#10;&#10;With (none) chosen here, the staves numbered 33 to 48 are not sent over MIDI. MIDI out port 1 and MIDI out port 2 still send their own staves.&#10;&#10;One device can be chosen for one port only. If you pick a device that MIDI out port 1 or MIDI out port 2 already has, the pick is not made: this list goes back to the entry it showed before, and the line at the bottom left of the dialog names the port that has the device. To give that device to this port, first choose (none) or another device in the list of the port that has it.&#10;&#10;Choosing a device here does not by itself send anything: the MIDI Out button in the Playback outputs row below must also be on. What is sent is note on/off with velocity, and aftertouch. No program changes are sent, so set the receiving synth's patches on the synth itself.&#10;&#10;A pick takes effect at once. The keyboard above does not send to this port; it sends to MIDI out port 1. The pick is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the devices the three ports had when the dialog opened. A chosen device that is switched off or unplugged is listed with (not present) after its name and leaves this port closed until the device is switched on."/>
+                            <controls:DropList Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" x:Name="MidiOutPort3DeviceList"
+                                      Margin="0,0,0,8" VerticalAlignment="Center"
+                                      help:ElementExplanation.Label="MIDI out port 3"
+                                      help:ElementExplanation.Text="The output device of MIDI out port 3, which carries the staves whose MIDI number is 33 to 48 and sends them as MIDI channels 1 to 16. With (none), those staves are not sent over MIDI; the other two ports still send theirs. One device serves one port: a pick of a device that another port has is not made, and the line at the bottom left of the dialog names that port. A pick takes effect at once; stored by name on OK."
+                                      help:HelpCard.Title="MIDI out port 3"
+                                      help:HelpCard.Text="Chooses the MIDI output device of MIDI out port 3. This port carries the staves whose MIDI number is 33 to 48, and sends them to its device as MIDI channels 1 to 16: number 33 as MIDI channel 1, number 34 as MIDI channel 2, and so on through number 48 as MIDI channel 16. The list shows (none) first, then every MIDI output device Windows offers.&#10;&#10;With (none) chosen here, the staves numbered 33 to 48 are not sent over MIDI. MIDI out port 1 and MIDI out port 2 still send their own staves.&#10;&#10;One device can be chosen for one port only. If you pick a device that MIDI out port 1 or MIDI out port 2 already has, the pick is not made: this list goes back to the entry it showed before, and the line at the bottom left of the dialog names the port that has the device. To give that device to this port, first choose (none) or another device in the list of the port that has it.&#10;&#10;Choosing a device here does not by itself send anything: the MIDI Out button in the Playback outputs row below must also be on. What is sent is note on/off with velocity, and aftertouch. No program changes are sent, so set the receiving synth's patches on the synth itself.&#10;&#10;A pick takes effect at once. The keyboard above does not send to this port; it sends to MIDI out port 1. The pick is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the devices the three ports had when the dialog opened. A chosen device that is switched off or unplugged is listed with (not present) after its name and leaves this port closed until the device is switched on."/>
+
+                            <Label Grid.Row="4" Grid.Column="0" Content="MIDI in device"
+                                   help:HelpCard.Title="MIDI in device"
+                                   help:HelpCard.Text="The MIDI input device the application listens to. The list shows every MIDI input Windows offers; the first entry, (none), closes the input.&#10;&#10;What arrives is note on/off with velocity only — other message kinds are discarded. Each note lights its key on the keyboard above and is written to the Inspector log as one line (note, on or off, velocity) — the two places to confirm a connected keyboard is reaching the application. In the piano roll, the keypad's MIDI page writes what is played here into a voice channel.&#10;&#10;A pick takes effect at once, so the keyboard above can try it; it is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the device the dialog opened with."/>
+                            <controls:DropList Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" x:Name="MidiInDeviceCombo"
+                                      Margin="0,0,0,8" VerticalAlignment="Center"
+                                      help:ElementExplanation.Label="MIDI in device"
+                                      help:ElementExplanation.Text="The input device the application listens to. Note on/off with velocity only, each lighting its key on the keyboard above and logged to the Inspector. (none) closes it. A pick takes effect at once; stored by name on OK."
+                                      help:HelpCard.Title="MIDI in device"
+                                      help:HelpCard.Text="The MIDI input device the application listens to. The list shows every MIDI input Windows offers; the first entry, (none), closes the input.&#10;&#10;What arrives is note on/off with velocity only — other message kinds are discarded. Each note lights its key on the keyboard above and is written to the Inspector log as one line (note, on or off, velocity) — the two places to confirm a connected keyboard is reaching the application. In the piano roll, the keypad's MIDI page writes what is played here into a voice channel.&#10;&#10;A pick takes effect at once, so the keyboard above can try it; it is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the device the dialog opened with."/>
+
+                            <Label Grid.Row="5" Grid.Column="0" Content="Playback outputs"
+                                   help:HelpCard.Title="Playback outputs"
+                                   help:HelpCard.Text="The two buttons to the right act on THE COMPOSITION OPEN IN THE PIANO ROLL, not on your settings: which destinations its playback sounds through. Each is independently on (teal label) or off (white label) — either, both, or neither, where neither plays silently while the cursor still moves. The pair is saved with the composition, so each piece opens the way it was left.&#10;&#10;With no composition open — asset mode, or an empty roll — both buttons are disabled, and asset playback always uses the soundfont engine.&#10;&#10;The choice takes effect when you press OK, from the next press of Play."/>
+                            <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
+                                <ToggleButton x:Name="SoundfontOutputToggle"
+                                              Content="Soundfont"
+                                              Style="{StaticResource OnOffTextToggle}"
+                                              Height="24"
+                                              Padding="8,0"
+                                              Focusable="False"
+                                              help:ElementExplanation.Label="Soundfont (playback output)"
+                                              help:ElementExplanation.Text="Turns the soundfont engine on and off for the open composition's playback. Composition data, saved with the piece; disabled with no composition open. Applied on OK."
+                                              help:HelpCard.Title="Soundfont output"
+                                              help:HelpCard.Text="Turns the soundfont engine on and off for the playback of THE COMPOSITION OPEN IN THE PIANO ROLL — the label is teal when on, white when off. It is one of two independent output destinations; the MIDI Out button beside it is the other, and playback sounds through whichever are on: either, both, or neither (neither plays silently while the cursor still moves).&#10;&#10;The setting is part of the composition and is saved with it. It takes effect when you press OK, from the next press of Play. With no composition open the button is disabled — asset playback always uses the soundfont engine."/>
+                                <ToggleButton x:Name="MidiOutputToggle"
+                                              Content="MIDI Out"
+                                              Style="{StaticResource OnOffTextToggle}"
+                                              Height="24"
+                                              Margin="4,0,0,0"
+                                              Padding="8,0"
+                                              Focusable="False"
+                                              help:ElementExplanation.Label="MIDI Out (playback output)"
+                                              help:ElementExplanation.Text="Turns MIDI output on and off for the open composition's playback. Each staff is sent to the device of its MIDI out port above: MIDI numbers 1 to 16 to port 1, 17 to 32 to port 2, 33 to 48 to port 3. Composition data, saved with the piece; disabled with no composition open. Applied on OK."
+                                              help:HelpCard.Title="MIDI Out"
+                                              help:HelpCard.Text="Turns MIDI output on and off for the playback of THE COMPOSITION OPEN IN THE PIANO ROLL — the label is teal when on, white when off. With it on, playback sends note on/off with velocity and aftertouch to the devices chosen in the three MIDI out port lists above. A staff's MIDI number decides its port: the staves numbered 1 to 16 go to the device of MIDI out port 1, those numbered 17 to 32 to the device of MIDI out port 2, and those numbered 33 to 48 to the device of MIDI out port 3, in each case as MIDI channels 1 to 16 on that device. A port whose list shows (none) sends nothing for its staves, and the other ports still send theirs. With no device open on any of the three ports, this button is on but nothing is sent, and the Inspector log says so at Play.&#10;&#10;It is one of two independent output destinations; the Soundfont button beside it is the other, and playback sounds through whichever are on: either, both, or neither.&#10;&#10;No program changes are sent — set the receiving synth's patches on the synth itself. The setting is part of the composition and is saved with it. It takes effect when you press OK, from the next press of Play. With no composition open the button is disabled."/>
+                            </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 8 here + the bottom bar's own 2px stacking margin (D8) = the 10px he
+             set between the top of Cancel/OK and the bottom of the open drawer
+             or the rolled-up bar. The dialog itself rolls with the bars
+             (AutoFitContentHeight above), so this gap is constant. -->
+        <!-- The buttons are docked FIRST and the status line fills what is left,
+             wrapping: a status line too long for one line (a refused MIDI out pick
+             names the device and the port) then takes a second line instead of
+             pushing Cancel and OK out of the window. -->
+        <DockPanel Grid.Row="1" Margin="8,8,8,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Cancel" Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"
+                        Style="{StaticResource DarkActionButton}" Height="24" MinWidth="64" Margin="6,0,0,0"/>
+                <Button Content="OK" Click="OkButton_Click"
+                        Style="{StaticResource DarkActionButton}" Height="24" MinWidth="64" Margin="6,0,0,0"/>
+            </StackPanel>
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="#999999" TextWrapping="Wrap"/>
+        </DockPanel>
+    </Grid>
+</dialogs:DialogLiteWindow>

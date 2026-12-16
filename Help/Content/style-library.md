@@ -1,0 +1,167 @@
+# Style Library
+
+The Style Library holds the values of every style the program has values for. A
+style belongs to one idiom and one kind: **monophony** (one line) or
+**polyphony** (several independent voices). Two further kinds, **homophony** (a
+leading voice with accompaniment) and **chordal** (all the voices moving
+together in one rhythm), have no styles yet.
+
+Nothing here is locked. The values shipped with the program are the defaults.
+A value you change is kept beside its shipped value, and **Restore Defaults**
+brings the shipped values back.
+
+**Where it opens from:** the **Style Library** button in the Counterpoint Agent
+Studio (menu Asset Creation, Counterpoint Agents), in the drawer of the second
+bar, "Idiom/Style", under the style wheel at the right. It opens on the style
+picked in that drawer's Style list.
+
+## The Styles list (left side)
+
+Every style that has values, under its idiom and kind.
+
+- **Late Renaissance polyphony** holds three styles, listed under it:
+  **Palestrina** (Roman school), **Byrd** (English school) and **Lassus**
+  (Franco-Flemish school). Palestrina's values are the ones fitted to his
+  music. Byrd and Lassus are grey and cannot be chosen: they have no values
+  yet. Late Renaissance polyphony itself has no values; in the Counterpoint
+  Agent Studio, picking it gives Palestrina's.
+- **Roman school** reads Palestrina's values. A change made under either name
+  is one and the same change.
+- **Diatonic Modality · Monophony** has no style yet. The chant styles will be
+  listed there.
+- A number in square brackets after a name, such as "[3 changed]", says how
+  many of that style's values you have changed.
+
+Click a style to show its values on the Parameters tab.
+
+## The Parameters tab (right side)
+
+At the top: the style's name, its idiom and kind, how many values it holds and
+how many of them you have changed.
+
+Below that, the style's values. The first few stand by themselves:
+
+- **Dissonance method id** and **Interval table id**: drop lists.
+- **Free voices above**, **Free voices below**: whole numbers.
+- **Refused devices** (Palestrina only): the names of the dissonance devices
+  the style never uses, separated by commas. Rest the pointer on its name for
+  how to fill it in and which names have an effect.
+
+The rest are in categories. Each category is under a bar.
+
+- Click a bar to show that category's values. Every other open category
+  closes, and the bar you clicked moves to the top of the list.
+- Hold **Shift** while you click a bar to keep the other open categories open.
+- Click an open category's bar to hide its values.
+- The bar says how many values the category holds and how many you changed.
+
+**Sections.** A large category does not show its values at once. Under its bar
+it shows a short list of darker bars, one for each section: the values that
+belong together, for instance "Rests before entries" or "Full cadences inside
+a piece".
+
+1. Click the category's bar.
+2. Click the bar of the section you want. Its values show under it, and the
+   category's other open sections close.
+3. Hold **Shift** while you click a section's bar to keep the other open
+   sections open.
+4. Click an open section's bar to hide its values.
+
+A section's bar says how many values it holds and how many you changed. The
+categories with sections are Rule weight settings, Melodic profile, Cadence
+profile, Sonority profile, Texture profile, Run profile and the writing
+technique. The small categories show their values directly.
+
+**The category in view.** Just above the scrolling list, under the style's
+name, one line in the highlight colour names the category of the values now at
+the top of the list. It stays there while you scroll, so you can tell which
+category you are in after its bar has scrolled out of sight. While the list
+stands at its top it says "The style's own values".
+
+The categories:
+
+- **Rule weight settings**: one number for each rule of the style's dissonance
+  grammar, from 0 to 100.
+- **Melodic profile**, **Rhythm profile**, **Cadence profile**, **Sonority
+  profile**, **Texture profile**, **Imitation profile**, **Run profile**:
+  Palestrina only. These are the figures measured in his music and the prices
+  and shares fitted to them.
+- **Florid profile**: Aquitanian polyphony and Notre Dame polyphony only.
+- **Writing technique: By length pitch together**: Palestrina only. The values
+  of that writing technique. Where a value differs from mode to mode it is
+  shown as eight boxes, one for each mode, each with the mode's name at its
+  left.
+
+The names are the names the program's code uses, written as words.
+
+### What a value means
+
+Rest the pointer on a value's **name**, at the left of its row, and a card
+says what the value means: what in the music it counts, prices or decides, what
+kind of number it is, and what a larger number does to the music written. The
+card on the value's **box** says the same first, then the value in force and
+the shipped value. The card on a group's **bar** says what the group holds.
+
+For a rule's weight (the group Rule weight settings) the card gives the rule's own
+name, what the rule means, and what its number measures, which is not the same
+for every rule.
+
+All the meanings are written in one help page, [The Style Library's values](style-library-values.md),
+which can be read through from start to end. The cards read that page, so the
+page and the cards always say the same.
+
+### Changing a value
+
+1. Type a number in a box, tick or untick a tick box, or pick an entry from a
+   drop list. The box gets an **amber** border and the words "typed, not
+   applied" appear at its right. Nothing has changed yet.
+2. Press **Apply**, at the bottom right of the tab. The button says how many
+   values it will apply. No key applies a value.
+
+After Apply, the value is the style's value. It is read by the next piece
+composed in that style. A value in force that is not the shipped value has a
+**teal** border, and its shipped value is shown at its right.
+
+A value that cannot be read, such as a word where a number belongs, is not
+applied. A box names it and says why, and its border turns **red**.
+
+**Discard typed values**, left of Apply, gives up everything typed and not
+applied. It asks first.
+
+If you choose another style or close the window while values are typed and not
+applied, a box asks whether to apply them, discard them, or stay.
+
+### Restore Defaults
+
+The button at the top right of the tab. It acts on the style shown: every value
+of it that you changed takes its shipped value again. A box asks first and says
+how many of your values will be replaced. Other styles are not touched.
+
+Restoring Palestrina restores Roman school with it, since they are one set of
+values.
+
+## What a change reaches
+
+- **Every agent of that style** that has not changed that value itself. A saved
+  agent keeps only its own changes from its style, so it follows the style in
+  everything else.
+- **The Counterpoint Agent Studio, if it is open:** its Configure Style
+  Refinement bar shows the new method, interval table and rule weights, except
+  where you had moved a value there yourself.
+- **The writing technique's values** are read by every style written by that
+  technique, though they stand under Palestrina.
+
+## Where the changes are kept
+
+In one file on this computer; the line at the bottom left of the tab names it.
+The file holds only the values you changed. Every other value is read from the
+program, so when a style is fitted again to its music, the new values reach
+every value you left alone, and your own changes stay.
+
+## Not yet in this window
+
+- Limits on a value. A share is meant to lie between 0 and 1 and a rule weight
+  between 0 and 100; the window does not check this.
+- Adding a style, or adding a rule to a style's rule weight settings.
+- The chant styles, and Byrd's and Lassus's values.
+- Mixing Palestrina, Byrd and Lassus with the three-point control.

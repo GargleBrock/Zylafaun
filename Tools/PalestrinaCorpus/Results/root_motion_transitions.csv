@@ -1,0 +1,1327 @@
+Mode,TagA,TagB,Motion,Count
+Aeolian,fifth-dyad,fourth-dyad,down-3rd,1
+Aeolian,fifth-dyad,fourth-dyad,down-5th (up-4th),32
+Aeolian,fifth-dyad,fourth-dyad,up-5th (down-4th),25
+Aeolian,fifth-dyad,second-or-seventh-dyad,down-5th (up-4th),1
+Aeolian,fifth-dyad,single-tone,down-2nd,2
+Aeolian,fifth-dyad,single-tone,down-3rd,1
+Aeolian,fifth-dyad,single-tone,down-5th (up-4th),2
+Aeolian,fifth-dyad,single-tone,same-root,39
+Aeolian,fifth-dyad,single-tone,up-2nd,1
+Aeolian,fifth-dyad,single-tone,up-3rd,2
+Aeolian,fifth-dyad,single-tone,up-5th (down-4th),7
+Aeolian,fifth-dyad,third-or-sixth-dyad,down-2nd,20
+Aeolian,fifth-dyad,third-or-sixth-dyad,down-3rd,99
+Aeolian,fifth-dyad,third-or-sixth-dyad,down-5th (up-4th),24
+Aeolian,fifth-dyad,third-or-sixth-dyad,same-root,81
+Aeolian,fifth-dyad,third-or-sixth-dyad,tritone,4
+Aeolian,fifth-dyad,third-or-sixth-dyad,up-2nd,75
+Aeolian,fifth-dyad,third-or-sixth-dyad,up-3rd,45
+Aeolian,fifth-dyad,third-or-sixth-dyad,up-5th (down-4th),127
+Aeolian,fifth-dyad,triad-or-larger,down-2nd,50
+Aeolian,fifth-dyad,triad-or-larger,down-3rd,33
+Aeolian,fifth-dyad,triad-or-larger,down-5th (up-4th),136
+Aeolian,fifth-dyad,triad-or-larger,same-root,471
+Aeolian,fifth-dyad,triad-or-larger,tritone,10
+Aeolian,fifth-dyad,triad-or-larger,up-2nd,108
+Aeolian,fifth-dyad,triad-or-larger,up-3rd,48
+Aeolian,fifth-dyad,triad-or-larger,up-5th (down-4th),151
+Aeolian,fifth-dyad,tritone-dyad,no-root,1
+Aeolian,fourth-dyad,fifth-dyad,down-3rd,2
+Aeolian,fourth-dyad,fifth-dyad,down-5th (up-4th),27
+Aeolian,fourth-dyad,fifth-dyad,up-5th (down-4th),20
+Aeolian,fourth-dyad,fourth-dyad,down-2nd,4
+Aeolian,fourth-dyad,fourth-dyad,down-5th (up-4th),5
+Aeolian,fourth-dyad,fourth-dyad,up-2nd,1
+Aeolian,fourth-dyad,single-tone,down-2nd,3
+Aeolian,fourth-dyad,single-tone,down-3rd,7
+Aeolian,fourth-dyad,single-tone,down-5th (up-4th),1
+Aeolian,fourth-dyad,single-tone,same-root,43
+Aeolian,fourth-dyad,single-tone,up-2nd,1
+Aeolian,fourth-dyad,single-tone,up-3rd,2
+Aeolian,fourth-dyad,single-tone,up-5th (down-4th),14
+Aeolian,fourth-dyad,third-or-sixth-dyad,down-2nd,32
+Aeolian,fourth-dyad,third-or-sixth-dyad,down-3rd,164
+Aeolian,fourth-dyad,third-or-sixth-dyad,down-5th (up-4th),44
+Aeolian,fourth-dyad,third-or-sixth-dyad,same-root,109
+Aeolian,fourth-dyad,third-or-sixth-dyad,tritone,10
+Aeolian,fourth-dyad,third-or-sixth-dyad,up-2nd,104
+Aeolian,fourth-dyad,third-or-sixth-dyad,up-3rd,56
+Aeolian,fourth-dyad,third-or-sixth-dyad,up-5th (down-4th),197
+Aeolian,fourth-dyad,triad-or-larger,down-2nd,46
+Aeolian,fourth-dyad,triad-or-larger,down-3rd,64
+Aeolian,fourth-dyad,triad-or-larger,down-5th (up-4th),167
+Aeolian,fourth-dyad,triad-or-larger,same-root,591
+Aeolian,fourth-dyad,triad-or-larger,tritone,23
+Aeolian,fourth-dyad,triad-or-larger,up-2nd,100
+Aeolian,fourth-dyad,triad-or-larger,up-3rd,41
+Aeolian,fourth-dyad,triad-or-larger,up-5th (down-4th),159
+Aeolian,fourth-dyad,tritone-dyad,no-root,16
+Aeolian,second-or-seventh-dyad,fifth-dyad,down-2nd,3
+Aeolian,second-or-seventh-dyad,fourth-dyad,same-root,2
+Aeolian,second-or-seventh-dyad,fourth-dyad,up-3rd,2
+Aeolian,second-or-seventh-dyad,single-tone,down-2nd,63
+Aeolian,second-or-seventh-dyad,single-tone,same-root,19
+Aeolian,second-or-seventh-dyad,third-or-sixth-dyad,down-2nd,84
+Aeolian,second-or-seventh-dyad,third-or-sixth-dyad,down-3rd,26
+Aeolian,second-or-seventh-dyad,third-or-sixth-dyad,same-root,4
+Aeolian,second-or-seventh-dyad,third-or-sixth-dyad,tritone,1
+Aeolian,second-or-seventh-dyad,third-or-sixth-dyad,up-5th (down-4th),1
+Aeolian,second-or-seventh-dyad,triad-or-larger,down-2nd,42
+Aeolian,second-or-seventh-dyad,triad-or-larger,down-3rd,6
+Aeolian,second-or-seventh-dyad,triad-or-larger,down-5th (up-4th),5
+Aeolian,second-or-seventh-dyad,triad-or-larger,same-root,3
+Aeolian,second-or-seventh-dyad,triad-or-larger,tritone,1
+Aeolian,second-or-seventh-dyad,triad-or-larger,up-3rd,3
+Aeolian,second-or-seventh-dyad,triad-or-larger,up-5th (down-4th),12
+Aeolian,single-tone,fifth-dyad,down-2nd,4
+Aeolian,single-tone,fifth-dyad,down-5th (up-4th),28
+Aeolian,single-tone,fifth-dyad,same-root,85
+Aeolian,single-tone,fifth-dyad,up-2nd,9
+Aeolian,single-tone,fifth-dyad,up-3rd,11
+Aeolian,single-tone,fifth-dyad,up-5th (down-4th),1
+Aeolian,single-tone,fourth-dyad,down-2nd,8
+Aeolian,single-tone,fourth-dyad,down-3rd,1
+Aeolian,single-tone,fourth-dyad,down-5th (up-4th),51
+Aeolian,single-tone,fourth-dyad,same-root,103
+Aeolian,single-tone,fourth-dyad,up-2nd,6
+Aeolian,single-tone,fourth-dyad,up-3rd,7
+Aeolian,single-tone,fourth-dyad,up-5th (down-4th),8
+Aeolian,single-tone,second-or-seventh-dyad,same-root,17
+Aeolian,single-tone,second-or-seventh-dyad,up-2nd,28
+Aeolian,single-tone,single-tone,down-2nd,50
+Aeolian,single-tone,single-tone,down-3rd,8
+Aeolian,single-tone,single-tone,down-5th (up-4th),28
+Aeolian,single-tone,single-tone,up-2nd,54
+Aeolian,single-tone,single-tone,up-3rd,20
+Aeolian,single-tone,single-tone,up-5th (down-4th),15
+Aeolian,single-tone,third-or-sixth-dyad,down-2nd,145
+Aeolian,single-tone,third-or-sixth-dyad,down-3rd,110
+Aeolian,single-tone,third-or-sixth-dyad,down-5th (up-4th),16
+Aeolian,single-tone,third-or-sixth-dyad,same-root,378
+Aeolian,single-tone,third-or-sixth-dyad,tritone,2
+Aeolian,single-tone,third-or-sixth-dyad,up-2nd,33
+Aeolian,single-tone,third-or-sixth-dyad,up-3rd,47
+Aeolian,single-tone,third-or-sixth-dyad,up-5th (down-4th),32
+Aeolian,single-tone,triad-or-larger,down-2nd,27
+Aeolian,single-tone,triad-or-larger,down-3rd,54
+Aeolian,single-tone,triad-or-larger,down-5th (up-4th),31
+Aeolian,single-tone,triad-or-larger,same-root,328
+Aeolian,single-tone,triad-or-larger,up-2nd,6
+Aeolian,single-tone,triad-or-larger,up-3rd,31
+Aeolian,single-tone,triad-or-larger,up-5th (down-4th),65
+Aeolian,single-tone,tritone-dyad,no-root,1
+Aeolian,third-or-sixth-dyad,fifth-dyad,down-2nd,21
+Aeolian,third-or-sixth-dyad,fifth-dyad,down-3rd,18
+Aeolian,third-or-sixth-dyad,fifth-dyad,down-5th (up-4th),175
+Aeolian,third-or-sixth-dyad,fifth-dyad,same-root,29
+Aeolian,third-or-sixth-dyad,fifth-dyad,up-2nd,12
+Aeolian,third-or-sixth-dyad,fifth-dyad,up-3rd,250
+Aeolian,third-or-sixth-dyad,fifth-dyad,up-5th (down-4th),6
+Aeolian,third-or-sixth-dyad,fourth-dyad,down-2nd,42
+Aeolian,third-or-sixth-dyad,fourth-dyad,down-3rd,41
+Aeolian,third-or-sixth-dyad,fourth-dyad,down-5th (up-4th),266
+Aeolian,third-or-sixth-dyad,fourth-dyad,same-root,53
+Aeolian,third-or-sixth-dyad,fourth-dyad,up-2nd,14
+Aeolian,third-or-sixth-dyad,fourth-dyad,up-3rd,256
+Aeolian,third-or-sixth-dyad,fourth-dyad,up-5th (down-4th),6
+Aeolian,third-or-sixth-dyad,second-or-seventh-dyad,down-2nd,1
+Aeolian,third-or-sixth-dyad,second-or-seventh-dyad,same-root,2
+Aeolian,third-or-sixth-dyad,second-or-seventh-dyad,up-2nd,151
+Aeolian,third-or-sixth-dyad,second-or-seventh-dyad,up-3rd,35
+Aeolian,third-or-sixth-dyad,single-tone,down-2nd,15
+Aeolian,third-or-sixth-dyad,single-tone,down-3rd,8
+Aeolian,third-or-sixth-dyad,single-tone,down-5th (up-4th),33
+Aeolian,third-or-sixth-dyad,single-tone,same-root,609
+Aeolian,third-or-sixth-dyad,single-tone,up-2nd,81
+Aeolian,third-or-sixth-dyad,single-tone,up-3rd,149
+Aeolian,third-or-sixth-dyad,single-tone,up-5th (down-4th),2
+Aeolian,third-or-sixth-dyad,third-or-sixth-dyad,down-2nd,581
+Aeolian,third-or-sixth-dyad,third-or-sixth-dyad,down-3rd,174
+Aeolian,third-or-sixth-dyad,third-or-sixth-dyad,down-5th (up-4th),235
+Aeolian,third-or-sixth-dyad,third-or-sixth-dyad,same-root,2
+Aeolian,third-or-sixth-dyad,third-or-sixth-dyad,tritone,59
+Aeolian,third-or-sixth-dyad,third-or-sixth-dyad,up-2nd,603
+Aeolian,third-or-sixth-dyad,third-or-sixth-dyad,up-3rd,41
+Aeolian,third-or-sixth-dyad,third-or-sixth-dyad,up-5th (down-4th),105
+Aeolian,third-or-sixth-dyad,triad-or-larger,down-2nd,1040
+Aeolian,third-or-sixth-dyad,triad-or-larger,down-3rd,464
+Aeolian,third-or-sixth-dyad,triad-or-larger,down-5th (up-4th),740
+Aeolian,third-or-sixth-dyad,triad-or-larger,same-root,1218
+Aeolian,third-or-sixth-dyad,triad-or-larger,tritone,19
+Aeolian,third-or-sixth-dyad,triad-or-larger,up-2nd,473
+Aeolian,third-or-sixth-dyad,triad-or-larger,up-3rd,471
+Aeolian,third-or-sixth-dyad,triad-or-larger,up-5th (down-4th),508
+Aeolian,third-or-sixth-dyad,tritone-dyad,no-root,39
+Aeolian,triad-or-larger,fifth-dyad,down-2nd,20
+Aeolian,triad-or-larger,fifth-dyad,down-3rd,14
+Aeolian,triad-or-larger,fifth-dyad,down-5th (up-4th),108
+Aeolian,triad-or-larger,fifth-dyad,same-root,653
+Aeolian,triad-or-larger,fifth-dyad,tritone,2
+Aeolian,triad-or-larger,fifth-dyad,up-2nd,31
+Aeolian,triad-or-larger,fifth-dyad,up-3rd,12
+Aeolian,triad-or-larger,fifth-dyad,up-5th (down-4th),52
+Aeolian,triad-or-larger,fourth-dyad,down-2nd,23
+Aeolian,triad-or-larger,fourth-dyad,down-3rd,27
+Aeolian,triad-or-larger,fourth-dyad,down-5th (up-4th),181
+Aeolian,triad-or-larger,fourth-dyad,same-root,743
+Aeolian,triad-or-larger,fourth-dyad,tritone,3
+Aeolian,triad-or-larger,fourth-dyad,up-2nd,36
+Aeolian,triad-or-larger,fourth-dyad,up-3rd,16
+Aeolian,triad-or-larger,fourth-dyad,up-5th (down-4th),90
+Aeolian,triad-or-larger,second-or-seventh-dyad,down-2nd,5
+Aeolian,triad-or-larger,second-or-seventh-dyad,down-3rd,1
+Aeolian,triad-or-larger,second-or-seventh-dyad,same-root,4
+Aeolian,triad-or-larger,second-or-seventh-dyad,up-2nd,23
+Aeolian,triad-or-larger,second-or-seventh-dyad,up-3rd,6
+Aeolian,triad-or-larger,second-or-seventh-dyad,up-5th (down-4th),3
+Aeolian,triad-or-larger,single-tone,down-2nd,2
+Aeolian,triad-or-larger,single-tone,down-3rd,2
+Aeolian,triad-or-larger,single-tone,down-5th (up-4th),126
+Aeolian,triad-or-larger,single-tone,same-root,215
+Aeolian,triad-or-larger,single-tone,tritone,1
+Aeolian,triad-or-larger,single-tone,up-2nd,10
+Aeolian,triad-or-larger,single-tone,up-3rd,33
+Aeolian,triad-or-larger,single-tone,up-5th (down-4th),15
+Aeolian,triad-or-larger,third-or-sixth-dyad,down-2nd,348
+Aeolian,triad-or-larger,third-or-sixth-dyad,down-3rd,525
+Aeolian,triad-or-larger,third-or-sixth-dyad,down-5th (up-4th),643
+Aeolian,triad-or-larger,third-or-sixth-dyad,same-root,1253
+Aeolian,triad-or-larger,third-or-sixth-dyad,tritone,31
+Aeolian,triad-or-larger,third-or-sixth-dyad,up-2nd,1607
+Aeolian,triad-or-larger,third-or-sixth-dyad,up-3rd,341
+Aeolian,triad-or-larger,third-or-sixth-dyad,up-5th (down-4th),394
+Aeolian,triad-or-larger,triad-or-larger,down-2nd,1903
+Aeolian,triad-or-larger,triad-or-larger,down-3rd,2251
+Aeolian,triad-or-larger,triad-or-larger,down-5th (up-4th),4350
+Aeolian,triad-or-larger,triad-or-larger,same-root,3002
+Aeolian,triad-or-larger,triad-or-larger,tritone,166
+Aeolian,triad-or-larger,triad-or-larger,up-2nd,2363
+Aeolian,triad-or-larger,triad-or-larger,up-3rd,2028
+Aeolian,triad-or-larger,triad-or-larger,up-5th (down-4th),3431
+Aeolian,triad-or-larger,tritone-dyad,no-root,26
+Aeolian,tritone-dyad,fifth-dyad,no-root,4
+Aeolian,tritone-dyad,fourth-dyad,no-root,8
+Aeolian,tritone-dyad,single-tone,no-root,1
+Aeolian,tritone-dyad,third-or-sixth-dyad,no-root,33
+Aeolian,tritone-dyad,triad-or-larger,no-root,37
+Dorian,fifth-dyad,fifth-dyad,down-2nd,1
+Dorian,fifth-dyad,fifth-dyad,down-3rd,1
+Dorian,fifth-dyad,fifth-dyad,up-2nd,2
+Dorian,fifth-dyad,fourth-dyad,down-3rd,2
+Dorian,fifth-dyad,fourth-dyad,down-5th (up-4th),65
+Dorian,fifth-dyad,fourth-dyad,up-3rd,1
+Dorian,fifth-dyad,fourth-dyad,up-5th (down-4th),42
+Dorian,fifth-dyad,second-or-seventh-dyad,down-5th (up-4th),1
+Dorian,fifth-dyad,single-tone,down-2nd,6
+Dorian,fifth-dyad,single-tone,down-3rd,3
+Dorian,fifth-dyad,single-tone,down-5th (up-4th),9
+Dorian,fifth-dyad,single-tone,same-root,72
+Dorian,fifth-dyad,single-tone,up-2nd,1
+Dorian,fifth-dyad,single-tone,up-3rd,1
+Dorian,fifth-dyad,single-tone,up-5th (down-4th),9
+Dorian,fifth-dyad,third-or-sixth-dyad,down-2nd,30
+Dorian,fifth-dyad,third-or-sixth-dyad,down-3rd,136
+Dorian,fifth-dyad,third-or-sixth-dyad,down-5th (up-4th),47
+Dorian,fifth-dyad,third-or-sixth-dyad,same-root,115
+Dorian,fifth-dyad,third-or-sixth-dyad,tritone,1
+Dorian,fifth-dyad,third-or-sixth-dyad,up-2nd,93
+Dorian,fifth-dyad,third-or-sixth-dyad,up-3rd,59
+Dorian,fifth-dyad,third-or-sixth-dyad,up-5th (down-4th),147
+Dorian,fifth-dyad,triad-or-larger,down-2nd,66
+Dorian,fifth-dyad,triad-or-larger,down-3rd,51
+Dorian,fifth-dyad,triad-or-larger,down-5th (up-4th),198
+Dorian,fifth-dyad,triad-or-larger,same-root,804
+Dorian,fifth-dyad,triad-or-larger,tritone,16
+Dorian,fifth-dyad,triad-or-larger,up-2nd,197
+Dorian,fifth-dyad,triad-or-larger,up-3rd,50
+Dorian,fifth-dyad,triad-or-larger,up-5th (down-4th),226
+Dorian,fifth-dyad,tritone-dyad,no-root,4
+Dorian,fourth-dyad,fifth-dyad,down-2nd,1
+Dorian,fourth-dyad,fifth-dyad,down-5th (up-4th),48
+Dorian,fourth-dyad,fifth-dyad,up-5th (down-4th),42
+Dorian,fourth-dyad,fourth-dyad,down-3rd,2
+Dorian,fourth-dyad,fourth-dyad,down-5th (up-4th),4
+Dorian,fourth-dyad,fourth-dyad,up-2nd,3
+Dorian,fourth-dyad,fourth-dyad,up-3rd,1
+Dorian,fourth-dyad,fourth-dyad,up-5th (down-4th),1
+Dorian,fourth-dyad,second-or-seventh-dyad,up-2nd,1
+Dorian,fourth-dyad,single-tone,down-2nd,9
+Dorian,fourth-dyad,single-tone,down-3rd,4
+Dorian,fourth-dyad,single-tone,down-5th (up-4th),3
+Dorian,fourth-dyad,single-tone,same-root,80
+Dorian,fourth-dyad,single-tone,up-2nd,1
+Dorian,fourth-dyad,single-tone,up-3rd,3
+Dorian,fourth-dyad,single-tone,up-5th (down-4th),21
+Dorian,fourth-dyad,third-or-sixth-dyad,down-2nd,39
+Dorian,fourth-dyad,third-or-sixth-dyad,down-3rd,210
+Dorian,fourth-dyad,third-or-sixth-dyad,down-5th (up-4th),58
+Dorian,fourth-dyad,third-or-sixth-dyad,same-root,185
+Dorian,fourth-dyad,third-or-sixth-dyad,tritone,19
+Dorian,fourth-dyad,third-or-sixth-dyad,up-2nd,162
+Dorian,fourth-dyad,third-or-sixth-dyad,up-3rd,69
+Dorian,fourth-dyad,third-or-sixth-dyad,up-5th (down-4th),261
+Dorian,fourth-dyad,triad-or-larger,down-2nd,77
+Dorian,fourth-dyad,triad-or-larger,down-3rd,104
+Dorian,fourth-dyad,triad-or-larger,down-5th (up-4th),214
+Dorian,fourth-dyad,triad-or-larger,same-root,1016
+Dorian,fourth-dyad,triad-or-larger,tritone,35
+Dorian,fourth-dyad,triad-or-larger,up-2nd,169
+Dorian,fourth-dyad,triad-or-larger,up-3rd,63
+Dorian,fourth-dyad,triad-or-larger,up-5th (down-4th),222
+Dorian,fourth-dyad,tritone-dyad,no-root,10
+Dorian,second-or-seventh-dyad,fifth-dyad,down-2nd,1
+Dorian,second-or-seventh-dyad,fourth-dyad,same-root,2
+Dorian,second-or-seventh-dyad,fourth-dyad,up-3rd,2
+Dorian,second-or-seventh-dyad,single-tone,down-2nd,83
+Dorian,second-or-seventh-dyad,single-tone,same-root,32
+Dorian,second-or-seventh-dyad,third-or-sixth-dyad,down-2nd,127
+Dorian,second-or-seventh-dyad,third-or-sixth-dyad,down-3rd,30
+Dorian,second-or-seventh-dyad,third-or-sixth-dyad,same-root,5
+Dorian,second-or-seventh-dyad,third-or-sixth-dyad,tritone,2
+Dorian,second-or-seventh-dyad,third-or-sixth-dyad,up-5th (down-4th),4
+Dorian,second-or-seventh-dyad,triad-or-larger,down-2nd,49
+Dorian,second-or-seventh-dyad,triad-or-larger,down-3rd,5
+Dorian,second-or-seventh-dyad,triad-or-larger,down-5th (up-4th),5
+Dorian,second-or-seventh-dyad,triad-or-larger,same-root,5
+Dorian,second-or-seventh-dyad,triad-or-larger,up-3rd,1
+Dorian,second-or-seventh-dyad,triad-or-larger,up-5th (down-4th),12
+Dorian,single-tone,fifth-dyad,down-2nd,4
+Dorian,single-tone,fifth-dyad,down-3rd,2
+Dorian,single-tone,fifth-dyad,down-5th (up-4th),35
+Dorian,single-tone,fifth-dyad,same-root,96
+Dorian,single-tone,fifth-dyad,tritone,4
+Dorian,single-tone,fifth-dyad,up-2nd,14
+Dorian,single-tone,fifth-dyad,up-3rd,5
+Dorian,single-tone,fifth-dyad,up-5th (down-4th),8
+Dorian,single-tone,fourth-dyad,down-2nd,3
+Dorian,single-tone,fourth-dyad,down-3rd,4
+Dorian,single-tone,fourth-dyad,down-5th (up-4th),64
+Dorian,single-tone,fourth-dyad,same-root,136
+Dorian,single-tone,fourth-dyad,tritone,1
+Dorian,single-tone,fourth-dyad,up-2nd,26
+Dorian,single-tone,fourth-dyad,up-3rd,22
+Dorian,single-tone,fourth-dyad,up-5th (down-4th),12
+Dorian,single-tone,second-or-seventh-dyad,same-root,27
+Dorian,single-tone,second-or-seventh-dyad,up-2nd,55
+Dorian,single-tone,single-tone,down-2nd,86
+Dorian,single-tone,single-tone,down-3rd,18
+Dorian,single-tone,single-tone,down-5th (up-4th),28
+Dorian,single-tone,single-tone,up-2nd,86
+Dorian,single-tone,single-tone,up-3rd,29
+Dorian,single-tone,single-tone,up-5th (down-4th),21
+Dorian,single-tone,third-or-sixth-dyad,down-2nd,221
+Dorian,single-tone,third-or-sixth-dyad,down-3rd,155
+Dorian,single-tone,third-or-sixth-dyad,down-5th (up-4th),33
+Dorian,single-tone,third-or-sixth-dyad,same-root,537
+Dorian,single-tone,third-or-sixth-dyad,tritone,1
+Dorian,single-tone,third-or-sixth-dyad,up-2nd,44
+Dorian,single-tone,third-or-sixth-dyad,up-3rd,61
+Dorian,single-tone,third-or-sixth-dyad,up-5th (down-4th),61
+Dorian,single-tone,triad-or-larger,down-2nd,38
+Dorian,single-tone,triad-or-larger,down-3rd,67
+Dorian,single-tone,triad-or-larger,down-5th (up-4th),77
+Dorian,single-tone,triad-or-larger,same-root,524
+Dorian,single-tone,triad-or-larger,up-2nd,9
+Dorian,single-tone,triad-or-larger,up-3rd,35
+Dorian,single-tone,triad-or-larger,up-5th (down-4th),67
+Dorian,single-tone,tritone-dyad,no-root,3
+Dorian,third-or-sixth-dyad,fifth-dyad,down-2nd,33
+Dorian,third-or-sixth-dyad,fifth-dyad,down-3rd,31
+Dorian,third-or-sixth-dyad,fifth-dyad,down-5th (up-4th),214
+Dorian,third-or-sixth-dyad,fifth-dyad,same-root,30
+Dorian,third-or-sixth-dyad,fifth-dyad,tritone,2
+Dorian,third-or-sixth-dyad,fifth-dyad,up-2nd,14
+Dorian,third-or-sixth-dyad,fifth-dyad,up-3rd,354
+Dorian,third-or-sixth-dyad,fifth-dyad,up-5th (down-4th),5
+Dorian,third-or-sixth-dyad,fourth-dyad,down-2nd,70
+Dorian,third-or-sixth-dyad,fourth-dyad,down-3rd,54
+Dorian,third-or-sixth-dyad,fourth-dyad,down-5th (up-4th),333
+Dorian,third-or-sixth-dyad,fourth-dyad,same-root,62
+Dorian,third-or-sixth-dyad,fourth-dyad,up-2nd,16
+Dorian,third-or-sixth-dyad,fourth-dyad,up-3rd,416
+Dorian,third-or-sixth-dyad,fourth-dyad,up-5th (down-4th),21
+Dorian,third-or-sixth-dyad,second-or-seventh-dyad,same-root,3
+Dorian,third-or-sixth-dyad,second-or-seventh-dyad,up-2nd,202
+Dorian,third-or-sixth-dyad,second-or-seventh-dyad,up-3rd,48
+Dorian,third-or-sixth-dyad,single-tone,down-2nd,10
+Dorian,third-or-sixth-dyad,single-tone,down-3rd,13
+Dorian,third-or-sixth-dyad,single-tone,down-5th (up-4th),48
+Dorian,third-or-sixth-dyad,single-tone,same-root,819
+Dorian,third-or-sixth-dyad,single-tone,tritone,1
+Dorian,third-or-sixth-dyad,single-tone,up-2nd,136
+Dorian,third-or-sixth-dyad,single-tone,up-3rd,180
+Dorian,third-or-sixth-dyad,single-tone,up-5th (down-4th),6
+Dorian,third-or-sixth-dyad,third-or-sixth-dyad,down-2nd,820
+Dorian,third-or-sixth-dyad,third-or-sixth-dyad,down-3rd,223
+Dorian,third-or-sixth-dyad,third-or-sixth-dyad,down-5th (up-4th),327
+Dorian,third-or-sixth-dyad,third-or-sixth-dyad,same-root,1
+Dorian,third-or-sixth-dyad,third-or-sixth-dyad,tritone,58
+Dorian,third-or-sixth-dyad,third-or-sixth-dyad,up-2nd,835
+Dorian,third-or-sixth-dyad,third-or-sixth-dyad,up-3rd,78
+Dorian,third-or-sixth-dyad,third-or-sixth-dyad,up-5th (down-4th),106
+Dorian,third-or-sixth-dyad,triad-or-larger,down-2nd,1488
+Dorian,third-or-sixth-dyad,triad-or-larger,down-3rd,690
+Dorian,third-or-sixth-dyad,triad-or-larger,down-5th (up-4th),1195
+Dorian,third-or-sixth-dyad,triad-or-larger,same-root,1810
+Dorian,third-or-sixth-dyad,triad-or-larger,tritone,33
+Dorian,third-or-sixth-dyad,triad-or-larger,up-2nd,657
+Dorian,third-or-sixth-dyad,triad-or-larger,up-3rd,704
+Dorian,third-or-sixth-dyad,triad-or-larger,up-5th (down-4th),718
+Dorian,third-or-sixth-dyad,tritone-dyad,no-root,37
+Dorian,triad-or-larger,fifth-dyad,down-2nd,30
+Dorian,triad-or-larger,fifth-dyad,down-3rd,42
+Dorian,triad-or-larger,fifth-dyad,down-5th (up-4th),184
+Dorian,triad-or-larger,fifth-dyad,same-root,1093
+Dorian,triad-or-larger,fifth-dyad,tritone,2
+Dorian,triad-or-larger,fifth-dyad,up-2nd,71
+Dorian,triad-or-larger,fifth-dyad,up-3rd,14
+Dorian,triad-or-larger,fifth-dyad,up-5th (down-4th),75
+Dorian,triad-or-larger,fourth-dyad,down-2nd,40
+Dorian,triad-or-larger,fourth-dyad,down-3rd,39
+Dorian,triad-or-larger,fourth-dyad,down-5th (up-4th),252
+Dorian,triad-or-larger,fourth-dyad,same-root,1256
+Dorian,triad-or-larger,fourth-dyad,tritone,3
+Dorian,triad-or-larger,fourth-dyad,up-2nd,41
+Dorian,triad-or-larger,fourth-dyad,up-3rd,21
+Dorian,triad-or-larger,fourth-dyad,up-5th (down-4th),134
+Dorian,triad-or-larger,second-or-seventh-dyad,down-2nd,3
+Dorian,triad-or-larger,second-or-seventh-dyad,down-5th (up-4th),4
+Dorian,triad-or-larger,second-or-seventh-dyad,same-root,1
+Dorian,triad-or-larger,second-or-seventh-dyad,up-2nd,17
+Dorian,triad-or-larger,second-or-seventh-dyad,up-3rd,2
+Dorian,triad-or-larger,second-or-seventh-dyad,up-5th (down-4th),1
+Dorian,triad-or-larger,single-tone,down-2nd,8
+Dorian,triad-or-larger,single-tone,down-3rd,10
+Dorian,triad-or-larger,single-tone,down-5th (up-4th),207
+Dorian,triad-or-larger,single-tone,same-root,330
+Dorian,triad-or-larger,single-tone,tritone,2
+Dorian,triad-or-larger,single-tone,up-2nd,12
+Dorian,triad-or-larger,single-tone,up-3rd,36
+Dorian,triad-or-larger,single-tone,up-5th (down-4th),26
+Dorian,triad-or-larger,third-or-sixth-dyad,down-2nd,498
+Dorian,triad-or-larger,third-or-sixth-dyad,down-3rd,676
+Dorian,triad-or-larger,third-or-sixth-dyad,down-5th (up-4th),924
+Dorian,triad-or-larger,third-or-sixth-dyad,same-root,2014
+Dorian,triad-or-larger,third-or-sixth-dyad,tritone,46
+Dorian,triad-or-larger,third-or-sixth-dyad,up-2nd,2339
+Dorian,triad-or-larger,third-or-sixth-dyad,up-3rd,446
+Dorian,triad-or-larger,third-or-sixth-dyad,up-5th (down-4th),580
+Dorian,triad-or-larger,triad-or-larger,down-2nd,2947
+Dorian,triad-or-larger,triad-or-larger,down-3rd,3481
+Dorian,triad-or-larger,triad-or-larger,down-5th (up-4th),7385
+Dorian,triad-or-larger,triad-or-larger,same-root,4865
+Dorian,triad-or-larger,triad-or-larger,tritone,268
+Dorian,triad-or-larger,triad-or-larger,up-2nd,3774
+Dorian,triad-or-larger,triad-or-larger,up-3rd,3051
+Dorian,triad-or-larger,triad-or-larger,up-5th (down-4th),5697
+Dorian,triad-or-larger,tritone-dyad,no-root,36
+Dorian,tritone-dyad,fifth-dyad,no-root,4
+Dorian,tritone-dyad,fourth-dyad,no-root,3
+Dorian,tritone-dyad,single-tone,no-root,1
+Dorian,tritone-dyad,third-or-sixth-dyad,no-root,34
+Dorian,tritone-dyad,triad-or-larger,no-root,48
+Ionian,fifth-dyad,fourth-dyad,down-5th (up-4th),18
+Ionian,fifth-dyad,fourth-dyad,up-5th (down-4th),11
+Ionian,fifth-dyad,single-tone,down-2nd,1
+Ionian,fifth-dyad,single-tone,down-3rd,1
+Ionian,fifth-dyad,single-tone,down-5th (up-4th),1
+Ionian,fifth-dyad,single-tone,same-root,20
+Ionian,fifth-dyad,single-tone,up-5th (down-4th),3
+Ionian,fifth-dyad,third-or-sixth-dyad,down-2nd,3
+Ionian,fifth-dyad,third-or-sixth-dyad,down-3rd,42
+Ionian,fifth-dyad,third-or-sixth-dyad,down-5th (up-4th),15
+Ionian,fifth-dyad,third-or-sixth-dyad,same-root,51
+Ionian,fifth-dyad,third-or-sixth-dyad,tritone,2
+Ionian,fifth-dyad,third-or-sixth-dyad,up-2nd,32
+Ionian,fifth-dyad,third-or-sixth-dyad,up-3rd,7
+Ionian,fifth-dyad,third-or-sixth-dyad,up-5th (down-4th),44
+Ionian,fifth-dyad,triad-or-larger,down-2nd,16
+Ionian,fifth-dyad,triad-or-larger,down-3rd,20
+Ionian,fifth-dyad,triad-or-larger,down-5th (up-4th),56
+Ionian,fifth-dyad,triad-or-larger,same-root,222
+Ionian,fifth-dyad,triad-or-larger,tritone,5
+Ionian,fifth-dyad,triad-or-larger,up-2nd,40
+Ionian,fifth-dyad,triad-or-larger,up-3rd,11
+Ionian,fifth-dyad,triad-or-larger,up-5th (down-4th),58
+Ionian,fifth-dyad,tritone-dyad,no-root,1
+Ionian,fourth-dyad,fifth-dyad,down-3rd,1
+Ionian,fourth-dyad,fifth-dyad,down-5th (up-4th),16
+Ionian,fourth-dyad,fifth-dyad,up-5th (down-4th),9
+Ionian,fourth-dyad,fourth-dyad,up-2nd,1
+Ionian,fourth-dyad,second-or-seventh-dyad,up-2nd,1
+Ionian,fourth-dyad,single-tone,down-2nd,1
+Ionian,fourth-dyad,single-tone,down-5th (up-4th),1
+Ionian,fourth-dyad,single-tone,same-root,24
+Ionian,fourth-dyad,single-tone,up-3rd,1
+Ionian,fourth-dyad,single-tone,up-5th (down-4th),2
+Ionian,fourth-dyad,third-or-sixth-dyad,down-2nd,5
+Ionian,fourth-dyad,third-or-sixth-dyad,down-3rd,49
+Ionian,fourth-dyad,third-or-sixth-dyad,down-5th (up-4th),9
+Ionian,fourth-dyad,third-or-sixth-dyad,same-root,45
+Ionian,fourth-dyad,third-or-sixth-dyad,tritone,6
+Ionian,fourth-dyad,third-or-sixth-dyad,up-2nd,35
+Ionian,fourth-dyad,third-or-sixth-dyad,up-3rd,13
+Ionian,fourth-dyad,third-or-sixth-dyad,up-5th (down-4th),59
+Ionian,fourth-dyad,triad-or-larger,down-2nd,27
+Ionian,fourth-dyad,triad-or-larger,down-3rd,50
+Ionian,fourth-dyad,triad-or-larger,down-5th (up-4th),47
+Ionian,fourth-dyad,triad-or-larger,same-root,232
+Ionian,fourth-dyad,triad-or-larger,tritone,3
+Ionian,fourth-dyad,triad-or-larger,up-2nd,39
+Ionian,fourth-dyad,triad-or-larger,up-3rd,12
+Ionian,fourth-dyad,triad-or-larger,up-5th (down-4th),73
+Ionian,fourth-dyad,tritone-dyad,no-root,7
+Ionian,second-or-seventh-dyad,fourth-dyad,down-2nd,1
+Ionian,second-or-seventh-dyad,fourth-dyad,down-5th (up-4th),1
+Ionian,second-or-seventh-dyad,fourth-dyad,same-root,2
+Ionian,second-or-seventh-dyad,single-tone,down-2nd,19
+Ionian,second-or-seventh-dyad,single-tone,same-root,8
+Ionian,second-or-seventh-dyad,third-or-sixth-dyad,down-2nd,50
+Ionian,second-or-seventh-dyad,third-or-sixth-dyad,down-3rd,10
+Ionian,second-or-seventh-dyad,third-or-sixth-dyad,same-root,2
+Ionian,second-or-seventh-dyad,third-or-sixth-dyad,up-5th (down-4th),1
+Ionian,second-or-seventh-dyad,triad-or-larger,down-2nd,15
+Ionian,second-or-seventh-dyad,triad-or-larger,down-3rd,3
+Ionian,second-or-seventh-dyad,triad-or-larger,down-5th (up-4th),1
+Ionian,second-or-seventh-dyad,triad-or-larger,same-root,1
+Ionian,second-or-seventh-dyad,triad-or-larger,tritone,1
+Ionian,second-or-seventh-dyad,triad-or-larger,up-3rd,1
+Ionian,second-or-seventh-dyad,triad-or-larger,up-5th (down-4th),2
+Ionian,single-tone,fifth-dyad,down-3rd,2
+Ionian,single-tone,fifth-dyad,down-5th (up-4th),18
+Ionian,single-tone,fifth-dyad,same-root,30
+Ionian,single-tone,fifth-dyad,up-2nd,3
+Ionian,single-tone,fifth-dyad,up-3rd,4
+Ionian,single-tone,fifth-dyad,up-5th (down-4th),1
+Ionian,single-tone,fourth-dyad,down-2nd,4
+Ionian,single-tone,fourth-dyad,down-3rd,1
+Ionian,single-tone,fourth-dyad,down-5th (up-4th),18
+Ionian,single-tone,fourth-dyad,same-root,24
+Ionian,single-tone,fourth-dyad,up-2nd,8
+Ionian,single-tone,fourth-dyad,up-3rd,4
+Ionian,single-tone,fourth-dyad,up-5th (down-4th),1
+Ionian,single-tone,second-or-seventh-dyad,same-root,10
+Ionian,single-tone,second-or-seventh-dyad,up-2nd,12
+Ionian,single-tone,single-tone,down-2nd,20
+Ionian,single-tone,single-tone,down-3rd,7
+Ionian,single-tone,single-tone,down-5th (up-4th),17
+Ionian,single-tone,single-tone,up-2nd,32
+Ionian,single-tone,single-tone,up-3rd,10
+Ionian,single-tone,single-tone,up-5th (down-4th),1
+Ionian,single-tone,third-or-sixth-dyad,down-2nd,58
+Ionian,single-tone,third-or-sixth-dyad,down-3rd,40
+Ionian,single-tone,third-or-sixth-dyad,down-5th (up-4th),8
+Ionian,single-tone,third-or-sixth-dyad,same-root,97
+Ionian,single-tone,third-or-sixth-dyad,up-2nd,7
+Ionian,single-tone,third-or-sixth-dyad,up-3rd,9
+Ionian,single-tone,third-or-sixth-dyad,up-5th (down-4th),10
+Ionian,single-tone,triad-or-larger,down-2nd,11
+Ionian,single-tone,triad-or-larger,down-3rd,27
+Ionian,single-tone,triad-or-larger,down-5th (up-4th),24
+Ionian,single-tone,triad-or-larger,same-root,143
+Ionian,single-tone,triad-or-larger,up-2nd,9
+Ionian,single-tone,triad-or-larger,up-3rd,4
+Ionian,single-tone,triad-or-larger,up-5th (down-4th),20
+Ionian,third-or-sixth-dyad,fifth-dyad,down-2nd,11
+Ionian,third-or-sixth-dyad,fifth-dyad,down-3rd,7
+Ionian,third-or-sixth-dyad,fifth-dyad,down-5th (up-4th),59
+Ionian,third-or-sixth-dyad,fifth-dyad,same-root,15
+Ionian,third-or-sixth-dyad,fifth-dyad,up-2nd,3
+Ionian,third-or-sixth-dyad,fifth-dyad,up-3rd,81
+Ionian,third-or-sixth-dyad,fifth-dyad,up-5th (down-4th),2
+Ionian,third-or-sixth-dyad,fourth-dyad,down-2nd,16
+Ionian,third-or-sixth-dyad,fourth-dyad,down-3rd,11
+Ionian,third-or-sixth-dyad,fourth-dyad,down-5th (up-4th),67
+Ionian,third-or-sixth-dyad,fourth-dyad,same-root,17
+Ionian,third-or-sixth-dyad,fourth-dyad,up-2nd,1
+Ionian,third-or-sixth-dyad,fourth-dyad,up-3rd,87
+Ionian,third-or-sixth-dyad,fourth-dyad,up-5th (down-4th),1
+Ionian,third-or-sixth-dyad,second-or-seventh-dyad,down-3rd,1
+Ionian,third-or-sixth-dyad,second-or-seventh-dyad,tritone,1
+Ionian,third-or-sixth-dyad,second-or-seventh-dyad,up-2nd,68
+Ionian,third-or-sixth-dyad,second-or-seventh-dyad,up-3rd,14
+Ionian,third-or-sixth-dyad,single-tone,down-2nd,2
+Ionian,third-or-sixth-dyad,single-tone,down-3rd,3
+Ionian,third-or-sixth-dyad,single-tone,down-5th (up-4th),19
+Ionian,third-or-sixth-dyad,single-tone,same-root,184
+Ionian,third-or-sixth-dyad,single-tone,up-2nd,41
+Ionian,third-or-sixth-dyad,single-tone,up-3rd,32
+Ionian,third-or-sixth-dyad,single-tone,up-5th (down-4th),2
+Ionian,third-or-sixth-dyad,third-or-sixth-dyad,down-2nd,202
+Ionian,third-or-sixth-dyad,third-or-sixth-dyad,down-3rd,63
+Ionian,third-or-sixth-dyad,third-or-sixth-dyad,down-5th (up-4th),103
+Ionian,third-or-sixth-dyad,third-or-sixth-dyad,tritone,19
+Ionian,third-or-sixth-dyad,third-or-sixth-dyad,up-2nd,229
+Ionian,third-or-sixth-dyad,third-or-sixth-dyad,up-3rd,14
+Ionian,third-or-sixth-dyad,third-or-sixth-dyad,up-5th (down-4th),26
+Ionian,third-or-sixth-dyad,triad-or-larger,down-2nd,437
+Ionian,third-or-sixth-dyad,triad-or-larger,down-3rd,218
+Ionian,third-or-sixth-dyad,triad-or-larger,down-5th (up-4th),327
+Ionian,third-or-sixth-dyad,triad-or-larger,same-root,543
+Ionian,third-or-sixth-dyad,triad-or-larger,tritone,15
+Ionian,third-or-sixth-dyad,triad-or-larger,up-2nd,222
+Ionian,third-or-sixth-dyad,triad-or-larger,up-3rd,196
+Ionian,third-or-sixth-dyad,triad-or-larger,up-5th (down-4th),178
+Ionian,third-or-sixth-dyad,tritone-dyad,no-root,20
+Ionian,triad-or-larger,fifth-dyad,down-2nd,12
+Ionian,triad-or-larger,fifth-dyad,down-3rd,6
+Ionian,triad-or-larger,fifth-dyad,down-5th (up-4th),48
+Ionian,triad-or-larger,fifth-dyad,same-root,322
+Ionian,triad-or-larger,fifth-dyad,up-2nd,13
+Ionian,triad-or-larger,fifth-dyad,up-3rd,2
+Ionian,triad-or-larger,fifth-dyad,up-5th (down-4th),22
+Ionian,triad-or-larger,fourth-dyad,down-2nd,5
+Ionian,triad-or-larger,fourth-dyad,down-3rd,25
+Ionian,triad-or-larger,fourth-dyad,down-5th (up-4th),72
+Ionian,triad-or-larger,fourth-dyad,same-root,316
+Ionian,triad-or-larger,fourth-dyad,up-2nd,16
+Ionian,triad-or-larger,fourth-dyad,up-3rd,7
+Ionian,triad-or-larger,fourth-dyad,up-5th (down-4th),28
+Ionian,triad-or-larger,second-or-seventh-dyad,down-2nd,3
+Ionian,triad-or-larger,second-or-seventh-dyad,same-root,1
+Ionian,triad-or-larger,second-or-seventh-dyad,up-2nd,7
+Ionian,triad-or-larger,single-tone,down-2nd,1
+Ionian,triad-or-larger,single-tone,down-3rd,5
+Ionian,triad-or-larger,single-tone,down-5th (up-4th),27
+Ionian,triad-or-larger,single-tone,same-root,115
+Ionian,triad-or-larger,single-tone,up-2nd,2
+Ionian,triad-or-larger,single-tone,up-3rd,15
+Ionian,triad-or-larger,single-tone,up-5th (down-4th),11
+Ionian,triad-or-larger,third-or-sixth-dyad,down-2nd,174
+Ionian,triad-or-larger,third-or-sixth-dyad,down-3rd,224
+Ionian,triad-or-larger,third-or-sixth-dyad,down-5th (up-4th),290
+Ionian,triad-or-larger,third-or-sixth-dyad,same-root,555
+Ionian,triad-or-larger,third-or-sixth-dyad,tritone,22
+Ionian,triad-or-larger,third-or-sixth-dyad,up-2nd,551
+Ionian,triad-or-larger,third-or-sixth-dyad,up-3rd,136
+Ionian,triad-or-larger,third-or-sixth-dyad,up-5th (down-4th),236
+Ionian,triad-or-larger,triad-or-larger,down-2nd,910
+Ionian,triad-or-larger,triad-or-larger,down-3rd,1076
+Ionian,triad-or-larger,triad-or-larger,down-5th (up-4th),2438
+Ionian,triad-or-larger,triad-or-larger,same-root,1654
+Ionian,triad-or-larger,triad-or-larger,tritone,52
+Ionian,triad-or-larger,triad-or-larger,up-2nd,1148
+Ionian,triad-or-larger,triad-or-larger,up-3rd,984
+Ionian,triad-or-larger,triad-or-larger,up-5th (down-4th),1734
+Ionian,triad-or-larger,tritone-dyad,no-root,9
+Ionian,tritone-dyad,fourth-dyad,no-root,4
+Ionian,tritone-dyad,third-or-sixth-dyad,no-root,15
+Ionian,tritone-dyad,triad-or-larger,no-root,18
+Lydian,fifth-dyad,fifth-dyad,up-2nd,1
+Lydian,fifth-dyad,fourth-dyad,down-3rd,2
+Lydian,fifth-dyad,fourth-dyad,down-5th (up-4th),11
+Lydian,fifth-dyad,fourth-dyad,up-5th (down-4th),8
+Lydian,fifth-dyad,second-or-seventh-dyad,up-2nd,1
+Lydian,fifth-dyad,single-tone,down-2nd,1
+Lydian,fifth-dyad,single-tone,down-3rd,1
+Lydian,fifth-dyad,single-tone,down-5th (up-4th),2
+Lydian,fifth-dyad,single-tone,same-root,18
+Lydian,fifth-dyad,single-tone,up-5th (down-4th),1
+Lydian,fifth-dyad,third-or-sixth-dyad,down-2nd,9
+Lydian,fifth-dyad,third-or-sixth-dyad,down-3rd,56
+Lydian,fifth-dyad,third-or-sixth-dyad,down-5th (up-4th),14
+Lydian,fifth-dyad,third-or-sixth-dyad,same-root,50
+Lydian,fifth-dyad,third-or-sixth-dyad,up-2nd,26
+Lydian,fifth-dyad,third-or-sixth-dyad,up-3rd,7
+Lydian,fifth-dyad,third-or-sixth-dyad,up-5th (down-4th),41
+Lydian,fifth-dyad,triad-or-larger,down-2nd,15
+Lydian,fifth-dyad,triad-or-larger,down-3rd,26
+Lydian,fifth-dyad,triad-or-larger,down-5th (up-4th),74
+Lydian,fifth-dyad,triad-or-larger,same-root,289
+Lydian,fifth-dyad,triad-or-larger,up-2nd,33
+Lydian,fifth-dyad,triad-or-larger,up-3rd,9
+Lydian,fifth-dyad,triad-or-larger,up-5th (down-4th),51
+Lydian,fourth-dyad,fifth-dyad,down-3rd,2
+Lydian,fourth-dyad,fifth-dyad,down-5th (up-4th),15
+Lydian,fourth-dyad,fifth-dyad,up-5th (down-4th),14
+Lydian,fourth-dyad,fourth-dyad,down-2nd,1
+Lydian,fourth-dyad,fourth-dyad,down-5th (up-4th),12
+Lydian,fourth-dyad,fourth-dyad,up-5th (down-4th),7
+Lydian,fourth-dyad,second-or-seventh-dyad,tritone,1
+Lydian,fourth-dyad,second-or-seventh-dyad,up-3rd,1
+Lydian,fourth-dyad,single-tone,down-2nd,1
+Lydian,fourth-dyad,single-tone,down-3rd,7
+Lydian,fourth-dyad,single-tone,down-5th (up-4th),8
+Lydian,fourth-dyad,single-tone,same-root,27
+Lydian,fourth-dyad,single-tone,up-3rd,1
+Lydian,fourth-dyad,single-tone,up-5th (down-4th),4
+Lydian,fourth-dyad,third-or-sixth-dyad,down-2nd,11
+Lydian,fourth-dyad,third-or-sixth-dyad,down-3rd,144
+Lydian,fourth-dyad,third-or-sixth-dyad,down-5th (up-4th),12
+Lydian,fourth-dyad,third-or-sixth-dyad,same-root,83
+Lydian,fourth-dyad,third-or-sixth-dyad,tritone,4
+Lydian,fourth-dyad,third-or-sixth-dyad,up-2nd,63
+Lydian,fourth-dyad,third-or-sixth-dyad,up-3rd,20
+Lydian,fourth-dyad,third-or-sixth-dyad,up-5th (down-4th),93
+Lydian,fourth-dyad,triad-or-larger,down-2nd,36
+Lydian,fourth-dyad,triad-or-larger,down-3rd,52
+Lydian,fourth-dyad,triad-or-larger,down-5th (up-4th),80
+Lydian,fourth-dyad,triad-or-larger,same-root,393
+Lydian,fourth-dyad,triad-or-larger,tritone,12
+Lydian,fourth-dyad,triad-or-larger,up-2nd,99
+Lydian,fourth-dyad,triad-or-larger,up-3rd,14
+Lydian,fourth-dyad,triad-or-larger,up-5th (down-4th),131
+Lydian,fourth-dyad,tritone-dyad,no-root,7
+Lydian,second-or-seventh-dyad,fifth-dyad,down-2nd,1
+Lydian,second-or-seventh-dyad,fourth-dyad,up-3rd,1
+Lydian,second-or-seventh-dyad,single-tone,down-2nd,23
+Lydian,second-or-seventh-dyad,single-tone,same-root,8
+Lydian,second-or-seventh-dyad,third-or-sixth-dyad,down-2nd,73
+Lydian,second-or-seventh-dyad,third-or-sixth-dyad,down-3rd,12
+Lydian,second-or-seventh-dyad,third-or-sixth-dyad,down-5th (up-4th),1
+Lydian,second-or-seventh-dyad,third-or-sixth-dyad,same-root,1
+Lydian,second-or-seventh-dyad,third-or-sixth-dyad,up-5th (down-4th),2
+Lydian,second-or-seventh-dyad,triad-or-larger,down-2nd,33
+Lydian,second-or-seventh-dyad,triad-or-larger,down-3rd,1
+Lydian,second-or-seventh-dyad,triad-or-larger,down-5th (up-4th),2
+Lydian,second-or-seventh-dyad,triad-or-larger,same-root,1
+Lydian,second-or-seventh-dyad,triad-or-larger,tritone,1
+Lydian,second-or-seventh-dyad,triad-or-larger,up-5th (down-4th),8
+Lydian,single-tone,fifth-dyad,down-2nd,2
+Lydian,single-tone,fifth-dyad,down-3rd,2
+Lydian,single-tone,fifth-dyad,down-5th (up-4th),4
+Lydian,single-tone,fifth-dyad,same-root,27
+Lydian,single-tone,fifth-dyad,up-2nd,6
+Lydian,single-tone,fifth-dyad,up-3rd,1
+Lydian,single-tone,fifth-dyad,up-5th (down-4th),8
+Lydian,single-tone,fourth-dyad,down-2nd,3
+Lydian,single-tone,fourth-dyad,down-3rd,3
+Lydian,single-tone,fourth-dyad,down-5th (up-4th),51
+Lydian,single-tone,fourth-dyad,same-root,47
+Lydian,single-tone,fourth-dyad,up-2nd,16
+Lydian,single-tone,fourth-dyad,up-3rd,7
+Lydian,single-tone,fourth-dyad,up-5th (down-4th),7
+Lydian,single-tone,second-or-seventh-dyad,same-root,8
+Lydian,single-tone,second-or-seventh-dyad,up-2nd,22
+Lydian,single-tone,single-tone,down-2nd,24
+Lydian,single-tone,single-tone,down-3rd,14
+Lydian,single-tone,single-tone,down-5th (up-4th),5
+Lydian,single-tone,single-tone,up-2nd,54
+Lydian,single-tone,single-tone,up-3rd,10
+Lydian,single-tone,single-tone,up-5th (down-4th),15
+Lydian,single-tone,third-or-sixth-dyad,down-2nd,75
+Lydian,single-tone,third-or-sixth-dyad,down-3rd,47
+Lydian,single-tone,third-or-sixth-dyad,down-5th (up-4th),16
+Lydian,single-tone,third-or-sixth-dyad,same-root,212
+Lydian,single-tone,third-or-sixth-dyad,up-2nd,21
+Lydian,single-tone,third-or-sixth-dyad,up-3rd,10
+Lydian,single-tone,third-or-sixth-dyad,up-5th (down-4th),15
+Lydian,single-tone,triad-or-larger,down-2nd,16
+Lydian,single-tone,triad-or-larger,down-3rd,39
+Lydian,single-tone,triad-or-larger,down-5th (up-4th),35
+Lydian,single-tone,triad-or-larger,same-root,165
+Lydian,single-tone,triad-or-larger,up-2nd,10
+Lydian,single-tone,triad-or-larger,up-3rd,9
+Lydian,single-tone,triad-or-larger,up-5th (down-4th),34
+Lydian,third-or-sixth-dyad,fifth-dyad,down-2nd,21
+Lydian,third-or-sixth-dyad,fifth-dyad,down-3rd,13
+Lydian,third-or-sixth-dyad,fifth-dyad,down-5th (up-4th),47
+Lydian,third-or-sixth-dyad,fifth-dyad,same-root,17
+Lydian,third-or-sixth-dyad,fifth-dyad,up-2nd,4
+Lydian,third-or-sixth-dyad,fifth-dyad,up-3rd,87
+Lydian,third-or-sixth-dyad,fourth-dyad,down-2nd,20
+Lydian,third-or-sixth-dyad,fourth-dyad,down-3rd,22
+Lydian,third-or-sixth-dyad,fourth-dyad,down-5th (up-4th),131
+Lydian,third-or-sixth-dyad,fourth-dyad,same-root,33
+Lydian,third-or-sixth-dyad,fourth-dyad,tritone,1
+Lydian,third-or-sixth-dyad,fourth-dyad,up-2nd,9
+Lydian,third-or-sixth-dyad,fourth-dyad,up-3rd,133
+Lydian,third-or-sixth-dyad,fourth-dyad,up-5th (down-4th),7
+Lydian,third-or-sixth-dyad,second-or-seventh-dyad,up-2nd,102
+Lydian,third-or-sixth-dyad,second-or-seventh-dyad,up-3rd,15
+Lydian,third-or-sixth-dyad,single-tone,down-2nd,3
+Lydian,third-or-sixth-dyad,single-tone,down-3rd,13
+Lydian,third-or-sixth-dyad,single-tone,down-5th (up-4th),12
+Lydian,third-or-sixth-dyad,single-tone,same-root,324
+Lydian,third-or-sixth-dyad,single-tone,up-2nd,33
+Lydian,third-or-sixth-dyad,single-tone,up-3rd,77
+Lydian,third-or-sixth-dyad,single-tone,up-5th (down-4th),2
+Lydian,third-or-sixth-dyad,third-or-sixth-dyad,down-2nd,315
+Lydian,third-or-sixth-dyad,third-or-sixth-dyad,down-3rd,88
+Lydian,third-or-sixth-dyad,third-or-sixth-dyad,down-5th (up-4th),133
+Lydian,third-or-sixth-dyad,third-or-sixth-dyad,tritone,17
+Lydian,third-or-sixth-dyad,third-or-sixth-dyad,up-2nd,308
+Lydian,third-or-sixth-dyad,third-or-sixth-dyad,up-3rd,28
+Lydian,third-or-sixth-dyad,third-or-sixth-dyad,up-5th (down-4th),48
+Lydian,third-or-sixth-dyad,triad-or-larger,down-2nd,724
+Lydian,third-or-sixth-dyad,triad-or-larger,down-3rd,398
+Lydian,third-or-sixth-dyad,triad-or-larger,down-5th (up-4th),549
+Lydian,third-or-sixth-dyad,triad-or-larger,same-root,763
+Lydian,third-or-sixth-dyad,triad-or-larger,tritone,26
+Lydian,third-or-sixth-dyad,triad-or-larger,up-2nd,366
+Lydian,third-or-sixth-dyad,triad-or-larger,up-3rd,274
+Lydian,third-or-sixth-dyad,triad-or-larger,up-5th (down-4th),242
+Lydian,third-or-sixth-dyad,tritone-dyad,no-root,24
+Lydian,triad-or-larger,fifth-dyad,down-2nd,6
+Lydian,triad-or-larger,fifth-dyad,down-3rd,10
+Lydian,triad-or-larger,fifth-dyad,down-5th (up-4th),34
+Lydian,triad-or-larger,fifth-dyad,same-root,370
+Lydian,triad-or-larger,fifth-dyad,up-2nd,11
+Lydian,triad-or-larger,fifth-dyad,up-3rd,7
+Lydian,triad-or-larger,fifth-dyad,up-5th (down-4th),33
+Lydian,triad-or-larger,fourth-dyad,down-2nd,14
+Lydian,triad-or-larger,fourth-dyad,down-3rd,31
+Lydian,triad-or-larger,fourth-dyad,down-5th (up-4th),128
+Lydian,triad-or-larger,fourth-dyad,same-root,577
+Lydian,triad-or-larger,fourth-dyad,tritone,2
+Lydian,triad-or-larger,fourth-dyad,up-2nd,27
+Lydian,triad-or-larger,fourth-dyad,up-3rd,17
+Lydian,triad-or-larger,fourth-dyad,up-5th (down-4th),27
+Lydian,triad-or-larger,second-or-seventh-dyad,down-2nd,1
+Lydian,triad-or-larger,second-or-seventh-dyad,down-3rd,1
+Lydian,triad-or-larger,second-or-seventh-dyad,same-root,1
+Lydian,triad-or-larger,second-or-seventh-dyad,up-2nd,14
+Lydian,triad-or-larger,second-or-seventh-dyad,up-3rd,1
+Lydian,triad-or-larger,single-tone,down-2nd,1
+Lydian,triad-or-larger,single-tone,down-3rd,6
+Lydian,triad-or-larger,single-tone,down-5th (up-4th),38
+Lydian,triad-or-larger,single-tone,same-root,132
+Lydian,triad-or-larger,single-tone,up-2nd,5
+Lydian,triad-or-larger,single-tone,up-3rd,24
+Lydian,triad-or-larger,single-tone,up-5th (down-4th),9
+Lydian,triad-or-larger,third-or-sixth-dyad,down-2nd,265
+Lydian,triad-or-larger,third-or-sixth-dyad,down-3rd,332
+Lydian,triad-or-larger,third-or-sixth-dyad,down-5th (up-4th),350
+Lydian,triad-or-larger,third-or-sixth-dyad,same-root,955
+Lydian,triad-or-larger,third-or-sixth-dyad,tritone,30
+Lydian,triad-or-larger,third-or-sixth-dyad,up-2nd,922
+Lydian,triad-or-larger,third-or-sixth-dyad,up-3rd,196
+Lydian,triad-or-larger,third-or-sixth-dyad,up-5th (down-4th),319
+Lydian,triad-or-larger,triad-or-larger,down-2nd,1470
+Lydian,triad-or-larger,triad-or-larger,down-3rd,1882
+Lydian,triad-or-larger,triad-or-larger,down-5th (up-4th),3652
+Lydian,triad-or-larger,triad-or-larger,same-root,1999
+Lydian,triad-or-larger,triad-or-larger,tritone,50
+Lydian,triad-or-larger,triad-or-larger,up-2nd,1838
+Lydian,triad-or-larger,triad-or-larger,up-3rd,1503
+Lydian,triad-or-larger,triad-or-larger,up-5th (down-4th),2652
+Lydian,triad-or-larger,tritone-dyad,no-root,9
+Lydian,tritone-dyad,fourth-dyad,no-root,6
+Lydian,tritone-dyad,third-or-sixth-dyad,no-root,16
+Lydian,tritone-dyad,triad-or-larger,no-root,18
+Mixolydian,fifth-dyad,fifth-dyad,down-3rd,1
+Mixolydian,fifth-dyad,fifth-dyad,up-2nd,1
+Mixolydian,fifth-dyad,fifth-dyad,up-3rd,1
+Mixolydian,fifth-dyad,fourth-dyad,down-3rd,2
+Mixolydian,fifth-dyad,fourth-dyad,down-5th (up-4th),62
+Mixolydian,fifth-dyad,fourth-dyad,up-5th (down-4th),36
+Mixolydian,fifth-dyad,second-or-seventh-dyad,tritone,2
+Mixolydian,fifth-dyad,single-tone,down-2nd,6
+Mixolydian,fifth-dyad,single-tone,down-3rd,5
+Mixolydian,fifth-dyad,single-tone,down-5th (up-4th),8
+Mixolydian,fifth-dyad,single-tone,same-root,44
+Mixolydian,fifth-dyad,single-tone,up-2nd,2
+Mixolydian,fifth-dyad,single-tone,up-5th (down-4th),6
+Mixolydian,fifth-dyad,third-or-sixth-dyad,down-2nd,23
+Mixolydian,fifth-dyad,third-or-sixth-dyad,down-3rd,176
+Mixolydian,fifth-dyad,third-or-sixth-dyad,down-5th (up-4th),50
+Mixolydian,fifth-dyad,third-or-sixth-dyad,same-root,108
+Mixolydian,fifth-dyad,third-or-sixth-dyad,tritone,2
+Mixolydian,fifth-dyad,third-or-sixth-dyad,up-2nd,100
+Mixolydian,fifth-dyad,third-or-sixth-dyad,up-3rd,35
+Mixolydian,fifth-dyad,third-or-sixth-dyad,up-5th (down-4th),172
+Mixolydian,fifth-dyad,triad-or-larger,down-2nd,61
+Mixolydian,fifth-dyad,triad-or-larger,down-3rd,45
+Mixolydian,fifth-dyad,triad-or-larger,down-5th (up-4th),141
+Mixolydian,fifth-dyad,triad-or-larger,same-root,773
+Mixolydian,fifth-dyad,triad-or-larger,tritone,13
+Mixolydian,fifth-dyad,triad-or-larger,up-2nd,131
+Mixolydian,fifth-dyad,triad-or-larger,up-3rd,37
+Mixolydian,fifth-dyad,triad-or-larger,up-5th (down-4th),198
+Mixolydian,fifth-dyad,tritone-dyad,no-root,1
+Mixolydian,fourth-dyad,fifth-dyad,down-3rd,7
+Mixolydian,fourth-dyad,fifth-dyad,down-5th (up-4th),52
+Mixolydian,fourth-dyad,fifth-dyad,up-3rd,1
+Mixolydian,fourth-dyad,fifth-dyad,up-5th (down-4th),49
+Mixolydian,fourth-dyad,fourth-dyad,down-2nd,3
+Mixolydian,fourth-dyad,fourth-dyad,down-3rd,1
+Mixolydian,fourth-dyad,fourth-dyad,down-5th (up-4th),6
+Mixolydian,fourth-dyad,fourth-dyad,up-2nd,1
+Mixolydian,fourth-dyad,fourth-dyad,up-3rd,1
+Mixolydian,fourth-dyad,fourth-dyad,up-5th (down-4th),4
+Mixolydian,fourth-dyad,second-or-seventh-dyad,up-2nd,1
+Mixolydian,fourth-dyad,single-tone,down-2nd,4
+Mixolydian,fourth-dyad,single-tone,down-3rd,14
+Mixolydian,fourth-dyad,single-tone,down-5th (up-4th),6
+Mixolydian,fourth-dyad,single-tone,same-root,67
+Mixolydian,fourth-dyad,single-tone,up-3rd,2
+Mixolydian,fourth-dyad,single-tone,up-5th (down-4th),13
+Mixolydian,fourth-dyad,third-or-sixth-dyad,down-2nd,27
+Mixolydian,fourth-dyad,third-or-sixth-dyad,down-3rd,210
+Mixolydian,fourth-dyad,third-or-sixth-dyad,down-5th (up-4th),55
+Mixolydian,fourth-dyad,third-or-sixth-dyad,same-root,198
+Mixolydian,fourth-dyad,third-or-sixth-dyad,tritone,17
+Mixolydian,fourth-dyad,third-or-sixth-dyad,up-2nd,155
+Mixolydian,fourth-dyad,third-or-sixth-dyad,up-3rd,58
+Mixolydian,fourth-dyad,third-or-sixth-dyad,up-5th (down-4th),253
+Mixolydian,fourth-dyad,triad-or-larger,down-2nd,51
+Mixolydian,fourth-dyad,triad-or-larger,down-3rd,78
+Mixolydian,fourth-dyad,triad-or-larger,down-5th (up-4th),213
+Mixolydian,fourth-dyad,triad-or-larger,same-root,826
+Mixolydian,fourth-dyad,triad-or-larger,tritone,17
+Mixolydian,fourth-dyad,triad-or-larger,up-2nd,115
+Mixolydian,fourth-dyad,triad-or-larger,up-3rd,27
+Mixolydian,fourth-dyad,triad-or-larger,up-5th (down-4th),227
+Mixolydian,fourth-dyad,tritone-dyad,no-root,21
+Mixolydian,second-or-seventh-dyad,fifth-dyad,down-2nd,1
+Mixolydian,second-or-seventh-dyad,fifth-dyad,same-root,2
+Mixolydian,second-or-seventh-dyad,fourth-dyad,down-2nd,2
+Mixolydian,second-or-seventh-dyad,fourth-dyad,same-root,2
+Mixolydian,second-or-seventh-dyad,single-tone,down-2nd,100
+Mixolydian,second-or-seventh-dyad,single-tone,same-root,28
+Mixolydian,second-or-seventh-dyad,third-or-sixth-dyad,down-2nd,167
+Mixolydian,second-or-seventh-dyad,third-or-sixth-dyad,down-3rd,36
+Mixolydian,second-or-seventh-dyad,third-or-sixth-dyad,same-root,5
+Mixolydian,second-or-seventh-dyad,third-or-sixth-dyad,up-5th (down-4th),2
+Mixolydian,second-or-seventh-dyad,triad-or-larger,down-2nd,76
+Mixolydian,second-or-seventh-dyad,triad-or-larger,down-3rd,1
+Mixolydian,second-or-seventh-dyad,triad-or-larger,down-5th (up-4th),7
+Mixolydian,second-or-seventh-dyad,triad-or-larger,same-root,5
+Mixolydian,second-or-seventh-dyad,triad-or-larger,tritone,1
+Mixolydian,second-or-seventh-dyad,triad-or-larger,up-3rd,1
+Mixolydian,second-or-seventh-dyad,triad-or-larger,up-5th (down-4th),19
+Mixolydian,second-or-seventh-dyad,tritone-dyad,no-root,1
+Mixolydian,single-tone,fifth-dyad,down-2nd,8
+Mixolydian,single-tone,fifth-dyad,down-3rd,4
+Mixolydian,single-tone,fifth-dyad,down-5th (up-4th),40
+Mixolydian,single-tone,fifth-dyad,same-root,92
+Mixolydian,single-tone,fifth-dyad,up-2nd,8
+Mixolydian,single-tone,fifth-dyad,up-3rd,8
+Mixolydian,single-tone,fifth-dyad,up-5th (down-4th),5
+Mixolydian,single-tone,fourth-dyad,down-2nd,13
+Mixolydian,single-tone,fourth-dyad,down-3rd,2
+Mixolydian,single-tone,fourth-dyad,down-5th (up-4th),66
+Mixolydian,single-tone,fourth-dyad,same-root,120
+Mixolydian,single-tone,fourth-dyad,tritone,1
+Mixolydian,single-tone,fourth-dyad,up-2nd,17
+Mixolydian,single-tone,fourth-dyad,up-3rd,16
+Mixolydian,single-tone,fourth-dyad,up-5th (down-4th),5
+Mixolydian,single-tone,second-or-seventh-dyad,same-root,30
+Mixolydian,single-tone,second-or-seventh-dyad,up-2nd,68
+Mixolydian,single-tone,second-or-seventh-dyad,up-3rd,1
+Mixolydian,single-tone,single-tone,down-2nd,45
+Mixolydian,single-tone,single-tone,down-3rd,16
+Mixolydian,single-tone,single-tone,down-5th (up-4th),26
+Mixolydian,single-tone,single-tone,up-2nd,66
+Mixolydian,single-tone,single-tone,up-3rd,17
+Mixolydian,single-tone,single-tone,up-5th (down-4th),23
+Mixolydian,single-tone,third-or-sixth-dyad,down-2nd,207
+Mixolydian,single-tone,third-or-sixth-dyad,down-3rd,136
+Mixolydian,single-tone,third-or-sixth-dyad,down-5th (up-4th),30
+Mixolydian,single-tone,third-or-sixth-dyad,same-root,486
+Mixolydian,single-tone,third-or-sixth-dyad,tritone,3
+Mixolydian,single-tone,third-or-sixth-dyad,up-2nd,35
+Mixolydian,single-tone,third-or-sixth-dyad,up-3rd,45
+Mixolydian,single-tone,third-or-sixth-dyad,up-5th (down-4th),43
+Mixolydian,single-tone,triad-or-larger,down-2nd,35
+Mixolydian,single-tone,triad-or-larger,down-3rd,71
+Mixolydian,single-tone,triad-or-larger,down-5th (up-4th),62
+Mixolydian,single-tone,triad-or-larger,same-root,425
+Mixolydian,single-tone,triad-or-larger,up-2nd,13
+Mixolydian,single-tone,triad-or-larger,up-3rd,22
+Mixolydian,single-tone,triad-or-larger,up-5th (down-4th),87
+Mixolydian,single-tone,tritone-dyad,no-root,3
+Mixolydian,third-or-sixth-dyad,fifth-dyad,down-2nd,46
+Mixolydian,third-or-sixth-dyad,fifth-dyad,down-3rd,43
+Mixolydian,third-or-sixth-dyad,fifth-dyad,down-5th (up-4th),209
+Mixolydian,third-or-sixth-dyad,fifth-dyad,same-root,55
+Mixolydian,third-or-sixth-dyad,fifth-dyad,tritone,1
+Mixolydian,third-or-sixth-dyad,fifth-dyad,up-2nd,16
+Mixolydian,third-or-sixth-dyad,fifth-dyad,up-3rd,268
+Mixolydian,third-or-sixth-dyad,fifth-dyad,up-5th (down-4th),2
+Mixolydian,third-or-sixth-dyad,fourth-dyad,down-2nd,67
+Mixolydian,third-or-sixth-dyad,fourth-dyad,down-3rd,53
+Mixolydian,third-or-sixth-dyad,fourth-dyad,down-5th (up-4th),333
+Mixolydian,third-or-sixth-dyad,fourth-dyad,same-root,82
+Mixolydian,third-or-sixth-dyad,fourth-dyad,tritone,4
+Mixolydian,third-or-sixth-dyad,fourth-dyad,up-2nd,16
+Mixolydian,third-or-sixth-dyad,fourth-dyad,up-3rd,355
+Mixolydian,third-or-sixth-dyad,fourth-dyad,up-5th (down-4th),13
+Mixolydian,third-or-sixth-dyad,second-or-seventh-dyad,down-2nd,5
+Mixolydian,third-or-sixth-dyad,second-or-seventh-dyad,same-root,6
+Mixolydian,third-or-sixth-dyad,second-or-seventh-dyad,up-2nd,249
+Mixolydian,third-or-sixth-dyad,second-or-seventh-dyad,up-3rd,46
+Mixolydian,third-or-sixth-dyad,single-tone,down-2nd,10
+Mixolydian,third-or-sixth-dyad,single-tone,down-3rd,15
+Mixolydian,third-or-sixth-dyad,single-tone,down-5th (up-4th),36
+Mixolydian,third-or-sixth-dyad,single-tone,same-root,743
+Mixolydian,third-or-sixth-dyad,single-tone,up-2nd,123
+Mixolydian,third-or-sixth-dyad,single-tone,up-3rd,192
+Mixolydian,third-or-sixth-dyad,single-tone,up-5th (down-4th),4
+Mixolydian,third-or-sixth-dyad,third-or-sixth-dyad,down-2nd,853
+Mixolydian,third-or-sixth-dyad,third-or-sixth-dyad,down-3rd,196
+Mixolydian,third-or-sixth-dyad,third-or-sixth-dyad,down-5th (up-4th),350
+Mixolydian,third-or-sixth-dyad,third-or-sixth-dyad,tritone,97
+Mixolydian,third-or-sixth-dyad,third-or-sixth-dyad,up-2nd,965
+Mixolydian,third-or-sixth-dyad,third-or-sixth-dyad,up-3rd,100
+Mixolydian,third-or-sixth-dyad,third-or-sixth-dyad,up-5th (down-4th),116
+Mixolydian,third-or-sixth-dyad,triad-or-larger,down-2nd,1237
+Mixolydian,third-or-sixth-dyad,triad-or-larger,down-3rd,686
+Mixolydian,third-or-sixth-dyad,triad-or-larger,down-5th (up-4th),1079
+Mixolydian,third-or-sixth-dyad,triad-or-larger,same-root,1677
+Mixolydian,third-or-sixth-dyad,triad-or-larger,tritone,34
+Mixolydian,third-or-sixth-dyad,triad-or-larger,up-2nd,656
+Mixolydian,third-or-sixth-dyad,triad-or-larger,up-3rd,610
+Mixolydian,third-or-sixth-dyad,triad-or-larger,up-5th (down-4th),662
+Mixolydian,third-or-sixth-dyad,tritone-dyad,no-root,56
+Mixolydian,triad-or-larger,fifth-dyad,down-2nd,20
+Mixolydian,triad-or-larger,fifth-dyad,down-3rd,35
+Mixolydian,triad-or-larger,fifth-dyad,down-5th (up-4th),142
+Mixolydian,triad-or-larger,fifth-dyad,same-root,991
+Mixolydian,triad-or-larger,fifth-dyad,up-2nd,46
+Mixolydian,triad-or-larger,fifth-dyad,up-3rd,13
+Mixolydian,triad-or-larger,fifth-dyad,up-5th (down-4th),69
+Mixolydian,triad-or-larger,fourth-dyad,down-2nd,17
+Mixolydian,triad-or-larger,fourth-dyad,down-3rd,37
+Mixolydian,triad-or-larger,fourth-dyad,down-5th (up-4th),246
+Mixolydian,triad-or-larger,fourth-dyad,same-root,1014
+Mixolydian,triad-or-larger,fourth-dyad,tritone,1
+Mixolydian,triad-or-larger,fourth-dyad,up-2nd,42
+Mixolydian,triad-or-larger,fourth-dyad,up-3rd,27
+Mixolydian,triad-or-larger,fourth-dyad,up-5th (down-4th),120
+Mixolydian,triad-or-larger,second-or-seventh-dyad,down-2nd,7
+Mixolydian,triad-or-larger,second-or-seventh-dyad,down-5th (up-4th),1
+Mixolydian,triad-or-larger,second-or-seventh-dyad,same-root,2
+Mixolydian,triad-or-larger,second-or-seventh-dyad,tritone,1
+Mixolydian,triad-or-larger,second-or-seventh-dyad,up-2nd,30
+Mixolydian,triad-or-larger,second-or-seventh-dyad,up-3rd,4
+Mixolydian,triad-or-larger,second-or-seventh-dyad,up-5th (down-4th),3
+Mixolydian,triad-or-larger,single-tone,down-2nd,8
+Mixolydian,triad-or-larger,single-tone,down-3rd,7
+Mixolydian,triad-or-larger,single-tone,down-5th (up-4th),129
+Mixolydian,triad-or-larger,single-tone,same-root,315
+Mixolydian,triad-or-larger,single-tone,tritone,1
+Mixolydian,triad-or-larger,single-tone,up-2nd,23
+Mixolydian,triad-or-larger,single-tone,up-3rd,39
+Mixolydian,triad-or-larger,single-tone,up-5th (down-4th),33
+Mixolydian,triad-or-larger,third-or-sixth-dyad,down-2nd,461
+Mixolydian,triad-or-larger,third-or-sixth-dyad,down-3rd,722
+Mixolydian,triad-or-larger,third-or-sixth-dyad,down-5th (up-4th),946
+Mixolydian,triad-or-larger,third-or-sixth-dyad,same-root,1707
+Mixolydian,triad-or-larger,third-or-sixth-dyad,tritone,50
+Mixolydian,triad-or-larger,third-or-sixth-dyad,up-2nd,1902
+Mixolydian,triad-or-larger,third-or-sixth-dyad,up-3rd,392
+Mixolydian,triad-or-larger,third-or-sixth-dyad,up-5th (down-4th),647
+Mixolydian,triad-or-larger,triad-or-larger,down-2nd,2690
+Mixolydian,triad-or-larger,triad-or-larger,down-3rd,3132
+Mixolydian,triad-or-larger,triad-or-larger,down-5th (up-4th),7048
+Mixolydian,triad-or-larger,triad-or-larger,same-root,4301
+Mixolydian,triad-or-larger,triad-or-larger,tritone,161
+Mixolydian,triad-or-larger,triad-or-larger,up-2nd,3509
+Mixolydian,triad-or-larger,triad-or-larger,up-3rd,2767
+Mixolydian,triad-or-larger,triad-or-larger,up-5th (down-4th),5195
+Mixolydian,triad-or-larger,tritone-dyad,no-root,22
+Mixolydian,tritone-dyad,fifth-dyad,no-root,2
+Mixolydian,tritone-dyad,fourth-dyad,no-root,9
+Mixolydian,tritone-dyad,single-tone,no-root,3
+Mixolydian,tritone-dyad,third-or-sixth-dyad,no-root,47
+Mixolydian,tritone-dyad,triad-or-larger,no-root,43
+Phrygian,fifth-dyad,fifth-dyad,down-3rd,1
+Phrygian,fifth-dyad,fourth-dyad,down-5th (up-4th),17
+Phrygian,fifth-dyad,fourth-dyad,up-5th (down-4th),10
+Phrygian,fifth-dyad,second-or-seventh-dyad,up-2nd,1
+Phrygian,fifth-dyad,single-tone,down-2nd,1
+Phrygian,fifth-dyad,single-tone,same-root,13
+Phrygian,fifth-dyad,third-or-sixth-dyad,down-2nd,3
+Phrygian,fifth-dyad,third-or-sixth-dyad,down-3rd,36
+Phrygian,fifth-dyad,third-or-sixth-dyad,down-5th (up-4th),11
+Phrygian,fifth-dyad,third-or-sixth-dyad,same-root,28
+Phrygian,fifth-dyad,third-or-sixth-dyad,tritone,1
+Phrygian,fifth-dyad,third-or-sixth-dyad,up-2nd,42
+Phrygian,fifth-dyad,third-or-sixth-dyad,up-3rd,14
+Phrygian,fifth-dyad,third-or-sixth-dyad,up-5th (down-4th),50
+Phrygian,fifth-dyad,triad-or-larger,down-2nd,23
+Phrygian,fifth-dyad,triad-or-larger,down-3rd,27
+Phrygian,fifth-dyad,triad-or-larger,down-5th (up-4th),42
+Phrygian,fifth-dyad,triad-or-larger,same-root,214
+Phrygian,fifth-dyad,triad-or-larger,tritone,6
+Phrygian,fifth-dyad,triad-or-larger,up-2nd,32
+Phrygian,fifth-dyad,triad-or-larger,up-3rd,16
+Phrygian,fifth-dyad,triad-or-larger,up-5th (down-4th),61
+Phrygian,fifth-dyad,tritone-dyad,no-root,2
+Phrygian,fourth-dyad,fifth-dyad,down-2nd,1
+Phrygian,fourth-dyad,fifth-dyad,down-3rd,3
+Phrygian,fourth-dyad,fifth-dyad,down-5th (up-4th),16
+Phrygian,fourth-dyad,fifth-dyad,up-5th (down-4th),9
+Phrygian,fourth-dyad,fourth-dyad,down-2nd,1
+Phrygian,fourth-dyad,single-tone,down-3rd,1
+Phrygian,fourth-dyad,single-tone,down-5th (up-4th),1
+Phrygian,fourth-dyad,single-tone,same-root,13
+Phrygian,fourth-dyad,single-tone,up-3rd,1
+Phrygian,fourth-dyad,single-tone,up-5th (down-4th),5
+Phrygian,fourth-dyad,third-or-sixth-dyad,down-2nd,9
+Phrygian,fourth-dyad,third-or-sixth-dyad,down-3rd,30
+Phrygian,fourth-dyad,third-or-sixth-dyad,down-5th (up-4th),8
+Phrygian,fourth-dyad,third-or-sixth-dyad,same-root,24
+Phrygian,fourth-dyad,third-or-sixth-dyad,up-2nd,34
+Phrygian,fourth-dyad,third-or-sixth-dyad,up-3rd,14
+Phrygian,fourth-dyad,third-or-sixth-dyad,up-5th (down-4th),48
+Phrygian,fourth-dyad,triad-or-larger,down-2nd,17
+Phrygian,fourth-dyad,triad-or-larger,down-3rd,20
+Phrygian,fourth-dyad,triad-or-larger,down-5th (up-4th),48
+Phrygian,fourth-dyad,triad-or-larger,same-root,233
+Phrygian,fourth-dyad,triad-or-larger,up-2nd,27
+Phrygian,fourth-dyad,triad-or-larger,up-3rd,6
+Phrygian,fourth-dyad,triad-or-larger,up-5th (down-4th),76
+Phrygian,fourth-dyad,tritone-dyad,no-root,3
+Phrygian,second-or-seventh-dyad,fifth-dyad,down-2nd,1
+Phrygian,second-or-seventh-dyad,fourth-dyad,up-3rd,1
+Phrygian,second-or-seventh-dyad,single-tone,down-2nd,10
+Phrygian,second-or-seventh-dyad,single-tone,same-root,4
+Phrygian,second-or-seventh-dyad,third-or-sixth-dyad,down-2nd,24
+Phrygian,second-or-seventh-dyad,third-or-sixth-dyad,down-3rd,4
+Phrygian,second-or-seventh-dyad,third-or-sixth-dyad,same-root,1
+Phrygian,second-or-seventh-dyad,third-or-sixth-dyad,up-5th (down-4th),1
+Phrygian,second-or-seventh-dyad,triad-or-larger,down-2nd,9
+Phrygian,second-or-seventh-dyad,triad-or-larger,down-3rd,3
+Phrygian,second-or-seventh-dyad,triad-or-larger,down-5th (up-4th),2
+Phrygian,second-or-seventh-dyad,triad-or-larger,tritone,1
+Phrygian,second-or-seventh-dyad,triad-or-larger,up-5th (down-4th),8
+Phrygian,single-tone,fifth-dyad,down-2nd,4
+Phrygian,single-tone,fifth-dyad,down-5th (up-4th),7
+Phrygian,single-tone,fifth-dyad,same-root,25
+Phrygian,single-tone,fifth-dyad,up-2nd,1
+Phrygian,single-tone,fifth-dyad,up-3rd,5
+Phrygian,single-tone,fifth-dyad,up-5th (down-4th),1
+Phrygian,single-tone,fourth-dyad,down-2nd,1
+Phrygian,single-tone,fourth-dyad,down-5th (up-4th),2
+Phrygian,single-tone,fourth-dyad,same-root,29
+Phrygian,single-tone,fourth-dyad,tritone,2
+Phrygian,single-tone,fourth-dyad,up-2nd,4
+Phrygian,single-tone,fourth-dyad,up-3rd,4
+Phrygian,single-tone,fourth-dyad,up-5th (down-4th),4
+Phrygian,single-tone,second-or-seventh-dyad,same-root,6
+Phrygian,single-tone,second-or-seventh-dyad,up-2nd,10
+Phrygian,single-tone,single-tone,down-2nd,27
+Phrygian,single-tone,single-tone,down-3rd,5
+Phrygian,single-tone,single-tone,down-5th (up-4th),3
+Phrygian,single-tone,single-tone,up-2nd,25
+Phrygian,single-tone,single-tone,up-3rd,13
+Phrygian,single-tone,single-tone,up-5th (down-4th),4
+Phrygian,single-tone,third-or-sixth-dyad,down-2nd,27
+Phrygian,single-tone,third-or-sixth-dyad,down-3rd,36
+Phrygian,single-tone,third-or-sixth-dyad,down-5th (up-4th),6
+Phrygian,single-tone,third-or-sixth-dyad,same-root,111
+Phrygian,single-tone,third-or-sixth-dyad,up-2nd,10
+Phrygian,single-tone,third-or-sixth-dyad,up-3rd,15
+Phrygian,single-tone,third-or-sixth-dyad,up-5th (down-4th),9
+Phrygian,single-tone,triad-or-larger,down-2nd,8
+Phrygian,single-tone,triad-or-larger,down-3rd,14
+Phrygian,single-tone,triad-or-larger,down-5th (up-4th),14
+Phrygian,single-tone,triad-or-larger,same-root,108
+Phrygian,single-tone,triad-or-larger,up-2nd,1
+Phrygian,single-tone,triad-or-larger,up-3rd,14
+Phrygian,single-tone,triad-or-larger,up-5th (down-4th),11
+Phrygian,third-or-sixth-dyad,fifth-dyad,down-2nd,12
+Phrygian,third-or-sixth-dyad,fifth-dyad,down-3rd,13
+Phrygian,third-or-sixth-dyad,fifth-dyad,down-5th (up-4th),46
+Phrygian,third-or-sixth-dyad,fifth-dyad,same-root,10
+Phrygian,third-or-sixth-dyad,fifth-dyad,up-2nd,1
+Phrygian,third-or-sixth-dyad,fifth-dyad,up-3rd,75
+Phrygian,third-or-sixth-dyad,fifth-dyad,up-5th (down-4th),3
+Phrygian,third-or-sixth-dyad,fourth-dyad,down-2nd,9
+Phrygian,third-or-sixth-dyad,fourth-dyad,down-3rd,10
+Phrygian,third-or-sixth-dyad,fourth-dyad,down-5th (up-4th),61
+Phrygian,third-or-sixth-dyad,fourth-dyad,same-root,17
+Phrygian,third-or-sixth-dyad,fourth-dyad,up-2nd,8
+Phrygian,third-or-sixth-dyad,fourth-dyad,up-3rd,58
+Phrygian,third-or-sixth-dyad,fourth-dyad,up-5th (down-4th),1
+Phrygian,third-or-sixth-dyad,second-or-seventh-dyad,same-root,5
+Phrygian,third-or-sixth-dyad,second-or-seventh-dyad,up-2nd,34
+Phrygian,third-or-sixth-dyad,second-or-seventh-dyad,up-3rd,7
+Phrygian,third-or-sixth-dyad,single-tone,down-2nd,1
+Phrygian,third-or-sixth-dyad,single-tone,down-3rd,1
+Phrygian,third-or-sixth-dyad,single-tone,down-5th (up-4th),8
+Phrygian,third-or-sixth-dyad,single-tone,same-root,166
+Phrygian,third-or-sixth-dyad,single-tone,up-2nd,35
+Phrygian,third-or-sixth-dyad,single-tone,up-3rd,40
+Phrygian,third-or-sixth-dyad,third-or-sixth-dyad,down-2nd,142
+Phrygian,third-or-sixth-dyad,third-or-sixth-dyad,down-3rd,77
+Phrygian,third-or-sixth-dyad,third-or-sixth-dyad,down-5th (up-4th),76
+Phrygian,third-or-sixth-dyad,third-or-sixth-dyad,tritone,19
+Phrygian,third-or-sixth-dyad,third-or-sixth-dyad,up-2nd,163
+Phrygian,third-or-sixth-dyad,third-or-sixth-dyad,up-3rd,24
+Phrygian,third-or-sixth-dyad,third-or-sixth-dyad,up-5th (down-4th),24
+Phrygian,third-or-sixth-dyad,triad-or-larger,down-2nd,389
+Phrygian,third-or-sixth-dyad,triad-or-larger,down-3rd,211
+Phrygian,third-or-sixth-dyad,triad-or-larger,down-5th (up-4th),242
+Phrygian,third-or-sixth-dyad,triad-or-larger,same-root,441
+Phrygian,third-or-sixth-dyad,triad-or-larger,tritone,7
+Phrygian,third-or-sixth-dyad,triad-or-larger,up-2nd,159
+Phrygian,third-or-sixth-dyad,triad-or-larger,up-3rd,173
+Phrygian,third-or-sixth-dyad,triad-or-larger,up-5th (down-4th),156
+Phrygian,third-or-sixth-dyad,tritone-dyad,no-root,9
+Phrygian,triad-or-larger,fifth-dyad,down-2nd,7
+Phrygian,triad-or-larger,fifth-dyad,down-3rd,24
+Phrygian,triad-or-larger,fifth-dyad,down-5th (up-4th),43
+Phrygian,triad-or-larger,fifth-dyad,same-root,289
+Phrygian,triad-or-larger,fifth-dyad,up-2nd,15
+Phrygian,triad-or-larger,fifth-dyad,up-3rd,10
+Phrygian,triad-or-larger,fifth-dyad,up-5th (down-4th),24
+Phrygian,triad-or-larger,fourth-dyad,down-2nd,6
+Phrygian,triad-or-larger,fourth-dyad,down-3rd,8
+Phrygian,triad-or-larger,fourth-dyad,down-5th (up-4th),60
+Phrygian,triad-or-larger,fourth-dyad,same-root,288
+Phrygian,triad-or-larger,fourth-dyad,up-2nd,15
+Phrygian,triad-or-larger,fourth-dyad,up-3rd,8
+Phrygian,triad-or-larger,fourth-dyad,up-5th (down-4th),23
+Phrygian,triad-or-larger,second-or-seventh-dyad,up-2nd,6
+Phrygian,triad-or-larger,single-tone,down-2nd,3
+Phrygian,triad-or-larger,single-tone,down-3rd,3
+Phrygian,triad-or-larger,single-tone,down-5th (up-4th),24
+Phrygian,triad-or-larger,single-tone,same-root,61
+Phrygian,triad-or-larger,single-tone,up-2nd,2
+Phrygian,triad-or-larger,single-tone,up-3rd,6
+Phrygian,triad-or-larger,single-tone,up-5th (down-4th),8
+Phrygian,triad-or-larger,third-or-sixth-dyad,down-2nd,133
+Phrygian,triad-or-larger,third-or-sixth-dyad,down-3rd,175
+Phrygian,triad-or-larger,third-or-sixth-dyad,down-5th (up-4th),199
+Phrygian,triad-or-larger,third-or-sixth-dyad,same-root,505
+Phrygian,triad-or-larger,third-or-sixth-dyad,tritone,4
+Phrygian,triad-or-larger,third-or-sixth-dyad,up-2nd,529
+Phrygian,triad-or-larger,third-or-sixth-dyad,up-3rd,120
+Phrygian,triad-or-larger,third-or-sixth-dyad,up-5th (down-4th),136
+Phrygian,triad-or-larger,triad-or-larger,down-2nd,979
+Phrygian,triad-or-larger,triad-or-larger,down-3rd,981
+Phrygian,triad-or-larger,triad-or-larger,down-5th (up-4th),1955
+Phrygian,triad-or-larger,triad-or-larger,same-root,1373
+Phrygian,triad-or-larger,triad-or-larger,tritone,41
+Phrygian,triad-or-larger,triad-or-larger,up-2nd,1215
+Phrygian,triad-or-larger,triad-or-larger,up-3rd,957
+Phrygian,triad-or-larger,triad-or-larger,up-5th (down-4th),1659
+Phrygian,triad-or-larger,tritone-dyad,no-root,10
+Phrygian,tritone-dyad,fourth-dyad,no-root,1
+Phrygian,tritone-dyad,third-or-sixth-dyad,no-root,10
+Phrygian,tritone-dyad,triad-or-larger,no-root,13
+unclassified,fifth-dyad,single-tone,same-root,1
+unclassified,fifth-dyad,third-or-sixth-dyad,same-root,5
+unclassified,fifth-dyad,triad-or-larger,down-5th (up-4th),1
+unclassified,fifth-dyad,triad-or-larger,same-root,7
+unclassified,fifth-dyad,triad-or-larger,up-2nd,5
+unclassified,fifth-dyad,triad-or-larger,up-5th (down-4th),2
+unclassified,fifth-dyad,tritone-dyad,no-root,1
+unclassified,fourth-dyad,third-or-sixth-dyad,down-3rd,2
+unclassified,fourth-dyad,third-or-sixth-dyad,up-3rd,1
+unclassified,fourth-dyad,third-or-sixth-dyad,up-5th (down-4th),1
+unclassified,fourth-dyad,triad-or-larger,down-2nd,1
+unclassified,fourth-dyad,triad-or-larger,down-3rd,3
+unclassified,fourth-dyad,triad-or-larger,down-5th (up-4th),2
+unclassified,fourth-dyad,triad-or-larger,same-root,6
+unclassified,fourth-dyad,triad-or-larger,up-3rd,1
+unclassified,fourth-dyad,triad-or-larger,up-5th (down-4th),5
+unclassified,second-or-seventh-dyad,third-or-sixth-dyad,down-2nd,1
+unclassified,single-tone,fifth-dyad,same-root,1
+unclassified,single-tone,third-or-sixth-dyad,down-3rd,1
+unclassified,single-tone,third-or-sixth-dyad,same-root,4
+unclassified,single-tone,triad-or-larger,up-5th (down-4th),1
+unclassified,third-or-sixth-dyad,fifth-dyad,down-5th (up-4th),1
+unclassified,third-or-sixth-dyad,fifth-dyad,same-root,1
+unclassified,third-or-sixth-dyad,fifth-dyad,up-2nd,1
+unclassified,third-or-sixth-dyad,fourth-dyad,down-5th (up-4th),2
+unclassified,third-or-sixth-dyad,fourth-dyad,same-root,1
+unclassified,third-or-sixth-dyad,second-or-seventh-dyad,up-2nd,1
+unclassified,third-or-sixth-dyad,single-tone,same-root,5
+unclassified,third-or-sixth-dyad,third-or-sixth-dyad,down-2nd,2
+unclassified,third-or-sixth-dyad,third-or-sixth-dyad,down-3rd,1
+unclassified,third-or-sixth-dyad,third-or-sixth-dyad,down-5th (up-4th),1
+unclassified,third-or-sixth-dyad,third-or-sixth-dyad,up-2nd,3
+unclassified,third-or-sixth-dyad,triad-or-larger,down-2nd,13
+unclassified,third-or-sixth-dyad,triad-or-larger,down-3rd,2
+unclassified,third-or-sixth-dyad,triad-or-larger,down-5th (up-4th),15
+unclassified,third-or-sixth-dyad,triad-or-larger,same-root,9
+unclassified,third-or-sixth-dyad,triad-or-larger,up-2nd,1
+unclassified,third-or-sixth-dyad,triad-or-larger,up-3rd,5
+unclassified,third-or-sixth-dyad,triad-or-larger,up-5th (down-4th),4
+unclassified,triad-or-larger,fifth-dyad,down-5th (up-4th),4
+unclassified,triad-or-larger,fifth-dyad,same-root,11
+unclassified,triad-or-larger,fifth-dyad,up-5th (down-4th),1
+unclassified,triad-or-larger,fourth-dyad,down-5th (up-4th),4
+unclassified,triad-or-larger,fourth-dyad,same-root,13
+unclassified,triad-or-larger,fourth-dyad,up-2nd,2
+unclassified,triad-or-larger,single-tone,down-5th (up-4th),1
+unclassified,triad-or-larger,third-or-sixth-dyad,down-2nd,3
+unclassified,triad-or-larger,third-or-sixth-dyad,down-3rd,1
+unclassified,triad-or-larger,third-or-sixth-dyad,down-5th (up-4th),8
+unclassified,triad-or-larger,third-or-sixth-dyad,same-root,9
+unclassified,triad-or-larger,third-or-sixth-dyad,up-2nd,19
+unclassified,triad-or-larger,third-or-sixth-dyad,up-3rd,3
+unclassified,triad-or-larger,third-or-sixth-dyad,up-5th (down-4th),3
+unclassified,triad-or-larger,triad-or-larger,down-2nd,23
+unclassified,triad-or-larger,triad-or-larger,down-3rd,29
+unclassified,triad-or-larger,triad-or-larger,down-5th (up-4th),68
+unclassified,triad-or-larger,triad-or-larger,same-root,28
+unclassified,triad-or-larger,triad-or-larger,up-2nd,31
+unclassified,triad-or-larger,triad-or-larger,up-3rd,16
+unclassified,triad-or-larger,triad-or-larger,up-5th (down-4th),43
+unclassified,tritone-dyad,triad-or-larger,no-root,1
+unknown,fifth-dyad,third-or-sixth-dyad,down-3rd,4
+unknown,fifth-dyad,third-or-sixth-dyad,up-2nd,1
+unknown,fifth-dyad,third-or-sixth-dyad,up-5th (down-4th),2
+unknown,fifth-dyad,triad-or-larger,down-5th (up-4th),2
+unknown,fifth-dyad,triad-or-larger,same-root,5
+unknown,fifth-dyad,triad-or-larger,up-2nd,1
+unknown,fifth-dyad,triad-or-larger,up-5th (down-4th),1
+unknown,fourth-dyad,fifth-dyad,up-5th (down-4th),1
+unknown,fourth-dyad,single-tone,up-5th (down-4th),1
+unknown,fourth-dyad,third-or-sixth-dyad,down-3rd,3
+unknown,fourth-dyad,third-or-sixth-dyad,up-5th (down-4th),1
+unknown,fourth-dyad,triad-or-larger,down-2nd,1
+unknown,fourth-dyad,triad-or-larger,down-3rd,1
+unknown,fourth-dyad,triad-or-larger,down-5th (up-4th),1
+unknown,fourth-dyad,triad-or-larger,same-root,11
+unknown,fourth-dyad,triad-or-larger,up-5th (down-4th),3
+unknown,single-tone,fourth-dyad,down-2nd,1
+unknown,single-tone,fourth-dyad,down-5th (up-4th),1
+unknown,single-tone,single-tone,up-2nd,1
+unknown,single-tone,third-or-sixth-dyad,same-root,2
+unknown,single-tone,third-or-sixth-dyad,up-2nd,2
+unknown,single-tone,triad-or-larger,down-5th (up-4th),1
+unknown,single-tone,triad-or-larger,same-root,6
+unknown,third-or-sixth-dyad,fifth-dyad,down-5th (up-4th),3
+unknown,third-or-sixth-dyad,fifth-dyad,up-3rd,2
+unknown,third-or-sixth-dyad,fourth-dyad,same-root,1
+unknown,third-or-sixth-dyad,fourth-dyad,up-3rd,3
+unknown,third-or-sixth-dyad,fourth-dyad,up-5th (down-4th),1
+unknown,third-or-sixth-dyad,single-tone,same-root,8
+unknown,third-or-sixth-dyad,single-tone,up-3rd,1
+unknown,third-or-sixth-dyad,third-or-sixth-dyad,down-2nd,4
+unknown,third-or-sixth-dyad,third-or-sixth-dyad,down-3rd,2
+unknown,third-or-sixth-dyad,third-or-sixth-dyad,down-5th (up-4th),3
+unknown,third-or-sixth-dyad,third-or-sixth-dyad,up-2nd,5
+unknown,third-or-sixth-dyad,third-or-sixth-dyad,up-3rd,3
+unknown,third-or-sixth-dyad,triad-or-larger,down-2nd,12
+unknown,third-or-sixth-dyad,triad-or-larger,down-3rd,8
+unknown,third-or-sixth-dyad,triad-or-larger,down-5th (up-4th),10
+unknown,third-or-sixth-dyad,triad-or-larger,same-root,13
+unknown,third-or-sixth-dyad,triad-or-larger,tritone,1
+unknown,third-or-sixth-dyad,triad-or-larger,up-2nd,3
+unknown,third-or-sixth-dyad,triad-or-larger,up-3rd,6
+unknown,third-or-sixth-dyad,triad-or-larger,up-5th (down-4th),6
+unknown,triad-or-larger,fifth-dyad,down-3rd,1
+unknown,triad-or-larger,fifth-dyad,down-5th (up-4th),1
+unknown,triad-or-larger,fifth-dyad,same-root,7
+unknown,triad-or-larger,fifth-dyad,up-2nd,1
+unknown,triad-or-larger,fourth-dyad,down-2nd,1
+unknown,triad-or-larger,fourth-dyad,down-3rd,1
+unknown,triad-or-larger,fourth-dyad,down-5th (up-4th),2
+unknown,triad-or-larger,fourth-dyad,same-root,9
+unknown,triad-or-larger,fourth-dyad,up-5th (down-4th),3
+unknown,triad-or-larger,single-tone,same-root,1
+unknown,triad-or-larger,third-or-sixth-dyad,down-2nd,2
+unknown,triad-or-larger,third-or-sixth-dyad,down-3rd,3
+unknown,triad-or-larger,third-or-sixth-dyad,down-5th (up-4th),12
+unknown,triad-or-larger,third-or-sixth-dyad,same-root,16
+unknown,triad-or-larger,third-or-sixth-dyad,up-2nd,21
+unknown,triad-or-larger,third-or-sixth-dyad,up-3rd,2
+unknown,triad-or-larger,third-or-sixth-dyad,up-5th (down-4th),7
+unknown,triad-or-larger,triad-or-larger,down-2nd,27
+unknown,triad-or-larger,triad-or-larger,down-3rd,24
+unknown,triad-or-larger,triad-or-larger,down-5th (up-4th),35
+unknown,triad-or-larger,triad-or-larger,same-root,25
+unknown,triad-or-larger,triad-or-larger,tritone,4
+unknown,triad-or-larger,triad-or-larger,up-2nd,19
+unknown,triad-or-larger,triad-or-larger,up-3rd,21
+unknown,triad-or-larger,triad-or-larger,up-5th (down-4th),27
+unknown,triad-or-larger,tritone-dyad,no-root,1
+unknown,tritone-dyad,triad-or-larger,no-root,1

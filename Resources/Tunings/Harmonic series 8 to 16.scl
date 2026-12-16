@@ -1,0 +1,14 @@
+! Harmonic series 8 to 16.scl
+!
+Harmonic series, harmonics 8 through 16. The overtones of one fundamental taken as a scale, spanning exactly one octave.
+ 
+8
+!
+ 9/8
+ 5/4
+ 11/8
+ 3/2
+ 13/8
+ 7/4
+ 15/8
+ 2/1

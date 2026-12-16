@@ -1,0 +1,37 @@
+! Quarter-comma meantone (31 notes).scl
+!
+Quarter-comma meantone carried to thirty-one notes, fifteen fifths each side of C. Vicentino's archicembalo (1555) was built on an extended meantone chain of this size. Two step sizes only, 41.06 and 34.99 cents, so it is close to but not the same as 31-tone equal temperament, whose every step is 38.71 cents; the two fifths differ by 0.20 cents.
+ 
+31
+!
+ 41.058858
+ 76.048999
+ 117.107858
+ 152.097999
+ 193.156857
+ 234.215715
+ 269.205856
+ 310.264715
+ 351.323573
+ 386.313714
+ 427.372572
+ 462.362713
+ 503.421572
+ 544.480430
+ 579.470571
+ 620.529429
+ 655.519570
+ 696.578428
+ 737.637287
+ 772.627428
+ 813.686286
+ 848.676427
+ 889.735285
+ 930.794144
+ 965.784285
+ 1006.843143
+ 1047.902001
+ 1082.892142
+ 1123.951001
+ 1158.941142
+ 2/1

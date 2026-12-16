@@ -1,0 +1,718 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.RhythmStudioWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        xmlns:help="clr-namespace:Zylafaun.Views.Help"
+        mc:Ignorable="d"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Rhythm Studio"
+        ContentMargin="0"
+        CornerButtonMode="Close"
+        Width="900"
+        AutoFitContentHeight="True"
+        WindowStartupLocation="CenterOwner">
+    <dialogs:DialogLiteWindow.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFEEEEEE" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#FF3F3F46" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#FF555555" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <!-- No local ComboBox styles: the app-wide dark ComboBox template
+             (Styles/ComboBoxStyles.xaml, same as the piano roll's Mode: box) applies. -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#FF000000" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <!-- Padding is bound through, so a button sized by its label
+                             keeps a margin between text and edge (his report
+                             2026-08-26: without the binding, Padding was ignored and
+                             auto-sized buttons collapsed to their text). -->
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF202020" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF303030" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#FF777777" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <!-- Four lanes, every one of them Auto-high: the permanent header, the
+         pseudo-tab lane, the one open input-method panel, and the bottom line.
+         The window itself takes AutoFitContentHeight, so it is exactly as tall
+         as the panel now open and the bottom line always sits directly under
+         that panel (his ruling 2026-08-21). -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- The permanent header: the rhythm display, and nothing else (ruling D214 and
+             its first amendment, 2026-08-22). Meter, Bars and Cycle used to stand on a
+             line above this lane; they now live INSIDE whichever input-method panel is
+             open, because they are an input on some tabs and an output on others. The
+             lane stays here because every input method draws its finished rhythm on it. -->
+        <Border Grid.Row="0" Background="#FF1E1E22" BorderBrush="#FF555555"
+                BorderThickness="1" Padding="12" Margin="16,16,16,12">
+            <controls:PercussionChannelLane x:Name="GeneratorLane"
+                  help:ElementExplanation.Label="Rhythm display lane"
+                  help:ElementExplanation.Text="Shows the rhythm now standing, in whichever of two readings the button at its top left is set to. Drum Map gives each clock its own row carrying just its own strikes, with the resultant — every strike of every clock — on the row below them; each row's pitch is set by the chromatic-pitch and octave drop lists above the rows, and a drum map turns that pitch into an instrument. Indefinite Percussion Line writes the resultant alone on a straight uncolored percussion staff of one single line, with a vertical line at each barline; each event is a real note — an X notehead on the line, its stem running up from the head's right side with the flags of its length, a hollow X for a half note and a slightly larger stemless X for a whole note. Flagged values falling in one beat are beamed together instead of flagged separately. A measure is drawn as wide as its own notes need: an ordinary bar takes a quarter of the staff's width, four to a line, and a bar holding short values close together is widened until every note's head, dots and flag clear the note after it, up to the whole width of one line; the measures then wrap onto as many stacked lines as they need. The strike colors in the Drum Map reading follow the Accent rule chosen in the Rhythm Generator panel — the meter's own accents under Metric, one level throughout under A-metric, and the clock count under Coincidence depth. The line carries no coloring at all; there the notation alone says the length.&#10;&#10;This lane is the one part of the window that never changes with the open panel: it stands above the pseudo-tab lane and holds whatever rhythm the open input method has produced — every input method draws on it, the Accent Bars and Keypad panels drawing the strip as the strip shows it. Play sounds the rhythm drawn here, and as each strike sounds its note lights for a moment in its accent-level color.&#10;&#10;The same lighting says where a cell stands: click a plate on the Cellular Rhythms panel's cell line and the notes that cell put on this lane light in their accent colors and stay lit until the plate is deselected. A run takes the lighting over while it plays and gives it back when it ends." />
+        </Border>
+
+        <!-- The Meter / Bars / Cycle line. It is parked here, collapsed and taking no
+             space, and is moved into the open panel's own host at each panel switch
+             (PlaceMeterLine in the code-behind). One line of controls serves every
+             panel; which of the three fields shows, and whether each shows as an
+             editable control or as a readout, follows D214's table. -->
+        <Border x:Name="MeterLineParking" Grid.Row="0" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="MeterLabel" Text="Meter" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+
+                <!-- Clickable time-signature display: stacked numerator/divider/denominator
+                     in the standard highlight color. Click opens the meter-asset picker. -->
+                <Grid x:Name="MeterDisplay"
+                      VerticalAlignment="Center"
+                      Margin="10,0,0,0"
+                      MinWidth="24"
+                      Background="Transparent"
+                      Cursor="Hand"
+                      Tag="Interactive"
+                      MouseLeftButtonUp="MeterDisplay_Click"
+                      ToolTip="Choose the meter the rhythm is built on">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="MeterNumeratorText"
+                               Grid.Row="0" Text="–"
+                               Foreground="#FF1DDDE0" FontFamily="Consolas"
+                               FontSize="13" LineHeight="13"
+                               HorizontalAlignment="Center" />
+                    <Border Grid.Row="1" Height="1" MinWidth="14"
+                            Background="#FF1DDDE0" Margin="0,1,0,1" />
+                    <TextBlock x:Name="MeterDenominatorText"
+                               Grid.Row="2" Text="–"
+                               Foreground="#FF1DDDE0" FontFamily="Consolas"
+                               FontSize="13" LineHeight="13"
+                               HorizontalAlignment="Center" />
+                </Grid>
+
+                <!-- Meter-asset picker: one row per registered meter asset (those with
+                     accent data), built in code-behind from MeterRegistry on open. -->
+                <Popup x:Name="MeterPopup"
+                       PlacementTarget="{Binding ElementName=MeterDisplay}"
+                       Placement="Bottom"
+                       StaysOpen="False"
+                       AllowsTransparency="True">
+                    <Border Background="#FF000000" BorderBrush="#FF555555"
+                            BorderThickness="1" Padding="2">
+                        <Border.Resources>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="#FF000000" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="Padding" Value="12,3" />
+                                <Setter Property="Margin" Value="0,0,0,1" />
+                                <Setter Property="FontFamily" Value="Consolas" />
+                                <Setter Property="FontSize" Value="12" />
+                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bd"
+                                                    Background="{TemplateBinding Background}"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bd" Property="Background" Value="#FF222222" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Border.Resources>
+                        <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="MeterMenuPanel" />
+                        </ScrollViewer>
+                    </Border>
+                </Popup>
+
+                <!-- The meter as an OUTPUT. On the tabs where the rhythm brings its own
+                     meter rather than taking one (Traditional Rhythms, Rhythm Templates)
+                     the clickable stacked display above is hidden and this readout stands
+                     in its place. A Traditional Rhythms sequence may mix meters, and this
+                     then shows the succession with a comma between each (D214). -->
+                <TextBlock x:Name="MeterReadoutText" Text="—" Visibility="Collapsed"
+                           Foreground="#FF1DDDE0" FontFamily="Consolas" FontSize="13"
+                           VerticalAlignment="Center" Margin="10,0,0,0"
+                           help:HelpCard.Title="Meter"
+                           help:HelpCard.Text="The meter of the rhythm this panel has produced. It is a readout, not a choice: on this tab the rhythm carries its own meter and nothing here sets one.&#10;&#10;A Traditional Rhythms sequence holding rhythms in different meters shows them in order, separated by commas — 4/4, 6/8 — because the sequence really does change meter as it runs. It reads — while the panel has produced nothing." />
+
+                <TextBlock x:Name="BarsLabel" Text="Bars" FontWeight="SemiBold" FontSize="12"
+                           VerticalAlignment="Center" Margin="28,0,0,0" />
+                <ComboBox x:Name="BarCountCombo" Width="56" Margin="8,0,0,0"
+                          VerticalAlignment="Center" IsEnabled="False"
+                          SelectionChanged="BarCountCombo_SelectionChanged" />
+
+                <!-- The bar count as an OUTPUT, on the tabs where the number of bars is
+                     built rather than chosen: a two-bar clave brings two bars with it,
+                     and a cellular rhythm grows its bars as cells are added. -->
+                <TextBlock x:Name="BarCountReadoutText" Text="—" Visibility="Collapsed"
+                           Foreground="#FF1DDDE0" FontFamily="Consolas" FontSize="13"
+                           VerticalAlignment="Center" Margin="8,0,0,0"
+                           help:HelpCard.Title="Bars"
+                           help:HelpCard.Text="How many measures the rhythm this panel has produced runs to. It is a readout, not a choice: on this tab the bar count comes from the rhythm itself — a two-bar clave brings two bars with it — and nothing here sets one.&#10;&#10;It reads — while the panel has produced nothing." />
+
+                <!-- How long the generator's clocks take to come back into line — the
+                     true repeat length, which is not the same as the bar count chosen
+                     above and may run well past it. -->
+                <TextBlock x:Name="CycleLabel" Text="Cycle" FontWeight="SemiBold" FontSize="12"
+                           VerticalAlignment="Center" Margin="28,0,0,0" />
+                <TextBlock x:Name="CycleLengthText" Text="—"
+                           Foreground="#FF1DDDE0" FontFamily="Consolas" FontSize="13"
+                           VerticalAlignment="Center" Margin="8,0,0,0"
+                           help:HelpCard.Title="Cycle"
+                           help:HelpCard.Text="How long the Rhythm Generator's impulse clocks take to come back into line and repeat — the true cycle, in measures and beats of the chosen meter. It is not the bar count: a cycle may be shorter than the bars shown, or run far past them. It reads — while no clock is striking." />
+            </StackPanel>
+        </Border>
+
+
+        <!-- The pseudo-tab lane: one button per input method, opening its panel
+             below and closing whichever panel was open — one panel at a time.
+             The open one's label stands in LightTeal. While the open panel holds
+             a rhythm that has not been saved, every button in the lane refuses:
+             the rhythm must be saved with Save Asset or thrown away with Clear
+             before another method can be reached (his ruling 2026-08-21). The
+             one "?" at the right end opens the help page of whichever panel is
+             open, with that panel's control list assembled under it. -->
+        <Border Grid.Row="1" Background="#FF1E1E22" BorderBrush="#FF555555"
+                BorderThickness="1" Padding="8,6" Margin="16,0,16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="TabLane" Grid.Column="0" Orientation="Horizontal">
+                    <ToggleButton x:Name="AccentBarsTab" Content="Accent Bars"
+                                  Style="{StaticResource PseudoTabButton}"
+                                  Margin="0,0,6,0" Click="OnTabClick"
+                                  help:HelpCard.Title="Accent Bars"
+                                  help:HelpCard.Text="Opens the Accent Bars panel below this lane, closing whichever panel was open — one panel shows at a time, and this button's label stands in the highlight color while its own panel is the open one. Clicking it again closes the panel and leaves none open.&#10;&#10;While the open panel holds a rhythm that has not been saved, this lane refuses: neither this button nor any other in it will act until that rhythm is saved with Save Asset or thrown away with Clear (∅) on the bottom line. Nothing already saved to the Rhythms assets is touched either way." />
+                    <ToggleButton x:Name="KeypadTab" Content="Keypad Notation Entry"
+                                  Style="{StaticResource PseudoTabButton}"
+                                  Margin="0,0,6,0" Click="OnTabClick"
+                                  help:HelpCard.Title="Keypad Notation Entry"
+                                  help:HelpCard.Text="Opens the Keypad Notation Entry panel below this lane, closing whichever panel was open, and raises the floating keypad beside the window; closing the panel takes the keypad down with it. The label stands in the highlight color while this panel is the open one.&#10;&#10;While the open panel holds a rhythm that has not been saved, this lane refuses: the rhythm must be saved with Save Asset or thrown away with Clear (∅) on the bottom line before another method can be reached." />
+                    <ToggleButton x:Name="GeneratorTab" Content="Rhythm Generator"
+                                  Style="{StaticResource PseudoTabButton}"
+                                  Margin="0,0,6,0" Click="OnTabClick"
+                                  help:HelpCard.Title="Rhythm Generator"
+                                  help:HelpCard.Text="Opens the Rhythm Generator panel below this lane, closing whichever panel was open. The panel opens with every clock's rate wheel at zero — every clock silent — and the resultant lane in the header blank: the generator begins generating and drawing the moment any wheel is dialed off zero, and follows every further move of its controls. Once used, the wheels keep their rates for the rest of the session.&#10;&#10;From that first move the rhythm stands unsaved and this lane refuses every button, including this one, until it is saved with Save Asset or thrown away with Clear (∅) on the bottom line." />
+                    <ToggleButton x:Name="TraditionalTab" Content="Traditional Rhythms"
+                                  Style="{StaticResource PseudoTabButton}"
+                                  Margin="0,0,6,0" Click="OnTabClick"
+                                  help:HelpCard.Title="Traditional Rhythms"
+                                  help:HelpCard.Text="Opens the Traditional Rhythms panel below this lane, closing whichever panel was open. The label stands in the highlight color while this panel is the open one.&#10;&#10;Picking a rhythm into that panel's sequence bar makes a rhythm that has not been saved, and from then on this lane refuses every button until it is saved with Save Asset or thrown away with Clear (∅) on the bottom line." />
+                    <ToggleButton x:Name="CellularTab" Content="Cellular Rhythms"
+                                  Style="{StaticResource PseudoTabButton}"
+                                  Margin="0,0,6,0" Click="OnTabClick"
+                                  help:HelpCard.Title="Cellular Rhythms"
+                                  help:HelpCard.Text="Opens the Cellular Rhythms panel below this lane, closing whichever panel was open. The label stands in the highlight color while this panel is the open one.&#10;&#10;There a rhythm is built out of rhythm cells: pick one from the palette, or drag it onto the cell line, and the line's cells in order are the rhythm. Adding a cell makes a rhythm that has not been saved, and from then on this lane refuses every button until it is saved with Save Asset or thrown away with Clear (∅) on the bottom line." />
+                    <ToggleButton x:Name="TemplateTab" Content="Rhythm Templates"
+                                  Style="{StaticResource PseudoTabButton}"
+                                  Click="OnTabClick"
+                                  help:HelpCard.Title="Rhythm Templates"
+                                  help:HelpCard.Text="Opens the Rhythm Templates panel below this lane, closing whichever panel was open. The label stands in the highlight color while this panel is the open one.&#10;&#10;A realization drawn there with Generate is a rhythm that has not been saved, and from then on this lane refuses every button until it is saved with Save Asset or thrown away with Clear (∅) on the bottom line." />
+                </StackPanel>
+                <Button x:Name="TabHelpButton" Grid.Column="1" Content="?"
+                        Width="22" Height="22" Click="OnTabHelpClick"
+                        ToolTip="Help for the open panel" />
+            </Grid>
+        </Border>
+
+        <!-- Input method 1 (accent bars). All five panels are declared in the same
+             row and only the open one is visible. -->
+        <Grid x:Name="Method1Content" Grid.Row="2" Visibility="Collapsed">
+          <StackPanel Margin="16,8">
+            <!-- Host for the Meter / Bars line (D214). Both are INPUTS here; Cycle is not
+                 shown, being the same as the bar count. -->
+            <Border x:Name="AccentBarsMeterHost" Margin="0,0,0,8" />
+            <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                    BorderThickness="1" Padding="12">
+                <controls:RhythmAccentBarControl x:Name="RhythmBars" VerticalAlignment="Bottom"
+                        help:ElementExplanation.Label="Accent-bar strip"
+                        help:ElementExplanation.Text="One vertical bar per grid position of the chosen meter; the bar's height is that position's accent level (0 = no attack, 1–8 = attacks of increasing strength). Point at a position and roll Shift + mouse wheel to raise or lower its level (it wraps past 8 back to 0). W + wheel widens or narrows the lanes, Q + wheel scrolls, Ctrl + wheel raises or lowers the minimum displayed level; the readout above the strip names the targeted measure and position.&#10;&#10;The strip opens showing ONE MEASURE. With more than one bar the rest stands off the right-hand edge: the narrow scroll bar immediately under the strip reaches it — drag its thumb, or click the track to either side of the thumb to move a screenful — and Q + wheel does the same, a quarter of the visible width per click." />
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <!-- Input method 2 (keypad notation entry). Its panel carries its OWN
+             beat-level bar graph; the keypad itself is the FLOATING popup below,
+             raised whenever this panel is open. The notation is read on the display
+             lane at the top of the window — the panel's own percussion line was
+             deleted 2026-08-28 at his order, its function superseded there. All views
+             render the SAME rhythm: keypad writing overwrites the grid from the
+             write position forward; accent-bar edits re-render it. -->
+        <Grid x:Name="Method2Content" Grid.Row="2" Visibility="Collapsed">
+            <StackPanel Margin="16,8">
+                <!-- Host for the Meter / Bars line (D214). Both are INPUTS here; Cycle is
+                     not shown, being the same as the bar count. -->
+                <Border x:Name="KeypadMeterHost" Margin="0,0,0,8" />
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12">
+                    <controls:RhythmAccentBarControl x:Name="EntryBars" VerticalAlignment="Bottom"
+                            help:ElementExplanation.Label="Accent-bar strip"
+                            help:ElementExplanation.Text="The same accent-level strip as the Accent Bars panel, repeated here so what the keypad writes and its accent levels stay in one view. Same wheel gestures: Shift + wheel edits a level, W + wheel zooms, Q + wheel scrolls. The strip opens showing ONE MEASURE, so with more than one bar the rest stands off the right-hand edge: the narrow scroll bar immediately under the strip reaches it, and Q + wheel does the same, a quarter of what is on screen per click.&#10;&#10;On this panel the strip also takes the pointer, which it does not on the Accent Bars panel. Press on the strip away from any bar and drag sideways: a box follows the pointer and, on release, every event it spanned is selected and washed teal. The box's height counts for nothing — it is drawn over the whole track — so only the span left and right decides what is caught. A single click on an empty part of the strip drops the selection, and so does Esc.&#10;&#10;The Delete key removes the selected events: the time each one held falls silent and reads as rests, and every event that was not selected keeps the position and the written length it had. Nothing shifts leftward to close the gap.&#10;&#10;Press on an event's own bar instead and it drags along the strip. A marker follows the pointer showing the position the event will land on. It is bounded by the events on either side of it: it cannot be moved onto or past the event before it or the event after it, and it moves neither of them. It must also leave a sixty-fourth note sounding on either side of it — the shortest value the display lane's Indefinite Percussion Line can write — because an event shorter than that has no written form and the lane would draw nothing at all where it stood; the end of the strip bounds the last event the same way. The event carries its own accent level and its own written note value to the new position; an event hidden by the level filter still stops the drag even though it is not on show.&#10;&#10;Press on an event that is itself selected and the whole selection drags together under that same rule: every member moves the same distance, so the spacing within the group never changes, and no member may land on or pass an event outside the group, or come nearer to one than that sixty-fourth — including an unselected event standing between two selected ones. A marker shows on each member's landing position, and the readout names the first event in the group wherever inside it you took hold. After the release the same events stay selected at their new positions. A press on an event that is not selected drags that one alone.&#10;&#10;These pointer edits empty the Undo Note button, which can only undo symbols written with the keypad." />
+                </Border>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="UndoNoteButton" Content="Undo Note" Width="90" Height="24"
+                            IsEnabled="False" Click="OnUndoNoteClick"
+                            help:ElementExplanation.Label="Undo Note"
+                            help:ElementExplanation.Text="Removes the last symbol written with the keypad (the keypad's ⌫ key does the same)."
+                            ToolTip="Remove the last symbol written with the keypad" />
+                    <!-- Empties every lane (levels to 0) so a rhythm can be written from
+                         scratch on the percussion line instead of sculpted from the meter
+                         fill. It belongs to keypad writing, which is why it stands here
+                         rather than in the meter lane at the top (his order 2026-08-01). -->
+                    <Button x:Name="EmptyBarsButton" Content="Empty Bars" Width="86" Height="24"
+                            Margin="8,0,0,0" IsEnabled="False" Click="OnEmptyBarsClick"
+                            help:ElementExplanation.Label="Empty Bars"
+                            help:ElementExplanation.Text="Sets every position of every bar to level 0, leaving a blank strip to write on. Use it when the rhythm is to be written from scratch on the percussion line rather than sculpted out of the meter's own accent fill. It clears the whole strip, not one bar."
+                            ToolTip="Set every position to level 0 (blank strip) for keypad writing" />
+                    <!-- A live status readout of the last keypad action, not
+                         standing text: it starts empty. What the keypad does is
+                         on the keypad itself and in the help page. -->
+                    <TextBlock x:Name="EntryStatusText" FontSize="11" Foreground="#FF888888"
+                               Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Input method 3 (Rhythm Generator). The panel opens with the header's
+             resultant lane blank: the generator draws nothing until one of its own
+             controls is moved, and that first move is what fills the lane and puts
+             an unsaved rhythm on the window. -->
+        <Grid x:Name="GeneratorContent" Grid.Row="2" Visibility="Collapsed">
+            <StackPanel Margin="16,8">
+                <!-- Host for the Meter / Bars / Cycle line (D214). Meter and Bars are
+                     INPUTS here; Cycle is an output — the clocks' true repeat length,
+                     which is not the bar count. -->
+                <Border x:Name="GeneratorMeterHost" Margin="0,0,0,8" />
+                <!-- Impulse clock rates: a distributed row of big-digit + knurled-
+                     thumb-wheel controls, one per clock, populated in code-behind
+                     (SeedGeneratorPreview). -->
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12,10" Margin="0,0,0,8">
+                    <Grid x:Name="ClockRow"
+                          help:ElementExplanation.Label="Impulse clock rates"
+                          help:ElementExplanation.Text="One rate control per impulse clock, five of them: the large digit is the clock's rate N, meaning the clock strikes every N grid steps of the chosen meter; the thumb wheel beside the digit changes it. A rate larger than the whole span is held down to the span, since such a clock would strike only the opening position. Rate 0 silences a clock: its digit dims, it strikes nothing and takes no part in the accents, but it keeps its place and its row, so a clock can be dropped out and brought back without disturbing the others." />
+                </Border>
+                <!-- Which rule gives the events their accents. The clocks above settle
+                     the timing; this settles the stress, and the two are independent —
+                     so it sits between them and the lane that shows their result. -->
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal"
+                                help:ElementExplanation.Label="Accent rule"
+                                help:ElementExplanation.Text="Which rule gives the events their accents. A rhythm is its timing and its accents, and the second does not follow from the first — the clocks settle when the strikes fall, this settles how hard. Metric takes the accents from the assigned meter's accent map, strongest on each measure's downbeat and falling away by a fixed number of decibels per level of that map, so they repeat with the barline whatever the clocks are doing. A-metric gives the barline no stress of its own, so no position is accented above another and every event sounds alike. Coincidence depth sounds an instant in proportion to how many clocks strike together there, so the weight falls where the clocks agree rather than where the measure begins. Each is named for what its rule does and claims nothing about which music uses it; which idioms accent which way is an open question and is not settled here.">
+                        <TextBlock Text="Accent" FontWeight="SemiBold" FontSize="12"
+                                   VerticalAlignment="Center" />
+                        <ComboBox x:Name="AccentPatternCombo" Width="146" Margin="10,0,0,0"
+                                  VerticalAlignment="Center"
+                                  Style="{StaticResource ChevronComboBox}"
+                                  SelectionChanged="AccentPatternCombo_SelectionChanged"
+                                  help:HelpCard.Title="Accent rule"
+                                  help:HelpCard.Text="Which rule gives the rhythm's events their accents, acting on the resultant row below and on Play. Metric takes them from the assigned meter's accent map, strongest on each measure's downbeat. A-metric gives the barline no stress of its own, so no position is accented above another. Coincidence depth sounds each event in proportion to its own accent value — before any accent transform runs, that is how many impulse clocks struck together there. Each is named for what it does; which music accents which way is not decided here." />
+                    </StackPanel>
+                </Border>
+
+                <!-- The transform pipeline (D198 / plan phase 7a): steps applied to
+                     the clocks' resultant in order, then the final constraints. The
+                     step rows are built in code-behind (AddStepList picks append
+                     them); the closed operation table they draw from is
+                     Services\Generators\Periodicity\RhythmTransforms.cs. -->
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4"
+                                    help:ElementExplanation.Label="Transforms"
+                                    help:ElementExplanation.Text="The transform pipeline: a list of operations applied to the clocks' resultant, in order from the top, each taking the rhythm the one before it produced. Picking an operation in the drop list adds it to the bottom of the list; each added row carries its own parameter boxes and its up, down and remove buttons. An operation that cannot apply — an index past the rhythm's events, split parts that do not sum to the event they replace — makes the whole run fail, and the line under the pipeline says which step and why; nothing is silently adjusted. With no steps added the resultant passes through unchanged, exactly as before the pipeline existed.">
+                            <TextBlock Text="Transforms" FontWeight="SemiBold" FontSize="12"
+                                       VerticalAlignment="Center" />
+                            <controls:DropList x:Name="AddStepList" Width="160" Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               ToolTip="Pick an operation to add it below the last step." />
+                        </StackPanel>
+                        <StackPanel x:Name="StepRowsHost" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
+                                    help:ElementExplanation.Label="Constraints"
+                                    help:ElementExplanation.Text="The final constraints, checked AFTER the pipeline has run: the finished rhythm must have exactly, at least or at most this many events, a total length in grid steps equal to, at least or at most this, and no event shorter or longer than these. An empty box is no constraint. A rhythm that misses a filled-in constraint FAILS — the line below says which constraint — rather than being altered to fit; the constraints are a filter, not a shaper.">
+                            <TextBlock Text="Constraints" FontWeight="SemiBold" FontSize="12"
+                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="events =" FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConExactEvents" Width="34" Height="22" Margin="4,0,8,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Exactly this many events, or the run fails. Empty: no constraint." />
+                            <TextBlock Text="min" FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConMinEvents" Width="34" Height="22" Margin="4,0,8,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="At least this many events, or the run fails. Empty: no constraint." />
+                            <TextBlock Text="max" FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConMaxEvents" Width="34" Height="22" Margin="4,0,14,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="At most this many events, or the run fails. Empty: no constraint." />
+                            <TextBlock Text="steps =" FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConExactDuration" Width="34" Height="22" Margin="4,0,8,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Total length: exactly this many grid steps, or the run fails." />
+                            <TextBlock Text="min" FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConMinDuration" Width="34" Height="22" Margin="4,0,8,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Total length: at least this many grid steps, or the run fails." />
+                            <TextBlock Text="max" FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConMaxDuration" Width="34" Height="22" Margin="4,0,14,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Total length: at most this many grid steps, or the run fails." />
+                            <TextBlock Text="event min" FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConMinEventDuration" Width="34" Height="22" Margin="4,0,8,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="No event shorter than this many grid steps, or the run fails." />
+                            <TextBlock Text="max" FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConMaxEventDuration" Width="34" Height="22" Margin="4,0,0,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="No event longer than this many grid steps, or the run fails." />
+                        </StackPanel>
+                        <!-- A live status readout of the last pipeline run, not standing
+                             text: it starts empty and speaks only when a run fails or the
+                             rhythm outgrows the shown bars. -->
+                        <TextBlock x:Name="GeneratorStatusText" FontSize="11" Foreground="#FF888888"
+                                   Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </Grid>
+
+        <!-- Floating keypad (same pattern as the piano roll's keypad popup):
+             opens whenever the keypad method's panel is open, never docked. -->
+        <Popup x:Name="KeypadPopup"
+               PlacementTarget="{Binding ElementName=KeypadTab}"
+               Placement="Right"
+               StaysOpen="True"
+               AllowsTransparency="True">
+            <Border BorderBrush="#FF7F7F7F" BorderThickness="1">
+                <controls:KeypadControl x:Name="EntryKeypad" Width="196"
+                        ToolTip="Writes onto the line from the teal caret." />
+            </Border>
+        </Popup>
+
+        <!-- Input method 4 (Traditional Rhythms): the compiled cell library.
+             Picking an entry appends it to the horizontal sequence bar; the
+             sequence, concatenated, is what Play sounds and Save keeps while this
+             panel is open. -->
+        <Grid x:Name="TraditionalContent" Grid.Row="2" Visibility="Collapsed">
+            <StackPanel Margin="16,8">
+                <!-- Host for the Meter / Bars / Cycle line (D214). On this tab all three
+                     are OUTPUTS: each traditional rhythm carries its own meter and its own
+                     bar count, and a sequence may mix meters. -->
+                <Border x:Name="TraditionalMeterHost" Margin="0,0,0,8" />
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12,8">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    help:ElementExplanation.Label="Rhythm library"
+                                    help:ElementExplanation.Text="The library of traditional rhythms compiled with the program — seventeen entries, in catalog order: the four written as one bar of 2/4 (Tresillo, Habanera, Cinquillo, Alla Zoppa), the seven Afro-Caribbean and Latin entries (Double Tresillo through the Bembe Bell Timeline), the five jazz and popular ones, and the Bossa-Nova Timeline last. Every one of them is at least one measure long and carries its own meter, so no meter has to be chosen here. Picking one adds it to the end of the sequence bar below; pick again to add more. The list itself never changes here — it is the shipped library, separate from anything saved to the Rhythms assets. The twenty-seven rhythm CELLS are a different library and are not offered in this panel.">
+                            <TextBlock Text="Library" FontWeight="SemiBold" FontSize="12"
+                                       VerticalAlignment="Center" />
+                            <controls:DropList x:Name="TraditionalCellList" Width="230" Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               ToolTip="Pick a rhythm to add it to the sequence below." />
+                        </StackPanel>
+                        <!-- The sequence bar: one name plate per selected rhythm, in
+                             order, built in code-behind. Empty until something is picked. -->
+                        <WrapPanel x:Name="TraditionalSequenceBar" Margin="0,8,0,0"
+                                   help:ElementExplanation.Label="Sequence bar"
+                                   help:ElementExplanation.Text="The rhythms picked so far, one plate per pick, left to right in the order they will sound. The ✕ on a plate removes that entry (only that entry — a rhythm picked twice keeps its other plate). The whole sequence, joined end to end, is what Play sounds and what Save Asset stores while this panel is open. In the usual case there is one plate: pick a rhythm and be done." />
+                        <!-- A live status readout of the sequence now standing, not
+                             standing text: it starts empty and speaks only while the
+                             sequence holds something. -->
+                        <TextBlock x:Name="TraditionalStatusText" FontSize="11" Foreground="#FF888888"
+                                   Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Input method 6 (Cellular Rhythms): a rhythm built out of rhythm cells
+             (rulings D213, D216). The palette holds the 27 compiled cells, each drawn
+             by its event lengths as notes. Clicking one appends it to the cell line;
+             dragging one onto the line inserts it where it is dropped. A placed cell
+             stays one unit on the line and can be dragged to a different position,
+             which lands its attacks on different metric positions and so changes its
+             accents. The line's cells in order ARE the rhythm. -->
+        <Grid x:Name="CellularContent" Grid.Row="2" Visibility="Collapsed">
+            <StackPanel Margin="16,8">
+                <!-- Host for the Meter / Bars line (D214). Meter is an INPUT — the tab
+                     cannot construct anything without one, since accents come from it.
+                     Bars is an OUTPUT: bars are built as cells are added. -->
+                <Border x:Name="CellularMeterHost" Margin="0,0,0,8" />
+
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel
+                            help:ElementExplanation.Label="Cell palette"
+                            help:ElementExplanation.Text="The rhythm cells compiled with the program, each drawn by its own notated events — the six medieval rhythmic modes, the eighteen classical metric feet, the Scotch Snap, the Gallop and the Reverse Gallop, the dotted families, and the triplet cells with their tied variants. A cell is a sequence of events and nothing else: it carries no meter and no accents of its own, so every cell here is drawn in one flat color. Click a cell to append it to the cell line below, or drag it onto that line: a drop lands only at a boundary between two plates or at either end of the line, and the boundary widens to make room when the drag comes near it. The palette keeps a fixed height — the dark scroll bar at its right reaches the rest. The palette itself never changes and nothing here alters a cell.">
+                        <!-- The palette must not grow taller as cells are added (his
+                             order 2026-08-26): its height is capped and the rest
+                             scrolls behind the house dark scroll bar. The cap is a
+                             knob candidate. -->
+                        <ScrollViewer MaxHeight="240"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer.Resources>
+                                <Style TargetType="{x:Type ScrollBar}"
+                                       BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+                            </ScrollViewer.Resources>
+                            <WrapPanel x:Name="CellPalettePanel" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12,8">
+                    <StackPanel>
+                        <!-- The cell line: one plate per placed cell, in order, built in
+                             code-behind. Each plate is the palette plate's form — the
+                             cell's notes, in the accent-level colors the meter gives the
+                             positions they stand on, with its name under them — extended
+                             at the left by the fraction drop list that says what one of
+                             its length units is worth; clicking a plate selects it and
+                             the Delete key removes it. -->
+                        <!-- Background=Transparent is LOAD-BEARING for the drag (D243
+                             second amendment): a panel with a null background is not
+                             hit-testable where no plate covers it, so a drag over a
+                             gap between plates read as LEAVING the panel — the open
+                             seam closed, the plates shifted back under the pointer,
+                             the drag was seen again, and the seam reopened, over and
+                             over. Transparent makes gaps and the empty lane part of
+                             the drag surface. -->
+                        <StackPanel x:Name="CellLinePanel" Orientation="Horizontal"
+                                    Background="Transparent"
+                                    AllowDrop="True"
+                                    Drop="OnCellLineDrop"
+                                    DragOver="OnCellLineDragOver"
+                                    DragLeave="OnCellLineDragLeave"
+                                    MinHeight="72"
+                                    help:ElementExplanation.Label="Cell line"
+                                    help:ElementExplanation.Text="The cells placed so far, left to right in the order they sound. The cells in this line, joined end to end, ARE the rhythm — the display lane at the top of the window shows what they come to.&#10;&#10;Each plate is one cell and stays one unit. The pointer over a plate is the finger pointer; hold the mouse button and it becomes the left-right arrow — the plate can then be dragged along the line. A drop lands only at a boundary between two plates or at either end of the line: carried near one, the boundary widens to make room and the pointer shows the drop marker; released anywhere else, nothing moves. Where the plate lands, its attacks fall on different positions of the measure, so the rhythm's accents are recomputed — the plate's notes recolor to the accent levels of the positions it now stands on, and the display lane shows the change. That is the point of building a rhythm this way.&#10;&#10;The fraction drop list at the left end of a plate says what one of that cell's length units is worth as a note value — 1/2, 1/4, 1/8 or 1/16. Each plate carries its own, so a cell measured in eighths may stand beside a cell measured in sixteenths.&#10;&#10;Clicking a plate selects it and its outline lights; clicking it again deselects it. With a plate selected, the Delete key removes that plate only — a cell placed twice keeps its other plate." />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button x:Name="CellularCompleteButton" Content="⎆"
+                                    Width="34" Height="26" FontSize="16" IsEnabled="False"
+                                    Click="OnCellularCompleteClick"
+                                    help:HelpCard.Title="Enter as completed"
+                                    help:HelpCard.Text="Declares the cellular rhythm on the cell line above finished. It acts on that line and on nothing else; with the line empty it does nothing.&#10;&#10;If the last cell does not finish its bar, this asks which of two ways to close it: extend the last event's length until the bar is complete, or follow the last event with a rest that completes it. Nothing else completes a bar, and an incomplete bar is never accepted silently.&#10;&#10;It is one-shot: it acts once on the line as it stands. The finished rhythm is then on the display lane and is what Save Asset stores." />
+                            <!-- A live status readout of the line now standing, not standing
+                                 text: it starts empty and speaks only once a cell is placed. -->
+                            <TextBlock x:Name="CellularStatusText" FontSize="11" Foreground="#FF888888"
+                                       Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Input method 5 (Rhythm Templates): stage 1 of the parameterized
+             template system. A template is a bounded generative space; Generate
+             draws one realization from it by candidate search. -->
+        <Grid x:Name="TemplateContent" Grid.Row="2" Visibility="Collapsed">
+            <StackPanel Margin="16,8">
+                <!-- Host for the Meter / Bars / Cycle line (D214). On this tab all three
+                     are OUTPUTS: the template owns its meter and its bar count, whatever
+                     the rest of the window has been set to. -->
+                <Border x:Name="TemplateMeterHost" Margin="0,0,0,8" />
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal"
+                                help:ElementExplanation.Label="Template and Generate"
+                                help:ElementExplanation.Text="The template list holds the rhythm templates compiled with the program: one accompaniment scheme in four meter families — Duple, Waltz, Quadruple and Compound Duple — each in three denominations (2/4, 2/2, 2/8 and so on). A template is not a rhythm — it is a set of permitted rhythms: a meter, several streams of onsets each with its own patterns, and the style's constraints and preferences. Generate draws ONE member of that set: many candidates are generated, the ones breaking the template's hard rules are discarded, the rest are scored against the settings below, and one of the best is taken. Each press of Generate draws a fresh take; moving a setting re-draws the SAME take under it, so its effect can be watched in place.&#10;&#10;What a template produces is EVENTS WITH ACCENTS and nothing else. It says nothing about what would play them: the streams that build it are a device of the search, are never named, are not shown apart, and are not saved apart.">
+                        <TextBlock Text="Template" FontWeight="SemiBold" FontSize="12"
+                                   VerticalAlignment="Center" />
+                        <controls:DropList x:Name="TemplateList" Width="150" Margin="10,0,0,0"
+                                           VerticalAlignment="Center"
+                                           ToolTip="Pick the template to realize; its meter governs the lane below." />
+                        <Button x:Name="TemplateGenerateButton" Content="Generate" Width="96" Height="26"
+                                Margin="16,0,0,0" Click="OnTemplateGenerateClick"
+                                ToolTip="Draw a fresh realization from the template under the sliders' settings." />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
+                    <WrapPanel help:ElementExplanation.Label="Realization parameters"
+                               help:ElementExplanation.Text="Five sliders and one drop list, each mapped through the chosen template's own permitted ranges — the same slider position means different absolute values in different templates. Density: how many attacks, from the style's sparsest to its densest normal realization. Syncopation: how far off the beat heads the attacks sit, within the style's normal range. Cell fidelity: at the right end the template's patterns are quoted exactly; moving left admits rotations of them, increasingly freely. Style strength: at the right end the style's preferences carry full weight; at the left the template contributes little beyond its meter and hard rules. Choice freedom: at the left end Generate always takes the highest-scoring candidate; moving right admits weighted chance among the best few, so takes vary more.&#10;&#10;Accent: which rule gives the events their accents, on the take already standing — Metric takes the level the template's own meter gives each position, Coincidence depth sounds each event in proportion to how many of the template's onset streams struck there. Changing it moves the accents and nothing else.">
+                        <TextBlock Text="Density" FontSize="11" VerticalAlignment="Center" />
+                        <controls:ZySlider x:Name="TemplateDensitySlider" Width="100" Margin="6,0,14,0"
+                                           VerticalAlignment="Center" Minimum="0" Maximum="100" Value="50"
+                                           Slider.ValueChanged="TemplateSlider_ValueChanged" />
+                        <TextBlock Text="Syncopation" FontSize="11" VerticalAlignment="Center" />
+                        <controls:ZySlider x:Name="TemplateSyncopationSlider" Width="100" Margin="6,0,14,0"
+                                           VerticalAlignment="Center" Minimum="0" Maximum="100" Value="50"
+                                           Slider.ValueChanged="TemplateSlider_ValueChanged" />
+                        <TextBlock Text="Cell fidelity" FontSize="11" VerticalAlignment="Center" />
+                        <controls:ZySlider x:Name="TemplateFidelitySlider" Width="100" Margin="6,0,14,0"
+                                           VerticalAlignment="Center" Minimum="0" Maximum="100" Value="100"
+                                           Slider.ValueChanged="TemplateSlider_ValueChanged" />
+                        <TextBlock Text="Style strength" FontSize="11" VerticalAlignment="Center" />
+                        <controls:ZySlider x:Name="TemplateStyleStrengthSlider" Width="100" Margin="6,0,14,0"
+                                           VerticalAlignment="Center" Minimum="0" Maximum="100" Value="100"
+                                           Slider.ValueChanged="TemplateSlider_ValueChanged" />
+                        <TextBlock Text="Choice freedom" FontSize="11" VerticalAlignment="Center" />
+                        <controls:ZySlider x:Name="TemplateFreedomSlider" Width="100" Margin="6,0,14,0"
+                                           VerticalAlignment="Center" Minimum="0" Maximum="100" Value="0"
+                                           Slider.ValueChanged="TemplateSlider_ValueChanged" />
+
+                        <!-- Which rule gives the realized events their accents (D274).
+                             The program's one accent-rule vocabulary is reused, not a
+                             second one coined: the same words the Rhythm Generator's
+                             Accent list uses. -->
+                        <TextBlock Text="Accent" FontSize="11" VerticalAlignment="Center" />
+                        <ComboBox x:Name="TemplateAccentCombo" Width="146" Margin="6,0,0,0"
+                                  VerticalAlignment="Center"
+                                  Style="{StaticResource ChevronComboBox}"
+                                  SelectionChanged="TemplateAccentCombo_SelectionChanged"
+                                  help:HelpCard.Title="Accent rule"
+                                  help:HelpCard.Text="Which rule gives the realized events their accents. It acts on the realization now standing — the events on the lane below and on the display lane at the top of the window, and what Play sounds. It changes nothing about WHERE the events fall: picking a different rule re-realizes on the same take, so only the accents move.&#10;&#10;Metric: each event takes the level the template's own meter gives its position, strongest on the downbeat and falling away by that meter's accent map. A template's meter is its own, so a Waltz 3/4 accents in 3/4 whatever meter the window is set to.&#10;&#10;Coincidence depth: a template builds its rhythm out of several streams of onsets, and this sounds each event in proportion to how many of them struck there — the weight falls where the streams agree rather than where the measure begins. Where the streams never agree, every event comes out alike.&#10;&#10;A template says nothing about what would play its events; these rules decide how hard each is struck, not by what." />
+                    </WrapPanel>
+                </Border>
+
+                <Border Background="#FF1E1E22" BorderBrush="#FF555555"
+                        BorderThickness="1" Padding="12">
+                    <controls:PercussionChannelLane x:Name="TemplateLane"
+                          help:ElementExplanation.Label="Realization lane"
+                          help:ElementExplanation.Text="The drawn realization: one row, the events the template produced, each carrying its accent, in the TEMPLATE'S meter (a Waltz 3/4 draws in 3/4 whatever meter is chosen at the top of the window). Which rule gave the accents is the Accent list above. Each event lasts until the next, the last to the end of the cycle. Play in the bottom lane sounds this row; Save Asset stores it." />
+                </Border>
+                <!-- A live status readout of the last realization, not standing text:
+                     it starts empty. -->
+                <TextBlock x:Name="TemplateStatusText" FontSize="11" Foreground="#FF888888"
+                           Margin="0,6,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Bottom line: clear, play and tempo (left), name + save (right), on its own
+             inset gray strip. The window fits its height to the open panel, so this
+             line always stands directly under whatever panel is open.
+             Save happens ONLY via the explicit button — no default button anywhere,
+             so a stray Enter in the name box never submits. -->
+        <Border Grid.Row="3" Background="#FF2D2D32" CornerRadius="3"
+                Padding="10,6" Margin="16,8,16,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Clear is a one-shot icon button carrying the empty set,
+                         U+2205 (his order 2026-08-01). The label it dropped lives on
+                         in its tooltip, which is where the word belongs. -->
+                    <Button x:Name="ClearButton" Content="&#x2205;"
+                            Style="{StaticResource OneShotIconButton}"
+                            Click="OnClearClick"
+                            help:HelpCard.Title="Clear"
+                            help:HelpCard.Text="Returns the whole studio to its opening state: no meter, one bar, an empty strip, an empty name, an emptied Traditional Rhythms sequence, and no standing template realization. It acts on the work in this window only — nothing already saved to the Rhythms assets is removed." />
+                    <!-- Plays the generator's resultant through the Windows General MIDI
+                         synth. An action button that relabels itself, so it deliberately
+                         does NOT take the split-border two-state look (D46). -->
+                    <Button x:Name="PlayButton" Content="Play" Width="70" Height="26"
+                            Margin="8,0,0,0" IsEnabled="False" Click="OnPlayClick"
+                            help:HelpCard.Title="Play"
+                            help:HelpCard.Text="Sounds a rhythm on the General MIDI snare, through the synth Windows itself provides, at the tempo the slider beside it stands at. Click again to stop.&#10;&#10;What it sounds is the rhythm drawn on the display lane at the top of the window, whichever panel drew it: the accent-bar strip as the strip shows it (Accent Bars or Keypad Notation Entry), the Rhythm Generator's finished resultant, the Traditional Rhythms sequence joined end to end, the Cellular Rhythms line, or the Rhythm Templates realization's merged rows. As each strike sounds, its note on the display lane lights in its accent-level color. If the lane is empty, the button is disabled.&#10;&#10;With the ⟳ button beside it lit, the rhythm repeats until stopped; otherwise it plays once through its bars." />
+                    <!-- Loop: an ON/OFF toggle, so it says its state by its glyph's color
+                         (D46 third amendment) — white off, LightTeal on. -->
+                    <ToggleButton x:Name="LoopToggle" Content="&#x27F3;" Width="28" Height="26"
+                                  Margin="6,0,0,0" Padding="0" FontFamily="Segoe UI Symbol" FontSize="16"
+                                  Style="{StaticResource OnOffTextToggle}"
+                                  Checked="OnLoopToggled" Unchecked="OnLoopToggled"
+                                  help:HelpCard.Title="Loop"
+                                  help:HelpCard.Text="Acts on Play. Lit (teal): the rhythm Play sounds starts again from its first bar the moment it reaches the end of its bars, and keeps repeating until Stop is clicked. Off (white): it plays once through its bars and stops by itself.&#10;&#10;Switching it while a rhythm is sounding takes effect at the end of the pass under way: switched off, that pass completes and the rhythm stops; switched on, the next pass follows. It changes nothing in the rhythm itself and nothing that is saved." />
+                    <!-- Audition tempo, counted on the meter's beat. Takes effect at the
+                         next Play — a run already sounding keeps the tempo it started at. -->
+                    <TextBlock Text="Tempo" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="12" />
+                    <!-- The BPM readout stands immediately above its slider (his order
+                         2026-08-25), freeing width on this line for Export MIDI. -->
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TempoReadout" Text="100 BPM" FontSize="12"
+                                   HorizontalAlignment="Center" Margin="0,0,0,2" />
+                        <controls:ZySlider x:Name="TempoSlider" Width="122"
+                                           Minimum="100" Maximum="180" Value="100"
+                                           IsSnapToTickEnabled="True" TickFrequency="1"
+                                           SmallChange="1" LargeChange="10"
+                                           Slider.ValueChanged="TempoSlider_ValueChanged"
+                                           help:HelpCard.Title="Tempo"
+                                           help:HelpCard.Text="The tempo Play sounds at, in beats per minute of the governing meter, from 100 to 180. The readout above the slider shows the value it stands at. It acts on the NEXT Play: a run already sounding keeps the tempo it started at, and moving the slider redraws nothing." />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Name" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12" />
+                    <!-- 168 = the former 240 shortened by 30% (his order 2026-08-25),
+                         making room for Export MIDI on this line. -->
+                    <TextBox x:Name="RhythmNameBox" Width="168" Height="26"
+                             VerticalContentAlignment="Center" />
+                    <Button x:Name="MakePaletteButton" Content="Make Palette" Padding="11,0" Height="26"
+                            Margin="8,0,0,0" IsEnabled="False"
+                            ToolTip="Does nothing yet — its machinery is not built." />
+                    <!-- Export MIDI, Save Asset and Make Palette size themselves from
+                         their labels with the SAME Padding, so the text stands at the
+                         same margin from the button edge on all three (his order
+                         2026-08-26; Save Asset's fixed 110px width gave its shorter
+                         label a wider margin than Export MIDI's). -->
+                    <Button x:Name="ExportMidiButton" Content="Export MIDI" Padding="11,0" Height="26"
+                            Margin="8,0,0,0" IsEnabled="False" Click="OnExportMidiClick"
+                            help:HelpCard.Title="Export MIDI"
+                            help:HelpCard.Text="Writes the rhythm on the display lane at the top of the window — the same strikes Play sounds, on the General MIDI snare — to a Standard MIDI File (.mid) on disk. It opens the Export MIDI dialog, where the destination file and the tempo are chosen; the tempo offered first is the value the Tempo slider stands at.&#10;&#10;With the display lane empty this button is disabled. It writes a file only: nothing is saved to the Rhythms assets, nothing already saved there is touched, and the Name box plays no part — the file's name is chosen in the dialog." />
+                    <Button x:Name="SaveButton" Content="Save Asset" Padding="11,0" Height="26"
+                            Margin="8,0,0,0" IsEnabled="False" Click="OnSaveClick"
+                            help:HelpCard.Title="Save Asset"
+                            help:HelpCard.Text="Saves a rhythm to the Rhythms assets under the name in the Name box (an empty box takes the automatic name).&#10;&#10;What it saves depends on which input-method panel is open. Rhythm Generator open: the generator's finished rhythm — the resultant after the transform pipeline — with its full recipe (clocks, steps, constraints and seed), so the asset can later be regenerated; if the last run failed there is no finished rhythm and this button does nothing. Traditional Rhythms open: the sequence bar's rhythms joined end to end; an empty sequence saves nothing. Rhythm Templates open: the last realization's rows merged onto one channel, in the template's own meter, together with its template recipe — the template's name, the slider settings and the stored seed, everything a re-realization needs; with nothing generated this button does nothing. Accent Bars or Keypad open, or none: the accent-bar strip exactly as drawn, with no recipe; an empty strip saves nothing.&#10;&#10;Saving under a name that already exists opens a message box with the two choices: Try a Different Name (nothing is saved; enter another name in the Name box) or Overwrite (the saved rhythm under that name is replaced). Rhythms saved under other names are never touched." />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</dialogs:DialogLiteWindow>

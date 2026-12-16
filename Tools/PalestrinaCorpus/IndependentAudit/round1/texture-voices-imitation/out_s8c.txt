@@ -1,0 +1,90 @@
+transitions (any attack, both voices sounding before and after): 1270021 (adjacent pairs 542807, non-adjacent 727214)
+
+ATTACK reading: oblique 721040 (56.774%), both attack 548981 (43.226%) of which both-restrike 28462, one-restrike 93494
+
+PITCH reading: transitions with a pitch change 1162961 (re-struck dyads excluded: 107060); oblique 735936 = 63.281%; both-moved 427025 = 36.719%
+  parallel reading generic (3rd->3rd of either size):
+    contrary          241310  56.510% of both-moved
+    similar            73556  17.225% of both-moved
+    par-3rd            81224  19.021% of both-moved
+    par-6th            20767  4.863% of both-moved
+    par-4th             9906  2.320% of both-moved
+    par-5th               76  0.018% of both-moved
+    par-8ve               76  0.018% of both-moved
+    unison-doubling      110  0.026% of both-moved
+    parallel perfect (5th+8ve) 152 = 0.036%; per thousand 5ths 0.178, 8ves 0.178
+  parallel reading strict mod 12 (same interval size, compound allowed):
+    contrary          241310  56.510% of both-moved
+    similar           139604  32.692% of both-moved
+    par-3rd            28009  6.559% of both-moved
+    par-6th             7934  1.858% of both-moved
+    par-4th             9906  2.320% of both-moved
+    par-5th               76  0.018% of both-moved
+    par-8ve               76  0.018% of both-moved
+    unison-doubling      110  0.026% of both-moved
+    parallel perfect (5th+8ve) 152 = 0.036%; per thousand 5ths 0.178, 8ves 0.178
+  parallel reading exact semitones:
+    contrary          241310  56.510% of both-moved
+    similar           139604  32.692% of both-moved
+    par-3rd            28009  6.559% of both-moved
+    par-6th             7934  1.858% of both-moved
+    par-4th             9906  2.320% of both-moved
+    par-5th               76  0.018% of both-moved
+    par-8ve               76  0.018% of both-moved
+    unison-doubling      110  0.026% of both-moved
+    parallel perfect (5th+8ve) 152 = 0.036%; per thousand 5ths 0.178, 8ves 0.178
+
+hidden perfect intervals (similar motion into a perfect interval with a leap), by parallel reading | arrival set | which voice leaps:
+  ex | P1/P4/P5/P8 | either leaps                              32174
+  ex | P1/P4/P5/P8 | higher-sounding leaps                     9648
+  ex | P1/P4/P5/P8 | written-upper leaps                       9931
+  ex | P1/P5/P8 | either leaps                                 24965
+  ex | P1/P5/P8 | higher-sounding leaps                        6445
+  ex | P1/P5/P8 | written-upper leaps                          6553
+  ex | P5 only | either leaps                                  14968
+  ex | P5 only | higher-sounding leaps                         5152
+  ex | P5 only | written-upper leaps                           5306
+  ex | P5/P8 (no unison) | either leaps                        24394
+  ex | P5/P8 (no unison) | higher-sounding leaps               6121
+  ex | P5/P8 (no unison) | written-upper leaps                 6291
+  ex | P8 only | either leaps                                  9426
+  ex | P8 only | higher-sounding leaps                         969
+  ex | P8 only | written-upper leaps                           985
+  gen | P1/P4/P5/P8 | either leaps                             32174
+  gen | P1/P4/P5/P8 | higher-sounding leaps                    9648
+  gen | P1/P4/P5/P8 | written-upper leaps                      9931
+  gen | P1/P5/P8 | either leaps                                24965
+  gen | P1/P5/P8 | higher-sounding leaps                       6445
+  gen | P1/P5/P8 | written-upper leaps                         6553
+  gen | P5 only | either leaps                                 14968
+  gen | P5 only | higher-sounding leaps                        5152
+  gen | P5 only | written-upper leaps                          5306
+  gen | P5/P8 (no unison) | either leaps                       24394
+  gen | P5/P8 (no unison) | higher-sounding leaps              6121
+  gen | P5/P8 (no unison) | written-upper leaps                6291
+  gen | P8 only | either leaps                                 9426
+  gen | P8 only | higher-sounding leaps                        969
+  gen | P8 only | written-upper leaps                          985
+  s12 | P1/P4/P5/P8 | either leaps                             32174
+  s12 | P1/P4/P5/P8 | higher-sounding leaps                    9648
+  s12 | P1/P4/P5/P8 | written-upper leaps                      9931
+  s12 | P1/P5/P8 | either leaps                                24965
+  s12 | P1/P5/P8 | higher-sounding leaps                       6445
+  s12 | P1/P5/P8 | written-upper leaps                         6553
+  s12 | P5 only | either leaps                                 14968
+  s12 | P5 only | higher-sounding leaps                        5152
+  s12 | P5 only | written-upper leaps                          5306
+  s12 | P5/P8 (no unison) | either leaps                       24394
+  s12 | P5/P8 (no unison) | higher-sounding leaps              6121
+  s12 | P5/P8 (no unison) | written-upper leaps                6291
+  s12 | P8 only | either leaps                                 9426
+  s12 | P8 only | higher-sounding leaps                        969
+  s12 | P8 only | written-upper leaps                          985
+
+chains of parallel 3rds/6ths (length = number of consecutive parallel motions in one voice pair; '-all' = an intervening oblique motion breaks the chain, '-both' = only both-moved motions are in the sequence):
+  ex-all    chains>=2:  2451; max 7; by length: 1 x30618, 2 x2117, 3 x255, 4 x71, 5 x7, 7 x1
+  ex-both   chains>=2:  2961; max 7; by length: 1 x29507, 2 x2551, 3 x319, 4 x80, 5 x10, 7 x1
+  gen-all   chains>=2: 19792; max 22; by length: 1 x45816, 2 x11932, 3 x3670, 4 x2125, 5 x924, 6 x498, 7 x321, 8 x152, 9 x90, 10 x30, 11 x21, 12 x15, 13 x9, 16 x2, 17 x1, 21 x1, 22 x1
+  gen-both  chains>=2: 21340; max 22; by length: 1 x39811, 2 x12308, 3 x4148, 4 x2434, 5 x1077, 6 x590, 7 x359, 8 x191, 9 x116, 10 x45, 11 x29, 12 x17, 13 x10, 14 x3, 15 x2, 16 x3, 17 x4, 18 x1, 21 x1, 22 x2
+  s12-all   chains>=2:  2451; max 7; by length: 1 x30618, 2 x2117, 3 x255, 4 x71, 5 x7, 7 x1
+  s12-both  chains>=2:  2961; max 7; by length: 1 x29507, 2 x2551, 3 x319, 4 x80, 5 x10, 7 x1

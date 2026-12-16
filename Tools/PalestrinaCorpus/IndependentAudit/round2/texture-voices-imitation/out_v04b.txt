@@ -1,0 +1,11 @@
+kern   transitions  1161316  oblique  734866  both-moved 426450  contrary 241014  par3 27957  par6 7922  similar-other 149557  re-struck 106894
+motet  transitions     1645  oblique    1070  both-moved    575  contrary    296  par3    52  par6   12  similar-other    215  re-struck    166
+all    transitions 1162961 (doc 1,162,935; auditor 1,162,961)  both-moved 427025 (doc 426,797; auditor 427,025)
+chains (doc 2,422: 2x2,091 3x255 4x69 5x6 one of 6+, max 7):
+  A oblique breaks, mixed 3rds/6ths               total  2462 : 2x2128 3x255 4x71 5x7 7x1
+  B same kind only                                total  2451 : 2x2117 3x255 4x71 5x7 7x1
+  C re-struck dyad also breaks                    total  2370 : 2x2061 3x242 4x61 5x5 7x1
+  D same direction required                       total   780 : 2x767 3x13
+  E thirds only                                   total  2013 : 2x1733 3x209 4x66 5x4 7x1
+  F sixths only                                   total   438 : 2x384 3x46 4x5 5x3
+  G same kind + same direction + re-struck breaks total   741 : 2x728 3x13

@@ -1,0 +1,557 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.TwelveToneRowDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+    xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+    xmlns:help="clr-namespace:Zylafaun.Views.Help"
+    Width="750" Height="420"
+    Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+    DialogTitle="12 Tone Row Studio"
+    CornerButtonMode="Close">
+
+    <dialogs:DialogLiteWindow.Resources>
+        <!-- The house section-tab look, taken from the Event Data dialog
+             (D138), the audited precedent for tabs standing on a content
+             panel inside a DialogLite: a plate outlined on its top and two
+             sides in ZyPassiveOutline, the SELECTED one dropping its bottom
+             edge and overlapping the panel's top outline by 1px so tab and
+             panel read as one shape; selected label LightTeal, unselected
+             near-white. Focusable is off on every tab (set per instance), so
+             the strip takes no keyboard and a bare Enter can never act on
+             it. -->
+        <Style TargetType="TabItem">
+            <Setter Property="Background" Value="{StaticResource ZyWndBackground}" />
+            <Setter Property="Foreground" Value="#FFEEEEEE" />
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="16,5" />
+            <Setter Property="Margin" Value="0,3,3,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabPlate"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource ZyPassiveOutline}"
+                                BorderThickness="1,1,1,0"
+                                CornerRadius="3,3,0,0"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True"
+                                UseLayoutRounding="True">
+                            <ContentPresenter x:Name="TabLabel"
+                                              ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextBlock.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Margin" Value="0,0,3,-1" />
+                                <Setter Property="Panel.ZIndex" Value="1" />
+                                <Setter TargetName="TabPlate" Property="Background" Value="#FF2A2A2A" />
+                                <Setter Property="Foreground" Value="{StaticResource LightTeal}" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsSelected" Value="False" />
+                                    <Condition Property="IsEnabled" Value="True" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="TabPlate" Property="Background" Value="#FF3A3A3C" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+
+    <!-- THE STUDIO IS A TAB CONTROL (his order 2026-08-18): three tabs —
+         Row, Rhythm Cells, Rhythm Cycles. The ROW tab holds the whole row
+         creation studio exactly as it stood when it was this window's only
+         content; the other two are EMPTY surfaces whose content is not yet
+         specified — nothing is built behind them, and per the house rule
+         they carry no placeholder text. (This is a NEW tabbed form, not
+         D92's old one: that form's tabs were surfaces of the row DISPLAY
+         kind and D113 dissolved them into the main window.)
+         Window Height grew 364 -> 420 to hold the tab strip and the content
+         panel's borders — grow the container, never squeeze the content
+         (D130's precedent). Width stays 750: the layout grid (376 roll +
+         12 gap + 344 trials = 732) fits the panel with 4px side margins.
+         The Range and Prefer sliders draw and take the mouse 18px past the
+         layout grid's bottom edge (the ISS-128 fix), so the grid carries a
+         20px bottom margin inside the tab panel to keep that overhang off
+         the panel's own border. -->
+    <TabControl x:Name="StudioTabs"
+                Background="#FF2A2A2A"
+                BorderBrush="{StaticResource ZyPassiveOutline}"
+                BorderThickness="1"
+                Padding="0"
+                UseLayoutRounding="True"
+                SnapsToDevicePixels="True">
+
+    <TabItem x:Name="RowTab" Header="Row" Focusable="False"
+             ToolTip="Brings the row-building surface forward — the whole studio lives here.">
+    <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,4,4,20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="376"/>
+            <ColumnDefinition Width="12"/>
+            <!-- Fixed width: the layout grid is left-aligned (sizes to its
+                 content), so a star column would collapse to the empty list's
+                 width until the first melody is accepted. 344 fills the window:
+                 750 minus chrome and margins, 376 roll, 12 gap. -->
+            <ColumnDefinition Width="344"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- treble staff lane -->
+            <RowDefinition Height="Auto"/>   <!-- piano roll -->
+            <RowDefinition Height="Auto"/>   <!-- generator-button lane -->
+            <RowDefinition Height="Auto"/>   <!-- Range/thirds lane -->
+        </Grid.RowDefinitions>
+
+        <!-- Treble staff across the top of the roll: each series note drawn as
+             a stemless notehead directly over its piano-roll column. -->
+        <controls:SeriesStaffLaneControl x:Name="SeriesStaffLane"
+                                         Grid.Row="0" Grid.Column="0"
+                                         Width="376" Height="52"/>
+
+        <!-- The roll: pitch-name lane, marker lane (empty container for future
+             markers), 24 pitch rows, order-number strip. -->
+        <!-- Height 200 = 16 pitch-name lane + 24 marker lane (raised by half,
+             his order 2026-07-31, D65) + 144 note grid (24 rows of 6) + 16
+             order strip: the lane increase grew the control, so the note
+             rows kept their size. -->
+        <controls:TwoOctavePianoRollControl x:Name="SeriesRoll"
+                                            Grid.Row="1" Grid.Column="0"
+                                            Width="376" Height="200"
+                                            Margin="0,4,0,0"/>
+
+        <!-- Marker-name entry (his spec 2026-07-27, extended to point markers
+             by his ruling 2026-07-30): a click in the marker lane opens this
+             control - the same width as the roll - which unrolls from under
+             the marker lane to name a POINT marker. It does NOT cover the
+             note grid: as it opens, the roll's
+             pitch rows SQUEEZE into the height left below it (his ruling
+             2026-07-28), driven by the roll's LaneSqueezeHeight. Double-
+             clicking an existing marker opens the same control on that
+             marker's name. The required name prefix is fixed
+             text derived from the position - "position:"; the box takes the
+             required text name. It also served a drawn SPAN's band until his
+             order of 2026-08-12 (D148) ended span marking here.
+             Below, the accept-data icon commits and the red X cancels;
+             Escape cancels too. No button is IsDefault - a bare Enter never
+             submits (D4). Margin 44 = the roll's 4 + the pitch-name lane 16
+             + the marker lane 24 (D65), so the panel's top edge sits exactly
+             under the marker lane. The Height is fixed so the squeeze
+             reserves exactly the band the panel fills. -->
+        <Border x:Name="MarkerEntryPanel" Grid.Row="1" Grid.Column="0"
+                Width="376" Height="76"
+                VerticalAlignment="Top" Margin="0,44,0,0"
+                Background="{StaticResource ZyWndBackground}"
+                BorderBrush="#FF6A6A6A" BorderThickness="1"
+                Panel.ZIndex="1" Visibility="Collapsed"
+                RenderTransformOrigin="0,0">
+            <Border.RenderTransform>
+                <ScaleTransform x:Name="MarkerEntryUnrollTransform" ScaleY="1"/>
+            </Border.RenderTransform>
+            <StackPanel Margin="10,8,10,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="Name:"
+                               Foreground="#FFBBBBBB" VerticalAlignment="Center"/>
+                    <!-- The order-position prefix sits INSIDE the name box, at
+                         its left end and uneditable (his spec 2026-07-30): the
+                         TextBlock is drawn over the box's left inset with
+                         hit-testing off, so every click and the caret belong to
+                         the box, and the box's left padding is set in code to
+                         exactly the prefix's width, so the typed name begins
+                         after it and the two can never overlap. -->
+                    <Grid Margin="8,0,0,0">
+                        <TextBox x:Name="MarkerEntryNameTextBox"
+                                 Background="#FF1D1D1D" Foreground="#FFCCCCCC"
+                                 BorderBrush="#FF6A6A6A" BorderThickness="1"
+                                 CaretBrush="#FFCCCCCC" Padding="2,1"
+                                 VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                 TextChanged="MarkerEntryName_TextChanged"
+                                 KeyDown="MarkerEntryName_KeyDown"/>
+                        <TextBlock x:Name="MarkerEntryPrefixText" Text="1-2:"
+                                   Foreground="#FFCCCCCC" IsHitTestVisible="False"
+                                   Margin="4,0,0,0"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                    </Grid>
+                </DockPanel>
+                <Grid Margin="0,8,0,0">
+                <!-- Left of the lane, the stack walker (his spec 2026-07-30):
+                     the button carries the number of the marker now loaded,
+                     and each click steps to the next marker standing on that
+                     spot, wrapping back to 1 after the last; the labels beside
+                     it read "of" and the number of markers there. It shows
+                     only when the entry was opened on an existing marker -
+                     during creation there is no stack to walk. -->
+                <StackPanel x:Name="MarkerStackWalker" Orientation="Horizontal"
+                            HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Visibility="Collapsed">
+                    <Button x:Name="MarkerStackIndexButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Content="1" FontFamily="Segoe UI" FontSize="12"
+                            help:HelpCard.Title="Next marker"
+                            help:HelpCard.Text="The marker now loaded into this entry, of those standing on the same spot in the marker lane. Each click steps to the next one there and loads it, wrapping round to the first after the last."
+                            Click="MarkerStackIndex_Click"/>
+                    <TextBlock Text="of" Foreground="#FFBBBBBB"
+                               VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    <TextBlock x:Name="MarkerStackCountText" Text="1"
+                               Foreground="#FFBBBBBB"
+                               VerticalAlignment="Center" Margin="6,0,0,0"/>
+                </StackPanel>
+                <!-- Deleting a marker happens HERE and nowhere else (his
+                     ruling 2026-07-30): the wastebasket removes the marker the
+                     entry is loaded on, after the red ask-first box. It stands
+                     alone in the middle of the lane, well clear of both the
+                     walker and the accept button, and shows only when the
+                     entry is loaded on a marker that exists. -->
+                <Button x:Name="MarkerEntryDeleteButton"
+                        Style="{StaticResource OneShotIconButton}"
+                        Content="&#x1F5D1;"
+                        Foreground="#FFE03030"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="Collapsed"
+                        help:HelpCard.Title="Delete marker"
+                        help:HelpCard.Text="Deletes the marker this entry is loaded on from the marker lane, after a warning box asks first. It shows only while the entry holds an existing marker.&#10;&#10;This is the only place a marker is deleted."
+                        Click="MarkerEntryDelete_Click"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="MarkerEntryAcceptButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            help:HelpCard.Title="Accept"
+                            help:HelpCard.Text="Creates the point marker under the name in this entry: it appears as a teal triangle on its position in the marker lane above. On an existing marker, it renames it where it stands.&#10;&#10;A marker requires a typed name, since several may stand on one position; until one is typed this button stays disabled."
+                            Click="MarkerEntryAccept_Click">
+                        <!-- The same AcceptData pictogram as the Trials accept buttons. -->
+                        <Path Data="M30,1 h41 v71 h-41 z M0,36 h45 M56,36 l-6,4 -6,3 0,-7 0,-6 6,3 6,3 z"
+                              Stroke="#FF00FF00" StrokeThickness="1" Fill="Transparent"
+                              Stretch="Uniform" Width="15" Height="15"/>
+                    </Button>
+                    <Button x:Name="MarkerEntryCancelButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Content="&#x2715;"
+                            Foreground="#FFE03030"
+                            FontSize="11"
+                            Margin="6,0,0,0"
+                            help:HelpCard.Title="Cancel"
+                            help:HelpCard.Text="No marker is created. On an existing marker, its name is left as it was. Escape does the same."
+                            Click="MarkerEntryCancel_Click"/>
+                </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Generator-button lane (rearranged by his order 2026-07-31, D66).
+             Left to right: the reset button (U+21BA) FIRST, then the house
+             generate button, the padlock, and the two arrow buttons (U+21C5,
+             U+21C4 — placed, not yet connected; see LOOSE_ENDS). Right end:
+             the two play/stop toggles (small triangles; a press starts the
+             loop in the button's direction or stops a running one; the
+             border is lit only while playback runs — his spec 2026-07-29,
+             D49), and the accept-data button right-justified at the line's
+             end. The red X delete button left this lane for the Trial Rows
+             label line (D66). -->
+        <Grid Grid.Row="2" Grid.Column="0" Width="376" Margin="0,8,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button x:Name="ResetButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Content="&#x21BA;"
+                            help:HelpCard.Title="Reset"
+                            help:HelpCard.Text="Resets the whole studio for a fresh start, after a warning box asks first: the series in the piano roll, the locks, Range and Prefer, and every entry in the Trial Rows list all clear.&#10;&#10;Rows already saved to the assets are not touched."
+                            Click="Reset_Click"/>
+                    <!-- House generate button (the gear glyph, GenerateButton style).
+                         Its 61px left margin is what carries the four-button group
+                         (generate, lock, invert, retrograde) over towards the play
+                         buttons, by his order 2026-08-01: the gap left of generate
+                         and the gap between retrograde and the reverse-play button
+                         are equal. 61 is forced, not chosen - the reset button ends
+                         at 28, the group is 130 wide (4 x 28 + 3 x 6), and the
+                         reverse-play button starts at 280, so 28 + g + 130 + g = 280.
+                         Re-derive it if any button in this lane is added, removed or
+                         resized. -->
+                    <Button x:Name="GenerateTrialButton"
+                            Style="{StaticResource GenerateButton}"
+                            Margin="61,0,0,0"
+                            help:HelpCard.Title="Generate"
+                            help:HelpCard.Text="Generates a new trial series into the piano roll at the left, replacing the series now shown there. Notes locked blue are kept exactly where they stand and the rest are regenerated around them; with nothing locked the whole row is new.&#10;&#10;It adds nothing to the Trial Rows list - the accept-data button at the right end of this lane does that."
+                            Click="GenerateTrial_Click"/>
+                    <!-- Lock button: locks the selected notes (they fill plain
+                         blue, the selection clears); nothing but the user's own
+                         block moves can change a locked note. While a group is
+                         locked, the button unlocks it, and the padlock itself
+                         carries the state in its color - blue while a group is
+                         locked, white while none is (his spec 2026-07-30). -->
+                    <Button x:Name="LockButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Content="&#x1F512;"
+                            Margin="6,0,0,0"
+                            help:HelpCard.Title="Lock"
+                            help:HelpCard.Text="Locks the notes now SELECTED in the piano roll at the left - notes must be selected there or this button does nothing. Locked notes fill blue and the selection clears; generation keeps them, and no edit to other notes can move them - only you can, by moving the block (arrow keys, or grab a blue note and drag).&#10;&#10;While a group is locked this button unlocks it instead, and the padlock shows blue; it is white while nothing is locked."
+                            Click="Lock_Click"/>
+                    <!-- The two arrow buttons: placed by his order
+                         2026-07-31 (D66), given their functions 2026-08-01
+                         (D81, coined D74) - the vertical pair inverts the locked group
+                         around its central tone, the horizontal pair
+                         retrogrades it. The central tone is read in pitch
+                         height (the group's median), MY reading of the two he
+                         was offered - see LOOSE_ENDS. -->
+                    <Button x:Name="UpDownArrowsButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Content="&#x21C5;"
+                            Margin="6,0,0,0"
+                            help:HelpCard.Title="Invert"
+                            help:HelpCard.Text="Inverts the group locked blue in the piano roll around its central tone - a group must be locked there or this button does nothing.&#10;&#10;The blue notes mirror in pitch about the middle one by height, which holds still. Unlocked notes yield only where the mirror takes their pitch class."
+                            Click="Invert_Click"/>
+                    <Button x:Name="LeftRightArrowsButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Content="&#x21C4;"
+                            Margin="6,0,0,0"
+                            help:HelpCard.Title="Retrograde"
+                            help:HelpCard.Text="Retrogrades the group locked blue in the piano roll - a group must be locked there or this button does nothing.&#10;&#10;The blue notes' pitches reverse among the order positions the group stands on: the first takes the last one's pitch, the last the first's. The positions, the locks and every unlocked note stay as they are."
+                            Click="Retrograde_Click"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ToggleButton x:Name="ReversePlayStopButton"
+                                  Style="{StaticResource PlayStopToggleButton}"
+                                  Tag="◀" Content="■"
+                                  help:HelpCard.Title="Play backward"
+                                  help:HelpCard.Text="Plays the series in the piano roll backward on a loop (a 1-second rest between passes), always from its last note; a press of either play/stop button, or of the space bar, stops it.&#10;&#10;The space bar stops on the playing note and resumes from it; Shift+Space reverses the direction."
+                                  Click="ReversePlayStop_Click"/>
+                    <ToggleButton x:Name="ForwardPlayStopButton"
+                                  Style="{StaticResource PlayStopToggleButton}"
+                                  Tag="▶" Content="■"
+                                  Margin="6,0,0,0"
+                                  help:HelpCard.Title="Play forward"
+                                  help:HelpCard.Text="Plays the series in the piano roll forward on a loop (a 1-second rest between passes), always from its first note; a press of either play/stop button, or of the space bar, stops it.&#10;&#10;The space bar stops on the playing note and resumes from it; Shift+Space reverses the direction."
+                                  Click="ForwardPlayStop_Click"/>
+                    <Button x:Name="AcceptDataButton"
+                            Style="{StaticResource OneShotIconButton}"
+                            Margin="6,0,0,0"
+                            help:HelpCard.Title="Accept data"
+                            help:HelpCard.Text="Adds the series now in the piano roll at the left to the Trial Rows list at the right, as a new entry. The roll keeps the series, so it can be regenerated and accepted again.&#10;&#10;Nothing is written to the assets here - the Save button under the Trial Rows list does that."
+                            Click="AcceptData_Click">
+                        <!-- The AcceptData pictogram from Resources\Btn pngs\AcceptData .svg,
+                             its stroke geometry converted to a Path (bright green on
+                             the black button; source coordinates scaled by 100). -->
+                        <Path Data="M30,1 h41 v71 h-41 z M0,36 h45 M56,36 l-6,4 -6,3 0,-7 0,-6 6,3 6,3 z"
+                              Stroke="#FF00FF00" StrokeThickness="1" Fill="Transparent"
+                              Stretch="Uniform" Width="15" Height="15"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- The Range slider and the Prefer drop list in their own lane
+                 below the generator lane. Smooth (the D33 preference rule)
+                 stood here until his ruling of 2026-07-31 (D63) removed it;
+                 the thirds checkbox that first replaced it became this drop
+                 list the same day (D64), and his D65 order set its exact
+                 vocabulary: the generator PREFERS the chosen interval
+                 between consecutive notes of a trial row. A leading "-" is
+                 the minor size, "+" the major, the bare number either size;
+                 t.t. is the tritone; U+2205 (the empty set, the opening
+                 state) is no preference. Strength is fixed for now — tuning
+                 it is deferred by his order. -->
+            <StackPanel Grid.Row="3" Grid.Column="0" Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock Text="Range" Width="52"
+                           Foreground="#FFBBBBBB" VerticalAlignment="Center"/>
+                <!-- Height 40 with a -18 bottom margin, top-aligned (his report
+                     2026-08-01, ISS-128 defects 2 and 3). The rail, the fill and
+                     the thumb all centre on the control's vertical axis, so a
+                     taller control carries the whole drawing DOWN as one piece
+                     without distorting it: the rail lands 20px down instead of
+                     11, level with the bottom of the combo box and the text
+                     beside it. The negative bottom margin keeps the lane 22px
+                     tall, so nothing else in the window moves; the extra height
+                     hangs below the lane over empty window space. That also cures
+                     the lost presses - the control now accepts the mouse across
+                     the whole lane and below it, where before a press a few
+                     pixels off the 2px rail landed on the panel behind and moved
+                     the WINDOW. Kept LOCAL to this lane by his ruling: the
+                     Themes/Generic.xaml template is shared by every slider in the
+                     program and is not moved for one surface's need. -->
+                <controls:ZySlider x:Name="RangeSlider" Width="92"
+                                   Minimum="0" Maximum="6" Value="0"
+                                   TickFrequency="1" IsSnapToTickEnabled="True"
+                                   Height="40" VerticalAlignment="Top"
+                                   Margin="0,0,0,-18"
+                                   Slider.ValueChanged="RangeSlider_ValueChanged"/>
+
+                <TextBlock Text="Prefer" Margin="12,0,6,0"
+                           Foreground="#FFBBBBBB" VerticalAlignment="Center"/>
+                <!-- Fixed-width Consolas with a leading sign column so the
+                     numerators stand aligned (his order 2026-07-31, D66);
+                     &#x2205; is a selectable entry — the way back to no
+                     preference. -->
+                <ComboBox x:Name="IntervalPreferenceComboBox"
+                          Style="{StaticResource ChevronComboBox}"
+                          FontFamily="Consolas"
+                          Width="68" VerticalAlignment="Center"
+                          SelectedIndex="0"
+                          SelectionChanged="IntervalPreference_SelectionChanged"
+                          help:HelpCard.Title="Prefer"
+                          help:HelpCard.Text="The generator prefers this interval between consecutive notes of a trial row: - is the minor size, + the major, the bare number either size; t.t. is the tritone; &#x2205; is no preference and is always on the list.&#10;&#10;The slider beside it sets how strongly the preference binds.">
+                    <ComboBoxItem Content="&#x2205;"/>
+                    <ComboBoxItem Content="-1/3"/>
+                    <ComboBoxItem Content=" 1/3"/>
+                    <ComboBoxItem Content="+1/3"/>
+                    <ComboBoxItem Content=" 1/4"/>
+                    <ComboBoxItem Content=" t.t."/>
+                    <ComboBoxItem Content=" 1/5"/>
+                    <ComboBoxItem Content="-1/6"/>
+                    <ComboBoxItem Content=" 1/6"/>
+                    <ComboBoxItem Content="+1/6"/>
+                    <ComboBoxItem Content="-1/7"/>
+                    <ComboBoxItem Content=" 1/7"/>
+                    <ComboBoxItem Content="+1/7"/>
+                </ComboBox>
+
+                <!-- The degree of preference (his order 2026-07-31, D66):
+                     0 = the preference never binds, full = every step takes
+                     the preferred interval when the remaining pitch classes
+                     allow one. Frozen at 0 while &#x2205; is chosen. -->
+                <!-- Same height, alignment and bottom margin as the Range slider
+                     above. Before this the two rails sat 2px apart: this one's
+                     local left margin replaced the shared style's bottom margin,
+                     which only the Range slider was still getting. They are level
+                     now. -->
+                <controls:ZySlider x:Name="PreferenceStrengthSlider" Width="92"
+                                   Minimum="0" Maximum="10" Value="0"
+                                   TickFrequency="1" IsSnapToTickEnabled="True"
+                                   IsEnabled="False"
+                                   Height="40" VerticalAlignment="Top"
+                                   Margin="12,0,0,-18"
+                                   help:HelpCard.Title="Degree of preference"
+                                   help:HelpCard.Text="How strongly the interval chosen in the Prefer list binds the generator: at 0 it never does, at full every step takes the interval when the remaining pitch classes allow it.&#10;&#10;Frozen at 0 while &#x2205; is chosen there."/>
+            </StackPanel>
+
+        <!-- Trials column, right of the roll block: the Trial Rows label on
+             top — a plain label, left-justified, no boxed lane (his order
+             2026-07-31, D64) — and under it the list of accepted rows,
+             reaching down to the bottom of the generator-button lane. The
+             list's TOP is flush with the staff's TOP LINE to its left (his
+             order 2026-07-31, D65): the label's height is exactly the top
+             line's offset, 15.294 = 2.5 staff spaces of the 52px staff lane
+             (52 x 2.5 / 8.5), and the list docks against it with no margin.
+             The Accept Data button adds the melody now in the roll as a new
+             entry. -->
+        <DockPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="2">
+            <!-- The label line also carries the DELETE button (his order
+                 2026-07-31, D66): half the lane buttons' size, right-
+                 justified over the list — the same action the generator
+                 lane's red X used to hold. -->
+            <DockPanel DockPanel.Dock="Top" Height="15.294">
+                <Button x:Name="DeleteTrialsButton" DockPanel.Dock="Right"
+                        Style="{StaticResource OneShotIconButton}"
+                        Width="14" Height="14" FontSize="8"
+                        Content="&#x2715;"
+                        Foreground="#FFE03030"
+                        VerticalAlignment="Top"
+                        help:HelpCard.Title="Delete trials"
+                        help:HelpCard.Text="Deletes the entries highlighted in the Trial Rows list below, after a warning box asks first - an entry must be highlighted there or this button does nothing. The remaining entries renumber.&#10;&#10;Only the list entries go; rows already saved to the assets are not touched."
+                        Click="DeleteTrials_Click"/>
+                <TextBlock x:Name="TrialRowsLabel"
+                           Text="Trial Rows" Foreground="#FFCCCCCC" FontSize="12"
+                           HorizontalAlignment="Left"/>
+            </DockPanel>
+            <!-- Extended selection: click selects one entry, Ctrl+click adds or
+                 removes one, Shift+click selects the run between. -->
+            <ListBox x:Name="TrialsListBox"
+                     SelectionMode="Extended"
+                     Background="#FF1D1D1D" Foreground="#FFCCCCCC" FontSize="11"
+                     BorderBrush="#FF6A6A6A" BorderThickness="1"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                <!-- The highlighted look, in the house list colors the Glossary
+                     window carries (his report 2026-08-07). This list had NO
+                     item style, alone among the program's lists, so it fell back
+                     to the stock WPF ListBoxItem template - and that template
+                     paints a selected row with the system's INACTIVE selection
+                     color as soon as the list loses keyboard focus. Clicking the
+                     Save button takes the focus, so the entry he had highlighted
+                     stopped looking highlighted at the very moment he needed to
+                     see that it still was. The selection itself was never lost;
+                     only its picture was.
+                     The trigger is IsSelected ALONE - deliberately no
+                     IsSelectionActive / focus condition - so a highlighted entry
+                     looks the same whether the list holds the focus or not. -->
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="4,2"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="ItemBorder" Background="Transparent"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter TextBlock.Foreground="#FFCCCCCC"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="#FF2A2A2E"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="#FF0E5254"/>
+                                            <Setter TargetName="ItemBorder" Property="TextBlock.Foreground" Value="#FFFFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+        </DockPanel>
+
+        <!-- Button lane at the bottom of the Trial Rows list, on the same
+             row as the Range/Prefer lane: the Name label at the list's left
+             edge, the SAVE text button at the lane's right end (his order
+             2026-08-01, D72 — it replaced the AcceptData pictogram), and
+             the name text box filling the lane between them. The button
+             saves the tone row of the SELECTED Trial Rows entry as a TONE
+             ROW asset (D103) under the entered name — into the loaded
+             composition's local assets, or into the system assets when no
+             composition is loaded. Saving is ALL it does (D113): nothing is
+             handed to any other surface; the main window's Tone Row
+             Atonality tab reads the saved rows back from the assets
+             itself. -->
+        <DockPanel Grid.Row="3" Grid.Column="2" Margin="0,8,0,0">
+            <TextBlock DockPanel.Dock="Left" Text="Name:"
+                       Foreground="#FFBBBBBB" VerticalAlignment="Center"/>
+            <!-- Explicit Width, NOT Padding: the OneShotButton template's
+                 ContentPresenter does not consume Padding, so the padding this
+                 button used to carry did nothing and "Save" rendered at bare
+                 text width against the border (his report 2026-08-01, ISS-128
+                 defect 1). 64 leaves clear space either side of the word; the
+                 name box is the DockPanel's fill child and gives up the room. -->
+            <Button x:Name="AcceptTrialToAssetsButton" DockPanel.Dock="Right"
+                    Style="{StaticResource OneShotButton}"
+                    Content="Save" Width="64"
+                    FontFamily="Segoe UI" FontSize="12"
+                    Margin="8,0,0,0"
+                    help:HelpCard.Title="Save"
+                    help:HelpCard.Text="Saves the entry highlighted in the Trial Rows list above - NOT the row shown in the roll at the left; an entry must be highlighted there and a name entered in the Name box or this button does nothing but say so. Saved as a tone row asset under the entered name - one entry: that name (asks when it is in use); several entries: name_0, name_1, ... - into Musica Semina &gt; Rows, in the composition's assets when a composition is loaded, otherwise in the system assets. The row carries its point markers and its generator settings, and any span markers it arrived with are written back untouched.&#10;&#10;What it saves then LEAVES the Trial Rows list and the Name box clears - it is in the assets, so there is nothing left to keep here; the remaining entries renumber. If the list is now empty the studio closes; if entries remain it stays open for them, and those are the ones the closing warning names.&#10;&#10;Saving is all this button does: the main window's Motivic Row Studio tab reads the saved rows from the assets itself.&#10;&#10;IT ACTS DIFFERENTLY IN AN EDIT SESSION. When the studio was opened by the Motivic Row Studio tab's Edit Row button, the Name box already holds that row's name, and this button saves the row AS THE ROLL NOW STANDS - the Trial Rows list is not used and nothing need be highlighted there. Under the row's own name it overwrites that row without asking, since overwriting is what editing it means; under a name you type over it, it saves a new row instead and leaves the original alone. Either way the studio then closes and the Motivic Row Studio tab shows the saved row. Any trials collected during the session go with the window.&#10;&#10;Leaving an edit session any other way - the corner X, Escape - stops and asks: save the edits, close and discard them, or keep editing. It asks only when something was actually changed."
+                    Click="AcceptTrialToAssets_Click"/>
+            <TextBox x:Name="TrialNameTextBox" Margin="8,0,0,0"
+                     Background="#FF1D1D1D" Foreground="#FFCCCCCC"
+                     BorderBrush="#FF6A6A6A" BorderThickness="1"
+                     CaretBrush="#FFCCCCCC" Padding="2,1"
+                     VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+        </DockPanel>
+    </Grid>
+    </TabItem>
+
+    <!-- EMPTY, deliberately (his order 2026-08-18 named the tabs and nothing
+         else): no machinery stands behind either, and the house rule bars
+         placeholder text, so each holds a bare Grid. What a rhythm cell and
+         a rhythm cycle are, and what these surfaces do, are HIS to specify —
+         build nothing here unasked. -->
+    <TabItem x:Name="RhythmCellsTab" Header="Rhythm Cells" Focusable="False"
+             ToolTip="Brings an empty surface forward; nothing is built behind it yet.">
+        <Grid/>
+    </TabItem>
+    <TabItem x:Name="RhythmCyclesTab" Header="Rhythm Cycles" Focusable="False"
+             ToolTip="Brings an empty surface forward; nothing is built behind it yet.">
+        <Grid/>
+    </TabItem>
+
+    </TabControl>
+</dialogs:DialogLiteWindow>

@@ -1,0 +1,61 @@
+<UserControl x:Class="Zylafaun.Views.Controls.PercussionChannelLane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             mc:Ignorable="d"
+             d:DesignWidth="700" d:DesignHeight="150">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- The channel's reading, as a two-state button (D46): Drum Map, where each
+             row is a pitch that a drum map turns into an instrument, or Indefinite
+             Percussion Line, where the resultant alone is written on a one-line
+             percussion staff. Indefinite Percussion Line is the initial state (his
+             order 2026-08-25, D240 (was D235); it was Drum Map), so the button starts checked
+             and InitialStateIsChecked keeps the D46 rule: the initial state lights
+             the TOP edge. -->
+        <Grid Grid.Row="0" Margin="0,0,0,6">
+            <ToggleButton x:Name="DisplayModeToggle"
+                          HorizontalAlignment="Left"
+                          Style="{StaticResource SplitBorderCheckedToggleButton}"
+                          Content="Indefinite Percussion Line"
+                          IsChecked="True"
+                          controls:SplitBorderToggle.InitialStateIsChecked="True"
+                          controls:WidestLabelWidth.FirstLabel="Drum Map"
+                          controls:WidestLabelWidth.SecondLabel="Indefinite Percussion Line"
+                          Checked="OnDisplayModeToggled"
+                          Unchecked="OnDisplayModeToggled"
+                          ToolTip="Switches how this channel is read: Drum Map gives every row its own pitch, which a drum map turns into an instrument; Indefinite Percussion Line writes the resultant alone on a one-line percussion staff." />
+        </Grid>
+
+        <!-- Drum-map row keys: per row, its number and the pitch (chromatic pitch plus
+             octave) that stands for its instrument. Built in code from the rows passed
+             to Render; hidden in Indefinite Percussion Line, which has no rows to key. -->
+        <WrapPanel x:Name="LegendPanel" Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6" />
+
+        <Border Grid.Row="2" BorderBrush="#FF555555" BorderThickness="1" Background="#FF1E1E22">
+            <!-- Rows, gridlines and notes are laid out in code. Measures wrap across
+                 stacked Measure Lanes to fit the width, so this scrolls VERTICALLY
+                 (never horizontally) when the piece needs more lanes than fit. -->
+            <ScrollViewer x:Name="LaneScrollViewer" MaxHeight="320"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                          Padding="0" Margin="0">
+                <Grid>
+                    <Canvas x:Name="LaneCanvas" ClipToBounds="True" Background="Transparent" />
+                    <!-- The sounding strikes, lit in their accent color while Play passes
+                         them (his order 2026-08-23). Drawn over the heads and kept out of
+                         hit-testing so the lane beneath answers the pointer as before. -->
+                    <Canvas x:Name="LitCanvas" ClipToBounds="True" IsHitTestVisible="False"
+                            Width="{Binding ActualWidth, ElementName=LaneCanvas}"
+                            Height="{Binding ActualHeight, ElementName=LaneCanvas}" />
+                </Grid>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

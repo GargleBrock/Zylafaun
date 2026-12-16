@@ -1,0 +1,32 @@
+<UserControl x:Class="Zylafaun.Views.Controls.EngravedStaffControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             Focusable="True">
+    <!-- One staff engraved by alphaTab's ENGINE on our own element (AlphaTabEngineHost,
+         the Notation tab's host since D395; his order 2026-10-25, D388 fifth amendment, retiring the stock
+         WPF control here) under an editing layer of our own: the mouse and keyboard are
+         read here, the model notes are changed, and the engine redraws. The light ground
+         is the Grid's; the engraving's tiles are transparent, so what stands on the
+         underlay canvas BEHIND them shows through — his order 2026-10-20: the selection is
+         a bright ground behind the selected note, sized to its box, not a frame over it.
+         Horizontal layout: one endless system, scrolled sideways by OUR ScrollViewer. -->
+    <Grid Background="#F7F7F7">
+        <!-- The selection highlight, drawn from the bounds tables so that selecting never
+             re-renders the score (same reason as the Notation tab's overlay). -->
+        <Canvas x:Name="SelectionUnderlay" IsHitTestVisible="False"/>
+        <ScrollViewer x:Name="TabScroll"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Disabled"
+                      Background="Transparent">
+            <!-- Stretched, not left-aligned: the host lays out only once it has a width,
+                 and inside a sideways-scrolling viewer a left-aligned element would be
+                 given its desired width, zero before the first layout. Stretched it takes
+                 the viewport's width at first, then the engraving's own once it is wider. -->
+            <controls:AlphaTabEngineHost x:Name="Tab" Margin="8" VerticalAlignment="Top"/>
+        </ScrollViewer>
+        <!-- The selection box while it is dragged (D388 fourth amendment, group selection
+             as D379): over the engraving, never hit-tested. -->
+        <Canvas x:Name="SelectionOverlay" IsHitTestVisible="False"/>
+    </Grid>
+</UserControl>

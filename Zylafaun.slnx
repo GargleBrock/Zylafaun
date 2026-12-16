@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Tests/Zylafaun.Tests/Zylafaun.Tests.csproj" />
+  <Project Path="Zylafaun.csproj" />
+  <Project Path="DataAnalytics/DataAnalytics.csproj" />
+</Solution>

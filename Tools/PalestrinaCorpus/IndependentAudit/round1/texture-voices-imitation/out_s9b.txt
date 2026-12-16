@@ -1,0 +1,6 @@
+points 7330; points with an entry whose first four intervals fail the rule against the PREVIOUS entry: 165; against the FIRST entry: 169; against EVERY earlier entry: 81
+points spanning more than 8 bars (12,288 ticks) first to last entry: 1502 (max span 304 quarters); points with a successive lag over 8 bars: 0 (max lag 64 quarters)
+points 7330; points with an entry whose first four intervals fail the rule against the PREVIOUS entry: 165; against the FIRST entry: 169; against EVERY earlier entry: 81
+points spanning more than 8 bars (12,288 ticks) first to last entry: 1502 (max span 304 quarters); points with a successive lag over 8 bars: 0 (max lag 64 quarters)
+points 7330; points with an entry whose first four intervals fail the rule against the PREVIOUS entry: 165; against the FIRST entry: 169; against EVERY earlier entry: 81
+points spanning more than 8 bars (12,288 ticks) first to last entry: 1502 (max span 304 quarters); points with a successive lag over 8 bars: 0 (max lag 64 quarters)

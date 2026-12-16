@@ -1,0 +1,18 @@
+<Window x:Class="Zylafaun.Views.Dialogs.DummyFormDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Form"
+        Width="360" Height="160"
+        WindowStartupLocation="CenterOwner"
+        Background="#FF2D2D30">
+
+    <Grid Margin="12">
+        <Button Content="Testing With Dummy Form"
+                Height="40"
+                Background="Black"
+                Foreground="White"
+                BorderBrush="#FF555555"
+                BorderThickness="1"
+                Click="Ok_Click" />
+    </Grid>
+</Window>

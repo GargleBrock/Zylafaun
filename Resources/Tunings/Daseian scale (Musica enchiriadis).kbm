@@ -1,0 +1,23 @@
+! Daseian scale (Musica enchiriadis).kbm
+!
+! Consecutive keys sound consecutive degrees of the daseian scale, so every fourth
+! key up is a fifth up and the keyboard climbs faster than it looks. That is the
+! scale's own shape, not a convenience: it is built from fifths, not from octaves.
+!
+! Size of the repeating pattern. 0 means the linear mapping, and the scale supplies
+! the size: four degrees to the fifth.
+ 0
+! First MIDI key to retune:
+ 0
+! Last MIDI key to retune:
+ 127
+! Middle key, where the first degree lands:
+ 60
+! Reference key, whose frequency the next line states. It is the scale's own first
+! degree, so this note keeps its pitch when another chant scale is chosen instead.
+ 60
+! Frequency for that key, in Hz: middle C as it stands when A is 440 Hz.
+ 261.625565
+! Scale degree counted as the formal octave. 0 means the scale's own last degree,
+! which here is the fifth, 3/2 — the interval this scale actually repeats at.
+ 0

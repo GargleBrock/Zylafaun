@@ -1,0 +1,123 @@
+<UserControl x:Class="Zylafaun.Views.Controls.DistributionRangeControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Zylafaun.Views.Controls"
+             Background="#1E1E1E">
+    
+    <Viewbox Stretch="Uniform" StretchDirection="Both">
+        <Grid Width="400" Height="120">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="18"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Left Side: Primary and Secondary Parameter Dials -->
+            <Grid Grid.Column="0" Margin="2,4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="2"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                
+                <local:ScrollWheelThumbDial
+                    x:Name="PrimaryDial"
+                    Grid.Row="0"
+                    Value="{Binding PrimaryParameterValue, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Minimum="{Binding PrimaryParameterMinimum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Maximum="{Binding PrimaryParameterMaximum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Step="{Binding PrimaryParameterStep, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    UseIntegerDisplay="{Binding PrimaryParameterUseInteger, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    DecimalPlaces="{Binding PrimaryParameterDecimalPlaces, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Label="{Binding PrimaryParameterLabel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    ToolTip="{Binding PrimaryParameterToolTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                
+                <local:ScrollWheelThumbDial
+                    x:Name="SecondaryDial"
+                    Grid.Row="2"
+                    Value="{Binding SecondaryParameterValue, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Minimum="{Binding SecondaryParameterMinimum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Maximum="{Binding SecondaryParameterMaximum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Step="{Binding SecondaryParameterStep, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    UseIntegerDisplay="{Binding SecondaryParameterUseInteger, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    DecimalPlaces="{Binding SecondaryParameterDecimalPlaces, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Label="{Binding SecondaryParameterLabel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    ToolTip="{Binding SecondaryParameterToolTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+            </Grid>
+            
+            <!-- Center: Distribution Graph with value overlay -->
+            <Border Grid.Column="1" 
+                    Background="#252526" 
+                    BorderBrush="#3F3F46" 
+                    BorderThickness="1" 
+                    CornerRadius="3"
+                    Margin="4">
+                <Grid x:Name="GraphContainer"
+                      MouseEnter="GraphContainer_MouseEnter"
+                      MouseLeave="GraphContainer_MouseLeave"
+                      MouseMove="GraphContainer_MouseMove"
+                      Background="Transparent">
+                    <Canvas x:Name="GraphCanvas" 
+                            ClipToBounds="True"
+                            SizeChanged="GraphCanvas_SizeChanged"
+                            IsHitTestVisible="False"/>
+                    
+                    <!-- Domain label (bottom-right corner) -->
+                    <TextBlock x:Name="DomainLabelText"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Bottom"
+                               Margin="0,0,8,4"
+                               FontFamily="Consolas"
+                               FontSize="10"
+                               Foreground="#666666"
+                               Text="{Binding DomainLabel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               IsHitTestVisible="False"/>
+                    
+                    <!-- Value overlay (top-right corner) -->
+                    <TextBlock x:Name="ActiveValueOverlay"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Top"
+                               Margin="0,6,8,0"
+                               FontFamily="Consolas"
+                               FontSize="14"
+                               Foreground="#88FFFFFF"
+                               Visibility="Collapsed"
+                               IsHitTestVisible="False"/>
+                </Grid>
+            </Border>
+            
+            <!-- Right Side: Upper and Lower Bound Dials -->
+            <Grid Grid.Column="2" Margin="2,4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="2"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                
+                <local:ScrollWheelThumbDial
+                    x:Name="UpperBoundDial"
+                    Grid.Row="0"
+                    Value="{Binding UpperBoundValue, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Minimum="{Binding UpperBoundMinimum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Maximum="{Binding UpperBoundMaximum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Step="{Binding UpperBoundStep, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    UseIntegerDisplay="{Binding BoundsUseInteger, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    DecimalPlaces="{Binding BoundsDecimalPlaces, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Label="{Binding UpperBoundLabel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    ToolTip="{Binding UpperBoundToolTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                
+                <local:ScrollWheelThumbDial
+                    x:Name="LowerBoundDial"
+                    Grid.Row="2"
+                    Value="{Binding LowerBoundValue, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Minimum="{Binding LowerBoundMinimum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Maximum="{Binding LowerBoundMaximum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Step="{Binding LowerBoundStep, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    UseIntegerDisplay="{Binding BoundsUseInteger, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    DecimalPlaces="{Binding BoundsDecimalPlaces, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Label="{Binding LowerBoundLabel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    ToolTip="{Binding LowerBoundToolTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+            </Grid>
+        </Grid>
+    </Viewbox>
+</UserControl>

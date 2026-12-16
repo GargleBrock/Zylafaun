@@ -1,0 +1,9 @@
+Third-Party Notices
+
+Cantus Index Melody Data (bundled corpus)
+- Source: Cantus Index (https://cantusindex.org/)
+- Melody list: https://cantusindex.org/melodies-list
+- License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+- Applies to: `Resources/CantusIndex/*` (melody corpus data files)
+

@@ -1,0 +1,838 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Zylafaun.Models;
+using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
+
+namespace Zylafaun.Services.Composing
+{
+    /// <summary>
+    /// The settings of the ByLengthPitchTogether writing technique (ruling C154, 2026-11-23; a writing
+    /// technique carries its own settings, ruling C122). Every value here was fitted in the
+    /// melody-as-source test program (2026-11-15 to 2026-11-22, rulings C130 to C153) against
+    /// Palestrina's movements, each mode against his movements of that mode and ambitus (ruling
+    /// C152); <see cref="For"/> gives a mode's own set. The values common to every mode are
+    /// the defaults of the properties; a mode's table entry holds the values fitted mode by
+    /// mode. The comment on each property names the test program's switch it was fitted under
+    /// (SILENT_FRAME_ and the name), so a later fit in the test program can be carried here
+    /// value for value.
+    /// <para>A SHARE is a number from 0 to 1: at that share of the places named, drawn from the
+    /// seed, the thing named is not offered (or is the only thing offered). A PRICE is added
+    /// to a candidate's ranking cost (a negative price is a preference). A WEIGHT of the
+    /// rules of the weak minim is a share in percent (ruling C153 first amendment).</para>
+    /// </summary>
+    public sealed record ByLengthPitchTogetherWritingSettings
+    {
+        // ── The given melody ─────────────────────────────────────────────────────────
+
+        /// <summary>The melody's shortest note is read as a crotchet: every note is
+        /// lengthened by the smallest whole-number factor that makes it so (SHORTEST).</summary>
+        public bool ShortestMelodyNoteReadAsCrotchet { get; init; } = true;
+
+        /// <summary>Each run of repeated melody notes with no rest between is read as one
+        /// longer note (JOIN).</summary>
+        public bool RepeatedMelodyNotesJoined { get; init; } = true;
+
+        // ── The plan ─────────────────────────────────────────────────────────────────
+
+        /// <summary>A section of the plan ends only on a note the mode closes on (its final,
+        /// fifth or third) reached by step (PLAN=strict); false = any note of the chord on
+        /// one of those degrees.</summary>
+        public bool StrictCadenceTest { get; init; } = true;
+
+        /// <summary>A voice whose entry in a section is delayed rests until it enters
+        /// (ENTRY_REST; the agent's SingThroughEntryDelay off). Ruling C177 (2026-12-06):
+        /// false as shipped (it was true): the voice sings through its delay and rests
+        /// only before its entry, for a length drawn from Palestrina's rests before
+        /// entries, so that two voices are seldom out together. With true the pieces
+        /// sounded two voices 22.8% of the time against his 10.0%, three voices 18.8%
+        /// against his 37.5%.</summary>
+        public bool VoicesRestUntilTheirEntry { get; init; }
+
+        /// <summary>Ruling C177 (2026-12-06): where a voice sings through its delay and
+        /// rests only before its entry (<see cref="VoicesRestUntilTheirEntry"/> off), that
+        /// rest is a whole number of bars, so that it begins on a bar's start
+        /// (ENTRY_REST_WHOLE). Not read while the voices rest until their entry.</summary>
+        public bool EntryRestsOfWholeBars { get; init; } = true;
+
+        /// <summary>Ruling C177 (2026-12-06): at the piece's first section a voice whose
+        /// entry is delayed is silent until it enters, whatever
+        /// <see cref="VoicesRestUntilTheirEntry"/> says of the later sections, so that the
+        /// piece opens with one voice and the others come in one after another
+        /// (OPENING_SILENT).</summary>
+        public bool OpeningVoicesSilentUntilTheyEnter { get; init; } = true;
+
+        /// <summary>The share of closes (every close but the piece's last) at which a voice
+        /// that is neither the close's cantizans nor its basizans sings through
+        /// (CLOSE_THROUGH).</summary>
+        public double CloseSingThroughShare { get; init; } = 1;
+
+        /// <summary>A voice keeping its part in a close may leave its closing tone at the
+        /// bar's middle (CLOSE_OPEN).</summary>
+        public bool CloseOpensAtBarMiddle { get; init; } = true;
+
+        /// <summary>The planned suspension figures of ruling C105 are drawn (false:
+        /// NO_FIGURES=on; the suspensions come from the settings below).</summary>
+        public bool SuspensionFiguresPlanned { get; init; }
+
+        /// <summary>The share of seams between sections at which a voice rests, and how many
+        /// notes of the plan's line the rest may be extended by (SEAM_REST). Ruling C177
+        /// (2026-12-06): 1 and 8 as shipped (they were 0.9 and 6, fitted while the voices
+        /// rested until their entry): with the entry rests short, the rest at the seam
+        /// carries more of a line's resting time.</summary>
+        public double SeamRestRate { get; init; } = 1;
+        public int SeamRestExtensionGivenNotes { get; init; } = 8;
+
+        /// <summary>Ruling C177 third amendment (2026-12-10), an experiment: 0 as shipped.
+        /// The share of the rests at a seam that end at the middle of their last bar: the
+        /// voice is given a minim of rest and a note there, so the rest is a minim shorter
+        /// (an odd count of minims) and the voice enters at a bar's middle. Measured: of the
+        /// program's 1,321 planned rests that ended on a bar's start (96 pieces), 953 were
+        /// rests at a seam, of 6 minims and more for the most part; Palestrina's rests of a
+        /// semibreve or more inside a voice end at a bar's middle at 61.5%.</summary>
+        public double SeamRestEndsAtBarMiddleShare { get; init; }
+
+        // ── Note lengths ─────────────────────────────────────────────────────────────
+
+        /// <summary>The weight of each note length (in crotchets) by the crotchet of the bar
+        /// where the note is struck (the first, second, third, fourth), fitted place by
+        /// place to Palestrina's table (NOTES, NOTE_WEIGHTS). Quavers are not on the
+        /// technique's lattice, so a note struck on the second or fourth crotchet is a
+        /// crotchet.</summary>
+        public IReadOnlyList<IReadOnlyList<(int Crotchets, double Weight)>> NoteLengthWeightsByPlace { get; init; }
+            = new (int, double)[][]
+            {
+                new[] { (1, 14.0), (2, 31.0), (3, 52.0), (4, 166.0), (6, 31.0), (8, 142.0) },
+                new[] { (1, 100.0) },
+                new[] { (1, 18.0), (2, 36.0), (3, 84.0), (4, 120.0) },
+                new[] { (1, 100.0) },
+            };
+
+        /// <summary>The factor on each length's weight by the voice's place in the texture:
+        /// the top voice, the inner voices, the bottom voice, each six factors for the
+        /// lengths of 1, 2, 3, 4, 6 and 8 crotchets (VOICE_LENGTHS).</summary>
+        public double[][] NoteLengthFactorsByVoice { get; init; } = Voices(
+            new[] { 3.59, 0.75, 1.65, 0.77, 0.41, 0.41 },
+            new[] { 0.61, 1.40, 0.74, 0.85, 0.55, 0.55 },
+            new[] { 0.69, 0.75, 0.96, 1.27, 2.52, 2.52 });
+
+        /// <summary>Ranking points per unit of the length draw (NOTE_SCALE).</summary>
+        public double NoteLengthScale { get; init; } = 100;
+
+        /// <summary>The preference for a length whose next note can pass, and the price of a
+        /// length whose next note cannot (NOTE_AHEAD, NOTE_NOPASS).</summary>
+        public double LengthWithPassingNoteAheadPreference { get; init; } = 80;
+        public double LengthWithNoPassingNoteAheadPrice { get; init; } = 100;
+
+        /// <summary>The factor on the weight of a length that carries the note over the bar
+        /// line, for the lowest voice and for the other voices (CROSSING).</summary>
+        public double LengthOverBarLineFactorLowest { get; init; } = 0.4;
+        public double LengthOverBarLineFactorUpper { get; init; } = 2.0;
+
+        /// <summary>The discount on a rhythm that states part of a subject's rhythm
+        /// (SHAPE_DISCOUNT; 7.5 a tone in the first technique).</summary>
+        public double SubjectRhythmStatementDiscount { get; init; }
+
+        // ── Moves from note to note ──────────────────────────────────────────────────
+
+        /// <summary>Prices by kind of move: the same note again, a step, a third, a larger
+        /// leap, and a second that turns back (MOVE).</summary>
+        public (double Same, double Step, double Third, double Leap, double TurnBack) MovePrices { get; init; }
+            = (-130, -200, -55, 60, -35);
+
+        /// <summary>Added to <see cref="MovePrices"/> by the voice's place in the texture:
+        /// the top voice, the inner voices, the bottom voice, each four prices for the same
+        /// note, a step, a third, a larger leap (VOICE_MOVES).</summary>
+        public double[][] MovePricesByVoice { get; init; } = Voices(
+            new double[] { -50, 0, -60, -150 },
+            new double[] { -30, 0, 15, 150 },
+            new double[] { 43, 20, 0, -115 });
+
+        /// <summary>Prices on reaching a crotchet on the bar's second or fourth crotchet by
+        /// the same note again, and by a third or a larger leap (WEAK_MOVE).</summary>
+        public (double Same, double Leap) WeakCrotchetMovePrices { get; init; } = (1_000_000, 1_000_000);
+
+        /// <summary>The price on a fourth note that continues a rocking between two pitches
+        /// (ROCKING), and the share of places where that fourth note is not offered
+        /// (ROCKING_WITHHELD).</summary>
+        public double RockingPrice { get; init; } = 600;
+        public double RockingFourthNoteWithheldShare { get; init; } = 0.3;
+
+        /// <summary>The share of places with a surviving step where thirds and leaps are not
+        /// offered (STEPS_ONLY), and of those places the share where the same note again is
+        /// not offered either (STEPS_SAME).</summary>
+        public double StepsOnlyShare { get; init; } = 0.2;
+        public double StepsOnlySameNoteWithheldShare { get; init; }
+
+        /// <summary>In the steps-only test, on the bar's start, a step onto a dissonance over
+        /// the held lowest note is no surviving step (STEPS_CONSONANT).</summary>
+        public bool StepsOnlyCountsConsonantStepsOverHeldLowest { get; init; } = true;
+
+        /// <summary>A step out and a step back a semitone off where the voice started
+        /// (B natural, C, B flat in one voice) is not written (INFLECTED_RETURN).</summary>
+        public bool InflectedReturnRefused { get; init; } = true;
+
+        // ── Crotchets and their dissonances ──────────────────────────────────────────
+
+        /// <summary>The preference for the passing crotchet (PASSING_PREF), and for a held
+        /// note under which a written crotchet passes (HELD_PASSING).</summary>
+        public double PassingCrotchetPreference { get; init; } = 400;
+        public double HeldUnderPassingCrotchetPreference { get; init; } = 400;
+
+        /// <summary>A passing crotchet is not put to the whole-chord test (PASSING_CHORD).</summary>
+        public bool PassingCrotchetSkipsChordTest { get; init; } = true;
+
+        /// <summary>The share of weak-crotchet places with a surviving passing crotchet where
+        /// only passing crotchets are offered (PASSING_ONLY).</summary>
+        public double PassingOnlyShare { get; init; } = 1;
+
+        /// <summary>The share of weak-crotchet places with no passing crotchet where a
+        /// dissonant step that could only turn back is not offered (NEIGHBOUR_WITHHELD).</summary>
+        public double TurningStepWithheldShare { get; init; } = 0.4;
+
+        /// <summary>The share of crotchets on the bar's middle judged as weak notes, where a
+        /// dissonant one must pass (MIDDLE_CROTCHET).</summary>
+        public double MiddleCrotchetJudgedWeakShare { get; init; } = 0.6;
+
+        /// <summary>The share of strong places with a longer note surviving where a crotchet
+        /// is not offered (NO_STRONG_CROTCHET).</summary>
+        public double StrongCrotchetWithheldShare { get; init; }
+
+        /// <summary>A short dissonant upper neighbour has no licence, struck or under a held
+        /// note (UPPER_NEIGHBOUR, UPPER_NEIGHBOUR_HELD).</summary>
+        public bool UpperNeighbourRefused { get; init; } = true;
+        public bool UpperNeighbourUnderHeldNoteRefused { get; init; } = true;
+
+        /// <summary>The price on the lower neighbour's return (LOWER_NEIGHBOUR); under a held
+        /// note the lower neighbour is licensed over a fourth only (LOWER_NEIGHBOUR_HELD=fourth),
+        /// and the holder pays this price for making a written one dissonant (HELD_LOWER).</summary>
+        public double LowerNeighbourPrice { get; init; } = 2500;
+        public bool LowerNeighbourUnderHeldNoteOverFourthOnly { get; init; } = true;
+        public double HeldOverLowerNeighbourPrice { get; init; } = 5000;
+
+        /// <summary>A short dissonant note followed by a rest in its own voice is refused
+        /// (REST_DISSONANCE).</summary>
+        public bool DissonanceBeforeRestRefused { get; init; } = true;
+
+        /// <summary>Ruling C174 (2026-12-06): two voices do not step at one moment, one up
+        /// and one down, onto the pitch name a third voice is holding (CLOSING_ON_HELD).
+        /// Palestrina: 33 such moments in his 499 four-voice movements, one of them with
+        /// the three tones inside one third. First amendment: the same where the third
+        /// voice strikes its note again instead of holding it (Palestrina: 2).</summary>
+        public bool ClosingOnAHeldToneRefused { get; init; } = true;
+
+        /// <summary>Ruling C175 (2026-12-06): the bar before a voice's rest of whole bars is
+        /// one note held to the bar's end (LAST_NOTE_WHOLE). Palestrina: a voice's last
+        /// note before a rest of a minim or longer is a semibreve or longer in 96.8% of
+        /// 13,664 cases.</summary>
+        public bool LastNoteBeforeARestHeldTheWholeBar { get; init; } = true;
+
+        /// <summary>Ruling C176 (2026-12-06, an experiment): the price on a note that leaves
+        /// three or more voices short of a complete major or minor triad (INCOMPLETE_TRIAD);
+        /// half of it on a third or fourth voice that only doubles. 0 = no price.
+        /// Palestrina's four-voice movements sound a complete triad 50% of the time; at
+        /// 0 the pieces did 32%, at 800 (as shipped) 46%, and a higher price adds nothing.</summary>
+        public double IncompleteTriadPrice { get; init; } = 800;
+
+        /// <summary>Ruling C178 (2026-12-07, an experiment, off as shipped): the price of one
+        /// bit on the note a voice ends on before a rest of whole bars (LAST_NOTE_PRICE);
+        /// 0 = no price. The bits are fitted to Palestrina's four-voice movements of the
+        /// mode (<see cref="LastNoteBeforeRestFit"/>): by the note's degree over the final,
+        /// by the move that reaches it, for a sixth over the lowest note, and a preference
+        /// for a close made with another voice.</summary>
+        public double LastNoteBeforeARestPricePerBit { get; init; }
+
+        /// <summary>Ruling C179 (2026-12-07, an experiment, off as shipped; his "Yes, implement
+        /// that"): the share of the voices' line endings (a voice's last bar before a rest of
+        /// whole bars) at which a close is PLANNED: a second voice is given the opposite
+        /// step onto the same pitch name, and the search is handed both voices' tones before
+        /// it generates either. 0 = none planned. Palestrina: the ending
+        /// voice is one of a close's two stepping voices in 40.4% of his 7,494 line endings
+        /// (the pieces: 14.0%, and 22.0% with the price of ruling C178).</summary>
+        public double ClosePlannedAtALineEndingShare { get; init; }
+
+        /// <summary>Ruling C179: the share of the closes planned at a line ending in which the
+        /// rising voice is suspended: its arrival tone prepared two bars before, held over
+        /// the falling voice's note, resolved down a step, then the arrival.
+        /// Palestrina: 58.3% of his closes at a line's ending.</summary>
+        public double ClosePlannedAtALineEndingSuspendedShare { get; init; } = 0.583;
+
+        /// <summary>Ruling C180 second amendment (2026-12-08, his finding "there's no sense
+        /// of cadential structure little or no phrase structure. They just go on and on and
+        /// on"), an experiment: 0 as shipped. The share of the full cadences inside a piece
+        /// at which the voice whose entry begins the next point of imitation rests through
+        /// the last bar before its entry (or the last two), so that it enters on a fresh
+        /// phrase on the cadence's arrival or in the bar after it
+        /// (<see cref="Zylafaun.Services.Generators.Counterpoint.Cadences.EntryAfterCadencePlanner"/>).
+        /// Palestrina: a voice begins a phrase in the two semibreves from the arrival on at
+        /// 59.2% of his full cadences; the program as shipped at 2.5%.</summary>
+        public double LeadingEntryRestsThroughTheCadenceShare { get; init; }
+
+        /// <summary>Ruling C180 fifth amendment (2026-12-08), an experiment: 0 as shipped;
+        /// read only while <see cref="LeadingEntryRestsThroughTheCadenceShare"/> is above 0.
+        /// The share of those leading entries that begin at the middle of a bar: where the
+        /// entry's first tone stands on the second minim of the arrival's bar, the voice is
+        /// silent at the arrival (a minim of rest, then the tone); where the entry begins the
+        /// bar after the arrival with a tone a whole bar long, the voice sings the arrival's
+        /// bar as one note, rests a minim and enters, the tone a minim long. Palestrina, at
+        /// his full cadences inside a movement: a voice begins a phrase on the arrival at 5
+        /// in 100, half a semibreve after it at 36, a semibreve and a half after it at 43;
+        /// the program on the arrival at 47, a semibreve after it at 11.</summary>
+        public double LeadingEntryBeginsAtBarMiddleShare { get; init; }
+
+        /// <summary>Ruling C180 sixth amendment (2026-12-08), an experiment: 0 as shipped.
+        /// The share of the full cadences inside a piece at which the voice that begins the
+        /// next point of imitation states its subject one bar earlier: its first tone on
+        /// the second minim of the bar BEFORE the arrival, its next tone on the arrival, so
+        /// that the new subject is heard over the cadence. Only a voice that is neither of
+        /// the cadence's two voices, and only where those two tones are consonant with the
+        /// cadence's own; elsewhere the entry is laid as before. The voice rests before it
+        /// (as under <see cref="LeadingEntryRestsThroughTheCadenceShare"/>, here at every
+        /// such entry). Palestrina: a voice begins a phrase in the two semibreves before
+        /// the arrival at 33.9% of his full cadences inside a movement, the program at
+        /// 2%.</summary>
+        public double LeadingEntryBeginsBeforeTheArrivalShare { get; init; }
+
+        /// <summary>Ruling C180 seventh amendment (2026-12-10), an experiment: 0 as shipped.
+        /// The share of the voices to which a full cadence inside a piece gives the
+        /// arrival's tone that hold it the whole bar, take a minim of rest at the start of
+        /// the next bar and begin again at its middle
+        /// (<see cref="Zylafaun.Services.Generators.Counterpoint.Cadences.EntryAfterCadencePlanner"/>):
+        /// where no plan holds that bar the search generates the next note there; where the
+        /// voice's own entry of the next point begins that bar with a tone a whole bar long,
+        /// the tone is struck at the bar's middle, a minim long. A voice that rests in that
+        /// bar or the two after it is left as it is. Palestrina, at 100 of his full cadences
+        /// inside a movement: a voice begins a phrase a semibreve and a half after the
+        /// arrival at 43 (the program at 5; with this value at 0.3 and
+        /// <see cref="SeamRestEndsAtBarMiddleShare"/> at 0.6, at 40); two or more voices end
+        /// their phrase on the arrival's note at 40 (the program at 14; at 0.3, 35).</summary>
+        public double CadenceVoiceRestsAMinimAfterTheArrivalShare { get; init; }
+
+        /// <summary>Ruling C181 (2026-12-11), an experiment: 0 as shipped. His finding of
+        /// 2026-12-10 ("Mixolydian seed 2", measure 18: an F sharp out of a rest, "without any
+        /// preparation"). The share of the cadences whose rising voice sings a sharpened note
+        /// before the arrival with no suspension at which the bar of that note is planned as
+        /// two minims: the note before it, then the sharpened note
+        /// (<see cref="Zylafaun.Services.Generators.Counterpoint.Cadences.SharpenedNoteApproachPlanner"/>).
+        /// The note before it is the note a semitone above or the whole tone below; where the
+        /// search can write neither there, it writes a note of its own choosing, the cadence
+        /// still planned. Palestrina, before 100 of his sharpened notes: the note a semitone
+        /// above at 75, the whole tone below at 21, a leap at 2.5, a rest at 0.6; the program
+        /// at 75, 4, 19 and 2.</summary>
+        public double SharpenedNoteApproachedByStepShare { get; init; }
+
+        /// <summary>Ruling C181: read only while <see cref="SharpenedNoteApproachedByStepShare"/>
+        /// is above 0. The share of those planned approaches at which the whole tone below is
+        /// tried first (the note a semitone above otherwise). 1 as fitted: the cadences with a
+        /// suspension all come to the sharpened note from the note above, and with every
+        /// other one trying the whole tone below first the program's shares stand at 81 from
+        /// above and 16 from below (at 0.5: 85 and 8).</summary>
+        public double SharpenedNoteFromTheToneBelowShare { get; init; } = 1.0;
+
+        /// <summary>Ruling C181 first amendment (2026-12-11, night), an experiment: 0 as
+        /// shipped; read only while <see cref="SharpenedNoteApproachedByStepShare"/> is above
+        /// 0. The share of those planned approaches at which the sharpened note is one note
+        /// the whole bar long, struck at the bar's start, the note before it the voice's last
+        /// note of the bar before; the cadence's other planned tones of that bar are held the
+        /// whole bar with it. Where a plan holds the bar before, the bar is two minims as
+        /// under C181. Palestrina, in 100 of the figures his voices sing from a sharpened
+        /// note: a rising sharpened note with no suspension is a semibreve from the bar's
+        /// start, come to by step, at 4.8, and a minim at the bar's middle whose note before
+        /// is struck in that bar, at 14.4; the program at 0 and 29.</summary>
+        public double SharpenedNoteFillsTheBarShare { get; init; }
+
+        /// <summary>Ruling C181, an experiment: 0 as shipped. The share of the generated notes
+        /// that are refused where they are the natural form of a sharpened note another voice
+        /// strikes while they sound or within a semibreve after they end (an F before an F
+        /// sharp). A planned tone is not refused so. Palestrina: the natural form sounds in
+        /// another voice within the semibreve before 5.8% of his sharpened notes, the
+        /// program's 17.9%.</summary>
+        public double NaturalFormBeforeASharpenedNoteWithheldShare { get; init; }
+
+        /// <summary>Ruling C182 (2026-12-12, his "yes, build it on a switch"), an experiment:
+        /// 0 as shipped. The share of the section ends inside the piece that are a FULL STOP:
+        /// the section's cadence is carried out as a full cadence, every voice comes to the
+        /// arrival's sonority as one note two bars long (a breve) and all end together, every
+        /// voice rests one bar, and the next section begins with its own entries (a voice
+        /// that enters later is silent until it does). Only at a section of five bars or more
+        /// followed by one of six or more, whose cadence stands on the mode's final, its
+        /// fifth or its fourth, and never at two section ends in a row. Palestrina (1,319
+        /// movements): every voice holds one sonority a breve or longer and all end together
+        /// inside a movement 394 times, 0.33 in 100 semibreves (in a Kyrie 0.98: Kyrie,
+        /// Christe, Kyrie); the program once in 94 pieces. His files write no rest after it;
+        /// the rest is his word ("If there's not a rest between these, there should be").</summary>
+        public double FullStopAtSectionEndShare { get; init; }
+
+        /// <summary>Ruling C177 second amendment (2026-12-09), an experiment: 0 as shipped;
+        /// read only while <see cref="EntryRestsOfWholeBars"/> is yes and
+        /// <see cref="VoicesRestUntilTheirEntry"/> is no. The share of a voice's rests
+        /// before its entry in a point of imitation, among those drawn an odd count of
+        /// minims, that keep that length: the rest begins on a bar's start and ends at the
+        /// middle of the entry's bar, where the subject's first tone, a whole bar long in
+        /// the plan, is struck a minim long (a voice with no statement enters freely
+        /// there). The bar before the rest is the voice's last note, held whole (C175).
+        /// The others take one minim more, as C177 built it. Palestrina's rests inside a
+        /// voice (13,653 in his four-voice movements) begin on the bar's start at 98.6% and
+        /// end at its middle at 78.1%; the program's ended there at 9.1%.</summary>
+        public double EntryRestEndsAtBarMiddleShare { get; init; }
+
+        /// <summary>Ruling C180 fourth amendment (2026-12-08, his "yes, build it on a
+        /// switch"), an experiment: off as shipped. Off = a section's cadence stands on the
+        /// melody's own note at the section's end (the mode's final, fifth or third). On =
+        /// the sections end where they did, and each cadence inside the piece stands on a
+        /// tone drawn among those whose chord holds the melody's note there (the note, the
+        /// tone a third below it, the tone a fifth below it), so that the degrees of the
+        /// piece's cadences come as near as the melody allows to Palestrina's shares for
+        /// the piece's mode (<see cref="CadenceDegreeDraw"/>). The piece's last cadence
+        /// stays on the melody's last note.</summary>
+        public bool CadenceDegreeDrawnByMode { get; init; }
+
+        /// <summary>The mode these values are fitted for, by its name among the
+        /// <see cref="FittedModes"/>; empty on the common values. Not a value of the style
+        /// library: it names the table, it is not read as a setting.</summary>
+        internal string FittedMode { get; init; } = "";
+
+        // ── The rules between two voices ─────────────────────────────────────────────
+
+        /// <summary>Only a voice's first note in a section's first bar is the section's
+        /// opening for the pair rule (OPENING=note).</summary>
+        public bool OpeningIsFirstNoteOnly { get; init; } = true;
+
+        /// <summary>A voice's previous note is judged against what its partner sounded when
+        /// that note ended (PREVREF=end).</summary>
+        public bool PreviousNoteJudgedAtItsEnd { get; init; } = true;
+
+        /// <summary>Rulings C131 and C132 (INFLECTION_CLASH, LOW_PAIR).</summary>
+        public bool InflectionClashRefused { get; init; } = true;
+        public bool LowPairRefused { get; init; } = true;
+
+        // ── Held notes, suspensions, dissonance over the held lowest note ────────────
+
+        /// <summary>The preference for a pitch that makes a held note a suspension (ruling
+        /// C102; SUSPENSION_PREF; 30 in the first technique).</summary>
+        public double HeldSuspensionPreference { get; init; } = 600;
+
+        /// <summary>In note-by-note writing a note held over the bar line is seen from the
+        /// held side as a coming suspension, not in the bottom voice (NOTE_HELD_SIDE).</summary>
+        public bool HeldSideSeesComingSuspension { get; init; } = true;
+
+        /// <summary>The share of notes after a note held over a bar line where, a step down
+        /// surviving the rules, only the step down is offered (HELD_DOWN_ONLY); the same
+        /// share for the lowest voice alone (HELD_DOWN_ONLY_LOWEST).</summary>
+        public double HeldStepDownOnlyShare { get; init; } = 0.9;
+        public double HeldStepDownOnlyShareLowest { get; init; }
+
+        /// <summary>The share of bar starts with a surviving pitch that makes a held note a
+        /// suspension where only such pitches are offered (SUSPENDER_ONLY); the same share
+        /// for a note of exactly a minim (SUSPENDER_ONLY_MINIM); and whether only a note
+        /// that makes a held UPPER voice the suspension counts (SUSPENDER_UPPER).</summary>
+        public double SuspenderOnlyShare { get; init; } = 1;
+        public double SuspenderOnlyMinimShare { get; init; } = 0.5;
+        public bool SuspenderCountsHeldUpperVoiceOnly { get; init; } = true;
+
+        /// <summary>The shares of bar starts and of bar middles where a strong note dissonant
+        /// over the held lowest note is not offered (OVER_LOW_WITHHELD).</summary>
+        public double DissonantOverHeldLowestWithheldAtBarStart { get; init; } = 0.85;
+        public double DissonantOverHeldLowestWithheldAtBarMiddle { get; init; } = 0.93;
+
+        /// <summary>The share of bar middles where a note of a minim or longer that is
+        /// dissonant with a held note is not offered (MIDDLE_DISSONANT_WITHHELD).</summary>
+        public double LongDissonantAtBarMiddleWithheldShare { get; init; } = 0.92;
+
+        /// <summary>The same two from the held note's side: a note that would be the lowest,
+        /// held over a bar's start under a dissonance already written (HELD_LOW_WITHHELD),
+        /// and a note that would be held through a bar's middle against a dissonant minim
+        /// already written (HELD_MIDDLE_WITHHELD).</summary>
+        public double HeldLowestUnderDissonanceWithheldShare { get; init; } = 0.85;
+        public double HeldThroughBarMiddleUnderDissonanceWithheldShare { get; init; } = 0.9;
+
+        /// <summary>The price for leaving a dissonance struck over the held lowest note, on
+        /// the bar's start or middle, other than by the step down, by the dissonance: a
+        /// semitone, a whole tone, a fourth, a tritone, a minor seventh, a major seventh
+        /// (STRUCK_DOWN).</summary>
+        public IReadOnlyList<double> StruckOverHeldLowestNotLeftDownPrices { get; init; }
+            = new double[] { 1800, 900, 1800, 3600, 3600, 3600 };
+
+        /// <summary>After such a dissonance, the share of places where only the step down is
+        /// offered where it survives (STRUCK_DOWN_ONLY); and from the held note's side, the
+        /// share of places where a lowest note held under a written dissonance that does
+        /// not leave by the step down is not offered (HELD_NOT_DOWN_WITHHELD).</summary>
+        public double StruckOverHeldLowestStepDownOnlyShare { get; init; } = 1;
+        public double HeldUnderDissonanceNotLeftDownWithheldShare { get; init; } = 1;
+
+        // ── The three rules of the weak minim (ruling C153 first amendment) ──────────
+
+        /// <summary>The technique's own weights for the three rules of the weak minim in the
+        /// style's dissonance grammar, fitted mode by mode in the test program
+        /// (RULE_WEIGHTS). They take the place of the agent's weights for these three rows
+        /// while the technique writes (the first technique's values were fitted on its own
+        /// pieces and are not these).</summary>
+        public double ConsonantFourthWeight { get; init; }
+        public double PassingCrotchetOnWeakMinimWeight { get; init; }
+        public double AscendingPassingMinimWeight { get; init; }
+
+        // ── Palestrina's bar rhythms (ruling C130, first stage) ──────────────────────
+
+        /// <summary>
+        /// The rhythm of a bar that is not written note by note (a bar with a planned note:
+        /// a subject's entry, a close), at the rates of Palestrina's bars (the census's
+        /// counts, in hundreds of bars), apart for a bar that begins with a note held in
+        /// from the bar before and a bar that does not. A section's last bar keeps the
+        /// close's own choices; the bar before it takes no four-crotchet bar.
+        /// </summary>
+        public static IReadOnlyList<(GivenNoteRhythm Shape, int Weight)> BarRhythms(
+            bool heldIn, bool sectionLast, bool sectionBeforeLast)
+            => sectionLast ? (heldIn ? LastBarHeld : LastBarNotHeld)
+                : heldIn ? BarsHeld
+                : sectionBeforeLast ? BeforeLastNotHeld : BarsNotHeld;
+
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] BarsNotHeld =
+        {
+            (GivenNoteRhythm.SingleNote, 1257), (GivenNoteRhythm.TwoNotes, 795), (GivenNoteRhythm.SingleNoteTied, 416),
+            (GivenNoteRhythm.TwoNotesTied, 312), (GivenNoteRhythm.DottedMinimCrotchet, 258), (GivenNoteRhythm.RestThenNote, 175),
+            (GivenNoteRhythm.SuspensionAttack, 131), (GivenNoteRhythm.FourNotes, 94), (GivenNoteRhythm.TwoCrotchetsMinimTied, 63),
+            (GivenNoteRhythm.MinimTwoCrotchets, 52), (GivenNoteRhythm.TwoCrotchetsMinim, 38),
+        };
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] BarsHeld =
+        {
+            (GivenNoteRhythm.RestThenNote, 433), (GivenNoteRhythm.HeldCrotchetMinim, 66), (GivenNoteRhythm.HeldThenTwoCrotchets, 63),
+            (GivenNoteRhythm.HeldCrotchetMinimTied, 63), (GivenNoteRhythm.SuspensionAttack, 54), (GivenNoteRhythm.HeldThenThreeCrotchets, 42),
+        };
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] LastBarNotHeld =
+        {
+            (GivenNoteRhythm.SingleNote, 70), (GivenNoteRhythm.TwoNotes, 19), (GivenNoteRhythm.RestThenNote, 11),
+        };
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] LastBarHeld =
+        {
+            (GivenNoteRhythm.RestThenNote, 87), (GivenNoteRhythm.HeldCrotchetMinim, 13),
+        };
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] BeforeLastNotHeld =
+            Array.FindAll(BarsNotHeld, x => x.Shape != GivenNoteRhythm.FourNotes);
+
+        // ── The settings mode by mode ────────────────────────────────────────────────
+
+        /// <summary>The values common to every mode (the defaults above).</summary>
+        public static ByLengthPitchTogetherWritingSettings Common { get; } = new();
+
+        /// <summary>
+        /// The settings fitted for <paramref name="mode"/> in its authentic or plagal ambitus
+        /// (ruling C152: each mode against Palestrina's movements of that mode and ambitus;
+        /// his authentic and plagal movements are told apart by the tenor's lowest note
+        /// against the final, the session's reading of 2026-11-22, his to rule).
+        /// <para>Ruling C155 (2026-11-24, the style library): the settings given hold the
+        /// values IN FORCE, the shipped values with the values he changed in the style
+        /// library put in their places; where he changed none they are the shipped
+        /// settings themselves (<see cref="ShippedFor"/>).</para>
+        /// </summary>
+        public static ByLengthPitchTogetherWritingSettings For(PolyphonyMode mode, ModeAmbitus ambitus)
+        {
+            string name = ModeName(mode, ambitus);
+            if (!ByMode.ContainsKey(name)) name = "Dorian";
+            return Styles.StyleLibrary.Current.Effective(name, ByMode[name]);
+        }
+
+        /// <summary>The same for one of the chant idiom's four modes.</summary>
+        public static ByLengthPitchTogetherWritingSettings For(ChantMode mode, ModeAmbitus ambitus)
+            => For(PolyphonyModeSignature.Of(mode), ambitus);
+
+        /// <summary>The settings of one of the <see cref="FittedModes"/> as the program
+        /// ships them, whatever he changed in the style library: the library's defaults.</summary>
+        public static ByLengthPitchTogetherWritingSettings ShippedFor(string modeName) => ByMode[modeName];
+
+        /// <summary>The mode's name as the mode symbols spell it (D477 first amendment): the
+        /// authentic mode by its bare name, its plagal mode under the Hypo- prefix.</summary>
+        public static string ModeName(PolyphonyMode mode, ModeAmbitus ambitus)
+            => PolyphonyModeSignature.NameOf(mode, ambitus);
+
+        /// <summary>The same for one of the chant idiom's four modes.</summary>
+        public static string ModeName(ChantMode mode, ModeAmbitus ambitus)
+            => ModeName(PolyphonyModeSignature.Of(mode), ambitus);
+
+        /// <summary>The modes the table holds: the eight church modes in their order, then
+        /// (ruling C170, 2026-12-04) Aeolian, Hypoaeolian, Ionian and Hypoionian.</summary>
+        public static IReadOnlyList<string> FittedModes { get; } = new[]
+        {
+            "Dorian", "Hypodorian", "Phrygian", "Hypophrygian", "Lydian", "Hypolydian", "Mixolydian", "Hypomixolydian",
+            "Aeolian", "Hypoaeolian", "Ionian", "Hypoionian",
+        };
+
+        /// <summary>Of the <see cref="FittedModes"/>, those whose values are not yet fitted to
+        /// Palestrina's movements of the mode and stand at another mode's fitted values
+        /// meanwhile, each with the mode it borrows from. Empty: the four modes of ruling
+        /// C170 stood so for some hours of 2026-12-04 (Aeolian at Dorian's values, Ionian at
+        /// Lydian's, plagal at plagal) and were fitted the same day. Kept for a mode added
+        /// later.</summary>
+        public static IReadOnlyDictionary<string, string> StandInValuesFrom { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        private static double[][] Voices(double[] top, double[] inner, double[] bottom) => new[] { top, inner, bottom };
+
+        private static readonly IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings> ByMode
+            = WithStandIns(Named(TheFitted()));
+
+        /// <summary>Each mode's values told the mode they are fitted for.</summary>
+        private static Dictionary<string, ByLengthPitchTogetherWritingSettings> Named(
+            Dictionary<string, ByLengthPitchTogetherWritingSettings> fitted)
+        {
+            foreach (string mode in fitted.Keys.ToList())
+                fitted[mode] = fitted[mode] with { FittedMode = mode };
+            return fitted;
+        }
+
+        /// <summary>A mode named in <see cref="StandInValuesFrom"/> and not in the table takes
+        /// the fitted values of the mode it borrows from.</summary>
+        private static IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings> WithStandIns(
+            Dictionary<string, ByLengthPitchTogetherWritingSettings> fitted)
+        {
+            foreach (var (mode, from) in StandInValuesFrom)
+                if (!fitted.ContainsKey(mode)) fitted[mode] = fitted[from];
+            return fitted;
+        }
+
+        // The eight church modes: carried value for value from the test program's settings
+        // files of 2026-11-22 (obj\melody-measure\mas-fit-<mode>.ps1, written by its fitting
+        // rounds; checked on 192 pieces a mode: 38 to 49 of the 55 measured values within a
+        // tenth of his).
+        // Aeolian, Hypoaeolian, Ionian and Hypoionian (ruling C170, 2026-12-04): fitted the
+        // same way, by the same steps and against his movements of each mode and ambitus,
+        // but on the pieces THE APP'S OWN PATH generates (the values set through the Style
+        // Library for each round), ten rounds of 96 seeds a mode, each mode started from the
+        // values of Dorian, Hypodorian, Lydian or Hypolydian; the round kept is the one with
+        // the most of the 55 values within a tenth of his: 44, 41, 34 and 42 (the eight score
+        // 34 to 41 by the same measure on the same day).
+        // 2026-12-06 (ruling C177 first amendment): the NOTE LENGTH FACTORS BY VOICE of all
+        // twelve modes fitted again, the other values left as they were. Rulings C175 and
+        // C177 changed how the voices rest (a whole-bar note before every rest, short rests
+        // before entries), and semibreves stood 13 to 21% over his share in every mode, the
+        // 55 values within a tenth of his 349 of 660 in all (444 the day before). Each
+        // factor was multiplied by (his share / the program's) to the power 0.8, two rounds
+        // of 48 seeds a mode on the app's own path: 393 of 660, semibreves 5 to 11% over. A
+        // third round gave 403 but finished 550 of 576 pieces against 560, and was not
+        // kept. The moves and the dissonances were fitted under the old rests and wait for
+        // the full fit of ten rounds.
+        private static Dictionary<string, ByLengthPitchTogetherWritingSettings> TheFitted()
+            => new(StringComparer.Ordinal)
+        {
+            ["Dorian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, 0),
+                MovePricesByVoice = Voices(new double[] { -71, 0, -116, -216 }, new double[] { 3, 0, 57, 176 }, new double[] { 66, 20, -4, -132 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 2.96, 0.85, 1.47, 0.60, 0.38, 0.38 }, new double[] { 0.55, 1.55, 0.70, 0.57, 0.43, 0.43 }, new double[] { 0.50, 0.85, 0.96, 1.11, 2.98, 2.98 }),
+                RockingFourthNoteWithheldShare = 0.119,
+                TurningStepWithheldShare = 0.664,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 783,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.946,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.949,
+                HeldLowestUnderDissonanceWithheldShare = 0.93,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.924,
+                ConsonantFourthWeight = 13,
+                PassingCrotchetOnWeakMinimWeight = 73,
+                AscendingPassingMinimWeight = 74,
+            },
+            ["Hypodorian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, 1),
+                MovePricesByVoice = Voices(new double[] { -30, 0, -71, -195 }, new double[] { 12, 0, 102, 164 }, new double[] { 115, 20, 41, -85 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 4.00, 0.79, 1.43, 0.50, 0.31, 0.31 }, new double[] { 0.65, 1.37, 0.82, 0.60, 0.33, 0.33 }, new double[] { 1.14, 0.84, 0.83, 0.81, 1.81, 1.81 }),
+                RockingFourthNoteWithheldShare = 0.21,
+                TurningStepWithheldShare = 0.668,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 887,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.786,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.958,
+                HeldLowestUnderDissonanceWithheldShare = 0.81,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.876,
+                ConsonantFourthWeight = 4,
+                PassingCrotchetOnWeakMinimWeight = 64,
+                AscendingPassingMinimWeight = 49,
+            },
+            ["Phrygian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, 0),
+                MovePricesByVoice = Voices(new double[] { -40, 0, -85, -201 }, new double[] { 152, 0, 116, 288 }, new double[] { 28, 20, -27, -156 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 2.23, 1.70, 0.76, 0.48, 0.20, 0.20 }, new double[] { 0.38, 1.79, 0.54, 0.65, 0.56, 0.56 }, new double[] { 0.35, 1.35, 0.57, 0.96, 1.65, 1.65 }),
+                RockingFourthNoteWithheldShare = 0.26,
+                TurningStepWithheldShare = 0.686,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 7,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.622,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.737,
+                HeldLowestUnderDissonanceWithheldShare = 0.706,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.877,
+                ConsonantFourthWeight = 45,
+                PassingCrotchetOnWeakMinimWeight = 41,
+                AscendingPassingMinimWeight = 74,
+            },
+            ["Hypophrygian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, -3),
+                MovePricesByVoice = Voices(new double[] { -61, 0, -108, -219 }, new double[] { 129, 0, 89, 162 }, new double[] { 44, 20, -33, -152 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 2.36, 1.09, 1.05, 0.62, 0.37, 0.37 }, new double[] { 0.39, 1.69, 0.67, 0.68, 0.56, 0.56 }, new double[] { 0.41, 0.89, 0.86, 1.09, 2.44, 2.44 }),
+                RockingFourthNoteWithheldShare = 0.172,
+                TurningStepWithheldShare = 0.443,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 53,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.929,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.795,
+                HeldLowestUnderDissonanceWithheldShare = 0.868,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.892,
+                ConsonantFourthWeight = 52,
+                PassingCrotchetOnWeakMinimWeight = 59,
+                AscendingPassingMinimWeight = 84,
+            },
+            ["Lydian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, -2),
+                MovePricesByVoice = Voices(new double[] { -40, 0, -96, -207 }, new double[] { 89, 0, 61, 141 }, new double[] { 95, 20, -5, -85 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 4.15, 0.48, 1.92, 0.83, 0.76, 0.76 }, new double[] { 0.74, 1.15, 0.84, 0.74, 0.72, 0.72 }, new double[] { 0.68, 0.74, 0.82, 1.15, 3.77, 3.77 }),
+                RockingFourthNoteWithheldShare = 0,
+                TurningStepWithheldShare = 0.301,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 268,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.88,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.953,
+                HeldLowestUnderDissonanceWithheldShare = 0.871,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.908,
+                ConsonantFourthWeight = 93,
+                PassingCrotchetOnWeakMinimWeight = 54,
+                AscendingPassingMinimWeight = 75,
+            },
+            ["Hypolydian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, 4),
+                MovePricesByVoice = Voices(new double[] { -39, 0, -95, -203 }, new double[] { -6, 0, 50, 150 }, new double[] { 79, 20, -11, -132 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 4.06, 0.77, 1.53, 0.63, 0.41, 0.41 }, new double[] { 0.67, 1.38, 0.72, 0.64, 0.49, 0.49 }, new double[] { 0.81, 0.77, 0.79, 1.09, 2.77, 2.77 }),
+                RockingFourthNoteWithheldShare = 0.056,
+                TurningStepWithheldShare = 0.457,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 813,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.581,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.948,
+                HeldLowestUnderDissonanceWithheldShare = 0.793,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.858,
+                ConsonantFourthWeight = 19,
+                PassingCrotchetOnWeakMinimWeight = 70,
+                AscendingPassingMinimWeight = 63,
+            },
+            ["Mixolydian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, -12),
+                MovePricesByVoice = Voices(new double[] { -42, 0, -91, -195 }, new double[] { -30, 0, 67, 207 }, new double[] { 76, 20, -7, -114 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 4.05, 0.44, 2.08, 0.78, 0.81, 0.81 }, new double[] { 0.58, 1.00, 0.90, 0.85, 0.93, 0.93 }, new double[] { 0.81, 0.63, 0.90, 1.19, 3.63, 3.63 }),
+                RockingFourthNoteWithheldShare = 0.111,
+                TurningStepWithheldShare = 0.451,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 665,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.772,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.904,
+                HeldLowestUnderDissonanceWithheldShare = 0.786,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.892,
+                ConsonantFourthWeight = 87,
+                PassingCrotchetOnWeakMinimWeight = 61,
+                AscendingPassingMinimWeight = 46,
+            },
+            ["Hypomixolydian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, 0),
+                MovePricesByVoice = Voices(new double[] { -71, 0, -119, -203 }, new double[] { -17, 0, 47, 190 }, new double[] { 51, 20, -19, -137 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 3.25, 1.16, 1.01, 0.46, 0.34, 0.34 }, new double[] { 0.69, 1.40, 0.68, 0.64, 0.53, 0.53 }, new double[] { 0.98, 1.02, 0.77, 0.75, 1.56, 1.56 }),
+                RockingFourthNoteWithheldShare = 0.255,
+                TurningStepWithheldShare = 0.082,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 212,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.717,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.837,
+                HeldLowestUnderDissonanceWithheldShare = 0.795,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.899,
+                ConsonantFourthWeight = 80,
+                PassingCrotchetOnWeakMinimWeight = 73,
+                AscendingPassingMinimWeight = 59,
+            },
+            // Fitted 2026-12-04 (ruling C170), round f7 of the fit on the app's own pieces.
+            ["Aeolian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, -3),
+                MovePricesByVoice = Voices(new double[] { -53, 0, -95, -167 }, new double[] { 79, 0, 180, 320 }, new double[] { 83, 20, 13, -113 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 3.12, 0.83, 1.49, 0.55, 0.42, 0.42 }, new double[] { 0.65, 1.18, 0.85, 0.69, 0.34, 0.34 }, new double[] { 0.82, 0.86, 0.90, 0.96, 2.58, 2.58 }),
+                RockingFourthNoteWithheldShare = 0,
+                TurningStepWithheldShare = 0.698,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 1372,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.809,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.877,
+                HeldLowestUnderDissonanceWithheldShare = 0.751,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.905,
+                ConsonantFourthWeight = 61,
+                PassingCrotchetOnWeakMinimWeight = 71,
+                AscendingPassingMinimWeight = 62,
+            },
+            // Fitted 2026-12-04 (ruling C170), round f7 of the fit on the app's own pieces.
+            ["Hypoaeolian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, 0),
+                MovePricesByVoice = Voices(new double[] { -36, 0, -81, -173 }, new double[] { 95, 0, 194, 308 }, new double[] { 124, 20, 58, -61 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 3.16, 0.71, 1.31, 0.56, 0.42, 0.42 }, new double[] { 0.59, 1.20, 0.96, 0.63, 0.32, 0.32 }, new double[] { 0.62, 0.89, 0.82, 0.85, 1.67, 1.67 }),
+                RockingFourthNoteWithheldShare = 0.134,
+                TurningStepWithheldShare = 0.798,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 1233,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.802,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.945,
+                HeldLowestUnderDissonanceWithheldShare = 0.826,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.841,
+                ConsonantFourthWeight = 41,
+                PassingCrotchetOnWeakMinimWeight = 58,
+                AscendingPassingMinimWeight = 94,
+            },
+            // Fitted 2026-12-04 (ruling C170), round f10 of the fit on the app's own pieces.
+            ["Ionian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, 0),
+                MovePricesByVoice = Voices(new double[] { -43, 0, -104, -178 }, new double[] { 290, 0, 267, 357 }, new double[] { 216, 20, 92, 96 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 5.12, 0.45, 2.17, 0.65, 0.51, 0.51 }, new double[] { 0.88, 1.15, 0.91, 0.50, 0.18, 0.18 }, new double[] { 1.14, 0.72, 0.86, 0.95, 2.08, 2.08 }),
+                RockingFourthNoteWithheldShare = 0,
+                TurningStepWithheldShare = 0,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 1705,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.937,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.938,
+                HeldLowestUnderDissonanceWithheldShare = 0.932,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.956,
+                ConsonantFourthWeight = 98,
+                PassingCrotchetOnWeakMinimWeight = 36,
+                AscendingPassingMinimWeight = 86,
+            },
+            // Fitted 2026-12-04 (ruling C170), round f5 of the fit on the app's own pieces.
+            ["Hypoionian"] = Common with
+            {
+                MovePrices = (-130, -200, -55, 60, 4),
+                MovePricesByVoice = Voices(new double[] { -48, 0, -98, -193 }, new double[] { 35, 0, 101, 246 }, new double[] { 78, 20, 7, -118 }),
+                NoteLengthFactorsByVoice = Voices(new double[] { 4.15, 0.64, 1.80, 0.60, 0.45, 0.45 }, new double[] { 0.63, 1.33, 0.69, 0.64, 0.55, 0.55 }, new double[] { 0.81, 0.74, 0.99, 0.90, 3.43, 3.43 }),
+                RockingFourthNoteWithheldShare = 0.03,
+                TurningStepWithheldShare = 0.345,
+                MiddleCrotchetJudgedWeakShare = 0,
+                HeldSuspensionPreference = 813,
+                DissonantOverHeldLowestWithheldAtBarStart = 0.804,
+                DissonantOverHeldLowestWithheldAtBarMiddle = 0,
+                LongDissonantAtBarMiddleWithheldShare = 0.867,
+                HeldLowestUnderDissonanceWithheldShare = 0.903,
+                HeldThroughBarMiddleUnderDissonanceWithheldShare = 0.899,
+                ConsonantFourthWeight = 78,
+                PassingCrotchetOnWeakMinimWeight = 69,
+                AscendingPassingMinimWeight = 47,
+            },
+        };
+    }
+}

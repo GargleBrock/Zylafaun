@@ -1,0 +1,10 @@
+<Window x:Class="Zylafaun.Views.StochasticChantGeneratorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Stochastic Chant Generator"
+        Height="900" Width="1200"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E1E">
+
+    <Grid />
+</Window>

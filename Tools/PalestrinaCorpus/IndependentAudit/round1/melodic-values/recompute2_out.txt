@@ -1,0 +1,67 @@
+notes=670523 intervals=624804 leaps(>=5 semis)=64066 (10.25%)
+semiminim-class flank appearances with 0.667q counted as semiminim: 270388, plain 270272
+
+=== §16.7 successive same-direction leaps ===
+  leap>=3 semis: total 3788 (0.61% of intervals); leap>=5 semis: total 659
+  fusa       n=    0 triples=  17786 per1000=0.00  (>=5: 0)  top outlines: 
+  semiminim  n=  350 triples= 242739 per1000=1.44  (>=5: 31)  top outlines: -3,-4 x144  -4,-3 x100  -7,-3 x22  -5,-7 x16  4,3 x13  -3,-7 x6
+  minim      n= 2804 triples= 285700 per1000=9.81  (>=5: 426)  top outlines: -3,-4 x680  -4,-3 x542  4,3 x399  -5,-7 x175  -7,-5 x118  5,4 x105
+  semibreve  n=  601 triples=  30991 per1000=19.39  (>=5: 198)  top outlines: -3,-4 x131  -5,-7 x119  4,3 x79  -4,-3 x54  -7,-5 x35  7,3 x18
+  breve+     n=   33 triples=   2039 per1000=16.18  (>=5: 4)  top outlines: -3,-4 x14  4,3 x9  -4,-5 x2  -5,-7 x2  -5,-5 x2  -5,-4 x1
+  triples total 579255
+
+=== §16.3 span stations by majority overlap (variant: voice's first grid span .. voice's last end) ===
+ tie-break farther-first:
+   span 384 totals: after-last-arrival=103595, approach=78834, arrival=41216, body=682459, opening=148963, suspension=41135
+     after-last-arrival A1A1 3.18%  H2 47.82%  A2 38.94%
+     approach           A1A1 4.66%  H2 19.87%  A2 52.16%
+     arrival            A1A1 1.45%  H2 50.71%  A2 33.13%
+     body               A1A1 4.42%  H2 23.98%  A2 48.74%
+     opening            A1A1 5.04%  H2 29.00%  A2 51.59%
+     suspension         A1A1 0.47%  H2 27.57%  A2 51.66%
+   span 768 totals: after-last-arrival=51810, approach=39443, arrival=183, body=341779, opening=74868, suspension=40459
+     after-last-arrival A4 32.28%  H2A2 5.80%  A2A2 14.18%
+     approach           A4 23.39%  H2A2 7.94%  A2A2 26.76%
+     arrival            A4 3.83%  H2A2 54.64%  A2A2 28.96%
+     body               A4 28.46%  H2A2 8.10%  A2A2 21.73%
+     opening            A4 35.24%  H2A2 9.58%  A2A2 21.25%
+     suspension         A4 42.98%  H2A2 18.82%  A2A2 6.15%
+ tie-break nearer-first:
+   span 384 totals: after-last-arrival=103595, approach=78834, arrival=41216, body=682462, opening=148960, suspension=41135
+     after-last-arrival A1A1 3.18%  H2 47.82%  A2 38.94%
+     approach           A1A1 4.66%  H2 19.87%  A2 52.16%
+     arrival            A1A1 1.45%  H2 50.71%  A2 33.13%
+     body               A1A1 4.42%  H2 23.98%  A2 48.74%
+     opening            A1A1 5.04%  H2 29.00%  A2 51.59%
+     suspension         A1A1 0.47%  H2 27.57%  A2 51.66%
+   span 768 totals: after-last-arrival=52059, approach=39396, arrival=41038, body=340777, opening=74581, suspension=691
+     after-last-arrival A4 32.14%  H2A2 6.02%  A2A2 14.27%
+     approach           A4 23.17%  H2A2 8.03%  A2A2 26.61%
+     arrival            A4 42.50%  H2A2 19.05%  A2A2 6.47%
+     body               A4 28.51%  H2A2 8.06%  A2A2 21.72%
+     opening            A4 35.37%  H2A2 9.47%  A2A2 21.19%
+     suspension         A4 28.08%  H2A2 6.95%  A2A2 32.42%
+ tie-break regimes-then-edges:
+   span 384 totals: after-last-arrival=103595, approach=78834, arrival=41216, body=682462, opening=148960, suspension=41135
+     after-last-arrival A1A1 3.18%  H2 47.82%  A2 38.94%
+     approach           A1A1 4.66%  H2 19.87%  A2 52.16%
+     arrival            A1A1 1.45%  H2 50.71%  A2 33.13%
+     body               A1A1 4.42%  H2 23.98%  A2 48.74%
+     opening            A1A1 5.04%  H2 29.00%  A2 51.59%
+     suspension         A1A1 0.47%  H2 27.57%  A2 51.66%
+   span 768 totals: after-last-arrival=51810, approach=39448, arrival=183, body=341990, opening=74652, suspension=40459
+     after-last-arrival A4 32.28%  H2A2 5.80%  A2A2 14.18%
+     approach           A4 23.39%  H2A2 7.95%  A2A2 26.76%
+     arrival            A4 3.83%  H2A2 54.64%  A2A2 28.96%
+     body               A4 28.45%  H2A2 8.12%  A2A2 21.74%
+     opening            A4 35.34%  H2A2 9.51%  A2A2 21.21%
+     suspension         A4 42.98%  H2A2 18.82%  A2A2 6.15%
+
+=== §16.10 repetition-run stations by majority overlap (runs=54444) ===
+  farther-first: opening=8101 (14.88%), body=36176 (66.45%), approach=3982 (7.31%), suspension=880 (1.62%), arrival=155 (0.28%), after-last-arrival=5150 (9.46%)
+  nearer-first: opening=8029 (14.75%), body=35143 (64.55%), approach=4315 (7.93%), suspension=234 (0.43%), arrival=1478 (2.71%), after-last-arrival=5245 (9.63%)
+  regimes-then-edges: opening=8039 (14.77%), body=36236 (66.56%), approach=3984 (7.32%), suspension=880 (1.62%), arrival=155 (0.28%), after-last-arrival=5150 (9.46%)
+
+=== sounding time by station ===
+  per-voice summed:   opening=14.56%, body=60.28%, approach=7.10%, suspension=3.70%, arrival=3.91%, after-last-arrival=10.46%
+  movement timeline:  opening=17.17%, body=59.61%, approach=6.80%, suspension=3.54%, arrival=3.55%, after-last-arrival=9.33%

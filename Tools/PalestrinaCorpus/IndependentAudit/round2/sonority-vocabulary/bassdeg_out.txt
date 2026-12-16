@@ -1,0 +1,28 @@
+movements with a final from cadences.csv: 1316
+   no cadence row: Palestrina_Kern\Credo_15_b.krn, final taken from last slice bass = 2
+   no cadence row: Palestrina_Kern\Credo_67_c.krn, final taken from last slice bass = 5
+   no cadence row: Palestrina_Kern\Credo_81_c.krn, final taken from last slice bass = 5
+movements without a cadence row (fallback final): 3
+
+== Section 15.2 rows recomputed (percent of the figure's own time), all twelve degrees
+fig         0      1      2      3      4      5      6      7      8      9     10     11 | printed-9 sum | 0+5+7 exact | omitted 1 / 6 / 11
+4,7     33.52   1.27   4.05   8.70   0.25  18.85   0.02  16.31   4.94   0.67  11.40   0.02 |  98.69 |  68.68 | 1.27 / 0.02 / 0.02
+3,7     28.30   0.00  14.77   0.08   2.91  18.35   0.00  22.75   0.00   9.17   3.66   0.02 |  99.98 |  69.39 | 0.00 / 0.00 / 0.02
+5,7     24.81   0.00  16.80   2.71   1.37   7.31   0.00  39.23   0.30   2.82   4.64   0.02 |  99.98 |  71.34 | 0.00 / 0.00 / 0.02
+3,9     11.46   0.00  30.91   0.11   2.18  14.49   0.00  17.63   0.00  17.35   5.69   0.18 |  99.82 |  43.59 | 0.00 / 0.00 / 0.18
+3,10     6.42   0.00  33.55   0.06   7.80   5.71   0.04  17.88   0.00  24.08   2.26   2.21 |  97.75 |  30.00 | 0.00 / 0.04 / 2.21
+7       40.12   0.74   5.99   4.22   0.92  19.02   0.00  15.78   2.10   3.42   7.67   0.02 |  99.25 |  74.92 | 0.74 / 0.00 / 0.02
+
+== Finding 10: degrees 0+5+7 for the two root-position triads
+4,7  cells to four decimals: degree 0 = 33.5214, 5 = 18.8511, 7 = 16.3112
+3,7  cells to four decimals: degree 0 = 28.2952, 5 = 18.3504, 7 = 22.7482
+movements in slices.csv with no cadences.csv row: 3 (Palestrina_Kern\Credo_15_b.krn; Palestrina_Kern\Credo_67_c.krn; Palestrina_Kern\Credo_81_c.krn)
+4,7  exact 68.6837 (ticks 18377664 of 26756960); sum of the three rounded cells 33.5 + 18.9 + 16.3 = 68.7; excluding the no-cadence movements 68.6972
+3,7  exact 69.3938 (ticks 10077824 of 14522656); sum of the three rounded cells 28.3 + 18.4 + 22.7 = 69.4; excluding the no-cadence movements 69.3859
+
+== sonority_census_by_bass_degree.csv against my recount (every figure)
+file rows=1288; tick mismatches=0; my (figure, degree) cells absent from the file=0
+   file: 4,7  0+5+7 = 68.6837% of 26756960 ticks; degree 1 = 1.27%, 6 = 0.02%, 11 = 0.02%
+   file: 3,7  0+5+7 = 69.3938% of 14522656 ticks; degree 1 = 0.00%, 6 = 0.00%, 11 = 0.02%
+   file: 3,10 degree 1 = 0.00%, 6 = 0.04%, 11 = 2.21%  (omitted mass 2.25%)
+   file: 7    degree 1 = 0.74%, 6 = 0.00%, 11 = 0.02%  (omitted mass 0.75%)

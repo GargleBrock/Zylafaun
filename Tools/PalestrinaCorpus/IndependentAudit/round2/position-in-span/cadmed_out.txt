@@ -1,0 +1,4 @@
+all                median gap between consecutive arrivals: 1 measures (Measure difference), 4.0 quarters; n=62916
+phrase_final       median gap between consecutive arrivals: 3 measures (Measure difference), 20.0 quarters; n=15640
+susp_incl_evaded   median gap between consecutive arrivals: 2 measures (Measure difference), 14.0 quarters; n=21653
+susp_not_evaded    median gap between consecutive arrivals: 4 measures (Measure difference), 32.0 quarters; n=8528

@@ -1,0 +1,274 @@
+frame=current arrivals=9804 files-with-arrival=1276
+notes=670523 phrases=45719 within-phrase intervals=624804
+dossier station check: match=9178 mismatch=0
+
+== RUNS (ceiling: max ticks of a note in the chain) ==
+ceiling 96:
+  internal runs=2924  1:10 2:2890 4:24
+  outer-bottom runs=536  1:1 2:528 4:7
+  outer-top runs=1102  1:1 2:1099 4:2
+  total runs=4562
+ceiling 192:
+  internal runs=41201  1:20329 2:8016 3:4967 4:4990 5:907 6:1204 7:261 8:367 9:59 10:74 11:16 12:8 13:3
+  outer-bottom runs=9755  1:5273 2:1224 3:1320 4:1230 5:184 6:305 7:45 8:124 9:15 10:27 11:3 12:5
+  outer-top runs=15546  1:7863 2:3018 3:1707 4:1707 5:330 6:499 7:112 8:210 9:34 10:42 11:9 12:7 13:3 14:5
+  total runs=66502
+ceiling 288:
+  internal runs=41228  1:20341 2:8030 3:4968 4:4990 5:907 6:1204 7:261 8:367 9:59 10:74 11:16 12:8 13:3
+  outer-bottom runs=9757  1:5272 2:1225 3:1321 4:1230 5:185 6:305 7:45 8:124 9:15 10:27 11:3 12:5
+  outer-top runs=15549  1:7865 2:3019 3:1707 4:1707 5:330 6:499 7:112 8:210 9:34 10:42 11:9 12:7 13:3 14:5
+  total runs=66534
+fusa runs pooled: len1=12 len2=4517 len4=33  fusas in runs=9178
+  share alone=0.13 pair=98.43 3+=1.44 runs of 3+=33
+semiminim-ceiling runs pooled: len1=33465 len2=12258 len3=7994 len4=7927 len5=1421 len6=2008 len7=418 len8=701 len9=108 len10=143 len11=28 len12=20 len13=6 len14=5
+
+== SPAN CENSUS ==
+L=384 spans: from first note's own span (floor)=1096202; from first span at/after first onset (ceil)=1096202
+  patterns (ceil variant), total 1096202, 19 distinct:
+    A2                        525848   47.97%
+    H2                        304272   27.76%
+    R2                        172472   15.73%
+    A1A1                       45449    4.15%
+    H1A1                       43431    3.96%
+    H1A0.5A0.5                  3534    0.32%
+    A1A0.5A0.5                   983    0.09%
+    H0.667A1.333                  79    0.01%
+    H1.333A0.667                  40    0.00%
+    A0.5A0.5A0.5A0.5              33    0.00%
+    R1A1                          25    0.00%
+    A1.5A0.5                      12    0.00%
+    A1.333A0.667                  10    0.00%
+    R1.333A0.667                   4    0.00%
+    H1R1                           4    0.00%
+    H0.667R1.333                   2    0.00%
+    A0.667A1.333                   2    0.00%
+    R0.667A1.333                   1    0.00%
+    H1.333R0.667                   1    0.00%
+L=768 spans: from first note's own span (floor)=548542; from first span at/after first onset (ceil)=547908
+  patterns (ceil variant), total 547908, 49 distinct:
+    A4                        167022   30.48%
+    A2A2                      110612   20.19%
+    R4                         70790   12.92%
+    H2A2                       48711    8.89%
+    H4                         40765    7.44%
+    R2A2                       29967    5.47%
+    A3A1                       25810    4.71%
+    H1A1A2                     12935    2.36%
+    A1A1A2                     10190    1.86%
+    A1A1A1A1                    9435    1.72%
+    H2A1A1                      6304    1.15%
+    A2A1A1                      5224    0.95%
+    H1A1A1A1                    4202    0.77%
+    A3A0.5A0.5                  2326    0.42%
+    H1A0.5A0.5A2                1180    0.22%
+    H2R2                         651    0.12%
+    H1A1A1A0.5A0.5               431    0.08%
+    A1A1A1A0.5A0.5               315    0.06%
+    A2R2                         263    0.05%
+    R2A1A1                       252    0.05%
+    A1A0.5A0.5A2                 181    0.03%
+    A2.667A1.333                  74    0.01%
+    A1A2A1                        47    0.01%
+    A2A1A0.5A0.5                  40    0.01%
+    H1.333A2.667                  40    0.01%
+    A0.5A0.5A0.5A0.5A2            27    0.00%
+    H1A0.5A0.5A1A1                26    0.00%
+    A2R1A1                        23    0.00%
+    A1A0.5A0.5A1A1                13    0.00%
+    A1.5A0.5A2                    12    0.00%
+    A1.333A2.667                   7    0.00%
+    H1R3                           4    0.00%
+    R1.333A2.667                   4    0.00%
+    A2A0.5A0.5A0.5A0.5             4    0.00%
+    A1.333A1.333A1.333             3    0.00%
+    H2.667A1.333                   2    0.00%
+    A2A0.667A1.333                 2    0.00%
+    A2.667R1.333                   2    0.00%
+    H1A2A1                         2    0.00%
+    H1A0.5A0.5A1A0.5A0.5           1    0.00%
+    A1A1A0.5A0.5A0.5A0.5           1    0.00%
+    R2A1A0.5A0.5                   1    0.00%
+    A1A2A0.5A0.5                   1    0.00%
+    H2A1A0.5A0.5                   1    0.00%
+    R1A1A1A1                       1    0.00%
+    R2.667A1.333                   1    0.00%
+    H1A1A0.5A0.5A0.5A0.5           1    0.00%
+    R1A2A1                         1    0.00%
+    H1.333R2.667                   1    0.00%
+  extra spans if the floor variant is used: 634; patterns: R2A2=631 R2A1A1=3
+L=384 station rule=start:
+  suspension n=41216: H2=20901(50.71) A2=13656(33.13) R2=5139(12.47) H1A1=847(2.06) A1A1=598(1.45)
+  approach n=80579: A2=41166(51.09) H2=21694(26.92) R2=12946(16.07) A1A1=1979(2.46) H1A1=1852(2.30)
+  body n=721849: A2=353835(49.02) H2=168940(23.40) R2=132980(18.42) A1A1=32076(4.44) H1A1=31232(4.33)
+  opening n=148963: A2=76849(51.59) H2=43203(29.00) R2=14478(9.72) A1A1=7503(5.04) H1A1=6255(4.20)
+  after-last-arrival n=103595: H2=49534(47.82) A2=40342(38.94) R2=6929(6.69) A1A1=3293(3.18) H1A1=3245(3.13)
+L=384 station rule=majfar:
+  arrival n=41216: H2=20901(50.71) A2=13656(33.13) R2=5139(12.47) H1A1=847(2.06) A1A1=598(1.45)
+  suspension n=41135: A2=21249(51.66) H2=11341(27.57) R2=7002(17.02) H1A1=813(1.98) H1A0.5A0.5=516(1.25)
+  approach n=78834: A2=41123(52.16) H2=15665(19.87) R2=13276(16.84) H1A1=4605(5.84) A1A1=3677(4.66)
+  body n=682459: A2=332629(48.74) H2=163628(23.98) R2=125648(18.41) A1A1=30186(4.42) H1A1=27666(4.05)
+  opening n=148963: A2=76849(51.59) H2=43203(29.00) R2=14478(9.72) A1A1=7503(5.04) H1A1=6255(4.20)
+  after-last-arrival n=103595: H2=49534(47.82) A2=40342(38.94) R2=6929(6.69) A1A1=3293(3.18) H1A1=3245(3.13)
+L=384 station rule=majnear:
+  arrival n=41216: H2=20901(50.71) A2=13656(33.13) R2=5139(12.47) H1A1=847(2.06) A1A1=598(1.45)
+  suspension n=41135: A2=21249(51.66) H2=11341(27.57) R2=7002(17.02) H1A1=813(1.98) H1A0.5A0.5=516(1.25)
+  approach n=78834: A2=41123(52.16) H2=15665(19.87) R2=13276(16.84) H1A1=4605(5.84) A1A1=3677(4.66)
+  body n=682462: A2=332629(48.74) H2=163629(23.98) R2=125648(18.41) A1A1=30186(4.42) H1A1=27667(4.05)
+  opening n=148960: A2=76849(51.59) H2=43202(29.00) R2=14478(9.72) A1A1=7503(5.04) H1A1=6254(4.20)
+  after-last-arrival n=103595: H2=49534(47.82) A2=40342(38.94) R2=6929(6.69) A1A1=3293(3.18) H1A1=3245(3.13)
+L=384 station rule=end:
+  arrival n=41216: H2=20901(50.71) A2=13656(33.13) R2=5139(12.47) H1A1=847(2.06) A1A1=598(1.45)
+  suspension n=41135: A2=21249(51.66) H2=11341(27.57) R2=7002(17.02) H1A1=813(1.98) H1A0.5A0.5=516(1.25)
+  approach n=78834: A2=41123(52.16) H2=15665(19.87) R2=13276(16.84) H1A1=4605(5.84) A1A1=3677(4.66)
+  body n=682462: A2=332629(48.74) H2=163629(23.98) R2=125648(18.41) A1A1=30186(4.42) H1A1=27667(4.05)
+  opening n=148960: A2=76849(51.59) H2=43202(29.00) R2=14478(9.72) A1A1=7503(5.04) H1A1=6254(4.20)
+  after-last-arrival n=103595: H2=49534(47.82) A2=40342(38.94) R2=6929(6.69) A1A1=3293(3.18) H1A1=3245(3.13)
+L=768 station rule=start:
+  suspension n=757: H2A2=305(40.29) A2A2=220(29.06) A4=60(7.93) R2A2=52(6.87) R4=47(6.21)
+  approach n=41130: A4=17581(42.74) H2A2=7662(18.63) R4=5121(12.45) H4=3171(7.71) A2A2=2712(6.59)
+  body n=379855: A4=106268(27.98) A2A2=84424(22.23) R4=57127(15.04) H2A2=30567(8.05) R2A2=23927(6.30)
+  opening n=74382: A4=26387(35.47) A2A2=15908(21.39) H2A2=7174(9.64) R4=5954(8.00) H4=4137(5.56)
+  after-last-arrival n=51784: A4=16726(32.30) H4=14546(28.09) A2A2=7348(14.19) H2A2=3003(5.80) R4=2541(4.91)
+L=768 station rule=majfar:
+  arrival n=5: H4=2(40.00) A2A2=1(20.00) A4=1(20.00) H1A1A2=1(20.00)
+  suspension n=40444: A4=17388(42.99) H2A2=7615(18.83) R4=5031(12.44) H4=3154(7.80) A2A2=2490(6.16)
+  approach n=39438: A2A2=10554(26.76) A4=9227(23.40) R4=5906(14.98) H2A2=3133(7.94) H1A1A2=3126(7.93)
+  body n=341677: A4=97287(28.47) A2A2=74259(21.73) R4=51356(15.03) H2A2=27686(8.10) R2A2=22561(6.60)
+  opening n=74311: A4=26387(35.51) A2A2=15879(21.37) H2A2=7142(9.61) R4=5950(8.01) H4=4137(5.57)
+  after-last-arrival n=52033: A4=16732(32.16) H4=14552(27.97) A2A2=7429(14.28) H2A2=3135(6.03) R4=2547(4.89)
+L=768 station rule=majnear:
+  arrival n=41196: A4=17447(42.35) H2A2=7919(19.22) R4=5078(12.33) H4=3174(7.70) A2A2=2708(6.57)
+  suspension n=691: A2A2=224(32.42) A4=194(28.08) R4=90(13.02) H2A2=48(6.95) H2A1A1=33(4.78)
+  approach n=39391: A2A2=10483(26.61) A4=9129(23.18) R4=5896(14.97) H1A1A2=3168(8.04) H2A2=3163(8.03)
+  body n=340670: A4=97147(28.52) A2A2=74016(21.73) R4=51248(15.04) H2A2=27482(8.07) R2A2=22514(6.61)
+  opening n=74176: A4=26379(35.56) A2A2=15833(21.35) H2A2=7096(9.57) R4=5937(8.00) H4=4133(5.57)
+  after-last-arrival n=51784: A4=16726(32.30) H4=14546(28.09) A2A2=7348(14.19) H2A2=3003(5.80) R4=2541(4.91)
+L=768 station rule=end:
+  arrival n=40444: A4=17388(42.99) H2A2=7614(18.83) R4=5031(12.44) H4=3156(7.80) A2A2=2489(6.15)
+  suspension n=696: A2A2=226(32.47) A4=195(28.02) R4=90(12.93) H2A2=49(7.04) H2A1A1=33(4.74)
+  approach n=39417: A2A2=10487(26.61) A4=9139(23.19) R4=5899(14.97) H1A1A2=3169(8.04) H2A2=3168(8.04)
+  body n=341216: A4=97189(28.48) A2A2=74177(21.74) R4=51290(15.03) H2A2=27681(8.11) R2A2=22560(6.61)
+  opening n=74102: A4=26379(35.60) A2A2=15804(21.33) H2A2=7064(9.53) R4=5933(8.01) H4=4132(5.58)
+  after-last-arrival n=52033: A4=16732(32.16) H4=14552(27.97) A2A2=7429(14.28) H2A2=3135(6.03) R4=2547(4.89)
+
+== FUSA DOSSIER ==
+fusas (<=96 ticks)=9178 in motet=8 entered by step=99.93 left by step=98.94
+both neighbours in phrase=9178 stepwise through=9075 (98.88 of fusas; 98.88 of both-flanked)
+pass=6416 (70.70)  turn=2659 (29.30)
+fusa onsets by station: arrival=144(1.57) suspension=1052(11.46) approach=955(10.41) body=5244(57.14) opening=1291(14.07) after-last-arrival=492(5.36)
+movement-timeline time by station: arrival=3.55 suspension=3.54 approach=6.80 body=59.61 opening=17.17 after-last-arrival=9.33
+per-voice summed sounding time by station: arrival=3.91 suspension=3.70 approach=7.10 body=60.28 opening=14.56 after-last-arrival=10.46
+
+== INTERVAL BY VALUE ==
+conditioning=shorter:
+  fusa       n=  13740  repeat=0.02 step=99.25 3rd=0.39 4th=0.17 5th=0.15 8ve=0.02 other=0.00  leap=0.33
+  semiminim  n= 197026  repeat=7.85 step=85.30 3rd=4.58 4th=1.09 5th=0.87 8ve=0.29 other=0.01  leap=2.27
+  minim      n= 335583  repeat=13.99 step=58.61 3rd=14.99 4th=6.51 5th=4.50 8ve=1.19 other=0.21  leap=12.41
+  semibreve  n=  72508  repeat=10.55 step=55.54 3rd=11.29 4th=11.63 5th=9.79 8ve=0.99 other=0.21  leap=22.62
+  breve+     n=   5947  repeat=24.28 step=41.40 3rd=9.18 4th=13.00 5th=11.72 8ve=0.35 other=0.07  leap=25.14
+conditioning=first:
+  fusa       n=   9178  repeat=0.02 step=98.94 3rd=0.57 4th=0.24 5th=0.20 8ve=0.03 other=0.00  leap=0.47
+  semiminim  n= 135334  repeat=6.25 step=87.83 3rd=4.41 4th=0.92 5th=0.37 8ve=0.21 other=0.01  leap=1.51
+  minim      n= 313106  repeat=12.97 step=61.90 3rd=13.93 4th=5.83 5th=3.94 8ve=1.22 other=0.20  leap=11.20
+  semibreve  n= 152336  repeat=12.77 step=61.14 3rd=10.78 4th=7.82 5th=6.62 8ve=0.74 other=0.14  leap=15.31
+  breve+     n=  14850  repeat=20.35 step=41.88 3rd=13.60 4th=12.02 5th=11.39 8ve=0.57 other=0.20  leap=24.18
+semiminim-class flank appearances=270388 of which exactly 192 ticks=270272 (288=24, 256=88, 128=4)
+fusa-class non-repeat intervals up=28.90 (3970 of 13737)
+per position (shorter-flank conditioning), fusa step share and semiminim leap share:
+  internal: fusa n=8810 step=99.11  semiminim n=121590 leap=2.38
+  outer-bottom: fusa n=1621 step=99.57  semiminim n=29270 leap=3.00
+  outer-top: fusa n=3309 step=99.46  semiminim n=46166 leap=1.51
+
+== LEAP RECOVERY (leap = 5+ semitones; class = shorter flank) ==
+  fusa       4th    n=    23 opp=56.52 step=65.22 oppstep=34.78
+  fusa       5th    n=    17 opp=76.47 step=29.41 oppstep=23.53
+  fusa       8ve    n=     3 opp=0.00 step=0.00 oppstep=0.00
+  fusa       all    n=    43 opp=60.47 step=46.51 oppstep=27.91
+  semiminim  4th    n=  2108 opp=86.34 step=81.31 oppstep=71.58
+  semiminim  5th    n=  1667 opp=92.50 step=80.56 oppstep=77.20
+  semiminim  m6     n=     9 opp=100.00 step=88.89 oppstep=88.89
+  semiminim  7th    n=     1 opp=100.00 step=100.00 oppstep=100.00
+  semiminim  8ve    n=   580 opp=97.07 step=92.41 oppstep=90.52
+  semiminim  all    n=  4365 opp=90.15 step=82.52 oppstep=76.29
+  minim      4th    n= 20688 opp=76.37 step=59.59 oppstep=52.95
+  minim      5th    n= 13483 opp=73.60 step=39.16 oppstep=30.91
+  minim      m6     n=   671 opp=82.86 step=73.77 oppstep=72.28
+  minim      M6     n=    45 opp=57.78 step=53.33 oppstep=51.11
+  minim      8ve    n=  3895 opp=80.64 step=60.69 oppstep=58.38
+  minim      beyond n=     1 opp=0.00 step=0.00 oppstep=0.00
+  minim      all    n= 38783 opp=75.92 step=52.84 oppstep=46.16
+  semibreve  4th    n=  5876 opp=71.60 step=43.07 oppstep=35.59
+  semibreve  TT     n=     1 opp=100.00 step=0.00 oppstep=0.00
+  semibreve  5th    n=  4236 opp=73.73 step=30.76 oppstep=24.67
+  semibreve  m6     n=   137 opp=79.56 step=66.42 oppstep=60.58
+  semibreve  M6     n=    10 opp=50.00 step=70.00 oppstep=40.00
+  semibreve  7th    n=     2 opp=50.00 step=0.00 oppstep=0.00
+  semibreve  8ve    n=   582 opp=75.95 step=37.29 oppstep=30.93
+  semibreve  beyond n=     1 opp=100.00 step=100.00 oppstep=100.00
+  semibreve  all    n= 10845 opp=72.74 step=38.27 oppstep=31.39
+  breve+     4th    n=   366 opp=69.40 step=22.95 oppstep=16.39
+  breve+     5th    n=   229 opp=78.60 step=13.10 oppstep=6.99
+  breve+     m6     n=     4 opp=100.00 step=50.00 oppstep=50.00
+  breve+     8ve    n=    16 opp=93.75 step=37.50 oppstep=31.25
+  breve+     all    n=   615 opp=73.66 step=19.84 oppstep=13.50
+  all        4th    n= 29061 opp=76.02 step=57.37 oppstep=50.32
+  all        TT     n=     1 opp=100.00 step=0.00 oppstep=0.00
+  all        5th    n= 19632 opp=75.29 step=40.55 oppstep=33.21
+  all        m6     n=   821 opp=82.58 step=72.59 oppstep=70.40
+  all        M6     n=    55 opp=56.36 step=56.36 oppstep=49.09
+  all        7th    n=     3 opp=66.67 step=33.33 oppstep=33.33
+  all        8ve    n=  5076 opp=81.97 step=61.52 oppstep=58.79
+  all        beyond n=     2 opp=50.00 step=50.00 oppstep=50.00
+  all        all    n= 54651 opp=76.39 step=51.94 oppstep=45.26
+
+== SUCCESSIVE SAME-DIRECTION LEAPS (class = shortest of the triple) ==
+leap defined as >= 3 semitones:
+  fusa       n=    0 triples=  17780 per1000=0.00
+  semiminim  n=  350 triples= 242745 per1000=1.44
+  minim      n= 2804 triples= 285700 per1000=9.81
+  semibreve  n=  601 triples=  30991 per1000=19.39
+  breve+     n=   33 triples=   2039 per1000=16.18
+  total=3788
+leap defined as >= 5 semitones:
+  fusa       n=    0 triples=  17780 per1000=0.00
+  semiminim  n=   31 triples= 242745 per1000=0.13
+  minim      n=  426 triples= 285700 per1000=1.49
+  semibreve  n=  198 triples=  30991 per1000=6.39
+  breve+     n=    4 triples=   2039 per1000=1.96
+  total=659
+outline leaders per class (>=3 definition):
+  semiminim: (-3,-4)=144 (-4,-3)=100 (-7,-3)=22 (-5,-7)=16 (4,3)=13 (-3,-7)=6 (-4,-5)=6 (-7,-5)=5
+  minim: (-3,-4)=680 (-4,-3)=542 (4,3)=399 (-5,-7)=175 (-7,-5)=118 (5,4)=105 (7,3)=104 (5,3)=95
+  semibreve: (-3,-4)=131 (-5,-7)=119 (4,3)=79 (-4,-3)=54 (-7,-5)=35 (7,3)=18 (5,5)=17 (5,3)=17
+  breve+: (-3,-4)=14 (4,3)=9 (-4,-5)=2 (-5,-5)=2 (-5,-7)=2 (-5,-4)=1 (-3,-5)=1 (-7,-3)=1
+
+== ABSENCE INVENTORY ==
+4th+ against a fusa: n=46 sizes: 4th=23 5th=20 8ve=3 in motet=0
+  rising into a minim or longer=43 (fusa first=43)
+  shapes: up fusa->semibreve=24; up fusa->minim=16; up fusa->breve+=3; down minim->fusa=2; up minim->fusa=1
+5th+ against a semiminim-class note: n=2333 (0.37%) sizes: 5th=1740 7th=1 8ve=583 m6=9 in motet=2
+  longer note falling onto the short=1402 rising fast-into-long=603 remainder=328
+
+== REPETITION RUNS ==
+  fusa       runs=     3 len2=100.00 len3=0.00 len4=0.00 len5+=0.00 longest=2
+  semiminim  runs= 12513 len2=72.36 len3=19.55 len4=5.67 len5+=2.42 longest=10
+  minim      runs= 34846 len2=74.83 len3=19.89 len4=3.88 len5+=1.41 longest=11
+  semibreve  runs=  5943 len2=89.42 len3=8.93 len4=1.43 len5+=0.22 longest=9
+  breve+     runs=  1139 len2=91.75 len3=7.29 len4=0.70 len5+=0.26 longest=8
+  total runs=54444 notes inside runs=125968 (18.79 of notes)
+  minim-class runs of 3+ = 25.17
+  station rule=start: arrival=2(0.00) suspension=848(1.56) approach=4019(7.38) body=36891(67.76) opening=8177(15.02) after-last-arrival=4507(8.28)
+  station rule=majfar: arrival=138(0.25) suspension=863(1.59) approach=3964(7.28) body=36143(66.39) opening=8091(14.86) after-last-arrival=5245(9.63)
+  station rule=majnear: arrival=1517(2.79) suspension=234(0.43) approach=4335(7.96) body=35169(64.60) opening=8039(14.77) after-last-arrival=5150(9.46)
+  station rule=end: arrival=1766(3.24) suspension=2241(4.12) approach=2367(4.35) body=34879(64.06) opening=7896(14.50) after-last-arrival=5295(9.73)
+
+== OSCILLATION CHAINS ==
+reading=overlap: n=11904 per100k=1775.3
+  lengths: 4=10461 5=1348 6=88 7=6 8=1
+  classes: fusa=1205 semiminim=7556 minim=2907 semibreve=208 breve+=28
+reading=nooverlap: n=11711 per100k=1746.5
+  lengths: 4=10292 5=1324 6=88 7=6 8=1
+  classes: fusa=1172 semiminim=7424 minim=2880 semibreve=207 breve+=28
+  station rule=start: arrival=56(0.47) suspension=198(1.66) approach=1531(12.86) body=7433(62.44) opening=2073(17.41) after-last-arrival=613(5.15)
+  station rule=majfar: arrival=24(0.20) suspension=46(0.39) approach=840(7.06) body=8070(67.79) opening=1980(16.63) after-last-arrival=944(7.93)
+  station rule=majnear: arrival=353(2.97) suspension=10(0.08) approach=1272(10.69) body=7404(62.20) opening=1958(16.45) after-last-arrival=907(7.62)

@@ -1,0 +1,9 @@
+declamatory-flagged movements: 315 (flagged spans 2357 of 9804)
+flagged movements with an unflagged span: 0
+spans: 9804; BelowDecileFloor flag != (DurQuarters < 8) on 0 spans
+notes at an interior boundary tick (written): 31349 at 8528 distinct ticks; of them in the motet 63 notes
+episodes (own detector, <=1 quarter, >=3 notes, one phrase): corpus-wide 20779; in the 1,276 movements with spans 20680; motet today 21, motet at half scale (<= 2 quarters) 97
+convention A: 128 of 224 file cells reproduced exactly (n, four shares, mean); n alone 128; syncope exact: narrow/W1 0, narrow/W2 130, stated/W1 0, stated/W2 0
+convention B: 128 of 224 file cells reproduced exactly (n, four shares, mean); n alone 128; syncope exact: narrow/W1 2, narrow/W2 132, stated/W1 1, stated/W2 1
+convention H: 0 of 112 file cells reproduced exactly (n, four shares, mean); n alone 48; syncope exact: narrow/W1 11, narrow/W2 96, stated/W1 0, stated/W2 0
+convention S: 224 of 224 file cells reproduced exactly (n, four shares, mean); n alone 224; syncope exact: narrow/W1 24, narrow/W2 224, stated/W1 0, stated/W2 0

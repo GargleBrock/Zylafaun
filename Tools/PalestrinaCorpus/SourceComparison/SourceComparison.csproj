@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>SourceComparison</RootNamespace>
+  </PropertyGroup>
+
+  <!-- ISS-161, the pooling question (2026-10-24). This tool measures the works that two corpus
+       sources BOTH hold, in each encoding separately, with the corpus analyzer's own code — the
+       same readers, the same slice builder, the same dissonance grammar, the same melodic and
+       cadence analyzers — so that any difference between the two columns is the ENCODING and
+       never a difference of method. The files are linked by source, as TensionAnalysis does,
+       so the definitions cannot drift. -->
+  <ItemGroup>
+    <Compile Include="..\PalestrinaAnalysis\CorpusModel.cs" />
+    <Compile Include="..\PalestrinaAnalysis\CorpusSources.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Merge.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Midi.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Kern.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Paths.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Sonorities.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Dissonance.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Melodic.cs" />
+    <Compile Include="..\PalestrinaAnalysis\Cadences.cs" />
+  </ItemGroup>
+</Project>

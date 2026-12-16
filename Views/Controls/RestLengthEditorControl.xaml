@@ -1,0 +1,113 @@
+<UserControl x:Class="Zylafaun.Views.Controls.RestLengthEditorControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+             xmlns:help="clr-namespace:Zylafaun.Views.Help">
+
+    <UserControl.Resources>
+        <!-- One note-value entry: the glyph, its name on a tooltip. Used for the open
+             list and for the closed box alike. -->
+        <DataTemplate x:Key="RestChoiceTemplate">
+            <TextBlock Text="{Binding Glyph}" ToolTip="{Binding Name}"
+                       FontFamily="Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS" FontSize="16"/>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="10,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Row 0 carries no standing text: the graded breathing hierarchy is
+             described on the Rest Lengths help page, reached from the drawer's
+             "?" (chant-suite-rest-lengths.md). -->
+
+        <!-- Chant Unit (verse-end) -->
+        <Grid Grid.Row="1" Margin="0,0,0,6"
+              help:ElementExplanation.Label="Chant Unit (verse-end)"
+              help:ElementExplanation.Text="The rest between one chant unit and the next, in every rhythm. The note-value list sets its length; in a unit's own Rest Lengths dialog the checkbox overrides the suite value for that unit."
+              help:HelpCard.Title="Chant Unit (verse-end)"
+              help:HelpCard.Text="Acts on the rest placed between the end of one chant unit and the start of the next — the verse-end pause. Pick a note value from the list at the right of this row, whole down to eighth.&#10;&#10;Used in every rhythm. Not placed after the suite's last unit. In Free Metric it is the shortest the rest will be: it ends on a beat line, lengthened to the next one or moved back onto one a sixteenth or less behind, and a crotchet rest ending less than a quaver before the bar line runs to it (see Rests in Free Metric on the Rhythm Tuning page).&#10;&#10;In the Chant Suite Properties dialog the value is the suite's; in a chant unit's Rest Lengths dialog the list is greyed until the box at the left of the row is ticked, and the ticked value is used for that unit only. OK lands it on the suite or the unit, it takes effect at the next Generate, and it is kept in the recipe on Save Asset. The suite's value is also remembered for the next new suite.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="ChantUnitOverride" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,0"
+                      Foreground="White" Checked="OverrideCheck_Changed" Unchecked="OverrideCheck_Changed"
+                      help:HelpCard.Title="Override: Chant Unit (verse-end)"
+                      help:HelpCard.Text="Acts on this chant unit's verse-end rest only, NOT the suite's. Ticked: the note-value list at the right of this row is used for this unit, and becomes editable. Unticked: the list shows the suite's value, greyed, and the unit uses it.&#10;&#10;OK lands the choice on the unit; it takes effect at the next Generate and is kept in the recipe on Save Asset."/>
+            <TextBlock Grid.Column="1" Text="Chant Unit (verse-end)" Foreground="#FFB0B0B0"
+                       FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <controls:DropList x:Name="ChantUnitCombo" Grid.Column="2" Width="64"
+                               ItemTemplate="{StaticResource RestChoiceTemplate}"/>
+        </Grid>
+
+        <!-- Phrase Final Cadence -->
+        <Grid Grid.Row="2" Margin="0,0,0,6"
+              help:ElementExplanation.Label="Phrase Final Cadence"
+              help:ElementExplanation.Text="The rest after a phrase that ends inside a unit, in the Pseudo-metric, Free Metric and Solesmes rhythms. The note-value list sets its length; in a unit's own Rest Lengths dialog the checkbox overrides the suite value for that unit."
+              help:HelpCard.Title="Phrase Final Cadence"
+              help:HelpCard.Text="Acts on the rest placed after each phrase that ends inside a chant unit — every phrase but the unit's last, whose end takes the verse-end rest above. Pick a note value from the list at the right of this row.&#10;&#10;Used in the Pseudo-metric, Free Metric and Solesmes rhythms; in Free Metric it is the shortest the rest will be: it ends on a beat line, lengthened to the next one or moved back onto one a sixteenth or less behind, and a crotchet rest ending less than a quaver before the bar line runs to it. The Semiological rhythm, which sets one bar per word, places no rest here, so this value changes nothing there.&#10;&#10;In a chant unit's Rest Lengths dialog the list is greyed until the box at the left of the row is ticked. OK lands it on the suite or the unit, it takes effect at the next Generate, and it is kept in the recipe on Save Asset.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="FinalOverride" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,0"
+                      Foreground="White" Checked="OverrideCheck_Changed" Unchecked="OverrideCheck_Changed"
+                      help:HelpCard.Title="Override: Phrase Final Cadence"
+                      help:HelpCard.Text="Acts on this chant unit's phrase-final rest only, NOT the suite's. Ticked: the note-value list at the right of this row is used for this unit, and becomes editable. Unticked: the list shows the suite's value, greyed, and the unit uses it.&#10;&#10;OK lands the choice on the unit; it takes effect at the next Generate and is kept in the recipe on Save Asset."/>
+            <TextBlock Grid.Column="1" Text="Phrase Final Cadence" Foreground="#FFB0B0B0"
+                       FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <controls:DropList x:Name="FinalCombo" Grid.Column="2" Width="64"
+                               ItemTemplate="{StaticResource RestChoiceTemplate}"/>
+        </Grid>
+
+        <!-- Phrase Medial Cadence -->
+        <Grid Grid.Row="3" Margin="0,0,0,6"
+              help:ElementExplanation.Label="Phrase Medial Cadence"
+              help:ElementExplanation.Text="The rest after a cadence inside a phrase, in the Pseudo-metric, Free Metric and Solesmes rhythms. The note-value list sets its length; in a unit's own Rest Lengths dialog the checkbox overrides the suite value for that unit."
+              help:HelpCard.Title="Phrase Medial Cadence"
+              help:HelpCard.Text="Acts on the rest placed after a cadence that falls inside a phrase, between two of its words (a mediatio). It is placed only where the notes before the word join match a cadence figure and enough time has passed since the last rest. Pick a note value from the list at the right of this row.&#10;&#10;Used in the Pseudo-metric, Free Metric and Solesmes rhythms; in Free Metric it ends on a beat line, lengthened to the next one or moved back onto one a sixteenth or less behind, and a crotchet rest ending less than a quaver before the bar line runs to it; the Semiological rhythm places no rest here.&#10;&#10;In a chant unit's Rest Lengths dialog the list is greyed until the box at the left of the row is ticked. OK lands it on the suite or the unit, it takes effect at the next Generate, and it is kept in the recipe on Save Asset.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="MedialOverride" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,0"
+                      Foreground="White" Checked="OverrideCheck_Changed" Unchecked="OverrideCheck_Changed"
+                      help:HelpCard.Title="Override: Phrase Medial Cadence"
+                      help:HelpCard.Text="Acts on this chant unit's medial-cadence rest only, NOT the suite's. Ticked: the note-value list at the right of this row is used for this unit, and becomes editable. Unticked: the list shows the suite's value, greyed, and the unit uses it.&#10;&#10;OK lands the choice on the unit; it takes effect at the next Generate and is kept in the recipe on Save Asset."/>
+            <TextBlock Grid.Column="1" Text="Phrase Medial Cadence" Foreground="#FFB0B0B0"
+                       FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <controls:DropList x:Name="MedialCombo" Grid.Column="2" Width="64"
+                               ItemTemplate="{StaticResource RestChoiceTemplate}"/>
+        </Grid>
+
+        <!-- Phrase Subordinate -->
+        <Grid Grid.Row="4" Margin="0,0,0,6"
+              help:ElementExplanation.Label="Phrase Subordinate"
+              help:ElementExplanation.Text="The length of each breath mark: a short rest taken from the end of the note before it, so no time is added. A sixteenth at start; an eighth or a quarter gives a longer breath, only after a note long enough to give it up."
+              help:HelpCard.Title="Phrase Subordinate"
+              help:HelpCard.Text="Sets the length of every breath mark in this suite, read at the next Generate. A breath mark is a rest taken from the end of the note before it: the note gives up this much of its length, so the piece's time does not change.&#10;&#10;**Sixteenth** (where it starts), **Eighth**, **Quarter**: a longer breath is taken only after a note that can give it up and keep at least a dotted eighth (a quarter or longer for a sixteenth's breath, a quarter and a sixteenth for an eighth's, a double-dotted quarter for a quarter's), so a longer breath falls less often.&#10;&#10;A breath falls about twelve seconds after the last rest or breath, only after a note longer than each of the two notes before it, and moves onto a cadence a word or two away; where no such note comes it is left out (a choir breathes in turns).&#10;&#10;The intermittent-drone texture (Contrapuntal Styles) reads the same value to tell a saved melody's breath marks from its medial-cadence rests.">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="SubordinateOverride" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,0"
+                      Foreground="White" Checked="OverrideCheck_Changed" Unchecked="OverrideCheck_Changed"
+                      help:HelpCard.Title="Override: Phrase Subordinate"
+                      help:HelpCard.Text="Acts on this chant unit's breath-mark length only, NOT the suite's. Ticked: the note-value list at the right of this row is used for this unit, and becomes editable. Unticked: the list shows the suite's value, greyed.&#10;&#10;The value is kept in the recipe on Save Asset."/>
+            <TextBlock Grid.Column="1" Text="Phrase Subordinate" Foreground="#FFB0B0B0"
+                       FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <controls:DropList x:Name="SubordinateCombo" Grid.Column="2" Width="64"
+                               ItemTemplate="{StaticResource RestChoiceTemplate}"/>
+        </Grid>
+    </Grid>
+</UserControl>
