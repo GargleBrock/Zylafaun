@@ -7,6 +7,10 @@
         ResizeMode="CanResize"
         MinWidth="480" MinHeight="320"
         Background="#FF2D2D30">
+    <Window.Resources>
+        <!-- D554: the house dark scroll bars. -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+    </Window.Resources>
     <DockPanel Margin="20">
 
         <!-- Header -->
@@ -94,13 +98,6 @@
                                    Foreground="White"
                                    FontSize="13" FontWeight="SemiBold"
                                    Margin="0,0,0,8"/>
-                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
-                            Music notes vector art by Miguel Angel —
-                            <Hyperlink NavigateUri="https://www.vecteezy.com/free-vector/music-notes"
-                                       RequestNavigate="Hyperlink_RequestNavigate">
-                                Vecteezy
-                            </Hyperlink>
-                        </TextBlock>
                         <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
                             Treble and bass clef icons from
                             <Hyperlink NavigateUri="https://www.svgrepo.com/"

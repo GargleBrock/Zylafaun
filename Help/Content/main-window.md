@@ -103,4 +103,4 @@ Gregorian chant came first because it is a complete, self-contained idiom with s
 
 ## Credits / third-party notices
 
-Free asset with attribution: Music Notes Vectors by Miguel Angel ([Vecteezy](https://www.vecteezy.com/free-vector/music-notes)).
+The program's credits and third-party notices are in **About ▸ Acknowledgments**, and its licence in **About ▸ Licence**.
