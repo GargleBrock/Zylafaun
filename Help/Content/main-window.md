@@ -84,7 +84,7 @@ While a process that takes a while is running — today, opening a file, and a c
 ## A typical workflow
 
 1. Make the material first — motifs, melodies, rhythms, meters, rows — from the **Asset Creation** menu: melodies in the chant studios (**Melodies**), rhythms in the Rhythm Studio (**Rhythms**), meters (**Meters**), twelve-tone rows (**Musica Semina ▸ Rows**). Each is kept as an asset, whether you wrote it or an assistant generated it. Motifs have their place on the **Musica Semina** menu, but the window that makes them is still to come.
-2. Choose the cadences the piece will use, and gather your material into **palettes**: **Asset Creation ▸ Palettes** opens the Palette Creation Studio, where each asset becomes a button and **New Attribute** makes further attributes, cadences among them. A palette saved to **System** is there for every composition.
+2. Build **palettes** of your material: **Asset Creation ▸ Palettes** opens the Palette Creation Studio, where each asset becomes a button. A palette saved to **System** is there for every composition. Cadences can be made there too, with **New Attribute**, for an idiom that leaves them to you; in chant, and for the most part in modal polyphony, the mode prescribes them and the assistants follow it.
 3. Begin a composition with **File ▸ New** and set its idiom context.
 4. Lay out the form in the **Sketch**, dragging asset buttons from its palette onto the timeline, or write notes directly in the **Piano Roll**.
 5. Where you want more, ask an assistant from the **Asset Creation** menu — a counterpoint agent, a chant studio, the rhythm generator — supplying the melodies, motifs, clausulae or rhythmic limits it should work within.
