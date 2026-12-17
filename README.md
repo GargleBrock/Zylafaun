@@ -33,7 +33,7 @@ imply. The work goes at the composer's level of detail, not the program's.
 
 **Simulating a style.** For the assistants to propose anything useful, they need a
 working model of an idiom's practice. For Renaissance polyphony that model is a
-simulation of Palestrina's style, and no more than that: an abstracted imitation, close
+simulation of Palestrina's style: an abstracted imitation, close
 to the actual music, that captures the style with heuristics and weighted preference
 rules. It does not reproduce Palestrina. Every preference rule is on a slider: when the
 Palestrina style is used, each slider's default is set for Palestrina, and every one of
