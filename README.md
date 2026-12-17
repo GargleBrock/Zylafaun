@@ -228,11 +228,48 @@ The repository holds the program and also the full working record of its design.
 
 ### How the project is worked
 
-Zylafaun has one author, who designs it and decides every ruling. Most of the code is
-written in conversation with AI coding assistants. That is why the repository holds
+Zylafaun has one author, who designs it. Most of the code is written in conversation
+with AI coding assistants (Claude Code sessions). That is why the repository holds
 instruction files for them (`CLAUDE.md` and `MANDATORY_READING_FOR_LLM.md`), and why the
-working notes often speak of "sessions" and "tabs". The rulings quote the author's words
-and record the reading the assistant took from them.
+working notes often speak of "sessions", "tabs" and "threads".
+
+**Who makes which judgments**
+
+- **The author decides the design**: what each window does, how it looks and what it is
+  called, which idioms come next, and what is musically right. Each decision is recorded
+  as a dated ruling that quotes the author's words and the reading the assistant took
+  from them.
+- **The assistants write the program**: code, tests, help pages and measurements. They
+  make implementation choices within the rulings and never contradict one; a change to a
+  ruling is proposed as a dated amendment.
+- **Open design points do not wait**: when an order leaves a design point open, the
+  assistant builds it at once and names its choice in the ruling, and the author can
+  overrule it. An uncertain design is built behind a switch that is off by default.
+- **The corpus settles fitted values**: for the Palestrina style, every slider's default
+  is set by measuring Palestrina's Masses, mode by mode, without asking the author. A new
+  structure or form remains the author's call.
+- **Listening is the final judgment**: a finished feature stays on a list, with listening
+  steps, until the author has heard or tried it and confirmed it.
+
+**Where the judgments are kept**
+
+- **`RULINGS.md`**: the rulings, dated, in plain statements; more than 1,800 entries,
+  amendments included.
+- **`ISSUES.md`**: open problems. A closed problem moves to `ISSUES_RESOLVED.md`; nothing
+  is deleted.
+- **`LOOSE_ENDS.md`**: controls on screen not yet connected to anything, features awaiting
+  the author's audition (with the steps), and other known gaps.
+- **`CLAUDE.md` and `MANDATORY_READING_FOR_LLM.md`**: standing rules for the assistants:
+  how to work with the author, the program's fixed design rules, and coding conventions.
+- **Threads**: each subject (piano roll, counterpoint, chant, Sketch and about twenty
+  more) is worked on its own branch, in its own folder and session. A status file in that
+  folder holds the thread's state and any question open to the author.
+- **`master`**: takes only merges. At a full merge, made when every thread is at rest,
+  the threads are combined into `master` and backed up to a private repository.
+- **The assistants' memory**: working notes kept on the author's machine, outside the
+  repository, and read by every session there.
+- **This public repository** is a copy of `master`, made by a script that leaves out the
+  chant and Palestrina corpus files and some private material.
 
 ---
 
