@@ -10969,6 +10969,7 @@ namespace Zylafaun.Views.Controls
 
                 // Re-render to show selected notes
                 RenderNotes();
+                CopyBoxTrace($"box selection: {_selectedEvents.Count} event(s) selected");   // TEMPORARY, with the other [COPYBOX] lines
 
                 // D452 first amendment: an open Event Data window turns to the group.
                 SyncEventDialogToSelection(null);

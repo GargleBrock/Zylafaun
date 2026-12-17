@@ -499,9 +499,8 @@
                     Margin="10,8,10,8">
             <Button x:Name="SaveAndContinueButton" Content="Save and Continue"
                     MinWidth="90" Height="24" Padding="14,0" Margin="0,0,6,0"
-                    Click="SaveAndContinueButton_Click"
                     help:HelpCard.Title="Save and Continue"
-                    help:HelpCard.Text="Saves the new composition under a file name you give, and closes this window." />
+                    help:HelpCard.Text="Saves the new composition under a file name you give, and closes this window.&#10;&#10;It is enabled once an idiom with its style is installed, or an installed idiom is loaded in the Idiom bar." />
             <Button x:Name="DialogCancelButton" Content="Cancel"
                     MinWidth="90" Height="24" Padding="14,0"
                     Click="DialogCancelButton_Click"

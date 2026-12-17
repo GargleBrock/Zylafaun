@@ -267,7 +267,8 @@ namespace Zylafaun.Services.Composing
                 continueAfterChange: continueAfterChange,
                 melodyPhrases: melodyPhrases,
                 standingMaterial: request.StandingMaterial,
-                spanChronons: request.Span is { } sp && sp.Duration > 0 ? sp.Duration : null);
+                spanChronons: request.Span is { } sp && sp.Duration > 0 ? sp.Duration : null,
+                followsOtherMusic: request.FollowsOtherMusic);
 
             board.RegisterAbstraction(host);
             try

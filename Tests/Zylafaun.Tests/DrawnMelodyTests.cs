@@ -120,7 +120,7 @@ public class DrawnMelodyTests
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Dorian" });
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "62" });
         record.Attributes.TryAdd(attribute);
-        var mode = CounterpointAgentApplication.ModeOf(score, out _)!;
+        var mode = CounterpointModeReader.ModeOver(score, new ChrononSpan(0, 1), out _)!;
 
         var (events, phrases, moved) = CounterpointAgentApplication.SoggettoSourceOf(Drawn(), mode);
         Assert.Equal(16, events.Count);

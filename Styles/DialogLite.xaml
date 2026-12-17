@@ -214,6 +214,10 @@
                                                 <Trigger Property="IsPressed" Value="True">
                                                     <Setter TargetName="Bd" Property="BorderBrush" Value="#FF00FF00"/>
                                                 </Trigger>
+                                                <!-- Greyed while the dialog cannot be accepted (CanAccept, D586). -->
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="Glyph" Property="Stroke" Value="#FF555555"/>
+                                                </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Button.Template>

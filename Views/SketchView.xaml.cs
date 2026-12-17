@@ -7625,22 +7625,24 @@ namespace Zylafaun.Views
         /// it. The new channel's color is the one most distinct from the colors the
         /// composition's channels already carry (D484).
         /// </summary>
-        private void AddChannelAtTarget(ClefType clef) => AddChannelCore(clef, IdiomModeFor(clef));
+        private void AddChannelAtTarget(ClefType clef) => AddChannelCore(clef, ModeAtTheStartFor(clef));
 
         /// <summary>
         /// D484 seventh amendment (his "Yes", 2026-11-15, to "should a new voice take the
         /// composition's Mode by itself, without a mode button being pressed?"): the mode a
-        /// voice added by a plain clef button starts in — the one the composition's idiom
-        /// names in its Mode attribute (D476), read as the counterpoint agent reads it. Null
-        /// when the idiom names no mode the agent reads, and for a percussion voice, which has no
-        /// pitches for a mode to govern. Aeolian and Ionian count since they have letters of
-        /// their own (D408 eighth amendment).
+        /// voice added by a plain clef button starts in, at bar 1 — the one given there by the
+        /// Sketch's key signature, a Mode attribute, or the idiom, read as the counterpoint agent
+        /// reads it (D589). Null when none the agent writes is given, and for a percussion voice,
+        /// which has no pitches for a mode to govern. Aeolian and Ionian count since they have
+        /// letters of their own (D408 eighth amendment).
         /// </summary>
-        private LetteredModeSignature? IdiomModeFor(ClefType clef)
+        private LetteredModeSignature? ModeAtTheStartFor(ClefType clef)
         {
-            if (_composition is null || clef is ClefType.Percussion or ClefType.PercussionWithDrumMap) return null;
-            try { return Services.Composing.CounterpointAgentApplication.ModeOf(_composition, out _)?.AsMarker(); }
-            catch { return null; }
+            if (_composition is null || _composition.Measures.Count == 0
+                || clef is ClefType.Percussion or ClefType.PercussionWithDrumMap) return null;
+            var first = _composition.Measures[0];
+            return Services.Composing.CounterpointModeReader
+                .ModeOver(_composition, new ChrononSpan(first.StartTime, first.Duration), out _)?.AsMarker();
         }
 
         private void AddChannelCore(ClefType clef, LetteredModeSignature? mode)

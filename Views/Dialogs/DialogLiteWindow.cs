@@ -592,7 +592,11 @@ public class DialogLiteWindow : Window, Zylafaun.Views.Help.HelpCard.IHelpCardHo
         if (IsSingleInstance)
             ClaimSingleInstanceSlot();
 
-        CommandBindings.Add(new CommandBinding(AcceptCommand, (_, _) => Accept()));
+        // CanAccept greys the corner check button and the context menu's OK while it
+        // answers false (D586: the Composition Initialization window until an idiom with
+        // its style is installed); every other dialog answers true.
+        CommandBindings.Add(new CommandBinding(AcceptCommand, (_, _) => Accept(),
+            (_, e) => e.CanExecute = CanAccept()));
         CommandBindings.Add(new CommandBinding(CancelCommand, (_, _) => Cancel()));
         CommandBindings.Add(new CommandBinding(MinusCommand, (_, _) => OnMinusClicked()));
 
@@ -617,6 +621,14 @@ public class DialogLiteWindow : Window, Zylafaun.Views.Help.HelpCard.IHelpCardHo
     {
         MinimizedDialogManager.Minimize(this, DialogTitle ?? string.Empty);
     }
+
+    /// <summary>
+    /// Whether the dialog may be accepted now. False greys the corner check button and
+    /// the context menu's OK (WPF asks again after input, or after
+    /// <see cref="CommandManager.InvalidateRequerySuggested"/>). True unless a dialog says
+    /// otherwise.
+    /// </summary>
+    protected virtual bool CanAccept() => true;
 
     protected virtual void Accept()
     {

@@ -42,7 +42,7 @@ public class SpanTestReplayProbe
         var soggetto = string.IsNullOrEmpty(soggettoName) ? null : Zylafaun.Services.MelodyAssetManager.Instance.Get(soggettoName);
         if (soggetto is not null)
         {
-            var src = CounterpointAgentApplication.SoggettoSourceOf(soggetto, CounterpointAgentApplication.ModeOf(score, out _)!);
+            var src = CounterpointAgentApplication.SoggettoSourceOf(soggetto, CounterpointModeReader.ModeOver(score, new ChrononSpan(0, 1), out _)!);
             sb.AppendLine($"soggetto asset {soggettoName}: moved {src.MovedSemitones}; notes " + string.Join(" ", src.Events.Select(e => e.Pitch)));
         }
         var outcome = CounterpointAgentApplication.Apply(score, new ChrononSpan((ulong)(firstBar - 1) * w, (ulong)bars * w), agent, seed, captureAnnotations: capture, soggettoAsset: soggetto);

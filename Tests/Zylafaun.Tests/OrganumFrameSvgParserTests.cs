@@ -51,6 +51,10 @@ public class OrganumFrameSvgParserTests
     }
 
     [Fact]
+    public void EveryTextureHasAHelpCard()
+        => Assert.All(OrganumTextureCatalog.Entries, e => Assert.False(string.IsNullOrWhiteSpace(e.Help), e.Key));
+
+    [Fact]
     public void CatalogCoversExactlyTheTenTextures()
     {
         Assert.Equal(10, OrganumTextureCatalog.Entries.Count);

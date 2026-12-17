@@ -1,65 +1,248 @@
+using System.Linq;
 using Xunit;
 using Zylafaun.Models;
+using Zylafaun.Models.Attributes;
+using Zylafaun.Models.Pitch;
 using Zylafaun.Models.Sketch;
 using Zylafaun.Models.Symbols;
 using Zylafaun.Services.Composing;
+using Zylafaun.Services.Editing;
+using Zylafaun.Services.Generators.Counterpoint;
 
 namespace Zylafaun.Tests;
 
 /// <summary>
-/// Tests for the dialog → store wire (rulings A20/A21): a composition's global
-/// attributes are published into a fresh Shared Attribute Store before a pass
-/// and judged after it. With no recognizing processes built, every published
-/// attribute reports as an orphan.
+/// What a composition puts on the blackboard (D534), and the first process that recognizes it:
+/// the mode the counterpoint agent writes in over a span (D589).
 /// </summary>
 public class CompositionAttributePassTests
 {
-    private static ZyAttribute Make(string name)
+    private static readonly ulong W = ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+
+    private static Composition Bars(int bars) => new(surfaceChannelCount: 1, initialMeasureCount: bars);
+
+    /// <summary>Eight bars of 4/4: division "One" holding sections A (bars 1-2) and B (3-4), then section C (5-8).</summary>
+    private static (Composition Score, FormDivision One, FormSection A, FormSection B, FormSection C) Sketched()
     {
-        var attr = new ZyAttribute
-        {
-            Name = name,
-            TimeShape = BasicCurveShape.Constant,
-            Atoms = { new Atom { Symbol = ZySymbol.Cadence } },
-        };
-        return attr;
+        var score = Bars(8);
+        var a = new FormSection { Label = "A" };
+        var b = new FormSection { Label = "B" };
+        var c = new FormSection { Label = "C" };
+        var one = new FormDivision { Label = "One", Sections = { a, b } };
+        score.SketchForm.Members.Add(one);
+        score.SketchForm.Members.Add(c);
+        var leaves = new[] { a, a, b, b, c, c, c, c };
+        for (int i = 0; i < leaves.Length; i++) score.Measures[i].SketchLeafId = leaves[i].Id;
+        return (score, one, a, b, c);
     }
+
+    private static SketchKeySignature Key(int letter, string mode, int alteration = 0, bool plagal = false) =>
+        new() { TonicLetter = letter, TonicAlteration = alteration, Mode = mode, Plagal = plagal };
+
+    private static ZyAttribute ModeValued(string mode, string name = "Mode") =>
+        new() { Name = name, PrimarySymbol = ZySymbol.Mode, ValueType = "Symbol", Value = mode };
+
+    private static void IdiomMode(Composition score, string mode)
+    {
+        var record = score.Idioms[0];
+        record.Name = "Modal";
+        record.Idiom = IdiomDefaults.DefaultCMajorLike();
+        record.Attributes.TryAdd(ModeValued(mode));
+    }
+
+    private static string? Over(Composition score, ulong firstBar, ulong bars, out string why) =>
+        CounterpointModeReader.ModeOver(score, new ChrononSpan((firstBar - 1) * W, bars * W), out why)?.LaneName;
+
+    // ---------------------------------------------------------------- filling the store
 
     [Fact]
     public void NoCompositionOrNoAttributes_PublishesNothing()
     {
         Assert.Null(CompositionAttributePass.PublishFrom(null));
-        Assert.Null(CompositionAttributePass.PublishFrom(
-            new Composition(surfaceChannelCount: 1, initialMeasureCount: 1)));
+        Assert.Null(CompositionAttributePass.PublishFrom(Bars(1)));
         Assert.Null(CompositionAttributePass.Report(null));
     }
 
     [Fact]
-    public void PublishesEveryCompositionAttributeAsUserSource()
+    public void EveryPlaceIsPublished_WithItsSpan()
     {
-        var composition = new Composition(surfaceChannelCount: 1, initialMeasureCount: 1);
-        composition.Attributes.TryAdd(Make("A"));
-        composition.Attributes.TryAdd(Make("B"));
+        var (score, one, a, _, c) = Sketched();
+        IdiomMode(score, "Dorian");
+        score.Attributes.TryAdd(new ZyAttribute { Name = "Global" });
+        score.SketchForm.TimelineAttributes.Add(new ZyAttribute { Name = "Root" });
+        one.TimelineAttributes.Add(new ZyAttribute { Name = "Same" });
+        a.TimelineAttributes.Add(new ZyAttribute { Name = "Same" });
+        c.KeySignature = Key(1, "Dorian");
 
-        var store = CompositionAttributePass.PublishFrom(composition);
-        Assert.NotNull(store);
-        Assert.Equal(2, store!.All.Count);
-        Assert.Equal(SymbolSource.User, store.LocateByName("A")!.Source);
-        Assert.Equal(SymbolSource.User, store.LocateByName("B")!.Source);
+        var store = CompositionAttributePass.PublishFrom(score)!;
+        Assert.Equal(new (string, ChrononSpan?)[]
+        {
+            ("'Mode' on the idiom 'Modal' (α)", null),
+            ("'Global' on the composition", null),
+            ("'Root' on the composition", null),
+            ("'Same' on division 'One'", new ChrononSpan(0, 4 * W)),
+            ("'Same' on section 'A'", new ChrononSpan(0, 2 * W)),
+            ("D Dorian, the key signature of section 'C'", new ChrononSpan(4 * W, 4 * W)),
+        }, store.All.Select(e => (e.InWords, e.Span)));
     }
 
     [Fact]
-    public void UnrecognizedAttributesReportAsOrphans()
+    public void AMemberHoldingNoBar_IsNotPublished_AndIsNamed()
     {
-        var composition = new Composition(surfaceChannelCount: 1, initialMeasureCount: 1);
-        composition.Attributes.TryAdd(Make("A"));
-        composition.Attributes.TryAdd(Make("B"));
+        var (score, _, _, _, _) = Sketched();
+        score.SketchForm.Members.Add(new FormSection { Label = "D", KeySignature = Key(1, "Dorian") });
+        var store = CompositionAttributePass.Fill(score, out var withoutBars);
+        Assert.Empty(store.All);
+        Assert.Equal("section 'D'", Assert.Single(withoutBars));
+    }
 
-        var store = CompositionAttributePass.PublishFrom(composition);
-        var report = CompositionAttributePass.Report(store);
+    [Fact]
+    public void AttributesNoProcessRecognizes_AreReportedUnused()
+    {
+        var score = Bars(1);
+        score.Attributes.TryAdd(new ZyAttribute { Name = "A" });
+        score.Attributes.TryAdd(new ZyAttribute { Name = "B" });
+        var report = CompositionAttributePass.Report(CompositionAttributePass.PublishFrom(score))!;
+        Assert.Equal(new[] { "A", "B" }, report.Unused.Select(u => u.Entry.Attribute.Name));
+    }
 
-        Assert.NotNull(report);
-        Assert.Equal(new[] { "A", "B" }, report!.OrphanNames);
-        Assert.Empty(report.RejectedByAllNames);
+    // ---------------------------------------------------------------- the mode over a span
+
+    [Fact]
+    public void EachSectionsKeySignature_GivesItsOwnMode()
+    {
+        var (score, _, a, _, c) = Sketched();
+        a.KeySignature = Key(1, "Dorian");
+        c.KeySignature = Key(2, "Phrygian", plagal: true);
+        Assert.Equal("D Dorian (authentic)", Over(score, 1, 2, out _));
+        Assert.Equal("E Hypophrygian (plagal)", Over(score, 5, 4, out _));
+    }
+
+    [Fact]
+    public void TheTonicKeepsItsSpelling()
+    {
+        var score = Bars(2);
+        score.SketchForm.KeySignature = Key(3, "Dorian", alteration: 1);
+        Assert.Equal("F♯ Dorian (authentic)", Over(score, 1, 2, out _));
+    }
+
+    [Fact]
+    public void AModesOwnSymbol_OrTheSymbolModeWithAValue_OrWithAModeAtom_IsRecognized()
+    {
+        var bare = Bars(1);
+        bare.SketchForm.TimelineAttributes.Add(new ZyAttribute { Name = "x", PrimarySymbol = ZySymbol.Hypodorian });
+        Assert.Equal("D Hypodorian (plagal)", Over(bare, 1, 1, out _));
+
+        var valued = Bars(1);
+        valued.SketchForm.TimelineAttributes.Add(ModeValued("Lydian"));
+        Assert.Equal("F Lydian (authentic)", Over(valued, 1, 1, out _));
+
+        var atoms = Bars(1);
+        var attribute = new ZyAttribute { Name = "x", PrimarySymbol = ZySymbol.Mode };
+        attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Dorian" });
+        attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "67" });
+        atoms.SketchForm.TimelineAttributes.Add(attribute);
+        Assert.Equal("G Dorian (authentic)", Over(atoms, 1, 1, out _));
+    }
+
+    [Fact]
+    public void TheNearestToTheSurfaceGoverns_FromTheSectionToTheIdiom()
+    {
+        var (score, one, a, _, _) = Sketched();
+        IdiomMode(score, "Ionian");
+        Assert.Equal("C Ionian (authentic)", Over(score, 1, 2, out _));
+        score.SketchForm.KeySignature = Key(5, "Aeolian");
+        Assert.Equal("A Aeolian (authentic)", Over(score, 1, 2, out _));
+        one.TimelineAttributes.Add(ModeValued("Lydian"));
+        Assert.Equal("F Lydian (authentic)", Over(score, 1, 2, out _));
+        a.KeySignature = Key(1, "Dorian");
+        Assert.Equal("D Dorian (authentic)", Over(score, 1, 2, out _));
+        Assert.Equal("F Lydian (authentic)", Over(score, 3, 2, out _));      // section B keeps the division's
+    }
+
+    [Fact]
+    public void OnOneSection_TheKeySignatureGoverns_AndTheAttributeIsDeclinedWithThatReason()
+    {
+        var (score, _, a, _, _) = Sketched();
+        a.TimelineAttributes.Add(ModeValued("Lydian"));
+        a.KeySignature = Key(1, "Dorian");
+        var store = CompositionAttributePass.Fill(score, out _);
+        Assert.Equal("D Dorian (authentic)",
+            CounterpointModeReader.Read(store, new ChrononSpan(0, 2 * W), out _)!.LaneName);
+
+        var report = store.EndOfPassReport();
+        Assert.True(report.Accounts.Single(x => x.Entry.IsKeySignature).IsUsed);
+        var declined = Assert.Single(report.Unused);
+        Assert.Equal("the key signature of section 'A' governs", Assert.Single(declined.Declines).Reason);
+    }
+
+    [Theory]
+    [InlineData("Major")]
+    [InlineData("Minor")]
+    [InlineData("Locrian")]
+    public void AModeTheAgentDoesNotWrite_StopsIt_AndDoesNotPassOnTowardTheRoot(string mode)
+    {
+        var (score, _, a, _, _) = Sketched();
+        IdiomMode(score, "Dorian");
+        a.KeySignature = Key(6, mode);
+        Assert.Null(Over(score, 1, 2, out string why));
+        Assert.Contains(mode, why);
+        Assert.Contains("section 'A'", why);
+    }
+
+    [Fact]
+    public void AnAttributeNamingNoMode_IsDeclined_AndTheNextGoverns()
+    {
+        var (score, _, a, _, _) = Sketched();
+        IdiomMode(score, "Dorian");
+        a.TimelineAttributes.Add(new ZyAttribute { Name = "Empty", PrimarySymbol = ZySymbol.Mode });
+        Assert.Equal("D Dorian (authentic)", Over(score, 1, 2, out _));
+    }
+
+    [Fact]
+    public void ASpanAcrossTwoModes_IsRefused_NamingBoth_AndAcrossOneModeIsNot()
+    {
+        var (score, _, a, b, _) = Sketched();
+        a.KeySignature = Key(1, "Dorian");
+        b.KeySignature = Key(2, "Phrygian");
+        Assert.Null(Over(score, 1, 4, out string why));
+        Assert.Contains("D Dorian", why);
+        Assert.Contains("E Phrygian", why);
+
+        b.KeySignature = Key(1, "Dorian");
+        Assert.Equal("D Dorian (authentic)", Over(score, 1, 4, out _));
+    }
+
+    [Fact]
+    public void ASpanWithAModeOverOnlyPartOfIt_IsRefused()
+    {
+        var (score, _, a, _, _) = Sketched();
+        a.KeySignature = Key(1, "Dorian");
+        Assert.Null(Over(score, 1, 4, out string why));
+        Assert.Contains("Part of the span has no mode", why);
+    }
+
+    [Fact]
+    public void PreparingTheAgent_PutsTheStoreOnTheBlackboard_AndTheSectionsModeInTheRequest()
+    {
+        var (score, _, _, _, c) = Sketched();
+        c.KeySignature = Key(2, "Phrygian");
+        int channel = score.GetSurfaceChannelsByScoreOrder().First().ChannelIndex;
+        var measure = score.Measures[4];
+        measure.GetChannelBar(channel)!.AddEvent(
+            new ZyNote(0UL, W, 64, velocity: 90, channel: channel, sourceKind: EventSourceKind.User)
+            {
+                AbsoluteStartTime = measure.StartTime, MetricChronons = W, MeasureNumber = measure.MeasureNumber,
+            }, score);
+        var agent = CounterpointStyleAgentDefinition.CreateNew("t",
+            new System.Collections.Generic.List<TextureUnitEntry> { new("organum-a", 1.0, FreeVoicesAbove: 1, FreeVoicesBelow: 0) });
+
+        var board = new InMemoryBlackboard();
+        var prepared = CounterpointAgentApplication.Prepare(
+            score, new ChrononSpan(4 * W, 4 * W), agent, seed: 1, board: board);
+        Assert.Equal("E Phrygian (authentic)", prepared.Mode?.LaneName);
+        Assert.Equal(prepared.Mode, prepared.Request?.Mode);
+        Assert.Equal(new[] { CounterpointModeReader.ProcessName },
+            Assert.Single(board.AttributeStore.EndOfPassReport().Accounts).Users);
     }
 }

@@ -21,6 +21,9 @@ public sealed class TimelineUnit : INotifyPropertyChanged
     /// <summary>Consumer-owned payload identifying what the unit means.</summary>
     public object? Payload { get; init; }
 
+    /// <summary>What the unit is, for its help card; null = the name alone, as a tooltip.</summary>
+    public string? Help { get; init; }
+
     private double _weight = 1.0;
 
     /// <summary>Relative share of the timeline's domain.</summary>
@@ -41,6 +44,7 @@ public sealed class TimelineUnit : INotifyPropertyChanged
         Label = Label,
         Image = Image,
         Payload = Payload,
+        Help = Help,
         Weight = _weight,
     };
 

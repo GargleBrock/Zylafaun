@@ -170,9 +170,12 @@ where the span holds a melody:
   too.
 - The plan's sections and subjects are cut from that melody, as in an Audit,
   and every generated voice is judged against it.
-- The mode is the one the score's idiom names: Dorian, Phrygian, Lydian,
-  Mixolydian, Aeolian or Ionian, or the plagal mode of one of them
-  (Hypodorian and so on). A melody chosen in the **Cantus firmus** list is
+- The mode is the one given in the Sketch for the section the span is in:
+  Dorian, Phrygian, Lydian, Mixolydian, Aeolian or Ionian, or the plagal mode
+  of one of them (Hypodorian and so on). The section's key signature gives
+  it, or a Mode attribute placed on the section. Where the section has
+  neither, the division's is taken, then the composition's, then the idiom's
+  Mode attribute. A span holding two modes is refused. A melody chosen in the **Cantus firmus** list is
   not read.
 - The melody's note lengths are examined first (ruling C165). Where the
   melody moves in notes shorter than a quarter note, the generated voices

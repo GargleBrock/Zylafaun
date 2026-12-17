@@ -16,7 +16,8 @@ namespace Zylafaun.Views.Controls
     /// click) and "Empty the Channel", with its submenu "Fill with Rests" / "Fill with
     /// Artifacts" (D584). The work is done by <see cref="UserSetMark"/> and
     /// <see cref="ChannelEmptying"/>; this file adds the menu entries, the question asked
-    /// before a channel is emptied, and the undo step.
+    /// before a channel is emptied, and the undo step. Between the two, "Select All Events in
+    /// Channel" (D587, his order 2026-12-16).
     /// </summary>
     public partial class NoteChannelLane
     {
@@ -53,6 +54,16 @@ namespace Zylafaun.Views.Controls
             }
 
             int channel = clicked.Channel;
+
+            // D587 (his order 2026-12-16): below Mark as Set by User, the whole channel selected.
+            var selectChannelItem = new MenuItem
+            {
+                Header = "Select All Events in Channel",
+                ToolTip = "Selects every note, chord, rest and artifact of this channel."
+            };
+            selectChannelItem.Click += (_, _) => SelectAllEventsInChannel(channel);
+            menu.Items.Add(selectChannelItem);
+
             var emptyItem = new MenuItem
             {
                 Header = "Empty the Channel",
@@ -73,6 +84,42 @@ namespace Zylafaun.Views.Controls
             emptyItem.Items.Add(restsItem);
             emptyItem.Items.Add(artifactsItem);
             menu.Items.Add(emptyItem);
+        }
+
+        /// <summary>
+        /// D587: selects every note, chord, rest and artifact of <paramref name="channel"/> that
+        /// has a length, in place of what was selected, in every lane of the roll and in the
+        /// Notation (D561). A-metric events and chron lines are left out, as a box leaves them.
+        /// Returns how many events are selected.
+        /// </summary>
+        internal int SelectAllEventsInChannel(int channel)
+        {
+            var measures = GetMeasuresList();
+            if (measures == null) return 0;
+            var events = measures.SelectMany(m => m.GetAllEvents())
+                .Where(e => e.Channel == channel && e.MetricChronons.HasValue
+                            && e is ZyNote or ZyChord or ZyRest or ZyArtifact)
+                .Distinct()
+                .OrderBy(e => e.AbsoluteStartTime)
+                .ToList<ChannelEvent>();
+
+            var vm = GetPianoRollViewModel();
+            if (vm != null) vm.SelectEvents(events, additive: false);
+            else SelectFromAnotherSurface(events, additive: false);
+
+            string name = Composition?.GetChannelMetadata(channel)?.Name is { Length: > 0 } n
+                ? $"\"{n}\"" : $"channel {channel}";
+            if (vm != null)
+                vm.StatusText = events.Count == 1
+                    ? $"1 event of {name} selected."
+                    : $"{events.Count} events of {name} selected.";
+            try
+            {
+                TraceLogger.LogInspectorEvent("PianoRoll",
+                    $"Select All Events in Channel: {events.Count} event(s) of {name} selected.");
+            }
+            catch { }
+            return events.Count;
         }
 
         /// <summary>

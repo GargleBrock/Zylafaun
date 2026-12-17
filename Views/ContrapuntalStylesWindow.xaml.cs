@@ -443,9 +443,9 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                 // textures permit. The Configure Style bar below stays present
                 // whether or not this one is open; its actionable/grayed state
                 // tracks the idiom+style selection instead (user, 2026-07-08).
-                // It also compresses the Textures drawer to just its timeline
+                // It also compresses the Auditing Textures drawer to just its timeline
                 // (user, 2026-07-10) — the palette stays rolled up until the
-                // Textures bar is toggled or its empty area is double-clicked.
+                // Auditing Textures bar is toggled or its empty area is double-clicked.
                 if (IdiomBar.IsOpen)
                 {
                     RefreshStyleApplicability();
@@ -453,7 +453,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                 }
             });
 
-        // Closing and reopening the Textures bar brings the palette back
+        // Closing and reopening the Auditing Textures bar brings the palette back
         // (user, 2026-07-10) — the counterpart of the roll-up above.
         System.ComponentModel.DependencyPropertyDescriptor
             .FromProperty(Controls.DropdownBar.IsOpenProperty, typeof(Controls.DropdownBar))
@@ -1658,10 +1658,9 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                 $"Commissioning: seed advanced to {seed} for a fresh chant (C40).");
         }
 
-        // The dialog → store wire (rulings A20/A21): the composition's global
-        // attributes enter the Shared Attribute Store for this pass, and the
-        // pass is judged after the deployment. No process recognizes attributes
-        // yet, so every attribute reports as an orphan — the truthful state.
+        // The composition's attributes enter the store for this pass (D534), and the
+        // Inspector says afterward what became of them. The Audit writes on no score
+        // and in a mode of its own (D473 second amendment), so it uses none of them.
         var attributeStore = CompositionAttributePass.PublishFrom(CompositionProvider?.Invoke());
 
         // C12 fourth amendment (2026-11-13, his "I expected the eighth notes to be
@@ -1768,12 +1767,12 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             var textureSection = TexturePanel.GetTextureSection();
             if (textureSection.Count == 0)
                 missing.Add(agentName.Length == 0
-                    ? "A texture. The Textures timeline holds no texture units and "
+                    ? "A texture. The texture timeline holds no texture units and "
                       + "no saved agent is named in the agent name box. Add at least "
-                      + "one texture unit in the Textures bar, or load a saved agent."
+                      + "one texture unit in the Auditing Textures bar, or load a saved agent."
                     : $"An agent. '{agentName}' names no saved agent, and the "
-                      + "Textures timeline holds no texture units to run instead. "
-                      + "Correct the name, or add a texture unit in the Textures bar.");
+                      + "texture timeline holds no texture units to run instead. "
+                      + "Correct the name, or add a texture unit in the Auditing Textures bar.");
             else
                 agent = CounterpointStyleAgentDefinition.CreateNew(
                     "(unsaved agent)", textureSection);
@@ -2031,9 +2030,10 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                 }
             });
 
+        var board = Blackboard ?? new InMemoryBlackboard();
         var prepared = CounterpointAgentApplication.Prepare(
             score!, span!.Value, agent, seed, melodyChannel, soggettoAsset, timeGovernor, captureAnnotations,
-            voiceStaves, blockOpeningsAnswered);
+            voiceStaves, blockOpeningsAnswered, board);
         if (prepared.Request is null)
         {
             Zylafaun.Views.Dialogs.MessageBoxLite.Show(
@@ -2043,7 +2043,6 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             return null;
         }
 
-        var board = Blackboard ?? new InMemoryBlackboard();
         var request = prepared.Request;
         _auditInFlight = true;
         AuditButton.IsEnabled = false;
@@ -2531,6 +2530,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         IReadOnlyList<(long Start, long End)>? cantusEmptyStretches = null)
     {
         var board = Blackboard ?? new InMemoryBlackboard();
+        board.BeginAttributePass(attributeStore ?? new Zylafaun.Models.Attributes.SharedAttributeStore());
         // Ruling C50: the full-record capture switch, read once before the
         // first attempt like every other control-state fact (ISS-148).
         bool captureAnnotations = new Zylafaun.Services.Settings.SharedSettingsStore()

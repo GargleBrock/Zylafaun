@@ -57,11 +57,12 @@ beside them stay live, since a subsection may set its own.
 
 **A clef button takes the composition's mode.** In a modal piece all staves
 share one mode. A voice added by a clef button starts, from bar 1 and in the
-clef pressed, in the mode the other voices stand in there. The first voice of a
-composition whose idiom names a mode (its Mode attribute, set in Composition
-Initialization) starts in that mode. Where the other voices stand in no mode, or
-the idiom names none, a clef button adds a voice without one. A percussion
-voice takes no mode.
+clef pressed, in the mode the other voices stand in there. The first voice
+starts in the mode given at bar 1: the key signature set in this drawer for the
+first section, or for the composition; else a Mode attribute placed on them;
+else the idiom's Mode attribute. Where the other voices stand in no mode, or
+none is given, a clef button adds a voice without one. A percussion voice takes
+no mode.
 
 **A mode is a key, not a clef.** A voice's mode is set as its key: in the
 key list at the right of this drawer, for the level the drawer is aimed at

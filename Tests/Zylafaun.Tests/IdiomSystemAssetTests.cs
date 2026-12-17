@@ -148,8 +148,9 @@ public class IdiomSystemAssetTests
                 Assert.Empty(asked);
 
                 // A second idiom under a name System Assets already holds for a
-                // different idiom: the question is asked; "keep" leaves the old record,
-                // and the idiom is installed in the composition all the same.
+                // different idiom: the question comes BEFORE the install (D576 fourth
+                // amendment). Change the Name: nothing installed, the old record kept,
+                // the bar still open.
                 store.Record(new IdiomAsset { Name = taken, IdiomName = "12-Tone Row", StyleName = "Motivic", Weight = 1 });
                 Click(dialog.IdiomButton);
                 Pump();
@@ -165,18 +166,18 @@ public class IdiomSystemAssetTests
                 Assert.Single(asked);
                 Assert.Contains(taken, asked[0]);
                 Assert.Equal("Motivic", store.Get(taken)!.StyleName);
-                Assert.False(dialog.IdiomBar.IsOpen);
+                Assert.True(dialog.IdiomBar.IsOpen);
+                Assert.False(dialog.IdiomSet.IsAssigned(1));
 
-                // Opened again and installed with "replace": the record is this idiom's.
-                Click(dialog.IdiomButton2);
-                Pump();
-                Wait(TimeSpan.FromMilliseconds(700));
+                // Install again, Replace It: installed, and the record is this idiom's.
                 answer = true;
                 Click(editor.PlaceButton);
                 Pump();
                 Wait(TimeSpan.FromMilliseconds(900));
                 Assert.Equal(2, asked.Count);
                 Assert.Equal("Palestrina", store.Get(taken)!.StyleName);
+                Assert.False(dialog.IdiomBar.IsOpen);
+                Assert.Equal(taken, dialog.IdiomSet[1].Name);
             }
             finally
             {
@@ -219,14 +220,25 @@ public class IdiomSystemAssetTests
     /// D576 second amendment (his order 2026-12-12): "Add a lane between the Idiom ID lane
     /// and the Idiom Droplet lane, and place two radio buttons in that lane. The first should
     /// be labeled "Load Installed Idiom." The second radio button should be labeled "Define New
-    /// Idiom." Remove the Idiom Assets button in the bottom lane." Load Installed Idiom raises a
-    /// choice the Assets panel answers; the idiom chosen is loaded, as a copy, into the editor.
+    /// Idiom." Remove the Idiom Assets button in the bottom lane." Third amendment (his word
+    /// 2026-12-16, "Good idea. Do that."): under Load Installed Idiom the Idiom list holds the
+    /// installed idioms, and a pick there loads a copy of one into the editor.
     /// </summary>
     [Fact]
-    public void Load_Installed_Idiom_loads_a_recorded_idiom_and_Define_New_Idiom_takes_it_out()
+    public void Load_Installed_Idiom_lists_the_installed_idioms_in_the_Idiom_list_and_Define_New_Idiom_puts_the_base_idioms_back()
     {
         RunOnStaThread(() =>
         {
+            // A second recorded idiom, on another base idiom, to load over the first.
+            string other = UniqueName("Other");
+            var otherRecord = new CompositionIdiomSet()[0];
+            otherRecord.Name = other;
+            otherRecord.Idiom = new Idiom(
+                System.Collections.Immutable.ImmutableArray.Create(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+                IdiomOrigin.UserSpecified("C"), Syntax.ToneRow);
+            otherRecord.StyleName = "Motivic";
+            IdiomAssetRegistry.Instance.Record(IdiomAsset.From(otherRecord, "12-Tone Row"));
+
             // The recorded idiom, made as the user makes one: installed in one
             // composition's window. Palestrina, weight 0.6, one attribute.
             string name = UniqueName("Recorded");
@@ -252,10 +264,6 @@ public class IdiomSystemAssetTests
             finally { first.Close(); }
             var asset = IdiomAssetRegistry.Instance.Get(name);
             Assert.NotNull(asset);
-            var row = new AssetListItem
-            {
-                Id = asset.Name, DisplayName = asset.Name, Category = AssetCategory.Idioms, Tag = asset,
-            };
 
             // A second composition's window.
             var dialog = OffScreen();
@@ -269,12 +277,12 @@ public class IdiomSystemAssetTests
                 var editor = dialog.IdiomSpecPanel;
                 var load = editor.LoadInstalledIdiomRadio;
                 var define = editor.DefineNewIdiomRadio;
-                int shown = 0;
                 var notices = new List<string>();
                 var asked = new List<string>();
-                editor.ShowIdiomAssetsOverride = () => shown++;
+                var loadAsked = new List<string>();
                 editor.NoticeSink = notices.Add;
                 editor.FillAskOverride = question => { asked.Add(question); return true; };
+                editor.LoadAskOverride = question => { loadAsked.Add(question); return false; };
 
                 // The lane: under the Idiom ID lane, over the Idiom list; the first label at
                 // the lane labels' left edge, the second ending at the Name box's right edge,
@@ -291,57 +299,64 @@ public class IdiomSystemAssetTests
                     $"the two radio buttons crowd each other: {EdgeIn(load, editor) + load.ActualWidth:0.0} and {EdgeIn(define, editor):0.0}");
                 Assert.Null(editor.FindName("IdiomAssetsButton"));
 
-                // A new idiom starts on Define New Idiom.
+                // A new idiom starts on Define New Idiom, the Idiom list holding the base
+                // idioms.
                 Assert.True(load.IsEnabled);
                 Assert.True(define.IsEnabled);
                 Assert.True(define.IsChecked);
                 Assert.False(load.IsChecked);
+                Assert.Equal(new[] { "Diatonic Modal", "12-Tone Row", "Free Chromaticism" }, Listed(editor));
 
-                // Load Installed Idiom opens a choice and has the Idioms lane shown.
+                // Load Installed Idiom: the Idiom list holds the installed idioms by name, none
+                // selected, and drops open; nothing asked, nothing being entered.
                 Pick(load);
-                Assert.Equal(1, shown);
-                Assert.True(AssetPickRequest.IsPendingFor(editor));
                 Assert.True(load.IsChecked);
-
-                // The choice ended by the strip's Cancel: back on Define New Idiom.
-                AssetPickRequest.Cancel();
+                Assert.Contains(name, Listed(editor));
+                Assert.Contains(other, Listed(editor));
+                Assert.DoesNotContain("Diatonic Modal", Listed(editor));
+                Assert.Equal(-1, editor.IdiomComboBox.SelectedIndex);
+                Assert.Equal(string.Empty, editor.IdiomName);
+                Assert.True(editor.IdiomComboBox.IsDropDownOpen);
+                editor.IdiomComboBox.IsDropDownOpen = false;
                 Pump();
-                Assert.True(define.IsChecked);
-                Assert.False(load.IsChecked);
+                Assert.Empty(loadAsked);
 
-                // Opened again, and ended by Define New Idiom itself.
-                Pick(load);
+                // Define New Idiom with nothing loaded: the base idioms back, nothing asked.
                 Pick(define);
-                Assert.False(AssetPickRequest.IsPending);
                 Assert.True(define.IsChecked);
+                Assert.Equal(new[] { "Diatonic Modal", "12-Tone Row", "Free Chromaticism" }, Listed(editor));
 
-                // An ID chosen while choosing an idiom does not drop the Idiom list, and is
-                // kept through the load.
+                // Something entered: Load Installed Idiom asks before it empties the bar.
+                // "Keep It" stays on Define New Idiom with the entry; "Empty the Bar" goes on.
+                editor.DefinitionName = "Typed here";
                 Pick(load);
+                Assert.Single(loadAsked);
+                Assert.Contains("empties this bar", loadAsked[0]);
+                Assert.True(define.IsChecked);
+                Assert.Equal("Typed here", editor.DefinitionName);
+                Assert.Contains("Diatonic Modal", Listed(editor));
+                editor.LoadAskOverride = question => { loadAsked.Add(question); return true; };
+                Pick(load);
+                Assert.Equal(2, loadAsked.Count);
+                Assert.True(load.IsChecked);
+                Assert.Equal(string.Empty, editor.DefinitionName);
+                editor.IdiomComboBox.IsDropDownOpen = false;
+                Pump();
+
+                // An ID chosen while none is loaded drops the list of installed idioms open
+                // (D267), and is kept through the load.
                 Click(editor.IdiomIdButton2);
                 Pump();
-                Assert.False(editor.IdiomComboBox.IsDropDownOpen);
-
-                // Something that is no idiom double-clicked: a notice, still choosing.
-                shown = 0;
-                AssetPickRequest.Complete(new AssetListItem
-                {
-                    Id = "4/4", DisplayName = "4/4", Category = AssetCategory.Meters, Tag = new object(),
-                });
+                Assert.True(editor.IdiomComboBox.IsDropDownOpen);
+                editor.IdiomComboBox.IsDropDownOpen = false;
                 Pump();
-                Assert.Single(notices);
-                Assert.Contains("is not an idiom", notices[0]);
-                Assert.True(AssetPickRequest.IsPendingFor(editor));
-                Assert.True(load.IsChecked);
-                Assert.Equal(1, shown);
 
-                // An idiom double-clicked: loaded into the editor, nothing asked (nothing
-                // was entered), the choice over, Load Installed Idiom checked.
-                AssetPickRequest.Complete(row);
-                Pump();
-                Assert.False(AssetPickRequest.IsPending);
+                // A pick in the list loads a copy of that idiom: nothing asked, nothing
+                // having been entered.
+                PickListed(editor, name);
                 Assert.Empty(asked);
                 Assert.True(load.IsChecked);
+                Assert.Equal(name, editor.IdiomComboBox.SelectedItem?.ToString());
                 Assert.Equal(asset.Name, editor.DefinitionName);
                 Assert.Equal("Diatonic Modal", editor.IdiomName);
                 Assert.Equal("Palestrina", editor.StyleName);
@@ -351,61 +366,60 @@ public class IdiomSystemAssetTests
                 Assert.NotSame(sourceAttribute, copied);
                 Assert.Equal(1, editor.ResultSlot);
 
-                // Loaded and not changed: another may be loaded without a question, and a
-                // choice cancelled leaves it loaded.
-                Pick(load);
-                AssetPickRequest.Complete(row);
-                Pump();
+                // Loaded and not changed: another may be loaded without a question, its base
+                // idiom and style with it.
+                PickListed(editor, other);
                 Assert.Empty(asked);
-                Pick(load);
-                AssetPickRequest.Cancel();
-                Pump();
-                Assert.True(load.IsChecked);
-                Assert.Equal(asset.Name, editor.DefinitionName);
+                Assert.Equal(other, editor.DefinitionName);
+                Assert.Equal("12-Tone Row", editor.IdiomName);
+                Assert.Equal("Motivic", editor.StyleName);
+                Assert.Empty(editor.StagedAttributes);
 
-                // Define New Idiom takes the unchanged idiom out without a question; the ID
-                // chosen stays.
+                // Changed here: another pick asks; "Keep It" leaves the bar as it is and the
+                // list on the idiom loaded.
+                editor.DefinitionName = "Changed by hand";
+                editor.FillAskOverride = question => { asked.Add(question); return false; };
+                PickListed(editor, name);
+                Assert.Single(asked);
+                Assert.Contains(name, asked[0]);
+                Assert.Equal("Changed by hand", editor.DefinitionName);
+                Assert.Equal(other, editor.IdiomComboBox.SelectedItem?.ToString());
+                Assert.Equal("12-Tone Row", editor.IdiomName);
+
+                // Define New Idiom on an idiom changed here asks; "Keep It" stays on Load
+                // Installed Idiom with everything.
                 var emptyAsked = new List<string>();
                 editor.DefineNewAskOverride = q => { emptyAsked.Add(q); return false; };
-                Pick(define);
-                Assert.Empty(emptyAsked);
-                Assert.True(define.IsChecked);
-                Assert.Equal(string.Empty, editor.DefinitionName);
-                Assert.Equal(-1, editor.IdiomComboBox.SelectedIndex);
-                Assert.Null(editor.StyleComboBox.PickedEntry);
-                Assert.Empty(editor.StagedAttributes);
-                Assert.Equal(1, editor.ResultSlot);
-
-                // Loaded and changed here: Define New Idiom asks; "keep" leaves everything.
-                Assert.True(editor.TryFillFromAsset(asset));
-                Assert.True(load.IsChecked);
-                editor.DefinitionName = "Changed by hand";
                 Pick(define);
                 Assert.Single(emptyAsked);
                 Assert.True(load.IsChecked);
                 Assert.Equal("Changed by hand", editor.DefinitionName);
-                Assert.Single(editor.StagedAttributes);
+                Assert.Equal(other, editor.IdiomComboBox.SelectedItem?.ToString());
 
-                // So does loading over it; "keep" leaves the editor as it is.
-                editor.FillAskOverride = question => { asked.Add(question); return false; };
-                Assert.False(editor.TryFillFromAsset(asset));
-                Assert.Single(asked);
-                Assert.Contains(asset.Name, asked[0]);
-                Assert.Contains("the 1 attribute", asked[0]);
-                Assert.Equal("Changed by hand", editor.DefinitionName);
-
-                // What was typed with no idiom loaded is left alone by Define New Idiom.
-                editor.DefineNewAskOverride = _ => true;
+                // "Empty the Bar": the base idioms back, the bar empty, the ID chosen kept.
+                editor.DefineNewAskOverride = q => { emptyAsked.Add(q); return true; };
                 Pick(define);
+                Assert.Equal(2, emptyAsked.Count);
+                Assert.True(define.IsChecked);
                 Assert.Equal(string.Empty, editor.DefinitionName);
-                editor.DefinitionName = "Typed here";
-                Pick(load);
+                Assert.Equal(-1, editor.IdiomComboBox.SelectedIndex);
+                Assert.Contains("Diatonic Modal", Listed(editor));
+                Assert.Null(editor.StyleComboBox.PickedEntry);
+                Assert.Empty(editor.StagedAttributes);
+                Assert.Equal(1, editor.ResultSlot);
+
+                // Loaded and not changed: Define New Idiom takes it out without a question.
+                editor.FillAskOverride = _ => true;
+                Assert.True(editor.TryFillFromAsset(asset));
+                Assert.True(load.IsChecked);
+                Assert.Equal(name, editor.IdiomComboBox.SelectedItem?.ToString());
                 Pick(define);
-                Assert.Equal("Typed here", editor.DefinitionName);
+                Assert.Equal(2, emptyAsked.Count);
+                Assert.True(define.IsChecked);
+                Assert.Equal(string.Empty, editor.DefinitionName);
 
                 // Installed as loaded: recorded, no question about System Assets, since
                 // nothing recorded under that name differs.
-                editor.FillAskOverride = _ => true;
                 Assert.True(editor.TryFillFromAsset(asset));
                 var replaceAsked = new List<string>();
                 dialog.ReplaceIdiomAssetAskOverride = q => { replaceAsked.Add(q); return true; };
@@ -414,9 +428,10 @@ public class IdiomSystemAssetTests
                 Wait(TimeSpan.FromMilliseconds(900));
                 Assert.Empty(replaceAsked);
                 Assert.False(dialog.IdiomBar.IsOpen);
+                Assert.Equal(name, dialog.IdiomSet[1].Name);
 
-                // The installed idiom opened for changing: both greyed, neither checked, and
-                // a load is refused.
+                // The installed idiom opened for changing: both greyed, neither checked, the
+                // base idioms listed, and a load refused.
                 Click(dialog.IdiomButton2);
                 Pump();
                 Wait(TimeSpan.FromMilliseconds(700));
@@ -425,10 +440,20 @@ public class IdiomSystemAssetTests
                 Assert.False(define.IsEnabled);
                 Assert.False(load.IsChecked);
                 Assert.False(define.IsChecked);
+                Assert.Contains("Diatonic Modal", Listed(editor));
+                Assert.Equal("Diatonic Modal", editor.IdiomName);
                 Assert.False(editor.TryFillFromAsset(asset));
 
-                // A choice left standing ends when the editor's bar closes, and the next new
-                // idiom starts on Define New Idiom.
+                // The next new idiom starts on Define New Idiom with the base idioms, even
+                // when the bar was closed under Load Installed Idiom.
+                Click(editor.CancelIdiomButton);
+                Pump();
+                Wait(TimeSpan.FromMilliseconds(900));
+                Click(dialog.IdiomButton);
+                Pump();
+                Wait(TimeSpan.FromMilliseconds(700));
+                Pick(load);
+                editor.IdiomComboBox.IsDropDownOpen = false;
                 Click(editor.CancelIdiomButton);
                 Pump();
                 Wait(TimeSpan.FromMilliseconds(900));
@@ -437,20 +462,27 @@ public class IdiomSystemAssetTests
                 Wait(TimeSpan.FromMilliseconds(700));
                 Assert.True(load.IsEnabled);
                 Assert.True(define.IsChecked);
-                Pick(load);
-                Assert.True(AssetPickRequest.IsPendingFor(editor));
-                Click(editor.CancelIdiomButton);
-                Pump();
-                Wait(TimeSpan.FromMilliseconds(900));
-                Assert.False(AssetPickRequest.IsPendingFor(editor));
+                Assert.Contains("Diatonic Modal", Listed(editor));
+                Assert.Empty(notices);
             }
             finally
             {
-                AssetPickRequest.Cancel();
                 dialog.Close();
                 IdiomAssetRegistry.Instance.Delete(asset.Name);
+                IdiomAssetRegistry.Instance.Delete(other);
             }
         });
+    }
+
+    /// <summary>The entries of the Idiom list, as it shows them.</summary>
+    private static List<string> Listed(IdiomSpecControl editor) =>
+        editor.IdiomComboBox.Items.Cast<object>().Select(i => i.ToString() ?? string.Empty).ToList();
+
+    /// <summary>What a pick in the Idiom list does: the entry of that name is selected.</summary>
+    private static void PickListed(IdiomSpecControl editor, string entry)
+    {
+        editor.IdiomComboBox.SelectedItem = editor.IdiomComboBox.Items.Cast<object>().Single(i => i.ToString() == entry);
+        Pump();
     }
 
     /// <summary>What a click on a radio button does: it is checked, then Click is raised.</summary>

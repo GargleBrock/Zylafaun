@@ -2,7 +2,7 @@
 
 **Kind:** Zylafaun's own term (from Greek idios, "one's own")
 
-In Zylafaun an idiom is the foundational description of pitch organization, replacing the traditional "key + mode" pair. It is a triple:
+In Zylafaun an idiom is the foundational description of event organization, replacing the traditional "key + mode" pair. For most Western music it is a triple:
 
 - a **pitch-class set** — the set of pitch classes in use;
 - that set's **origin** (IdiomOrigin) — where the set came from: user-specified, derived from material, imported, or generated;

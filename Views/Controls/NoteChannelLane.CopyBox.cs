@@ -28,8 +28,21 @@ namespace Zylafaun.Views.Controls
     /// far the box is moved up or down, so a straight sideways drag copies at the same
     /// pitches (outlines show where the notes will land while it is dragged); the roll
     /// scrolls by itself while the box is dragged near its left or right edge; Overwrite /
-    /// Push is a switch on the box's top edge beside Degrees / Semitones, so the drop
-    /// writes at once; only Esc removes the box (Esc during a drag takes the drag back).</para>
+    /// Push is a switch on the box's top edge beside Degrees / Semitones; only Esc removes
+    /// the box (Esc during a drag takes the drag back).</para>
+    ///
+    /// <para>Eighth amendment (his order 2026-12-16, "I don't want letting go to actually
+    /// invoke the replacement ... ask before it happens"): letting go no longer writes. A
+    /// small menu at the pointer asks first: "Write the copy here (Overwrite)" or "(Push)",
+    /// by the switch, and Cancel. Until he answers the box keeps its highlight, its two
+    /// lines and its landing outlines; Cancel, Esc or a click away from the menu writes
+    /// nothing and leaves the box where it was let go.</para>
+    ///
+    /// <para>Ninth amendment (his order 2026-12-16, "make Control-C copy and Control-V paste
+    /// operate that way on box-selected notes"): Ctrl+C and Ctrl+V are heard while the pointer
+    /// is over the lanes, wherever the keyboard is in the window (RollCopyKeys). Ctrl+V pastes
+    /// the latest group copied: the box, raised again if Esc removed it, moves to the pointer's
+    /// place in time with its pitches as it shows them, and the same question is asked.</para>
     /// </summary>
     public partial class NoteChannelLane
     {
@@ -62,6 +75,38 @@ namespace Zylafaun.Views.Controls
         private int _copyBoxPressOffset;
         private System.Windows.Threading.DispatcherTimer? _copyBoxScrollTimer;
 
+        // Eighth amendment: the menu asking whether to write the copy where the box was let
+        // go, and whether that question is still open.
+        private ContextMenu? _copyBoxAskMenu;
+        private bool _copyBoxAwaitingApproval;
+        private int _copyBoxPlaced;
+
+        /// <summary>True while the menu asking whether to write the copy stands open (eighth amendment).</summary>
+        public bool IsAskingCopyBoxDrop => _copyBox != null && _copyBoxAwaitingApproval;
+
+        // Ninth amendment: what the latest Copy of a group in this lane lifted, kept for Ctrl+V
+        // after Esc has removed the box, and when it was copied (the latest copy of all lanes
+        // is the one Ctrl+V pastes when the pointer is over no lane holding one).
+        private CopyBoxState? _copyForPaste;
+        private static long _copyCounter;
+
+        /// <summary>True when a group has been copied in this lane, so Ctrl+V has something to paste (ninth amendment).</summary>
+        public bool HasCopyToPaste => _copyForPaste != null;
+
+        /// <summary>Which copy is the latest: higher is later, across every lane.</summary>
+        public long CopyStamp { get; private set; }
+
+        /// <summary>How many events are selected in this lane.</summary>
+        public int SelectionCount => _selectedEvents.Count;
+
+        /// <summary>
+        /// TEMPORARY (2026-12-16, his report "the box appeared, but letting go wrote
+        /// nothing"): each step of a copy-box drag goes to startup-log.txt as a [COPYBOX]
+        /// line, so the next try shows where it stops. Remove once the drop is confirmed.
+        /// </summary>
+        private static void CopyBoxTrace(string message)
+            => Zylafaun.Diagnostics.StartupLogger.Log("[COPYBOX] " + message);
+
         // Seventh amendment: the Overwrite / Push switch keeps its last setting for the rest
         // of the session, so it is set once (session's choice; it starts on Overwrite).
         private static bool _copyBoxPushRemembered;
@@ -89,6 +134,7 @@ namespace Zylafaun.Views.Controls
         {
             if (_copyBox == null) return;
             StopCopyBoxScroll();
+            CloseCopyBoxAskMenu();
             if (_copyBoxPointerDown && _copyBoxElement?.IsMouseCaptured == true) Mouse.Capture(null);
             _copyBoxPointerDown = false;
             _copyBox = null;
@@ -139,12 +185,20 @@ namespace Zylafaun.Views.Controls
             // on the group's own rows until it is moved up or down.
             box.Lift = OffsetJustAbove(box, 0);
             _copyBox = box;
+            _copyForPaste = new CopyBoxState
+            {
+                Items = items, Channels = box.Channels, OriginStart = originStart,
+                Length = box.Length, MinPitch = min, MaxPitch = max, Start = originStart,
+            };
+            CopyStamp = System.Threading.Interlocked.Increment(ref _copyCounter);
             ClearSelection();
             DrawCopyBox();
+            CopyBoxTrace($"raised: {items.Count} event(s) on channel(s) {string.Join(",", box.Channels.OrderBy(c => c))}, " +
+                         $"at {box.Start}, length {box.Length}, pitches {min}-{max}, drawn={_copyBoxElement != null}, push={box.Push}");
 
             var vm = GetPianoRollViewModel();
             if (vm != null)
-                vm.StatusText = $"Copied {items.Count} event(s) into the box: drag it to where it should go. Esc removes it.";
+                vm.StatusText = $"Copied {items.Count} event(s) into the box: drag it to where it should go, or point there and press Ctrl+V. Esc removes it.";
         }
 
         /// <summary>
@@ -165,6 +219,52 @@ namespace Zylafaun.Views.Controls
             if (text == null) return false;
             try { Clipboard.SetText(text); } catch { }
             return true;
+        }
+
+        /// <summary>
+        /// Ctrl+V (ninth amendment): pastes the latest group copied in this lane. When Esc has
+        /// removed the box it is raised again from the copy. With the pointer over the lanes the
+        /// box moves to the pointer's place in time, snapped when snap is on; its pitches stay
+        /// as the box shows them. Then the question "Write the copy here" is asked, as at the end
+        /// of a drag: nothing is written until it is answered. False when nothing was copied.
+        /// </summary>
+        public bool PasteCopyByKey(bool pointerOverLanes)
+        {
+            if (_copyForPaste is not { } copy) return false;
+            if (_copyBox == null)
+            {
+                var box = new CopyBoxState
+                {
+                    Items = copy.Items, Channels = copy.Channels, OriginStart = copy.OriginStart,
+                    Length = copy.Length, MinPitch = copy.MinPitch, MaxPitch = copy.MaxPitch,
+                    Start = copy.OriginStart, Offset = 0, Push = _copyBoxPushRemembered,
+                };
+                box.Lift = OffsetJustAbove(box, 0);
+                _copyBox = box;
+            }
+            var standing = _copyBox;
+            CloseCopyBoxAskMenu();
+            if (pointerOverLanes && NoteCanvas != null)
+                standing.Start = ChrononUnderPointer(Mouse.GetPosition(NoteCanvas).X);
+            _copyBoxDragging = true;   // the lines and the landing outlines are drawn while it asks
+            CopyBoxTrace($"paste: to {standing.Start}, offset {standing.Offset}, pointer over the lanes: {pointerOverLanes}");
+            AskCopyBoxDrop();
+            return true;
+        }
+
+        /// <summary>The time at <paramref name="x"/> on the notes canvas, snapped as a drag of the box snaps.</summary>
+        private ulong ChrononUnderPointer(double x)
+        {
+            double px = GetPixelsPerChronon();
+            if (px <= 0) return _copyBox?.Start ?? 0UL;
+            ulong at = (ulong)Math.Max(0L, (long)Math.Round(x / px));
+            var vm = GetPianoRollViewModel();
+            if (vm != null && vm.SnapEnabled && vm.SnapToGridDivision > 0)
+            {
+                ulong unit = Math.Max(1UL, ChrononTime.CHRONONS_PER_WHOLE_NOTE / (ulong)vm.SnapToGridDivision);
+                at = (at + unit / 2) / unit * unit;
+            }
+            return at;
         }
 
         /// <summary>
@@ -222,7 +322,7 @@ namespace Zylafaun.Views.Controls
                 Height = height,
                 Background = CopyBoxBackground,
                 Cursor = Cursors.SizeAll,
-                ToolTip = "The copied events. Drag the box: straight sideways keeps their pitches, up or down moves them. Esc removes it.",
+                ToolTip = "The copied events. Drag the box: straight sideways keeps their pitches, up or down moves them. Or point where they should go and press Ctrl+V. Either way you are asked before anything is written. Esc removes it.",
             };
             Canvas.SetLeft(element, left);
             Canvas.SetTop(element, top);
@@ -404,6 +504,7 @@ namespace Zylafaun.Views.Controls
         private void CopyBox_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (_copyBox == null || NoteCanvas == null) return;
+            CloseCopyBoxAskMenu();
             Focus();
             _copyBoxDragging = true;
             _copyBoxPointerDown = true;
@@ -413,6 +514,7 @@ namespace Zylafaun.Views.Controls
             _copyBoxPressOffset = _copyBox.Offset;
             DrawCopyBox();   // takes the mouse (the pointer is down)
             e.Handled = true;
+            CopyBoxTrace($"press at {_copyBoxPressStart}, offset {_copyBoxPressOffset}; box has the mouse: {_copyBoxElement?.IsMouseCaptured == true}");
         }
 
         private void CopyBox_MouseMove(object sender, MouseEventArgs e)
@@ -452,6 +554,7 @@ namespace Zylafaun.Views.Controls
             if (start == box.Start && offset == box.Offset) return;
             box.Start = start;
             box.Offset = offset;
+            if (!_copyBoxMoved) CopyBoxTrace($"first move: to {start}, offset {offset}");
             _copyBoxMoved = true;
             DrawCopyBox();
         }
@@ -469,6 +572,7 @@ namespace Zylafaun.Views.Controls
 
         private void CopyBox_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
+            CopyBoxTrace($"release: held={_copyBoxPointerDown}, moved={_copyBoxMoved}, box={_copyBox != null}");
             if (!_copyBoxPointerDown) return;
             e.Handled = true;
             _copyBoxPointerDown = false;   // before the capture goes, so its loss is not read as a cancel
@@ -480,8 +584,89 @@ namespace Zylafaun.Views.Controls
                 DrawCopyBox();
                 return;
             }
-            // Seventh amendment: no menu; the switch on the box says Overwrite or Push.
-            FinishCopyBoxDrop(push: _copyBox.Push);
+            // Eighth amendment: letting go asks first; the switch on the box says Overwrite or Push.
+            AskCopyBoxDrop();
+        }
+
+        /// <summary>
+        /// Eighth amendment: the question at the release. A small menu at the pointer offers
+        /// "Write the copy here" (naming Overwrite or Push, by the switch) and Cancel. The
+        /// box stays highlighted with its lines and landing outlines until it is answered;
+        /// the write entry has the keyboard, so Enter writes and Esc writes nothing.
+        /// </summary>
+        private void AskCopyBoxDrop()
+        {
+            if (_copyBox is not { } box) return;
+            CloseCopyBoxAskMenu();
+            _copyBoxAwaitingApproval = true;   // _copyBoxDragging stays true: the outlines stay drawn
+            DrawCopyBox();
+
+            var menu = DarkContextMenu.Create();
+            var write = new MenuItem { Header = box.Push ? "Write the copy here (Push)" : "Write the copy here (Overwrite)" };
+            write.Click += (_, _) => ApproveCopyBoxDrop();
+            var cancel = new MenuItem { Header = "Cancel" };
+            cancel.Click += (_, _) => DeclineCopyBoxDrop();
+            menu.Items.Add(write);
+            menu.Items.Add(cancel);
+            menu.Opened += (_, _) => write.Focus();
+            menu.Closed += (_, _) =>
+            {
+                // A click away from the menu, or Esc, closes it unanswered: nothing written.
+                // (A click on an entry has answered before the menu closes.)
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (ReferenceEquals(_copyBoxAskMenu, menu) && _copyBoxAwaitingApproval) DeclineCopyBoxDrop();
+                }), System.Windows.Threading.DispatcherPriority.Background);
+            };
+            menu.PlacementTarget = _copyBoxElement ?? (UIElement)this;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            _copyBoxAskMenu = menu;
+            // A lane not on screen (the tests) has nowhere to show the menu; the question then
+            // stands open, answered by ApproveCopyBoxDrop or DeclineCopyBoxDrop.
+            if (PresentationSource.FromVisual(this) != null)
+            {
+                try { menu.IsOpen = true; }
+                catch (Exception ex) { CopyBoxTrace($"ask menu could not open: {ex.Message}"); }
+            }
+            CopyBoxTrace($"asked: write at {box.Start}, offset {box.Offset}, push={box.Push}; menu open={menu.IsOpen}");
+            if (GetPianoRollViewModel() is { } vm)
+                vm.StatusText = "Write the copy here? Choose on the menu; Cancel or Esc writes nothing.";
+        }
+
+        /// <summary>Eighth amendment: the answer "Write the copy here".</summary>
+        private void ApproveCopyBoxDrop()
+        {
+            if (!_copyBoxAwaitingApproval || _copyBox is not { } box) return;
+            _copyBoxAwaitingApproval = false;
+            CopyBoxTrace("answer: write");
+            FinishCopyBoxDrop(push: box.Push);
+        }
+
+        /// <summary>
+        /// Eighth amendment: Cancel, Esc, or a click away from the menu. Nothing is written;
+        /// the box stays where it was let go, ready to be dragged again.
+        /// </summary>
+        private void DeclineCopyBoxDrop()
+        {
+            if (!_copyBoxAwaitingApproval) return;
+            _copyBoxAwaitingApproval = false;
+            _copyBoxDragging = false;
+            CopyBoxTrace("answer: cancel");
+            DrawCopyBox();
+            if (GetPianoRollViewModel() is { } vm)
+                vm.StatusText = "Nothing written. The box stays where you let it go: drag it again, or Esc removes it.";
+        }
+
+        /// <summary>Closes the question's menu, if it stands, as unanswered.</summary>
+        private void CloseCopyBoxAskMenu()
+        {
+            var menu = _copyBoxAskMenu;
+            if (menu == null) return;
+            bool wasAsking = _copyBoxAwaitingApproval;
+            _copyBoxAwaitingApproval = false;
+            _copyBoxAskMenu = null;
+            if (wasAsking) _copyBoxDragging = false;
+            if (menu.IsOpen) menu.IsOpen = false;
         }
 
         /// <summary>
@@ -492,7 +677,12 @@ namespace Zylafaun.Views.Controls
         private void CopyBox_LostMouseCapture(object sender, MouseEventArgs e)
         {
             if (!_copyBoxPointerDown || !ReferenceEquals(sender, _copyBoxElement)) return;
-            if (Mouse.LeftButton == MouseButtonState.Pressed) return;
+            if (Mouse.LeftButton == MouseButtonState.Pressed)
+            {
+                CopyBoxTrace($"the box lost the mouse while held, to {Mouse.Captured?.GetType().Name ?? "nothing"}");
+                return;
+            }
+            CopyBoxTrace("the box lost the mouse with the button up: drag taken back");
             CancelCopyBoxDrag();
         }
 
@@ -577,7 +767,9 @@ namespace Zylafaun.Views.Controls
         {
             _copyBoxDragging = false;
             if (_copyBox is not { } box) return;
+            _copyBoxPlaced = 0;
             bool wrote = push ? PushCopyBox(box) : OverwriteWithCopyBox(box);
+            CopyBoxTrace($"{(push ? "push" : "overwrite")} at {box.Start}: wrote={wrote}, placed {_copyBoxPlaced} of {box.Items.Count} event(s)");
             if (wrote)
             {
                 // Second amendment: the box stays, moved up to sit just above what it wrote;
@@ -716,7 +908,12 @@ namespace Zylafaun.Views.Controls
                 var copy = CloneForDrop(item, map, ctx);
                 copy.Channel = item.SourceChannel;   // fourth amendment
                 ulong at = box.Start + (item.OriginalStart - box.OriginStart);
-                if (!PlaceEventAtChronon(copy, at)) continue;
+                if (!PlaceEventAtChronon(copy, at))
+                {
+                    CopyBoxTrace($"could not place a {copy.GetType().Name} of channel {item.SourceChannel} at {at}");
+                    continue;
+                }
+                _copyBoxPlaced++;
                 CutAtBarLines(copy);
             }
         }

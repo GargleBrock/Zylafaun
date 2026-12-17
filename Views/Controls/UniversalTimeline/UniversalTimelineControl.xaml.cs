@@ -233,8 +233,13 @@ public partial class UniversalTimelineControl : UserControl
             SnapsToDevicePixels = true,
             Child = grid,
             Tag = unit,
-            ToolTip = unit.Label,
+            ToolTip = unit.Help is null ? unit.Label : null,
         };
+        if (unit.Help is { } help)
+        {
+            Zylafaun.Views.Help.HelpCard.SetTitle(chip, unit.Label);
+            Zylafaun.Views.Help.HelpCard.SetText(chip, help);
+        }
         chip.MouseLeftButtonDown += Chip_MouseLeftButtonDown;
         chip.MouseMove += Chip_MouseMove;
         chip.MouseLeftButtonUp += Chip_MouseLeftButtonUp;

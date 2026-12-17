@@ -203,8 +203,9 @@ namespace Zylafaun.Services.Composing
         /// Apply <paramref name="agent"/> over <paramref name="span"/> of <paramref name="score"/>.
         /// <paramref name="melodyChannel"/> names the channel whose notes in the span are the
         /// melody given to the agent; null = the first surface channel, in score order, with a
-        /// note in the span. Nothing is written when the score names no chant mode, when the span
-        /// holds no melody, or when the search fails; the outcome says which.
+        /// note in the span. Nothing is written when no mode the agent writes is given over the
+        /// span (<see cref="CounterpointModeReader"/>), when the span holds no melody, or when the
+        /// search fails; the outcome says which.
         /// </summary>
         public static Outcome Apply(
             Composition score,
@@ -218,11 +219,12 @@ namespace Zylafaun.Services.Composing
             MelodyAsset? soggettoAsset = null,
             IReadOnlyList<VoiceStaff>? voiceStaves = null)
         {
+            board ??= new InMemoryBlackboard();
             var prepared = Prepare(score, span, agent, seed, melodyChannel, soggettoAsset, timeGovernor, captureAnnotations,
-                voiceStaves);
+                voiceStaves, board: board);
             if (prepared.Request is null)
                 return new Outcome(false, prepared.Message, Mode: prepared.Mode);
-            var result = CounterpointAgentDeployment.Deploy(board ?? new InMemoryBlackboard(), prepared.Request);
+            var result = CounterpointAgentDeployment.Deploy(board, prepared.Request);
             return Place(score, span, prepared, result);
         }
 
@@ -420,7 +422,8 @@ namespace Zylafaun.Services.Composing
             SearchTimeGovernor? timeGovernor = null,
             bool captureAnnotations = true,
             IReadOnlyList<VoiceStaff>? voiceStaves = null,
-            IReadOnlyList<ChordalBlockOpeningChoice>? blockOpeningsAnswered = null)
+            IReadOnlyList<ChordalBlockOpeningChoice>? blockOpeningsAnswered = null,
+            IBlackboard? board = null)
         {
             if (score is null) throw new ArgumentNullException(nameof(score));
             if (agent is null) throw new ArgumentNullException(nameof(agent));
@@ -448,8 +451,13 @@ namespace Zylafaun.Services.Composing
                 .WritingTechnique == WritingTechnique.ByLengthPitchTogether;
             if (byLengthPitchTogether) soggettoAsset = null;
 
-            // The mode: the score's idiom names it (D473), or nothing is written.
-            var mode = ModeOf(score, out string modeWhy);
+            // The mode comes from the attributes on the blackboard (D534, D589), or nothing is
+            // written. It is the one thing a process reads there as yet, so the pass's account
+            // is written here; the searches that follow, on other threads, do not touch the store.
+            var attributes = CompositionAttributePass.PublishFrom(score) ?? new Models.Attributes.SharedAttributeStore();
+            board?.BeginAttributePass(attributes);
+            var mode = CounterpointModeReader.Read(attributes, span, out string modeWhy);
+            CompositionAttributePass.Report(attributes);
             if (mode is null)
                 return new Preparation(null, modeWhy);
 
@@ -561,7 +569,9 @@ namespace Zylafaun.Services.Composing
                 TimeGovernor: timeGovernor,
                 CaptureAnnotations: captureAnnotations,
                 GivenMelodyStandsInTheScore: byLengthPitchTogether,
-                Scouting: scouting);
+                Scouting: scouting,
+                FollowsOtherMusic: span.Start > 0 && score.GetSurfaceChannelsByScoreOrder().Any(c => NoteSoundsIn(score, c.ChannelIndex,
+                    span.Start - Math.Min(span.Start, (ulong)ChrononTime.CHRONONS_PER_WHOLE_NOTE), span.Start)));
             // Ruling C169 first amendment (2026-12-05, his "the use of blocks should be at the
             // discretion of the user"): where the melody opens a phrase in long even notes, he is
             // asked here, once, on the caller's thread, phrase by phrase, whether a chordal block
@@ -1224,70 +1234,6 @@ namespace Zylafaun.Services.Composing
             Composition score, IReadOnlyList<int> channels, ChrononSpan span, PolyphonyModeSignature mode)
             => AlteredNoteSpelling.Spell(score, channels, CounterpointRequest.ModeContextOf(mode),
                 span.Start, span.Start + span.Duration);
-
-        /// <summary>
-        /// The mode the score's idiom names (D473, D476, D477): the dominant assigned idiom
-        /// (the greatest weight, the earliest installed on a tie) holding an attribute with a Mode
-        /// atom whose value is a mode symbol by its full name (Dorian, Hypodorian, … the plagal
-        /// mode under the Hypo- prefix; D477 first amendment) and, beside it, a
-        /// Tonic atom with the final as a MIDI number; without a Tonic the mode's untransposed
-        /// final stands (D, E, F, G, and by ruling C170 A for Aeolian and C for Ionian)
-        /// [DESIGNER]. Null, with the reason, when the score names none or names a mode the
-        /// agent does not write (Locrian). Ruling C170 (2026-12-04, his "1."): Aeolian and
-        /// Ionian, each authentic and plagal, are modes the agent writes; until then they were
-        /// refused here.
-        /// </summary>
-        public static PolyphonyModeSignature? ModeOf(Composition score, out string why)
-        {
-            if (score is null) throw new ArgumentNullException(nameof(score));
-            var idiom = score.Idioms.Assigned
-                .OrderByDescending(r => r.Weight)
-                .ThenBy(r => r.CreatedAt)
-                .FirstOrDefault();
-            if (idiom is null)
-            {
-                why = "The score has no idiom; the agent takes its mode from the idiom's Mode attribute (D473).";
-                return null;
-            }
-            Atom? modeAtom = null, tonicAtom = null;
-            foreach (var attribute in idiom.Attributes)
-            {
-                foreach (var atom in attribute.Atoms)
-                {
-                    if (atom.Symbol == ZySymbol.Mode && !string.IsNullOrWhiteSpace(atom.Value)) modeAtom ??= atom;
-                    if (atom.Symbol == ZySymbol.Tonic && !string.IsNullOrWhiteSpace(atom.Value)) tonicAtom ??= atom;
-                }
-                if (modeAtom is not null) break;
-            }
-            if (modeAtom is null)
-            {
-                why = $"The idiom '{idiom.Name}' ({idiom.IdLetter}) has no Mode attribute carrying a value; the agent takes its mode from it (D473, D476).";
-                return null;
-            }
-            // The symbol's form (D477 first amendment): the authentic mode by its bare name
-            // (Dorian), its plagal mode under the Hypo- prefix (Hypodorian).
-            string text = modeAtom.Value!.Trim();
-            bool plagal = text.StartsWith("Hypo", StringComparison.OrdinalIgnoreCase);
-            string modeName = plagal ? text[4..] : text;
-            // (A name that is a number is not a mode's name: Enum.TryParse would take "4".)
-            if (modeName.Length == 0 || char.IsDigit(modeName[0])
-                || !Enum.TryParse<PolyphonyMode>(modeName, ignoreCase: true, out var polyphonyMode)
-                || !Enum.IsDefined(polyphonyMode))
-            {
-                why = $"The idiom's mode '{text}' is not one the counterpoint agent writes (Dorian, Phrygian, Lydian, Mixolydian, Aeolian or Ionian, or their plagal Hypo- modes).";
-                return null;
-            }
-            var ambitus = plagal ? ModeAmbitus.Plagal : ModeAmbitus.Authentic;
-
-            int finalPc;
-            if (tonicAtom is not null
-                && int.TryParse(tonicAtom.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int tonicMidi))
-                finalPc = ((tonicMidi % 12) + 12) % 12;
-            else
-                finalPc = PolyphonyModeSignature.UntransposedFinalOf(polyphonyMode);
-            why = "";
-            return ModeSignatureOf(polyphonyMode, ambitus, finalPc);
-        }
 
         /// <summary>The mode signature of <paramref name="mode"/> in
         /// <paramref name="ambitus"/> with its final on the pitch class

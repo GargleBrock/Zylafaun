@@ -110,6 +110,12 @@ namespace Zylafaun.Models
         void UpdateSymbolSet(string abstractionId, SymbolSetSnapshot snapshot);
         SymbolSetSnapshot GetSymbolSet(string abstractionId);
 
+        /// <summary>The attributes in force over the current pass (D534); empty before the first.</summary>
+        Attributes.SharedAttributeStore AttributeStore { get; }
+
+        /// <summary>Begins a pass: <paramref name="store"/> takes the place of the last pass's attributes.</summary>
+        void BeginAttributePass(Attributes.SharedAttributeStore store);
+
         // Goal stack interaction (abstracted behind the board to keep base class light)
         void EnqueueGoal(Goal goal);
 
@@ -849,6 +855,13 @@ namespace Zylafaun.Models
         /// </summary>
         public Composition? Composition => _composition;
 
+        /// <inheritdoc/>
+        public Attributes.SharedAttributeStore AttributeStore { get; private set; } = new();
+
+        /// <inheritdoc/>
+        public void BeginAttributePass(Attributes.SharedAttributeStore store)
+            => AttributeStore = store ?? throw new ArgumentNullException(nameof(store));
+
         /// <summary>
         /// Register an abstraction so it can be invoked when its goals are processed.
         /// </summary>
@@ -917,6 +930,7 @@ namespace Zylafaun.Models
                 _goalStack.Clear();
                 _auditTrail.Clear();
                 _symbolSets.Clear();
+                AttributeStore = new();
             }
         }
 

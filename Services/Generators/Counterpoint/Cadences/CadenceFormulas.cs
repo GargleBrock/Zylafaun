@@ -261,16 +261,21 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// the weight of a formula whose lowest voice comes from the second. At three
         /// cadences in four one voice sings a subject's entry through the cadence and the
         /// formula must agree with its notes; the formulas with the lowest voice on the
-        /// second (the others on the fourth) seldom do, and at factor 1 they are drawn at
+        /// second (the others on the fourth) seldom do (4 until 2026-12-16, when the fifth that
+        /// stays was given its own factor below), and at factor 1 they are drawn at
         /// 25 in 100 where the library holds 37. [DESIGNER] fitted, see ruling C188 eighth
         /// amendment.</summary>
-        internal static double LowestOnTheSecondWeightFactor = 4.0;
+        internal static double LowestOnTheSecondWeightFactor = 6.0;
         /// <summary>Ruling C188 tenth amendment: the factor on the weight of a formula one of
         /// whose lines holds the fourth over the arrival. [DESIGNER] fitted: at 3 the chord
         /// under the sharpened note "lowest voice on the second, the others on the fourth and
         /// the fourth" stands at 21.7 in 100 (Palestrina 24.2); the finished pieces still hold
         /// the fourth at 3.6 in 100 cadences against his 13.7, see the ruling.</summary>
         internal static double HeldFourthWeightFactor = 3.0;
+        /// <summary>Ruling C188 twelfth amendment (2026-12-16): the factor on the weight of a formula
+        /// whose lowest voice stands on the fifth and one of whose other lines stays on the fifth
+        /// (Palestrina strikes or holds the fifth there at 49 in 100 cadences). [DESIGNER] fitted.</summary>
+        internal static double FifthStaysWeightFactor = 2.0;
 
         /// <summary>Ruling C188 tenth amendment (2026-12-14, his "change the search so a voice
         /// can hold over the arrival at a rate and in a way that matches Palestrina's"): the
@@ -699,7 +704,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         // 2026-12-14, fitted: a formula with the lowest voice on the second counts
                         // for more in the draw (see LowestOnTheSecondWeightFactor).
                         double weight = formula.Weight * (formula.Lowest.Under == 2 ? LowestOnTheSecondWeightFactor : 1.0)
-                            * (formula.Others.Any(line => line.Held) ? HeldFourthWeightFactor : 1.0);
+                            * (formula.Others.Any(line => line.Held) ? HeldFourthWeightFactor : 1.0)
+                            * (formula.Lowest.Under == 5 && formula.Others.Any(line => line.Under == 5 && line.Arrival == 5) ? FifthStaysWeightFactor : 1.0);
                         if (formula.Arrangements.Count == 0 || all <= 0)
                         {
                             // A formula with no counted arrangement: each way at equal shares.

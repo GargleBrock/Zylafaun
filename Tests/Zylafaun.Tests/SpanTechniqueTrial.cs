@@ -69,7 +69,7 @@ public class SpanTechniqueTrial
         // The given notes are read from MIDI numbers: a G sharp or C sharp is spelled as the
         // style spells its raised tones (C126 ninth amendment), not as A flat or D flat.
         CounterpointAgentApplication.SpellAlteredNotes(score, channels, new ChrononSpan(0, (ulong)bars * W),
-            CounterpointAgentApplication.ModeOf(score, out _)!);
+            CounterpointModeReader.ModeOver(score, new ChrononSpan(0, 1), out _)!);
         return score;
     }
 

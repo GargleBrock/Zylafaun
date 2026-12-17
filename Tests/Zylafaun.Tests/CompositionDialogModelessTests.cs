@@ -75,6 +75,18 @@ public class CompositionDialogModelessTests
             {
                 Pump();
 
+                // D586: an idiom with its style must be installed first.
+                var record = dialog.IdiomSet[0];
+                record.Name = "Mass";
+                record.Idiom = new Zylafaun.Models.Pitch.Idiom(
+                    System.Collections.Immutable.ImmutableArray.Create(0, 2, 4, 5, 7, 9, 11),
+                    Zylafaun.Models.Pitch.IdiomOrigin.UserSpecified("D"),
+                    Zylafaun.Models.Pitch.Syntax.DiatonicModalTempered);
+                record.StyleName = "Palestrina";
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+                Pump();
+                Assert.True(dialog.SaveAndContinueButton.IsEnabled);
+
                 // Cancel in the box: the dialog stays open, nothing accepted, nothing saved.
                 Click(dialog.SaveAndContinueButton);
                 Assert.Equal(1, asked);

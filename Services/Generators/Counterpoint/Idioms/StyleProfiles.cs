@@ -847,8 +847,44 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // octaves or unisons, as the last choice, where the refusal above stands; their
         // fifths, and every other pair's, stay refused. 0 = never. The program writes five
         // voices at most at present, so the licence does not act yet.
-        int LowestTwoVoicesMayMoveInOctavesFromVoices = 7) // his word; consumer: the same
+        int LowestTwoVoicesMayMoveInOctavesFromVoices = 7, // his word; consumer: the same
+        // ── Ruling C190 (2026-12-16), his three findings in one piece: "it's just awful", a
+        // diminished triad "that isn't resolved properly", and "a general rule against weak
+        // openings". Consumer of all nine: JointVoiceSearchEngine.OpeningAndForms.cs. A note
+        // a plan or the user fixed is not judged.
+        // B natural and B flat straight after one another in two voices: 0.40 in 1,000 of his
+        // semibreves, the program's 4.35 with the cross relation priced only.
+        bool OtherFormStraightAfterRefused = true,           // [CORPUS]
+        // The fifth of a diminished triad (the F of B, D and F) falls silent while its root
+        // sounds on: 1 of his 3,449 triads.
+        bool DiminishedFifthSilentUnderItsRootRefused = true, // [CORPUS]
+        // The opening, where three or more voices begin together (101 of his 499 four-voice
+        // movements). The first chord has a third or a fifth over its lowest note and no
+        // fourth or sixth: 100 of his 101.
+        bool OpeningChordOnItsRoot = true,                   // [CORPUS]
+        // No minim in this many crotchets from the start begins with a dissonance: 99 of 101
+        // for two measures.
+        int OpeningConsonantMinimsForCrotchets = 8,          // [CORPUS]
+        // The share of the pieces with no chord with a sixth over its lowest note in the first
+        // two measures: 91 of 101.
+        double OpeningSixthRefusedShare = 0.81,              // [CORPUS-FITTED]
+        // The share of the pieces with no dissonance between the minims there either: 94 of 101.
+        double OpeningPassingDissonanceRefusedShare = 0.91,  // [CORPUS-FITTED]
+        // What the lowest voice's first note pays in the ranking where it is not the mode's
+        // final, and the parts of it the fifth and the fourth pay. His lowest voice begins on
+        // the final in 41 of 101, the fifth 24, the fourth 13.
+        double OpeningLowestVoiceOtherDegreePrice = 1000.0,  // [CORPUS-FITTED]
+        double OpeningLowestVoiceFifthPriceShare = 0.0,      // [CORPUS-FITTED]
+        double OpeningLowestVoiceFourthPriceShare = 0.8)     // [CORPUS-FITTED]
     {
+        /// <summary>The same style without its rules for a piece's opening (ruling C190), for a
+        /// passage that follows other music.</summary>
+        public SonorityProfile WithoutTheOpeningRules() => this with
+        {
+            OpeningChordOnItsRoot = false, OpeningConsonantMinimsForCrotchets = 0, OpeningSixthRefusedShare = 0,
+            OpeningPassingDissonanceRefusedShare = 0, OpeningLowestVoiceOtherDegreePrice = 0,
+        };
+
         /// <summary>C145: the flat form's share of the two forms' note time in his
         /// movements of the mode whose flat form stands
         /// <paramref name="flatFormAboveFinal"/> semitones above the final (8 Dorian,

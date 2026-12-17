@@ -297,9 +297,20 @@ namespace Zylafaun.Views
         private static readonly Brush IdiomPictureAtRest = Brushes.White;
         private static readonly Brush Yellow = Brushes.Yellow;
 
+        /// <summary>
+        /// Save and Continue's command: it can run only while <see cref="SetupIsComplete"/>,
+        /// so the button is greyed until then (D586).
+        /// </summary>
+        public static readonly RoutedCommand SaveAndContinueCommand = new();
+
         public CompositionDialog()
         {
             InitializeComponent();
+
+            CommandBindings.Add(new CommandBinding(SaveAndContinueCommand,
+                (_, _) => SaveAndContinue(),
+                (_, e) => e.CanExecute = SetupIsComplete));
+            SaveAndContinueButton.Command = SaveAndContinueCommand;
 
             // The Voice/Surface channel drawer left this dialog on 2026-08-14
             // (D168): channels are defined from the sketch window's channel
@@ -535,9 +546,43 @@ namespace Zylafaun.Views
         /// </summary>
         public Func<bool>? BeforeAccept { get; set; }
 
+        /// <summary>
+        /// D586 (his order 2026-12-16): "One should not be able to use the Continue button
+        /// until an idiom + style is fully specified (and installed if not pre-existing) by
+        /// the user. That's the minimum. It did that in a previous run to bad results." True
+        /// when the composition has an idiom installed with its style
+        /// (<see cref="IdiomSpecControl.IsFullySpecified"/>), or the Idiom bar holds an
+        /// installed idiom loaded from System Assets, unchanged and complete, which Save and
+        /// Continue installs itself. Always true on a composition already initialized:
+        /// nothing in this window can be set there (D76).
+        /// </summary>
+        internal bool SetupIsComplete =>
+            _initializationFrozen
+            || Enumerable.Range(0, CompositionIdiomSet.Capacity)
+                .Any(slot => _idiomSet.IsAssigned(slot) && IdiomSpecControl.IsFullySpecified(_idiomSet[slot]))
+            || EditorHoldsLoadedIdiomReady;
+
+        /// <summary>True while the Idiom bar, open on a new idiom, holds an installed idiom
+        /// loaded unchanged and ready to install (D586).</summary>
+        private bool EditorHoldsLoadedIdiomReady =>
+            IdiomBar.IsOpen && _idiomPanelSlot >= 0 && _idiomPanelIsCreate
+            && IdiomSpecPanel.HoldsLoadedIdiomReadyToInstall;
+
+        /// <summary>The corner check button is greyed with Save and Continue (D586).</summary>
+        protected override bool CanAccept() => SetupIsComplete;
+
         protected override void Accept()
         {
             if (!IsVisible) return;
+
+            // D586: an installed idiom loaded into the Idiom bar and not changed there
+            // needs no Install; it is installed here. A refusal (its name already taken
+            // in this composition) is reported and nothing is accepted.
+            if (EditorHoldsLoadedIdiomReady
+                && !(IdiomSpecPanel.TryBuildResult() && InstallPanelResult()))
+                return;
+
+            if (!SetupIsComplete) return;
             if (BeforeAccept != null && !BeforeAccept()) return;
 
             if (_loadedComposition != null)
@@ -588,7 +633,7 @@ namespace Zylafaun.Views
         /// applies the setup and loads the composition — then asks the host to write it
         /// to a composition file and keep it as the current composition.
         /// </summary>
-        private void SaveAndContinueButton_Click(object sender, RoutedEventArgs e)
+        private void SaveAndContinue()
         {
             Accept();
             if (WasAccepted) SaveAndContinueRequested?.Invoke(this, EventArgs.Empty);
@@ -851,11 +896,11 @@ namespace Zylafaun.Views
         {
             IdiomBar.Visibility = Visibility.Collapsed;
             _idiomPanelSlot = -1;
-            // A choice of an idiom asset still standing open ends with the editor.
-            IdiomSpecPanel.CancelIdiomAssetChoice();
             // The button picture's highlight follows the editor: bar shut, picture
             // back to white.
             IdiomButtonPicture.Fill = IdiomPictureAtRest;
+            // An idiom loaded in the bar no longer counts toward Save and Continue (D586).
+            CommandManager.InvalidateRequerySuggested();
         }
 
         // The Attributes drop bar's title names both the scope it is working in and
@@ -1028,11 +1073,18 @@ namespace Zylafaun.Views
         /// success the Idiom bar rolls shut — the idiom, with whatever attributes were
         /// staged on it, is placed.
         /// </summary>
-        private void IdiomSpecPanel_Committed(object? sender, EventArgs e)
+        private void IdiomSpecPanel_Committed(object? sender, EventArgs e) => InstallPanelResult();
+
+        /// <summary>
+        /// Installs the idiom the panel has built (its <see cref="IdiomSpecControl.Result"/>)
+        /// into its ID, as Install does. False, with the reason shown, when it is refused.
+        /// Save and Continue calls it too, for an installed idiom loaded unchanged (D586).
+        /// </summary>
+        private bool InstallPanelResult()
         {
             if (_idiomPanelSlot < 0 || IdiomSpecPanel.Result is null)
             {
-                return;
+                return false;
             }
 
             // The panel resolves the target ID: the user's chosen free ID (or the
@@ -1041,7 +1093,7 @@ namespace Zylafaun.Views
             int slot = IdiomSpecPanel.ResultSlot;
             if (slot is < 0 or > 2)
             {
-                return;
+                return false;
             }
 
             // The typed NAME is what must be distinct (his ruling 2026-08-12): "the
@@ -1066,7 +1118,7 @@ namespace Zylafaun.Views
                     "to tell two idioms apart.",
                     "Idiom Needs a Name",
                     this);
-                return;
+                return false;
             }
 
             for (int other = 0; other < CompositionIdiomSet.Capacity; other++)
@@ -1082,8 +1134,17 @@ namespace Zylafaun.Views
                         "itself has to differ, since it is what tells them apart.",
                         "Duplicate Idiom Name",
                         this);
-                    return;
+                    return false;
                 }
+            }
+
+            // A name System Assets already holds for a different idiom: nothing is
+            // installed until the user replaces the old record or changes the name
+            // (D576 fourth amendment).
+            if (!SystemAssetsNameMayStand(definitionName, slot))
+            {
+                IdiomSpecPanel.FocusNameBox();
+                return false;
             }
 
             var record = _idiomSet[slot];
@@ -1129,6 +1190,10 @@ namespace Zylafaun.Views
             // Placed: the bar rolls shut. Reopening the slot's button edits the idiom
             // again, attributes included.
             HideIdiomPanel();
+
+            // Save and Continue may now be enabled (D586).
+            CommandManager.InvalidateRequerySuggested();
+            return true;
         }
 
         /// <summary>
@@ -1138,20 +1203,79 @@ namespace Zylafaun.Views
         private Services.IdiomAsset? _idiomAsInstalledAtOpen;
 
         /// <summary>
-        /// Answers the question <see cref="RecordIdiomInSystemAssets"/> asks without a
-        /// window: true replaces the record in System Assets. For the tests.
+        /// Answers the question <see cref="SystemAssetsNameMayStand"/> asks without a
+        /// window: true is Replace It, false is Change the Name. For the tests.
         /// </summary>
         internal Func<string, bool>? ReplaceIdiomAssetAskOverride { get; set; }
 
         /// <summary>
+        /// D576 fourth amendment (his order 2026-12-17: "If it has the same name and
+        /// differs, it shouldn't be installed. The user should be taken back to change the
+        /// name or to accept the replacement of the existing one with the one currently
+        /// just defined."). Asked BEFORE the idiom is installed. True when the idiom about
+        /// to be installed may go into System Assets under <paramref name="name"/>: no
+        /// record stands under that name; or the record there is this same idiom; or it is
+        /// this idiom's own earlier record (it equals the idiom as it stood when the editor
+        /// opened on it); or the user pressed Replace It. False when the user pressed
+        /// Change the Name, or closed the question: nothing is installed and the bar stays
+        /// open on the Name box. Nothing of his is discarded unasked (D212).
+        /// </summary>
+        private bool SystemAssetsNameMayStand(string name, int slot)
+        {
+            var result = IdiomSpecPanel.Result;
+            if (result is null) return true;
+
+            var standing = Services.IdiomAssetRegistry.Instance.Get(name);
+            if (standing is null) return true;
+
+            var wouldBe = new Services.IdiomAsset
+            {
+                Name = name,
+                IdiomName = IdiomSpecControl.BaseIdiomNameFor(result.SystemKind),
+                Idiom = Services.Serialization.CompositionMapper.ToDto(result),
+                StyleName = IdiomSpecPanel.StyleName,
+                Weight = IdiomSpecPanel.AlephWeight,
+                Attributes = [.. AttributesOnInstall(slot).Select(Services.Serialization.CompositionMapper.ToDto)],
+            };
+            if (standing.SameContentAs(wouldBe) || standing.SameContentAs(_idiomAsInstalledAtOpen))
+                return true;
+
+            string question =
+                $"System Assets already holds a different idiom named \"{name}\".\n\n" +
+                "Replace It puts this idiom there in place of the old one, and installs it. " +
+                "Change the Name takes you back to the Name box; nothing is installed.";
+            return ReplaceIdiomAssetAskOverride?.Invoke(question)
+                ?? MessageBoxLite.ShowConfirmOverride(
+                    question, "Name Already in System Assets", this,
+                    overrideButtonText: "Replace It", cancelButtonText: "Change the Name");
+        }
+
+        /// <summary>
+        /// The attributes the idiom ID will hold once <see cref="InstallPanelResult"/> has
+        /// carried the editor's staged attributes into it: the ID's own, then each staged
+        /// one whose name the ID does not hold yet (as <see cref="Models.Sketch.AttributeIndex.TryAdd"/>).
+        /// </summary>
+        private IEnumerable<Models.Sketch.ZyAttribute> AttributesOnInstall(int slot)
+        {
+            var slotStore = _idiomSet[slot].Attributes;
+            var staged = IdiomSpecPanel.StagedAttributes;
+            if (ReferenceEquals(staged, slotStore)) return slotStore.ToList();
+
+            var all = slotStore.ToList();
+            foreach (var attribute in staged)
+            {
+                if (attribute is null || string.IsNullOrWhiteSpace(attribute.Name)) continue;
+                if (all.Any(a => string.Equals(a.Name, attribute.Name, StringComparison.OrdinalIgnoreCase))) continue;
+                all.Add(attribute);
+            }
+            return all;
+        }
+
+        /// <summary>
         /// D576 (his order 2026-12-12: "When we install an idiom, it should be recorded
         /// in system assets"): writes the idiom just installed into the store of system
-        /// idioms, under its name. A record already standing under that name is replaced
-        /// without a question when it is this idiom's own earlier record (it equals the
-        /// idiom as it stood when the editor opened on it); a record that differs and is
-        /// not this idiom's own is replaced only after asking, under his rule that
-        /// nothing of his is discarded unasked (D212). The idiom is installed in the
-        /// composition whatever the answer.
+        /// idioms, under its name. Whether a record standing under that name may be
+        /// replaced was settled before the install (<see cref="SystemAssetsNameMayStand"/>).
         /// </summary>
         private void RecordIdiomInSystemAssets(IdiomIdRecord record)
         {
@@ -1160,25 +1284,7 @@ namespace Zylafaun.Views
             var asset = Services.IdiomAsset.From(
                 record, IdiomSpecControl.BaseIdiomNameFor(record.Idiom.SystemKind));
             var store = Services.IdiomAssetRegistry.Instance;
-            var standing = store.Get(asset.Name);
-
-            if (standing is not null)
-            {
-                if (standing.SameContentAs(asset)) return;
-
-                if (!standing.SameContentAs(_idiomAsInstalledAtOpen))
-                {
-                    string question =
-                        $"System Assets already holds an idiom named \"{asset.Name}\", and it differs from this one.\n\n" +
-                        "The idiom is installed in this composition either way. " +
-                        "Shall the one in System Assets be replaced with this one?";
-                    bool replace = ReplaceIdiomAssetAskOverride?.Invoke(question)
-                        ?? MessageBoxLite.ShowConfirmOverride(
-                            question, "Idiom Already in System Assets", this,
-                            overrideButtonText: "Replace It", cancelButtonText: "Keep the Old One");
-                    if (!replace) return;
-                }
-            }
+            if (store.Get(asset.Name)?.SameContentAs(asset) == true) return;
 
             store.Record(asset);
         }

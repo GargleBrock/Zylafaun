@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Zylafaun.Models.Pitch;
 using Zylafaun.Models.Sketch;
@@ -191,9 +192,52 @@ namespace Zylafaun.Views.Controls
         public double AlephWeight => WeightSlider?.Value ?? IdiomOrdering.DefaultWeight;
 
         /// <summary>
+        /// One entry of the Idiom list while Load Installed Idiom is selected: an idiom
+        /// recorded in System Assets, shown by its name (D576 third amendment), with the
+        /// base idiom it is built on.
+        /// </summary>
+        private sealed record InstalledIdiomItem(Services.IdiomAsset Asset, IdiomItem Base)
+        {
+            public override string ToString() => Asset.Name;
+        }
+
+        /// <summary>
+        /// The base idiom picked: the Idiom list's entry itself, or, while the list holds
+        /// the installed idioms, the base idiom of the one loaded (not of an entry just
+        /// picked there and not yet loaded). Null when none.
+        /// </summary>
+        private IdiomItem? SelectedBaseIdiom =>
+            _listsInstalledIdioms ? _loadedItem?.Base : IdiomComboBox?.SelectedItem as IdiomItem;
+
+        /// <summary>
         /// Gets the display name of the selected base idiom (e.g., "Diatonic Modal").
         /// </summary>
-        public string IdiomName => (IdiomComboBox?.SelectedItem as IdiomItem)?.DisplayName ?? string.Empty;
+        public string IdiomName => SelectedBaseIdiom?.DisplayName ?? string.Empty;
+
+        /// <summary>
+        /// True when the base idiom offers a style that can be picked: a built style of its
+        /// list, or a category holding one. Free Chromaticism offers none, so an idiom on it
+        /// is complete without a style (D586).
+        /// </summary>
+        internal static bool OffersStyles(Syntax syntax) =>
+            StylesFor(syntax).Any(s => StylesInCategory(s.Name) is { Count: > 0 } inCategory
+                ? inCategory.Any(c => c.Built)
+                : s.Built);
+
+        /// <summary>
+        /// D586 (his order 2026-12-16): an idiom is fully specified when it has its base
+        /// idiom and, where the base idiom offers styles, a style picked. An idiom installed
+        /// with no style carries its base idiom's name as its style (see
+        /// <see cref="StyleName"/>), which is no style.
+        /// </summary>
+        internal static bool IsFullySpecified(Models.IdiomIdRecord record) =>
+            record.Idiom is { } idiom
+            && (!OffersStyles(idiom.SystemKind)
+                || (!string.IsNullOrWhiteSpace(record.StyleName)
+                    && record.StyleName != BaseIdiomNameFor(idiom.SystemKind)));
+
+        /// <summary>True when a style is picked in the Style list.</summary>
+        private bool StyleIsPicked => !string.IsNullOrWhiteSpace(StyleComboBox?.PickedEntry as string);
 
         /// <summary>
         /// The style picked in the Style lane, falling back to the base idiom's
@@ -249,7 +293,7 @@ namespace Zylafaun.Views.Controls
         public bool IsSequenceLocked => false;
         public string SequenceText => string.Empty;
         public string OriginText => DefaultOriginBySyntax.GetValueOrDefault(
-            (IdiomComboBox?.SelectedItem as IdiomItem)?.Syntax ?? Syntax.DiatonicModalTempered, "C");
+            SelectedBaseIdiom?.Syntax ?? Syntax.DiatonicModalTempered, "C");
 
         /// <summary>
         /// The attributes of the idiom currently being edited: REFERENCES to the
@@ -385,9 +429,46 @@ namespace Zylafaun.Views.Controls
         /// 2026-08-11): picking a different idiom here refills it from
         /// <see cref="StylesFor"/> and clears any prior pick, since a style
         /// belongs to exactly one base idiom.
+        /// <para>
+        /// While the list holds the installed idioms (Load Installed Idiom, D576 third
+        /// amendment), a pick there loads a copy of that idiom into the bar instead
+        /// (<see cref="TryFillFromAsset"/>); a load refused puts the list back on the
+        /// idiom loaded before, or on none.
+        /// </para>
         /// </summary>
         private void IdiomComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-            => RefreshStyleChoices();
+        {
+            if (_settingIdiomList) return;
+
+            if (_listsInstalledIdioms)
+            {
+                if (IdiomComboBox.SelectedItem is InstalledIdiomItem picked
+                    && !ReferenceEquals(picked, _loadedItem)
+                    && !TryFillFromAsset(picked.Asset))
+                {
+                    // Refused: back on the idiom loaded before, once this pick has settled.
+                    var before = _loadedItem;
+                    Dispatcher.BeginInvoke(new Action(() => SelectInIdiomList(before)));
+                }
+                return;
+            }
+
+            RefreshStyleChoices();
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        /// <summary>True while this control itself fills or selects in the Idiom list, so
+        /// <see cref="IdiomComboBox_SelectionChanged"/> leaves the list as the code set it.</summary>
+        private bool _settingIdiomList;
+
+        /// <summary>Selects an entry of the Idiom list (null: none) without its being taken
+        /// as the user's pick.</summary>
+        private void SelectInIdiomList(object? entry)
+        {
+            _settingIdiomList = true;
+            try { IdiomComboBox.SelectedItem = entry; }
+            finally { _settingIdiomList = false; }
+        }
 
         /// <summary>
         /// Refills the Style picker for the currently selected base idiom. An
@@ -421,7 +502,7 @@ namespace Zylafaun.Views.Controls
                 StyleComboBox.Items.Clear();
                 StyleComboBox.PickedEntry = null;
 
-                if (IdiomComboBox.SelectedItem is not IdiomItem selected) return;
+                if (SelectedBaseIdiom is not { } selected) return;
 
                 foreach (var style in StylesFor(selected.Syntax))
                 {
@@ -529,14 +610,39 @@ namespace Zylafaun.Views.Controls
         /// </summary>
         private void PlaceButton_Click(object sender, RoutedEventArgs e)
         {
+            if (TryBuildResult()) Committed?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>
+        /// Puts the cursor in the Name box with its text selected, so a name the host
+        /// refused can be changed at once (D576 fourth amendment: Change the Name).
+        /// </summary>
+        internal void FocusNameBox()
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                DefinitionNameTextBox.Focus();
+                DefinitionNameTextBox.SelectAll();
+            }), System.Windows.Threading.DispatcherPriority.Input);
+        }
+
+        /// <summary>
+        /// Builds the idiom from the lanes into <see cref="Result"/>; a problem is reported
+        /// and false returned. What Install does before the host installs the idiom; the
+        /// host calls it itself when Save and Continue installs an idiom loaded unchanged
+        /// (D586).
+        /// </summary>
+        internal bool TryBuildResult()
+        {
             if (!TryBuildIdiom(out var idiom, out var error))
             {
-                MessageBoxLite.Show(error, "Idiom Entry", Window.GetWindow(this));
-                return;
+                if (NoticeSink is { } sink) sink(error);
+                else MessageBoxLite.Show(error, "Idiom Entry", Window.GetWindow(this));
+                return false;
             }
 
             Result = idiom;
-            Committed?.Invoke(this, EventArgs.Empty);
+            return true;
         }
 
         /// <summary>
@@ -593,7 +699,7 @@ namespace Zylafaun.Views.Controls
             || _attributes.Count > 0
             || !string.IsNullOrWhiteSpace(DefinitionNameTextBox.Text)
             || _chosenSlot >= 0
-            || IdiomComboBox.SelectedIndex >= 0
+            || SelectedBaseIdiom is not null
             || WeightSlider.Value != IdiomOrdering.DefaultWeight;
 
         /// <summary>
@@ -659,21 +765,33 @@ namespace Zylafaun.Views.Controls
             _attributes.Clear();
 
             DefinitionNameTextBox.Clear();
-            IdiomComboBox.SelectedIndex = -1;
+            SelectInIdiomList(null);
             RefreshStyleChoices();
             WeightSlider.Value = IdiomOrdering.DefaultWeight;
             UpdateWeightDisplay();
             Result = null;
             _loadedContent = null;
+            _loadedItem = null;
+            CommandManager.InvalidateRequerySuggested();
         }
 
-        // ── Load Installed Idiom / Define New Idiom (D576 first and second amendments) ──
+        // ── Load Installed Idiom / Define New Idiom (D576 second and third amendments) ──
 
         /// <summary>
-        /// Called when Load Installed Idiom has opened a choice, in place of bringing the
-        /// main window's Assets panel forward. For the tests, which have no main window.
+        /// True while the Idiom list holds the idioms installed in System Assets in place
+        /// of the base idioms: Load Installed Idiom is selected (D576 third amendment, his
+        /// word 2026-12-16 to "should the Idiom drop-down list the installed idioms?":
+        /// "Good idea. Do that.").
         /// </summary>
-        internal Action? ShowIdiomAssetsOverride { get; set; }
+        private bool _listsInstalledIdioms;
+
+        /// <summary>The entry of the Idiom list whose idiom stands loaded in the bar, or
+        /// null.</summary>
+        private InstalledIdiomItem? _loadedItem;
+
+        /// <summary>Answers the question Load Installed Idiom asks before it empties the bar,
+        /// without a window: true empties it. For the tests.</summary>
+        internal Func<string, bool>? LoadAskOverride { get; set; }
 
         /// <summary>Takes a notice in place of the notification window. For the tests.</summary>
         internal Action<string>? NoticeSink { get; set; }
@@ -710,14 +828,27 @@ namespace Zylafaun.Views.Controls
             _loadedContent is not null && EditorContent() == _loadedContent;
 
         /// <summary>
-        /// Checks the radio button that tells the truth: Load Installed Idiom while one is
-        /// being chosen or stands loaded, Define New Idiom otherwise, and neither while an
-        /// installed idiom of this composition is open for changing.
+        /// D586 (his order 2026-12-16: "until an idiom + style is fully specified (and
+        /// installed if not pre-existing)"): true while the bar, creating a new idiom,
+        /// holds an installed idiom loaded from System Assets, unchanged here, fully
+        /// specified, with a free ID for it. Such an idiom already stands installed in
+        /// System Assets, so Save and Continue installs it in the composition itself.
+        /// </summary>
+        internal bool HoldsLoadedIdiomReadyToInstall =>
+            !_readOnly && _editSlot < 0
+            && _loadedItem is not null && HoldsLoadedIdiomUnchanged
+            && SelectedBaseIdiom is { } baseIdiom && (!OffersStyles(baseIdiom.Syntax) || StyleIsPicked)
+            && ResultSlot >= 0;
+
+        /// <summary>
+        /// Checks the radio button that tells the truth: Load Installed Idiom while the
+        /// Idiom list holds the installed idioms, Define New Idiom otherwise, and neither
+        /// while an installed idiom of this composition is open for changing.
         /// </summary>
         private void ShowIdiomSource()
         {
             bool creating = _editSlot < 0;
-            bool load = creating && (_loadedContent is not null || AssetPickRequest.IsPendingFor(this));
+            bool load = creating && _listsInstalledIdioms;
             LoadInstalledIdiomRadio.IsChecked = load;
             DefineNewIdiomRadio.IsChecked = creating && !load;
         }
@@ -725,94 +856,120 @@ namespace Zylafaun.Views.Controls
         /// <summary>
         /// Load Installed Idiom (D576 second amendment, his order 2026-12-12: "Add a lane
         /// between the Idiom ID lane and the Idiom Droplet lane, and place two radio
-        /// buttons in that lane"). It does what the Idiom Assets button did, which the
-        /// same order removed. It opens nothing of its own: like the attribute editor's
-        /// Select Asset, it raises a choose-an-asset request and brings the Assets panel
-        /// forward, here with its Idioms lane open and in view. A double-click on an
-        /// idiom there answers the request, and a copy of it is loaded into this bar
-        /// (<see cref="TryFillFromAsset"/>). The strip at the top of the Assets panel
-        /// shows the request and carries its Cancel. A click on it while an idiom is
-        /// already loaded chooses another.
+        /// buttons in that lane"). By the third amendment (2026-12-16) the Idiom list under
+        /// it then holds the idioms installed in System Assets, by name, in place of the
+        /// base idioms, and drops open; a pick there loads a copy of that idiom into the
+        /// bar (<see cref="TryFillFromAsset"/>). The bar is emptied for it, after asking
+        /// when something is entered (D212); the ID chosen stays. A click on it while it is
+        /// selected drops the list open again, to load another.
         /// </summary>
         private void LoadInstalledIdiomRadio_Click(object sender, RoutedEventArgs e)
         {
             if (!_readOnly && _editSlot < 0)
             {
-                if (Services.IdiomAssetRegistry.Instance.GetAll().Count == 0)
-                    Notice("System Assets holds no idiom yet. An idiom is recorded there when it is installed.");
-                else
-                    BeginIdiomAssetChoice();
-            }
-
-            ShowIdiomSource();
-        }
-
-        /// <summary>
-        /// Define New Idiom: ends a choice still open, and takes a loaded idiom out of the
-        /// bar so a new one is defined from the beginning. A loaded idiom that was not
-        /// changed here goes without a question, since it stands whole in System Assets;
-        /// one changed here goes only after asking (D212). What was entered with no idiom
-        /// loaded is left as it is, and so is the ID chosen.
-        /// </summary>
-        private void DefineNewIdiomRadio_Click(object sender, RoutedEventArgs e)
-        {
-            if (!_readOnly && _editSlot < 0)
-            {
-                CancelIdiomAssetChoice();
-
-                if (_loadedContent is not null)
+                if (_listsInstalledIdioms)
                 {
-                    bool empty = HoldsLoadedIdiomUnchanged;
-                    if (!empty)
-                    {
-                        const string question =
-                            "The idiom loaded into this bar has been changed here. Define New Idiom empties " +
-                            "the bar: the name, the idiom, the style, the weight and the attributes.\n\n" +
-                            "The idiom in System Assets stays as it is.";
-                        empty = DefineNewAskOverride?.Invoke(question)
-                            ?? MessageBoxLite.ShowConfirmOverride(
-                                question, "Define New Idiom", Window.GetWindow(this),
-                                overrideButtonText: "Empty the Bar", cancelButtonText: "Keep It",
-                                mode: MessageBoxLiteMode.DeletionWarning);
-                    }
-
-                    if (empty) EmptyLanes();
+                    IdiomComboBox.OpenAndHoldUntilPointerArrives();
+                }
+                else if (Services.IdiomAssetRegistry.Instance.GetAll().Count == 0)
+                {
+                    Notice("System Assets holds no idiom yet. An idiom is recorded there when it is installed.");
+                }
+                else if (!FillWouldLoseWork || AskToEmpty(LoadAskOverride, "Load Installed Idiom",
+                             "Load Installed Idiom empties this bar: " + WhatIsEntered() + "."))
+                {
+                    EmptyLanes();
+                    ShowInstalledIdiomList();
+                    IdiomComboBox.OpenAndHoldUntilPointerArrives();
                 }
             }
 
             ShowIdiomSource();
         }
 
-        private void BeginIdiomAssetChoice()
+        /// <summary>
+        /// Define New Idiom: the Idiom list holds the base idioms again, and a loaded idiom
+        /// is taken out of the bar so a new one is defined from the beginning. A loaded
+        /// idiom that was not changed here goes without a question, since it stands whole
+        /// in System Assets; one changed here goes only after asking (D212). What was
+        /// entered with no idiom loaded is left as it is, and so is the ID chosen.
+        /// </summary>
+        private void DefineNewIdiomRadio_Click(object sender, RoutedEventArgs e)
         {
-            if (!AssetPickRequest.IsPendingFor(this))
+            if (!_readOnly && _editSlot < 0 && _listsInstalledIdioms)
             {
-                AssetPickRequest.Begin(this, "the idiom being defined, in the Idioms lane", chosen =>
-                {
-                    if (chosen.Tag is Services.IdiomAsset asset)
-                    {
-                        TryFillFromAsset(asset);
-                    }
-                    else
-                    {
-                        // Something else was double-clicked: say so, and go on choosing.
-                        Notice($"\"{chosen.DisplayName}\" is not an idiom. Double-click an idiom in the Idioms lane, the last lane under System Assets.");
-                        BeginIdiomAssetChoice();
-                    }
+                bool empty = _loadedContent is not null
+                    && (HoldsLoadedIdiomUnchanged
+                        || AskToEmpty(DefineNewAskOverride, "Define New Idiom",
+                            "The idiom loaded into this bar has been changed here. Define New Idiom empties " +
+                            "the bar: the name, the idiom, the style, the weight and the attributes.\n\n" +
+                            "The idiom in System Assets stays as it is."));
 
-                    ShowIdiomSource();
-                }, onCancelled: ShowIdiomSource);
+                if (empty || _loadedContent is null)
+                {
+                    if (empty) EmptyLanes();
+                    ShowBaseIdiomList();
+                }
             }
 
-            if (ShowIdiomAssetsOverride is { } shown) shown();
-            else (Application.Current?.MainWindow as MainWindow)?.ShowIdiomAssets();
+            ShowIdiomSource();
         }
 
-        /// <summary>Ends this editor's own choice of an idiom asset, if one stands open.
-        /// The host calls it when the editor's bar closes.</summary>
-        public void CancelIdiomAssetChoice()
+        /// <summary>Asks before the bar is emptied: Empty the Bar / Keep It. True empties.</summary>
+        private bool AskToEmpty(Func<string, bool>? answer, string title, string question) =>
+            answer?.Invoke(question)
+            ?? MessageBoxLite.ShowConfirmOverride(
+                question, title, Window.GetWindow(this),
+                overrideButtonText: "Empty the Bar", cancelButtonText: "Keep It",
+                mode: MessageBoxLiteMode.DeletionWarning);
+
+        /// <summary>Names what is entered in the bar, for a question before it goes.</summary>
+        private string WhatIsEntered()
         {
-            if (AssetPickRequest.IsPendingFor(this)) AssetPickRequest.Cancel();
+            int count = _attributes.Count;
+            string attributes = count == 0 ? string.Empty
+                : count == 1 ? " and the 1 attribute in the list"
+                : $" and the {count} attributes in the list";
+            return $"the name, the idiom, the style, the weight{attributes}";
+        }
+
+        /// <summary>The entries of the Idiom list while it holds the installed idioms.</summary>
+        private readonly System.Collections.ObjectModel.ObservableCollection<InstalledIdiomItem> _installedEntries = new();
+
+        /// <summary>
+        /// Fills the Idiom list with the idioms installed in System Assets, in order of
+        /// name, none selected. A record whose base idiom the list does not offer is left
+        /// out.
+        /// </summary>
+        private void ShowInstalledIdiomList()
+        {
+            _installedEntries.Clear();
+            foreach (var asset in Services.IdiomAssetRegistry.Instance.GetAll()
+                         .OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
+            {
+                if (Array.Find(Idioms, i => i.DisplayName == asset.IdiomName) is { } baseIdiom)
+                    _installedEntries.Add(new InstalledIdiomItem(asset, baseIdiom));
+            }
+
+            ShowInIdiomList(_installedEntries, installed: true);
+        }
+
+        /// <summary>Puts the base idioms back in the Idiom list, none selected.</summary>
+        private void ShowBaseIdiomList() => ShowInIdiomList(Idioms, installed: false);
+
+        private void ShowInIdiomList(System.Collections.IEnumerable entries, bool installed)
+        {
+            _settingIdiomList = true;
+            try
+            {
+                if (!ReferenceEquals(IdiomComboBox.ItemsSource, entries)) IdiomComboBox.ItemsSource = entries;
+                IdiomComboBox.SelectedIndex = -1;
+            }
+            finally { _settingIdiomList = false; }
+
+            _listsInstalledIdioms = installed;
+            _loadedItem = null;
+            RefreshStyleChoices();
         }
 
         private void Notice(string text)
@@ -831,7 +988,7 @@ namespace Zylafaun.Views.Controls
             !HoldsLoadedIdiomUnchanged
             && (_attributes.Count > 0
                 || !string.IsNullOrWhiteSpace(DefinitionNameTextBox.Text)
-                || IdiomComboBox.SelectedIndex >= 0
+                || SelectedBaseIdiom is not null
                 || WeightSlider.Value != IdiomOrdering.DefaultWeight);
 
         /// <summary>
@@ -865,13 +1022,9 @@ namespace Zylafaun.Views.Controls
 
             if (FillWouldLoseWork)
             {
-                int count = _attributes.Count;
-                string attributes = count == 0 ? string.Empty
-                    : count == 1 ? " and the 1 attribute in the list"
-                    : $" and the {count} attributes in the list";
                 string question =
                     $"Load the idiom \"{asset.Name}\" from System Assets into this bar?\n\n" +
-                    $"It replaces what is entered here: the name, the idiom, the style, the weight{attributes}.";
+                    $"It replaces what is entered here: {WhatIsEntered()}.";
                 bool replace = FillAskOverride?.Invoke(question)
                     ?? MessageBoxLite.ShowConfirmOverride(
                         question, "Load Installed Idiom", Window.GetWindow(this),
@@ -879,8 +1032,19 @@ namespace Zylafaun.Views.Controls
                 if (!replace) return false;
             }
 
+            // The Idiom list holds the installed idioms, and the one loaded is selected
+            // there (D576 third amendment).
+            if (!_listsInstalledIdioms) ShowInstalledIdiomList();
+            var entry = _installedEntries.FirstOrDefault(i => i.Asset.Name == asset.Name);
+            if (entry is null)
+            {
+                entry = new InstalledIdiomItem(asset, baseIdiom);
+                _installedEntries.Add(entry);
+            }
+            SelectInIdiomList(entry);
+            _loadedItem = entry;
+
             DefinitionNameTextBox.Text = asset.Name;
-            IdiomComboBox.SelectedItem = baseIdiom;
             // An idiom installed with no style picked carries its base idiom's name as
             // its style (see StyleName): nothing is picked for it here either.
             bool noStyle = string.IsNullOrWhiteSpace(asset.StyleName) || asset.StyleName == baseIdiom.DisplayName;
@@ -895,6 +1059,7 @@ namespace Zylafaun.Views.Controls
             Result = null;
             _loadedContent = EditorContent();
             ShowIdiomSource();
+            CommandManager.InvalidateRequerySuggested();
             return true;
         }
 
@@ -916,8 +1081,9 @@ namespace Zylafaun.Views.Controls
             // Every open starts with the attribute-selection placeholder hidden.
             AttributeSelectionPlaceholder.Visibility = Visibility.Collapsed;
 
-            // Every open starts with no idiom loaded and no choice of one open.
-            CancelIdiomAssetChoice();
+            // Every open starts on Define New Idiom: the Idiom list holds the base idioms
+            // and no idiom is loaded.
+            ShowBaseIdiomList();
             _loadedContent = null;
 
             _editSlot = editSlot;
@@ -1097,8 +1263,9 @@ namespace Zylafaun.Views.Controls
             _chosenSlot = slot;
             UpdateIdiomIdButtons();
 
-            // Not while an installed idiom is being chosen: it brings its own.
-            if (!_readOnly && IdiomComboBox.SelectedItem == null && LoadInstalledIdiomRadio.IsChecked != true)
+            // Under Load Installed Idiom the list holds the installed idioms, and it drops
+            // open the same way while none is loaded (D576 third amendment).
+            if (!_readOnly && SelectedBaseIdiom is null)
                 IdiomComboBox.OpenAndHoldUntilPointerArrives();
         }
 
@@ -1237,13 +1404,21 @@ namespace Zylafaun.Views.Controls
             idiom = null;
             error = "";
 
-            if (IdiomComboBox.SelectedItem is not IdiomItem selectedItem)
+            if (SelectedBaseIdiom is not { } selectedItem)
             {
                 error = "Please select an idiom.";
                 return false;
             }
 
             var syntax = selectedItem.Syntax;
+
+            // D586 (his order 2026-12-16): an idiom is installed only fully specified, its
+            // style picked where its base idiom offers styles.
+            if (OffersStyles(syntax) && !StyleIsPicked)
+            {
+                error = "Please pick a style in the Style list.";
+                return false;
+            }
 
             // The idiom's pitch material is realized from its syntax defaults. Detailed
             // per-idiom configuration is performed in the idiom's own dedicated dialog.

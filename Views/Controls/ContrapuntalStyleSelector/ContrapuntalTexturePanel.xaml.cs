@@ -245,12 +245,12 @@ public partial class ContrapuntalTexturePanel : UserControl
     // ───────────────────── Palette roll-up (user, 2026-07-10) ─────────────────────
     // Opening the Idiom/Style bar compresses this section to JUST the timeline:
     // the palette, the clear lane, and any open detail control roll away. The
-    // palette comes back when the Textures bar is closed and reopened, or on a
+    // palette comes back when the Auditing Textures bar is closed and reopened, or on a
     // double-click on any spot not occupied by a control; while rolled up,
     // hovering the section shows a tooltip saying exactly that.
 
     private const string RolledUpTooltip =
-        "The texture palette is rolled up. Close and reopen the Textures bar, "
+        "The texture palette is rolled up. Close and reopen the Auditing Textures bar, "
         + "or double-click an empty spot here, to bring it back.";
 
     /// <summary>True while the palette (and clear lane) are hidden and only the
@@ -949,6 +949,7 @@ public partial class ContrapuntalTexturePanel : UserControl
                 Label = entry.DisplayName,
                 Image = OrganumTextureCatalog.LoadImage(entry),
                 Payload = entry,
+                Help = entry.Help + OnlyTheFirst,
                 Weight = stored.Weight,
             };
             TextureTimeline.Units.Add(unit);
@@ -987,6 +988,10 @@ public partial class ContrapuntalTexturePanel : UserControl
         Touched = false;
     }
 
+    /// <summary>Said on the card of every texture on the timeline: the deployment reads the first
+    /// unit alone (CounterpointPieceAbstraction.FreeVoiceCountsOf).</summary>
+    private const string OnlyTheFirst = "\n\nWhere the timeline holds several textures, only the first is used so far.";
+
     private void BuildPalette()
     {
         foreach (var entry in OrganumTextureCatalog.Entries)
@@ -996,6 +1001,7 @@ public partial class ContrapuntalTexturePanel : UserControl
                 Label = entry.DisplayName,
                 Image = OrganumTextureCatalog.LoadImage(entry),
                 Payload = entry,
+                Help = entry.Help + OnlyTheFirst,
             };
 
             var panel = new StackPanel { Orientation = Orientation.Vertical };
@@ -1030,9 +1036,10 @@ public partial class ContrapuntalTexturePanel : UserControl
                 // DialogLiteWindow starts a window DragMove on any press that is not
                 // on a recognized interactive element; this Tag is its opt-out.
                 Tag = "Interactive",
-                ToolTip = entry.DisplayName,
                 Cursor = Cursors.Hand,
             };
+            Zylafaun.Views.Help.HelpCard.SetTitle(item, entry.DisplayName);
+            Zylafaun.Views.Help.HelpCard.SetText(item, entry.Help);
             item.MouseEnter += (s, _) => ((Border)s).BorderBrush = HoverBrush;
             item.MouseLeave += (s, _) => ((Border)s).BorderBrush = NormalBrush;
             item.MouseLeftButtonDown += PaletteItem_MouseDown;

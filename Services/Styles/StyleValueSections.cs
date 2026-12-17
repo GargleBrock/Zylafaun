@@ -143,6 +143,7 @@ namespace Zylafaun.Services.Styles
                     "DiminishedTriadsAdmitted", "TritoneLeftTogetherOntoAFourth", "DiminishedTriadsOffTheStrongMinim",
                     "DiminishedTriadsAMinimAtMost", "DiminishedRootRisesPreference",
                     "DiminishedOverDescendingLowestPreference", "DiminishedOverStandingLowestPrice",
+                    "DiminishedFifthSilentUnderItsRootRefused",
                 }),
                 ("How much dissonance", new[]
                 {
@@ -167,7 +168,13 @@ namespace Zylafaun.Services.Styles
                 ("Degrees with two forms", new[]
                 {
                     "TwoFormDegreePricePerBit", "TwoFormFlatShareDorian", "TwoFormFlatSharePhrygian", "TwoFormFlatShareLydian",
-                    "TwoFormFlatShareMixolydian",
+                    "TwoFormFlatShareMixolydian", "OtherFormStraightAfterRefused",
+                }),
+                ("The opening", new[]
+                {
+                    "OpeningChordOnItsRoot", "OpeningConsonantMinimsForCrotchets", "OpeningSixthRefusedShare",
+                    "OpeningPassingDissonanceRefusedShare", "OpeningLowestVoiceOtherDegreePrice",
+                    "OpeningLowestVoiceFifthPriceShare", "OpeningLowestVoiceFourthPriceShare",
                 }),
                 ("The piece's last sonority", new[]
                 {

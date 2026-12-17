@@ -78,7 +78,7 @@ public class CounterpointAgentApplicationTests
     {
         var score = Score(4);
         NameTheMode(score, "Hypodorian", 67); // G Hypodorian
-        var mode = CounterpointAgentApplication.ModeOf(score, out _);
+        var mode = CounterpointModeReader.ModeOver(score, new ChrononSpan(0, W), out _);
         Assert.NotNull(mode);
         Assert.Equal(PolyphonyMode.Dorian, mode!.Mode);
         Assert.Equal(ModeAmbitus.Plagal, mode.Ambitus);
@@ -90,7 +90,7 @@ public class CounterpointAgentApplicationTests
     {
         var score = Score(4);
         NameTheMode(score, "Phrygian", null);
-        var mode = CounterpointAgentApplication.ModeOf(score, out _);
+        var mode = CounterpointModeReader.ModeOver(score, new ChrononSpan(0, W), out _);
         Assert.Equal(4, mode!.Key.TonicPitchClass); // E
     }
 
@@ -106,7 +106,7 @@ public class CounterpointAgentApplicationTests
     {
         var score = Score(4);
         NameTheMode(score, symbol, null);
-        var mode = CounterpointAgentApplication.ModeOf(score, out _);
+        var mode = CounterpointModeReader.ModeOver(score, new ChrononSpan(0, W), out _);
         Assert.Equal(expectedMode, mode!.Mode);
         Assert.Equal(expectedAmbitus, mode.Ambitus);
     }
@@ -120,7 +120,7 @@ public class CounterpointAgentApplicationTests
     {
         var score = Score(4);
         NameTheMode(score, symbol, tonicMidi);
-        var mode = CounterpointAgentApplication.ModeOf(score, out _);
+        var mode = CounterpointModeReader.ModeOver(score, new ChrononSpan(0, W), out _);
         Assert.Equal(finalPc, mode!.Key.TonicPitchClass);
         Assert.Equal(laneName, mode.LaneName);
     }
@@ -134,7 +134,7 @@ public class CounterpointAgentApplicationTests
     {
         var score = Score(4);
         NameTheMode(score, symbol, null);
-        Assert.Null(CounterpointAgentApplication.ModeOf(score, out string why));
+        Assert.Null(CounterpointModeReader.ModeOver(score, new ChrononSpan(0, W), out string why));
         Assert.Contains(symbol, why);
     }
 
@@ -146,7 +146,7 @@ public class CounterpointAgentApplicationTests
         var outcome = CounterpointAgentApplication.Apply(
             score, new ChrononSpan(0, 8 * W), Agent(SubjectSourceApproach.CantusFirmus), seed: 1);
         Assert.False(outcome.Success);
-        Assert.Contains("no idiom", outcome.Message);
+        Assert.Contains("No mode is given", outcome.Message);
         Assert.Equal(2, score.GetSurfaceChannelsByScoreOrder().Count());
     }
 
@@ -489,7 +489,7 @@ public class CounterpointAgentApplicationTests
         int ch = Ch(score, 0);
         PutWholeNotes(score, ch, 1, 66, 61, 68, 70, 63, 65);   // F#, C#, G#, Bb, Eb, F
         int spelled = CounterpointAgentApplication.SpellAlteredNotes(
-            score, new[] { ch }, new ChrononSpan(0, 6 * W), CounterpointAgentApplication.ModeOf(score, out _)!);
+            score, new[] { ch }, new ChrononSpan(0, 6 * W), CounterpointModeReader.ModeOver(score, new ChrononSpan(0, W), out _)!);
         Assert.Equal(5, spelled);
         var notes = NotesOn(score, ch);
         // Letters: 0 = C … 6 = B.
@@ -512,7 +512,7 @@ public class CounterpointAgentApplicationTests
         {
             var score = new Composition(surfaceChannelCount: 1, initialMeasureCount: 2);
             NameTheMode(score, symbol, tonic);
-            var mode = CounterpointAgentApplication.ModeOf(score, out _)!;
+            var mode = CounterpointModeReader.ModeOver(score, new ChrononSpan(0, W), out _)!;
             var context = CounterpointRequest.ModeContextOf(mode);
             var (events, _, _) = CounterpointAgentApplication.SoggettoSourceOf(chant, mode);
             Assert.NotEmpty(events);
@@ -532,7 +532,7 @@ public class CounterpointAgentApplicationTests
 
         var gDorian = EmptyDorianScore(2);
         gDorian.Idioms[0].Attributes.First().Atoms.First(a => a.Symbol == ZySymbol.Tonic).Value = "67";
-        var mode = CounterpointAgentApplication.ModeOf(gDorian, out _)!;
+        var mode = CounterpointModeReader.ModeOver(gDorian, new ChrononSpan(0, W), out _)!;
         var (events, phrases, moved) = CounterpointAgentApplication.SoggettoSourceOf(chant, mode);
         Assert.NotEmpty(events);
         Assert.NotEmpty(phrases);

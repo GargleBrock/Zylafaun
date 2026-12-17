@@ -3113,16 +3113,6 @@ namespace Zylafaun.Views
             anchorable.IsActive = true;
         }
 
-        /// <summary>
-        /// Brings the Assets panel forward with its Idioms lane open and in view (D576
-        /// second amendment: Load Installed Idiom in the idiom editor).
-        /// </summary>
-        public void ShowIdiomAssets()
-        {
-            BringAssetsPanelForward();
-            assetExplorerControl?.RevealIdioms();
-        }
-
         private void NewCompositionMenu_Click(object sender, RoutedEventArgs e)
         {
             if (TryActivateOpenCompositionDialog()) return;

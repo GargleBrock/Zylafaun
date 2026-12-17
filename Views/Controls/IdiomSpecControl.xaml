@@ -261,7 +261,11 @@
                  so the lane runs under the labels too: the first button starts at the
                  lane labels' left edge, the second ends at the Name box's right edge.
                  Both are for a NEW idiom; with an installed idiom open for changing,
-                 neither is checked and both are grey. -->
+                 neither is checked and both are grey. By the third amendment
+                 (2026-12-16) Load Installed Idiom fills the Idiom list under it with the
+                 idioms installed in System Assets; Define New Idiom puts the base idioms
+                 back. -->
+
             <Grid x:Name="IdiomSourceLane" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
                   Margin="0,0,0,8">
                 <Grid.Resources>
@@ -280,12 +284,12 @@
                              HorizontalAlignment="Left"
                              Click="LoadInstalledIdiomRadio_Click"
                              help:HelpCard.Title="Load Installed Idiom"
-                             help:HelpCard.Text="Loads a copy of an idiom recorded in System Assets into this bar. Choose the idiom in the Idioms lane of the Assets panel." />
+                             help:HelpCard.Text="The Idiom list below then holds the idioms installed in System Assets. Pick one there to load a copy of it into this bar." />
                 <RadioButton x:Name="DefineNewIdiomRadio" Content="Define New Idiom"
                              HorizontalAlignment="Right" IsChecked="True"
                              Click="DefineNewIdiomRadio_Click"
                              help:HelpCard.Title="Define New Idiom"
-                             help:HelpCard.Text="Defines an idiom from the beginning. An idiom loaded into this bar is taken out of it; its record in System Assets stays." />
+                             help:HelpCard.Text="Defines an idiom from the beginning: the Idiom list holds the base idioms. An idiom loaded into this bar is taken out of it; its record in System Assets stays." />
             </Grid>
 
             <!-- Idiom lane: the house DropList (D267, 2026-08-29 — it was the
@@ -302,7 +306,7 @@
                       Margin="0,0,0,8"
                       SelectionChanged="IdiomComboBox_SelectionChanged"
                       help:ElementExplanation.Label="Idiom"
-                      help:ElementExplanation.Text="The base idiom this one is built on — the pitch organization underneath it. Picking one here refills the Style lane below with that idiom's registered styles and clears any style already picked there, so pick the idiom first and the style second.&#10;&#10;Free Chromaticism: all twelve pitch classes are available and nothing governs them. In the piano roll a note moves by semitones, with no snapping to a scale and no note refused for being outside a set; black keys are spelled as sharps. The idiom asserts no center, no key and no consonance or dissonance treatment: whether the music has a center is established by what you write. It has no counterpoint agent, so the Contrapuntal Styles window does not list it. Its Style list stays empty, and Install accepts it so." />
+                      help:ElementExplanation.Text="With Load Installed Idiom selected above, this list holds the idioms installed in System Assets, by name, and picking one loads a copy of it into the bar.&#10;&#10;With Define New Idiom selected, it holds the base idioms: the base idiom this one is built on — the pitch organization underneath it. Picking one here refills the Style lane below with that idiom's registered styles and clears any style already picked there, so pick the idiom first and the style second.&#10;&#10;Free Chromaticism: all twelve pitch classes are available and nothing governs them. In the piano roll a note moves by semitones, with no snapping to a scale and no note refused for being outside a set; black keys are spelled as sharps. The idiom asserts no center, no key and no consonance or dissonance treatment: whether the music has a center is established by what you write. It has no counterpoint agent, so the Contrapuntal Styles window does not list it. Its Style list stays empty, and Install accepts it so." />
 
             <!-- Style lane: the style for this idiom instance, picked from that base
                  idiom's REGISTERED style list (his order 2026-08-11 — was free text
@@ -391,7 +395,7 @@
                     BorderBrush="#FF555555" BorderThickness="1" Padding="3,2"
                     Click="PlaceButton_Click"
                     help:ElementExplanation.Label="Install"
-                    help:ElementExplanation.Text="Commits this idiom into its ID slot (the chosen free ID, or the first free one) and rolls the bar shut, writing the typed name, the idiom, the style and the weight into that ID together. A validation problem is reported and leaves the editor open.&#10;&#10;Two refusals come from the Name box above: an empty name, and a name another idiom in this composition already uses. A Diatonic Modal idiom is installed without a mode: the mode is given in the Sketch. A style already used by another ID is NOT a refusal — two idioms may share a base idiom and a style, and the name is what tells them apart.&#10;&#10;Install also records the idiom under its name in the Idioms lane of System Assets, in the Assets panel."
+                    help:ElementExplanation.Text="Commits this idiom into its ID slot (the chosen free ID, or the first free one) and rolls the bar shut, writing the typed name, the idiom, the style and the weight into that ID together. A validation problem is reported and leaves the editor open.&#10;&#10;Two refusals come from the Name box above: an empty name, and a name another idiom in this composition already uses. A third comes from the Style list: an idiom whose base idiom offers styles is installed only with a style picked. A Diatonic Modal idiom is installed without a mode: the mode is given in the Sketch. A style already used by another ID is NOT a refusal — two idioms may share a base idiom and a style, and the name is what tells them apart.&#10;&#10;Install also records the idiom under its name in the Idioms lane of System Assets, in the Assets panel."
                     ToolTip="Commit this idiom into its ID slot" />
             <Button x:Name="CancelIdiomButton" Content="Cancel"
                     Width="66" Height="22" Margin="0,0,0,0"

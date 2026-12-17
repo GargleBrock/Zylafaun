@@ -577,19 +577,6 @@ namespace Zylafaun.Views
             RefreshSystemAssets();
         }
 
-        /// <summary>
-        /// Opens the Idioms lane and brings it into view (D576 second amendment: Load
-        /// Installed Idiom in the idiom editor). It is the last lane of the panel, so the
-        /// panel is scrolled to its end once the lane has been laid out.
-        /// </summary>
-        public void RevealIdioms()
-        {
-            _systemGroupExpanded[TypeLaneKey(AssetCategory.Idioms)] = true;
-            RefreshSystemAssets();
-            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
-                new Action(() => AssetPanesScroller?.ScrollToEnd()));
-        }
-
         // ────────────────────────── Expand / Collapse All ──────────────────────────
 
         private void BtnCompositionExpandAll_Click(object sender, RoutedEventArgs e)

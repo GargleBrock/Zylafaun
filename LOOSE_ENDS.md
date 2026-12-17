@@ -283,6 +283,16 @@ F5 runs the MAIN folder's build; every item below is on the main branch tip. Ord
 quick visual checks first, listening checks last. When the user confirms an item, move
 what matters to ISSUES.md/memory and delete the row.
 
+0blk1. **The counterpoint agent takes its mode from the section's key signature, through the
+   blackboard** (built 2026-12-16, branch wip/blackboard, ruling D589). Files in
+   `E:\ZylaphonX\ZyComps\Two sections two modes 2026-12-16`, with `Guide.txt`. CHECKS, in
+   this tree's build: (1) open "02 Two sections, the agent applied to each" and play it:
+   measures 1 to 6 are in D Dorian, 7 to 12 in E Phrygian. (2) Open "01 Two sections, the
+   melody alone", mark measures 1 to 6 as the span and apply a counterpoint agent; then the
+   same over 7 to 12: each is in its section's mode. (3) Mark measures 4 to 9 and apply:
+   nothing is written, and the box names both modes. (4) The Inspector, after each: which
+   key signature was used. Remove this row when he has confirmed them.
+
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
    Chant Studio, Generate: the Navigator, at the right of the main window, shows the chant
@@ -1434,6 +1444,23 @@ what matters to ISSUES.md/memory and delete the row.
    whether the held notes sound right; whether the work goes on to his rate; whether the
    share goes above 0 as shipped. Checks 163 to 166 in `E:\ZylaphonX\ZyComps\All counterpoint
    audits 2026-12-06.txt`. Remove this row at his word.
+   **2026-12-16 (C188 eleventh amendment): the rate is now his.** The pieces hold a note at about
+   36 in 100 cadences, Palestrina at about 38. NOT heard by him yet; built in place, committed and merged at the 2026-12-17 morning full merge.
+   To check: the folder `E:\ZylaphonX\ZyComps\Held notes at the cadence 2026-12-16` (Guide.txt),
+   checks 184 to 187. Check 166 (whether the work goes on to his rate) is answered.
+   **2026-12-16, afternoon (C188 twelfth amendment):** the fifth struck again and the fourth
+   beside the fifth brought within 10% at his order; a sixth beside some held fourths. NOT heard
+   yet. To check: `E:\ZylaphonX\ZyComps\Fifths and fourths at the cadence 2026-12-16`
+   (Guide.txt), checks 188 to 190, in place of 184 to 187 (withdrawn).
+
+0ctp46. **The opening of a piece, B natural against B flat, and the fifth of a diminished triad;
+   on as shipped, values of the Style Library's Sonority profile** (built 2026-12-16, night,
+   ruling C190, at his "yes, build all three rules and measure them"; committed and merged at the 2026-12-17 morning full merge, built in
+   place). To check: `E:\ZylaphonX\ZyComps\New openings 2026-12-16` (Guide.txt), seven pieces,
+   measures 1 to 4 of each; checks 191 to 197 in `E:\ZylaphonX\ZyComps\All counterpoint audits
+   2026-12-06.txt`. HIS TO SAY: whether the openings are strong; whether the two parts the
+   session added stand (no bare octaves; hardly any passing dissonance in the first two
+   measures). Remove this row at his word.
 
 0ctp43. **The Event Data window: double-click, the tab that stays, and the cadence in the
    annotations** (built 2026-12-15, branch wip/counterpoint-agent-studio, D460 third amendment,
@@ -1841,29 +1868,47 @@ what matters to ISSUES.md/memory and delete the row.
    opens on that idiom, the Style box reading Palestrina. Drag the Weight slider and
    press Install: no question is asked.
    (9) File ▸ New again (a second new composition), the Idiom button, the name of step 7,
-   Diatonic Modal and Roman school, Install: a box "Idiom Already in System Assets" asks,
-   with Replace It and Keep the Old One; the idiom is installed either way.
+   Diatonic Modal and Roman school, Install: a box "Name Already in System Assets" asks,
+   with Replace It and Change the Name (D576 fourth amendment, 2026-12-17). Change the
+   Name: nothing is installed, the bar stays open, the cursor in the Name box with the
+   name selected. Install again, Replace It: the idiom is installed and its record
+   replaces the old one. (Until 2026-12-17 the idiom was installed either way; his
+   objection that day: "If it has the same name and differs, it shouldn't be installed.")
    (10) In the Assets panel click the idiom in the Idioms lane and press Delete, in the
    row of buttons under "System Assets": a box asks; Delete removes it from the lane.
    HE CONFIRMED (1) to (8) on 2026-12-12 ("tests 1 through 8 passed"); he is to do (8)
    again, and (9) and (10). Load Installed Idiom / Define New Idiom (D576 second
-   amendment, built 2026-12-12 at his order, in place of the Idiom Assets button of the
-   first amendment; with an idiom already recorded in System Assets):
+   amendment, 2026-12-12; by the third amendment, 2026-12-16, the installed idioms are
+   chosen in the Idiom list, not in the Assets panel; with an idiom already recorded in
+   System Assets):
    (11) File ▸ New, the Idiom button: between the Idiom ID lane and the Idiom list stand
    two radio buttons, "Load Installed Idiom" and "Define New Idiom", the second selected.
    The dark lane at the foot of the bar holds Install and Cancel only.
-   (12) Click Load Installed Idiom: the Assets panel comes forward, its Idioms lane (the
-   last under "System Assets") open and in view; a strip at the top of the panel begins
-   "Choosing an asset".
-   (13) Press Cancel on that strip: Define New Idiom is selected again.
-   (14) Click Load Installed Idiom again and double-click an idiom in the Idioms lane: the
-   strip goes; the bar holds its name, idiom, style and weight.
-   (15) Click Define New Idiom: the bar is empty, nothing asked.
-   (16) Load the idiom again, change its name in the Name box, click Define New Idiom: a box
+   (12) Click Load Installed Idiom: the Idiom list under it drops open and holds the
+   names of the installed idioms (not Diatonic Modal, 12-Tone Row, Free Chromaticism).
+   (13) Pick one: the bar holds its name, idiom, style and weight; the Idiom box shows its
+   name.
+   (14) Click Define New Idiom: the bar is empty, nothing asked, and the Idiom list holds
+   Diatonic Modal, 12-Tone Row and Free Chromaticism again.
+   (15) Type a name, then click Load Installed Idiom: a box asks, Empty the Bar or Keep
+   It. Keep It: the name stays, Define New Idiom selected. Click it again and press Empty
+   the Bar: the bar is empty and the list of installed idioms drops open.
+   (16) Load an idiom, change its name in the Name box, click Define New Idiom: a box
    asks, Empty the Bar or Keep It. Keep It: the bar is as it was, Load Installed Idiom
    selected.
    (17) Press Install, then the α button in the Idioms section (upper middle of the
    window): both radio buttons are grey, neither selected.
+   Save and Continue waits for a complete idiom (D586, built 2026-12-16 at his order):
+   (18) File ▸ New: Save and Continue (bottom right of the window) is grey, and so is the
+   check mark at the right end of the window's title bar.
+   (19) The Idiom button, a name, Diatonic Modal, no style, Install: a box says "Please
+   pick a style in the Style list."; the bar stays open, Save and Continue stays grey.
+   (20) Pick Palestrina and press Install: Save and Continue is enabled.
+   (21) Another File ▸ New: the Idiom button, Load Installed Idiom, pick an idiom: Save
+   and Continue is enabled without Install. Drag the Weight slider: it greys again.
+   (22) Define New Idiom, Empty the Bar, Load Installed Idiom, pick the same idiom: Save
+   and Continue is enabled again; press it: nothing is asked, the file save box opens.
+   (Picking the idiom already shown in the list does nothing, so (22) empties the bar first.)
    Remove this row when he confirms.
 
 0ci16. **The symbol list full at opening; the Idiom button highlighted, not its label; the
@@ -5023,6 +5068,39 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr96. **Select All Events in Channel on the right-click menu** (built 2026-12-16 evening,
+   branch wip/piano-roll, D587). AUDITION, in a piece of several voices: (1) right-click a
+   note in the roll: "Select All Events in Channel" stands just below "Mark as Set by User";
+   (2) choose it: every note, rest and artifact of that note's voice turns white, and
+   nothing of the other voices; the status line says how many; (3) the same voice is
+   selected in the Notation window; (4) select a note of another voice first, then do (2)
+   again: that note is no longer selected; (5) right-click a notehead in the Notation and
+   choose the same entry: the same result; (6) right-click a rest, and a chord: the entry
+   is there too.
+
+0pr95. **Ctrl+C copies and Ctrl+V pastes a box-selected group, with the pointer over the lanes**
+   (built 2026-12-16 evening, branch wip/piano-roll, D384 ninth amendment; his first check of
+   0pr94 found no box after Ctrl+C). AUDITION, in a piece of several bars: (1) box a few notes
+   and press Ctrl+C: the grey dashed box appears above them; (2) point at a later bar and
+   press Ctrl+V: the box moves there and the menu "Write the copy here" / "Cancel" appears;
+   nothing is written yet; (3) press Enter: the copy is written there; (4) point at another
+   bar, Ctrl+V, Cancel: nothing is written; (5) press Esc to remove the box, point somewhere,
+   Ctrl+V: the box comes back there and the menu asks; (6) box some notes, click the
+   Inspector tab on the right, bring the pointer back over the lanes and press Ctrl+C: the
+   box appears. If a key does nothing, say which step: the [COPYBOX] lines in that copy's
+   startup log name where the keyboard was and what the roll held.
+
+0pr94. **Letting go of the copy box asks before anything is written** (built 2026-12-16,
+   branch wip/piano-roll, D384 eighth amendment). AUDITION, in a piece of several bars:
+   (1) box a few notes and press Ctrl+C: the grey dashed box appears above them;
+   (2) drag the box straight sideways to a later bar and let go: a small menu appears at
+   the pointer, "Write the copy here (Overwrite)" and "Cancel"; the box stays
+   highlighted, with its outlines, and nothing is written yet; (3) choose Write: the copy
+   is written there; (4) drag the box again, let go, choose Cancel: nothing is written
+   and the box stays where you let it go; (5) drag it again, let go, press Esc: the
+   same; (6) drag it again, let go, press Enter: the copy is written. If a Write writes
+   nothing, say so: the session reads the [COPYBOX] lines in that copy's startup log.
 
 0pr93. **The cursor drag sounds the notes it crosses with nothing selected; filler rests not set by the user**
    (built 2026-12-15 night, branch wip/piano-roll, D585 and D141 seventh amendment).

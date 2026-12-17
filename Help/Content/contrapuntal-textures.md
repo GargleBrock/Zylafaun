@@ -1,4 +1,4 @@
-# Contrapuntal Textures
+# Auditing Textures
 
 This dialog configures a **contrapuntal-style agent** — the modular unit the blackboard
 calls, configures, and applies to render a passage. A *texture* is a voice configuration:
@@ -8,7 +8,7 @@ style — the same texture can host a modal chant melody or something else entir
 Most of the time the agent applies a **single texture** to the texture section it is
 handed. The timeline exists for the less common case where the caller wants a built-in
 **pattern of changing textures** across a longer texture section — you lay that sequence
-out here.
+out here. So far only the first texture on the timeline is used.
 
 The dialog has two parts: a **palette** of texture units on top, and the **timeline**
 below it.

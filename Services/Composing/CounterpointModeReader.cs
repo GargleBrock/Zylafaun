@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Zylafaun.Models;
+using Zylafaun.Models.Attributes;
+using Zylafaun.Models.Sketch;
+using Zylafaun.Services.Generators.Counterpoint;
+
+namespace Zylafaun.Services.Composing
+{
+    /// <summary>
+    /// The first process that recognizes attributes on the blackboard (D534): it finds the mode
+    /// the counterpoint agent writes in over a span. The symbols it acts on are declared here,
+    /// and what they mean to it stays here.
+    /// <para>
+    /// WHICH MODE GOVERNS (D589). At each point of the span, the one placed nearest the surface:
+    /// a section's over its division's, that over the composition's, an idiom's last. On one
+    /// place the key signature governs over a placed attribute; between two attributes on one
+    /// place, the one placed first. The governing mode must be one the agent writes, and the
+    /// same over the whole span; otherwise there is no mode and the reason says why. It does
+    /// not pass on to a mode nearer the root.
+    /// </para>
+    /// </summary>
+    public static class CounterpointModeReader
+    {
+        /// <summary>The name this process signs its uses and declines with.</summary>
+        public const string ProcessName = "the counterpoint agent";
+
+        /// <summary>The modes' own symbols: an attribute that is one of them needs no value.</summary>
+        private static readonly HashSet<ZySymbol> ModeSymbols = new()
+        {
+            ZySymbol.Dorian, ZySymbol.Hypodorian, ZySymbol.Phrygian, ZySymbol.Hypophrygian,
+            ZySymbol.Lydian, ZySymbol.Hypolydian, ZySymbol.Mixolydian, ZySymbol.Hypomixolydian,
+            ZySymbol.Aeolian, ZySymbol.Ionian, ZySymbol.Hypoionian,
+            ZySymbol.Locrian, ZySymbol.Hypolocrian,
+        };
+
+        /// <summary>The symbols this process acts on: Mode, and every mode by its name.</summary>
+        public static IReadOnlySet<ZySymbol> ActsOn { get; } = new HashSet<ZySymbol>(ModeSymbols) { ZySymbol.Mode };
+
+        /// <summary>
+        /// The mode over <paramref name="span"/> of <paramref name="score"/>, for a caller that
+        /// runs no pass of the blackboard: nothing is written to the Inspector.
+        /// </summary>
+        public static PolyphonyModeSignature? ModeOver(Composition score, ChrononSpan span, out string why)
+        {
+            ArgumentNullException.ThrowIfNull(score);
+            return Read(CompositionAttributePass.Fill(score, out _), span, out why);
+        }
+
+        /// <summary>
+        /// The mode over <paramref name="span"/> from the pass's attributes, every attribute
+        /// recognized being recorded as used or declined. Null, with the reason, when there is none.
+        /// </summary>
+        public static PolyphonyModeSignature? Read(SharedAttributeStore store, ChrononSpan span, out string why)
+        {
+            ArgumentNullException.ThrowIfNull(store);
+
+            // The governing one first. The order is stable, so the one placed first stays first.
+            var naming = new List<(StoredAttribute Entry, string ModeName)>();
+            foreach (var entry in store.Carrying(ActsOn, span)
+                .OrderByDescending(e => e.Place.Level).ThenByDescending(e => e.IsKeySignature))
+            {
+                if (ModeNameOf(entry.Attribute) is { } name) naming.Add((entry, name));
+                else store.RecordDecline(entry, ProcessName, "it names no mode");
+            }
+            if (naming.Count == 0)
+            {
+                why = "No mode is given over the span. In the Sketch, set the key signature of the composition, "
+                    + "or of the section the span is in, to a mode such as D Dorian.";
+                return null;
+            }
+
+            // The span is cut wherever one of them begins or ends; each piece has one governor.
+            ulong end = span.Start + span.Duration;
+            var cuts = naming.Where(n => n.Entry.Span.HasValue)
+                .SelectMany(n => new[] { n.Entry.Span!.Value.Start, n.Entry.Span.Value.Start + n.Entry.Span.Value.Duration })
+                .Where(t => t > span.Start && t < end)
+                .Append(span.Start).Distinct().OrderBy(t => t).ToList();
+            var governing = new List<(StoredAttribute Entry, string ModeName)>();
+            bool partWithout = false;
+            foreach (ulong at in cuts)
+            {
+                var here = naming.Where(n => n.Entry.HoldsOverPartOf(new ChrononSpan(at, 1))).Take(1).ToList();
+                if (here.Count == 0) partWithout = true;
+                else if (!governing.Any(g => ReferenceEquals(g.Entry, here[0].Entry))) governing.Add(here[0]);
+            }
+            foreach (var (entry, _) in naming.Where(n => !governing.Any(g => ReferenceEquals(g.Entry, n.Entry))))
+            {
+                var over = governing.First(g => g.Entry.Span is not { } s || entry.HoldsOverPartOf(s)).Entry;
+                store.RecordDecline(entry, ProcessName, over.Place.Id != entry.Place.Id
+                    ? $"{over.InWords} is nearer the surface"
+                    : over.IsKeySignature
+                        ? $"the key signature of {over.Place.Name} governs"
+                        : $"{over.InWords} was placed first");
+            }
+
+            var modes = new List<(StoredAttribute Entry, PolyphonyModeSignature Mode)>();
+            string? refused = null;
+            foreach (var (entry, name) in governing)
+            {
+                if (SignatureOf(name, entry.Attribute) is { } mode) { modes.Add((entry, mode)); continue; }
+                const string written = "Dorian, Phrygian, Lydian, Mixolydian, Aeolian or Ionian, or their plagal Hypo- modes";
+                store.RecordDecline(entry, ProcessName, $"{name} is not a mode it writes");
+                refused ??= $"The mode over the span is '{name}' ({entry.InWords}), which is not one the "
+                    + $"counterpoint agent writes ({written}).";
+            }
+            if (refused is null && modes.Select(m => m.Mode).Distinct().Count() > 1)
+                refused = "The span holds more than one mode: "
+                    + string.Join("; ", modes.Select(m => $"{m.Mode.LaneName} ({m.Entry.InWords})"))
+                    + ". Apply the agent over each part by itself.";
+            if (refused is null && partWithout)
+                refused = $"Part of the span has no mode; the rest is in {modes[0].Mode.LaneName} ({modes[0].Entry.InWords}).";
+            if (refused is not null)
+            {
+                foreach (var (entry, _) in modes)
+                    store.RecordDecline(entry, ProcessName, "the span has no one mode the agent can write in");
+                why = refused;
+                return null;
+            }
+
+            foreach (var (entry, _) in modes) store.RecordUse(entry, ProcessName);
+            why = "";
+            return modes[0].Mode;
+        }
+
+        /// <summary>
+        /// The mode an attribute names: its own symbol when that is a mode; else its own value;
+        /// else the value of its Mode atom; else an atom that is itself a mode. Null when it
+        /// names none.
+        /// </summary>
+        private static string? ModeNameOf(ZyAttribute attribute)
+        {
+            if (ModeSymbols.Contains(attribute.PrimarySymbol)) return attribute.PrimarySymbol.ToString();
+            if (attribute.CarriesValue && !string.IsNullOrWhiteSpace(attribute.Value)) return attribute.Value.Trim();
+            var valued = attribute.Atoms.FirstOrDefault(a => a.Symbol == ZySymbol.Mode && !string.IsNullOrWhiteSpace(a.Value));
+            if (valued is not null) return valued.Value!.Trim();
+            return attribute.Atoms.FirstOrDefault(a => ModeSymbols.Contains(a.Symbol))?.Symbol.ToString();
+        }
+
+        /// <summary>
+        /// The mode of this name (the authentic mode bare, its plagal under the Hypo- prefix;
+        /// D477 first amendment) on the attribute's Tonic, written as a note name or a MIDI
+        /// number; with no Tonic, on the mode's untransposed final (D, E, F, G, A, C) [DESIGNER].
+        /// Null for a mode the agent does not write (C170).
+        /// </summary>
+        private static PolyphonyModeSignature? SignatureOf(string name, ZyAttribute attribute)
+        {
+            bool plagal = name.StartsWith("Hypo", StringComparison.OrdinalIgnoreCase);
+            string bare = plagal ? name[4..] : name;
+            // A name that is a number is not a mode's name: Enum.TryParse would take "4".
+            if (bare.Length == 0 || char.IsDigit(bare[0])
+                || !Enum.TryParse<PolyphonyMode>(bare, ignoreCase: true, out var mode) || !Enum.IsDefined(mode))
+                return null;
+            var ambitus = plagal ? ModeAmbitus.Plagal : ModeAmbitus.Authentic;
+
+            string? tonic = attribute.Atoms
+                .FirstOrDefault(a => a.Symbol == ZySymbol.Tonic && !string.IsNullOrWhiteSpace(a.Value))?.Value!.Trim();
+            if (tonic is not null && NoteNamed(tonic) is { } note)
+                return new PolyphonyModeSignature(note.Letter, note.Alteration, mode, ambitus);
+            int final = int.TryParse(tonic, NumberStyles.Integer, CultureInfo.InvariantCulture, out int midi)
+                ? ((midi % 12) + 12) % 12
+                : PolyphonyModeSignature.UntransposedFinalOf(mode);
+            return CounterpointAgentApplication.ModeSignatureOf(mode, ambitus, final);
+        }
+
+        /// <summary>"D", "B♭", "F♯" (or "Bb", "F#") as a letter, C = 0 to B = 6, and its alteration; null for other text.</summary>
+        private static (int Letter, int Alteration)? NoteNamed(string text)
+        {
+            int letter = "CDEFGAB".IndexOf(char.ToUpperInvariant(text[0]));
+            if (letter < 0) return null;
+            int? alteration = text[1..] switch
+            {
+                "" => 0,
+                "♭" or "b" => -1,
+                "♯" or "#" => 1,
+                "𝄫" or "bb" => -2,
+                "𝄪" or "##" => 2,
+                _ => null,
+            };
+            return alteration is int a ? (letter, a) : null;
+        }
+    }
+}

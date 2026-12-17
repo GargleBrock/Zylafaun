@@ -723,7 +723,7 @@ An experiment, 0 as shipped. Where the given melody is not sung as written (a co
 ### Cadence formula share
 `CadenceProfile/CadenceFormulaShare`
 
-On a switch, 0 as shipped. Read under the writing technique "By length pitch together", in a piece of four generated voices. 0: at a cadence only the rising voice's notes and the lowest voice's two notes are fixed, and the two other voices are free. Above 0 (1 = wherever it can be done): at that share of the cadences inside the piece where a voice rises a semitone from a sharpened note onto the goal note, one formula is drawn for the three lower voices from Palestrina's commonest (twelve where all four voices sound, seven where one voice rests through the cadence). The lowest voice's two notes are fixed. Each of the two other voices is required to sing its note of the formula, in any octave of its range, for as long as the sharpened note sounds, and its next note at the arrival, in a rhythm of its own. Where the formula has a voice hold the fourth over the arrival and fall to the third a minim later, and where a voice's two notes of the formula are one and the same note (the fifth, mostly), the voice may hold that note over the arrival, for a minim or to the end of the arrival's bar; where it cannot, it strikes its note at the arrival. A voice the formula does not govern is held to the chord while the sharpened note sounds: the three lower voices do not stand on one note name, two voices above the lowest do not both take the second above the goal note, over the lowest voice's fifth such a voice takes the second or the fifth, and over the lowest voice's second it takes the fourth where it can. At the arrival such a voice does not take the sixth above the goal note, the two voices beside the rising and the lowest do not both take the third or both the fifth, and they seldom leave the chord without a fifth. Example on D, the rising voice singing D, C sharp, D: lowest voice A to D, one voice E to F sharp, one voice staying on A. A voice that sings a subject's entry through the cadence keeps the entry's notes, and the formula is drawn to agree with them. At those cadences the voice that rises is drawn too: the highest voice at 40 in 100, the voice between the two others at 33, the voice below them at 27. Where a voice cannot sing its note of the formula it is written freely there. Measured at 1 (96 pieces, 2026-12-14; Palestrina's figure, then the program's). While the sharpened note sounds: lowest voice on the fifth with the two others on the second and the fifth 56.5 and 56.3 in 100 cadences; the lowest voice coming from the fifth 60.9 and 62.1. At the arrival: the two other voices on the goal note and the third 12.5 and 14.2, on the goal note and the fifth 14.1 and 11.3, a sixth in the chord 6.2 and 6.1. Not met: with the lowest voice on the second, the others on the second and the fourth 7.0 and 14.9, both on the fourth 24.2 and 20.7; a voice holding the fourth over the arrival 15.2 and 3.9, a voice holding the fifth over the arrival 20.5 and 9.7. 80 of the 96 pieces were generated within the time limit, 92 at 0. Not yet done: the piece's last cadence, cadences on C, F and E, and a cadence at which a voice stops before the arrival.
+On a switch, 0 as shipped. Read under the writing technique "By length pitch together", in a piece of four generated voices. 0: at a cadence only the rising voice's notes and the lowest voice's two notes are fixed, and the two other voices are free. Above 0 (1 = wherever it can be done): at that share of the cadences inside the piece where a voice rises a semitone from a sharpened note onto the goal note, one formula is drawn for the three lower voices from Palestrina's commonest (twelve where all four voices sound, seven where one voice rests through the cadence). The lowest voice's two notes are fixed. Each of the two other voices is required to sing its note of the formula, in any octave of its range, for as long as the sharpened note sounds, and its next note at the arrival, in a rhythm of its own. Where the formula has a voice hold the fourth over the arrival and fall to the third a minim later, and where a voice's two notes of the formula are one and the same note (the fifth, mostly), the voice may hold that note over the arrival, for a minim or to the end of the arrival's bar; where it cannot, it strikes its note at the arrival. When the piece is finished, its cadences of this kind are gone over once more, each change made only where the rules of the style allow it. Where the lowest voice comes from the fifth, another voice that stands on the fifth and leaves it strikes it again. A fifth struck again is made one held note at 45 in 100 of the places, and a fourth falling to the third is held a minim longer. Beside a held fourth the other voice may strike the sixth and fall to the fifth with it. A voice the formula does not govern is held to the chord while the sharpened note sounds: the three lower voices do not stand on one note name, two voices above the lowest do not both take the second above the goal note, over the lowest voice's fifth such a voice takes the second or the fifth, and over the lowest voice's second it takes the fourth where it can. At the arrival such a voice does not take the sixth above the goal note, the two voices beside the rising and the lowest do not both take the third or both the fifth, and they seldom leave the chord without a fifth. Example on D, the rising voice singing D, C sharp, D: lowest voice A to D, one voice E to F sharp, one voice staying on A. A voice that sings a subject's entry through the cadence keeps the entry's notes, and the formula is drawn to agree with them. At those cadences the voice that rises is drawn too: the highest voice at 40 in 100, the voice between the two others at 33, the voice below them at 27. Where a voice cannot sing its note of the formula it is written freely there. Measured at 1 (96 pieces, 2026-12-14; Palestrina's figure, then the program's). While the sharpened note sounds: lowest voice on the fifth with the two others on the second and the fifth 56.5 and 56.3 in 100 cadences; the lowest voice coming from the fifth 60.9 and 62.1. At the arrival: the two other voices on the goal note and the third 12.5 and 13.0, on the goal note and the fifth 14.1 and 14.6, a sixth in the chord 6.2 and 6.1. Not met: with the lowest voice on the second, the others on the second and the fourth 7.0 and 14.9, both on the fourth 24.2 and 20.5. Within a tenth of his figure: a voice striking the fifth again at the arrival 28.2 and 25.5, a voice holding the fourth over the arrival 15.2 and 14.2, a voice holding the fifth over the arrival 20.5 and 19.1, the fourth and the fifth together at the arrival 12.8 and 11.6 (576 cadences, 2026-12-16). 80 to 87 of the 96 pieces were generated within the time limit, 92 at 0. Not yet done: the piece's last cadence, cadences on C, F and E, and a cadence at which a voice stops before the arrival.
 
 ### Cadence formula third raised share
 `CadenceProfile/CadenceFormulaThirdRaisedShare`
@@ -911,6 +911,51 @@ Read only while "Diminished triads admitted" is yes. The amount taken from the c
 `SonorityProfile/DiminishedOverStandingLowestPrice`
 
 Read only while "Diminished triads admitted" is yes. The amount added to the cost of a note that completes a diminished triad over a lowest note whose voice is written to do anything other than step down a tone by the end of that note: to sound on, to leap, to step up. Not applied where the completing note is itself the lowest note, because its own next note is not yet written. Larger: fewer diminished triads over such a lowest note, and fewer triads on that lowest note after them (D minor after D, F and B). 0: no price. Palestrina's lowest note stays in 11 of 100 of his four-voice diminished triads with the third lowest, and the triad on the lowest note follows in 10 of 100. Shipped 400, fitted by measurement.
+
+### Diminished fifth silent under its root refused
+`SonorityProfile/DiminishedFifthSilentUnderItsRootRefused`
+
+Yes: the voice that has the fifth of a diminished triad (the F of B, D and F) may not fall silent while the root (the B) sounds on. A note that a cadence plan or an imitation plan fixes is not judged. No: it may. In Palestrina's four-voice movements it happens at 1 of 3,449 diminished triads. Shipped yes.
+
+### Other form straight after refused
+`SonorityProfile/OtherFormStraightAfterRefused`
+
+Yes: where the mode has a degree in two forms, such as B natural and B flat, one voice may not sing the one form straight after another voice has sung the other, in any octave. A note sharpened at a cadence is not judged. No: it costs only the weight "Cross relation". Palestrina's four-voice movements do it 0.4 times in 1,000 bars. Shipped yes.
+
+### Opening chord on its root
+`SonorityProfile/OpeningChordOnItsRoot`
+
+Read where three or more voices begin the piece together. Yes: the first chord has a third or a fifth above its lowest note, and no fourth and no sixth. No: any consonant chord may begin the piece. Of Palestrina's 101 four-voice movements that begin with three or four voices together, 100 begin so. Shipped yes.
+
+### Opening consonant minims for crotchets
+`SonorityProfile/OpeningConsonantMinimsForCrotchets`
+
+Read where three or more voices begin the piece together. For this many crotchets from the start, no minim begins with a dissonance, struck or held. 8 is two bars. 0: no such rule. Of Palestrina's 101 movements that begin so, 99 have no such dissonance in the first two bars. Shipped 8.
+
+### Opening sixth refused share
+`SonorityProfile/OpeningSixthRefusedShare`
+
+Read where three or more voices begin the piece together. The share of the pieces in which no chord of three or more voices in the first two bars has a sixth above its lowest note. 0: no such rule; 1: every piece. Of Palestrina's 101 movements that begin so, 91 have no such chord there. Shipped 0.81, fitted by measurement.
+
+### Opening passing dissonance refused share
+`SonorityProfile/OpeningPassingDissonanceRefusedShare`
+
+Read where three or more voices begin the piece together. The share of the pieces in which no dissonance stands between the minims of the first two bars either. 0: no such rule; 1: every piece. Of Palestrina's 101 movements that begin so, 94 have none in a chord of three or more voices. Shipped 0.91, fitted by measurement.
+
+### Opening lowest voice other degree price
+`SonorityProfile/OpeningLowestVoiceOtherDegreePrice`
+
+Read where three or more voices begin the piece together. The amount added to the cost of the lowest voice's first note where it is not the mode's final. The fifth and the fourth above the final pay only the parts of it that the next two values give. Larger: the lowest voice begins on the final more often. 0: no preference. In Palestrina's 101 movements that begin so, it begins on the final in 41, on the fifth in 24 and on the fourth in 13. Shipped 1000, fitted by measurement.
+
+### Opening lowest voice fifth price share
+`SonorityProfile/OpeningLowestVoiceFifthPriceShare`
+
+The part of "Opening lowest voice other degree price" that the fifth above the final pays. 0: nothing, as the final; 1: all of it. Shipped 0, fitted by measurement.
+
+### Opening lowest voice fourth price share
+`SonorityProfile/OpeningLowestVoiceFourthPriceShare`
+
+The part of "Opening lowest voice other degree price" that the fourth above the final pays. 0: nothing, as the final; 1: all of it. Shipped 0.8, fitted by measurement.
 
 ### Parallel fifths and octaves only as the last choice
 `SonorityProfile/ParallelFifthsAndOctavesOnlyAsTheLastChoice`

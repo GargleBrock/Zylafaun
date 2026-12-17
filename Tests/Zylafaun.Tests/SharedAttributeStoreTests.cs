@@ -1,140 +1,128 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Xunit;
-using Zylafaun.Models.Attributes;
 using Zylafaun.Models;
+using Zylafaun.Models.Attributes;
 using Zylafaun.Models.Sketch;
 using Zylafaun.Models.Symbols;
 
 namespace Zylafaun.Tests;
 
 /// <summary>
-/// Tests for the Shared Attribute Store (rulings A20/A21): whole attributes
-/// only; location by Name; category-predicate and hash queries; Eat withdraws
-/// the whole attribute; examination without eating changes nothing; the
-/// end-of-pass report separates orphans (recognized by none) from
-/// recognized-but-rejected-by-all.
+/// The Shared Attribute Store (rulings A20/A21, D534 and its first amendment): whole attributes
+/// only, one entry for each place an attribute was put on, found by their own symbol over a span;
+/// nothing is withdrawn; uses and declines are recorded, a decline with its reason.
 /// </summary>
 public class SharedAttributeStoreTests
 {
-    private static ZyAttribute Make(string name, string tempoValue = "96")
+    private static readonly AttributePlace SectionA = new("a", "section 'A'", 2);
+    private static readonly AttributePlace SectionB = new("b", "section 'B'", 2);
+
+    private static ZyAttribute Make(string name, string tempoValue = "96", ZySymbol own = ZySymbol.Undefined) => new()
     {
-        var attr = new ZyAttribute
+        Name = name,
+        PrimarySymbol = own,
+        AttributeType = AttributeType.RhythmicCells,
+        TimeShape = BasicCurveShape.Constant,
+        Atoms =
         {
-            Name = name,
-            TimeShape = BasicCurveShape.Constant,
-            Atoms =
-            {
-                new Atom { Symbol = ZySymbol.Cadence },
-                new Atom { Symbol = ZySymbol.Tempo, ValueType = "Integer", Value = tempoValue },
-            },
-        };
-        attr.AttributeType = AttributeType.RhythmicCells;
-        return attr;
-    }
+            new Atom { Symbol = ZySymbol.Cadence },
+            new Atom { Symbol = ZySymbol.Tempo, ValueType = "Integer", Value = tempoValue },
+        },
+    };
 
     [Fact]
-    public void PublishAndLocateByName()
+    public void WithNoPlaceGiven_AnAttributeIsTheCompositions_OverAllOfIt()
     {
         var store = new SharedAttributeStore();
         Assert.True(store.Publish(Make("A"), SymbolSource.User));
-        Assert.Equal("A", store.LocateByName("A")!.Attribute.Name);
-        Assert.Equal(SymbolSource.User, store.LocateByName("A")!.Source);
-        Assert.Null(store.LocateByName("Absent"));
+        var entry = Assert.Single(store.WithName("A"));
+        Assert.Equal(SymbolSource.User, entry.Source);
+        Assert.Equal(AttributePlace.Composition, entry.Place);
+        Assert.Null(entry.Span);
+        Assert.Empty(store.WithName("Absent"));
     }
 
     [Fact]
-    public void DuplicateNameIsRefused()
+    public void TheSameAttributeOnTwoSections_IsTwoEntries_AndTwiceOnOneIsRefused()
     {
         var store = new SharedAttributeStore();
-        Assert.True(store.Publish(Make("A"), SymbolSource.User));
-        Assert.False(store.Publish(Make("A", tempoValue: "120"), SymbolSource.Generator));
-        Assert.Equal("96", store.LocateByName("A")!.Attribute.Atoms[1].Value);
-        Assert.Single(store.All);
+        var attribute = Make("A");
+        Assert.True(store.Publish(attribute, SymbolSource.User, SectionA, new ChrononSpan(0, 10)));
+        Assert.True(store.Publish(attribute, SymbolSource.User, SectionB, new ChrononSpan(10, 10)));
+        Assert.False(store.Publish(Make("A", "120"), SymbolSource.User, SectionB, new ChrononSpan(10, 10)));
+        Assert.Equal(new[] { "section 'A'", "section 'B'" }, store.WithName("A").Select(e => e.Place.Name));
     }
 
     [Fact]
-    public void TypeQueryReadsTheOneType()
+    public void AnAttributeIsFoundByItsOwnSymbol_OverItsSpan()
     {
         var store = new SharedAttributeStore();
-        store.Publish(Make("A"), SymbolSource.User);           // RhythmicCells
-        var other = Make("B");
-        other.AttributeType = AttributeType.Melodies;
-        store.Publish(other, SymbolSource.User);
+        store.Publish(Make("Mode", own: ZySymbol.Mode), SymbolSource.User, SectionA, new ChrononSpan(0, 10));
+        var mode = new HashSet<ZySymbol> { ZySymbol.Mode };
 
-        Assert.Equal("A", Assert.Single(store.OfAttributeType(AttributeType.RhythmicCells)).Attribute.Name);
-        Assert.Equal("B", Assert.Single(store.OfAttributeType(AttributeType.Melodies)).Attribute.Name);
+        Assert.Single(store.Carrying(mode, new ChrononSpan(9, 5)));
+        Assert.Empty(store.Carrying(mode, new ChrononSpan(10, 5)));       // the span ends where this begins
+        // Its atoms modify it; they are not what it is recognized by (D533 first amendment).
+        Assert.Empty(store.Carrying(new HashSet<ZySymbol> { ZySymbol.Cadence }, new ChrononSpan(0, 10)));
+    }
+
+    [Fact]
+    public void AnAttributeWithNoSymbolOfItsOwn_IsFoundByItsAtoms()
+    {
+        var store = new SharedAttributeStore();
+        store.Publish(Make("Old"), SymbolSource.User);
+        Assert.Single(store.Carrying(new HashSet<ZySymbol> { ZySymbol.Cadence }, new ChrononSpan(0, 1)));
+    }
+
+    [Fact]
+    public void TypeAndHashQueries()
+    {
+        var store = new SharedAttributeStore();
+        store.Publish(Make("A"), SymbolSource.User);
+        Assert.Single(store.OfAttributeType(AttributeType.RhythmicCells));
         Assert.Empty(store.OfAttributeType(AttributeType.Tunings));
-    }
-
-    [Fact]
-    public void RecognitionHashQueryFindsValueVariants_ContentHashDoesNot()
-    {
-        var store = new SharedAttributeStore();
-        store.Publish(Make("A", tempoValue: "96"), SymbolSource.User);
-
         // Same structure, different value: same recognition hash, different content.
         var probe = Make("A", tempoValue: "120");
         Assert.Single(store.WithRecognitionHash(probe.ComputeRecognitionHash()));
         Assert.Empty(store.WithContentHash(probe.ComputeContentHash()));
-        Assert.Single(store.WithContentHash(Make("A", tempoValue: "96").ComputeContentHash()));
+        Assert.Single(store.WithContentHash(Make("A").ComputeContentHash()));
     }
 
     [Fact]
-    public void EatWithdrawsTheWholeAttribute()
+    public void ADeclineCarriesItsReason()
     {
         var store = new SharedAttributeStore();
         store.Publish(Make("A"), SymbolSource.User);
-
-        var eaten = store.Eat("A", "ProcessOne");
-        Assert.NotNull(eaten);
-        Assert.Equal(2, eaten!.Atoms.Count);     // everything it carries goes with it
-        Assert.Null(store.LocateByName("A"));
-        Assert.Empty(store.All);
-        Assert.Null(store.Eat("A", "ProcessTwo")); // already gone
+        Assert.Throws<ArgumentException>(() => store.RecordDecline(store.All[0], "One", " "));
     }
 
     [Fact]
-    public void ExaminationWithoutEatingChangesNothing()
+    public void TheReportTellsUsedDeclinedAndUnrecognizedApart_AndNothingLeavesTheStore()
     {
         var store = new SharedAttributeStore();
-        store.Publish(Make("A"), SymbolSource.User);
-
-        store.RecordRecognition("A", "ProcessOne", valuesAccepted: false); // examined, rejected, passed on
-        Assert.NotNull(store.LocateByName("A"));   // still in the store, unchanged
-        Assert.Single(store.All);
-    }
-
-    [Fact]
-    public void EndOfPassReportSeparatesOrphansFromRejected()
-    {
-        var store = new SharedAttributeStore();
-        store.Publish(Make("Orphaned"), SymbolSource.User);
-        store.Publish(Make("Rejected"), SymbolSource.User);
-        store.Publish(Make("Accepted"), SymbolSource.User);
-        store.Publish(Make("Consumed"), SymbolSource.User);
-
-        store.BeginPass();
-        store.RecordRecognition("Rejected", "ProcessOne", valuesAccepted: false);
-        store.RecordRecognition("Rejected", "ProcessTwo", valuesAccepted: false);
-        store.RecordRecognition("Accepted", "ProcessOne", valuesAccepted: false);
-        store.RecordRecognition("Accepted", "ProcessTwo", valuesAccepted: true);
-        store.Eat("Consumed", "ProcessOne");
+        foreach (var name in new[] { "Used", "Declined", "Both", "Unseen" }) store.Publish(Make(name), SymbolSource.User);
+        store.RecordUse(store.WithName("Used")[0], "One");
+        store.RecordUse(store.WithName("Used")[0], "Two");
+        store.RecordDecline(store.WithName("Declined")[0], "One", "it has no value");
+        store.RecordDecline(store.WithName("Both")[0], "One", "not this span");
+        store.RecordUse(store.WithName("Both")[0], "Two");
 
         var report = store.EndOfPassReport();
-        Assert.Equal(new[] { "Orphaned" }, report.OrphanNames);
-        Assert.Equal(new[] { "Rejected" }, report.RejectedByAllNames);
-        // "Accepted" (one accepter suffices) and "Consumed" (eaten) are in neither.
+        Assert.Equal(4, store.All.Count);
+        Assert.Equal(new[] { "One", "Two" }, report.Accounts[0].Users);
+        Assert.Equal(new AttributeDecline("One", "it has no value"), Assert.Single(report.Accounts[1].Declines));
+        Assert.Equal(new[] { "Declined", "Unseen" }, report.Unused.Select(a => a.Entry.Attribute.Name));
     }
 
     [Fact]
-    public void BeginPassResetsTalliesButNotContents()
+    public void TheBlackboardHoldsThePassesStore()
     {
+        IBlackboard board = new InMemoryBlackboard();
+        Assert.Empty(board.AttributeStore.All);
         var store = new SharedAttributeStore();
-        store.Publish(Make("A"), SymbolSource.User);
-        store.RecordRecognition("A", "ProcessOne", valuesAccepted: true);
-
-        store.BeginPass();
-        var report = store.EndOfPassReport();
-        Assert.Equal(new[] { "A" }, report.OrphanNames); // tally gone, attribute not
-        Assert.Single(store.All);
+        board.BeginAttributePass(store);
+        Assert.Same(store, board.AttributeStore);
     }
 }

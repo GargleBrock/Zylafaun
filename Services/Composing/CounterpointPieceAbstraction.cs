@@ -63,6 +63,7 @@ namespace Zylafaun.Services.Composing
         private readonly IReadOnlyList<ChrononSpan>? _melodyPhrases;
         private readonly IReadOnlyList<Generators.Counterpoint.JointVoiceSearch.FixedVoiceSpec>? _standingMaterial;
         private readonly ulong? _spanChronons;
+        private readonly bool _followsOtherMusic;
 
         /// <param name="countsOverride">The COMPOSITION SYSTEM's free-voice count
         /// authority (ISS-089): when set, it overrides the texture unit's user-set
@@ -97,12 +98,15 @@ namespace Zylafaun.Services.Composing
             // the span's length as the piece's extent. All null in the test shape.
             IReadOnlyList<ChrononSpan>? melodyPhrases = null,
             IReadOnlyList<Generators.Counterpoint.JointVoiceSearch.FixedVoiceSpec>? standingMaterial = null,
-            ulong? spanChronons = null)
+            ulong? spanChronons = null,
+            // Ruling C190: the span follows other music, so the style's opening rules are off.
+            bool followsOtherMusic = false)
             : base(id, dimension, treeId)
         {
             _melodyPhrases = melodyPhrases;
             _standingMaterial = standingMaterial;
             _spanChronons = spanChronons;
+            _followsOtherMusic = followsOtherMusic;
             _agent = agent ?? throw new ArgumentNullException(nameof(agent));
             _seed = seed;
             _fallbackMode = fallbackMode;
@@ -272,7 +276,7 @@ namespace Zylafaun.Services.Composing
                     // C85 Phase 2a: the run ladder's data; null = ladder off.
                     runProfile: stylePreset?.RunProfile,
                     // D109: the metric gate on the stable-ceiling refusal.
-                    sonorityProfile: stylePreset?.SonorityProfile,
+                    sonorityProfile: _followsOtherMusic ? stylePreset?.SonorityProfile?.WithoutTheOpeningRules() : stylePreset?.SonorityProfile,
                     // C143: how the piece ends, from the style's cadence profile.
                     cadenceProfile: stylePreset?.CadenceProfile,
                     // C156 fourth amendment: the switch and values of the chordal blocks.

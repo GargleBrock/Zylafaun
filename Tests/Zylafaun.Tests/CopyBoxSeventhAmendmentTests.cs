@@ -140,8 +140,23 @@ namespace Zylafaun.Tests
             });
         }
 
+        /// <summary>Lets go of the box at bar 3, moved there by a drag, set to Push.</summary>
+        private static void ReleaseAtBarThree(NoteChannelLane lane)
+        {
+            object box = Box(lane);
+            Put(box, "Push", true);
+            Put(box, "ByDegrees", false);
+            Put(box, "Start", 2 * W);
+            SetLane(lane, "_copyBoxPointerDown", true);
+            SetLane(lane, "_copyBoxDragging", true);
+            SetLane(lane, "_copyBoxMoved", true);
+            var release = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent };
+            Call(lane, "CopyBox_MouseLeftButtonUp", lane, release);
+        }
+
+        // D384 eighth amendment (his order 2026-12-16): letting go asks before anything is written.
         [Fact]
-        public void The_release_writes_at_once_by_the_switch_on_the_box()
+        public void The_release_asks_and_writes_nothing_until_answered()
         {
             OnUiThread(() =>
             {
@@ -149,22 +164,57 @@ namespace Zylafaun.Tests
                 var lane = Lane(c);
                 SelectBarOne(lane, c);
                 lane.CopySelectionByKey();
-                object box = Box(lane);
-                Put(box, "Push", true);
-                Put(box, "ByDegrees", false);
-                Put(box, "Start", 2 * W);
-                SetLane(lane, "_copyBoxPointerDown", true);
-                SetLane(lane, "_copyBoxDragging", true);
-                SetLane(lane, "_copyBoxMoved", true);
+                var before = Notes(c);
 
-                var release = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent };
-                Call(lane, "CopyBox_MouseLeftButtonUp", lane, release);
+                ReleaseAtBarThree(lane);
+
+                Assert.True(lane.IsAskingCopyBoxDrop);
+                Assert.Equal(before, Notes(c));
+                Assert.False(UndoRedoManager.Instance.CanUndo);
+            });
+        }
+
+        [Fact]
+        public void The_answer_write_writes_by_the_switch_on_the_box()
+        {
+            OnUiThread(() =>
+            {
+                var c = Piece();
+                var lane = Lane(c);
+                SelectBarOne(lane, c);
+                lane.CopySelectionByKey();
+                ReleaseAtBarThree(lane);
+
+                Call(lane, "ApproveCopyBoxDrop");
 
                 // Push: the G of bar 3 moved a bar later; the copy stands in bar 3.
+                Assert.False(lane.IsAskingCopyBoxDrop);
                 Assert.Equal(new[] { 60, 62, 64, 65 }, Notes(c).Where(n => n.At >= 2 * W && n.At < 3 * W).Select(n => n.Pitch));
                 Assert.Contains((3 * W, 67), Notes(c));
                 Assert.True(UndoRedoManager.Instance.CanUndo);
                 Assert.True(lane.HasCopyBox);   // the box stays
+            });
+        }
+
+        [Fact]
+        public void Cancel_writes_nothing_and_leaves_the_box_where_it_was_let_go()
+        {
+            OnUiThread(() =>
+            {
+                var c = Piece();
+                var lane = Lane(c);
+                SelectBarOne(lane, c);
+                lane.CopySelectionByKey();
+                var before = Notes(c);
+                ReleaseAtBarThree(lane);
+
+                Call(lane, "DeclineCopyBoxDrop");
+
+                Assert.False(lane.IsAskingCopyBoxDrop);
+                Assert.True(lane.HasCopyBox);
+                Assert.Equal(2 * W, Get<ulong>(Box(lane), "Start"));
+                Assert.Equal(before, Notes(c));
+                Assert.False(UndoRedoManager.Instance.CanUndo);
             });
         }
 

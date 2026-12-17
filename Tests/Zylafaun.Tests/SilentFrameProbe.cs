@@ -39,7 +39,14 @@ public class SilentFrameProbe
         internal static readonly double HeldOn = Zylafaun.Services.Generators.Counterpoint.Cadences.CadenceFormulaPlanner.HeldOnOverTheArrivalShare;
         internal static readonly double HeldOnBar = Zylafaun.Services.Generators.Counterpoint.Cadences.CadenceFormulaPlanner.HeldOnThroughTheArrivalBarShare;
         internal static readonly double HeldFourthWeight = Zylafaun.Services.Generators.Counterpoint.Cadences.CadenceFormulaPlanner.HeldFourthWeightFactor;
+        internal static readonly double FifthStays = Zylafaun.Services.Generators.Counterpoint.Cadences.CadenceFormulaPlanner.FifthStaysWeightFactor;
         internal static readonly int HoldAlone = JointVoiceSearchEngine.HeldOverTheArrivalTriedAloneTimes;
+        internal static readonly double FifthAfter = JointVoiceSearchEngine.FifthHeldAfterTheSearchShare;
+        internal static readonly double FourthAfter = JointVoiceSearchEngine.FourthHeldAfterTheSearchShare;
+        internal static readonly double NextNote = JointVoiceSearchEngine.FourthInTheNextNotesPlaceShare;
+        internal static readonly double SixthBeside = JointVoiceSearchEngine.SixthBesideTheHeldFourthShare;
+        internal static readonly double FifthKept = JointVoiceSearchEngine.FifthKeptAfterTheSearchShare;
+        internal static readonly double Places = JointVoiceSearchEngine.PlacesChangedAtTheCadenceArrivalRefusedShare;
     }
     // Ruling C130, first stage: Palestrina's bar rhythms with their counts in the census
     // stand in the app since ruling C154 (ByLengthPitchTogetherWritingSettings.BarRhythms), where the
@@ -265,7 +272,7 @@ public class SilentFrameProbe
             .Select(x => double.Parse(x[4..], System.Globalization.CultureInfo.InvariantCulture)).DefaultIfEmpty(0.97).First();
         // "w2=X": the factor on the weight of a formula whose lowest voice comes from the second.
         Zylafaun.Services.Generators.Counterpoint.Cadences.CadenceFormulaPlanner.LowestOnTheSecondWeightFactor = c188.Where(x => x.StartsWith("w2="))
-            .Select(x => double.Parse(x[3..], System.Globalization.CultureInfo.InvariantCulture)).DefaultIfEmpty(4.0).First();
+            .Select(x => double.Parse(x[3..], System.Globalization.CultureInfo.InvariantCulture)).DefaultIfEmpty(6.0).First();
         // 2026-12-14, afternoon: "lowp=X" the share of the bars at which a free voice pays for the second over the
         // lowest voice's second, "lowprice=N" the price; "a6=X" the share of the cadences at which a free voice is
         // refused the sixth at the arrival, "a3=X" the share at which it is refused the doubled third there.
@@ -293,7 +300,29 @@ public class SilentFrameProbe
         Zylafaun.Services.Generators.Counterpoint.Cadences.CadenceFormulaPlanner.HeldOnThroughTheArrivalBarShare = C188Value("hold5bar", BuiltC188.HeldOnBar);
         // "w4=X": the factor on the weight of a formula that holds the fourth; "holdalone=N": the visits at which the holding length is offered alone.
         Zylafaun.Services.Generators.Counterpoint.Cadences.CadenceFormulaPlanner.HeldFourthWeightFactor = C188Value("w4", BuiltC188.HeldFourthWeight);
+        // "w55=X": the factor on the weight of a formula in which a voice stays on the fifth over the lowest voice's fifth.
+        Zylafaun.Services.Generators.Counterpoint.Cadences.CadenceFormulaPlanner.FifthStaysWeightFactor = C188Value("w55", BuiltC188.FifthStays);
         JointVoiceSearchEngine.HeldOverTheArrivalTriedAloneTimes = (int)C188Value("holdalone", BuiltC188.HoldAlone);
+        // Eleventh amendment: "after5=X" the share of the fifths struck again at an arrival that the finished music holds,
+        // "after4=X" the share of the fourths falling to the third there that it holds a minim longer.
+        JointVoiceSearchEngine.FifthHeldAfterTheSearchShare = C188Value("after5", BuiltC188.FifthAfter);
+        JointVoiceSearchEngine.FourthHeldAfterTheSearchShare = C188Value("after4", BuiltC188.FourthAfter);
+        // Twelfth amendment: "afternext=X" the same where the third takes the next note's place, "after6=X" the share of the held
+        // fourths beside which a sixth is struck.
+        JointVoiceSearchEngine.FourthInTheNextNotesPlaceShare = C188Value("afternext", BuiltC188.NextNote);
+        JointVoiceSearchEngine.SixthBesideTheHeldFourthShare = C188Value("after6", BuiltC188.SixthBeside);
+        // "places=X" the share at which a voice is refused to change places, or octave, on the fifth.
+        JointVoiceSearchEngine.PlacesChangedAtTheCadenceArrivalRefusedShare = C188Value("places", BuiltC188.Places);
+        // "kept5=X" the share of the fifths left at an arrival that the finished music strikes again.
+        JointVoiceSearchEngine.FifthKeptAfterTheSearchShare = C188Value("kept5", BuiltC188.FifthKept);
+        // Ruling C190: "forms", "silent5", "openroot" (1 or 0), "opencons=N" crotchets, "opensixth", "openpass" shares,
+        // "openlow=N" the price with "openlow5" and "openlow4" its parts. Without one the style's value stands.
+        JointVoiceSearchEngine.ProbeOpeningAndForms.Clear();
+        foreach (var (key, name) in new[] { ("forms", "OtherFormStraightAfterRefused"), ("silent5", "DiminishedFifthSilentUnderItsRootRefused"), ("openroot", "OpeningChordOnItsRoot"),
+            ("opencons", "OpeningConsonantMinimsForCrotchets"), ("opensixth", "OpeningSixthRefusedShare"), ("openpass", "OpeningPassingDissonanceRefusedShare"),
+            ("openlow", "OpeningLowestVoiceOtherDegreePrice"), ("openlow5", "OpeningLowestVoiceFifthPriceShare"), ("openlow4", "OpeningLowestVoiceFourthPriceShare") })
+            if (C188Value(key, double.NaN) is var given && !double.IsNaN(given)) JointVoiceSearchEngine.ProbeOpeningAndForms[name] = given;
+        JointVoiceSearchEngine.ProbeOpeningOfPlannedNotesToo = c188.Contains("openplanned");
         // "nolook": the note before a formula's note is not judged by whether that note can follow it.
         JointVoiceSearchEngine.ProbeFormulaLookAheadOff = c188.Contains("nolook");
         LineRefusalRules.ProbeTwoLeapsOneWayAllowed =
@@ -1096,7 +1125,7 @@ public class SilentFrameProbe
                         // name ... that is confusing"): the saved file's name without its ending,
                         // which is the composition's name too; "{seed}" stands for the seed.
                         string saveName = Environment.GetEnvironmentVariable("SILENT_FRAME_SAVE_NAME") is { Length: > 0 } asked
-                            ? asked.Replace("{seed}", seed.ToString())
+                            ? asked.Replace("{seed}", seed.ToString()).Replace("{mode}", modeText)
                             : modeList is not null ? $"{appTechnique} {modeText} seed {seed}" : $"{appTechnique} seed {seed}";
                         appResult.Assembled.Composition.Title = saveName;
                         // The stored initialization snapshot holds the title a second time.

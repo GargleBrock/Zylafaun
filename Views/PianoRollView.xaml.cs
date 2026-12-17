@@ -3685,18 +3685,8 @@ namespace Zylafaun.Views
                         "EditHistory", "Nothing to redo.");
                     e.Handled = true;
                 }
-                // D384 seventh amendment (2026-12-07): Ctrl+C does what the right-click menu's
-                // Copy does on the selection — a group goes into the copy box. Where text is
-                // being typed, Ctrl+C copies the text, as everywhere.
-                else if (e.Key == InputKey.C && Keyboard.Modifiers == ModifierKeys.Control
-                         && Keyboard.FocusedElement is not System.Windows.Controls.Primitives.TextBoxBase
-                         && Keyboard.FocusedElement is not PasswordBox)
-                {
-                    bool copied = false;
-                    foreach (var lane in FindVisualChildren<NoteChannelLane>(this).Where(l => l.HasSelection).ToList())
-                        copied |= lane.CopySelectionByKey();
-                    if (copied) e.Handled = true;
-                }
+                // Ctrl+C and Ctrl+V (D384 seventh and ninth amendments) are heard from the
+                // window by RollCopyKeys, which calls CopySelectionByKey and PasteCopyByKey.
             }
 
             // Arrow keys: a NoteChannelLane scrubs the roll and marks the key handled.

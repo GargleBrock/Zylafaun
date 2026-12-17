@@ -1365,6 +1365,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                             : "another cause");
                     }
                 }
+            // Ruling C188 eleventh amendment: notes struck at a cadence's arrival that could be held over
+            // it are held, in the finished music. What a continuation keeps is the music before this.
+            var keptBeforeHolding = _formulaPhrase is not null ? TryKeptVoices(EmitVoices()) : null;
+            HoldNotesOverArrivals();
             var solved = EmitVoices();
             // Test tap (2026-12-08, his finding that the pieces hold no full cadence): what
             // became of each phrase's cadence plan in the finished search.
@@ -1425,7 +1429,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // C123) so the search can go on from an approved stretch exactly, and
             // names the given note it stopped at when a stretch bound it.
             return new JointVoiceSearchSuccess(solved, BuildDiagnostics(),
-                KeptVoices: TryKeptVoices(solved),
+                KeptVoices: keptBeforeHolding ?? TryKeptVoices(solved),
                 WrittenUntilGivenIndex: _stopColumn < _columns.Length ? _req.WriteUntilGivenIndex : -1);
         }
 
@@ -3054,6 +3058,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             _diminishedRootRises = _req.SonorityProfile?.DiminishedRootRisesPreference ?? 0.0;
             _diminishedOverDescending = _req.SonorityProfile?.DiminishedOverDescendingLowestPreference ?? 0.0;
             _diminishedOverStanding = _req.SonorityProfile?.DiminishedOverStandingLowestPrice ?? 0.0;
+            ReadOpeningAndForms();
 
             // ── The seam plans' bridge pins (C34 item 1) ──
             // A bridge carries a voice's planned cadence close across the
@@ -10497,6 +10502,20 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// in 100, the program 24).</summary>
         internal static double NoFifthAtTheCadenceArrivalRefusedShare = 0.4;
 
+        /// <summary>Ruling C188 twelfth amendment (2026-12-16, his "both of these need to be
+        /// brought within tolerance"): the lowest voice standing on the fifth, the share of the
+        /// cadences at which a voice no formula governs is refused two moves Palestrina's voices
+        /// all but never make there: from the FIFTH to the fifth in another octave (he: none; the
+        /// program 4.7 in 100 cadences), and from the SECOND to the fifth where the other voice
+        /// stood on the fifth, so that the two change places. Every move away from the fifth
+        /// refused at 0.8 left 66 of 96 pieces; a price in the ranking changed nothing.
+        /// [DESIGNER] fitted.</summary>
+        internal static double PlacesChangedAtTheCadenceArrivalRefusedShare = 1.0;
+
+        /// <summary>The judgment itself: degrees in semitones above the goal's note.</summary>
+        internal static bool ChangesPlacesAtTheArrival(int before, int semitonesMoved, int at, int? otherBefore)
+            => before == 7 ? at == 7 && semitonesMoved != 0 : before == 2 && at == 7 && otherBefore == 7;
+
         /// <summary>What the arrival of a cadence makes of a candidate that sounds at it: the
         /// name of the rule that refuses it (see
         /// <see cref="SixthAtTheCadenceArrivalRefusedShare"/> and the three after it), or
@@ -10513,6 +10532,23 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (when >= _columns.Length || _columns[when].Start != tone.End) continue;
                 int goal = Pc(tone.Pitch + 1);
                 if (WrittenPitchAt(st, tone.Slot, when) is int risen && Pc(risen) != goal) continue;
+                if (PlacesChangedAtTheCadenceArrivalRefusedShare > 0 && candStart == tone.End && when > 0 && Pc(pitch - goal) == 7
+                    && WrittenPitchAt(st, slot, when - 1) is int ownBefore && Pc(ownBefore - goal) is 2 or 7
+                    && CadenceRoll(_req.Seed, _columns[when].GivenIndex + 900007) < PlacesChangedAtTheCadenceArrivalRefusedShare)
+                {
+                    int? lowestBefore = null, otherBefore = null;
+                    for (int v = 0; v < _req.FreeSlots.Count; v++)
+                    {
+                        if (v == slot || v == tone.Slot) continue;
+                        int? degreeBefore = (WrittenPitchAt(st, v, when - 1)
+                            ?? (IsWrittenAt(st, v, _columns[when - 1].Start) ? null : PlannedCadenceToneAt(v, tone.End - 1))) is int theirsBefore
+                            ? Pc(theirsBefore - goal) : null;
+                        if (_registerRank[v] == MaxRegisterRank()) { lowestBefore = degreeBefore; continue; }
+                        otherBefore = degreeBefore;
+                    }
+                    if (lowestBefore == 7 && ChangesPlacesAtTheArrival(Pc(ownBefore - goal), pitch - ownBefore, Pc(pitch - goal), otherBefore))
+                        return "places-changed-at-the-cadence-arrival";
+                }
                 int degree = Pc(pitch - goal);
                 bool third = degree is 3 or 4, sixth = degree is 8 or 9;
                 if (!third && !sixth && degree != 0 && degree != 7) continue;
@@ -12332,7 +12368,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     { Count("not-a-note-of-the-cadence-chord"); detail?.Add(new RefusedPitch(pitch, "not-a-note-of-the-cadence-chord")); continue; }
                     if (_chordSecondDoubled && formulaChordRules)
                     { Count("second-doubled-under-sharpened-note"); detail?.Add(new RefusedPitch(pitch, "second-doubled-under-sharpened-note")); continue; }
-                    if (formulaChordRules && (SixthAtTheCadenceArrivalRefusedShare > 0 || ThirdDoubledAtTheCadenceArrivalRefusedShare > 0
+                    if (formulaChordRules && (PlacesChangedAtTheCadenceArrivalRefusedShare > 0 || SixthAtTheCadenceArrivalRefusedShare > 0 || ThirdDoubledAtTheCadenceArrivalRefusedShare > 0
                             || FifthDoubledAtTheCadenceArrivalRefusedShare > 0 || NoFifthAtTheCadenceArrivalRefusedShare > 0)
                         && CadenceArrivalRefusal(st, slot, pitch, candStart, candEnd) is string arrivalRefusal)
                     { Count(arrivalRefusal); detail?.Add(new RefusedPitch(pitch, arrivalRefusal)); continue; }
@@ -12834,6 +12870,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     rank += CloseOnFinal(slot, pitch, col, violations: null);
                     rank += CadenceSemitoneArrival(slot, pitch, col, others, ownPrev, violations: null);
                     rank += CrossRelation(pitch, others, violations: null);
+                    rank += OpeningLowestVoicePrice(st, slot, col, pitch);
                     rank += RunDiscipline(slot, pitch, col, runCtx, ownPrev, ownPrevPrev, violations: null);
                 }
                 else
@@ -12855,6 +12892,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     Term(CloseOnFinal(slot, pitch, col, violations: null), "engine: close-on-final");
                     Term(CadenceSemitoneArrival(slot, pitch, col, others, ownPrev, violations: null), "engine: cadence-semitone-arrival");
                     Term(CrossRelation(pitch, others, violations: null), "engine: cross-relation");
+                    Term(OpeningLowestVoicePrice(st, slot, col, pitch), "style: the lowest voice begins on another degree");
                     Term(RunDiscipline(slot, pitch, col, runCtx, ownPrev, ownPrevPrev, violations: null), "engine: run-discipline");
                     parts.Add((0, $"#judged-pairs={judged.Count}"));
                     if (PairProbeLabel(slot, col, pitch, others) is string pairLabel)
@@ -14242,6 +14280,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 {
                     Count(rootRefusal);
                     st.ScratchPlacement.Add(new RefusedPitch(pitch, rootRefusal));
+                    if (holdTapHere) HeldTapAt(slot, _columns[col].GivenIndex + 1, holdTapWho + "at placement, refused by " + st.ScratchPlacement[^1].Reason);
+                    if (noteCrotchets > 0) RevertNoteLength(slot, col, noteMarks);
+                    continue;
+                }
+                // Ruling C190 (2026-12-16): the other form straight after, the fifth of a
+                // diminished triad falling silent, the weak opening.
+                if (!fixedKept
+                    && OpeningAndFormsRefusal(st, local, col, pitch, placedLen,
+                        planned: (PinActive(slot, col, out int plannedTone) && plannedTone == pitch) || (ImitationPinActive(slot, col, out int subjectTone) && subjectTone == pitch)) is string openingRefusal)
+                {
+                    Count(openingRefusal);
+                    st.ScratchPlacement.Add(new RefusedPitch(pitch, openingRefusal));
                     if (holdTapHere) HeldTapAt(slot, _columns[col].GivenIndex + 1, holdTapWho + "at placement, refused by " + st.ScratchPlacement[^1].Reason);
                     if (noteCrotchets > 0) RevertNoteLength(slot, col, noteMarks);
                     continue;

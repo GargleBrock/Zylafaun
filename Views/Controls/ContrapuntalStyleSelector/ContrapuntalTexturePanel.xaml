@@ -287,7 +287,8 @@
                         HorizontalAlignment="Left" Click="ClearTimeline_Click"
                         help:ElementExplanation.Label="Clear"
                         help:ElementExplanation.Text="Removes every texture from the timeline."
-                        ToolTip="Remove every texture from the timeline"/>
+                        help:HelpCard.Title="Clear"
+                        help:HelpCard.Text="Removes every texture from the timeline."/>
             </Border>
         </Grid>
     </Border>

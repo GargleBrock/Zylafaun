@@ -93,7 +93,10 @@ namespace Zylafaun.Services.Composing
         // each named by the time its melody's first note is struck, in the technique's search
         // time (PhraseOpeningInLongEvenNotes.MelodyStart, as
         // ByLengthPitchTogetherWriting.PhraseOpeningsOf reports it). Null or empty = none.
-        IReadOnlyList<long>? ChordalBlockOpenings = null)
+        IReadOnlyList<long>? ChordalBlockOpenings = null,
+        // Ruling C190 (2026-12-16): music sounds in the score in the bar before the span, so the
+        // passage is no opening and the style's rules for one are not applied.
+        bool FollowsOtherMusic = false)
     {
         /// <summary>The default modal home, D Dorian on D4, asked for when no caller names a mode.</summary>
         public static ModeContext DefaultModalHome { get; } = new(

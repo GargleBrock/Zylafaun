@@ -24,8 +24,8 @@ instead, see "To load an installed idiom" below. Pick the base idiom in the
 Modal idiom needs no [mode](glossary:modal-mode-modality-church-mode) here; its mode is given in
 the Sketch.
 
-**5.** Pick a [style](glossary:style-period-school) in the **Style** list. Free Chromaticism has
-no styles: leave the list empty. An entry marked ▸ is a style category: click
+**5.** Pick a [style](glossary:style-period-school) in the **Style** list. An idiom is installed only
+with its style. Free Chromaticism has no styles: leave the list empty. An entry marked ▸ is a style category: click
 it, and a second list opens beside it with the category's styles. Late
 Renaissance polyphony is one; pick [Palestrina](glossary:palestrina) in its list. The style
 picked is shown in the Style box. A greyed style cannot be picked yet.
@@ -47,9 +47,13 @@ the window, the idiom's name now stands under its weight bar, and its ID button
 is enabled. The idiom is also recorded under its name in the Idioms lane of
 System Assets, in the Assets panel.
 
-If System Assets already holds a different idiom of that name, a box asks
-whether to replace it. Press **Replace It**, or **Keep the Old One**; the idiom
-is installed in the composition either way.
+If System Assets already holds a different idiom of that name, a box asks first.
+Press **Replace It** to put this idiom there in place of the old one and install
+it. Press **Change the Name** to go back to the Name box; nothing is installed.
+
+**Save and Continue**, at the foot of the Composition Initialization window,
+stays greyed until the composition has an idiom installed with its style, or an
+installed idiom is loaded in this bar (see below).
 
 ## To load an installed idiom
 
@@ -59,21 +63,24 @@ another composition.
 **1.** Press the Idiom button to open this bar on a new idiom, as in step 1 above.
 
 **2.** Select **Load Installed Idiom**, between the Idiom ID lane and the Idiom
-list. The Assets panel comes forward with its Idioms lane open, the last lane
-under System Assets. A strip at the top of the panel says an asset is being
-chosen; its **Cancel** ends the choice.
+list. The **Idiom** list now holds the installed idioms, by name, and drops open.
+If something was already entered in the bar, a box asks first: **Empty the
+Bar**, or **Keep It**.
 
-**3.** Double-click an idiom in the Idioms lane. A copy of it is loaded into this
-bar: its name, idiom, style, weight and attributes. If something was already
-entered here, a box asks first: **Replace**, or **Keep It**.
+**3.** Pick an idiom in the list. A copy of it is loaded into this bar: its name,
+idiom, style, weight and attributes.
 
-**4.** To load a different one, click **Load Installed Idiom** again.
+**4.** To load a different one, pick it in the Idiom list. If you changed the
+loaded idiom here, a box asks first: **Replace**, or **Keep It**.
 
-**5.** Change what you wish, and press **Install**. The name must still differ
-from the names of the composition's other idioms.
+**5.** Press **Save and Continue** to install the loaded idiom and save the
+composition. If you change the loaded idiom here, it is a new idiom: press
+**Install** first. The name must still differ from the names of the
+composition's other idioms.
 
 To define an idiom from the beginning after all, select **Define New Idiom**. The
-loaded idiom is taken out of this bar; if you changed it here, a box asks first.
+Idiom list holds the base idioms again, and the loaded idiom is taken out of this
+bar; if you changed it here, a box asks first.
 
 ## To change an idiom
 
@@ -102,6 +109,7 @@ A message says why, and the bar stays open:
 - No name: type one in the **Name** box and press Install again.
 - A name another idiom of this composition has: change it and press Install again.
 - No idiom picked: pick one in the **Idiom** list and press Install again.
+- No style picked: pick one in the **Style** list and press Install again.
 
 ## To start over
 

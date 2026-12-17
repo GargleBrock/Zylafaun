@@ -897,8 +897,9 @@ namespace Zylafaun.Tests
             view.ShowEventMenuFromAnotherSurface(view, NoteAt(1, 1, 0), null);
             var noteMenu = OpenMenu();
             Assert.NotNull(noteMenu);
-            // D141 sixth amendment and D584 (2026-12-15): the mark and Empty the Channel.
-            Assert.Equal(new[] { "Copy", "Delete Note", "Mark as Set by User", "Empty the Channel", "Channel Properties" },
+            // D141 sixth amendment and D584 (2026-12-15): the mark and Empty the Channel;
+            // D587 (2026-12-16): Select All Events in Channel just below the mark.
+            Assert.Equal(new[] { "Copy", "Delete Note", "Mark as Set by User", "Select All Events in Channel", "Empty the Channel", "Channel Properties" },
                 Headers(noteMenu!));
             noteMenu!.IsOpen = false;
             Pump(100);

@@ -131,6 +131,8 @@ namespace Zylafaun
             // D579: Space and Ctrl answered by what is under the pointer, whichever window has
             // the keyboard.
             Views.Controls.PointerPlaceKeys.Register();
+            // D384 ninth amendment: Ctrl+C and Ctrl+V in the piano roll, heard the same way.
+            Views.Controls.RollCopyKeys.Register();
             // First amendment: the pointer brought back over the lanes or the score takes the
             // keyboard back from another program; a test copy never takes it (D417).
             if (!IsTestCopy) Views.Controls.PointerTakesKeyboard.Register(this);

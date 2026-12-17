@@ -96,6 +96,10 @@ public class TritoneRuleTests
         return new JointVoiceSearchEngine(policy).Solve(request);
     }
 
+    /// <summary>The same three voices for OpeningAndFormsTests (ruling C190); null where unsolved.</summary>
+    internal static JointVoiceSearchSuccess? SolveForOpening(SonorityProfile profile, long seed)
+        => Solve(profile, seed) as JointVoiceSearchSuccess;
+
     private sealed record Stretch(int Pitch, long Start, long End);
 
     /// <summary>One stretch for each run of one pitch with no rest inside.</summary>
@@ -224,7 +228,7 @@ public class TritoneRuleTests
     public void WithTheTwoRules_NoDiminishedTriadBeginsOnAStrongMinim_AndNoneOutlastsAMinim()
     {
         var shipped = new SonorityProfile(DiminishedTriadsAdmitted: true,
-            DiminishedOverDescendingLowestPreference: 2000, DiminishedOverStandingLowestPrice: -2000);
+            DiminishedOverDescendingLowestPreference: 2000, DiminishedOverStandingLowestPrice: -2000).WithoutTheOpeningRules(); // (C190: this small piece keeps its triads at the opening)
         var unruled = shipped with { DiminishedTriadsOffTheStrongMinim = false, DiminishedTriadsAMinimAtMost = false };
         int ruledTriads = 0, unruledBroken = 0;
         foreach (long seed in Seeds)
