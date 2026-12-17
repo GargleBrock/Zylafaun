@@ -33,14 +33,18 @@ imply. The work goes at the composer's level of detail, not the program's.
 
 **Simulating a style.** For the assistants to propose anything useful, they need a
 working model of an idiom's practice. For Renaissance polyphony that model is a
-simulation of Palestrina's style, and no more than that: an abstracted imitation, built
-from specific rules to produce the appropriate behaviour, close to the actual music. It
-does not reproduce Palestrina. To keep the simulation close, its rules are checked
-against measurements of Palestrina's Masses, mode by mode (how often a suspension
-resolves by step, where a phrase reaches its highest note, how voices enter in
-imitation, and many other figures), and adjusted where the generated music strays. Each
-idiom is modelled with the same machinery, chant first and then polyphony, so further
-idioms can be added the same way.
+simulation of Palestrina's style, and no more than that: an abstracted imitation, close
+to the actual music, that captures the style with heuristics and weighted preference
+rules. It does not reproduce Palestrina. Every preference rule is on a slider: when the
+Palestrina style is used, each slider's default is set for Palestrina, and every one of
+them can be set by the composer. Those defaults are checked against measurements of
+Palestrina's Masses, mode by mode (how often a suspension resolves by step, where a
+phrase reaches its highest note, how voices enter in imitation, and many other
+figures), and adjusted where the generated music strays. We expect the Palestrina
+model to give the complete scaffold, and much of the code, for the styles of Byrd and
+Lassus: the same machinery with their own defaults, and new rules where their practice
+departs from his. Each idiom is modelled this way, chant first and then polyphony, so
+further idioms can be added the same way.
 
 **Music you can see into.** Generation here is symbolic, a "glass box". Each result
 carries its derivation: what was asked for, which rules applied, what was judged and
