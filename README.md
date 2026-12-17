@@ -1,7 +1,7 @@
 # Zylafaun
 
 Zylafaun is a Windows program that aids the composer. Its aim is to give the human
-composer **complete aesthetic control, at whatever level of detail they wish to work**:
+composer **complete aesthetic control, at any chosen level of detail**:
 the form of a whole piece, the plan of a passage, the shape of one line, or a single note.
 
 Where the composer wants help, the program offers it. Assistants that know an idiom's
@@ -25,7 +25,8 @@ idioms not built on pitch) can be added without rebuilding the foundation.
 ## Why it exists
 
 **For the composer.** Music software tends to offer either the surface (entering notes
-one by one) or a machine that composes for you. Zylafaun is meant to remove that choice.
+one by one) or a machine that composes in the composer's place. Zylafaun is meant to
+remove that choice.
 A composer can sketch a form and let the assistants fill it in, then reach down to any
 passage, voice or note and change it, and every change made by hand is kept. Or the
 composer can move the other way, from notes written by hand up to the structure they
@@ -40,18 +41,17 @@ Palestrina style is used, each slider's default is set for Palestrina, and every
 them can be set by the composer. Those defaults are checked against measurements of
 Palestrina's Masses, mode by mode (how often a suspension resolves by step, where a
 phrase reaches its highest note, how voices enter in imitation, and many other
-figures), and adjusted where the generated music strays. We expect the Palestrina
-model to give the complete scaffold, and much of the code, for the styles of Byrd and
-Lassus: the same machinery with their own defaults, and new rules where their practice
-departs from his. Each idiom is modelled this way, chant first and then polyphony, so
-further idioms can be added the same way.
+figures), and adjusted where the generated music strays. The working assumption is
+that the Palestrina model gives the complete scaffold, and much of the code, for the
+styles of Byrd and Lassus: the same machinery with defaults set for each, and new rules
+where Byrd's or Lassus's practice departs from Palestrina's. Each idiom is modelled this
+way, chant first and then polyphony, so further idioms can be added the same way.
 
-**Music you can see into.** Generation here is symbolic, a "glass box". Each result
+**Music open to inspection.** Generation here is symbolic, a "glass box". Each result
 carries its derivation: what was asked for, which rules applied, what was judged and
 chosen. A curious musician can descend from an abstract plan to the sounding notes, or
 climb back up from the notes to what they were for. The author's hope is that this draws
-sharp young people into serious engagement with music. It is the tool he would have
-wanted when he was studying composition.
+sharp young people into serious engagement with music.
 
 The project is, and will stay, entirely open source (GPL 3).
 
@@ -88,10 +88,11 @@ These run through the whole program. The reasoning behind them is set out in
   where a rule, generator or hand edit applies.
 - **Deep structure made visible.** Beneath the audible surface lies the scaffolding of
   music theory: phrases, functions, clausulae, motivic relations. The program builds this
-  as one composition tree and lets you see it, walk it and regenerate parts of it.
+  as one composition tree, which can be viewed, explored level by level and regenerated
+  in part.
 - **The screen is the verification instrument.** Every drawing is meant to be a faithful
-  readout of the model underneath, so that what you see can be trusted as a check on what
-  the program has done.
+  readout of the model underneath, so that what is shown can be trusted as a check on
+  what the program has done.
 
 ---
 
@@ -110,7 +111,7 @@ These run through the whole program. The reasoning behind them is set out in
   beneath the notes. Click a node to go to the passage it governs.
 - **Blackboard** and **Inspector**: show the inference engine at work and keep a readable
   log of what it did.
-- **Palettes**: sets of buttons you design, for other windows to host.
+- **Palettes**: sets of buttons the composer designs, for other windows to host.
 
 ### Assistants: generators and studios (the Asset Creation menu)
 
@@ -139,7 +140,7 @@ can be edited by hand like anything else in the piece.
 
 - **Harmonic analyzer**: reads each sonority on its own terms. It finds the root by
   Hindemith's method and weighs the dissonance with a model (called Turbulence) whose
-  interval weights and profiles you can tune. Hindemith's method suits the modal idioms
+  interval weights and profiles can be tuned. Hindemith's method suits the modal idioms
   the program works in so far. Analyzers that read harmony in its tonal context will be
   added when the program reaches the tonal idioms.
 - **Harmonic Flow Analysis**: plots measures of harmonic motion under the piano roll, so
@@ -157,8 +158,8 @@ can be edited by hand like anything else in the piece.
 
 - Playback through **FluidSynth** with SoundFont instruments (two Aeolus organ stops are
   included), or through a hosted **CLAP** plugin instrument (Surge XT is supported today).
-- MIDI file import, which lets you choose how the file's tracks become voices and, where
-  the file's key signatures disagree, which key each voice is in; plus MIDI input and
+- MIDI file import, with a choice of how the file's tracks become voices and, where the
+  file's key signatures disagree, of which key each voice is in; plus MIDI input and
   output settings.
 - A simple built-in reverb.
 
@@ -188,7 +189,7 @@ musical terms and foreign words used across the program. The pages are in
 
 ## Building and running
 
-You need **Windows 10 or 11** and the **.NET 10 SDK**.
+Building and running need **Windows 10 or 11** and the **.NET 10 SDK**.
 
 ```powershell
 git clone https://github.com/GargleBrock/Zylafaun.git
@@ -211,7 +212,7 @@ dotnet test Tests/Zylafaun.Tests
 
 ---
 
-## Finding your way around the repository
+## Repository map
 
 The repository holds the program and also the full working record of its design.
 
