@@ -4,7 +4,7 @@
 
 Cantus is Latin for "song" or "chant." In medieval and Renaissance usage it names sung melody generally, and by extension the top or principal melodic voice of a polyphonic piece; it is also the root of compound terms such as cantus firmus and cantus planus (plainchant).
 
-**In Zylafaun:** The word almost always refers to the Cantus corpus: the collection of chant melodies drawn from the Cantus Index (cantusindex.org), encoded in Volpiano, that the chant generator searches and quotes. The Cantus Corpus Tools dialog assembles this corpus, its help page describes it, and the identifier vocabulary of the corpus machinery (the melody parser, the corpus store, the leap statistics) carries the Cantus name throughout.
+**In Zylafaun:** The word almost always refers to the Cantus corpus: chant melodies from the Cantus Index (cantusindex.org), encoded in Volpiano, which the chant generator searches and quotes. The Cantus Corpus Tools dialog assembles it; its help page describes it.
 
 **See also:** Cantus firmus / Cantus Firmus (C.F.) / Cauda, Corpus (Fitting / Query / Genre), Volpiano
 

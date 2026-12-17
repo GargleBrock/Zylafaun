@@ -6,7 +6,7 @@
 - Antiphonal performance (antiphony, from Greek antiphonos, "sounding against") is singing by two alternating half-choirs, as against responsorial performance, which alternates soloist and choir.
 - The Antiphonale Romanum is the Roman chant book containing the antiphons and other chants of the Office hours.
 
-**In Zylafaun:** Antiphon is a genre code in the Cantus corpus vocabulary, and Antiphonal is an assemblage template (Antiphon → Psalm Tone → Gloria Patri → Antiphon repeat) for populating a chant suite, with the constraint that the psalm tone match the antiphon's mode. The phrase palette of the structural timeline is built from functional phrase types within an antiphon — initial, medial, terminal, and connective roles, plus the Cauda terminal marker — each carrying entry and exit constraints per genre.
+**In Zylafaun:** Antiphonal is an assemblage (Antiphon, Psalm Tone, Gloria Patri, Antiphon repeat) that can fill a chant suite in the Diatonic Modal Monophony Studio; its psalm tone matches the antiphon's mode. The phrase palette of the structural timeline offers the phrase types of an antiphon: initial, medial, terminal and connective, and the Cauda.
 
 **See also:** Psalm / Psalmody / Psalm tone / Psalmodic, Differentia / Differentiae, Respons / Responsory / Responsorial / ZyResponsorialSection, Assemblage / AssemblageKind
 

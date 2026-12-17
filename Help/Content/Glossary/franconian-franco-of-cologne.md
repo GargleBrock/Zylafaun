@@ -9,10 +9,7 @@ rather than from a memorized rhythmic mode. Franconian rules also regulate where
 dissonance may fall: consonance at the beginning of each perfection, dissonance
 confined to the shorter values between.
 
-**In Zylafaun:** The Franconian interval table, read by the GrammarParser in the counterpoint
-machinery, applies that placement discipline for the thirteenth-century styles; the
-contrapuntal idiom style and style refinement help pages name it in the Ars antiqua
-station's description.
+**In Zylafaun:** Franconian is one of the tables in the Interval table list of the Counterpoint Agent Studio's Configure Style Refinement drawer, the table of the Ars antiqua style; the contrapuntal idiom style and style refinement help pages describe it.
 
 **See also:** Ars antiqua, Mensural / Mensuralist, Petronian, Consonance / Consonant / Dissonance / Dissonant
 

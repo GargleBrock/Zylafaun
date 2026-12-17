@@ -8,7 +8,7 @@ Three distinct terms:
 - Tonality is that system itself: the organization of pitch around a tonic through the major and minor keys and their functional chord relations, the common practice of roughly 1600 to 1900.
 - Tonic is the first scale degree of a key — the pitch (and the chord built on it) that serves as the center of resolution.
 
-**In Zylafaun:** The program deliberately reserves "tonal" for functional-harmonic behavior; the generative substrate is idiom-neutral, and the harmonic analyzer is built without assuming tonality. Tonic appears as a symbol in the ZySymbol vocabulary of the symbolic-inference machinery, where it specifies a root pitch as a MIDI note number.
+**In Zylafaun:** The program reserves "tonal" for functional harmony, and its Harmonic Analyzer does not assume tonality.
 
 **See also:** Common-practice tonality, Modal / Mode / Modality / Church mode, Key Signature / Tonic / Mode / Key, Leading tone / Subsemitonium
 

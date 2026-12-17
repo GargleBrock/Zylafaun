@@ -11,7 +11,7 @@ The sectional vocabulary of sonata form, the principal large form of the classic
 - **Coda** (Italian, "tail") — a closing section after the main form.
 - **Codetta** — the same closing function at small scale, ending a section rather than the movement.
 
-**In Zylafaun:** Sonata is one of the form templates in the Sketch view's template library, chosen from the sketch palette; the sketch palette's help describes its sections and their zone labels. The template supplies the sectional skeleton and proportions, not a key plan.
+**In Zylafaun:** Sonata is one of the form templates in the Sketch view's template library, chosen from the sketch palette; the sketch palette's help describes its sections and their labels. The template gives the sections and their proportions, not a key plan.
 
 **See also:** Form (Sonata, Binary, Rounded Binary, Ternary, Rondo, Arch, Bar Form, Strophic), Sonata / Binary / Rounded Binary / Ternary / Rondo / Arch / Bar Form (form templates), Section / Sectional, Reprise
 

@@ -8,7 +8,7 @@ Tenor (from Latin tenere, "to hold") names several distinct things:
 - In medieval and Renaissance polyphony: the voice that holds the pre-existing melody (the cantus firmus), around which the other voices are composed; the structural foundation voice of a motet or mass.
 - As a voice type and clef: the high adult male voice, and the C-clef placed on the fourth staff line.
 
-**In Zylafaun:** All three senses are in use. The reciting-tone sense runs through the chant machinery: Tenor is one of the six modal functions in the ductus catalog (the sustained structural pitch), the modal contract gives each mode its tenor degree, the register policy caps most phrase types one degree above the tenor, and the Solesmes Rhythm Tuning dialog has a "Cadence — tenor" broadening slider for reciting-tone resting points. The cantus-firmus sense appears in the counterpoint machinery and the Counterpoint Agent Studio. The clef sense appears as the Tenor option in the Voice Staff's clef list.
+**In Zylafaun:** The Solesmes Rhythm Tuning dialog has a "Cadence — tenor" slider that broadens the resting points on the reciting tone. The cantus-firmus sense appears in the Counterpoint Agent Studio, and the clef sense as the Tenor choice in the Voice Staff's clef list.
 
 **See also:** Reciting tone / Recitation / Reciting Tone Policy / Recitative, Tuba, Dominant, Cantus firmus / Cantus Firmus (C.F.) / Cauda, C-clef / Clef (Alto/Bass/Treble/Tenor/MezzoSoprano/Percussion/ClefType/ClefOption)
 

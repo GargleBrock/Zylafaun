@@ -6,7 +6,7 @@
 - **Point of imitation** — a passage, typically the opening of a phrase or text unit in Renaissance polyphony, in which the voices enter one after another stating the same subject, then dissolve into free counterpoint until the cadence.
 - **Subject** — the melodic material being imitated; in a fugue, the principal theme every voice states.
 
-**In Zylafaun:** Local to the Counterpoint Agent Studio: its imitation planner and its Cadence & Imitation Plans drawer carry these words; that studio's help explains the controls. The words name nothing elsewhere in the program.
+**In Zylafaun:** In the Counterpoint Agent Studio, the Cadence & Imitation Plans drawer uses these words; that studio's help explains the controls.
 
 **See also:** Vorimitation, Fugue (subject), Soggetto, Hexachord / Hexachordal transposition, Tonal answer
 

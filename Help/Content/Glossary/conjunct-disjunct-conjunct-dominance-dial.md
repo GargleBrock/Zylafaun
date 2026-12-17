@@ -4,7 +4,7 @@
 
 Conjunct motion is melodic movement by step — adjacent scale degrees; disjunct motion is movement by leap. Chant is predominantly conjunct, and the balance of steps against leaps is one of the basic descriptors of any melodic style.
 
-**In Zylafaun:** Local to the Diatonic Modal Monophony Studio: Conjunct dominance is a dial of the stochastic melodic walk, set in the Chant Suite Properties dialog, overridable in the Chant Unit Properties dialog, and carried by the Contour & Shape dialog as a stepwise-dominance override; those dialogs' help explains the control. The words name nothing elsewhere in the program.
+**In Zylafaun:** In the Diatonic Modal Monophony Studio, Conjunct dominance is set in the Chant Suite Properties dialog, can be overridden in the Chant Unit Properties dialog, and appears in the Contour & Shape dialog as a stepwise-dominance override; those dialogs' help explains the control.
 
 **See also:** Stepwise motion, Stochastic, Contour / Contour (melodic)
 

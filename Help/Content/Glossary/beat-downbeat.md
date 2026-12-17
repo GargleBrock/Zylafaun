@@ -4,7 +4,7 @@
 
 The beat is the unit of the metrical pulse: the regularly recurring time-point against which durations are measured, its value declared by the time signature's denominator and its grouping by the numerator. The downbeat is the first beat of the bar, the strongest position in the metrical hierarchy; the name is from the conductor's downward stroke.
 
-**In Zylafaun:** The meter accent system grades every grid position of the bar: the downbeat carries the highest accent level (8) and the other positions fall away level by level below it. The Accent Bars strip's readout names the targeted measure, position, and its offset from the downbeat, and the Voice Staff window draws its beat-level lines in the same accent-level colors, the barline itself standing for the downbeat level.
+**In Zylafaun:** The Rhythm Studio's Accent Bars strip grades every position of the bar, the downbeat highest; its readout names the measure, the position and its distance from the downbeat. The Voice Staff window colors its beat lines by the same levels.
 
 **See also:** Accent / Accent Level / Agogic Accent, Meter / Metric / Time Signature / Meter Map, Bar / Barline
 

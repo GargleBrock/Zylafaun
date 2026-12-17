@@ -16,7 +16,7 @@ The historical treatises and documents cited in the Sources section of the Contr
 - L'Artusi, overo Delle imperfettioni della moderna musica — Giovanni Maria Artusi, 1600. The Italian polemic against Monteverdi's dissonance treatment that provoked that distinction.
 - Gradus ad Parnassum — Johann Joseph Fux, 1725. The Latin species-counterpoint textbook whose method the program's Renaissance interval table implements.
 
-**In Zylafaun:** These titles appear in the Sources section (and the style descriptions) of the Contrapuntal idiom style help page, as the primary sources for the historical styles on the wheel.
+**In Zylafaun:** These titles appear in the Sources section and the style descriptions of the Contrapuntal idiom style help page, as the primary sources for the historical styles on the wheel.
 
 **See also:** Ars nova, Contenance angloise, Prima pratica / Seconda pratica / Stile antico, Fux (Gradus ad Parnassum), Enchiriadis (Musica enchiriadis / Scolica enchiriadis / vox organalis), Fifth species / First species / Species (counterpoint) / Species table
 

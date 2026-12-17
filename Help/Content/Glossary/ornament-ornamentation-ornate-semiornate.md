@@ -6,7 +6,7 @@ An ornament is a note or small figure added to decorate a structural tone — ne
 
 Ornate and SemiOrnate are Zylafaun's names for two of the three texture states of a chant phrase component, graded by information density: Recitative (maximum text delivery, minimal melodic motion), SemiOrnate (neumatic texture, two to four notes per syllable, balanced), and Ornate (melismatic texture, low text density, high melodic motion).
 
-**In Zylafaun:** Local to the Diatonic Modal Monophony Studio: the texture state is carried per phrase component on its structural timeline, and ornamentation settings appear in its Chant Unit Properties and Morphology Dimensions dialogs, among others; those surfaces' help explains the controls. In the machinery, the stochastic chant configuration holds ornament template and trigger settings for future neume grouping.
+**In Zylafaun:** In the Diatonic Modal Monophony Studio, each phrase component on the structural timeline has a texture state, and ornamentation settings appear in the Chant Unit Properties and Morphology Dimensions dialogs, among others; their help explains the controls.
 
 **See also:** Texture / TextureState / Texture (unit), Neume / Neumatic / Neumaticish / Neume-group, Melisma / Melismatic / Melismatic Intonation / Open Melisma / Extended Melisma / Free Melisma, Decoration / Decorated (tenor)
 

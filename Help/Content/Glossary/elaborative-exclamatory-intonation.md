@@ -13,7 +13,7 @@ These are members of Zylafaun's taxonomy of functional phrase types within an an
 - **Bridge** — connective: a short unit between medial phrases, without a clear recitation tone, resetting pitch for what follows. (Bridge here is the literal phrase name.)
 - **Iterative** — connective: repeats the melodic contour of a preceding phrase with different text.
 
-**In Zylafaun:** The phrase-kind vocabulary of the structural timeline in the Diatonic Modal Monophony Studio; the full taxonomy also holds Direct Recitation, Stable Recitation, Cadential, Melismatic Summary, and the Cauda terminal marker. It is the program's own model of antiphon phrase functions, informed by chant scholarship but not a standard scholarly nomenclature.
+**In Zylafaun:** These are phrase kinds on the structural timeline of the Diatonic Modal Monophony Studio, beside Direct Recitation, Stable Recitation, Cadential, Melismatic Summary and the Cauda. The set is the program's own model of antiphon phrase functions, informed by chant scholarship but not a standard scholarly naming.
 
 **See also:** Apodosis / Protasis, Antiphon / Antiphonal / Antiphony / Antiphonale Romanum, Differentia / Differentiae, Cantus firmus / Cantus Firmus (C.F.) / Cauda, Zone (Intonation / Recitation / Mediation / Termination)
 

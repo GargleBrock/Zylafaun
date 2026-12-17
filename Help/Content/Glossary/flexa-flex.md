@@ -8,9 +8,7 @@ recitation resumes; in neume nomenclature flexa also names the two-note descendi
 figure (the clivis). The common element is a brief bending of the line downward from a
 held tone.
 
-**In Zylafaun:** Local to the Diatonic Modal Monophony Studio: a melodic segment kind on
-its structural timeline, and identifier vocabulary in the chant generator's ductus and
-tenor-decoration machinery. The word names nothing elsewhere in the program.
+**In Zylafaun:** In the Diatonic Modal Monophony Studio, Flexa is a melodic segment kind on the structural timeline.
 
 **See also:** Reciting tone / Recitation / Reciting Tone Policy / Recitative, Clivis, Tenor, Psalm / Psalmody / Psalm tone / Psalmodic
 

@@ -9,7 +9,7 @@ Four cadence categories of functional-harmonic (tonal) music:
 - **Half cadence** — the phrase ends on the dominant chord itself: an open, unfinished stop.
 - **Phrygian half cadence** — in minor, the subdominant in first inversion moving to the dominant (iv6–V), the bass descending by semitone; named for the semitone approach that resembles the Phrygian mode's second degree falling to its final.
 
-**In Zylafaun:** These are cadence-type symbols in the program's closed symbol vocabulary, usable as the value of a cadence marker; the same vocabulary also holds the plagal cadence (IV–I). They belong to the symbolic-attribute machinery rather than to any one window.
+**In Zylafaun:** These cadence types, and the plagal cadence (IV–I), are values a cadence marker can carry.
 
 **See also:** Cadence / Cadential / Cadence Pattern / Cadential turn, Landini cadence, Double-leading-tone cadence, English cadence, Under-third cadence, Phrygian / Phrygian Dominant / Phrygian close / Phrygian Half Cadence
 

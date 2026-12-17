@@ -8,7 +8,7 @@ The structural vocabulary of the fourteenth-century motet, above all in the Ars 
 - Color is a repeating series of pitches, restated in the same voice. Here "color" is the literal medieval term, taken from rhetoric, not a figurative description.
 - Isorhythm (modern coinage, "equal rhythm") is the technique of laying the two cycles against each other. Because talea and color are typically of different lengths, each restatement of the pitch series meets the rhythmic pattern at a different phase, generating large-scale form from two small repeating units. Isorhythmic describes music built this way.
 
-**In Zylafaun:** The Ars nova entry of the Counterpoint Agent Studio's style catalog describes the technique, and its help page observes that the talea/color pair corresponds to this program's tree as a rhythm assignment near the root. The isorhythmic machinery itself is planned, not built: the Ars nova preset's notes record isorhythm and mensuration as future work.
+**In Zylafaun:** The Ars nova entry of the Counterpoint Agent Studio's style catalog describes the technique. Isorhythm itself is not yet built.
 
 **See also:** Ars nova, Motet, Tenor, Mensural / Mensuralist
 

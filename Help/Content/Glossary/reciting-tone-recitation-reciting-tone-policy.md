@@ -9,7 +9,7 @@ Four terms around one function:
 - **Reciting Tone Policy**: Zylafaun's name for the parameter set governing how recitation is realized in generated chant.
 - **Recitative**: in general usage, a speech-modeled style of vocal delivery; in Zylafaun the name of a texture state (see below).
 
-**In Zylafaun:** Local to the Diatonic Modal Monophony Studio: the Reciting Tone Policy has its own editor control there, and reciting-tone fields appear in its ModeProfile Editor, Chant Unit Properties, and Chant Suite Properties dialogs and in the structural timeline's phrase components; those surfaces' help explains the controls. Recitative names the densest-text texture state in the chant generator's texture vocabulary.
+**In Zylafaun:** In the Diatonic Modal Monophony Studio, the Reciting Tone Policy has its own control, and reciting-tone fields appear in the ModeProfile Editor, Chant Unit Properties and Chant Suite Properties dialogs and in the structural timeline's phrase components; their help explains the controls.
 
 **See also:** Tenor, Tuba, Dominant, Psalm / Psalmody / Psalm tone / Psalmodic, Texture / TextureState / Texture (unit), Final / Finalis
 

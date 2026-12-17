@@ -9,7 +9,7 @@ The realization vector sets how a chant node's words are made, between two ways:
 
 It is set on one slider running from the Stochastic end to the Centonization end; in between, the slider gives the share of words drawn from the store.
 
-**In Zylafaun:** Local to the Diatonic Modal Monophony Studio: the Realization Vector slider appears in its Chant Suite Properties, Chant Unit Properties, Phrase Properties and Word Editor dialogs, the most specific one set winning for each word; those dialogs' help explains the control. It replaced a three-point mixer whose third corner, Corpus Fitting, is retired. The term names nothing elsewhere in the program.
+**In Zylafaun:** In the Diatonic Modal Monophony Studio, the Realization Vector slider appears in the Chant Suite Properties, Chant Unit Properties, Phrase Properties and Word Editor dialogs; for each word the most specific setting applies. Those dialogs' help explains the control.
 
 **See also:** Stochastic, Centonization / Cento / CentoReference, Corpus (Fitting / Query / Genre), Greek letters (α, β, γ)
 

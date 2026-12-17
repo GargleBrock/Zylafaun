@@ -6,7 +6,7 @@ The maxima (Latin, "the greatest"; in English the large; in the thirteenth centu
 
 **Length:** eight whole notes where every level of the mensuration divides in two; more where a level divides in three.
 
-**In Zylafaun:** Not a written value: a note's written length in the program runs from the whole note to the 128th. The word names no note value anywhere in the program. (The maxima of the Extrema Map, a melody's high turning points, are another meaning of the word: see Extrema / Maxima / Minima.)
+**In Zylafaun:** Not a written value: a note's written length in the program runs from the whole note to the 128th. (The maxima of the Extrema Map, a melody's high turning points, are another meaning of the word: see Extrema / Maxima / Minima.)
 
 **See also:** Mensural / Mensuralist, Tempus / Prolation, Extrema / Maxima / Minima
 

@@ -4,7 +4,7 @@
 
 Credo (Latin, "I believe") is the first word, and hence the name, of the Nicene Creed as sung in the Mass — the third item of the Mass Ordinary, between the Gloria and the Sanctus. Its chant settings are largely syllabic, suited to the long prose text.
 
-**In Zylafaun:** One value of the internal repertory tag the corpus-fitting machinery uses when filtering the chant corpus by genre. The tag never appears on any program surface.
+**In Zylafaun:** Credo is the third unit of the Mass Ordinary (Cyclic) assemblage that can fill a chant suite in the Diatonic Modal Monophony Studio.
 
 **See also:** Kyrie / Kyrie eleison, Gloria / Gloria in Excelsis / Gloria Patri, Sanctus, Agnus Dei
 

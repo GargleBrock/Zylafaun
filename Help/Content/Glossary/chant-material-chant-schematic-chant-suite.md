@@ -12,7 +12,7 @@ The core structural vocabulary of the Diatonic Modal Monophony Studio, from the 
 - Chant Schematic: the realized melodic data of a segment — a list of scale degrees relative to the modal final, with optional per-note accent weights and structural flags, plus the mode and the final's pitch. It is the small, serializable record the generators produce and the processors turn into notes.
 - Chant Material: generated chant output packaged as detached material — meter, channels, and measures not yet belonging to any composition, importable into one later.
 
-**In Zylafaun:** These are the on-screen and machinery names of the Diatonic Modal Monophony Studio itself: the timeline shows Suite, Unit, Phrase, and Word nodes, each with its own properties dialog; the schematic and the detached material are the data records the generation pipeline passes between its stages.
+**In Zylafaun:** The structural timeline of the Diatonic Modal Monophony Studio shows Suite, Unit, Phrase and Word nodes, each with its own properties dialog.
 
 **See also:** Suite (Chant Suite), Word Provenance (Generated / Repeat / Contrafactum / User), Realization Vector
 

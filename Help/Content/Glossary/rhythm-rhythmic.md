@@ -4,7 +4,7 @@
 
 Rhythm is the organization of music in time: the pattern of durations, onsets, and accents by which events are grouped and measured. The adjective rhythmic describes anything belonging to that dimension, as against the pitch dimension.
 
-**In Zylafaun:** The word runs through the whole program. The chant machinery's rhythm design is the clearest statement of the program's position: every rhythmic value of generated chant is generated under settings, never extracted from the sources (the corpus notation carries no durations), and the competing rhythm methods — Solesmes, semiological, and the pseudo-metric method after the historical mensuralist school — are interchangeable timing functions applied over one unchanged duration-free skeleton. Rhythm can also be entered directly from the rhythm keypad.
+**In Zylafaun:** Every rhythmic value of generated chant comes from the settings, never from the sources, whose notation carries no durations; the three chant rhythm approaches are Solesmes, Semiological and Pseudo-metric. Rhythm can also be entered directly from the rhythm keypad.
 
 **See also:** Skeleton (rhythmic), Meter / Metric / Time Signature / Meter Map, Solesmes, Mensural / Mensuralist, Semiological / Semiology / Semiologist (Cardine method), Periodicity / Resultant rhythm / Resultant (rhythm)
 

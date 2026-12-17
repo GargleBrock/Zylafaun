@@ -6,8 +6,8 @@ Latin, "invention" or "finding". In classical rhetoric, inventio is the first of
 
 **In Zylafaun:** Two related uses, both meaning free invention as against a given formula:
 
-- In the Sketch view, Inventio is one of the two palettes of the palette lane (the other is Form Templates), for building a form freely instead of loading a ready-made template; the Sketch help explains the palette's controls.
-- On the chant structural timeline, Inventio is a melodic segment kind: free melodic invention with neutral stochastic direction, preserving whatever ending the generator produces. It also appears among the phrase properties in the chant unit and phrase dialogs.
+- In the Sketch view, Inventio is one of the two palettes of the palette lane (the other is Form Templates), for building a form freely instead of loading a template; the Sketch help explains its controls.
+- On the chant structural timeline, Inventio is a melodic segment kind: free melodic invention. It also appears among the phrase properties in the chant unit and phrase dialogs.
 
 **See also:** Elaboration (Cell Elaboration), Ductus, Form (Sonata, Binary, Rounded Binary, Ternary, Rondo, Arch, Bar Form, Strophic)
 

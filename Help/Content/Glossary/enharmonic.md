@@ -4,7 +4,7 @@
 
 Two notes are enharmonic (enharmonically equivalent) when they are spelled differently but, in equal temperament, sound the same pitch — G-sharp and A-flat, or F-sharp and G-flat. The distinction of spelling still carries meaning: which name a pitch takes says what interval and what function it is heard as. (The word also names one of the three genera of ancient Greek theory, a historical sense not in play here.)
 
-**In Zylafaun:** Two uses. The harmonic analysis machinery's root finder has an enharmonic-thirds option among the parameter drawers of the Harmonic Analyzer Studio — whether enharmonically equivalent spellings are counted as thirds when ranking candidate roots. And the grand-staff chord display must choose one spelling for each sounding pitch when it draws note heads and accidentals.
+**In Zylafaun:** The Harmonic Analyzer Studio has an enharmonic-thirds option among its root-finder settings: whether enharmonically equivalent spellings count as thirds when roots are ranked.
 
 **See also:** Accidental (Flat / Sharp / Natural / DoubleFlat / DoubleSharp), Root / Root finder / Root Position / Root strength, Interval / Interval class
 

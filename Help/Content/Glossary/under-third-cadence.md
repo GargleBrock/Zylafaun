@@ -4,7 +4,7 @@
 
 The under-third cadence is the cadential figure in which the upper voice, instead of moving directly from the seventh degree up to the final, first steps down to the sixth degree and then leaps up a third to the final (7–6–1). It is characteristic of the Italian fourteenth century, appearing constantly in Francesco Landini, after whom modern writers name it the Landini cadence.
 
-**In Zylafaun:** Described on the Contrapuntal idiom style help page under Trecento polyphony. The figure has no license of its own in the counterpoint engine yet; the page records that as an open item.
+**In Zylafaun:** Described on the Contrapuntal idiom style help page under Trecento polyphony; the program has no license of its own for the figure yet.
 
 **See also:** Landini cadence, Trecento, Cadence / Cadential / Cadence Pattern / Cadential turn
 

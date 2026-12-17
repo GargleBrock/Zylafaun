@@ -4,7 +4,7 @@
 
 German Leitmotiv, "leading motive". A short, recognizable musical idea associated with a particular person, object, or idea in a dramatic work, restated and transformed so that it follows its referent through the work. The term is attached above all to Wagner's music dramas, where it was popularized by his commentators rather than coined by Wagner himself.
 
-**In Zylafaun:** Leitmotifs is one of the four fixed, ordered sub-folders of the Musica Semina top-level asset folder, alongside Motifs, Rows, and Idée Fixe. The sub-folders are not user-created, not renamable, and not removable.
+**In Zylafaun:** Leitmotifs is one of the four fixed sub-folders of the Musica Semina asset folder, beside Motifs, Rows and Idée Fixe. The sub-folders cannot be renamed or removed, and no others can be added.
 
 **See also:** Musica Semina, Idée Fixe, Motif / Motive / Motifs / Motivic
 

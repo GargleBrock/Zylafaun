@@ -9,9 +9,7 @@ the period. Its marks are equal-voiced texture, points of imitation carried thro
 voices, and controlled dissonance treatment; it is the direct ancestor of the strict
 style later codified from Palestrina.
 
-**In Zylafaun:** A style preset in the Counterpoint Agent Studio and a station on the
-style timeline, with its own settings and texture applicability; the contrapuntal idiom
-style help page places it in the historical sequence the styles follow.
+**In Zylafaun:** A style preset in the Counterpoint Agent Studio and a station on its style timeline; the contrapuntal idiom style help page places it in the historical sequence.
 
 **See also:** Gombert–Willaert / Josquin / Ockeghem / Palestrina / Byrd, Imitation / Point of imitation / Subject (fugal/imitative), Contenance angloise, Burgundian (Du Fay) / Fauxbourdon / Faburden
 

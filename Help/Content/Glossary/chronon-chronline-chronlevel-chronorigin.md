@@ -10,7 +10,7 @@ The vocabulary of Zylafaun's time model. The name Chronon is borrowed from physi
 - ChronLevel: a ChronLine's rank in the division hierarchy — Fine (sub-measure, beat level), Measure (the barline level), or Coarse (phrase, section, hypermeasure).
 - ChronOrigin: how a ChronLine came to exist — Authored (hand-placed or imported, stable across meter changes, hand-editable) or Derived (regenerated from a meter, replaced when the meter changes).
 
-**In Zylafaun:** This is the foundation of the whole time model: the piano roll, the playback machinery, the event properties, and the marker lanes all measure in chronons, and every barline, marker, and span in a channel's event stream is a ChronLine with a level and an origin.
+**In Zylafaun:** The program measures time in chronons: the piano roll, the event properties and the marker lanes all count in them.
 
 **See also:** Bar / Barline, Span / Span marker, Tempo / BPM / Tempo Map
 

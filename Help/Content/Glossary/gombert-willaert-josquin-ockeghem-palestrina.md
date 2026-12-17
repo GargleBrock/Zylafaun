@@ -10,7 +10,7 @@ Renaissance composers whose names stand for generations of polyphonic style:
 - **Palestrina** (Giovanni Pierluigi da Palestrina, 1525 or 1526–1594) — the Roman school and the classical model of sixteenth-century vocal polyphony, later codified by counterpoint teaching.
 - **Byrd** (William Byrd, c. 1540–1623) — English Tudor polyphony, combining the imitative technique with English sonority and cross-relations.
 
-**In Zylafaun:** Local to the Counterpoint Agent Studio: these names label stations on its style timeline; that studio's help explains the style choices. They name nothing elsewhere in the program.
+**In Zylafaun:** In the Counterpoint Agent Studio, these names label stations on the style timeline; that studio's help explains the style choices.
 
 **See also:** Franco-Flemish, Josquin, Palestrina, Roman school / Venetian school / Trecento, Stile antico
 

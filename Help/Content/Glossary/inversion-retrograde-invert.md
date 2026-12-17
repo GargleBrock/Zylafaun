@@ -6,7 +6,7 @@
 - Retrograde: stating a line's pitches in reverse order, last note first. Also one of the four row forms.
 - Inversion (harmonic): an arrangement of a chord in which a tone other than the root is the lowest sounding note.
 
-**In Zylafaun:** In the 12 Tone Row Studio, two buttons act on the group locked blue in the piano roll, one inverting it and one retrograding it; that studio's help and the buttons' tooltips explain them. The harmonic analyzer names a chord from its computed root whatever the arrangement; a comment in its classification code marks chord-inversion naming as still to be dealt with.
+**In Zylafaun:** In the 12 Tone Row Studio, two buttons act on the group locked blue in the piano roll, one inverting it and one retrograding it; that studio's help and the buttons' tooltips explain them.
 
 **See also:** Retrograde, Tone Row / Twelve Tone / Twelve-Tone / Series / Dodecaphonic / Rows, Matrix (12x12), Root / Root finder / Root Position / Root strength
 

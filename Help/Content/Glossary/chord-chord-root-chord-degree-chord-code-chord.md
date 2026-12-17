@@ -8,7 +8,7 @@
 - The chord name is the conventional label (for example C major, Am7) combining root and quality.
 - The chord tones are the member pitches of the chord; a non-chord tone is a sounding pitch that does not belong to the prevailing chord and is explained melodically (passing tone, neighbor, suspension, and the rest).
 
-**In Zylafaun:** This vocabulary belongs to the harmonic analysis machinery. The Harmonic Analyzer Studio and the Chord at the cursor window show the chord name, the root found by the Hindemith method and by stacked thirds, the notes in root position, and the interval chord code — the analyzer's interval-content encoding of the sonority. The analyzer's readouts and the piano roll's harmony displays use the same terms.
+**In Zylafaun:** The Harmonic Analyzer Studio and the Chord at the cursor window show the chord name, the root found by the Hindemith method and by stacked thirds, the notes in root position, and the interval chord code, which encodes the chord's interval content.
 
 **See also:** Root / Root finder / Root Position / Root strength, Hindemith, Stacked Thirds / Tertian, Neighbor Tone / Passing Tone / Anticipation / Neighbour tone
 

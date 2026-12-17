@@ -6,7 +6,7 @@ An interval table is a style's sorting of the intervals, sounding together, into
 
 Zylafaun holds four tables. **Renaissance**: unison, octave and fifth perfect; thirds and sixths imperfect; seconds, the fourth, the tritone and sevenths dissonant. **Medieval**: the same, with the fourth a perfect consonance. **Franconian**: unison, octave, fourth and fifth perfect; the thirds imperfect; the sixths dissonant with the seconds, the tritone and the sevenths. **Enchiriadis**: unison, octave, fourth and fifth perfect; every other interval dissonant.
 
-**In Zylafaun:** The Interval table list stands in the Configure Style Refinement drawer of the Counterpoint Agent Studio, under the Dissonance method list. Choosing a style on the style timeline seeds it with the style's own table: Enchiriadis for Early organum; Medieval for Aquitanian, Notre Dame and Trecento polyphony; Franconian for Ars antiqua; Renaissance for the styles from Ars nova to the Roman school. Until 2026-11-20 the help pages called it the sonority table, and each table was bound to a dissonance method of its own.
+**In Zylafaun:** The Interval table list stands in the Configure Style Refinement drawer of the Counterpoint Agent Studio, under the Dissonance method list. Choosing a style on the style timeline sets it to the style's own table: Enchiriadis for Early organum; Medieval for Aquitanian, Notre Dame and Trecento polyphony; Franconian for Ars antiqua; Renaissance for the styles from Ars nova to the Roman school.
 
 **See also:** GrammarParser, SimpleLookup, Consonance / Consonant / Dissonance / Dissonant, Sonority / Sonority (table), Enchiriadis (Musica enchiriadis / Scolica enchiriadis / vox organalis), Franconian (Franco of Cologne), Style (period/school)
 

@@ -4,7 +4,7 @@
 
 A slur is the curved line drawn over or under a group of notes of different pitches, directing that they be performed connected (legato); in vocal music it also shows that the notes belong to one syllable. It is distinct from the tie, which joins two notes of the same pitch into a single duration, and from the phrase mark, a longer slur-shaped line marking a phrase.
 
-**In Zylafaun:** A marker kind on the piano roll: in channel mode the keypad places a slur marker, defined in the marker design as a phrase-structural span local to its voice. The voice staff notation display does not yet draw slurs (ties are drawn as arcs; beams and slurs are listed among the features still to come). Slur is also a name in the ZySymbol identifier vocabulary inside the analysis machinery.
+**In Zylafaun:** A marker on the piano roll: in channel mode the keypad places a slur marker. The Voice Staff does not draw slurs yet; it draws ties as arcs.
 
 **See also:** Tie, Phrase, Articulation
 

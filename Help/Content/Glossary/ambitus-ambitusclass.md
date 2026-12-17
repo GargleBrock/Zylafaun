@@ -8,11 +8,7 @@ modes the ambitus is one of the criteria, with the final and the reciting tone, 
 a chant is assigned to a mode; an authentic mode runs roughly from its final up an
 octave, a plagal mode from a fourth below its final.
 
-**In Zylafaun:** A dimension throughout the chant machinery: the chant generators plan
-and score melodies against an ambitus (AmbitusFloor and AmbitusCeiling bounds), it is one
-of the ten dimensions of the melodic morphology profile, and it appears as a named
-control in the Diatonic Modal Monophony Studio, the Mode & Mode Framework drop bar, and the
-structural timeline.
+**In Zylafaun:** Ambitus appears as a named control in the Diatonic Modal Monophony Studio, in its Mode & Mode Framework drop bar and on its structural timeline.
 
 **See also:** Final / Finalis, Authentic (mode) / Plagal, Tessitura
 

@@ -10,7 +10,7 @@ In Zylafaun an idiom is the foundational description of event organization, repl
 
 The compound names are parts of the same model: **IdiomScope** and **IdiomSelection** are stubs for future multi-idiom routing (one active idiom per composition today); **IdiomOrdering** and **IdiomResolver** order and resolve idioms in the model; an **Idiom Resource** is the stored form an idiom takes among a composition's resources; the harmonic analyzer's **Idiom Context** carries the idiom facts analysis needs.
 
-**In Zylafaun:** The Composition Definition / Initialization dialog's idiom lane holds three idiom slots labeled α, β, γ with a weight bar per slot; an idiom plus attributes makes a style; Diatonic Modal and Modal Counterpoint are idiom names, and the help pages on the main window, composition idiom attributes, and contrapuntal idiom and style describe the model in use.
+**In Zylafaun:** The Composition Definition / Initialization dialog's idiom lane holds three idiom slots labeled α, β and γ, each with a weight bar. An idiom plus attributes makes a style; Diatonic Modal and Modal Counterpoint are idiom names. The help pages on the main window, composition idiom attributes, and contrapuntal idiom and style describe the model.
 
 **See also:** Greek letters (α, β, γ), Syntax (pitch-organization systems), Pitch Class / Pitch Class Set (PCS) / Pitch-class set
 

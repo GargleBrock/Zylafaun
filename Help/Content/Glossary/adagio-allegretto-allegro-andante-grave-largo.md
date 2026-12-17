@@ -17,8 +17,6 @@ The conventional Italian tempo markings. Historically each names a character and
 - Presto — very fast ("quick").
 - Prestissimo — as fast as possible (the superlative of presto).
 
-**In Zylafaun:** The twelve markings are a fixed, ordered vocabulary in the ZySymbol symbol set — the order, from Larghissimo to Prestissimo, is significant and each marking carries an approximate beats-per-minute anchor used in tempo display and conversion. The analysis machinery holds the same ordered list.
-
 **See also:** Tempo / BPM / Tempo Map, Accelerando / Decelerando / Rallentando / Ritardando
 
 **Sources:** The Harvard Dictionary of Music, 4th ed.; The New Grove Dictionary of Music and Musicians, 2nd ed.

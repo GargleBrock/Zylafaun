@@ -6,7 +6,7 @@ The long (Latin longa) is a note value of mensural notation, worth two or three 
 
 **Length:** four whole notes where every level of the mensuration divides in two; six where the long divides into three breves; nine where the breve divides into three semibreves as well.
 
-**In Zylafaun:** Not a written value: a note's written length in the program runs from the whole note to the 128th. The word names no note value anywhere in the program.
+**In Zylafaun:** Not a written value: a note's written length in the program runs from the whole note to the 128th.
 
 **See also:** Mensural / Mensuralist, Tempus / Prolation, Ars antiqua
 

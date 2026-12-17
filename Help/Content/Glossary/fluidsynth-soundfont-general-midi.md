@@ -11,11 +11,7 @@
   (and a fixed percussion key map on channel 10) so that a program number selects the
   same kind of instrument on any conforming synthesizer.
 
-**In Zylafaun:** FluidSynth is the program's playback synthesizer; it loads the shipped
-SoundFont (the Aeolus Open Diapason 8 organ stop used as the chant voice proxy), and its
-reverb is controlled from the Audio / SoundFont settings. The rhythm player uses the General MIDI
-percussion key map for drum sounds, and the channel initialization help page describes
-instrument selection in General MIDI terms.
+**In Zylafaun:** FluidSynth is the program's playback synthesizer. It plays the SoundFont that ships with the program (the Aeolus Open Diapason 8 organ stop, used as the chant voice), and its reverb is set in the Audio / SoundFont settings. Rhythm playback uses the General MIDI percussion sounds, and the channel initialization help page describes instrument choice in General MIDI terms.
 
 **See also:** MIDI, Percussion, Reverb / Convolution Reverb
 

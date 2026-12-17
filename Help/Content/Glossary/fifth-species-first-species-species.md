@@ -19,10 +19,7 @@ stages, called species, each adding rhythmic freedom against a cantus firmus:
 The scheme was codified by Johann Joseph Fux in Gradus ad Parnassum (1725) and has
 remained the standard classroom form of strict counterpoint since.
 
-**In Zylafaun:** Local to the Counterpoint Agent Studio: its realization manners and
-texture settings use the species vocabulary, and that studio's help pages (contrapuntal
-style refinement among them) explain the species choices and the SimpleLookup, which reads Fux's species table as the Renaissance interval table. The
-words name nothing elsewhere in the program.
+**In Zylafaun:** In the Counterpoint Agent Studio, the realization manners and texture settings use the species words; that studio's help pages explain the species choices.
 
 **See also:** Fux (Gradus ad Parnassum), Cantus firmus / Cantus Firmus (C.F.) / Cauda, Florid / Florid organum, Suspension
 

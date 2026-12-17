@@ -15,7 +15,7 @@ Instrument names from the General MIDI level 1 percussion key map, which assigns
 - **Vibraslap** — a sprung instrument whose struck ball sets a rattling tongue vibrating.
 - **Tambourine** — a frame drum with jingles.
 
-**In Zylafaun:** The General MIDI percussion table in the theory model returns the instrument each note number stands for; the Rhythm Studio's Drum Map rows use it in their tooltips to name the instrument a row's chosen note means in General MIDI.
+**In Zylafaun:** The Rhythm Studio's Drum Map rows name in their tooltips the General MIDI instrument that each row's note stands for.
 
 **See also:** Percussion, Indefinite Percussion Line, MIDI
 

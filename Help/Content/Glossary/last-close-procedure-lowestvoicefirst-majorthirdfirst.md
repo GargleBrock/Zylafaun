@@ -9,7 +9,7 @@ A last-close procedure is the order of work by which the counterpoint agent writ
 
 The Late Renaissance polyphony style and the Roman school name MajorThirdFirst for Phrygian and LowestVoiceFirst for Dorian, Lydian, Mixolydian, Aeolian and Ionian. The reason is in Palestrina's four-voice movements: all 35 of his Phrygian movements end with the major third over the final, where the other modes end so in 68 to 85 of 100; and his lowest voice never comes to a Phrygian last chord from the fifth, where in the other modes it does so in 27 to 59 of 100.
 
-**In Zylafaun:** The table stands in the style's data in the program; no window shows it yet. It applies where the chant itself does not sound in the piece. When a piece closes without the major third that MajorThirdFirst calls for, the question is the one switched by the check box "Ask whether to keep a counterpoint piece whose last chord could only be closed by breaking the style's rule, or to reject its seed", under the heading Notifications in the Settings dialog reached by the top menu Settings ▸ Other.
+**In Zylafaun:** When a piece closes without the major third that MajorThirdFirst calls for, the program can ask whether to keep it. The check box "Ask whether to keep a counterpoint piece whose last chord could only be closed by breaking the style's rule, or to reject its seed", under Notifications in the Settings dialog (Settings ▸ Other), turns that question on or off.
 
 **See also:** Seed increment, Phrygian / Phrygian Dominant / Phrygian close / Phrygian Half Cadence, Cadence / Cadential / Cadence Pattern / Cadential turn, Preference, Style (period/school)
 

@@ -4,7 +4,7 @@
 
 Musica enchiriadis ("music handbook," c. 850–900) and its companion commentary Scolica enchiriadis are the earliest surviving treatises to describe polyphony. They teach organum: to the chant (the vox principalis) an added voice, the vox organalis, is sung below at the fourth, fifth, or octave — strictly parallel, or in oblique motion with the added voice holding while the chant moves to avoid the tritone — converging on a unison at the phrase end (the occursus). The treatises sanction exactly four simultaneities: unison, fourth, fifth, and octave; thirds and sixths are not classified as consonances in this practice.
 
-**In Zylafaun:** The Early organum style on the Counterpoint Agent Studio's style-period wheel seeds the Enchiriadis interval table, which sorts only the unison/octave, fourth, and fifth as consonant and everything else — thirds and sixths included — as dissonant. The Contrapuntal Idiom and Style help page describes the style and what of it is live.
+**In Zylafaun:** The Early organum style on the Counterpoint Agent Studio's style wheel uses the Enchiriadis interval table: only the unison, octave, fourth and fifth are consonant, and thirds and sixths count as dissonant. The Contrapuntal Idiom and Style help page describes the style.
 
 **See also:** Organum / Organum purum / Vox organalis, Vox organalis, Occursus, Musica enchiriadis / Scolica enchiriadis, Consonance / Consonant / Dissonance / Dissonant
 

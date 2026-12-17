@@ -4,7 +4,7 @@
 
 Latin, "a cutting": in the isorhythmic motet of the fourteenth and fifteenth centuries, the talea is the repeating rhythmic pattern laid against the repeating pitch series (the color), the two usually of different lengths so their alignments shift. Treated fully under the main entry.
 
-**In Zylafaun:** The Idiom/Style help notes that the talea/color pair fits the program's tree as a rhythm assignment near the root; the isorhythmic apparatus itself is planned, not built.
+**In Zylafaun:** The Idiom/Style help page mentions it; isorhythm is not yet built.
 
 **See also:** Color (isorhythmic) / Talea / Isorhythm / Isorhythmic, Ars nova
 

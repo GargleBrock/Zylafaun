@@ -9,8 +9,6 @@ Two distinct part-writing faults:
 
 Strict counterpoint and common-practice part-writing restrict both for the sake of line clarity, though sixteenth-century practice tolerates crossing more readily than the textbook rule suggests.
 
-**In Zylafaun:** Two rules in the modal counterpoint rule catalog, "No voice crossing" and "No voice overlap," listed among the vertical rules. Both are present in the catalog but not yet wired into the engine's judgment.
-
 **See also:** Voice leading, Spacing (voice spacing), Voice / Voices / Free Voices
 
 **Sources:** The Harvard Dictionary of Music, 4th ed.; Knud Jeppesen, Counterpoint: The Polyphonic Vocal Style of the Sixteenth Century

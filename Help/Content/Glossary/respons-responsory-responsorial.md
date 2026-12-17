@@ -9,7 +9,7 @@ Four related terms:
 - **Responsorial**: the performance manner that alternates soloist verses with choral responds — one of the fundamental manners of psalmody, beside antiphonal and direct.
 - **ZyResponsorialSection**: Zylafaun's marker kind recording, on the composition's timeline, the span sung by one performing group.
 
-**In Zylafaun:** Responsory is a chant kind in the Diatonic Modal Monophony Studio, and two assemblage templates build the form (prolix: Respond, Verse, Repetenda; short: Respond, Verse, Respond Repeat), with verses assigned to the soloist choir and responds to the choir. Responsorial sections are recorded as meta markers — information about the composition, shown sky blue in marker displays — derived from the deep structure, and playback may route each performing group to its own MIDI channel. Melody assets carry the same spans in a plain span form read by the piano roll's metadata lane.
+**In Zylafaun:** Responsory is a chant kind in the Diatonic Modal Monophony Studio, and two assemblages make the form (prolix: Respond, Verse, Repetenda; short: Respond, Verse, Respond Repeat), the verses sung by the soloist choir and the responds by the choir. Responsorial sections show as sky-blue meta markers in the marker displays and on the piano roll's metadata lane.
 
 **See also:** Repetenda, Antiphon / Antiphonal / Antiphony / Antiphonale Romanum, Choir / Soloist Choir / First Choir / Second Choir (PerformingGroup), Gradual
 

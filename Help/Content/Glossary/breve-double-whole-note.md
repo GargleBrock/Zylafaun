@@ -6,7 +6,7 @@ The breve (Latin brevis, "short") was originally the short value against the lon
 
 **Length:** two whole notes; three where the tempus is perfect.
 
-**In Zylafaun:** Not a written value: a note's written length in the program runs from the whole note to the 128th. Inside the counterpoint machinery, notes a breve long or longer count as one class of note length when the melodic values of Palestrina's style are weighed.
+**In Zylafaun:** Not a written value: a note's written length in the program runs from the whole note to the 128th.
 
 **See also:** Mensural / Mensuralist, Tempus / Prolation, Ars antiqua
 

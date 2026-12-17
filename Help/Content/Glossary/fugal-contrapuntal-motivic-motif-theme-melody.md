@@ -17,12 +17,6 @@ A family of texture and material words:
   combinations.
 - **Rhythm** — the pattern of durations and accents in time.
 
-**In Zylafaun:** These words form one block of the symbol vocabulary (the ZySymbol
-list), available as untyped symbols to the attribute system; each processing service
-gives its own symbols their private meaning. Note: one member of the frozen symbol list
-is spelled Contrpuntal in the source — the vocabulary is frozen, so the spelling stands
-in the code.
-
 **See also:** Motif / Motive / Motifs / Motivic, Contrapuntal / Counterpoint / Countersubject, Imitation / Point of imitation / Subject (fugal/imitative), Atom / Attribute
 
 **Sources:** The Harvard Dictionary of Music, 4th ed.; The New Grove Dictionary of Music and Musicians, 2nd ed.

@@ -7,7 +7,7 @@
 - **Root finder**: Zylafaun's machinery for detecting the root of a sonority.
 - **Root strength / root-assertion ranking**: the ordering of interval classes by how strongly each asserts a root; in Zylafaun a lower ranking value asserts more strongly.
 
-**In Zylafaun:** Local to the Harmonic Analyzer Studio and the Chord at the cursor window: the studio's Root Finder drawer holds the root-finding parameters and the two root readouts, and that drawer's help explains them; the selected root anchors the Resonance table's measurements. The Chord at the cursor window shows the analyzer's root-position arrangement of the sounding notes and the strength of the root it selected.
+**In Zylafaun:** The Harmonic Analyzer Studio's Root Finder drawer holds the root-finding settings and the two root readouts, and that drawer's help explains them; the selected root anchors the Resonance table. The Chord at the cursor window shows the sounding notes in root position and the strength of the root selected.
 
 **See also:** Resonance, Stacked Thirds / Tertian, Hindemith, Chord / Chord Root / Chord Degree / Chord Code / Chord Name / Chord Tones / Non-chord tone
 

@@ -4,7 +4,7 @@
 
 Johann Joseph Fux (1660–1741), Austrian composer and imperial Kapellmeister, wrote Gradus ad Parnassum (1725), the Latin counterpoint treatise that became the standard textbook of strict counterpoint for the following centuries. It teaches composition as a graded sequence of five species — note against note, two against one, four against one, syncopated writing, and the free mixture called florid counterpoint — each written over a cantus firmus, in a dialogue between the master Aloysius and the student Josephus.
 
-**In Zylafaun:** Local to the Counterpoint Agent Studio: Fux names its pedagogical realization manner, one of the manners offered beside the style-approximation manner; that studio's help explains the choice. The name appears nowhere else in the program.
+**In Zylafaun:** In the Counterpoint Agent Studio, Fux names the teaching realization manner, offered beside the style-approximation manner; that studio's help explains the choice.
 
 **See also:** Fifth species / First species / Species (counterpoint) / Species table, Cantus firmus / Cantus Firmus (C.F.) / Cauda
 

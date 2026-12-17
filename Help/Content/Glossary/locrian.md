@@ -4,7 +4,7 @@
 
 The Locrian mode is the diatonic mode whose octave species runs B to B on the white notes: a semitone stands between its first and second degrees, and the fifth above its final is diminished. Medieval and Renaissance theory acknowledged the species but did not admit it as a usable mode, since the diminished fifth above the final bars a stable cadence; the name and the mode belong mainly to modern theory and practice.
 
-**In Zylafaun:** One of the mode names in the harmonic analyzer's diatonic mode list, offered in the Key mode combo of the Harmonic Analyzer Studio and in the Mode combo of the Key signature dialog.
+**In Zylafaun:** Locrian is offered in the Key mode list of the Harmonic Analyzer Studio and the Mode list of the Key signature dialog.
 
 **See also:** Modal / Mode / Modality / Church mode, Diminished / Diminished Fifth / Diminished Seventh / Half-Diminished, Tritone
 

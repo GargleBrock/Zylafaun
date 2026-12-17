@@ -4,7 +4,7 @@
 
 The repetenda (Latin, "to be repeated") is the closing portion of a great responsory's respond that is sung again after the verse. The chant books mark the point in the respond where the repetition begins; the form thus runs respond — verse — repetenda, with the partial return closing the responsory.
 
-**In Zylafaun:** Repetenda is the third component of the prolix (great) responsory assemblage template in the chant machinery: Respond, then Verse (assigned to the soloist choir), then Repetenda, which is marked as a reprise of the respond rather than freshly generated material.
+**In Zylafaun:** Repetenda is the third part of the prolix (great) responsory assemblage: Respond, then Verse (sung by the soloist choir), then Repetenda, a reprise of the respond rather than new material.
 
 **See also:** Respons / Responsory / Responsorial / ZyResponsorialSection, Reprise, Assemblage / AssemblageKind
 

@@ -5,7 +5,7 @@
 - **Drone** — a sustained tone, usually below the melody, held or repeated while the melody moves. Drones occur across many traditions, from instrumental practice to the sustained-tone accompaniment of chant.
 - **Ison** — Greek, "equal": the drone of Byzantine chant. A singer or group (the isokratima) holds a sustained pitch beneath the melodic line; the held pitch shifts occasionally to follow the mode's structure. The ison is a performance practice of Byzantine tradition, not written into the older melodies themselves.
 
-**In Zylafaun:** Drone is one of the contrapuntal textures offered in the Counterpoint Agent Studio, in continuous and intermittent forms; that studio's help explains the texture parameters. Drone is also a channel-role symbol in the harmonic analysis symbol vocabulary. The Byzantine Chant Studio does not make an ison yet.
+**In Zylafaun:** Drone is one of the textures in the Counterpoint Agent Studio, continuous or intermittent; that studio's help explains its settings. The Byzantine Chant Studio does not make an ison yet.
 
 **See also:** Ison, Byzantine (tradition), Cantus firmus / Cantus Firmus (C.F.) / Cauda, Pedal (point / tone), Texture / TextureState / Texture (unit)
 

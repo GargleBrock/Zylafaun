@@ -4,7 +4,7 @@
 
 The shape a melody traces in pitch over time — the pattern of its rises, falls, and plateaus considered apart from the exact intervals. Contour is one of the primary descriptors of melodic identity: an arch, a descent, an undulation around a center.
 
-**In Zylafaun:** A generated dimension of the chant machinery, local to the Diatonic Modal Monophony Studio: a pitch-contour setting sits among its chant-suite dynamics settings, and its Contour & Shape dialog carries the per-phrase contour values; those surfaces' help explains the controls.
+**In Zylafaun:** In the Diatonic Modal Monophony Studio, a pitch-contour setting is among the chant-suite dynamics settings, and the Contour & Shape dialog holds each phrase's contour values; their help explains the controls.
 
 **See also:** Contour / Contour (melodic), Apex, Undulation, Morphology / MelodicMorphologyProfile
 

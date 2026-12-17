@@ -6,7 +6,7 @@ The semibreve ("half a breve") is the whole note of modern notation: an open not
 
 **Length:** one whole note, the unit the other values are counted in.
 
-**In Zylafaun:** Key **1** on the Notes page of the piano roll's keypad gives a whole note, and on its Rests/Artifacts page a whole rest. The Snap To list beside the Snap button in the piano roll's toolbar offers Whole. The counterpoint machinery normalizes an imported modal-chant melody serving as a cantus firmus to semibreves: each sounding chant note (tied chains merged) becomes exactly one whole note, except that a note followed by a word-level breath sounds as a dotted half with the last quarter as the breath rest. The Counterpoint Agent Studio's Cadence & Imitation Plans drawer counts its timing settings in semibreves; that drawer's help explains the controls, and the contrapuntal plan settings help page uses the same vocabulary.
+**In Zylafaun:** Key **1** on the Notes page of the piano roll's keypad gives a whole note, and on its Rests/Artifacts page a whole rest. The Snap To list beside the Snap button in the piano roll's toolbar offers Whole. A chant melody used as a cantus firmus is written in semibreves, one whole note for each chant note. The Counterpoint Agent Studio's Cadence & Imitation Plans drawer counts its timing settings in semibreves; that drawer's help explains them.
 
 **See also:** Tempus / Prolation, Cantus firmus / Cantus Firmus (C.F.) / Cauda, Rest
 

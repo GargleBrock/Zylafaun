@@ -4,7 +4,7 @@
 
 Agnus Dei (Latin, "Lamb of God") is the final sung item of the Ordinary of the Roman Mass: a threefold petition ending "dona nobis pacem" ("grant us peace"). As a chant genre it belongs to the Mass Ordinary — the items whose texts are fixed from celebration to celebration — and it became a standard movement of the polyphonic Mass cycle.
 
-**In Zylafaun:** One of the chant genre codes in the Cantus corpus vocabulary (code Ag), and the closing unit of the Mass Ordinary assemblage template (Kyrie → Gloria → Credo → Sanctus → Agnus Dei) that can populate a chant suite.
+**In Zylafaun:** Agnus Dei is the last unit of the Mass Ordinary (Cyclic) assemblage (Kyrie, Gloria, Credo, Sanctus, Agnus Dei) that can fill a chant suite in the Diatonic Modal Monophony Studio.
 
 **See also:** Kyrie / Kyrie eleison, Gloria / Gloria in Excelsis / Gloria Patri, Sanctus, Credo, Assemblage / AssemblageKind
 

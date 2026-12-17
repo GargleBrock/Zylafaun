@@ -11,10 +11,7 @@ Two related uses:
   Notre Dame repertories) in which the added upper voice sings many notes — melismatic,
   freely flowing — over each long-held note of the chant tenor below.
 
-**In Zylafaun:** Local to the Counterpoint Agent Studio: florid organum names the
-sustained-tenor organum styles its florid organum caller realizes, and florid the
-fifth-species mixture of its realization manners; that studio's help explains both. The
-words name nothing elsewhere in the program.
+**In Zylafaun:** In the Counterpoint Agent Studio, florid organum names the organum styles over sustained tenor notes, and florid names the fifth-species mixture among the realization manners; that studio's help explains both.
 
 **See also:** Organum / Organum purum / Vox organalis, Fifth species / First species / Species (counterpoint) / Species table, Aquitanian (polyphony / versus), Notre Dame polyphony
 

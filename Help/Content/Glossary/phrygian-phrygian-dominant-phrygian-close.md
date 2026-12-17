@@ -7,7 +7,7 @@
 - **Phrygian close** — the cadence proper to the Phrygian mode: the upper neighbor descends by semitone onto the final while the other voice rises to it by whole tone; no leading-tone inflection (ficta) is applied, because the descending semitone is already in the mode.
 - **Phrygian Half Cadence** — in later harmonic vocabulary, the close on the dominant approached from the subdominant in first inversion (iv6–V in minor), whose bass falls by semitone in the Phrygian manner.
 
-**In Zylafaun:** Phrygian and Phrygian Dominant appear among the diatonic modes in the harmonic analyzer's key vocabulary and in the Key signature dialog's mode list; Phrygian is also a chant mode preset. The counterpoint cadence planner detects the Phrygian close when the cantus firmus itself supplies the descending semitone onto the final, and plans the other voices' whole-tone approach without ficta.
+**In Zylafaun:** Phrygian and Phrygian Dominant are among the modes in the Harmonic Analyzer Studio's Key mode list and the Key signature dialog's mode list; Phrygian is also a chant mode.
 
 **See also:** Mixolydian / Lydian / Dorian / Phrygian, Deuterus / Protus / Tritus / Tetrardus, Deceptive / Half / Perfect Authentic / Phrygian Half Cadence, Double-leading-tone cadence
 

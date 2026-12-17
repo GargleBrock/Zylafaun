@@ -15,8 +15,6 @@ In Zylafaun, Syntax names the organizational system of an idiom: how pitch is tr
 - Minimalism
 - Tone row
 
-**In Zylafaun:** A field of the idiom record inside the composition model. In the current phase a composition uses a single global idiom; multi-idiom scoping is designed but deliberately stubbed.
-
 **See also:** Idiom / Idiom Context / Idiom Resource / IdiomOrigin / IdiomScope / IdiomSelection / IdiomOrdering / IdiomResolver, Pitch Class / Pitch Class Set (PCS) / Pitch-class set, Tone Row / Twelve Tone / Twelve-Tone / Series / Dodecaphonic / Rows
 
 **Sources:** Zylafaun's own vocabulary

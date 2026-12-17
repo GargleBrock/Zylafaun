@@ -7,7 +7,7 @@
 - **Neumaticish** — Zylafaun's own informal label, not a scholarly term: a density grade in the hand-authored rhythm-template library between syllabic and fully neumatic (the templates are titled "Neumatic-ish").
 - **Neume-group** — in Zylafaun's machinery, the run of consecutive notes belonging to one neume: the chant data model records each note's neume-group membership and position in the group.
 
-**In Zylafaun:** Local to the Diatonic Modal Monophony Studio: neumatic density appears among its texture and ornamentation settings — the structural timeline's texture states, the chant unit ornamentation settings, the rhythm library's density grades — and those surfaces' help explains the controls. In the machinery, chant schematics carry per-note flags for neume boundaries and neume attributes.
+**In Zylafaun:** In the Diatonic Modal Monophony Studio, neumatic density appears among the texture and ornamentation settings: the structural timeline's texture states, the chant unit ornamentation settings and the rhythm library's density grades; their help explains the controls.
 
 **See also:** Syllabic / Syllable, Melisma / Melismatic / Melismatic Intonation / Open Melisma / Extended Melisma / Free Melisma, Punctum / Puncta, Podatus / Pes
 

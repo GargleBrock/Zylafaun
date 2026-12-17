@@ -4,7 +4,7 @@
 
 Crescendo (Italian, "growing") is the direction to become gradually louder, notated by the word, its abbreviation cresc., or the opening-wedge hairpin. Its opposites are decrescendo and diminuendo.
 
-**In Zylafaun:** A name in the shared symbol vocabulary (the ZySymbol list) that the machinery uses to refer to things by name; no crescendo control is built on a surface. Dynamics shaping in the program is otherwise handled by the dynamics editors' velocity values.
+**In Zylafaun:** No crescendo control exists yet; dynamics are shaped through the velocity values in the dynamics editors.
 
 **See also:** Hairpin, Dynamics (as musical parameter), Envelope (velocity)
 

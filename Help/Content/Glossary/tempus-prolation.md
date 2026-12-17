@@ -9,7 +9,7 @@ The two levels of time division in fourteenth- and fifteenth-century mensural no
 
 The four combinations give the four mensurations, the ancestors of modern meters; the Ars nova's innovation was to make duple division a standing equal of triple at both levels.
 
-**In Zylafaun:** Named on the Idiom/Style help page's Ars nova entry, which describes tempus and prolation making duple and triple division equal citizens. The mensural rhythm apparatus itself is planned at generator scale, not yet built.
+**In Zylafaun:** The Ars nova entry of the Idiom/Style help page describes tempus and prolation making duple and triple division equal. Mensural rhythm is not yet built.
 
 **See also:** Mensural / Mensuralist, [Breve / Double whole note](glossary:breve-double-whole-note), [Semibreve / Whole note](glossary:semibreve-whole-note), Ars nova, Tactus
 

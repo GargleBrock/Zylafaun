@@ -4,7 +4,7 @@
 
 An accidental is a sign that alters a note's pitch away from its letter-name default: the flat lowers by a semitone, the sharp raises by a semitone, the double flat and double sharp lower and raise by a whole tone, and the natural cancels a previous alteration or a key-signature inflection. In common notation an accidental remains in force for the rest of its measure.
 
-**In Zylafaun:** The five accidentals are the pitch-spelling vocabulary of the note model — a note stores its enharmonic accidental apart from its letter — and the same vocabulary runs through the harmonic analyzer. The Voice Staff window writes a flat or sharp before every inflected note: its first stage has no key signature, so accidentals are always explicit.
+**In Zylafaun:** The Voice Staff window writes a flat or sharp before every inflected note, since it has no key signature yet.
 
 **See also:** Enharmonic, Key Signature / Tonic / Mode / Key
 
