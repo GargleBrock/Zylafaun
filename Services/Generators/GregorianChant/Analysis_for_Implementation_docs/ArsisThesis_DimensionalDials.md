@@ -29,7 +29,7 @@ Phase-alignment is the expressive estate: all seven arsing together → maximal 
 | 1 | **Rhythmic** | *élan*, durational impulse | *repos*, ictus + *mora vocis* | an impulse owes its settling |
 | 2 | **Registral** | ascent toward *culmen* | descent to repose | an ascent owes a relaxation |
 | 3 | **Modal-centric** | departure from final/tenor (incl. b-fa/b-mi inflection) | cadential return | motion away owes a return; a penultimate owes its final |
-| 4 | **Prosodic** | tonic syllable's lift | post-tonic *clausula* | the accent owes a settling — and its negotiation with the melodic gesture is where text-setting lives |
+| 4 | **Prosodic** | tonic syllable's lift | post-tonic *cursus* | the accent owes a settling — and its negotiation with the melodic gesture is where text-setting lives |
 | 5 | **Syntactic** | open division (*incisum*, *membrum*, *mediatio*) — the **protasis** | close (*periodus*, *terminatio*, *differentia*) — the **apodosis** | an opened period owes its close |
 | 6 | **Textural** | accumulation per syllable; *melisma*, *jubilus* | return to syllabic settling | an outpouring owes an eventual gathering-in at cadence |
 | 7 | **Dynamic** | swell toward culmination | subsidence | (unnotated, interpretive; parametrically free though often phase-locked to 1–3) |

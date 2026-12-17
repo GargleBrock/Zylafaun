@@ -27,7 +27,7 @@ public enum ObligationDimension
     /// </summary>
     ModalCentric = 2,
 
-    /// <summary>(4) Prosodic: the tonic syllable's lift owes a post-tonic <i>clausula</i>.</summary>
+    /// <summary>(4) Prosodic: the tonic syllable's lift owes a post-tonic <i>cursus</i>.</summary>
     Prosodic = 3,
 
     /// <summary>(5) Syntactic: an opened division (protasis) owes its close (apodosis).</summary>
