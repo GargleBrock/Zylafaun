@@ -4,6 +4,6 @@
 
 A litany (Greek litaneia, "supplication") is a supplicatory chant built as a long series of short petitions, each answered by a fixed congregational response such as Kyrie eleison or ora pro nobis. Musically it is among the simplest chant types: a brief recitation formula repeated for every petition.
 
-**See also:** Kyrie / Kyrie eleison, Psalm / Psalmody / Psalm tone / Psalmodic, Respons / Responsory / Responsorial / ZyResponsorialSection
+**See also:** Kyrie / Kyrie eleison, Psalm / Psalmody / Psalm tone / Psalmodic, Respons / Responsory / Responsorial / Responsorial section
 
 **Sources:** David Hiley, Western Plainchant: A Handbook; The New Grove Dictionary of Music and Musicians, 2nd ed.; The Harvard Dictionary of Music, 4th ed.

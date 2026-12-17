@@ -14,7 +14,7 @@ The historical treatises and documents cited in the Sources section of the Contr
 - Le istitutioni harmoniche — Gioseffo Zarlino, 1558. The Italian synthesis of sixteenth-century theory; its third part is the era's central counterpoint teaching.
 - Dichiaratione — Claudio Monteverdi (published under his brother's hand), 1607. The Italian statement distinguishing the prima pratica from the seconda pratica, answering Artusi.
 - L'Artusi, overo Delle imperfettioni della moderna musica — Giovanni Maria Artusi, 1600. The Italian polemic against Monteverdi's dissonance treatment that provoked that distinction.
-- Gradus ad Parnassum — Johann Joseph Fux, 1725. The Latin species-counterpoint textbook whose method the program's Renaissance interval table implements.
+- Gradus ad Parnassum — Johann Joseph Fux, 1725. The Latin species-counterpoint textbook on whose method the Renaissance interval table is based.
 
 **In Zylafaun:** These titles appear in the Sources section and the style descriptions of the Contrapuntal idiom style help page, as the primary sources for the historical styles on the wheel.
 

@@ -6,6 +6,6 @@ The gradual (Latin graduale, from gradus, "step," after the step of the ambo fro
 
 **In Zylafaun:** Gradual is the second unit of the Mass Proper (Variable) assemblage that can fill a chant suite in the Diatonic Modal Monophony Studio.
 
-**See also:** Graduale Romanum, Respons / Responsory / Responsorial / ZyResponsorialSection, Centonization / Cento / CentoReference, Tract
+**See also:** Graduale Romanum, Respons / Responsory / Responsorial / Responsorial section, Centonization / Cento / CentoReference, Tract
 
 **Sources:** David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant; The Liber Usualis; The Harvard Dictionary of Music, 4th ed.

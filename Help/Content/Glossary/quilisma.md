@@ -6,6 +6,6 @@ The quilisma is an ornamental neume of Gregorian chant notation, written as a ja
 
 **In Zylafaun:** The Solesmes Rhythm Tuning dialog of the Diatonic Modal Monophony Studio has two sliders, Quilisma and Quilisma preparation; that dialog's help explains them.
 
-**See also:** Oriscus / Salicus, Liquescent / Liquescence, Neume / Neumatic / Neumaticish / Neume-group, Solesmes, Agogic
+**See also:** Oriscus / Salicus, Liquescent / Liquescence, Neume / Neumatic / Neumatic-ish, Solesmes, Agogic
 
 **Sources:** David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant; Eugène Cardine, Gregorian Semiology; André Mocquereau, Le Nombre Musical Grégorien

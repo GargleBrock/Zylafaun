@@ -6,7 +6,7 @@
 - **Harmonic** — the adjective of harmony; also, as a noun in acoustics, a partial of the overtone series.
 - **Harmonic analysis** — the identification of the chords in a passage, their roots, and their relations to one another and to a governing center.
 - **Harmony (progression)** — an ordered succession of chords.
-- **Harmonic Analyzer** — Zylafaun's name for its own chord-analysis machinery.
+- **Harmonic Analyzer** — Zylafaun's own chord analysis.
 
 **In Zylafaun:** The Harmonic Analyzer Studio and the Chord at the cursor window show the analyzer's readings; that studio's help explains them and its tables. Harmonic-analysis assets appear in the Assets view.
 

@@ -10,6 +10,6 @@ Three distinct concepts, joined in one of the program's studio names:
 
 **In Zylafaun:** The three words name the Diatonic Modal Monophony Studio, the chant studio opened from the main window. "Diatonic Modal" is also the name of the program's base idiom, of which Gregorian is the style.
 
-**See also:** Modal / Mode / Modality / Church mode, Monophonic / Monophony, Chromatic / Chromatic Sharps / Chromatic Flats, Idiom / Idiom Context / Idiom Resource / IdiomOrigin / IdiomScope / IdiomSelection / IdiomOrdering / IdiomResolver
+**See also:** Modal / Mode / Modality / Church mode, Monophonic / Monophony, Chromatic / Chromatic Sharps / Chromatic Flats, Idiom
 
 **Sources:** The New Grove Dictionary of Music and Musicians, 2nd ed.; The Harvard Dictionary of Music, 4th ed.

@@ -4,6 +4,6 @@
 
 Genre (French, "kind" or "sort," from Latin genus) is a category of composition defined by function, text, performing forces, and convention. In chant scholarship the liturgical genres are the functional classes of chant — antiphon, hymn, gradual, introit, Kyrie, and the rest — each with its own place in the liturgy and its own characteristic melodic style.
 
-**See also:** Corpus (Fitting / Query / Genre), Antiphon / Antiphonal / Antiphony / Antiphonale Romanum, Hymn
+**See also:** Corpus, Antiphon / Antiphonal / Antiphony / Antiphonale Romanum, Hymn
 
 **Sources:** The New Grove Dictionary of Music and Musicians, 2nd ed.; The Harvard Dictionary of Music, 4th ed.

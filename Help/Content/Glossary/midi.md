@@ -6,6 +6,6 @@ MIDI (Musical Instrument Digital Interface) is the industry-standard protocol, p
 
 **In Zylafaun:** The channel-initialization and main-window help pages describe the program's MIDI channels, and the piano roll help describes its note grid in MIDI pitch numbers. MIDI numbering is also used for drum-map notes in the Rhythm Studio and for velocity in the dynamics settings.
 
-**See also:** General MIDI percussion vocabulary (Conga, Bongo, Timbale, Agogo, Cabasa, Maracas, Guiro, Claves, Cuica, Vibraslap, Tambourine), FluidSynth / SoundFont / General MIDI, Chronon / ChronLine / ChronLevel / ChronOrigin / ChrononSpan, Aftertouch
+**See also:** General MIDI percussion vocabulary (Conga, Bongo, Timbale, Agogo, Cabasa, Maracas, Guiro, Claves, Cuica, Vibraslap, Tambourine), FluidSynth / SoundFont / General MIDI, Chronon, Aftertouch
 
 **Sources:** MIDI 1.0 Detailed Specification, MIDI Manufacturers Association

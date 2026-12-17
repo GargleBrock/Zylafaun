@@ -8,6 +8,6 @@ A preference is a graded value of a style that ranks the choices the idiom's gra
 
 **In Zylafaun:** The word names the Degree Preference tab of the Mode & Mode Framework drop bar in the Diatonic Modal Monophony Studio (how likely each scale degree is); the Degree of preference slider of the 12 Tone Row Studio, which sets how strongly its preferred interval binds, and that studio's Smooth control; the stepwise preference among a contrapuntal style's rules, on the Counterpoint Agent Studio's style refinement help page; and a style's preferences in the Rhythm Studio's template cards.
 
-**See also:** Degree / Scale Degree / Degree Preference, Idiom / Idiom Context / Idiom Resource / IdiomOrigin / IdiomScope / IdiomSelection / IdiomOrdering / IdiomResolver, Style (period/school), Corpus (Fitting / Query / Genre), Stepwise motion
+**See also:** Degree / Scale Degree / Degree Preference, Idiom, Style (period/school), Corpus, Stepwise motion
 
 **Sources:** Fred Lerdahl and Ray Jackendoff, A Generative Theory of Tonal Music; David Temperley, The Cognition of Basic Musical Structures; David Temperley, Music and Probability; Leonard B. Meyer, Style and Music: Theory, History, and Ideology; Zylafaun's own vocabulary

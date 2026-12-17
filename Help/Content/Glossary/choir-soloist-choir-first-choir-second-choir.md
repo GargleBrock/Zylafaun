@@ -6,6 +6,6 @@ Names for the groups that share a chant in performance. In responsorial practice
 
 **In Zylafaun:** Responsorial section markers name the group that sings each section: choir, soloist choir, first choir or second choir. The sections appear as tags on the Piano Roll's metadata channel lane.
 
-**See also:** Respons / Responsory / Responsorial / ZyResponsorialSection, Antiphon / Antiphonal / Antiphony / Antiphonale Romanum, Polychoral
+**See also:** Respons / Responsory / Responsorial / Responsorial section, Antiphon / Antiphonal / Antiphony / Antiphonale Romanum, Polychoral
 
 **Sources:** David Hiley, Western Plainchant: A Handbook; The New Grove Dictionary of Music and Musicians, 2nd ed.; The Harvard Dictionary of Music, 4th ed.

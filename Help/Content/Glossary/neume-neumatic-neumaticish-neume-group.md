@@ -1,11 +1,10 @@
-# Neume / Neumatic / Neumaticish / Neume-group
+# Neume / Neumatic / Neumatic-ish
 
 **Kind:** Musical term (Greek)
 
 - **Neume** (Greek neuma, "sign" or "gesture") — a notational sign of medieval chant writing standing for one note or a small group of notes sung to one syllable. The named neume shapes (punctum, virga, podatus, clivis, torculus, porrectus, and the rest) are the vocabulary of chant notation.
 - **Neumatic** — the middle of the three chant text-setting densities: roughly two to four notes per syllable, between syllabic (one note per syllable) and melismatic (long runs on one syllable).
-- **Neumaticish** — Zylafaun's own informal label, not a scholarly term: a density grade in the hand-authored rhythm-template library between syllabic and fully neumatic (the templates are titled "Neumatic-ish").
-- **Neume-group** — in Zylafaun's machinery, the run of consecutive notes belonging to one neume: the chant data model records each note's neume-group membership and position in the group.
+- **Neumatic-ish** — Zylafaun's own informal label, not a scholarly term: a density grade of the rhythm library, between syllabic and fully neumatic.
 
 **In Zylafaun:** In the Diatonic Modal Monophony Studio, neumatic density appears among the texture and ornamentation settings: the structural timeline's texture states, the chant unit ornamentation settings and the rhythm library's density grades; their help explains the controls.
 

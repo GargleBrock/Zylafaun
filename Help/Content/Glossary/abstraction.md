@@ -2,7 +2,9 @@
 
 **Kind:** Zylafaun's own term
 
-An Abstraction is Zylafaun's base type for a knowledge source in the deep-structure composition system: a component that constructs one aspect of the composition — a rhythm layer, a tempo function, a pitch structure — over declared time spans, publishes its results as resources, and declares the resources it depends on. Construction runs from the root of the composition tree toward the surface: an abstraction completes only after its immediate children complete, publishes only coherent spans, records localized overrides with their span bounds and provenance, and may backtrack internally without changing the surface.
+An abstraction is one of the processes that build a composition's deep structure: each builds one aspect of the composition, such as a rhythm layer, a tempo function or a pitch structure, over a span of its time. In blackboard terms an abstraction is a knowledge source. The composition is built from the root of its tree toward the surface.
+
+**In Zylafaun:** The Abstraction column of the Inspector's Completions list names the abstraction that completed each span.
 
 **See also:** Blackboard, Sheaf, Deep structure / Surface
 

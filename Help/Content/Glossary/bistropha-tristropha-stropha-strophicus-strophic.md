@@ -7,6 +7,6 @@
 
 **In Zylafaun:** Strophic is one of the form templates in the Sketch's template library: one statement restated in varied strophes (A A′ A″).
 
-**See also:** Repercussa / Repercussion / Repercuss / Repercussio, Neume / Neumatic / Neumaticish / Neume-group, Strophic / Strophicus / Strophae, Hymn
+**See also:** Repercussa / Repercussion / Repercuss / Repercussio, Neume / Neumatic / Neumatic-ish, Strophic / Strophicus / Strophae, Hymn
 
 **Sources:** The New Grove Dictionary of Music and Musicians, 2nd ed.; David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant; Eugène Cardine, Gregorian Semiology

@@ -1,14 +1,12 @@
-# Idiom / Idiom Context / Idiom Resource / IdiomOrigin / IdiomScope / IdiomSelection / IdiomOrdering / IdiomResolver
+# Idiom
 
 **Kind:** Zylafaun's own term (from Greek idios, "one's own")
 
 In Zylafaun an idiom is the foundational description of event organization, replacing the traditional "key + mode" pair. For most Western music it is a triple:
 
 - a **pitch-class set** — the set of pitch classes in use;
-- that set's **origin** (IdiomOrigin) — where the set came from: user-specified, derived from material, imported, or generated;
-- an **organizational system kind** — how pitch is treated as the music unfolds (the Syntax value: modality, tonality, tone row, and the rest).
-
-The compound names are parts of the same model: **IdiomScope** and **IdiomSelection** are stubs for future multi-idiom routing (one active idiom per composition today); **IdiomOrdering** and **IdiomResolver** order and resolve idioms in the model; an **Idiom Resource** is the stored form an idiom takes among a composition's resources; the harmonic analyzer's **Idiom Context** carries the idiom facts analysis needs.
+- that set's **origin** — where the set came from: user-specified, derived from material, imported, or generated;
+- an **organizational system** — how pitch is treated as the music unfolds (its Syntax: modality, tonality, tone row, and the rest).
 
 **In Zylafaun:** The Composition Definition / Initialization dialog's idiom lane holds three idiom slots labeled α, β and γ, each with a weight bar. An idiom plus attributes makes a style; Diatonic Modal and Modal Counterpoint are idiom names. The help pages on the main window, composition idiom attributes, and contrapuntal idiom and style describe the model.
 

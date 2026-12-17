@@ -6,6 +6,6 @@ The offertory (Latin offertorium) is the proper chant of the Roman Mass sung dur
 
 **In Zylafaun:** Offertory is the fourth unit of the Mass Proper (Variable) assemblage that can fill a chant suite in the Diatonic Modal Monophony Studio.
 
-**See also:** Introit, Gradual, Communion / Communio, Corpus (Fitting / Query / Genre)
+**See also:** Introit, Gradual, Communion / Communio, Corpus
 
 **Sources:** David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant; The Liber Usualis

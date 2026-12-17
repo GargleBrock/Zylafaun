@@ -6,6 +6,6 @@ Modal counterpoint is counterpoint written in the church modes — in pedagogy, 
 
 **In Zylafaun:** In the Counterpoint Agent Studio, Modal Counterpoint is the one counterpoint idiom built today, offered in the Idiom row of the Texture Parameters dialog; that dialog's help explains the setting.
 
-**See also:** Contrapuntal / Counterpoint / Countersubject, Species / species counterpoint / Species table, Idiom / Idiom Context / Idiom Resource / IdiomOrigin / IdiomScope / IdiomSelection / IdiomOrdering / IdiomResolver, Texture / TextureState / Texture (unit)
+**See also:** Contrapuntal / Counterpoint / Countersubject, Species / species counterpoint / Species table, Idiom, Texture / Texture State / Texture (unit)
 
 **Sources:** Johann Joseph Fux, Gradus ad Parnassum; Knud Jeppesen, Counterpoint: The Polyphonic Vocal Style of the Sixteenth Century

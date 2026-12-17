@@ -6,6 +6,6 @@ The shape a melody traces in pitch over time — the pattern of its rises, falls
 
 **In Zylafaun:** In the Diatonic Modal Monophony Studio, a pitch-contour setting is among the chant-suite dynamics settings, and the Contour & Shape dialog holds each phrase's contour values; their help explains the controls.
 
-**See also:** Contour / Contour (melodic), Apex, Undulation, Morphology / MelodicMorphologyProfile
+**See also:** Contour / Contour (melodic), Apex, Undulation, Morphology / Morphology profile
 
 **Sources:** The New Grove Dictionary of Music and Musicians, 2nd ed.; The Harvard Dictionary of Music, 4th ed.

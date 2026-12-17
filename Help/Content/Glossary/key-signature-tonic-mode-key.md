@@ -9,6 +9,6 @@
 
 **In Zylafaun:** A key-signature marker is edited in the Key signature dialog, whose Tonic and Mode lists set its two values; that dialog's help explains them. The Harmonic Analyzer Studio's Key lane sets the tonic letter, its accidental and the mode a chord is spelled and analyzed against.
 
-**See also:** Modal / Mode / Modality / Church mode, Tonal / Tonality / Tonic, Idiom / Idiom Context / Idiom Resource / IdiomOrigin / IdiomScope / IdiomSelection / IdiomOrdering / IdiomResolver, Accidental (Flat / Sharp / Natural / DoubleFlat / DoubleSharp)
+**See also:** Modal / Mode / Modality / Church mode, Tonal / Tonality / Tonic, Idiom, Accidental (Flat / Sharp / Natural / DoubleFlat / DoubleSharp)
 
 **Sources:** The Harvard Dictionary of Music, 4th ed.; The New Grove Dictionary of Music and Musicians, 2nd ed.

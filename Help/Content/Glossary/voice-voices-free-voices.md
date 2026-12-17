@@ -8,6 +8,6 @@
 
 **In Zylafaun:** A composition's channels serve as its voices: the Composition Definition / Initialization dialog, the Voice Staff window and the piano roll show them voice by voice. In the Counterpoint Agent Studio each texture states how many free voices it adds above and below the given voice.
 
-**See also:** Given voice, Cantus firmus / Cantus Firmus (C.F.) / Cauda, Texture / TextureState / Texture (unit), Vocal (part), Voice leading
+**See also:** Given voice, Cantus firmus / Cantus Firmus (C.F.) / Cauda, Texture / Texture State / Texture (unit), Vocal (part), Voice leading
 
 **Sources:** The Harvard Dictionary of Music, 4th ed.; The New Grove Dictionary of Music and Musicians, 2nd ed.

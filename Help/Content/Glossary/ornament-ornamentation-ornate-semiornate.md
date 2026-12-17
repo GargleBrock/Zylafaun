@@ -8,6 +8,6 @@ Ornate and SemiOrnate are Zylafaun's names for two of the three texture states o
 
 **In Zylafaun:** In the Diatonic Modal Monophony Studio, each phrase component on the structural timeline has a texture state, and ornamentation settings appear in the Chant Unit Properties and Morphology Dimensions dialogs, among others; their help explains the controls.
 
-**See also:** Texture / TextureState / Texture (unit), Neume / Neumatic / Neumaticish / Neume-group, Melisma / Melismatic / Melismatic Intonation / Open Melisma / Extended Melisma / Free Melisma, Decoration / Decorated (tenor)
+**See also:** Texture / Texture State / Texture (unit), Neume / Neumatic / Neumatic-ish, Melisma / Melismatic / Melismatic Intonation / Open Melisma / Extended Melisma / Free Melisma, Decoration / Decorated (tenor)
 
 **Sources:** The Harvard Dictionary of Music, 4th ed.; The New Grove Dictionary of Music and Musicians, 2nd ed.

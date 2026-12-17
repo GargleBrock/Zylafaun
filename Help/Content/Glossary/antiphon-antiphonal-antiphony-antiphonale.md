@@ -8,6 +8,6 @@
 
 **In Zylafaun:** Antiphonal is an assemblage (Antiphon, Psalm Tone, Gloria Patri, Antiphon repeat) that can fill a chant suite in the Diatonic Modal Monophony Studio; its psalm tone matches the antiphon's mode. The phrase palette of the structural timeline offers the phrase types of an antiphon: initial, medial, terminal and connective, and the Cauda.
 
-**See also:** Psalm / Psalmody / Psalm tone / Psalmodic, Differentia / Differentiae, Respons / Responsory / Responsorial / ZyResponsorialSection, Assemblage / AssemblageKind
+**See also:** Psalm / Psalmody / Psalm tone / Psalmodic, Differentia / Differentiae, Respons / Responsory / Responsorial / Responsorial section, Assemblage / AssemblageKind
 
 **Sources:** The New Grove Dictionary of Music and Musicians, 2nd ed.; David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant

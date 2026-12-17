@@ -6,7 +6,7 @@ Volpiano is a letter-based encoding for chant melodies, realized as a computer f
 
 **In Zylafaun:** The chant corpus is stored in Volpiano, which records pitches but no durations, so every rhythmic value of generated chant is generated rather than read from the corpus. The Rhythm Tuning dialog's help page names it as the source encoding.
 
-**See also:** Corpus (Fitting / Query / Genre), Cantus, Centonization / Cento / CentoReference, GABC
+**See also:** Corpus, Cantus, Centonization / Cento / CentoReference, GABC
 
 **Sources:** The Cantus Database's Volpiano documentation
 

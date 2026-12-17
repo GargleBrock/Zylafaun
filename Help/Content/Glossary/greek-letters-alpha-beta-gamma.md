@@ -6,4 +6,4 @@ Alpha (α), beta (β), and gamma (γ) are the first three letters of the Greek a
 
 **In Zylafaun:** The three idiom slots of a composition are labeled α, β, and γ, in the Idioms section of the Composition Initialization window.
 
-**See also:** Idiom / Idiom Context / Idiom Resource / IdiomOrigin / IdiomScope / IdiomSelection / IdiomOrdering / IdiomResolver, Gamma
+**See also:** Idiom, Gamma

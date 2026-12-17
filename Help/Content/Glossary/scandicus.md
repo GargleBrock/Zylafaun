@@ -6,6 +6,6 @@ The scandicus (from Latin scandere, "to climb") is a chant neume of three or mor
 
 **In Zylafaun:** The Word Editor of the Diatonic Modal Monophony Studio names a word's neume by its contour: a three-note group rising twice is a scandicus. That dialog's help explains its use.
 
-**See also:** Climacus, Torculus, Porrectus, Oriscus / Salicus, Neume / Neumatic / Neumaticish / Neume-group
+**See also:** Climacus, Torculus, Porrectus, Oriscus / Salicus, Neume / Neumatic / Neumatic-ish
 
 **Sources:** David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant; The Harvard Dictionary of Music, 4th ed.

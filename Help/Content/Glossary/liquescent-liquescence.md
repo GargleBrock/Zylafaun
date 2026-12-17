@@ -6,6 +6,6 @@ From Latin liquescere, "to become liquid". In chant notation a liquescent neume 
 
 **In Zylafaun:** The Solesmes Rhythm Tuning dialog of the Diatonic Modal Monophony Studio has a Liquescent slider, which shortens liquescent notes.
 
-**See also:** Neume / Neumatic / Neumaticish / Neume-group, Semiological / Semiology / Semiologist (Cardine method), Volpiano
+**See also:** Neume / Neumatic / Neumatic-ish, Semiological / Semiology / Semiologist (Cardine method), Volpiano
 
 **Sources:** Eugène Cardine, Gregorian Semiology; David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant

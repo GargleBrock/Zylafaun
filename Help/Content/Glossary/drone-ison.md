@@ -7,6 +7,6 @@
 
 **In Zylafaun:** Drone is one of the textures in the Counterpoint Agent Studio, continuous or intermittent; that studio's help explains its settings. The Byzantine Chant Studio does not make an ison yet.
 
-**See also:** Ison, Byzantine (tradition), Cantus firmus / Cantus Firmus (C.F.) / Cauda, Pedal (point / tone), Texture / TextureState / Texture (unit)
+**See also:** Ison, Byzantine (tradition), Cantus firmus / Cantus Firmus (C.F.) / Cauda, Pedal (point / tone), Texture / Texture State / Texture (unit)
 
 **Sources:** The New Grove Dictionary of Music and Musicians, 2nd ed.; The Harvard Dictionary of Music, 4th ed.

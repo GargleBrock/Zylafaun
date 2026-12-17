@@ -6,6 +6,6 @@ Centonization (from Latin cento, "patchwork garment") is the assembling of a mel
 
 **In Zylafaun:** In the Diatonic Modal Monophony Studio, centonization is one end of the Realization Vector slider in the Chant Suite, Chant Unit, Phrase and Word Editor dialogs (the other end is Stochastic). At the centonization end each word is taken whole from the word store of real chant words, so a melody is assembled from stock words as the term describes. Those dialogs' help explains the slider.
 
-**See also:** Corpus (Fitting / Query / Genre), Realization Vector, Stochastic, Volpiano
+**See also:** Corpus, Realization Vector, Stochastic, Volpiano
 
 **Sources:** David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant; The New Grove Dictionary of Music and Musicians, 2nd ed.

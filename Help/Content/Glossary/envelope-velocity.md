@@ -6,6 +6,6 @@ In audio and MIDI work, an envelope is a value traced over time — a curve desc
 
 **In Zylafaun:** The chant suite's Dynamics help page explains the suite's velocity envelope: how loud each note sounds, within the Min, Mid and Max velocity settings.
 
-**See also:** Dynamics (as musical parameter), Intensity (Base / Min / Max), MIDI
+**See also:** Dynamics (as musical parameter), Intensity (Min / Mid / Max), MIDI
 
 **Sources:** MIDI 1.0 Detailed Specification, MIDI Manufacturers Association

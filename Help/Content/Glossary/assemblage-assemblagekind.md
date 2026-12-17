@@ -6,6 +6,6 @@ An assemblage is Zylafaun's name for a liturgical template that prescribes the s
 
 **In Zylafaun:** In the Diatonic Modal Monophony Studio, a chant suite on the structural timeline holds the chosen assemblage; that studio's help explains the choice.
 
-**See also:** Chant Material / Chant Schematic / Chant Suite / Chant Unit / Chant Timeline / Phrase / Word, Antiphon / Antiphonal / Antiphony / Antiphonale Romanum, Respons / Responsory / Responsorial / ZyResponsorialSection
+**See also:** Chant Material / Chant Suite / Chant Unit / Chant Timeline / Phrase / Word, Antiphon / Antiphonal / Antiphony / Antiphonale Romanum, Respons / Responsory / Responsorial / Responsorial section
 
 **Sources:** Zylafaun's own vocabulary

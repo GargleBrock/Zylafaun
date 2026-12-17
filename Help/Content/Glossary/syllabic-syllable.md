@@ -6,6 +6,6 @@ A syllable is the unit of sung text that a note or note-group carries. A chant s
 
 **In Zylafaun:** The Cells pane of the Diatonic Modal Monophony Studio edits melodic cells, small groups of notes carried by one syllable, in sets tied to a mode.
 
-**See also:** Melisma / Melismatic / Melismatic Intonation / Open Melisma / Extended Melisma / Free Melisma, Neume / Neumatic / Neumaticish / Neume-group, Centonization / Cento / CentoReference
+**See also:** Melisma / Melismatic / Melismatic Intonation / Open Melisma / Extended Melisma / Free Melisma, Neume / Neumatic / Neumatic-ish, Centonization / Cento / CentoReference
 
 **Sources:** David Hiley, Western Plainchant: A Handbook; Willi Apel, Gregorian Chant; The Harvard Dictionary of Music, 4th ed.

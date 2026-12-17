@@ -6,6 +6,6 @@ A melody is a succession of single pitches heard as one line — the horizontal 
 
 **In Zylafaun:** Melodies is one of the asset types in the Asset Explorer, beside Meters and Cadences.
 
-**See also:** Morphology / MelodicMorphologyProfile, Contour / Contour (melodic), Motif / Motive / Motifs / Motivic, Harmonic / Harmonic Analysis / Harmonic Analyzer / Harmony / Harmony (progression)
+**See also:** Morphology / Morphology profile, Contour / Contour (melodic), Motif / Motive / Motifs / Motivic, Harmonic / Harmonic Analysis / Harmonic Analyzer / Harmony / Harmony (progression)
 
 **Sources:** The Harvard Dictionary of Music, 4th ed.

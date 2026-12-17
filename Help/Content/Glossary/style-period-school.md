@@ -6,6 +6,6 @@ A style is a characteristic manner of composition: the set of shared habits of r
 
 **In Zylafaun:** The second half of the Counterpoint Agent Studio's Idiom/Style choice: the style-period wheel in its Idiom/Style drawer offers named styles from about 750 to 1750, and the chosen style sets the Configure Style Refinement drawer; that studio's help explains the controls. The idiom is the pitch system; the style is the historical practice that refines it.
 
-**See also:** Idiom / Idiom Context / Idiom Resource / IdiomOrigin / IdiomScope / IdiomSelection / IdiomOrdering / IdiomResolver, Franco-Flemish, Roman school / Venetian school / Trecento
+**See also:** Idiom, Franco-Flemish, Roman school / Venetian school / Trecento
 
 **Sources:** The New Grove Dictionary of Music and Musicians, 2nd ed.; The Harvard Dictionary of Music, 4th ed.
