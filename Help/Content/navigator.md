@@ -19,6 +19,10 @@ edge reaches a note of the score, it ends in a small sphere. In a counterpoint t
 spheres stand above each phrase of a composed voice, one for each of its notes. The
 cantus side ends in its words, which stay boxes.
 
+A sphere is never wider than half its note's span, so two neighbouring spheres never
+touch. On a long piece seen whole they are very small; move the camera closer to click
+one.
+
 **Click a note's sphere** to see that note in the score. The Notation window opens if
 no Notation is open (one already open, as a window or docked, is brought forward where
 it stands); it shows the score being worked on, the one in the Piano Roll; the note is
@@ -72,6 +76,7 @@ Both views support the same camera controls: rotation around the selected node, 
 - **Labels through faint boxes:** A label behind a faint or semi-transparent box shows through it
 - **Edge Thickness:** Scales based on depth, child duration, AND projected node size (edges get smaller when nodes are far from the camera)
 - **Labels:** Show node names when available, otherwise hierarchical path (e.g., "0.1.2")
+- **Sharp labels:** After the camera moves, the labels are drawn again for its new distance once it has stood still for a quarter of a second
 - **Root Node:** Always displays "Composition: [title]"
 - **Selection Display:** Selected node name appears in bright yellow in the lower-left status bar
 

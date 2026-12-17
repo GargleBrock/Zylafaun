@@ -1233,6 +1233,8 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             // agent — S writes the Cadence & Imitation Plans drawer's current
             // values into the saved definition.
             PlanSettings = CapturePlanValues(),
+            // D583 third amendment: the agent is given the seed of the last audit.
+            Seed = SeedToSave(existing),
         };
 
         _library.Save(definition);
@@ -1327,6 +1329,33 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     // brought back by typing its seed (the ISS-037 reproducibility handle).
     private long? _lastAuditedSeed;
 
+    // D583 third amendment (2026-12-15, his words: "initialize it with the seed that
+    // generated the last audit before saving"): the seed of the last audit that was
+    // FINISHED for the agent this window holds; what a save gives the agent. Not
+    // _lastAuditedSeed, which is the last seed tried, a dead end's or a stopped run's
+    // included. A load sets it to the loaded agent's own seed, or to the seed of the
+    // audit record reopened.
+    private long? _seedOfLastAudit;
+
+    // Counts the loads, so that an audit finishing after another agent was loaded into
+    // this window does not give that agent its seed.
+    private int _loads;
+
+    /// <summary>The seed a save gives the agent: the last finished audit's; with none, the
+    /// seed the agent saved under that name already holds (null when it holds none).</summary>
+    internal long? SeedToSave(CounterpointStyleAgentDefinition? existing) =>
+        _seedOfLastAudit ?? existing?.Seed;
+
+    /// <summary>An audit was finished from <paramref name="seed"/>, started when
+    /// <paramref name="loadsAtStart"/> loads had been made (<see cref="LoadsMade"/>).</summary>
+    internal void RememberFinishedAudit(long seed, int loadsAtStart)
+    {
+        if (loadsAtStart == _loads) _seedOfLastAudit = seed;
+    }
+
+    /// <summary>How many agents and audit records have been loaded into this window.</summary>
+    internal int LoadsMade => _loads;
+
     // ISS-148: true while an Audit deployment is running on its worker
     // thread. The Audit button is disabled for the run's duration; this flag
     // also refuses any other entry path, so two deployments can never run at
@@ -1390,6 +1419,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     public void LoadAgent(CounterpointStyleAgentDefinition definition)
     {
         _assetLoaded = true;
+        _loads++;
         _loadingAgent = true;
         try
         {
@@ -1432,6 +1462,16 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         TexturePanel.SetFuxSpeciesDefault(
             RealizationMannerPolicy.StyleAssignedSpecies(definition.StyleLabel));
         SetSavePending(false);
+
+        // D583 third amendment: the agent's seed goes into the Seed box, and the next
+        // Audit uses it as it stands (C40 would otherwise advance it by one where this
+        // window tried that seed last). An agent with no seed leaves the box as it is.
+        _seedOfLastAudit = definition.Seed;
+        if (definition.Seed is long agentSeed)
+        {
+            SeedBox.Text = agentSeed.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            _lastAuditedSeed = null;
+        }
     }
 
     /// <summary>
@@ -1446,6 +1486,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         LoadAgent(agent);
 
         SeedBox.Text = seed.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        _seedOfLastAudit = seed;   // this audit is the last one made of the agent shown
 
         // Reflect the cantus firmus the audit actually used: a commissioned CF (or
         // one no longer in the melody store) shows as "(commission automatically)";
@@ -1498,10 +1539,14 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     /// reticle), then the combo takes the SHOWN selection verbatim — including a
     /// blank one from a pre-D69 record — and the touched flags and remembered
     /// pick are re-asserted last so no control event overwrites them.
+    /// <paramref name="auditSeed"/> is the seed the record's audit was finished from, which
+    /// a save then gives the agent (D583 third amendment).
     /// </summary>
-    public void RestoreStudioState(CounterpointStudioStateDto state)
+    public void RestoreStudioState(CounterpointStudioStateDto state, long? auditSeed = null)
     {
         _assetLoaded = true;
+        _loads++;
+        _seedOfLastAudit = auditSeed;
         _loadingAgent = true;
         try
         {
@@ -2529,6 +2574,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         Zylafaun.Models.Attributes.SharedAttributeStore? attributeStore,
         IReadOnlyList<(long Start, long End)>? cantusEmptyStretches = null)
     {
+        int loadsAtStart = _loads;
         var board = Blackboard ?? new InMemoryBlackboard();
         board.BeginAttributePass(attributeStore ?? new Zylafaun.Models.Attributes.SharedAttributeStore());
         // Ruling C50: the full-record capture switch, read once before the
@@ -2754,6 +2800,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                 // His order 2026-11-07: a SUCCESSFUL Audit lights the save button
                 // (a dead end or a stopped run does not).
                 SetSavePending(true);
+                RememberFinishedAudit(seed, loadsAtStart);
                 break;
             }
 

@@ -369,14 +369,28 @@ pressing 6⁄5 on a triad would be asking for a seventh chord's first inversion,
 seventh to add is the quality keys' business. Chords of nine notes and larger have no
 inversion key. Keys 8, 9 and 0 carry nothing here.
 
-**On a chord already committed and selected whole, + adds a doubling** — another note
-whose pitch class the chord already holds. Whether it is a new soprano note above the top
-or a new bass note below the bottom is decided by staff fit: the enlarged chord goes
-whichever way seats it best on the staff its pitches fit — the fewest ledger lines,
-balanced above and below the staff, closest to its center. A treble-seated chord grows
-upward, a bass-seated one downward. The doubling takes the velocity and spelling of the
-tone it doubles, and the twelve-note limit still holds. The other quality keys do nothing
-on a committed chord. Editing a committed chord tone by tone —
+**A chord already in the piano roll shows its state and can be changed.** Select it
+whole (click a notehead), or use Edit Chord. The key of its triad's quality and the key of
+its position are lit.
+
+- **Another quality key** changes the chord's triad to that quality, written at once: on
+  C major, **−** gives C minor. A seventh chord keeps its seventh, so a dominant seventh
+  made minor is a minor seventh. A change that would not give one of the standard seventh
+  chords is refused, and the status line says so.
+- **Another position key** puts the chord in that position. The other notes keep their
+  places; the chord stays in about the same register.
+- **The lit quality key adds a doubling** — another note whose pitch class the chord
+  already holds. Whether it is a new soprano note above the top or a new bass note below
+  the bottom is decided by staff fit: the enlarged chord goes whichever way seats it best
+  on the staff its pitches fit — the fewest ledger lines, balanced above and below the
+  staff, closest to its center. The doubling takes the velocity and spelling of the tone it
+  doubles, and the twelve-note limit still holds.
+
+Each change is one Ctrl+Z step. Only the standard triads and seventh chords can be
+changed; on any other chord, + adds a doubling and the other keys do nothing. An augmented
+triad and a diminished seventh have no other position. While you are still building a
+chord (before you click elsewhere), the quality keys stack thirds as described above.
+Editing a committed chord tone by tone —
 double-click to select one tone, drag it vertically, Delete to remove it — is done in the
 lane itself; the piano roll page describes those gestures.
 
@@ -388,9 +402,10 @@ Only the standard triads and seventh chords are named; any other chord leaves th
 blank. The key presses nothing. On every other palette the two keys are as before.
 
 **While a chord is being edited** (Edit Chord on a chord note's right-click menu), the pad
-opens on this palette and its keys light to show the chord as it now stands — its quality
-keys and its position key — changing as the moving note is dragged. A chord that is not a
-standard triad or seventh chord lights nothing. Enter ends the edit.
+opens on this palette and its keys light to show the chord as it now stands — its triad's
+quality key and its position key — changing as the moving note is dragged. A chord that is
+not a standard triad or seventh chord lights nothing. The keys change the chord as on a
+chord selected whole (above). Enter ends the edit.
 
 **On the Chords palette the bottom lane holds Chord and All notes** in place of
 Overwrite, Push and Push All. They choose which notes the Chord at the cursor window

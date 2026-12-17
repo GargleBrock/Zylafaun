@@ -8,6 +8,11 @@ closes them.
 
 ## Resolved issues
 
+### ISS-268 — A saved Counterpoint agent holds no seed: it is to hold the seed of the last audit made before it was saved (ordered 2026-12-15, D583 third amendment)
+**Closed:** 2026-12-17 in the counterpoint tab, built by D583 fourth amendment (that entry names the choices made on the two points left open below).
+
+**Owner:** the counterpoint thread (its files were being worked on that afternoon, so it was not built in the Byzantine tab, where he gave the order). **His words:** "The one concession in that direction that we will make is to initialize it with the seed that generated the last audit before saving." No audit, and no link to one, is saved with the agent. **Today:** `CounterpointStyleAgentDefinition` has no seed, `SaveAgentToLibrary` writes none, and `LoadAgent` (`Views/ContrapuntalStylesWindow.xaml.cs`) leaves the Seed box as it stood. **To build:** a seed on the agent, written at Save from the last audit's (`_lastAuditedSeed` will not do as it stands: it holds the last seed TRIED, a dead end's or a stopped run's included, and it is not cleared when another agent is loaded; the seed wanted is the one that made the last finished audit); `LoadAgent` puts it in the Seed box; an agent with none leaves the box as it is. **His to decide there, if it matters:** what is saved when no audit has been made of the agent (nothing, or the Seed box's number), and whether the seed also starts the Apply Counterpoint Agent box.
+
 ### ISS-267 — A piece the Counterpoint agent writes does not carry its generator: the composition file names neither the agent nor the seed (found 2026-12-15)
 **Closed:** 2026-12-15 in the Byzantine tab, nothing built: by D583 second amendment the agent itself is the asset, and a piece it generates in the studio is an audit, whose agent and seed its Asset Testing record already holds. The last sentences below (the ruling "yes" and what it asked for) are replaced by that amendment.
 

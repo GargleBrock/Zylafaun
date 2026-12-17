@@ -15,11 +15,13 @@ namespace Zylafaun.Services.Composing
     /// and what they mean to it stays here.
     /// <para>
     /// WHICH MODE GOVERNS (D589). At each point of the span, the one placed nearest the surface:
-    /// a section's over its division's, that over the composition's, an idiom's last. On one
-    /// place the key signature governs over a placed attribute; between two attributes on one
-    /// place, the one placed first. The governing mode must be one the agent writes, and the
-    /// same over the whole span; otherwise there is no mode and the reason says why. It does
-    /// not pass on to a mode nearer the root.
+    /// a key signature in the score itself first (D589 first amendment), then a section's over
+    /// its division's, that over the composition's, an idiom's last. On one place the key
+    /// signature governs over a placed attribute; between two attributes on one place, the one
+    /// placed first. Two key signatures equally near the surface that name different modes (the
+    /// voices of the score disagreeing) give no mode. The governing mode must be one the agent
+    /// writes, and the same over the whole span; otherwise there is no mode and the reason says
+    /// why. It does not pass on to a mode nearer the root.
     /// </para>
     /// </summary>
     public static class CounterpointModeReader
@@ -68,7 +70,8 @@ namespace Zylafaun.Services.Composing
             if (naming.Count == 0)
             {
                 why = "No mode is given over the span. In the Sketch, set the key signature of the composition, "
-                    + "or of the section the span is in, to a mode such as D Dorian.";
+                    + "or of the section the span is in, to a mode such as D Dorian; or place a key signature "
+                    + "in the score.";
                 return null;
             }
 
@@ -79,18 +82,37 @@ namespace Zylafaun.Services.Composing
                 .Where(t => t > span.Start && t < end)
                 .Append(span.Start).Distinct().OrderBy(t => t).ToList();
             var governing = new List<(StoredAttribute Entry, string ModeName)>();
+            var disagreeing = new List<(StoredAttribute Entry, string ModeName)>();
             bool partWithout = false;
             foreach (ulong at in cuts)
             {
-                var here = naming.Where(n => n.Entry.HoldsOverPartOf(new ChrononSpan(at, 1))).Take(1).ToList();
-                if (here.Count == 0) partWithout = true;
-                else if (!governing.Any(g => ReferenceEquals(g.Entry, here[0].Entry))) governing.Add(here[0]);
+                var here = naming.Where(n => n.Entry.HoldsOverPartOf(new ChrononSpan(at, 1))).ToList();
+                if (here.Count == 0) { partWithout = true; continue; }
+                // Key signatures equally near the surface, naming different modes: the voices disagree.
+                var top = here.Where(h => h.Entry.Place.Level == here[0].Entry.Place.Level && h.Entry.IsKeySignature).ToList();
+                if (top.Select(h => SignatureOf(h.ModeName, h.Entry.Attribute)?.LaneName ?? h.ModeName).Distinct().Count() > 1)
+                {
+                    foreach (var h in top.Where(h => !disagreeing.Any(d => ReferenceEquals(d.Entry, h.Entry)))) disagreeing.Add(h);
+                    continue;
+                }
+                if (!governing.Any(g => ReferenceEquals(g.Entry, here[0].Entry))) governing.Add(here[0]);
+            }
+            if (disagreeing.Count > 0)
+            {
+                foreach (var (entry, _) in naming)
+                    store.RecordDecline(entry, ProcessName, "the voices do not agree on the mode");
+                why = "The voices do not agree on the mode over the span: "
+                    + string.Join("; ", disagreeing.Select(d => d.Entry.InWords))
+                    + ". Give every voice the same key signature there.";
+                return null;
             }
             foreach (var (entry, _) in naming.Where(n => !governing.Any(g => ReferenceEquals(g.Entry, n.Entry))))
             {
                 var over = governing.First(g => g.Entry.Span is not { } s || entry.HoldsOverPartOf(s)).Entry;
                 store.RecordDecline(entry, ProcessName, over.Place.Id != entry.Place.Id
-                    ? $"{over.InWords} is nearer the surface"
+                    ? over.Place.Level > entry.Place.Level
+                        ? $"{over.InWords} is nearer the surface"
+                        : $"{over.InWords} governs there"
                     : over.IsKeySignature
                         ? $"the key signature of {over.Place.Name} governs"
                         : $"{over.InWords} was placed first");

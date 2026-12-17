@@ -225,6 +225,75 @@ namespace Zylafaun.Tests
             });
         }
 
+        // root ── phrase ── many short notes, too many for the screen's width
+        private sealed class ManyShortNotes : INavigableTreeRoot
+        {
+            public DeepStructureNode Root;
+            public DeepStructureNode[] Notes;
+
+            public ManyShortNotes(int count)
+            {
+                Notes = Enumerable.Range(0, count).Select(i => new DeepStructureNode
+                {
+                    Name = "N" + i, Offset = (ulong)(i * 160), Length = 160, DepthFromRoot = 2, IsSurface = true,
+                    SourceNode = new VoiceEvent(i * 160, 160, 60 + i % 12),
+                }).ToArray();
+                var phrase = new DeepStructureNode { Name = "Phrase", Offset = 0, Length = (ulong)(count * 160), DepthFromRoot = 1 };
+                phrase.Children.AddRange(Notes);
+                Root = new DeepStructureNode { Name = "Root", Offset = 0, Length = (ulong)(count * 160), DepthFromRoot = 0 };
+                Root.Children.Add(phrase);
+                Root.BuildNavigationLinks();
+            }
+
+            public string DisplayName => "Many short notes";
+            public DeepStructureNode RootNode => Root;
+            public NavigableRootKind RootKind => default;
+            public void RecalculateDeepStructureDistances() { }
+        }
+
+        /// <summary>
+        /// D515 second amendment (his words 2026-12-17: "small enough that they never merge
+        /// with one another"): with more notes than the screen has room for, no two
+        /// neighbouring spheres touch; before, each was held at four pixels across at the
+        /// least, and on a long piece they ran together.
+        /// </summary>
+        [Fact]
+        public void Neighbouring_note_spheres_never_touch_however_many_notes_there_are()
+        {
+            RunOnStaThread(() =>
+            {
+                EnsureApplicationResources();
+                var tree = new ManyShortNotes(600);
+                var navigator = new DeepStructureControl();
+                var window = new Window
+                {
+                    Left = -4000, Top = -4000, Width = 900, Height = 500,
+                    ShowActivated = false, ShowInTaskbar = false, Content = navigator
+                };
+                window.Show();
+                try
+                {
+                    Pump();
+                    navigator.TreeRoot = tree;
+                    Pump();
+
+                    var spheres = navigator.RenderedBoxes().Where(b => b.IsSphere).OrderBy(b => b.Bounds.X).ToList();
+                    Assert.Equal(tree.Notes.Length, spheres.Count);
+                    for (int i = 1; i < spheres.Count; i++)
+                    {
+                        var before = spheres[i - 1].Bounds; var after = spheres[i].Bounds;
+                        double gap = after.X - (before.X + before.SizeX);
+                        // At least as much room between two spheres as either takes.
+                        Assert.True(gap >= before.SizeX * 0.99, $"{spheres[i - 1].Node.Name} and {spheres[i].Node.Name}: gap {gap}, sphere {before.SizeX}");
+                    }
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
+        }
+
         /// <summary>
         /// D515: a note read back from a file keeps no link to its event (D503); it is known
         /// as a surface leaf with the role "Component" on a composed voice's branch. A word of

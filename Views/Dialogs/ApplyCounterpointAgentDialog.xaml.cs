@@ -40,6 +40,9 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
     // The last choices, offered again the next time the box opens (this run of the program).
     private static Guid? _lastAgentId;
     private static string _lastSeedText = "";
+    // The seed the agent held when it was last applied (D583 fifth amendment): an agent
+    // saved since with another seed opens the box on that seed, not on the last text.
+    private static long? _lastAgentSeed;
     private static string _lastSubjects = SpanMelody;
     // D560: the staves last chosen, offered again only for the same score and the same span
     // (so another seed over that span goes into the same staves), by voice name.
@@ -150,7 +153,11 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         AgentList.ItemsSource = agents.Select(a => a.Name).ToList();
         int last = _lastAgentId is Guid id ? agents.ToList().FindIndex(a => a.AgentId == id) : -1;
         AgentList.SelectedIndex = agents.Count == 0 ? -1 : Math.Max(0, last);
-        AgentList.SelectionChanged += (_, _) => BuildStaffRows();
+        AgentList.SelectionChanged += (_, _) =>
+        {
+            BuildStaffRows();
+            FillInAgentsSeed();
+        };
 
         var subjects = new List<string> { SpanMelody };
         subjects.AddRange(melodyNames);
@@ -158,9 +165,40 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         SubjectsList.SelectedIndex = Math.Max(0, subjects.IndexOf(_lastSubjects));
 
         SeedBox.Text = _lastSeedText;
+        // The agent applied last, its seed unchanged since: the seed last typed stays.
+        // Otherwise the agent shown gives its own.
+        if (last < 0 || agents[last].Seed != _lastAgentSeed) FillInAgentsSeed();
+        else if (agents[last].Seed is long held && SeedBox.Text == Text(held)) _seedFilledIn = SeedBox.Text;
         SeedBox.PreviewKeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Return) e.Handled = true; };
 
         BuildStaffRows();
+    }
+
+    // The text the last agent chosen put in the Seed box, or null when none did.
+    private string? _seedFilledIn;
+
+    private static string Text(long seed) => seed.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// D583 fifth amendment (2026-12-17, his "yes, fill in the agent's saved seed there
+    /// too"): the agent shown in the Agent list puts the seed it was saved with in the Seed
+    /// box. An agent saved with none leaves what he typed, and takes out a seed another
+    /// agent put there (the session's choice: that seed is not this agent's).
+    /// </summary>
+    private void FillInAgentsSeed()
+    {
+        int index = AgentList.SelectedIndex;
+        if (index < 0 || index >= _agents.Count) return;
+        if (_agents[index].Seed is long seed)
+        {
+            SeedBox.Text = Text(seed);
+            _seedFilledIn = SeedBox.Text;
+        }
+        else
+        {
+            if (_seedFilledIn is not null && SeedBox.Text == _seedFilledIn) SeedBox.Text = "";
+            _seedFilledIn = null;
+        }
     }
 
     /// <summary>The melody assets the piece pipeline can take subjects from, by name — the
@@ -439,6 +477,9 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         UpdateStavesNote();
     }
 
+    /// <summary>For tests: an agent chosen in the Agent list, nothing else touched.</summary>
+    internal void ChooseAgent(int agentIndex) => AgentList.SelectedIndex = agentIndex;
+
     internal void SetChoices(int agentIndex, string seedText, int subjectsIndex)
     {
         AgentList.SelectedIndex = agentIndex;
@@ -449,6 +490,9 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
     /// <summary>For tests: which of the box's controls can be used.</summary>
     internal bool AgentListEnabled => AgentList.IsEnabled;
     internal bool SeedBoxEnabled => SeedBox.IsEnabled;
+
+    /// <summary>For tests: what the Seed box holds.</summary>
+    internal string SeedBoxText => SeedBox.Text;
     internal bool SubjectsListEnabled => SubjectsList.IsEnabled;
     internal bool CancelEnabled => CancelButton.IsEnabled;
 
@@ -532,6 +576,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         VoiceStaves = voiceStaves;
 
         _lastAgentId = Agent.AgentId;
+        _lastAgentSeed = Agent.Seed;
         _lastSeedText = SeedBox.Text.Trim();
         _lastSubjects = subjects;
         if (voiceStaves is not null && _score is not null)

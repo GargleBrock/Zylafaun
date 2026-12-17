@@ -802,16 +802,17 @@ namespace Zylafaun.ViewModels
                 var lit = new List<KeypadKey>();
                 if (KeypadMode?.Name != "CHORDS") return lit;
 
-                // D381: a chord in edit lights the keys that would build it as it now
-                // stands — its qualities and its position — and none when it is not a
-                // standard triad or seventh chord.
-                if (ChordInEdit is { } editing)
+                // D381, D178 second amendment: a chord placed in the roll — in Edit Chord, or
+                // selected whole outside a building session — lights its state: the key of
+                // its triad's quality and the key of its position; none when it is not a
+                // standard triad or seventh chord. Another quality or position key changes
+                // the chord to it.
+                if (ChordOnKeypad is { } placed)
                 {
                     if (Services.Chords.ChordRecognition.Recognize(
-                            editing.Notes.Select(n => n.MidiNoteNum).ToList()) is { } read)
+                            placed.Notes.Select(n => n.MidiNoteNum).ToList()) is { } read)
                     {
-                        foreach (var quality in read.Presses.Distinct())
-                            lit.Add(QualityKeyOf(quality));
+                        lit.Add(QualityKeyOf(read.Presses[0]));
                         if (PositionKeyFor(read.Size, read.Inversion) is int key)
                             lit.Add(NumberKey(key));
                     }
@@ -827,6 +828,28 @@ namespace Zylafaun.ViewModels
                 return lit;
             }
         }
+
+        /// <summary>
+        /// D178 second amendment: the chord placed in the roll that the Chords palette shows and
+        /// changes — the chord in Edit Chord, else the chord selected whole while no chord is
+        /// being built on the keypad. Null otherwise.
+        /// </summary>
+        public ZyChord? ChordOnKeypad
+            => ChordInEdit ?? (ChordSessionActive ? null : SelectedChord);
+
+        /// <summary>
+        /// D178 second amendment: a quality or position key pressed on <see cref="ChordOnKeypad"/>
+        /// asks for this change, worked out already; the view routes it to the lane holding the
+        /// chord's channel, which writes it in one undo step.
+        /// </summary>
+        public sealed record ChordChangeRequest(ZyChord Chord, Services.Chords.ChangedChord Change, string Description);
+
+        /// <summary>Raised when a quality or position key changes a placed chord (D178 second amendment).</summary>
+        public event EventHandler<ChordChangeRequest>? ChordChangeRequested;
+
+        // The tones of a placed chord, in the chord's order, for the change to run parallel to.
+        private static (List<int> Pitches, List<Accidental> Spellings) TonesOf(ZyChord chord)
+            => (chord.Notes.Select(n => n.MidiNoteNum).ToList(), chord.Notes.Select(n => n.Accidental).ToList());
 
         private static KeypadKey QualityKeyOf(Services.Chords.TriadQuality quality) => quality switch
         {
@@ -851,6 +874,9 @@ namespace Zylafaun.ViewModels
                 if (pair.Value.NoteCount == noteCount) return true;
             return false;
         }
+
+        /// <summary>D178 second amendment: a placed chord changed in place; the keypad's lit keys and its chord name follow.</summary>
+        public void NotifyPlacedChordChanged() => NotifyChordKeypad();
 
         private void NotifyChordKeypad()
         {
@@ -1085,7 +1111,7 @@ namespace Zylafaun.ViewModels
                 mode.KeyDefinitions[NumberKey(captured)] = new KeypadButtonDefinition
                 {
                     Content = InversionKeyFace(pair.Value),
-                    ToolTip = $"{Capitalized(pair.Value.Name)}: puts the chord in hand into this position.",
+                    ToolTip = $"{Capitalized(pair.Value.Name)}: puts the chord into this position.",
                     Command = new RelayCommand(_ => ApplyChordInversion(captured), _ => CanApplyChordInversion(captured))
                 };
             }
@@ -1096,6 +1122,10 @@ namespace Zylafaun.ViewModels
                 ToolTip = "Writes the chord in hand to the root's channel; needs a quality and a position.",
                 Command = new RelayCommand(_ => CommitChord(), _ => CanCommitChord())
             };
+
+            // D178 second amendment: the lit keys follow the selection, so a chord selected in
+            // the roll shows its state as soon as it is selected.
+            mode.LitKeys = () => ChordKeypadLitKeys;
         }
 
         // D350 (his order 2026-10-10): a key is live exactly when pressing it would do
@@ -1108,14 +1138,29 @@ namespace Zylafaun.ViewModels
         {
             if (ChordSessionActive)
                 return (ChordUnderConstruction?.Notes.Count ?? 0) < ZyChord.MaxNotes;
-            if (SelectedChord != null)
-                return quality == Services.Chords.TriadQuality.Major;   // the doubling (D178)
+            if (ChordOnKeypad is { } placed)
+            {
+                // D178 second amendment: the chord's own quality key adds a doubling, another
+                // key changes the triad to that quality; a chord the keypad cannot name takes
+                // only + (the doubling, D178).
+                var read = Services.Chords.ChordRecognition.Recognize(placed.Notes.Select(n => n.MidiNoteNum).ToList());
+                if (read == null || read.Presses[0] == quality)
+                    return (read != null || quality == Services.Chords.TriadQuality.Major)
+                           && placed.Notes.Count < ZyChord.MaxNotes;
+                var (pitches, spellings) = TonesOf(placed);
+                return Services.Chords.ChordQualityAndPosition.WithQuality(pitches, spellings, quality, out _) != null;
+            }
             return SelectedNote != null;
         }
 
         /// <summary>Mirror of <see cref="ApplyChordInversion"/>'s refusals: a chord in hand that the figure fits.</summary>
         private bool CanApplyChordInversion(int numberKey)
         {
+            if (!ChordSessionActive && ChordOnKeypad is { } placed)
+            {
+                var (tones, spellings) = TonesOf(placed);
+                return Services.Chords.ChordQualityAndPosition.InPosition(tones, spellings, numberKey, out _) != null;
+            }
             if (ChordUnderConstruction == null) return false;
             var pitches = ChordUnderConstruction.Notes.Select(n => n.MidiNoteNum).ToList();
             return Services.Chords.ChordInversionKeys.TryInvert(pitches, numberKey, out _) != null;
@@ -1157,9 +1202,8 @@ namespace Zylafaun.ViewModels
             mode.KeyDefinitions[key] = new KeypadButtonDefinition
             {
                 Content = KeyGlyph(glyph),
-                ToolTip = quality == Services.Chords.TriadQuality.Major
-                    ? "Major triad on the selected note; again stacks a third; doubles a chord."
-                    : $"{Capitalized(qualityName)} triad on the selected note; pressed again, stacks a third.",
+                // D178 second amendment: on a placed chord it makes the triad of this quality.
+                ToolTip = $"Builds a {qualityName} triad, stacks a third, or makes a chord {qualityName}.",
                 Command = new RelayCommand(_ => PressChordQuality(quality), _ => CanPressChordQuality(quality))
             };
         }
@@ -1172,16 +1216,27 @@ namespace Zylafaun.ViewModels
         {
             if (!ChordSessionActive)
             {
-                // D178: a COMMITTED chord selected whole, outside a building session,
-                // takes + as "add a doubling" — a note of a pitch class the chord already
-                // holds, past its top. The other quality keys mean nothing on it;
-                // superposition builds, it does not edit what is already in the lane.
-                if (SelectedChord is { } committed)
+                // D178: a chord PLACED in the roll (selected whole, or in Edit Chord), outside
+                // a building session. D178 second amendment (his order 2026-12-17: "allow me to
+                // click the minus button to change it to a minor chord"): the key of its own
+                // triad's quality adds a doubling, a note of a pitch class the chord already
+                // holds; another quality key makes its triad of that quality. A chord the
+                // keypad cannot name takes only +, the doubling.
+                if (ChordOnKeypad is { } committed)
                 {
-                    if (quality == Services.Chords.TriadQuality.Major)
-                        ChordDoublingRequested?.Invoke(this, committed);
-                    else
-                        StatusText = "On a selected chord, + adds a doubling; the other quality keys do nothing.";
+                    var read = Services.Chords.ChordRecognition.Recognize(committed.Notes.Select(n => n.MidiNoteNum).ToList());
+                    if (read == null || read.Presses[0] == quality)
+                    {
+                        if (read != null || quality == Services.Chords.TriadQuality.Major)
+                            ChordDoublingRequested?.Invoke(this, committed);
+                        else
+                            StatusText = "This chord is not a standard triad or seventh chord; + adds a doubling, the other quality keys do nothing.";
+                        return;
+                    }
+                    var (pitches, spellings) = TonesOf(committed);
+                    var change = Services.Chords.ChordQualityAndPosition.WithQuality(pitches, spellings, quality, out string reason);
+                    if (change == null) StatusText = reason;
+                    else ChordChangeRequested?.Invoke(this, new ChordChangeRequest(committed, change, reason));
                     return;
                 }
 
@@ -1217,6 +1272,17 @@ namespace Zylafaun.ViewModels
         /// </summary>
         private void ApplyChordInversion(int numberKey)
         {
+            // D178 second amendment: on a chord placed in the roll the key puts it into that
+            // position, written at once.
+            if (!ChordSessionActive && ChordOnKeypad is { } placed)
+            {
+                var (tones, spellings) = TonesOf(placed);
+                var change = Services.Chords.ChordQualityAndPosition.InPosition(tones, spellings, numberKey, out string why);
+                if (change == null) StatusText = why;
+                else ChordChangeRequested?.Invoke(this, new ChordChangeRequest(placed, change, why));
+                return;
+            }
+
             if (ChordUnderConstruction == null)
             {
                 StatusText = "Build a chord first — press a quality key on a selected note.";

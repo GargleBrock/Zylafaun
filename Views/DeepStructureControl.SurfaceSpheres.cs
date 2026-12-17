@@ -42,17 +42,31 @@ namespace Zylafaun.Views
                     && node.BranchIndex >= Services.Composing.TwoSidedTreeBranches.ComposedSide));
 
         /// <summary>
-        /// The sphere's radius: a fifth of the row's box height across, at most three
-        /// tenths of the note's span across so neighbours stand apart, and never under
-        /// <see cref="MinSurfaceSpherePixels"/> across on screen. A third of the first
-        /// build's size, at his word 2026-11-11 ("the balls ... should be much smaller";
-        /// D493 first amendment).
+        /// The most of its note's span a sphere's diameter may take (D515 second
+        /// amendment). A sphere stands at the middle of its note's span and the notes of
+        /// one voice do not overlap, so two neighbouring spheres' centres are half their
+        /// two spans apart; with each diameter at most half its own span, at least half
+        /// that distance stays clear between them, at any distance from the camera.
         /// </summary>
-        private double SurfaceSphereRadius(double width, double rowBoxHeight, Point3D at)
+        internal const double MaxSurfaceSphereShareOfSpan = 0.5;
+
+        /// <summary>
+        /// The sphere's radius: a fifth of the row's box height across, at most three
+        /// tenths of the note's span across, and widened to
+        /// <see cref="MinSurfaceSpherePixels"/> across on screen so it can be clicked —
+        /// but never past <see cref="MaxSurfaceSphereShareOfSpan"/> of the span, so two
+        /// neighbouring spheres never touch (D515 second amendment, his words 2026-12-17:
+        /// "small enough that they never merge with one another"). A third of the first
+        /// build's size, at his word 2026-11-11 ("the balls ... should be much smaller";
+        /// D493 first amendment). <paramref name="spanWidth"/> is the note's own span,
+        /// before any widening for visibility or selection.
+        /// </summary>
+        private double SurfaceSphereRadius(double spanWidth, double rowBoxHeight, Point3D at)
         {
             var (ux, _) = UnitsPerPixelAt(at);
-            double radius = Math.Min(rowBoxHeight * 0.1, width * 0.15);
-            return Math.Max(radius, ux * MinSurfaceSpherePixels / 2.0);
+            double radius = Math.Min(rowBoxHeight * 0.1, spanWidth * 0.15);
+            radius = Math.Max(radius, ux * MinSurfaceSpherePixels / 2.0);
+            return Math.Min(radius, spanWidth * MaxSurfaceSphereShareOfSpan / 2.0);
         }
 
         /// <summary>A lit sphere of 16 slices and 10 stacks, outward-facing.</summary>

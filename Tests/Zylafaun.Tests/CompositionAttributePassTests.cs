@@ -245,4 +245,101 @@ public class CompositionAttributePassTests
         Assert.Equal(new[] { CounterpointModeReader.ProcessName },
             Assert.Single(board.AttributeStore.EndOfPassReport().Accounts).Users);
     }
+
+    // ---------------------------------------------------------------- key signatures in the score (D589 first amendment)
+
+    private static int Voice(Composition score, int nth = 0) =>
+        score.GetSurfaceChannelsByScoreOrder().ElementAt(nth).ChannelIndex;
+
+    private static void KeyInScore(Composition score, int channel, ulong atBar, int letter, string mode, bool plagal = false)
+    {
+        var key = new KeySignature(letter, 0, mode);
+        var marker = new ZyKeySignature(IdiomSignature.FromKey(key, plagal ? ModeAmbitus.Plagal : ModeAmbitus.Authentic));
+        // The root's bar is created on demand, by the composition alone.
+        Assert.NotNull(channel == score.GetFoundationChannel()?.ChannelIndex
+            ? score.PlaceRootMarker((atBar - 1) * W, marker)
+            : MarkerPlacement.PlaceMarker(score.Measures, (atBar - 1) * W, marker, channel));
+    }
+
+    [Fact]
+    public void AKeySignatureInTheScore_GovernsOverTheSketch_AndRunsToTheNextOrTheEnd()
+    {
+        var (score, _, a, _, _) = Sketched();
+        a.KeySignature = Key(1, "Dorian");                       // section A, bars 1-2
+        KeyInScore(score, Voice(score), atBar: 2, 2, "Phrygian"); // on the voice, from bar 2
+
+        Assert.Equal("D Dorian (authentic)", Over(score, 1, 1, out _));
+        Assert.Equal("E Phrygian (authentic)", Over(score, 2, 1, out _));
+        Assert.Equal("E Phrygian (authentic)", Over(score, 5, 4, out _));  // past the Sketch's sections
+        Assert.Null(Over(score, 1, 2, out string why));
+        Assert.Contains("D Dorian", why);
+        Assert.Contains("E Phrygian", why);
+
+        var store = CompositionAttributePass.Fill(score, out _);
+        var entry = Assert.Single(store.All, e => e.Place.Level == AttributePlace.ScoreLevel);
+        Assert.Equal("E Phrygian, the key signature of the score at measure 2", entry.InWords);
+        Assert.Equal(new ChrononSpan(W, 7 * W), entry.Span);
+
+        CounterpointModeReader.Read(store, new ChrononSpan(W, W), out _);
+        var sketch = store.EndOfPassReport().Accounts.Single(x => x.Entry.Place.Level != AttributePlace.ScoreLevel);
+        Assert.Equal("E Phrygian, the key signature of the score at measure 2 is nearer the surface",
+            Assert.Single(sketch.Declines).Reason);
+    }
+
+    [Fact]
+    public void AKeySignatureOnTheRoot_GovernsTheVoicesWithoutTheirOwn_AndMarkersAgreeingAreOneEntry()
+    {
+        var score = new Composition(surfaceChannelCount: 2, initialMeasureCount: 4);
+        int root = score.GetFoundationChannel()!.ChannelIndex;
+        KeyInScore(score, root, atBar: 1, 1, "Dorian");
+        KeyInScore(score, Voice(score, 1), atBar: 3, 1, "Dorian");   // the second voice says the same from bar 3
+
+        var store = CompositionAttributePass.Fill(score, out _);
+        var entry = Assert.Single(store.All);
+        Assert.Equal("D Dorian, the key signature of the score at measure 1", entry.InWords);
+        Assert.Equal(new ChrononSpan(0, 4 * W), entry.Span);
+        Assert.Equal("D Dorian (authentic)", Over(score, 1, 4, out _));
+    }
+
+    [Fact]
+    public void VoicesAgreeingAgainstTheRoot_GiveTheirMode()
+    {
+        var score = new Composition(surfaceChannelCount: 2, initialMeasureCount: 4);
+        KeyInScore(score, score.GetFoundationChannel()!.ChannelIndex, atBar: 1, 0, "Major");
+        KeyInScore(score, Voice(score, 0), atBar: 1, 2, "Phrygian");
+        KeyInScore(score, Voice(score, 1), atBar: 1, 2, "Phrygian");
+        Assert.Equal("E Phrygian (authentic)", Over(score, 1, 4, out _));
+    }
+
+    [Fact]
+    public void VoicesDisagreeing_RefuseTheSpan_NamingEachVoice()
+    {
+        var score = new Composition(surfaceChannelCount: 2, initialMeasureCount: 4);
+        KeyInScore(score, Voice(score, 0), atBar: 1, 1, "Dorian");
+        KeyInScore(score, Voice(score, 1), atBar: 3, 4, "Dorian");   // G Dorian from bar 3 in the second voice only
+
+        Assert.Equal("D Dorian (authentic)", Over(score, 1, 2, out _));
+        Assert.Null(Over(score, 3, 2, out string why));
+        Assert.Contains("do not agree", why);
+        Assert.Contains("D Dorian, the key signature of voice", why);
+        Assert.Contains("G Dorian, the key signature of voice", why);
+        Assert.Contains("at measure 3", why);
+    }
+
+    [Fact]
+    public void ATonalKeyInTheScore_AndTheAtonalMarker_NameNoModeAndArePassedOver()
+    {
+        // The score stands in C major before the agent is applied: the Sketch (or the idiom) still
+        // gives the mode, and the agent sets its mode letter at the span's start (D484 seventh amendment).
+        var (score, _, a, _, _) = Sketched();
+        a.KeySignature = Key(1, "Dorian");
+        KeyInScore(score, Voice(score), atBar: 1, 0, "Major");
+        Assert.Equal("D Dorian (authentic)", Over(score, 1, 2, out _));
+        Assert.DoesNotContain(CompositionAttributePass.Fill(score, out _).All, e => e.Place.Level == AttributePlace.ScoreLevel);
+
+        var atonal = Bars(2);
+        atonal.SketchForm.KeySignature = Key(1, "Dorian");
+        Assert.NotNull(MarkerPlacement.PlaceMarker(atonal.Measures, 0, new ZyKeySignature(new AtonalSignature()), Voice(atonal)));
+        Assert.Equal("D Dorian (authentic)", Over(atonal, 1, 2, out _));
+    }
 }

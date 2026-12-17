@@ -286,7 +286,13 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // window reach, form points. Null = every agent predating the field =
         // deployment reads the live session record
         // (CounterpointPlanSettings.Current) exactly as before.
-        CounterpointPlanSettings.Values? PlanSettings = null)
+        CounterpointPlanSettings.Values? PlanSettings = null,
+        // D583 third amendment (2026-12-15): the seed of the last finished
+        // audit made before the agent was saved. Loading the agent puts it in
+        // the Studio's Seed box. It is a starting value only: a run takes its
+        // seed from its request, never from here. Null = no audit had been
+        // finished when the agent was saved.
+        long? Seed = null)
     {
         /// <summary>
         /// A fresh definition with a new identity and today's default modules:

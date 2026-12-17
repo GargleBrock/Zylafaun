@@ -203,7 +203,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // settings — the Cadence & Imitation Plans drawer's values. Absent in
         // every older file → null → deployment reads the live session record,
         // byte-identical.
-        CounterpointPlanSettingsDto? PlanSettings = null)
+        CounterpointPlanSettingsDto? PlanSettings = null,
+        // D583 third amendment (2026-12-15): the seed of the last finished
+        // audit made before the save; absent where there was none.
+        long? Seed = null)
     {
         /// <summary>Runtime definition → storage row (rule weights ordered by key,
         /// textures via <see cref="TextureUnitEntryDto.FromEntry"/>, so the written
@@ -216,7 +219,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
             a.TextureSection.Select(TextureUnitEntryDto.FromEntry).ToList(),
             a.BaseIdiomName, a.StyleLabel, a.StyleYear,
             a.UsesStylePresets, a.RealizationManner,
-            a.PlanSettings is null ? null : CounterpointPlanSettingsDto.FromValues(a.PlanSettings));
+            a.PlanSettings is null ? null : CounterpointPlanSettingsDto.FromValues(a.PlanSettings),
+            a.Seed);
 
         /// <summary>Storage row → runtime definition.</summary>
         public CounterpointStyleAgentDefinition ToDefinition() => new(
@@ -225,7 +229,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
             TextureSection.Select(t => t.ToEntry()).ToList(),
             BaseIdiomName, StyleLabel, StyleYear,
             UsesStylePresets, RealizationManner,
-            PlanSettings?.ToValues());
+            PlanSettings?.ToValues(),
+            Seed);
     }
 
     /// <summary>

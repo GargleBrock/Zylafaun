@@ -2686,6 +2686,25 @@ namespace Zylafaun.Views
                 try { vm.NotifyMarkersChanged(); } catch { }
             };
 
+            // D589 second amendment: the score's key-signature events are the one truth; after
+            // any marker change the Sketch's members read their keys from the score again, and
+            // the Sketch is drawn again when one changed.
+            vm.MarkersChanged += (_, _) =>
+            {
+                var comp = vm.Composition;
+                if (comp?.SketchForm == null) return;
+                try
+                {
+                    if (!Services.Editing.SketchKeyMirror.FromScore(comp, out var said)) return;
+                    foreach (var line in said) TraceLogger.LogInspectorEvent("Sketch", line);
+                    sketchView.ScoreKeysChanged();
+                }
+                catch (Exception ex)
+                {
+                    TraceLogger.LogInspectorEvent("Sketch", "Reading the keys from the score failed: " + ex.Message);
+                }
+            };
+
             // D484 fourth amendment, found on the way: a voice added in the Sketch's channel
             // drawer reaches the Piano Roll at once. The roll builds its note lane from its
             // channel view set and rebuilds it only when told the set changed; nothing told it,
@@ -2834,7 +2853,7 @@ namespace Zylafaun.Views
                     studio.DialogTitle =
                         $"{e.Record.Composition.AgentName} · seed {e.Record.Composition.Seed}";
                     studio.CornerButtonMode = Dialogs.DialogLiteCornerButtons.MinusClose;
-                    studio.RestoreStudioState(studioState);
+                    studio.RestoreStudioState(studioState, e.Record.Composition.Seed);
                     ShowStudioOnScreen(studio); // D455: on screen, never parked in the lane unasked
 
                     TraceLogger.LogInspectorEvent("AssetTesting",
@@ -3542,6 +3561,20 @@ namespace Zylafaun.Views
             // before any view is given it; it stays saved, the file still holding
             // "Untitled" until the next save writes the name.
             comp.NameFromFileIfUntitled(filePath, markChanged: false);
+
+            // D589 second amendment: a key the Sketch holds and the score lacks goes into the
+            // score, then the Sketch's members read their keys from the score.
+            try
+            {
+                var (written, _, said) = Services.Editing.SketchKeyMirror.Reconcile(comp);
+                if (written > 0)
+                    TraceLogger.LogInspectorEvent("Sketch", $"Key signatures the Sketch held and the score lacked were written into the score: {written} staff bar(s).");
+                foreach (var line in said) TraceLogger.LogInspectorEvent("Sketch", line);
+            }
+            catch (Exception ex)
+            {
+                TraceLogger.LogInspectorEvent("Sketch", "Reconciling the Sketch's keys with the score failed: " + ex.Message);
+            }
 
             _currentFilePath = filePath;
             _board.ClearAll();
@@ -4269,6 +4302,9 @@ namespace Zylafaun.Views
                     // message named four new channels and the roll showed none).
                     vm.NotifyChannelSetsEdited();
                     pianoRollView.LoadComposition(written);
+                    // The agent put its mode on every staff at the span's start: the marker
+                    // listeners, the Sketch among them (D589 second amendment), are told.
+                    try { vm.NotifyMarkersChanged(); } catch { }
                 }
             };
             // The hot-spot advisor (counterpoint thread, RULINGS C118, 2026-11-06): a

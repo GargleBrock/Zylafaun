@@ -83,6 +83,19 @@ Choices made here, his to change:
 **First usable point: he can hear it here.** Two sections with different modes, the agent
 applied to each.
 
+**Amended 2026-12-17 (D589 first amendment).** The pass also publishes the score's own
+key-signature events, at `AttributePlace.ScoreLevel`, nearest the surface of all: one entry
+where the voices agree ("the score at measure 7"), one for each voice where they disagree, and
+the reader refuses a span over which the voices disagree. A mode change entered in the score
+across all voices therefore reaches the agent without the Sketch.
+
+**Amended 2026-12-17, midday (D589 second amendment).** His principle: the Sketch is not a
+blueprint; it adjusts itself to the score. `Services/Editing/SketchKeyMirror.cs` keeps the
+Sketch's key signatures and the score's key-signature events as one truth, the score's: a key
+set in the Sketch goes into the score at once, a key entered in the score reaches the Sketch's
+member at its first bar, and a composition's install reconciles the two. The Sketch-first order
+of D589 (1) thereby always agrees with the score.
+
 ## Stage 4 — the coordinator
 
 New file, proposed `Services/Composing/RealizationCoordinator.cs`. In-house loop (A15); NRules

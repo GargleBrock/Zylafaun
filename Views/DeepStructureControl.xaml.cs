@@ -1428,9 +1428,12 @@ namespace Zylafaun.Views
             }
             else if (viewport?.Camera is OrthographicCamera o)
             {
+                // Pixels are square: the frustum is o.Width across ActualWidth pixels and
+                // o.Width × ActualHeight / ActualWidth high across ActualHeight pixels, so a
+                // pixel is the same length both ways. (It once gave o.Width / ActualHeight
+                // for the height, which drew the edge-on view's labels out of shape.)
                 double ux = o.Width / Math.Max(1.0, viewport.ActualWidth);
-                double uy = (o.Width / Math.Max(1.0, viewport.ActualWidth)) * (viewport.ActualWidth / Math.Max(1.0, viewport.ActualHeight));
-                return (ux, uy);
+                return (ux, ux);
             }
             return (1.0 / Math.Max(1.0, viewport!.ActualWidth), 1.0 / Math.Max(1.0, viewport.ActualHeight));
         }
@@ -1639,11 +1642,7 @@ namespace Zylafaun.Views
             double boxWidthPixels = width * 0.8;
             double labelWidthWorld = Math.Min(width, Math.Max(0.05, boxWidthPixels));
 
-            double pixelWidth = Math.Max(8.0, labelWidthWorld / Math.Max(ux, 1e-6));
-            double pixelHeight = Math.Max(8.0, labelHeight / Math.Max(uy, 1e-6));
-            const double MaxPixelDim = 5000.0;
-            pixelWidth = Math.Min(pixelWidth, MaxPixelDim);
-            pixelHeight = Math.Min(pixelHeight, MaxPixelDim);
+            var (pixelWidth, pixelHeight) = LabelPixelSize(labelWidthWorld, labelHeight, ux, uy);
 
             double maxFontSizeH = pixelHeight * 0.6;
             double textLen = Math.Max(1, labelText.Length);
@@ -1712,6 +1711,9 @@ namespace Zylafaun.Views
             double scaledRootHalf = ((double)_rootNode!.Length * timeScale * widthScale) / 2;
             double left = scaledAbsStart - scaledRootHalf;
             x = left + (width / 2);
+            // The node's own span, before any widening below: a note's sphere is sized
+            // from it (D515 second amendment).
+            double spanWidth = width;
 
             double y;
             bool isLateralTransform = parentY.HasValue && parentBranchIndex.HasValue && node.BranchIndex != parentBranchIndex.Value
@@ -1859,7 +1861,7 @@ namespace Zylafaun.Views
             GeometryModel3D box;
             if (asSurfaceSphere)
             {
-                double radius = SurfaceSphereRadius(width, boxH, new Point3D(x, y, z));
+                double radius = SurfaceSphereRadius(spanWidth, boxH, new Point3D(x, y, z));
                 y = y - boxH / 2.0 + radius;
                 box = CreateSphere(x, y, z, radius, boxColor);
             }
@@ -2083,6 +2085,61 @@ namespace Zylafaun.Views
             }
         }
 
+        /// <summary>Fewest pixels a label's picture is drawn with, on its shorter side.</summary>
+        private const double MinLabelPixels = 8.0;
+
+        /// <summary>Most pixels a label's picture is drawn with, on its longer side.</summary>
+        private const double MaxLabelPixels = 5000.0;
+
+        /// <summary>
+        /// The size in pixels of the picture a label's text is drawn into, for a label of
+        /// <paramref name="worldWidth"/> by <paramref name="worldHeight"/> on its box. The
+        /// picture is laid onto the label's place on the box, so it keeps that place's
+        /// shape: when it must be drawn larger (a box thinner on screen than
+        /// <see cref="MinLabelPixels"/>) or smaller (longer than
+        /// <see cref="MaxLabelPixels"/>) than it shows, both sides change by the one
+        /// factor. Changing one side alone stretched the letters wide on the thin boxes of
+        /// a long piece (his report 2026-12-17, D591).
+        /// </summary>
+        internal static (double Width, double Height) LabelPixelSize(double worldWidth, double worldHeight, double ux, double uy)
+        {
+            double w = Math.Max(1e-9, worldWidth / Math.Max(ux, 1e-9));
+            double h = Math.Max(1e-9, worldHeight / Math.Max(uy, 1e-9));
+            double grow = Math.Max(1.0, MinLabelPixels / Math.Min(w, h));
+            w *= grow; h *= grow;
+            double shrink = Math.Min(1.0, MaxLabelPixels / Math.Max(w, h));
+            return (w * shrink, h * shrink);
+        }
+
+        /// <summary>
+        /// The label's plate, <paramref name="plateWidth"/> by <paramref name="height"/>,
+        /// centred on the origin. The middle <paramref name="textWidth"/> shows the whole
+        /// picture of the text; the two ends show the picture's left and right edge, the
+        /// plate's colour, so the plate looks as one piece in every colour its label takes
+        /// (D591).
+        /// </summary>
+        internal static MeshGeometry3D LabelPlateMesh(double plateWidth, double textWidth, double height)
+        {
+            var mesh = new MeshGeometry3D();
+            double top = height / 2, bottom = -height / 2;
+            void Quad(double left, double right, double uLeft, double uRight)
+            {
+                int i = mesh.Positions.Count;
+                mesh.Positions.Add(new Point3D(left, bottom, 0)); mesh.TextureCoordinates.Add(new Point(uLeft, 1));
+                mesh.Positions.Add(new Point3D(right, bottom, 0)); mesh.TextureCoordinates.Add(new Point(uRight, 1));
+                mesh.Positions.Add(new Point3D(right, top, 0)); mesh.TextureCoordinates.Add(new Point(uRight, 0));
+                mesh.Positions.Add(new Point3D(left, top, 0)); mesh.TextureCoordinates.Add(new Point(uLeft, 0));
+                mesh.TriangleIndices.Add(i); mesh.TriangleIndices.Add(i + 1); mesh.TriangleIndices.Add(i + 2);
+                mesh.TriangleIndices.Add(i); mesh.TriangleIndices.Add(i + 2); mesh.TriangleIndices.Add(i + 3);
+            }
+            double plateHalf = plateWidth / 2, textHalf = Math.Min(textWidth, plateWidth) / 2;
+            bool ends = plateHalf - textHalf > plateWidth * 1e-6;
+            if (ends) Quad(-plateHalf, -textHalf, 0, 0);
+            Quad(-textHalf, textHalf, 0, 1);
+            if (ends) Quad(textHalf, plateHalf, 1, 1);
+            return mesh;
+        }
+
         private double ProjectedWidthPixels(double worldWidth, Point3D center)
         {
             var (ux, _) = UnitsPerPixelAt(center);
@@ -2106,8 +2163,6 @@ namespace Zylafaun.Views
 
         private void AddTextLabelAtLeftEnd(double centerX, double y, double frontZ, string text, double boxWidth, DeepStructureNode node, double boxHeight, double? uniformFontSize = null)
         {
-            var textMesh = new MeshGeometry3D();
-
             // Ensure label doesn't disappear if box is very small.
             // Minimum label height relative to full box height keeps text legible,
             // but never exceed the actual box height so the label stays within bounds.
@@ -2117,52 +2172,7 @@ namespace Zylafaun.Views
             double labelHeight = effectiveLabelHeight;
             double labelWidth = Math.Min(boxWidth, Math.Max(0.05, maxLabelWidth));
 
-            double labelLeft = -(labelWidth / 2);
-            double labelRight = labelWidth / 2;
-            double labelTop = labelHeight / 2;
-            double labelBottom = -(labelHeight / 2);
-
-            Point3D p0 = new(labelLeft, labelBottom, 0);
-            Point3D p1 = new(labelRight, labelBottom, 0);
-            Point3D p2 = new(labelRight, labelTop, 0);
-            Point3D p3 = new(labelLeft, labelTop, 0);
-
-            textMesh.Positions.Add(p0);
-            textMesh.Positions.Add(p1);
-            textMesh.Positions.Add(p2);
-            textMesh.Positions.Add(p3);
-
-            textMesh.TextureCoordinates.Add(new Point(0, 1));
-            textMesh.TextureCoordinates.Add(new Point(1, 1));
-            textMesh.TextureCoordinates.Add(new Point(1, 0));
-            textMesh.TextureCoordinates.Add(new Point(0, 0));
-
-            textMesh.TriangleIndices.Add(0);
-            textMesh.TriangleIndices.Add(1);
-            textMesh.TriangleIndices.Add(2);
-            textMesh.TriangleIndices.Add(0);
-            textMesh.TriangleIndices.Add(2);
-            textMesh.TriangleIndices.Add(3);
-
-            var material = new DiffuseMaterial { Brush = Brushes.White };
-            Viewport2DVisual3D.SetIsVisualHostMaterial(material, true);
-
-            var viewport2D = new Viewport2DVisual3D
-            {
-                Geometry = textMesh,
-                Material = material
-            };
-
-            var transform = new Transform3DGroup();
-            transform.Children.Add(new TranslateTransform3D(centerX, y, frontZ));
-            viewport2D.Transform = transform;
-
             var (ux, uy) = UnitsPerPixelAt(new Point3D(centerX, y, frontZ));
-            double pixelWidth = Math.Max(8.0, labelWidth / Math.Max(ux, 1e-6));
-            double pixelHeight = Math.Max(8.0, labelHeight / Math.Max(uy, 1e-6));
-            const double MaxPixelDim = 5000.0;
-            pixelWidth = Math.Min(pixelWidth, MaxPixelDim);
-            pixelHeight = Math.Min(pixelHeight, MaxPixelDim);
 
             double fontSize;
             if (uniformFontSize.HasValue)
@@ -2172,7 +2182,8 @@ namespace Zylafaun.Views
             else
             {
                 // Legacy behavior: Maximize height (Viewbox handles width constraint automatically by shrinking if needed)
-                double fontSizeVal = Math.Max(6.0, pixelHeight * 0.6);
+                var (_, platePixelHeight) = LabelPixelSize(labelWidth, labelHeight, ux, uy);
+                double fontSizeVal = Math.Max(6.0, platePixelHeight * 0.6);
                 const double MaxFontSize = 1000.0;
                 fontSize = Math.Min(fontSizeVal, MaxFontSize);
             }
@@ -2193,6 +2204,29 @@ namespace Zylafaun.Views
                 UseLayoutRounding = true,
                 IsHitTestVisible = false
             };
+
+            // D591: the picture the text is drawn into holds the text only, as wide as the
+            // text is when it fills the label's height; the rest of the plate takes the
+            // colour of the picture's edge. A picture as wide as a long box's plate ran past
+            // the largest picture drawn and blurred when the camera came close.
+            textBlock.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var natural = textBlock.DesiredSize;
+            double textAspect = natural.Height > 0 ? natural.Width / natural.Height : 1.0;
+            double textWidth = Math.Min(labelWidth, textAspect * labelHeight);
+            var (pixelWidth, pixelHeight) = LabelPixelSize(textWidth, labelHeight, ux, uy);
+
+            var material = new DiffuseMaterial { Brush = Brushes.White };
+            Viewport2DVisual3D.SetIsVisualHostMaterial(material, true);
+
+            var viewport2D = new Viewport2DVisual3D
+            {
+                Geometry = LabelPlateMesh(labelWidth, textWidth, labelHeight),
+                Material = material
+            };
+
+            var transform = new Transform3DGroup();
+            transform.Children.Add(new TranslateTransform3D(centerX, y, frontZ));
+            viewport2D.Transform = transform;
 
             var container = new Border
             {
@@ -4056,10 +4090,12 @@ namespace Zylafaun.Views
             // Mouse leaving the viewport is treated as a button release
             if (!overVp && (_lmbDown || _rmbDown || _mmbDown || _isRotating || _isPanning || _isDollying))
             {
+                bool cameraMoved = _isRotating || _isPanning || _isDollying;
                 _isRotating = _isPanning = _isDollying = false;
                 _lmbDown = _rmbDown = _mmbDown = false;
                 if (Mouse.Captured == viewport) Mouse.Capture(null);
                 UpdateRotateViewIcon();
+                if (cameraMoved) RedrawWhenTheCameraRests();
                 return;
             }
 
@@ -4155,6 +4191,7 @@ namespace Zylafaun.Views
                 _lmbDown = _rmbDown = _mmbDown = false;
                 if (Mouse.Captured == viewport) Mouse.Capture(null);
                 UpdateRotateViewIcon();
+                RedrawWhenTheCameraRests();
                 e.Handled = true; return;
             }
 
@@ -5139,6 +5176,7 @@ namespace Zylafaun.Views
                 // Always a true dolly (a camera movement) — never a frustum/FOV
                 // zoom, in either projection. Directed along the pointer's ray.
                 DollyByWheel(cam, e.Delta, pos);
+                RedrawWhenTheCameraRests();
                 e.Handled = true;
             }
         }

@@ -54,7 +54,7 @@ namespace Zylafaun.Services.Chords
         /// A triad quality as the two intervals above its root, in semitones: the third,
         /// then the fifth.
         /// </summary>
-        private static (int Third, int Fifth) IntervalsOf(TriadQuality quality) => quality switch
+        internal static (int Third, int Fifth) IntervalsOf(TriadQuality quality) => quality switch
         {
             TriadQuality.Major => (4, 7),
             TriadQuality.Minor => (3, 7),

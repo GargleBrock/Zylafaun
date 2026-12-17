@@ -62,6 +62,25 @@ namespace Zylafaun.Services.Chords
         }
 
         /// <summary>
+        /// The letter (0 = C … 6 = B) a note of <paramref name="midiNoteNum"/> is written with
+        /// under <paramref name="accidental"/>: C♯ and D♭ are one pitch on two letters.
+        /// </summary>
+        internal static int LetterOf(int midiNoteNum, Accidental accidental)
+        {
+            int offset = accidental switch
+            {
+                Accidental.DoubleFlat => -2,
+                Accidental.Flat => -1,
+                Accidental.Sharp => 1,
+                Accidental.DoubleSharp => 2,
+                _ => 0,
+            };
+            int natural = (((midiNoteNum - offset) % 12) + 12) % 12;
+            int letter = Array.IndexOf(LetterPitchClasses, natural);
+            return letter >= 0 ? letter : LetterForPitchClass(midiNoteNum, 0, false);
+        }
+
+        /// <summary>
         /// Whether the key reads with flats. Keys whose tonic is itself a flat degree, and
         /// the flat side of the circle, spell alterations downward.
         /// </summary>
@@ -81,7 +100,7 @@ namespace Zylafaun.Services.Chords
         /// cannot be spelled with that letter inside a double accidental, which a chord of
         /// stacked thirds does not produce but a caller could ask for.
         /// </summary>
-        private static Accidental? AccidentalFor(int midiNoteNum, int letterIndex)
+        internal static Accidental? AccidentalFor(int midiNoteNum, int letterIndex)
         {
             int pitchClass = ((midiNoteNum % 12) + 12) % 12;
             int natural = LetterPitchClasses[letterIndex % 7];

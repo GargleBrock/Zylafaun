@@ -87,7 +87,7 @@
                  Background="#FF1E1E1E" Foreground="#FFE8E8E8" CaretBrush="#FFE8E8E8"
                  BorderBrush="#FF555555" BorderThickness="1"
                  help:HelpCard.Title="Seed"
-                 help:HelpCard.Text="The seed the agent composes from. The same agent, span and seed generate the same music again.&#10;&#10;Left blank, a new seed is drawn each time; the message at the end names the seed that was used, so it can be typed here to get that music again. A number is used as typed; any other text is turned into a number, the same number every time.&#10;&#10;This box stays usable after voices have been generated: type another seed, or leave it blank, and press Apply to generate again in place of the voices generated last." />
+                 help:HelpCard.Text="The seed the agent composes from. The same agent, span and seed generate the same music again. Choosing an agent puts the seed it was saved with here.&#10;&#10;Left blank, a new seed is drawn each time; the message at the end names the seed that was used, so it can be typed here to get that music again. A number is used as typed; any other text is turned into a number, the same number every time.&#10;&#10;This box stays usable after voices have been generated: type another seed, or leave it blank, and press Apply to generate again in place of the voices generated last." />
 
         <TextBlock x:Name="SubjectsLabel" Grid.Row="2" Grid.Column="0" Text="Subjects from" Style="{StaticResource LineText}" />
         <controls:DropList x:Name="SubjectsList" Grid.Row="2" Grid.Column="1" Height="22" Margin="0,3"

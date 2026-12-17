@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Zylafaun.Models;
+using Zylafaun.Models.Sketch;
+
+namespace Zylafaun.Services.Editing
+{
+    /// <summary>
+    /// The Sketch's key signatures and the score's key-signature events are one truth (D589
+    /// second amendment, his words 2026-12-17: "The sketch is not a blueprint ... the sketch
+    /// must adjust itself to fit" the score). The score's events are that truth; a member's
+    /// key signature in the Sketch is a view of the key its voices stand in at the member's
+    /// first bar, and an editor of it.
+    /// <para>
+    /// <see cref="FromScore"/>: score to Sketch, after any key-signature edit in the score. A
+    /// member whose key at its first bar is the one it would follow anyway sets none of its own,
+    /// unless it already set that very key. Voices that disagree at a member's first bar, or no
+    /// key there, leave the member following; a key change inside a member, not at a member's
+    /// first bar, stays in the score alone and is said.
+    /// <see cref="ToScore"/>: Sketch to score, after a key is set or dropped in the Sketch: the
+    /// key in force at each stretch's first bar is written on every pitched staff, as Create
+    /// Score writes it. <see cref="Reconcile"/>, at a composition's install: a key the Sketch
+    /// holds and the score lacks is written first, then the Sketch is read from the score.
+    /// </para>
+    /// </summary>
+    public static class SketchKeyMirror
+    {
+        /// <summary>
+        /// Reads every member's key from the score. True when a member's (or the composition's)
+        /// key signature changed; <paramref name="said"/> names what the Sketch cannot show.
+        /// </summary>
+        public static bool FromScore(Composition composition, out IReadOnlyList<string> said)
+        {
+            var lines = new List<string>();
+            said = lines;
+            if (composition?.SketchForm is not { } form || composition.Measures.Count == 0) return false;
+
+            var firstBars = FirstBars(composition, form);
+            bool changed = false;
+
+            // The composition: the key at bar 1.
+            var atStart = AgreedKey(composition, composition.Measures[0].StartTime, 1, lines);
+            var wantedForm = atStart is null ? null
+                : form.KeySignature is { } own && Same(own, atStart) ? own
+                : Same(atStart, SketchSignatures.DefaultKey) ? null
+                : atStart;
+            if (!Same(form.KeySignature, wantedForm)) { form.KeySignature = wantedForm; changed = true; }
+
+            foreach (var member in form.Members)
+                changed |= ReadMember(composition, form, member, firstBars, lines);
+
+            // Key changes the Sketch has no member for.
+            var memberStarts = firstBars.Values.Select(b => composition.Measures[b - 1].StartTime).ToHashSet();
+            memberStarts.Add(composition.Measures[0].StartTime);
+            foreach (ulong t in MarkerTimes(composition).Where(t => !memberStarts.Contains(t)))
+            {
+                var bar = composition.Measures.LastOrDefault(m => m.StartTime <= t);
+                if (bar is null) continue;
+                var leaf = SketchLeafBars.LeafOf(composition, bar);
+                lines.Add($"The score changes key at measure {bar.MeasureNumber}"
+                    + (leaf is null ? "" : $", inside {NameOf(leaf)}, which the Sketch shows by its first key") + ".");
+            }
+            return changed;
+        }
+
+        private static bool ReadMember(Composition composition, FormDefinition form, FormTimelineMember member,
+            IReadOnlyDictionary<FormTimelineMember, int> firstBars, List<string> lines)
+        {
+            bool changed = false;
+            if (firstBars.TryGetValue(member, out int first))
+            {
+                var agreed = AgreedKey(composition, composition.Measures[first - 1].StartTime, first, lines);
+                var inherited = SketchSignatures.InheritedKey(form, member).Value;
+                var wanted = agreed is null ? null
+                    : member.KeySignature is { } own && Same(own, agreed) ? own
+                    : Same(agreed, inherited) ? null
+                    : agreed;
+                if (!Same(member.KeySignature, wanted)) { member.KeySignature = wanted; changed = true; }
+            }
+            if (SketchFormOperations.ChildrenOf(member) is { } inside)
+                foreach (var child in inside)
+                    changed |= ReadMember(composition, form, child, firstBars, lines);
+            return changed;
+        }
+
+        /// <summary>
+        /// Writes the Sketch's keys into the score: the key in force at each stretch's first
+        /// bar, on every pitched staff where it is not already in force. Returns the staves
+        /// written; the composition is told its markers changed when any was.
+        /// </summary>
+        public static int ToScore(Composition composition)
+        {
+            if (composition?.SketchForm is not { } form || composition.Measures.Count == 0) return 0;
+            var plan = SketchScoreWriter.Plan(composition, form, composition.Tempo);
+            int written = 0;
+            foreach (var stretch in plan.Stretches)
+            {
+                if (stretch.Key is null || stretch.First < 1 || stretch.First > composition.Measures.Count) continue;
+                written += SketchScoreWriter.WriteKey(composition, composition.Measures[stretch.First - 1], stretch.Key, out _);
+            }
+            if (written > 0) composition.NoteMarkersChanged();
+            return written;
+        }
+
+        /// <summary>At a composition's install: what the Sketch holds and the score lacks goes
+        /// into the score, then the Sketch is read from the score.</summary>
+        public static (int Written, bool SketchChanged, IReadOnlyList<string> Said) Reconcile(Composition composition)
+        {
+            int written = ToScore(composition);
+            bool changed = FromScore(composition, out var said);
+            return (written, changed, said);
+        }
+
+        // ------------------------------------------------------------------ reading the score
+
+        /// <summary>
+        /// The key the voices stand in at <paramref name="at"/>: each pitched staff under its own
+        /// marker in force, else the root's; with no pitched staff, the root's. Null when none
+        /// governs, when the marker is atonal, or when the voices disagree (said).
+        /// </summary>
+        private static SketchKeySignature? AgreedKey(Composition composition, ulong at, int measureNumber, List<string> lines)
+        {
+            var voices = Notation.BarSignatureEditor.PitchedStaves(composition);
+            var inForce = new List<IdiomSignature>();
+            foreach (int ch in voices)
+                if ((composition.ChannelKeySignatureAt(ch, at) ?? composition.RootKeySignatureAt(at)) is { } k)
+                    inForce.Add(k.Signature);
+            if (voices.Count == 0 && composition.RootKeySignatureAt(at) is { } rootKey) inForce.Add(rootKey.Signature);
+            var distinct = inForce.Distinct().ToList();
+            if (distinct.Count == 0) return null;
+            if (distinct.Count > 1)
+            {
+                lines.Add($"At measure {measureNumber} the voices do not agree on the key "
+                    + $"({string.Join("; ", distinct.Select(s => s.LaneName))}); the Sketch shows none there.");
+                return null;
+            }
+            return SketchKeyOf(distinct[0]);
+        }
+
+        /// <summary>A marker's signature as the Sketch holds a key; null for the atonal marker.</summary>
+        public static SketchKeySignature? SketchKeyOf(IdiomSignature signature)
+        {
+            if (signature.ImpliedKey is not { } key) return null;
+            return SketchKeySignature.From(key, signature is LetteredModeSignature { Ambitus: ModeAmbitus.Plagal });
+        }
+
+        /// <summary>True when both are null, or both name the same tonic, mode and ambitus.</summary>
+        public static bool Same(SketchKeySignature? a, SketchKeySignature? b)
+        {
+            if (a is null || b is null) return a is null && b is null;
+            return a.TonicLetter == b.TonicLetter && a.TonicAlteration == b.TonicAlteration
+                && string.Equals(a.ModeName, b.ModeName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Each member holding bars, with the number of its first bar.</summary>
+        private static Dictionary<FormTimelineMember, int> FirstBars(Composition composition, FormDefinition form)
+        {
+            var leafFirst = new Dictionary<FormTimelineMember, int>(ReferenceEqualityComparer.Instance);
+            foreach (var (leaf, first, _) in SketchLeafBars.Spans(composition, form))
+                if (leaf is not null && !leafFirst.ContainsKey(leaf)) leafFirst[leaf] = first;
+
+            var result = new Dictionary<FormTimelineMember, int>(ReferenceEqualityComparer.Instance);
+            foreach (var member in form.Members) Collect(member, leafFirst, result);
+            return result;
+        }
+
+        private static int? Collect(FormTimelineMember member, IReadOnlyDictionary<FormTimelineMember, int> leafFirst,
+            Dictionary<FormTimelineMember, int> result)
+        {
+            int? first;
+            if (SketchFormOperations.ChildrenOf(member) is { Count: > 0 } inside)
+            {
+                var firsts = inside.Select(c => Collect(c, leafFirst, result)).Where(f => f.HasValue).Select(f => f!.Value).ToList();
+                first = firsts.Count > 0 ? firsts.Min() : null;
+            }
+            else
+                first = leafFirst.TryGetValue(member, out int own) ? own : null;
+            if (first is int f) result[member] = f;
+            return first;
+        }
+
+        private static IEnumerable<ulong> MarkerTimes(Composition composition)
+        {
+            var channels = Notation.BarSignatureEditor.PitchedStaves(composition).ToList();
+            if (composition.GetFoundationChannel() is { } root) channels.Add(root.ChannelIndex);
+            var times = new SortedSet<ulong>();
+            foreach (var measure in composition.Measures)
+                foreach (int ch in channels)
+                    if (measure.GetChannelBar(ch) is { } bar)
+                        foreach (var e in bar.Events)
+                            if (e is ZyKeySignature { Origin: ChronOrigin.Authored } k) times.Add(k.AbsoluteStartTime);
+            return times;
+        }
+
+        private static string NameOf(FormTimelineMember member) => member switch
+        {
+            FormDivision { Label.Length: > 0 } d => $"division '{d.Label}'",
+            FormSection { Label.Length: > 0 } s => $"section '{s.Label}'",
+            FormDivision => "an unnamed division",
+            _ => "an unnamed section",
+        };
+    }
+}

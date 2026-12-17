@@ -20,6 +20,14 @@ namespace Zylafaun.Services.Composing
     /// key signature set in the Sketch is published as a Mode attribute over the same span,
     /// since the mode is given there (D476 first amendment); no process reads the Sketch for it.
     /// </para>
+    /// <para>
+    /// The score's own key-signature events too (D589 first amendment), nearest the surface of
+    /// all: wherever the voices (the pitched staves, each under its own marker, else the
+    /// root's) agree, one Mode attribute "of the score at measure N" over the stretch to the
+    /// next change; where they disagree, one for each voice over that stretch, so that the
+    /// reader sees the disagreement. A piece with no voice gives the root's marker alone. A
+    /// tonal key and the atonal marker name no mode to the agent and are passed over.
+    /// </para>
     /// </summary>
     public static class CompositionAttributePass
     {
@@ -66,19 +74,111 @@ namespace Zylafaun.Services.Composing
             if (form?.KeySignature is { } wholeKey)
                 store.Publish(ModeAttributeOf(wholeKey), SymbolSource.User, isKeySignature: true);
             foreach (var attribute in composition.Attributes) store.Publish(attribute, SymbolSource.User);
-            if (form is null) return store;
-            foreach (var attribute in form.TimelineAttributes) store.Publish(attribute, SymbolSource.User);
-
-            var leafSpans = new Dictionary<FormTimelineMember, ChrononSpan>(ReferenceEqualityComparer.Instance);
-            foreach (var (leaf, first, last) in SketchLeafBars.Spans(composition, form))
+            if (form is not null)
             {
-                if (leaf is null) continue;
-                ulong start = composition.Measures[first - 1].StartTime;
-                leafSpans[leaf] = new ChrononSpan(start, composition.Measures[last - 1].EndTime - start);
+                foreach (var attribute in form.TimelineAttributes) store.Publish(attribute, SymbolSource.User);
+
+                var leafSpans = new Dictionary<FormTimelineMember, ChrononSpan>(ReferenceEqualityComparer.Instance);
+                foreach (var (leaf, first, last) in SketchLeafBars.Spans(composition, form))
+                {
+                    if (leaf is null) continue;
+                    ulong start = composition.Measures[first - 1].StartTime;
+                    leafSpans[leaf] = new ChrononSpan(start, composition.Measures[last - 1].EndTime - start);
+                }
+                foreach (var member in form.Members)
+                    FillMember(store, member, AttributePlace.CompositionLevel + 1, leafSpans, missing);
             }
-            foreach (var member in form.Members)
-                FillMember(store, member, AttributePlace.CompositionLevel + 1, leafSpans, missing);
+            FillFromScore(store, composition);
             return store;
+        }
+
+        /// <summary>
+        /// The score's own authored key-signature events as Mode attributes (D589 first
+        /// amendment). The score is cut wherever a marker stands on the root or on a voice; over
+        /// each piece, each voice's key is its own marker in force, else the root's (D142).
+        /// Voices agreeing give one entry, "the score at measure N", joined with the piece before
+        /// it when the key is the same; voices disagreeing give one entry each, "voice 'Cantus'
+        /// at measure N". Before the first marker, nothing: the Sketch governs there. The atonal
+        /// marker names no mode and is passed over.
+        /// </summary>
+        private static void FillFromScore(SharedAttributeStore store, Composition composition)
+        {
+            var measures = composition.Measures;
+            if (measures.Count == 0) return;
+            var voices = Notation.BarSignatureEditor.PitchedStaves(composition);
+            var root = composition.GetFoundationChannel();
+
+            var cuts = new SortedSet<ulong>();
+            foreach (int ch in voices) AddMarkerTimes(measures, ch, cuts);
+            if (root is not null) AddMarkerTimes(measures, root.ChannelIndex, cuts);
+            if (cuts.Count == 0) return;
+
+            ulong end = measures[^1].EndTime;
+            var times = cuts.Where(t => t < end).ToList();
+            (ZyKeySignature Marker, ulong Start, ulong End)? agreed = null;
+            for (int i = 0; i < times.Count; i++)
+            {
+                ulong start = times[i];
+                ulong stop = i + 1 < times.Count ? times[i + 1] : end;
+
+                var inForce = new List<(int Channel, ZyKeySignature Marker)>();
+                foreach (int ch in voices)
+                    if ((composition.ChannelKeySignatureAt(ch, start) ?? composition.RootKeySignatureAt(start)) is { } k)
+                        inForce.Add((ch, k));
+                if (voices.Count == 0 && composition.RootKeySignatureAt(start) is { } rootKey)
+                    inForce.Add((root!.ChannelIndex, rootKey));
+
+                var distinct = inForce.Select(f => f.Marker.Signature).Distinct().ToList();
+                if (distinct.Count == 1)
+                {
+                    if (agreed is { } a && Equals(a.Marker.Signature, distinct[0]) && a.End == start)
+                        agreed = (a.Marker, a.Start, stop);
+                    else
+                    {
+                        PublishAgreed(store, composition, agreed);
+                        agreed = (inForce[0].Marker, start, stop);
+                    }
+                    continue;
+                }
+
+                PublishAgreed(store, composition, agreed);
+                agreed = null;
+                foreach (var (ch, marker) in inForce)
+                {
+                    if (ModeAttributeOf(marker.Signature) is not { } attribute) continue;
+                    string voice = composition.ChannelMetadata.TryGetValue(ch, out var meta) ? meta.Name : $"channel {ch}";
+                    var place = new AttributePlace($"score:{start}:{ch}",
+                        $"voice '{voice}' at measure {MeasureNumberAt(measures, start)}", AttributePlace.ScoreLevel);
+                    store.Publish(attribute, SymbolSource.User, place, new ChrononSpan(start, stop - start), isKeySignature: true);
+                }
+            }
+            PublishAgreed(store, composition, agreed);
+        }
+
+        private static void PublishAgreed(SharedAttributeStore store, Composition composition,
+            (ZyKeySignature Marker, ulong Start, ulong End)? agreed)
+        {
+            if (agreed is not { } a || ModeAttributeOf(a.Marker.Signature) is not { } attribute) return;
+            var place = new AttributePlace($"score:{a.Start}",
+                $"the score at measure {MeasureNumberAt(composition.Measures, a.Start)}", AttributePlace.ScoreLevel);
+            store.Publish(attribute, SymbolSource.User, place, new ChrononSpan(a.Start, a.End - a.Start), isKeySignature: true);
+        }
+
+        private static void AddMarkerTimes(IReadOnlyList<Measure> measures, int channel, SortedSet<ulong> times)
+        {
+            foreach (var measure in measures)
+            {
+                if (measure.GetChannelBar(channel) is not { } bar) continue;
+                foreach (var e in bar.Events)
+                    if (e is ZyKeySignature { Origin: ChronOrigin.Authored } k) times.Add(k.AbsoluteStartTime);
+            }
+        }
+
+        private static int MeasureNumberAt(IReadOnlyList<Measure> measures, ulong chronon)
+        {
+            for (int i = measures.Count - 1; i >= 0; i--)
+                if (measures[i].StartTime <= chronon) return measures[i].MeasureNumber;
+            return 1;
         }
 
         private static void FillMember(SharedAttributeStore store, FormTimelineMember member, int level,
@@ -138,6 +238,20 @@ namespace Zylafaun.Services.Composing
             };
             attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "String", Value = key.Key.TonicName });
             return attribute;
+        }
+
+        /// <summary>
+        /// A key-signature marker of the score as the same Mode attribute; null for the atonal
+        /// marker, which names no mode, and for a tonal key (C major, A minor), which to the
+        /// agent is the notation of the accidentals in force, not an order to write in a mode:
+        /// the Sketch or the idiom governs there, and the agent sets its mode letter at the
+        /// span's start as before (D484 seventh amendment).
+        /// </summary>
+        private static ZyAttribute? ModeAttributeOf(IdiomSignature signature)
+        {
+            if (signature is TonalKeySignature || signature.ImpliedKey is not { } key) return null;
+            bool plagal = signature is LetteredModeSignature { Ambitus: ModeAmbitus.Plagal };
+            return ModeAttributeOf(SketchKeySignature.From(key, plagal));
         }
 
         /// <summary>

@@ -417,7 +417,7 @@ namespace Zylafaun.Services.Editing
         /// is not already in force: a key marker standing at the bar's start is changed, else one
         /// is placed. Returns the staves written; <paramref name="noStaff"/> when the piece has none.
         /// </summary>
-        private static int WriteKey(Composition composition, Measure measure, SketchKeySignature key, out bool noStaff)
+        internal static int WriteKey(Composition composition, Measure measure, SketchKeySignature key, out bool noStaff)
         {
             var staves = Notation.BarSignatureEditor.PitchedStaves(composition);
             noStaff = staves.Count == 0;

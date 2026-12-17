@@ -938,6 +938,7 @@ namespace Zylafaun.Views
                 WireTransposition(VM);                                                       // D577
                 VM.ChordCommitRequested += Vm_ChordCommitRequested;
                 VM.ChordDoublingRequested += Vm_ChordDoublingRequested;
+                VM.ChordChangeRequested += Vm_ChordChangeRequested;   // D178 second amendment
                 VM.AssetFunctionCurveCapture = CaptureAssetFunctionCurves;
                 VM.StatusText = $"Mode: {VM.ModeName}";
                 if (VM.Composition != null) LoadComposition(VM.Composition);
@@ -2725,6 +2726,20 @@ namespace Zylafaun.Views
             foreach (var lane in FindVisualChildren<Controls.NoteChannelLane>(DeepHost))
             {
                 if (lane.TryAddChordDoubling(chord))
+                    return;
+            }
+        }
+
+        /// <summary>
+        /// D178 second amendment: a quality or position key changed a placed chord; the lane
+        /// holding its channel writes the change, found as the doubling finds it.
+        /// </summary>
+        private void Vm_ChordChangeRequested(object? sender, PianoRollViewModel.ChordChangeRequest request)
+        {
+            if (request == null) return;
+            foreach (var lane in FindVisualChildren<Controls.NoteChannelLane>(DeepHost))
+            {
+                if (lane.TryChangePlacedChord(request.Chord, request.Change, request.Description))
                     return;
             }
         }

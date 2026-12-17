@@ -11,12 +11,16 @@ namespace Zylafaun.Models.Attributes
     /// division or a section). <paramref name="Id"/> tells two places apart;
     /// <paramref name="Name"/> is the place in words ("section 'A'"), for the Inspector and the
     /// messages. <paramref name="Level"/> counts from the root toward the surface: an idiom 0,
-    /// the composition 1, a member of the sketch one more for each member holding it.
+    /// the composition 1, a member of the sketch one more for each member holding it, and the
+    /// score itself, the surface, <see cref="ScoreLevel"/> (D589 first amendment).
     /// </summary>
     public sealed record AttributePlace(string Id, string Name, int Level)
     {
         public const int IdiomLevel = 0;
         public const int CompositionLevel = 1;
+
+        /// <summary>The score's own events: nearer the surface than any member of the sketch.</summary>
+        public const int ScoreLevel = 1000;
 
         /// <summary>The composition as a whole.</summary>
         public static AttributePlace Composition { get; } = new("composition", "the composition", CompositionLevel);

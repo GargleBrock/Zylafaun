@@ -291,7 +291,18 @@ what matters to ISSUES.md/memory and delete the row.
    melody alone", mark measures 1 to 6 as the span and apply a counterpoint agent; then the
    same over 7 to 12: each is in its section's mode. (3) Mark measures 4 to 9 and apply:
    nothing is written, and the box names both modes. (4) The Inspector, after each: which
-   key signature was used. Remove this row when he has confirmed them.
+   key signature was used. (5) D589 FIRST AMENDMENT (built 2026-12-17): in "01 Two sections,
+   the melody alone", enter a key-signature event in the score at measure 10, say G Mixolydian,
+   across all voices; mark measures 10 to 12 and apply: the counterpoint is in G Mixolydian, and
+   the Inspector names "the key signature of the score at measure 10". Then mark 7 to 12: the
+   box names both E Phrygian and G Mixolydian. D589 SECOND AMENDMENT (built 2026-12-17, the
+   Sketch and the score hold one key): (6) open "01 Two sections, the melody alone": the
+   notation shows D Dorian at measure 1 and E Phrygian at measure 7 on the melody's staff
+   without Create Score, and the piece shows as changed (the markers were written at the
+   open). (7) In the Sketch, set the "Phrygian section"'s key to A Aeolian: the notation
+   changes at measure 7 at once. (8) In the piano roll, enter a key signature across all
+   voices at measure 7, say G Mixolydian: the Sketch's "Phrygian section" now reads G
+   Mixolydian. Remove this row when he has confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
@@ -1453,6 +1464,13 @@ what matters to ISSUES.md/memory and delete the row.
    yet. To check: `E:\ZylaphonX\ZyComps\Fifths and fourths at the cadence 2026-12-16`
    (Guide.txt), checks 188 to 190, in place of 184 to 187 (withdrawn).
 
+0ctp47. **A saved Counterpoint agent holds the seed of the last finished audit** (built 2026-12-17,
+   branch wip/counterpoint-agent-studio, D583 fourth amendment; closes ISS-268). Save writes the
+   seed; loading the agent puts it in the Seed box, and Audit then uses that seed. To check:
+   checks 198 to 200 in `E:\ZylaphonX\ZyComps\All counterpoint audits 2026-12-06.txt`.
+   The Apply a Counterpoint Agent box fills in the chosen agent's seed too (D583 fifth
+   amendment, check 200). Remove this row at his word.
+
 0ctp46. **The opening of a piece, B natural against B flat, and the fifth of a diminished triad;
    on as shipped, values of the Style Library's Sonority profile** (built 2026-12-16, night,
    ruling C190, at his "yes, build all three rules and measure them"; committed and merged at the 2026-12-17 morning full merge, built in
@@ -2272,6 +2290,17 @@ what matters to ISSUES.md/memory and delete the row.
    division's 3/4 and its block loses "4/4". (9) Ctrl+Z in the sketch — the drawer closes,
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
+
+0nv10. **Note spheres never touch; labels keep their shape and are sharp after a camera
+   move** (D515 second amendment, D591, 2026-12-17). Audition, Navigator tab in the
+   right-hand window, on "E:\ZylaphonX\ZyComps\Held notes at the cadence 2026-12-15\Dorian
+   seed 1, held notes.zycomp": (1) as the piece opens, the labels' letters have their
+   usual shape, not flattened and wide, small as they are; (2) turn the mouse wheel over
+   the middle of the tree to move the camera close, then stop — within a moment the
+   labels are sharp, "Commissioned CF (seed 1)" among them, and its white plate still runs
+   most of the length of its box; (3) the note spheres above the phrases stand apart, a
+   gap between every two, close or far; (4) click a sphere — the note is shown in the
+   Notation window as before. Remove this row at his word.
 
 0nv9. **Each voice's branch is named after its staff; its role says what the voice is**
    (D581, 2026-12-15). Audition, Navigator tab in the right-hand window: (1) open
@@ -5069,15 +5098,16 @@ what matters to ISSUES.md/memory and delete the row.
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
 
-0pr96. **Select All Events in Channel on the right-click menu** (built 2026-12-16 evening,
-   branch wip/piano-roll, D587). AUDITION, in a piece of several voices: (1) right-click a
-   note in the roll: "Select All Events in Channel" stands just below "Mark as Set by User";
-   (2) choose it: every note, rest and artifact of that note's voice turns white, and
-   nothing of the other voices; the status line says how many; (3) the same voice is
-   selected in the Notation window; (4) select a note of another voice first, then do (2)
-   again: that note is no longer selected; (5) right-click a notehead in the Notation and
-   choose the same entry: the same result; (6) right-click a rest, and a chord: the entry
-   is there too.
+0pr97. **A chord already in the roll is changed from the keypad's Chords palette** (built
+   2026-12-17, branch wip/piano-roll, D178 second amendment). AUDITION, on a C major triad
+   in root position placed earlier: (1) click a notehead (the whole chord white), open the
+   keypad on its Chords page: + and the 5/3 key are lit; (2) press −: the chord becomes
+   C minor where it stands, sounding once, and − is lit; (3) press the 6 key: first
+   inversion, E flat in the bass, about the same height; (4) press 6/4, then 5/3: the
+   positions follow and the chord comes back near where it started; (5) press −, the lit
+   key: a doubling is added; (6) Ctrl+Z steps back one change at a time; (7) right-click a
+   chord note, Edit Chord: the same keys change it; (8) a dominant seventh: − makes it a
+   minor seventh; × is greyed; (9) the Notation window shows each change.
 
 0pr95. **Ctrl+C copies and Ctrl+V pastes a box-selected group, with the pointer over the lanes**
    (built 2026-12-16 evening, branch wip/piano-roll, D384 ninth amendment; his first check of

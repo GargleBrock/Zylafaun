@@ -590,6 +590,46 @@ public class AgentStaffChoiceTests
         EmptyTheUndoHistory();
     }
 
+    /// <summary>D583 fifth amendment: the agent chosen puts its saved seed in the Seed box.</summary>
+    [Fact]
+    public void TheApplyBox_FillsInTheSeedTheAgentWasSavedWith()
+    {
+        TestApplication.RunOnApplicationThread(() =>
+        {
+            var seeded = Agent(SubjectSourceApproach.CantusFirmus) with { Name = "Seeded", Seed = 4711 };
+            var other = Agent(SubjectSourceApproach.CantusFirmus) with { Name = "Other", Seed = 12 };
+            var none = Agent(SubjectSourceApproach.CantusFirmus) with { Name = "None" };
+            ApplyCounterpointAgentDialog Open(params CounterpointStyleAgentDefinition[] agents) =>
+                new(agents, new string[0]);
+
+            var box = Open(seeded, other, none);
+            Assert.Equal("4711", box.SeedBoxText);
+            box.ChooseAgent(1);
+            Assert.Equal("12", box.SeedBoxText);
+            box.ChooseAgent(2);                       // none of its own: the other agent's goes
+            Assert.Equal("", box.SeedBoxText);
+            box.SetChoices(2, "99", 0);
+            box.ChooseAgent(0);
+            Assert.Equal("4711", box.SeedBoxText);
+            box.SetChoices(0, "99", 0);
+            box.ChooseAgent(2);                       // what he typed stays
+            Assert.Equal("99", box.SeedBoxText);
+
+            // Applied with a seed he typed: the next box keeps it while the agent is the same.
+            box.SetChoices(0, "55", 0);
+            Assert.True(box.TryAccept());
+            Assert.Equal(55L, box.Seed);
+            box.Close();
+            box = Open(seeded, other);
+            Assert.Equal("55", box.SeedBoxText);
+            box.Close();
+            // Saved again since, with another seed: the new seed is filled in.
+            box = Open(seeded with { Seed = 8 }, other);
+            Assert.Equal("8", box.SeedBoxText);
+            box.Close();
+        });
+    }
+
     [Fact]
     public void TheApplyBox_StaysUsableAfterApply_WithOnlyAgentSeedCancelAndApply()
     {

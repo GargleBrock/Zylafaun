@@ -8123,7 +8123,30 @@ namespace Zylafaun.Views
                 ? SketchSignatures.InheritedKey(_customForm, member).Value.Copy()
                 : null;
             SignatureChanged();
+            MirrorKeysToScore();
         }
+
+        /// <summary>
+        /// D589 second amendment: a key set or dropped in the Sketch is in the score at once, on
+        /// every pitched staff at the stretch's first bar, as Create Score writes it; the main
+        /// window then reloads the roll and tells the marker listeners.
+        /// </summary>
+        private void MirrorKeysToScore()
+        {
+            if (_composition is null) return;
+            int written;
+            try { written = Services.Editing.SketchKeyMirror.ToScore(_composition); }
+            catch (Exception ex)
+            {
+                TraceLogger.LogInspectorEvent("Sketch", "Writing the key into the score failed: " + ex.Message);
+                return;
+            }
+            if (written > 0) ScoreWritten?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>The score's key signatures changed and the Sketch's members were read from them
+        /// (D589 second amendment): the timeline and the signature panel are drawn again.</summary>
+        public void ScoreKeysChanged() => SignatureChanged();
 
         /// <summary>A time signature picked: the aimed level's own from now on.</summary>
         private void SigMeterList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -8153,6 +8176,7 @@ namespace Zylafaun.Views
             if (SignatureAtComposition) _customForm.KeySignature = picked;
             else if (SignatureMember is { } member) member.KeySignature = picked;
             SignatureChanged();
+            MirrorKeysToScore();
         }
 
         /// <summary>"Set here" for the initial tempo, as <see cref="SigOwnTime_Changed"/>.</summary>

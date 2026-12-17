@@ -114,7 +114,7 @@
                             Style="{StaticResource LocusButton}" FontSize="12" FontWeight="Normal"
                             Margin="6,0,4,0" Click="SaveAgent_Click"
                             help:HelpCard.Title="Save agent"
-                            help:HelpCard.Text="Acts on the agent this window holds: saves it to the library of saved agents under the name in the Agent name box at the left. The agent needs a name there and at least one texture on the texture timeline, or nothing is saved.&#10;&#10;The button is lit teal once an Audit has produced a piece, until the agent is saved."/>
+                            help:HelpCard.Text="Acts on the agent this window holds: saves it to the library of saved agents under the name in the Agent name box at the left. The agent needs a name there and at least one texture on the texture timeline, or nothing is saved.&#10;&#10;The seed of the last finished Audit is saved with the agent; loading the agent puts it in the Seed box.&#10;&#10;The button is lit teal once an Audit has produced a piece, until the agent is saved."/>
                     <!-- Clear (D212 fourth amendment, his order 2026-11-11): beside Save, the
                          piano roll's own Clear glyph; its room comes off the two boxes. It
                          asks before it empties anything (D212 fifth amendment). -->
@@ -189,7 +189,7 @@
                     <Button Grid.Column="5" x:Name="SaveAgentTextButton" Content="Save Agent" Width="104"
                             Margin="8,0,0,0" Click="SaveAgent_Click"
                             help:HelpCard.Title="Save Agent"
-                            help:HelpCard.Text="Acts on the agent this window holds: saves it to the library of saved agents under the name in the Agent name box. The agent needs a name there and at least one texture on the texture timeline, or nothing is saved. It does the same as the disk symbol beside the name box.&#10;&#10;A saved agent is applied to music from the piano roll, not from here: mark a span in the roll's cursor lane with Ctrl+click at each end, right-click the lane, and choose Apply agent, then Counterpoint agent. A box there lists the saved agents, with a seed and the source of the subjects."/>
+                            help:HelpCard.Text="Acts on the agent this window holds: saves it to the library of saved agents under the name in the Agent name box. The agent needs a name there and at least one texture on the texture timeline, or nothing is saved. It does the same as the disk symbol beside the name box.&#10;&#10;The seed of the last finished Audit is saved with the agent; loading the agent puts it in the Seed box.&#10;&#10;A saved agent is applied to music from the piano roll, not from here: mark a span in the roll's cursor lane with Ctrl+click at each end, right-click the lane, and choose Apply agent, then Counterpoint agent. A box there lists the saved agents, with a seed and the source of the subjects."/>
                 </Grid>
             </StackPanel>
         </Border>

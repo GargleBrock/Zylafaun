@@ -208,6 +208,21 @@ public class CounterpointAgentLibraryTests : IDisposable
     }
 
     [Fact]
+    public void Library_RoundTripsTheSeed_AndLoadsItsAbsenceAsNull()
+    {
+        // D583 third amendment: a saved agent holds the seed of the last audit.
+        var with = SampleAgent("Audited") with { Seed = 4711 };
+        var without = SampleAgent("Never audited");
+        var first = new CounterpointAgentLibrary(_storageDir);
+        first.Save(with);
+        first.Save(without);
+
+        var second = new CounterpointAgentLibrary(_storageDir);
+        Assert.Equal(4711L, second.ById(with.AgentId)!.Seed);
+        Assert.Null(second.ById(without.AgentId)!.Seed);
+    }
+
+    [Fact]
     public void PlanSettings_ACSixtySevenWindowFile_ConvertsSemitonesToTheIntervalOrdinal()
     {
         // Ruling C68: the fill-leap limit is a diatonic interval ordinal. A

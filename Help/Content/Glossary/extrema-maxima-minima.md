@@ -6,6 +6,6 @@ Mathematical terms applied to a melodic line's contour: the extrema are its turn
 
 **In Zylafaun:** In the Diatonic Modal Monophony Studio, the Extrema Map, in its own drop bar below the Form drawer, shows the high and low turning points of a generated unit; its help page describes the display and its Smoothing slider.
 
-**See also:** Contour / Contour (melodic), Apex, Culmen, Plateau, Ambitus / AmbitusClass, [Maxima / Large / Octuple whole note](glossary:maxima-large-octuple-whole-note), [Minim / Half note](glossary:minim-half-note)
+**See also:** Contour / Contour (melodic), Apex, Culmen, Ambitus / AmbitusClass, [Maxima / Large / Octuple whole note](glossary:maxima-large-octuple-whole-note), [Minim / Half note](glossary:minim-half-note)
 
 **Sources:** Willi Apel, The Notation of Polyphonic Music 900–1600 (for the unrelated mensural note names)
