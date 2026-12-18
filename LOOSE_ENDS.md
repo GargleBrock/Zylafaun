@@ -302,7 +302,25 @@ what matters to ISSUES.md/memory and delete the row.
    open). (7) In the Sketch, set the "Phrygian section"'s key to A Aeolian: the notation
    changes at measure 7 at once. (8) In the piano roll, enter a key signature across all
    voices at measure 7, say G Mixolydian: the Sketch's "Phrygian section" now reads G
-   Mixolydian. Remove this row when he has confirmed them.
+   Mixolydian. (9) His report 2026-12-17 14:16, "Undo doesn't seem to be working in the sketch
+   window, particularly in the voice surface channel creation control" (the log showed Ctrl+Z
+   never reached the Sketch after a pick in the drawer's lists; the keyboard now returns to the
+   Sketch after each pick): after check (7), Ctrl+Z with the Sketch tab in front puts the key
+   back to E Phrygian in the Sketch AND in the notation; Ctrl+Shift+Z brings A Aeolian back in
+   both. D592 (built 2026-12-17, one sememe at one place): (10) in the Sketch, drag a Mode
+   attribute from a palette (one saying, say, G Mixolydian) onto the "Dorian section" block: the
+   box "Mode and Key Signature" offers "Change the key signature to G Mixolydian" or "Keep D
+   Dorian"; Change: the section's key reads G Mixolydian, the notation shows it at measure 1,
+   and no attribute button appears on the block. (11) The same drop on a section with no key set
+   of its own in a piece whose composition sets none: no box, the key is set. (12) Give the
+   composition's idiom a Mode attribute (Counterpoint Agent Studio or the idiom's attributes)
+   saying C Ionian, with no other atom; apply the agent over measures 1 to 6: the box says the
+   idiom sets C Ionian over the whole piece and section 'Dorian section' gives D Dorian, and
+   names the atom OrganizingElement; add that atom to the idiom's Mode attribute and apply
+   again: D Dorian is written. (6) to (9) CONFIRMED by him 2026-12-17 20:27 on the 19:42 build
+   (it holds D592). He has no palettes: (10) is done with a Mode attribute made in the Sketch
+   ("Add Asset", symbol Mode, value Mixolydian, "Add attribute to Composition") and its button
+   on the Sketch's palette row dragged onto the block. Remove this row when he has confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine

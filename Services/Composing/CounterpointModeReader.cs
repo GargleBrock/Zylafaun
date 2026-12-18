@@ -29,17 +29,12 @@ namespace Zylafaun.Services.Composing
         /// <summary>The name this process signs its uses and declines with.</summary>
         public const string ProcessName = "the counterpoint agent";
 
-        /// <summary>The modes' own symbols: an attribute that is one of them needs no value.</summary>
-        private static readonly HashSet<ZySymbol> ModeSymbols = new()
-        {
-            ZySymbol.Dorian, ZySymbol.Hypodorian, ZySymbol.Phrygian, ZySymbol.Hypophrygian,
-            ZySymbol.Lydian, ZySymbol.Hypolydian, ZySymbol.Mixolydian, ZySymbol.Hypomixolydian,
-            ZySymbol.Aeolian, ZySymbol.Ionian, ZySymbol.Hypoionian,
-            ZySymbol.Locrian, ZySymbol.Hypolocrian,
-        };
-
-        /// <summary>The symbols this process acts on: Mode, and every mode by its name.</summary>
-        public static IReadOnlySet<ZySymbol> ActsOn { get; } = new HashSet<ZySymbol>(ModeSymbols) { ZySymbol.Mode };
+        /// <summary>
+        /// The one symbol this process acts on (D592: every attribute that says a mode has the
+        /// sememe Mode, the mode's name as its value; a mode's own symbol as the sememe is no
+        /// longer read).
+        /// </summary>
+        public static IReadOnlySet<ZySymbol> ActsOn { get; } = new HashSet<ZySymbol> { ZySymbol.Mode };
 
         /// <summary>
         /// The mode over <paramref name="span"/> of <paramref name="score"/>, for a caller that
@@ -106,9 +101,32 @@ namespace Zylafaun.Services.Composing
                     + ". Give every voice the same key signature there.";
                 return null;
             }
-            foreach (var (entry, _) in naming.Where(n => !governing.Any(g => ReferenceEquals(g.Entry, n.Entry))))
+            string? collision = null;
+            foreach (var (entry, name) in naming.Where(n => !governing.Any(g => ReferenceEquals(g.Entry, n.Entry))))
             {
-                var over = governing.First(g => g.Entry.Span is not { } s || entry.HoldsOverPartOf(s)).Entry;
+                var (over, overName) = governing.First(g => g.Entry.Span is not { } s || entry.HoldsOverPartOf(s));
+                if (entry.Place.Level == AttributePlace.IdiomLevel && over.Place.Level > AttributePlace.IdiomLevel)
+                {
+                    // D592: an idiom's Mode reaches by its atoms. With OrganizingElement, the form
+                    // places the modes and the idiom's value stands only where the form gives none.
+                    // Without it the idiom's mode covers the whole piece, and a different mode
+                    // placed anywhere in it is a collision the composer resolves.
+                    if (entry.Attribute.Atoms.Any(a => a.Symbol == ZySymbol.OrganizingElement))
+                    {
+                        store.RecordDecline(entry, ProcessName, "an organizing element: the form gives the mode");
+                        continue;
+                    }
+                    var idiomMode = SignatureOf(name, entry.Attribute);
+                    var overMode = SignatureOf(overName, over.Attribute);
+                    if (idiomMode is not null && overMode is not null && !Equals(idiomMode, overMode))
+                    {
+                        store.RecordDecline(entry, ProcessName, $"{over.InWords} says another mode: a collision");
+                        collision ??= $"{entry.InWords} sets {idiomMode.LaneName} over the whole piece, and "
+                            + $"{over.InWords} gives {overMode.LaneName}. Give the idiom's Mode attribute the atom "
+                            + "OrganizingElement, so that the form places the modes, or change one of the two.";
+                        continue;
+                    }
+                }
                 store.RecordDecline(entry, ProcessName, over.Place.Id != entry.Place.Id
                     ? over.Place.Level > entry.Place.Level
                         ? $"{over.InWords} is nearer the surface"
@@ -116,6 +134,13 @@ namespace Zylafaun.Services.Composing
                     : over.IsKeySignature
                         ? $"the key signature of {over.Place.Name} governs"
                         : $"{over.InWords} was placed first");
+            }
+            if (collision is not null)
+            {
+                foreach (var (entry, _) in governing)
+                    store.RecordDecline(entry, ProcessName, "the idiom's mode over the whole piece collides with it");
+                why = collision;
+                return null;
             }
 
             var modes = new List<(StoredAttribute Entry, PolyphonyModeSignature Mode)>();
@@ -154,11 +179,10 @@ namespace Zylafaun.Services.Composing
         /// </summary>
         private static string? ModeNameOf(ZyAttribute attribute)
         {
-            if (ModeSymbols.Contains(attribute.PrimarySymbol)) return attribute.PrimarySymbol.ToString();
             if (attribute.CarriesValue && !string.IsNullOrWhiteSpace(attribute.Value)) return attribute.Value.Trim();
             var valued = attribute.Atoms.FirstOrDefault(a => a.Symbol == ZySymbol.Mode && !string.IsNullOrWhiteSpace(a.Value));
             if (valued is not null) return valued.Value!.Trim();
-            return attribute.Atoms.FirstOrDefault(a => ModeSymbols.Contains(a.Symbol))?.Symbol.ToString();
+            return null;
         }
 
         /// <summary>

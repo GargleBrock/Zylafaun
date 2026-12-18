@@ -37,8 +37,8 @@ namespace Zylafaun.Views.Dialogs
         /// "—" where a value does not exist — so values hold their positions.</summary>
         static readonly string[] ReadoutLabels =
         {
-            "Bar", "Root", "Degree", "Authority", "Hindemith", "Obligation in",
-            "Obligation out", "Prospect", "Retrospect", "Revelation", "Piece so far",
+            "Bar", "Root", "Degree", "Authority", "Hindemith", "Dissonance release",
+            "Dissonant capture", "Prospect", "Retrospect", "Revelation", "Piece so far",
             "Events to close",
         };
 
@@ -464,8 +464,8 @@ namespace Zylafaun.Views.Dialogs
                   + $"{(e.HindemithRootPc == e.RootPc ? "agrees" : "DIFFERS")}, rank {e.HindemithRank:0.#}, "
                   + $"strength {e.HindemithStrength:0.00}"
                 : "—");
-            AddRow("Obligation in", e.ObligedIn ? e.ObligationKind : "—");
-            AddRow("Obligation out", e.ObligedOut ? "resolves in next event" : "—");
+            AddRow("Dissonance release", e.DissonanceRelease ? e.DissonanceReleaseKind : "—");
+            AddRow("Dissonant capture", e.DissonantCapture ? "released next" : "—");
             AddRow("Prospect", FitBits(e.Prospect));
             AddRow("Retrospect", FitBits(e.Retrospect));
             AddRow("Revelation", Bits(e.Revelation));

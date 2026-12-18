@@ -86,8 +86,10 @@ static class HarmonicCogency
         public bool CadClose;             // its phrase ends at a suspension cadence
         public int Decile;                // movement time decile 0..9
         public int Measure; public double Beat;
-        public bool ObligedIn, ObligedOut;
-        public string ObligKind = "";     // kind of the obligation discharging into this event
+        // D593: a dissonant capture is marked only where its dissonance is released in the
+        // very next event; the release is marked on that next event.
+        public bool DissonanceRelease, DissonantCapture;
+        public string DissonanceReleaseKind = "";     // kind of the dissonance released in this event
         public double SF = double.NaN, SR = double.NaN, R = double.NaN,
                       SIntra = double.NaN, Contour = double.NaN;
     }
@@ -134,9 +136,9 @@ static class HarmonicCogency
         }
 
         // ── obligations: suspensions and appoggiaturas, classified ──────────
-        var tallies = new ObligationTallies();
+        var tallies = new DissonanceTallies();
         foreach (var (file, rows) in movRows)
-            MarkObligations(movByFile[file], rows, tallies);
+            MarkDissonanceCaptures(movByFile[file], rows, tallies);
         long oblSusp = tallies.Susp, oblApp = tallies.App, intraEvent = tallies.IntraEvent,
              carriedFarther = tallies.CarriedFarther, unlocated = tallies.Unlocated,
              noResolution = tallies.NoResolution, linkSusp = tallies.LinkSusp,
@@ -161,7 +163,7 @@ static class HarmonicCogency
             int runStart = -1;
             for (int i = 0; i <= rows.Count; i++)
             {
-                bool inRun = i < rows.Count && rows[i].ObligedIn
+                bool inRun = i < rows.Count && rows[i].DissonanceRelease
                     && (runStart < 0 || rows[i].Stretch == rows[runStart].Stretch);
                 if (inRun) { if (runStart < 0) runStart = i; continue; }
                 if (runStart >= 0)
@@ -170,7 +172,7 @@ static class HarmonicCogency
                         rows[runStart - 1], rows[i - 1], i - runStart));
                     runStart = -1;
                 }
-                if (i < rows.Count && rows[i].ObligedIn) runStart = i;
+                if (i < rows.Count && rows[i].DissonanceRelease) runStart = i;
             }
         }
 
@@ -191,7 +193,7 @@ static class HarmonicCogency
     // cannot drift. Behavior is the battery's own, unchanged — the identity gate is the
     // byte-identical rerun of HARMONIC_COGENCY.md.
 
-    internal sealed class ObligationTallies
+    internal sealed class DissonanceTallies
     {
         public long Susp, App, IntraEvent, CarriedFarther, Unlocated, NoResolution,
                     LinkSusp, LinkApp;
@@ -229,11 +231,12 @@ static class HarmonicCogency
         return rows;
     }
 
-    /// <summary>Marks the obligation links (suspension and appoggiatura discharges between
+    /// <summary>Marks the dissonant captures and dissonance releases (D593: suspensions and
+    /// appoggiaturas released in the very next event, between
     /// adjacent same-stretch events) on one movement's rows; <paramref name="t"/> gathers
     /// the census counts when a caller wants them (the battery report does; the service
     /// passes its own for provenance).</summary>
-    internal static void MarkObligations(Movement mov, List<Row> rows, ObligationTallies t)
+    internal static void MarkDissonanceCaptures(Movement mov, List<Row> rows, DissonanceTallies t)
     {
         foreach (var de in DissonanceAnalyzer.Analyze(mov))
         {
@@ -248,12 +251,12 @@ static class HarmonicCogency
             if (iTd == iTr) t.IntraEvent++;
             else if (iTr == iTd + 1 && rows[iTr].Stretch == rows[iTd].Stretch)
             {
-                if (!rows[iTr].ObligedIn)
+                if (!rows[iTr].DissonanceRelease)
                 {
-                    rows[iTr].ObligedIn = true;
-                    rows[iTr].ObligKind = de.Kind;
+                    rows[iTr].DissonanceRelease = true;
+                    rows[iTr].DissonanceReleaseKind = de.Kind;
                 }
-                rows[iTd].ObligedOut = true;
+                rows[iTd].DissonantCapture = true;
                 if (de.Kind == "suspension") t.LinkSusp++; else t.LinkApp++;
             }
             else if (iTr > iTd) t.CarriedFarther++;
@@ -434,7 +437,7 @@ static class HarmonicCogency
 
         int totalLinks = movRows.Values.Sum(r => r.Count == 0 ? 0
             : r.Count - r.Select(x => x.Stretch).Distinct().Count());
-        int obligedLinks = all.Count(r => r.ObligedIn);
+        int obligedLinks = all.Count(r => r.DissonanceRelease);
 
         L("# Palestrina corpus — harmonic cogency, round one (obligation chaining, revelation, root strength)");
         L();
@@ -515,7 +518,7 @@ static class HarmonicCogency
             int links = rows.Count - rows.Select(x => x.Stretch).Distinct().Count();
             if (links > 0)
                 obShare.Add(new(movByFile[file].Mode, movByFile[file].Mass,
-                    rows.Count(r => r.ObligedIn) / (double)links));
+                    rows.Count(r => r.DissonanceRelease) / (double)links));
         }
         foreach (var line in ModeStats.Report("Obliged-link share", ModeStats.Aggregate(obShare)))
             L(line);
@@ -531,7 +534,7 @@ static class HarmonicCogency
         {
             int links = rows.Count - rows.Select(x => x.Stretch).Distinct().Count();
             if (links == 0) continue;
-            double p = rows.Count(r => r.ObligedIn) / (double)links;
+            double p = rows.Count(r => r.DissonanceRelease) / (double)links;
             if (p <= 0 || p >= 1) continue;
             for (int len = 1; len <= 6; len++)
                 expect[len] += links * Math.Pow(p, len) * (1 - p) * (1 - p);
@@ -560,7 +563,7 @@ static class HarmonicCogency
                 var rSet = set.Where(r => !double.IsNaN(r.R)).ToList();
                 var sSet = set.Where(r => r.E.HStrength >= 0).ToList();
                 L($"| {(bucket < 4 ? bucket.ToString() : "4+")} | {(cad ? "cadence" : "pause")} " +
-                  $"| {set.Count:N0} | {100.0 * set.Count(r => r.ObligedIn) / set.Count:0.0}% " +
+                  $"| {set.Count:N0} | {100.0 * set.Count(r => r.DissonanceRelease) / set.Count:0.0}% " +
                   $"| {(rSet.Count > 0 ? rSet.Average(r => r.R).ToString("0.00") : "—")} " +
                   $"| {(sSet.Count > 0 ? sSet.Average(r => r.E.HStrength).ToString("0.00") : "—")} |");
             }
@@ -570,7 +573,7 @@ static class HarmonicCogency
         L("| decile | events | obliged-in |");
         L("|---|---|---|");
         foreach (var g in all.GroupBy(r => r.Decile).OrderBy(g => g.Key))
-            L($"| {g.Key} | {g.Count():N0} | {100.0 * g.Count(r => r.ObligedIn) / g.Count():0.0}% |");
+            L($"| {g.Key} | {g.Count():N0} | {100.0 * g.Count(r => r.DissonanceRelease) / g.Count():0.0}% |");
         L();
 
         // §3 revelation distribution
@@ -586,8 +589,8 @@ static class HarmonicCogency
         var top = scored.Where(r => r.R >= Pctl(0.90)).ToList();
         var rest = scored.Where(r => r.R < Pctl(0.90)).ToList();
         L($"- **The cross of the two candidates**: top-decile-R events are obligation discharges " +
-          $"{100.0 * top.Count(r => r.ObligedIn) / top.Count:0.0}% of the time, against " +
-          $"{100.0 * rest.Count(r => r.ObligedIn) / rest.Count:0.0}% below the decile.");
+          $"{100.0 * top.Count(r => r.DissonanceRelease) / top.Count:0.0}% of the time, against " +
+          $"{100.0 * rest.Count(r => r.DissonanceRelease) / rest.Count:0.0}% below the decile.");
         var cTop = top.Where(r => !double.IsNaN(r.Contour)).ToList();
         var cRest = rest.Where(r => !double.IsNaN(r.Contour)).ToList();
         L($"- Discharge contour after top-decile-R events: {cTop.Average(r => r.Contour):+0.00;-0.00} bits " +
@@ -687,8 +690,8 @@ static class HarmonicCogency
         foreach (var line in ModeStats.Report("Strength off the final", ModeStats.Aggregate(obNonFinal), unit: "", scale: 1.0))
             L(line);
         L();
-        var disch = hs.Where(r => r.ObligedIn).ToList();
-        var nonDisch = hs.Where(r => !r.ObligedIn).ToList();
+        var disch = hs.Where(r => r.DissonanceRelease).ToList();
+        var nonDisch = hs.Where(r => !r.DissonanceRelease).ToList();
         L($"- Strength at obligation-discharge events: {disch.Average(r => r.E.HStrength):0.00} against " +
           $"{nonDisch.Average(r => r.E.HStrength):0.00} elsewhere.");
         var hsTop = hs.Where(r => !double.IsNaN(r.R) && r.R >= Pctl(0.90)).ToList();
@@ -726,7 +729,7 @@ static class HarmonicCogency
             L($"   degree +{r.Deg}; Hindemith root " +
               (r.E.HRootPc >= 0 ? SkeletonBuilder.NameOfPc(r.E.HRootPc) + (r.E.HRootPc == r.E.RootPc ? " (agrees)" : " (DIFFERS)") : "none") +
               $", rank {r.E.HRank:0.#}, strength {r.E.HStrength:0.00}; authority weight {r.E.Weight:0.00}; " +
-              $"{(r.ObligedIn ? "an obligation discharges into it (" + r.ObligKind + "); " : "")}" +
+              $"{(r.DissonanceRelease ? "an obligation discharges into it (" + r.DissonanceReleaseKind + "); " : "")}" +
               $"{r.EventsToClose} events to a {(r.CadClose ? "cadence" : "pause")} close" +
               (double.IsNaN(r.Contour) ? "." : $"; contour after {r.Contour:+0.00;-0.00} bits."));
             L();
@@ -799,7 +802,7 @@ static class HarmonicCogency
         {
             string t = EvText(rows[i]);
             if (i == center) t = "**[" + t + "]**";
-            parts.Add(i > lo ? (rows[i].ObligedIn ? "=> " : "| ") + t : t);
+            parts.Add(i > lo ? (rows[i].DissonanceRelease ? "=> " : "| ") + t : t);
         }
         return string.Join(" ", parts);
     }
@@ -946,7 +949,7 @@ static class HarmonicCogency
                     && s.Authority.Equals(b.E.Weight)
                     && s.HindemithRootPc == b.E.HRootPc && s.HindemithRank.Equals(b.E.HRank)
                     && s.HindemithStrength.Equals(b.E.HStrength)
-                    && s.ObligedIn == b.ObligedIn && s.ObligedOut == b.ObligedOut
+                    && s.DissonanceRelease == b.DissonanceRelease && s.DissonantCapture == b.DissonantCapture
                     && SameOrBothNaN(s.Prospect, b.SF) && SameOrBothNaN(s.Retrospect, b.SR)
                     && SameOrBothNaN(s.Revelation, b.R) && SameOrBothNaN(s.PieceSoFar, b.SIntra)
                     && (ulong)(b.E.Start * ChrononsPerTick) == s.StartChronon
@@ -1221,8 +1224,8 @@ static class HarmonicCogency
               + $"{(r.E.HRootPc == r.E.RootPc ? "agrees" : "DIFFERS")}, rank {r.E.HRank:0.#}, "
               + $"strength {r.E.HStrength:0.00}"
             : "—");
-        Add("Obligation in", r.ObligedIn ? r.ObligKind : "—");
-        Add("Obligation out", r.ObligedOut ? "resolves in next event" : "—");
+        Add("Dissonance release", r.DissonanceRelease ? r.DissonanceReleaseKind : "—");
+        Add("Dissonant capture", r.DissonantCapture ? "released next" : "—");
         Add("Prospect", FitText(r.SF));
         Add("Retrospect", FitText(r.SR));
         Add("Revelation", double.IsNaN(r.R) ? "—" : $"{r.R:0.0} bits");
@@ -1248,13 +1251,13 @@ static class HarmonicCogency
     {
         Csv("harmonic_cogency_events.csv",
             new[] { "File", "Mode", "Tick", "Measure", "Deg", "Quality", "Position", "Kind", "Weight",
-                    "HRootPc", "Agree", "HRank", "HStrength", "ObligedIn", "ObligKind", "ObligedOut",
+                    "HRootPc", "Agree", "HRank", "HStrength", "DissonanceRelease", "DissonanceReleaseKind", "DissonantCapture",
                     "EventsToClose", "CadClose", "Decile", "SF", "SR", "R", "SIntra", "Contour" },
             movRows.Values.SelectMany(rows => rows).Select(r => new object?[]
             {
                 r.P.File, r.P.Mode, r.E.Start, r.Measure, r.Deg, r.E.Quality, r.E.Position, r.E.Kind,
                 r.E.Weight, r.E.HRootPc, r.E.HRootPc >= 0 && r.E.HRootPc == r.E.RootPc, r.E.HRank,
-                r.E.HStrength, r.ObligedIn, r.ObligKind, r.ObligedOut, r.EventsToClose, r.CadClose,
+                r.E.HStrength, r.DissonanceRelease, r.DissonanceReleaseKind, r.DissonantCapture, r.EventsToClose, r.CadClose,
                 r.Decile, Nan(r.SF), Nan(r.SR), Nan(r.R), Nan(r.SIntra), Nan(r.Contour),
             }));
 

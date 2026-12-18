@@ -1101,10 +1101,10 @@ namespace Zylafaun.Views
                 "How firmly the sonority's own construction names the sounding root, 0 to 1 — a complete sonority names its root outright, a bare dyad only as firmly as the corpus measured that dyad to imply it. Grades the score-read root above, not Hindemith's.",
             "Hindemith" =>
                 "The root by Hindemith's interval-series method, whether it agrees with the authority reading, the rank of the interval it was read from (lower is felt more strongly), and its numeric strength.",
-            "Obligation in" =>
-                "The dissonance obligation discharging into this event, by its kind; — when none does.",
-            "Obligation out" =>
-                "Whether a dissonance sounding in this event is obliged to resolve in the next one.",
+            "Dissonance release" =>
+                "The kind of dissonance (suspension or appoggiatura) captured in the event before and released in this one; — when none is.",
+            "Dissonant capture" =>
+                "Whether a dissonance sounding in this event is released in the next one; — when none is. A dissonance released later, or within this same event, is not marked.",
             "Prospect" =>
                 "How well this event fits what the style leads the ear to expect, given the two degrees before it, in bits over chance — higher fits better; 0 is no better than a blind guess among the twelve roots.",
             "Retrospect" =>

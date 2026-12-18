@@ -42,6 +42,7 @@ namespace Zylafaun.Services.Composing
             if (withoutBars.Count > 0)
                 TraceLogger.LogInspectorEvent("Attributes",
                     $"Not published, since it holds no bar of the score: {string.Join(", ", withoutBars)}.");
+            foreach (var refusal in store.Refusals) TraceLogger.LogInspectorEvent("Attributes", refusal);
             if (store.All.Count == 0) return null;
 
             TraceLogger.LogInspectorEvent("Attributes",

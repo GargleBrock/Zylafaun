@@ -93,9 +93,15 @@ namespace Zylafaun.Models.Attributes
         private readonly Dictionary<StoredAttribute, List<string>> _users = new(ReferenceEqualityComparer.Instance);
         private readonly Dictionary<StoredAttribute, List<AttributeDecline>> _declines = new(ReferenceEqualityComparer.Instance);
 
+        private readonly List<string> _refusals = new();
+
         /// <summary>
         /// Put an attribute into the store. Its name and its place together are the entry's
-        /// identity: the same name twice on one place is refused (returns false).
+        /// identity: the same name twice on one place is refused (returns false). So is a
+        /// second attribute of the same sememe (its own symbol) at one place over the same
+        /// stretch (D592, his rule 2026-12-17: "two attributes with the same sememes cannot
+        /// exist in the same place at the same time"); the first published stands, and
+        /// <see cref="Refusals"/> says what was refused and why.
         /// </summary>
         /// <param name="place">Null = the composition.</param>
         /// <param name="span">Null = the whole composition.</param>
@@ -104,11 +110,26 @@ namespace Zylafaun.Models.Attributes
         {
             ArgumentNullException.ThrowIfNull(attribute);
             place ??= AttributePlace.Composition;
+            var entry = new StoredAttribute(attribute, source, place, span, isKeySignature, publishedAt ?? DateTimeOffset.Now);
+            if (attribute.PrimarySymbol != ZySymbol.Undefined)
+            {
+                var standing = _entries.FirstOrDefault(e => e.Place.Id == place.Id
+                    && e.Attribute.PrimarySymbol == attribute.PrimarySymbol
+                    && (e.Span is not { } s || entry.HoldsOverPartOf(s)));
+                if (standing is not null)
+                {
+                    _refusals.Add($"{entry.InWords} is not on the blackboard: {standing.InWords} has the same sememe "
+                        + $"({attribute.PrimarySymbol}) at that place, and two cannot stand there at once (D592).");
+                    return false;
+                }
+            }
             if (!_taken.Add((place.Id, attribute.Name, isKeySignature))) return false;
-            _entries.Add(new StoredAttribute(attribute, source, place, span, isKeySignature,
-                publishedAt ?? DateTimeOffset.Now));
+            _entries.Add(entry);
             return true;
         }
+
+        /// <summary>What <see cref="Publish"/> refused for a second sememe at one place, in words.</summary>
+        public IReadOnlyList<string> Refusals => _refusals.ToList();
 
         /// <summary>Every entry, in the order published.</summary>
         public IReadOnlyList<StoredAttribute> All => _entries.ToList();

@@ -127,11 +127,13 @@ public class CompositionAttributePassTests
     }
 
     [Fact]
-    public void AModesOwnSymbol_OrTheSymbolModeWithAValue_OrWithAModeAtom_IsRecognized()
+    public void TheSymbolModeWithAValue_OrWithAModeAtom_IsRecognized_AndAModesOwnSymbolIsNot()
     {
+        // D592: one sememe, Mode. A mode's own symbol as the sememe says no mode to the agent.
         var bare = Bars(1);
         bare.SketchForm.TimelineAttributes.Add(new ZyAttribute { Name = "x", PrimarySymbol = ZySymbol.Hypodorian });
-        Assert.Equal("D Hypodorian (plagal)", Over(bare, 1, 1, out _));
+        Assert.Null(Over(bare, 1, 1, out string why));
+        Assert.Contains("No mode is given", why);
 
         var valued = Bars(1);
         valued.SketchForm.TimelineAttributes.Add(ModeValued("Lydian"));
@@ -146,11 +148,12 @@ public class CompositionAttributePassTests
     }
 
     [Fact]
-    public void TheNearestToTheSurfaceGoverns_FromTheSectionToTheIdiom()
+    public void TheNearestToTheSurfaceGoverns_FromTheSectionToTheIdiom_WhenTheIdiomsModeIsAnOrganizingElement()
     {
         var (score, one, a, _, _) = Sketched();
         IdiomMode(score, "Ionian");
-        Assert.Equal("C Ionian (authentic)", Over(score, 1, 2, out _));
+        score.Idioms[0].Attributes.First(x => x.Name == "Mode").Atoms.Add(new Atom { Symbol = ZySymbol.OrganizingElement });
+        Assert.Equal("C Ionian (authentic)", Over(score, 1, 2, out _));     // the form gives none: the idiom's value stands
         score.SketchForm.KeySignature = Key(5, "Aeolian");
         Assert.Equal("A Aeolian (authentic)", Over(score, 1, 2, out _));
         one.TimelineAttributes.Add(ModeValued("Lydian"));
@@ -158,11 +161,33 @@ public class CompositionAttributePassTests
         a.KeySignature = Key(1, "Dorian");
         Assert.Equal("D Dorian (authentic)", Over(score, 1, 2, out _));
         Assert.Equal("F Lydian (authentic)", Over(score, 3, 2, out _));      // section B keeps the division's
+
+        var store = CompositionAttributePass.Fill(score, out _);
+        CounterpointModeReader.Read(store, new ChrononSpan(0, 2 * W), out _);
+        var idiom = store.EndOfPassReport().Accounts.Single(x => x.Entry.Place.Level == AttributePlace.IdiomLevel);
+        Assert.Equal("an organizing element: the form gives the mode", Assert.Single(idiom.Declines).Reason);
     }
 
     [Fact]
-    public void OnOneSection_TheKeySignatureGoverns_AndTheAttributeIsDeclinedWithThatReason()
+    public void AnIdiomsModeWithoutTheAtom_CoversTheWholePiece_AndAnotherModePlacedInItIsACollision()
     {
+        var (score, _, a, _, _) = Sketched();
+        IdiomMode(score, "Ionian");
+        a.KeySignature = Key(1, "Dorian");
+        Assert.Null(Over(score, 1, 2, out string why));
+        Assert.Contains("over the whole piece", why);
+        Assert.Contains("D Dorian", why);
+        Assert.Contains("OrganizingElement", why);
+
+        a.KeySignature = Key(0, "Ionian");          // the same mode said twice is no collision
+        Assert.Equal("C Ionian (authentic)", Over(score, 1, 2, out _));
+    }
+
+    [Fact]
+    public void OnOneSection_TheKeySignatureIsTheModeAttribute_AndASecondOfThatSememeIsRefused()
+    {
+        // D592: two attributes of one sememe cannot stand at one place; the key signature, published
+        // first, stands, and the store says what it refused.
         var (score, _, a, _, _) = Sketched();
         a.TimelineAttributes.Add(ModeValued("Lydian"));
         a.KeySignature = Key(1, "Dorian");
@@ -170,10 +195,11 @@ public class CompositionAttributePassTests
         Assert.Equal("D Dorian (authentic)",
             CounterpointModeReader.Read(store, new ChrononSpan(0, 2 * W), out _)!.LaneName);
 
-        var report = store.EndOfPassReport();
-        Assert.True(report.Accounts.Single(x => x.Entry.IsKeySignature).IsUsed);
-        var declined = Assert.Single(report.Unused);
-        Assert.Equal("the key signature of section 'A' governs", Assert.Single(declined.Declines).Reason);
+        Assert.Single(store.All);
+        var refusal = Assert.Single(store.Refusals);
+        Assert.Contains("'Mode' on section 'A' is not on the blackboard", refusal);
+        Assert.Contains("D Dorian, the key signature of section 'A' has the same sememe (Mode)", refusal);
+        Assert.True(Assert.Single(store.EndOfPassReport().Accounts).IsUsed);
     }
 
     [Theory]

@@ -145,6 +145,37 @@ namespace Zylafaun.Services.Editing
             return SketchKeySignature.From(key, signature is LetteredModeSignature { Ambitus: ModeAmbitus.Plagal });
         }
 
+        /// <summary>
+        /// The key a Mode attribute names (D592: the sememe Mode, the mode's name as its value or
+        /// in its Mode atom, the tonic in a Tonic atom as a note name or a MIDI number, else the
+        /// mode's untransposed final). Null when the attribute names no mode the key list knows.
+        /// </summary>
+        public static SketchKeySignature? KeyOf(ZyAttribute attribute)
+        {
+            if (attribute.PrimarySymbol != ZySymbol.Mode) return null;
+            string? name = attribute.CarriesValue && !string.IsNullOrWhiteSpace(attribute.Value) ? attribute.Value.Trim()
+                : attribute.Atoms.FirstOrDefault(a => a.Symbol == ZySymbol.Mode && !string.IsNullOrWhiteSpace(a.Value))?.Value?.Trim();
+            if (name is null) return null;
+            var mode = SketchSignatures.KeyModes.FirstOrDefault(m => string.Equals(m.Display, name, StringComparison.OrdinalIgnoreCase));
+            if (mode.Display is null) return null;
+
+            string? tonic = attribute.Atoms.FirstOrDefault(a => a.Symbol == ZySymbol.Tonic && !string.IsNullOrWhiteSpace(a.Value))?.Value?.Trim();
+            if (tonic is not null && "CDEFGAB".IndexOf(char.ToUpperInvariant(tonic[0])) is var letter && letter >= 0)
+            {
+                int? alteration = tonic[1..] switch { "" => 0, "♭" or "b" => -1, "♯" or "#" => 1, _ => null };
+                if (alteration is int alt)
+                    return SketchKeySignature.From(new KeySignature(letter, alt, mode.Mode), mode.Plagal);
+            }
+            if (tonic is not null && int.TryParse(tonic, out int midi))
+                return SketchKeySignature.From(new KeySignature(((midi % 12) + 12) % 12, mode.Mode), mode.Plagal);
+            int final = mode.Mode switch
+            {
+                "Dorian" => 1, "Phrygian" => 2, "Lydian" => 3, "Mixolydian" => 4, "Aeolian" => 5, "Locrian" => 6,
+                "Minor" => 5, _ => 0,
+            };
+            return SketchKeySignature.From(new KeySignature(final, 0, mode.Mode), mode.Plagal);
+        }
+
         /// <summary>True when both are null, or both name the same tonic, mode and ambitus.</summary>
         public static bool Same(SketchKeySignature? a, SketchKeySignature? b)
         {

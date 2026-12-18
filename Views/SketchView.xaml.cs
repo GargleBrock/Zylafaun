@@ -2224,6 +2224,7 @@ namespace Zylafaun.Views
         {
             var list = ShownLevelAttributes;
             if (list == null) return;
+            if (TrySetKeyFromModeAttribute(OpenedContainer, prototype)) return;
             var attribute = prototype.Clone();
             list.Add(attribute);
             TraceLogger.LogInspectorEvent("Sketch",
@@ -2527,11 +2528,51 @@ namespace Zylafaun.Views
         /// </summary>
         internal void ApplyAssetToMember(FormTimelineMember member, ZyAttribute prototype)
         {
+            if (TrySetKeyFromModeAttribute(member, prototype)) return;
             var attribute = prototype.Clone();
             member.TimelineAttributes.Add(attribute);
             TraceLogger.LogInspectorEvent("Sketch",
                 $"Asset '{attribute.DisplayName}' applied to the whole of {LevelName(member)}.");
             RebuildTimeline();
+        }
+
+        /// <summary>
+        /// D592: a Mode attribute dropped on a level IS that level's key signature, since two
+        /// attributes of one sememe cannot stand at one place. Where a key signature already
+        /// stands there (set at that level or followed from the one enclosing it), the composer
+        /// decides: change it to the attribute's mode, or keep it. True when the drop was taken
+        /// as a key (set, or kept at his word); false for an attribute of another sememe, or one
+        /// naming no mode the key list knows, which is applied as an attribute.
+        /// </summary>
+        private bool TrySetKeyFromModeAttribute(FormTimelineMember? member, ZyAttribute prototype)
+        {
+            if (_customForm is null || prototype.PrimarySymbol != ZySymbol.Mode) return false;
+            if (Services.Editing.SketchKeyMirror.KeyOf(prototype) is not { } key) return false;
+
+            var standing = SketchSignatures.KeyAt(_customForm, member);
+            string level = LevelName(member);
+            if (standing.Owner is not null && !Services.Editing.SketchKeyMirror.Same(standing.Value, key))
+            {
+                int choice = Dialogs.MessageBoxLite.ShowChoices(
+                    $"{level} stands in {standing.Value.Name}, its key signature. The attribute '{prototype.DisplayName}' says {key.Name}. "
+                    + "Two modes cannot stand at one place.",
+                    "Mode and Key Signature", Window.GetWindow(this),
+                    new[] { $"Change the key signature to {key.Name}" }, cancelButtonText: $"Keep {standing.Value.Name}");
+                if (choice != 0)
+                {
+                    TraceLogger.LogInspectorEvent("Sketch", $"Asset '{prototype.DisplayName}' not applied to {level}: its key signature {standing.Value.Name} kept.");
+                    return true;
+                }
+            }
+            if (member is null) _customForm.KeySignature = key;
+            else member.KeySignature = key;
+            var others = prototype.Atoms.Where(a => a.Symbol is not ZySymbol.Mode and not ZySymbol.Tonic).Select(a => a.Symbol.ToString()).ToList();
+            TraceLogger.LogInspectorEvent("Sketch",
+                $"Asset '{prototype.DisplayName}' sets the key signature of {level} to {key.Name} (D592: a Mode attribute is the key signature)."
+                + (others.Count > 0 ? $" Its other atoms ({string.Join(", ", others)}) are not kept." : ""));
+            SignatureChanged();
+            MirrorKeysToScore();
+            return true;
         }
 
         private void Timeline_Drop(object sender, DragEventArgs e)
@@ -5965,6 +6006,9 @@ namespace Zylafaun.Views
             {
                 _restoringSketchState = false;
             }
+            // D589 second amendment: the score holds the restored keys too. An undone or redone
+            // key edit of the Sketch is written into the score as the edit itself was.
+            MirrorKeysToScore();
         }
 
         /// <summary>
@@ -7248,9 +7292,9 @@ namespace Zylafaun.Views
                 "right-clicked; its time, key and tempo stand to the right of the channel controls. " +
                 "A time signature, key or initial tempo set there covers that level and everything inside it, down to any level " +
                 "inside that sets its own; a level that sets none follows the level enclosing it, and the " +
-                "composition's own are followed by every level that sets none. Create Score writes each " +
-                "into the score at the first bar of the level that sets it. Every block carries this " +
-                "entry, a subsection's too.");
+                "composition's own are followed by every level that sets none. A key set here stands in " +
+                "the score at once; Create Score writes the time signatures and tempos into the score at " +
+                "the first bar of the level that sets them. Every block carries this entry, a subsection's too.");
             item.Click += (_, _) => OpenSignatureDrawer(target, label);
             return item;
         }
@@ -8112,6 +8156,7 @@ namespace Zylafaun.Views
                 ? SketchSignatures.InheritedTime(_customForm, member).Value.Copy()
                 : null;
             SignatureChanged();
+            ReturnKeyboardToSketch();
         }
 
         /// <summary>"Set here" for the key, as <see cref="SigOwnTime_Changed"/>.</summary>
@@ -8133,6 +8178,7 @@ namespace Zylafaun.Views
         /// </summary>
         private void MirrorKeysToScore()
         {
+            ReturnKeyboardToSketch();
             if (_composition is null) return;
             int written;
             try { written = Services.Editing.SketchKeyMirror.ToScore(_composition); }
@@ -8148,6 +8194,19 @@ namespace Zylafaun.Views
         /// (D589 second amendment): the timeline and the signature panel are drawn again.</summary>
         public void ScoreKeysChanged() => SignatureChanged();
 
+        /// <summary>
+        /// After a pick in the drawer's lists (drop lists take no keyboard focus, and the list
+        /// entry that had it is gone with the closed list), the keyboard comes back to the
+        /// Sketch, so that Ctrl+Z reaches the sketch's undo (his report 2026-12-17: "Undo doesn't
+        /// seem to be working in the sketch window, particularly in the voice surface channel
+        /// creation control").
+        /// </summary>
+        private void ReturnKeyboardToSketch()
+        {
+            if (Keyboard.FocusedElement is TextBox) return;   // typing in a box keeps its place
+            Keyboard.Focus(this);
+        }
+
         /// <summary>A time signature picked: the aimed level's own from now on.</summary>
         private void SigMeterList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -8162,6 +8221,7 @@ namespace Zylafaun.Views
             if (SignatureAtComposition) _customForm.TimeSignature = picked;
             else if (SignatureMember is { } member) member.TimeSignature = picked;
             SignatureChanged();
+            ReturnKeyboardToSketch();
         }
 
         /// <summary>A key list picked: the three lists name the aimed level's own key.</summary>
@@ -8188,6 +8248,7 @@ namespace Zylafaun.Views
                 ? SketchSignatures.InheritedTempo(_customForm, member, StartingTempo).Value.Copy()
                 : null;
             SignatureChanged();
+            ReturnKeyboardToSketch();
         }
 
         /// <summary>The tempo box takes digits only, typed or pasted.</summary>

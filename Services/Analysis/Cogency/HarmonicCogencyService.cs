@@ -43,7 +43,7 @@ namespace Zylafaun.Services.Analysis.Cogency
         int RootPc, string RootName, string Quality, string Position, bool FifthPresent, string Kind,
         double Authority, int Degree,
         int HindemithRootPc, double HindemithRank, double HindemithStrength,
-        bool ObligedIn, bool ObligedOut, string ObligationKind,
+        bool DissonanceRelease, bool DissonantCapture, string DissonanceReleaseKind,
         int EventsToClose, bool ClosesAtPause,
         double Prospect, double Retrospect, double Revelation, double PieceSoFar, double Contour,
         int Stretch);
@@ -161,7 +161,7 @@ namespace Zylafaun.Services.Analysis.Cogency
             RootTrace.Reweight(acc, HarmonicCogency.ShippedDistTable());
 
             var rows = HarmonicCogency.BuildRows(mov, acc.Union);
-            HarmonicCogency.MarkObligations(mov, rows, new HarmonicCogency.ObligationTallies());
+            HarmonicCogency.MarkDissonanceCaptures(mov, rows, new HarmonicCogency.DissonanceTallies());
             HarmonicCogency.ScoreRows(rows, HarmonicCogency.TrigramModel.FromShipped());
 
             var events = new List<CogencyEvent>(rows.Count);
@@ -176,7 +176,7 @@ namespace Zylafaun.Services.Analysis.Cogency
                     r.E.FifthPresent, r.E.Kind,
                     r.E.Weight, r.Deg,
                     r.E.HRootPc, r.E.HRank, r.E.HStrength,
-                    r.ObligedIn, r.ObligedOut, r.ObligKind,
+                    r.DissonanceRelease, r.DissonantCapture, r.DissonanceReleaseKind,
                     r.EventsToClose, ClosesAtPause: true,
                     r.SF, r.SR, r.R, r.SIntra, r.Contour,
                     r.Stretch));

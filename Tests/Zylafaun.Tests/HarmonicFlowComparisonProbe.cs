@@ -47,8 +47,8 @@ public class HarmonicFlowComparisonProbe
     {
         public double StartQ, DurQ;
         public int Deg, RootPc, Stretch, IdxInStretch, EventsToClose, Decile, HRootPc, Index;
-        public string Quality = "", Position = "", Kind = "", ObligKind = "";
-        public bool FifthPresent, ObligedIn;
+        public string Quality = "", Position = "", Kind = "", DissonanceReleaseKind = "";
+        public bool FifthPresent, DissonanceRelease;
         public double Weight, HStrength;
         public double SF = double.NaN, SR = double.NaN, R = double.NaN, SIntra = double.NaN;
         // The corpus scored held out; for our pieces the same as the three above.
@@ -945,10 +945,10 @@ public class HarmonicFlowComparisonProbe
         L("## 7. Harmonies forced by a dissonance (a suspension or appoggiatura that resolves into the next event)");
         L();
         Header("measure");
-        Row("events entered under a suspension, %", p => Share(All(p), e => e.ObligedIn && e.ObligKind == "suspension"), "0.00");
-        Row("events entered under an appoggiatura, %", p => Share(All(p), e => e.ObligedIn && e.ObligKind == "appoggiatura"), "0.00");
-        Row("Prospect fit of the events entered under an obligation, mean", p => Mean(All(p).Where(e => e.ObligedIn).Select(e => e.Fit)), "0.00");
-        Row("Prospect fit of the other events, mean", p => Mean(All(p).Where(e => !e.ObligedIn).Select(e => e.Fit)), "0.00");
+        Row("events entered under a suspension, %", p => Share(All(p), e => e.DissonanceRelease && e.DissonanceReleaseKind == "suspension"), "0.00");
+        Row("events entered under an appoggiatura, %", p => Share(All(p), e => e.DissonanceRelease && e.DissonanceReleaseKind == "appoggiatura"), "0.00");
+        Row("Prospect fit of the events entered under an obligation, mean", p => Mean(All(p).Where(e => e.DissonanceRelease).Select(e => e.Fit)), "0.00");
+        Row("Prospect fit of the other events, mean", p => Mean(All(p).Where(e => !e.DissonanceRelease).Select(e => e.Fit)), "0.00");
         L();
 
         // 8. Piece by piece.
@@ -980,7 +980,7 @@ public class HarmonicFlowComparisonProbe
         RowP("root moves by fifth or fourth, %", p => Share(Moved(new List<Piece> { p }), e => e.MoveIn is 5 or -5), "0.0");
         RowP("root moves by third, %", p => Share(Moved(new List<Piece> { p }), e => e.MoveIn is 3 or 4 or -3 or -4), "0.0");
         RowP("root moves by step, %", p => Share(Moved(new List<Piece> { p }), e => e.MoveIn is 1 or 2 or -1 or -2), "0.0");
-        RowP("events entered under a suspension, %", p => Share(p.Events, e => e.ObligedIn && e.ObligKind == "suspension"), "0.00");
+        RowP("events entered under a suspension, %", p => Share(p.Events, e => e.DissonanceRelease && e.DissonanceReleaseKind == "suspension"), "0.00");
         RowP("root events on a seldom-used degree, %", p => Share(p.Events, e => e.RareOwn), "0.0");
         L();
 
@@ -1037,8 +1037,8 @@ public class HarmonicFlowComparisonProbe
         S("root moves by a fifth or fourth, %", p => Share(Moved(p), e => e.MoveIn is 5 or -5), "0.0");
         S("root moves by step, %", p => Share(Moved(p), e => e.MoveIn is 1 or 2 or -1 or -2), "0.0");
         S("root stays, %", p => Share(Moved(p), e => e.MoveIn == 0), "0.0");
-        S("entered under a suspension, %", p => Share(All(p), e => e.ObligedIn && e.ObligKind == "suspension"), "0.0");
-        S("entered under an appoggiatura, %", p => Share(All(p), e => e.ObligedIn && e.ObligKind == "appoggiatura"), "0.00");
+        S("entered under a suspension, %", p => Share(All(p), e => e.DissonanceRelease && e.DissonanceReleaseKind == "suspension"), "0.0");
+        S("entered under an appoggiatura, %", p => Share(All(p), e => e.DissonanceRelease && e.DissonanceReleaseKind == "appoggiatura"), "0.00");
         S("diminished sonorities, %", p => Share(All(p), e => e.Quality == "dim"), "0.0");
         S("complete triads, %", p => Share(All(p), e => e.Kind == "complete triad"), "0.0");
         S("bare third or sixth, %", p => Share(All(p), e => e.Kind == "bare third/sixth"), "0.0");
@@ -1524,7 +1524,7 @@ public class HarmonicFlowComparisonProbe
         RT.ProcessReduced(mov, new List<long>(), acc, new Dictionary<string, int>());
         RT.Reweight(acc, HC.ShippedDistTable());
         var rows = HC.BuildRows(mov, acc.Union);
-        HC.MarkObligations(mov, rows, new HC.ObligationTallies());
+        HC.MarkDissonanceCaptures(mov, rows, new HC.DissonanceTallies());
         double q = PA.NoteValue.Tpq;
         long first = mov.Voices.SelectMany(v => v.Notes).Min(n => n.OnTick);
         long last = mov.Voices.SelectMany(v => v.Notes).Max(n => n.OffTick);
@@ -1555,8 +1555,8 @@ public class HarmonicFlowComparisonProbe
                 StartQ = r.E.Start / q, DurQ = r.E.Dur / q, Deg = r.Deg, RootPc = r.E.RootPc,
                 Stretch = r.Stretch, IdxInStretch = r.IdxInStretch, EventsToClose = r.EventsToClose,
                 Decile = r.Decile, HRootPc = r.E.HRootPc, Quality = r.E.Quality, Position = r.E.Position,
-                Kind = r.E.Kind, ObligKind = r.ObligKind, FifthPresent = r.E.FifthPresent,
-                ObligedIn = r.ObligedIn, Weight = r.E.Weight, HStrength = r.E.HStrength,
+                Kind = r.E.Kind, DissonanceReleaseKind = r.DissonanceReleaseKind, FifthPresent = r.E.FifthPresent,
+                DissonanceRelease = r.DissonanceRelease, Weight = r.E.Weight, HStrength = r.E.HStrength,
                 MoveIn = r.IdxInStretch >= 1 ? RT.Fold(r.E.RootPc - rows[i - 1].E.RootPc) : int.MinValue,
             });
         }

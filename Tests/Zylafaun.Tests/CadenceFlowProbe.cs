@@ -35,7 +35,7 @@ public class CadenceFlowProbe
         {
             static string N(double v) => double.IsNaN(v) ? "  -  " : v.ToString("0.00");
             sb.AppendLine($"{e.Measure,2} {e.Beat,4:0.##}  {e.RootName,-3} {e.Quality,-4} {e.Position,-3} {(e.FifthPresent ? "y" : "n")} {e.Kind,-8} | {N(e.Authority)} {e.Degree,2} | "
-                + $"{e.HindemithRootPc,2} {N(e.HindemithRank)} {N(e.HindemithStrength)} | {e.ObligedIn,-5} {e.ObligedOut,-5} {e.ObligationKind,-10} | {e.EventsToClose,2} | "
+                + $"{e.HindemithRootPc,2} {N(e.HindemithRank)} {N(e.HindemithStrength)} | {e.DissonanceRelease,-5} {e.DissonantCapture,-5} {e.DissonanceReleaseKind,-10} | {e.EventsToClose,2} | "
                 + $"{N(e.Prospect)} {N(e.Retrospect)} {N(e.Revelation)} {N(e.PieceSoFar)} | {e.Stretch}");
         }
         // The sounding slices, before and after ornament removal, and every dissonance

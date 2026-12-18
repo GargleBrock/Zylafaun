@@ -2,6 +2,7 @@ using System.Linq;
 using Xunit;
 using Zylafaun.Models;
 using Zylafaun.Models.Sketch;
+using Zylafaun.Models.Symbols;
 using Zylafaun.Services.Composing;
 using Zylafaun.Services.Editing;
 
@@ -144,6 +145,27 @@ public class SketchKeyMirrorTests
         Assert.Equal("E Phrygian", c.KeySignature!.Name);
         Assert.Equal("D Dorian (authentic)", CounterpointModeReader.ModeOver(score, new ChrononSpan(0, 4 * W), out _)!.LaneName);
         Assert.Equal("E Phrygian (authentic)", CounterpointModeReader.ModeOver(score, new ChrononSpan(4 * W, 4 * W), out _)!.LaneName);
+    }
+
+    // ---------------------------------------------------------------- a Mode attribute as a key (D592)
+
+    [Fact]
+    public void KeyOf_ReadsTheModeAndTheTonic_FromTheValueOrTheAtoms()
+    {
+        var valued = new ZyAttribute { Name = "m", PrimarySymbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Hypophrygian" };
+        valued.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "String", Value = "B♭" });
+        Assert.Equal("B♭ Hypophrygian", SketchKeyMirror.KeyOf(valued)!.Name);
+
+        var byAtoms = new ZyAttribute { Name = "m", PrimarySymbol = ZySymbol.Mode };
+        byAtoms.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Dorian" });
+        byAtoms.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "67" });
+        Assert.Equal("G Dorian", SketchKeyMirror.KeyOf(byAtoms)!.Name);
+
+        var bare = new ZyAttribute { Name = "m", PrimarySymbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Mixolydian" };
+        Assert.Equal("G Mixolydian", SketchKeyMirror.KeyOf(bare)!.Name);   // the untransposed final
+
+        Assert.Null(SketchKeyMirror.KeyOf(new ZyAttribute { Name = "t", PrimarySymbol = ZySymbol.Tempo, Value = "Dorian" }));
+        Assert.Null(SketchKeyMirror.KeyOf(new ZyAttribute { Name = "m", PrimarySymbol = ZySymbol.Mode, Value = "Pelog" }));
     }
 
     [Fact]

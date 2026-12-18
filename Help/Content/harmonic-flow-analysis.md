@@ -163,9 +163,10 @@ The rows are the same 12 for every event, in the same order, with "—" standing
 where a value does not exist: the bar and beat where the event starts, the
 sounding root (pitch, quality, position in the bass, kind), its degree above
 the final, the authority weight, the Hindemith root reading (whether it agrees
-with the sounding root, its rank, its strength), the obligation discharging in
-and the obligation carried out, the three fit values and Revelation above (the
-fits signed, "+1.2 bits" meaning 1.2 bits over chance), and how many events
+with the sounding root, its rank, its strength), the Dissonance release (the
+kind of dissonance released in this event) and the Dissonant capture (a
+dissonance here that is released in the next event), the three fit values and
+Revelation above (the fits signed, "+1.2 bits" meaning 1.2 bits over chance), and how many events
 remain before the phrase closes.
 
 ## LIMITATIONS

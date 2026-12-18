@@ -90,6 +90,15 @@ namespace Zylafaun.Models
         /// </summary>
         TimeShape = 1008,
 
+        /// <summary>
+        /// Modifier atom of an idiom's attribute (D592, his words 2026-12-17): the attribute
+        /// names an ORGANIZING ELEMENT of the piece, whose placing is read from other data,
+        /// the form. An idiom's Mode attribute without it applies over the whole piece; with
+        /// it, each part's mode is the form's (its key signatures), the idiom's value standing
+        /// where the form gives none. No value.
+        /// </summary>
+        OrganizingElement = 1009,
+
         // Cadence type symbols
         /// <summary>Perfect authentic cadence (V-I)</summary>
         PerfectAuthentic = 1020,

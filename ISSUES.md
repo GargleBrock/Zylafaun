@@ -265,7 +265,24 @@ and had to correct a ruling's words; he: "The direction of the tree mistake is o
 constantly make." He knows the field from the source: he read a whole book on
 Hearsay-II and worked with CLIPS; speak to him in those terms without the basics.
 
-**NOW 2026-12-17, midday (READ THIS FIRST).** During the checks of 0blk1 he saw that file 01's
+**NOW 2026-12-17, evening (READ THIS FIRST).** The bin was rebuilt at 19:42 from a5b7b563 (it holds D592) and his copy runs it on file 01. He confirmed 0blk1 (6) to (9) at 20:27; (10) to (12) wait (he has no palettes: (10) uses a Mode attribute made in the Sketch, steps on the row). The session closed by accident after that; restarted 21:35. The next step below is still NOT BUILT and NOT ORDERED.
+
+**NOW 2026-12-17, late afternoon.** The afternoon full merge (another tab)
+took this branch into master (5a72bff4) with both D589 amendments; the undo fix 3a271ff4 came
+after it. Then his rule, D592, at his "yes, build it": one sememe Mode for every mode
+attribute; two attributes of one sememe cannot stand at one place at one time (the store
+refuses the second and says so); a Mode attribute dropped on a Sketch level IS its key
+signature (the composer asked "Change the key signature to X / Keep Y" where one stands); an
+idiom's Mode without a modifier atom covers the whole piece and collides with another mode
+placed anywhere (the Apply stops, naming the way out); with the new atom OrganizingElement
+(ZySymbol 1009, added on wip/zysymbols as 12a5836f + 5d59a536, cherry-picked here) the form
+places the modes. Built and tested (83 in the affected classes); whole suite 7,567 of 7,593 (26 location-only); COMMITTED a5b7b563, NOT MERGED; was: whole suite running at the
+time of this note; commit follows it. NOT BUILT YET, the next step: the composer's question
+when a key set in the drawer or entered in the score meets a placed Mode attribute of an
+older file, or an idiom's unmodified Mode. His checks: 0blk1 (6) to (12); his copy runs the
+14:25 build, which lacks D592 until he closes it (save first) and the bin is rebuilt.
+
+**NOW 2026-12-17, midday.** During the checks of 0blk1 he saw that file 01's
 modes stood in the Sketch alone and the notation drew none, and laid down a principle: "The
 sketch is not a blueprint ... the sketch must adjust itself to fit" the score (memory
 sketch-is-not-a-blueprint). At his "yes, build it": D589 SECOND AMENDMENT, built: the score's
@@ -276,9 +293,18 @@ member's key from the score after any marker change (`FromScore`, hooked on the 
 writes what the Sketch held and the score lacked, then reads. Tests `SketchKeyMirrorTests`
 (7) green; whole suite with an artifacts folder (his copy holding this tree's bin) 7,542 of
 7,568, the 26 being the repo-root file tests that fail there for location only. COMMITTED
-2e75a193 on wip/blackboard, NOT MERGED; the bin could not be rebuilt while his copy ran (the
-next tab: rebuild when it has closed, then his checks). His checks: 0blk1 (6) to (8). No
-question open.
+2e75a193 on wip/blackboard, NOT MERGED. Bin rebuilt 13:31 after his copy closed; his copy
+started on file 01. 14:16 he reported "Undo doesn't seem to be working in the sketch window,
+particularly in the voice surface channel creation control": the log showed Ctrl+Z never
+reached the Sketch after a pick in the drawer's drop lists (they take no focus; the closed
+list's entry had it). FIXED, same day: `ReturnKeyboardToSketch()` after each pick in the
+drawer, and the Sketch's undo/redo restore now writes the restored keys into the score
+(`MirrorKeysToScore()` after the restore); the "Time, Key and Tempo" help card says a key
+stands in the score at once. Committed after 2e75a193; bin rebuilt 14:25, his copy started on
+file 01 again. His checks: 0blk1 (6) to (9). No question open. HIS THOUGHT, not an order: a
+palette's Mode attribute as the common way to set a section's mode; the tab answered that it
+should then be an editor of the same key signature, not a second reading, and asked whether to
+make it so.
 
 **NOW 2026-12-17, morning.** He asked how the agent finds its mode when the
 composer "inserts a mode change across all voices over a specific span", as "a key-signature
@@ -7386,7 +7412,7 @@ choice of that kind does not survive a length change today.
 
 ### SKETCH — the sketch surface: the composition as its top level, Add Asset, the attribute lanes under the timeline, `wip/sketch`, `E:\ZylaphonX\Branches\Zylafaun-sketch` (written 2026-11-05 night at his "push our commits, but no merge, and get ready to shut down"; the thread's first card — the LIVE QUEUE head of this file, dated 2026-09-08, is stale: notation went to the alphatab thread, and this card is the thread's orientation)
 
-**NOTE 2026-12-17, midday (the BLACKBOARD tab touched this thread's files; read before building on the key signatures).** His principle, given on the blackboard tab: "The sketch is not a blueprint. And the sketch is generally not refined within the sketch. It's generally refined by the composer working with the notation and piano roll and the sketch must adjust itself to fit that." Ruling D589 second amendment, built on `wip/blackboard`: the score's key-signature events are the one truth; a member's key signature is a view of the key at its first bar and an editor of it, both ways (`Services/Editing/SketchKeyMirror.cs`). In `SketchView.xaml.cs`: `SigOwnKey_Changed` and `SigKeyList_SelectionChanged` end with `MirrorKeysToScore()`, which writes the key into the score at once and raises `ScoreWritten`; `ScoreKeysChanged()` (public) redraws after the score changed them. In `SketchScoreWriter.cs`: `WriteKey` is internal. In `MainWindow.xaml.cs`: the roll's `MarkersChanged` reads the Sketch's keys from the score; `InstallComposition` reconciles; the agent's `ScoreWrittenOverSpan` raises `MarkersChanged`. Create Score is unchanged. The same principle will reach the time signatures and the tempos when he orders it; nothing of that is built.
+**NOTE 2026-12-17, midday (the BLACKBOARD tab touched this thread's files; read before building on the key signatures).** His principle, given on the blackboard tab: "The sketch is not a blueprint. And the sketch is generally not refined within the sketch. It's generally refined by the composer working with the notation and piano roll and the sketch must adjust itself to fit that." Ruling D589 second amendment, built on `wip/blackboard`: the score's key-signature events are the one truth; a member's key signature is a view of the key at its first bar and an editor of it, both ways (`Services/Editing/SketchKeyMirror.cs`). In `SketchView.xaml.cs`: `SigOwnKey_Changed` and `SigKeyList_SelectionChanged` end with `MirrorKeysToScore()`, which writes the key into the score at once and raises `ScoreWritten`; `ScoreKeysChanged()` (public) redraws after the score changed them. In `SketchScoreWriter.cs`: `WriteKey` is internal. In `MainWindow.xaml.cs`: the roll's `MarkersChanged` reads the Sketch's keys from the score; `InstallComposition` reconciles; the agent's `ScoreWrittenOverSpan` raises `MarkersChanged`. Create Score is unchanged. The same principle will reach the time signatures and the tempos when he orders it; nothing of that is built. LATER THE SAME DAY (D592): a Mode attribute dropped on a member or the level shown no longer joins `TimelineAttributes`: `ApplyAssetToMember` and `ApplyToShownLevel` first call `TrySetKeyFromModeAttribute`, which sets the level's key signature (asking "Change the key signature to X / Keep Y" where one stands) and writes it into the score.
 
 **NOTE 2026-12-17, morning (full merge, another tab).** The BLACKBOARD thread's D589 (merged ed86431b) changes `Views/SketchView.xaml.cs`: a voice added by a plain clef button now starts in the mode given at bar 1 by the Sketch's key signature, a Mode attribute or the idiom, read through the new `CounterpointModeReader` (before, by the idiom's Mode attribute alone, through `CounterpointAgentApplication.ModeOf`, which is gone); `SketchView.xaml` has the clef buttons' help text reworded to match. The Sketch's members, key signatures included, now fill the blackboard's attribute store at each Apply of the counterpoint agent (`CompositionAttributePass`).
 

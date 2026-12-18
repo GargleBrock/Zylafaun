@@ -21,7 +21,7 @@ public class CogencyPlotPointerTests
         start, end, Measure: 1, Beat: 1, RootPc: 2, RootName: "D", Quality: "min", Position: "root",
         FifthPresent: true, Kind: "complete triad", Authority: 1, Degree: 0,
         HindemithRootPc: 2, HindemithRank: 1, HindemithStrength: 1,
-        ObligedIn: false, ObligedOut: false, ObligationKind: "",
+        DissonanceRelease: false, DissonantCapture: false, DissonanceReleaseKind: "",
         EventsToClose: 0, ClosesAtPause: true,
         Prospect: double.NaN, Retrospect: double.NaN, Revelation: double.NaN, PieceSoFar: double.NaN,
         Contour: double.NaN, Stretch: 0);
