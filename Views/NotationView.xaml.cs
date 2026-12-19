@@ -114,9 +114,9 @@ namespace Zylafaun.Views
         // True = black ground with white notation; false = white ground with black notation.
         private bool _blackGround;
 
-        // Set when the selection changes; the next successful placement scrolls the
-        // selected note into the viewport, then clears it (so the user's own scrolling is
-        // never fought).
+        // Set when the selection changes elsewhere; cleared once the selected note's whole
+        // line of the score stands in view (so the user's own scrolling is never fought).
+        // See NotationView.LineInView.cs.
         private bool _scrollSelectionIntoView;
 
         // The rendered notes now engraved in the selection color (every tied segment of the
@@ -930,7 +930,7 @@ namespace Zylafaun.Views
             System.Windows.Controls.Canvas.SetLeft(CursorGrab, p.LineX - CursorGrabWidth / 2.0);
             System.Windows.Controls.Canvas.SetTop(CursorGrab, p.BarY - CursorGrabHeight);
             CursorGrab.Visibility = System.Windows.Visibility.Visible;
-            if (_scrollCursorIntoView) ScrollLineIntoView(p.BarY - CursorGrabHeight, p.BarH + CursorGrabHeight);
+            if (_scrollCursorIntoView) ScrollCursorLineIntoView(p.BarIndex);
         }
 
         private void HideCursor()
@@ -1030,28 +1030,11 @@ namespace Zylafaun.Views
 
         /// <summary>
         /// Set when the roll's cursor moves while nothing plays, or when the view is bound
-        /// (D419 first amendment): the next placement of the line scrolls it into view.
-        /// Left standing while the line cannot be placed yet, so a finished render completes it.
+        /// (D419 first amendment): the next placement of the line scrolls its line of the score
+        /// into view (NotationView.LineInView.cs). Left standing until that line is in view, so a
+        /// finished render completes it.
         /// </summary>
         private bool _scrollCursorIntoView;
-
-        /// <summary>
-        /// D419 first amendment (his order 2026-10-30: "if you move the cursor outside the
-        /// part of the score in view, the Notation should scroll to show the line"): a line
-        /// standing outside the part in view is brought to the middle of it; a line in view
-        /// moves nothing. A page during playback fits the view and is never scrolled here.
-        /// </summary>
-        private void ScrollLineIntoView(double top, double height)
-        {
-            _scrollCursorIntoView = false;
-            if (_renderIsPage || NotationScroll.ViewportHeight <= 0) return;
-            double contentY = top + ContentMargin;
-            double offset = NotationScroll.VerticalOffset;
-            double viewport = NotationScroll.ViewportHeight;
-            const double margin = 24;
-            if (contentY >= offset + margin && contentY + height <= offset + viewport - margin) return;
-            NotationScroll.ScrollToVerticalOffset(Math.Max(0, contentY - Math.Max(0, (viewport - height) / 2)));
-        }
 
         // ------------------------------------------------------------------ the place across a re-fold (D415 eighth amendment)
 
@@ -1123,6 +1106,7 @@ namespace Zylafaun.Views
         {
             if (_reflowAnchor is not { } anchor || NotationHost.IsResizePending) return;
             _reflowAnchor = null;
+            if (LineIsAwaited) return;   // D515 fourth amendment: the line asked for governs the place
             if (_renderIsPage || NotationHost.Bounds?.StaffSystems is not { } systems) return;
             foreach (var s in systems)
             {
@@ -1959,36 +1943,6 @@ namespace Zylafaun.Views
                 or nameof(PianoRollViewModel.SelectedEvents)
                 or nameof(PianoRollViewModel.SelectedChordTone))   // D562 first amendment: one note of a chord
                 QueueSelectionUpdate();
-        }
-
-        // Scrolls the viewer so the selected note's first notehead is visible, once per
-        // selection change; an already-visible note causes no movement. Leaves the flag
-        // standing when the bounds are not ready, so RenderFinished completes it.
-        private void ScrollSelectionIntoView()
-        {
-            var bl = NotationHost.Bounds;
-            if (bl == null || _markedNotes.Count == 0) return;
-            try
-            {
-                var atNote = _markedNotes[0];
-                var beatBounds = bl.FindBeat(atNote.Beat);
-                if (beatBounds?.Notes == null) return;
-                foreach (var nb in beatBounds.Notes)
-                {
-                    if (!ReferenceEquals(nb.Note, atNote)) continue;
-                    _scrollSelectionIntoView = false;
-                    var b = nb.NoteHeadBounds;
-                    if (NotationScroll.ViewportHeight <= 0) return;
-                    double contentY = b.Y + ContentMargin;
-                    double offset = NotationScroll.VerticalOffset;
-                    double viewport = NotationScroll.ViewportHeight;
-                    const double margin = 24;
-                    if (contentY >= offset + margin && contentY + b.H <= offset + viewport - margin) return;
-                    NotationScroll.ScrollToVerticalOffset(Math.Max(0, contentY - viewport / 2));
-                    return;
-                }
-            }
-            catch { /* bounds mid-rebuild; the next RenderFinished completes it */ }
         }
 
         // The color the selected note and the selected rest are engraved in, on both grounds:

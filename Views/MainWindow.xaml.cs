@@ -2688,14 +2688,22 @@ namespace Zylafaun.Views
 
             // D589 second amendment: the score's key-signature events are the one truth; after
             // any marker change the Sketch's members read their keys from the score again, and
-            // the Sketch is drawn again when one changed.
+            // the Sketch is drawn again when one changed, or when a block would show its key in
+            // the other color (D487 fourth amendment).
             vm.MarkersChanged += (_, _) =>
             {
                 var comp = vm.Composition;
                 if (comp?.SketchForm == null) return;
+                // D487 fifth amendment: the time signatures and tempos first, before the keys' own
+                // reading is recorded.
+                sketchView.ReadTimesAndTemposFromScore();
                 try
                 {
-                    if (!Services.Editing.SketchKeyMirror.FromScore(comp, out var said)) return;
+                    if (!Services.Editing.SketchKeyMirror.FromScore(comp, out var said))
+                    {
+                        sketchView.RedrawIfKeysShownDiffer();
+                        return;
+                    }
                     foreach (var line in said) TraceLogger.LogInspectorEvent("Sketch", line);
                     sketchView.ScoreKeysChanged();
                 }
@@ -3574,6 +3582,18 @@ namespace Zylafaun.Views
             catch (Exception ex)
             {
                 TraceLogger.LogInspectorEvent("Sketch", "Reconciling the Sketch's keys with the score failed: " + ex.Message);
+            }
+
+            // D487 fifth amendment: the same for the time signatures and tempos; over music, or over
+            // a time signature or tempo the score was given, the score stands.
+            try
+            {
+                foreach (var line in Services.Editing.SketchTimeTempoMirror.Reconcile(comp, Services.MeterRegistry.Instance.GetAllMeters()).Said)
+                    TraceLogger.LogInspectorEvent("Sketch", line);
+            }
+            catch (Exception ex)
+            {
+                TraceLogger.LogInspectorEvent("Sketch", "Reconciling the Sketch's time signatures and tempos with the score failed: " + ex.Message);
             }
 
             _currentFilePath = filePath;

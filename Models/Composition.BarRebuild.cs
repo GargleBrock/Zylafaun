@@ -4,17 +4,19 @@ using System.Linq;
 
 namespace Zylafaun.Models
 {
-    /// <summary>The bar list and each bar's meter, as they stood: what an undo of a meter rewrite puts back (D494).</summary>
+    /// <summary>The bar list, each bar's meter and each bar's sketch leaf, as they stood: what an undo of a meter rewrite puts back (D494).</summary>
     public sealed class BarListState
     {
-        internal BarListState(List<Measure> measures, List<string?> meterIds)
+        internal BarListState(List<Measure> measures, List<string?> meterIds, List<string?> leafIds)
         {
             Measures = measures;
             MeterIds = meterIds;
+            LeafIds = leafIds;
         }
 
         internal List<Measure> Measures { get; }
         internal List<string?> MeterIds { get; }
+        internal List<string?> LeafIds { get; }
     }
 
     public partial class Composition
@@ -71,16 +73,31 @@ namespace Zylafaun.Models
 
         /// <summary>The bar list and every bar's meter as they stand now (D494's undo).</summary>
         public BarListState CaptureBarListState()
-            => new(_measures.ToList(), _measures.Select(m => m.MeterId).ToList());
+            => new(_measures.ToList(), _measures.Select(m => m.MeterId).ToList(), _measures.Select(m => m.SketchLeafId).ToList());
 
         /// <summary>
         /// Puts back a bar list and each bar's meter as <see cref="CaptureBarListState"/> took
         /// them: the same bar objects, renumbered and re-timed. The events are the caller's to
         /// restore, into these bars.
+        /// <para>
+        /// Each bar's sketch leaf is put back too. For an undo step, <paramref name="leftAs"/> is the
+        /// state the step's change left: only a leaf that change gave a bar, and that the bar still
+        /// has, is put back, so that sections made in the Sketch since keep their bars.
+        /// </para>
         /// </summary>
-        public void RestoreBarListState(BarListState state)
+        public void RestoreBarListState(BarListState state, BarListState? leftAs = null)
         {
             if (state == null) throw new ArgumentNullException(nameof(state));
+            for (int i = 0; i < state.Measures.Count; i++)
+            {
+                var bar = state.Measures[i];
+                if (leftAs != null)
+                {
+                    int left = leftAs.Measures.IndexOf(bar);
+                    if (left < 0 || leftAs.LeafIds[left] == state.LeafIds[i] || bar.SketchLeafId != leftAs.LeafIds[left]) continue;
+                }
+                bar.SketchLeafId = state.LeafIds[i];
+            }
             _measures.Clear();
             for (int i = 0; i < state.Measures.Count; i++)
             {

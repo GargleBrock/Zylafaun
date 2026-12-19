@@ -294,6 +294,94 @@ namespace Zylafaun.Tests
             });
         }
 
+        // root ── two voices ── notes of very different lengths
+        private sealed class NotesOfManyLengths : INavigableTreeRoot
+        {
+            public DeepStructureNode Root;
+            public List<DeepStructureNode> Notes = new();
+
+            public NotesOfManyLengths()
+            {
+                // A half, an eighth, a whole, two quarters, an eighth, a breve …, in eighths of 640 chronons.
+                int[][] voices = { new[] { 4, 1, 8, 2, 2, 1, 16, 6 }, new[] { 8, 8, 2, 6, 12, 4 } };
+                Root = new DeepStructureNode { Name = "Root", Offset = 0, Length = 40 * 640, DepthFromRoot = 0 };
+                for (int v = 0; v < voices.Length; v++)
+                {
+                    var voice = new DeepStructureNode { Name = "Voice " + (v + 1), Offset = 0, Length = 40 * 640, DepthFromRoot = 1, BranchIndex = v + 1 };
+                    int start = 0;
+                    foreach (int eighths in voices[v])
+                    {
+                        var note = new DeepStructureNode
+                        {
+                            Name = $"V{v + 1}N{start}", Offset = (ulong)(start * 640), Length = (ulong)(eighths * 640),
+                            DepthFromRoot = 2, IsSurface = true, BranchIndex = v + 1,
+                            SourceNode = new VoiceEvent(start * 640, eighths * 640, 60 + v),
+                        };
+                        voice.Children.Add(note);
+                        Notes.Add(note);
+                        start += eighths;
+                    }
+                    Root.Children.Add(voice);
+                }
+                Root.BuildNavigationLinks();
+            }
+
+            public string DisplayName => "Notes of many lengths";
+            public DeepStructureNode RootNode => Root;
+            public NavigableRootKind RootKind => default;
+            public void RecalculateDeepStructureDistances() { }
+        }
+
+        /// <summary>
+        /// D515 third amendment (his words 2026-12-19: "They should all be the same size"):
+        /// the spheres of short and long notes, in every voice, are one size, and two
+        /// neighbours in a voice still stand apart.
+        /// </summary>
+        [Theory]
+        [InlineData(900, 500)]
+        [InlineData(260, 300)]
+        public void Every_note_sphere_is_the_same_size_whatever_its_note_s_length(double windowWidth, double windowHeight)
+        {
+            RunOnStaThread(() =>
+            {
+                EnsureApplicationResources();
+                var tree = new NotesOfManyLengths();
+                var navigator = new DeepStructureControl();
+                var window = new Window
+                {
+                    Left = -4000, Top = -4000, Width = windowWidth, Height = windowHeight,
+                    ShowActivated = false, ShowInTaskbar = false, Content = navigator
+                };
+                window.Show();
+                try
+                {
+                    Pump();
+                    navigator.TreeRoot = tree;
+                    Pump();
+
+                    var spheres = navigator.RenderedBoxes().Where(b => b.IsSphere).ToList();
+                    Assert.Equal(tree.Notes.Count, spheres.Count);
+                    double size = spheres[0].Bounds.SizeY;
+                    Assert.True(size > 0);
+                    Assert.All(spheres, s => Assert.True(Math.Abs(s.Bounds.SizeY - size) <= size * 1e-3,
+                        $"{s.Node.Name}: {s.Bounds.SizeY}, the first: {size}"));
+
+                    foreach (var voice in spheres.GroupBy(s => s.Node.BranchIndex))
+                    {
+                        var inOrder = voice.OrderBy(s => s.Bounds.X).ToList();
+                        for (int i = 1; i < inOrder.Count; i++)
+                        {
+                            double gap = inOrder[i].Bounds.X - (inOrder[i - 1].Bounds.X + inOrder[i - 1].Bounds.SizeX);
+                            Assert.True(gap >= size * 0.99, $"{inOrder[i - 1].Node.Name} and {inOrder[i].Node.Name}: gap {gap}, sphere {size}");
+                        }
+                    }
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
+        }
         /// <summary>
         /// D515: a note read back from a file keeps no link to its event (D503); it is known
         /// as a surface leaf with the role "Component" on a composed voice's branch. A word of

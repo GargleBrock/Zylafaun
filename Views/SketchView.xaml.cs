@@ -639,6 +639,7 @@ namespace Zylafaun.Views
             _barsTakenAway.Clear();
             _barsPassedFrom.Clear();
             _declinedSketchState = null;
+            _stepsInScoreHistory.Clear();
             _sketchStateLastKnown = _customForm == null || _composition == null
                 ? null
                 : Services.Editing.SketchFormSnapshot.Capture(
@@ -2801,8 +2802,18 @@ namespace Zylafaun.Views
             // D544: the score's bars follow the sketch's leaves. When the change would delete
             // bars holding notes and he cancels, the sketch has been put back as it stood and
             // drawn again already.
-            if (!KeepBarsInStepWithSketch()) return;
+            _timelineAboutToBeDrawn = true;
+            try { if (!KeepBarsInStepWithSketch()) return; }
+            finally { _timelineAboutToBeDrawn = false; }
+            ReadTimesAndTempos();
             RecordSketchEditIfChanged();
+
+            // The time signature, key and tempo each block shows, gold or white (D487 fourth and
+            // fifth amendments).
+            _keysDrawn = _customForm == null ? null
+                : Services.Editing.SketchKeyMirror.KeysShown(_composition, _customForm);
+            _timesAndTemposDrawn = _customForm == null ? null
+                : Services.Editing.SketchTimeTempoMirror.Shown(_composition, _customForm);
 
             // The signatures drawer shuts the moment the level it is aimed at leaves the
             // form (deleted, or the sketch reset) rather than writing into a detached member.
@@ -3111,26 +3122,18 @@ namespace Zylafaun.Views
                 MaxWidth = System.Math.Max(10, width - 8),
             });
 
-            // The time and key the composition sets itself (D487 first amendment), a
-            // line under the title; nothing while it stands on the starting values.
-            if (_customForm != null)
+            // The time signature, key and tempo the composition starts in (D487 fourth and
+            // fifth amendments), a line under the title.
+            if (_customForm != null
+                && BuildSignatureLine(SignatureLine(_timesAndTemposDrawn?.Composition.Time, _keysDrawn?.Composition, _timesAndTemposDrawn?.Composition.Tempo))
+                    is { } signature)
             {
-                string signature = OwnSignatureText(_customForm.TimeSignature, _customForm.KeySignature, _customForm.InitialTempo);
-                if (signature.Length > 0)
-                {
-                    panel.Children.Add(new TextBlock
-                    {
-                        Text = signature,
-                        Foreground = SignatureTextBrush,
-                        FontSize = 10,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Margin = new Thickness(0, 34, 0, 0),
-                        TextTrimming = TextTrimming.CharacterEllipsis,
-                        MaxWidth = System.Math.Max(10, width - 8),
-                        IsHitTestVisible = false,
-                    });
-                }
+                signature.FontSize = 10;
+                signature.HorizontalAlignment = HorizontalAlignment.Center;
+                signature.VerticalAlignment = VerticalAlignment.Center;
+                signature.Margin = new Thickness(0, 34, 0, 0);
+                signature.MaxWidth = System.Math.Max(10, width - 8);
+                panel.Children.Add(signature);
             }
 
             // D494 second amendment (his "yes", 2026-11-14): Create Score stands on the
@@ -3263,9 +3266,12 @@ namespace Zylafaun.Views
         }
 
         /// <summary>A rename of the composition redraws its block and the trail, both of
-        /// which carry the title (D438).</summary>
+        /// which carry the title (D438). Any change of the piece has its time signatures and
+        /// tempos read again (D487 fifth amendment): a point moved on the tempo line, and its undo,
+        /// tell no one else.</summary>
         private void Composition_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
+            if (e.PropertyName == nameof(Composition.ModifiedAt)) QueueTimeTempoRead();
             if (e.PropertyName != nameof(Composition.Title)) return;
             if (_customForm == null) return;
             RebuildTimeline();
@@ -3805,9 +3811,9 @@ namespace Zylafaun.Views
             upper.Children.Add(BuildNameRow(section));
             if (section.HasSubsections)
                 upper.Children.Add(BuildSubsectionCountBand(section));
-            // The time and key the section sets itself (D487 first amendment), under
-            // the subsection count when there is one.
-            if (BuildOwnSignatureText(section,
+            // The section's key, with the time signature and tempo it sets itself (D487 first
+            // and fourth amendments), under the subsection count when there is one.
+            if (BuildMemberSignatureLine(section,
                     new Thickness(4, section.HasSubsections ? SubsectionCountBandHeight : 2, 4, 0),
                     HorizontalAlignment.Center) is { } sectionSignature)
                 upper.Children.Add(sectionSignature);
@@ -4578,8 +4584,9 @@ namespace Zylafaun.Views
             };
             content.Children.Add(nameText);
             content.Children.Add(countText);
-            // The time and key the division sets itself (D487 first amendment).
-            if (BuildOwnSignatureText(division, new Thickness(0, 3, 0, 0), HorizontalAlignment.Center) is { } divisionSignature)
+            // The division's key, with the time signature and tempo it sets itself (D487 first
+            // and fourth amendments).
+            if (BuildMemberSignatureLine(division, new Thickness(0, 3, 0, 0), HorizontalAlignment.Center) is { } divisionSignature)
                 content.Children.Add(divisionSignature);
 
             // The division's asset lane at the bottom, as a section block has
@@ -5684,6 +5691,10 @@ namespace Zylafaun.Views
 
                 var result = Services.Editing.SketchLeafBars.Apply(_composition, _customForm, plan, _barsTakenAway, _barsPassedFrom);
                 TraceLogger.LogInspectorEvent("Sketch", "The leaves' bars: " + result.Summary);
+                // D487 fifth amendment: a new section's empty bar takes the time signature and tempo
+                // in force there in the Sketch, before they are read back from the score.
+                if (result.NewLeaves is { Count: > 0 } newLeaves)
+                    Services.Editing.SketchTimeTempoMirror.WriteNewLeaves(_composition, newLeaves, MeterLibrary());
                 // The piano roll is drawn again only when bars came, went or moved; a bar only
                 // given its leaf's name looks the same.
                 if (result.Added > 0 || result.Removed > 0 || result.Reordered || result.Restored > 0)
@@ -5871,8 +5882,8 @@ namespace Zylafaun.Views
                 string.Equals(before, after, StringComparison.Ordinal)) return;
 
             _sketchHistory.Push("Sketch edit",
-                undo: () => RestoreSketchState(before, goingBack: true),
-                redo: () => RestoreSketchState(after));
+                undo: () => RestoreSketchState(before, goingBack: true, otherSide: after),
+                redo: () => RestoreSketchState(after, otherSide: before));
         }
 
         /// <summary>True while a pointer gesture holds the surface mid-change.</summary>
@@ -6001,9 +6012,9 @@ namespace Zylafaun.Views
             if (!putBack) return;
 
             _sketchHistory.Push("Sketch put back by Cancel",
-                undo: () => RestoreSketchState(now),
-                redo: () => RestoreSketchState(accepted, goingBack: true));
-            RestoreSketchState(accepted, goingBack: true);
+                undo: () => RestoreSketchState(now, otherSide: accepted),
+                redo: () => RestoreSketchState(accepted, goingBack: true, otherSide: now));
+            RestoreSketchState(accepted, goingBack: true, otherSide: now);
             TraceLogger.LogInspectorEvent("Sketch", $"Cancel: the sketch put back as it stood {when}.");
         }
 
@@ -6038,17 +6049,25 @@ namespace Zylafaun.Views
         /// create-only limitation, stated in D199's first amendment).
         /// </para>
         /// </summary>
-        private void RestoreSketchState(string snapshot, bool goingBack = false) =>
+        private void RestoreSketchState(string snapshot, bool goingBack = false, string? otherSide = null) =>
             // D589 second amendment: the score holds the restored keys too, an undone or redone key
             // edit of the Sketch written into the score as the edit itself was; and the bars a
-            // restore brings back or takes away are redrawn only once those keys stand in them.
-            WithScoreRedrawAfterKeys(() => RestoreSketchStateCore(snapshot, goingBack));
+            // restore brings back or takes away are redrawn only once those keys stand in them. The
+            // same for the time signatures and tempos (D487 fifth amendment).
+            WithScoreRedrawAfterKeys(() =>
+            {
+                RestoreSketchStateCore(snapshot, goingBack, otherSide);
+                StandScoreAsSketch(goingBack);
+            });
 
         /// <param name="goingBack">True when the state put back is an earlier one (Ctrl+Z, Cancel):
         /// a section whose members go then gets back the bars it passed to its first one.</param>
-        private void RestoreSketchStateCore(string snapshot, bool goingBack)
+        /// <param name="otherSide">The state at the other side of the edit undone or redone: a time
+        /// signature or tempo the same in both was not touched by it, and stays as it now is.</param>
+        private void RestoreSketchStateCore(string snapshot, bool goingBack, string? otherSide)
         {
             if (_customForm == null || _composition == null) return;
+            var justBefore = otherSide == null ? null : Services.Editing.SketchFormSnapshot.ReadForm(_sketchStateLastKnown);
 
             // What a Cancel at the delete-bars question puts back (D544): the sketch as it
             // stood before this undo or redo.
@@ -6081,6 +6100,8 @@ namespace Zylafaun.Views
                         "A recorded sketch state could not be read back — the sketch was left as it stands.");
                     return;
                 }
+                Services.Editing.SketchFormSnapshot.KeepUntouchedTimesAndTempos(
+                    _customForm, Services.Editing.SketchFormSnapshot.ReadForm(otherSide), justBefore);
                 // The row of palette buttons shows the restored palette (D199 fourth
                 // amendment): every attribute object in it has just been replaced.
                 LoadLocalPalette();
@@ -7239,38 +7260,31 @@ namespace Zylafaun.Views
             System.Windows.Automation.AutomationProperties.SetAutomationId(item, "CreateScoreButton");
             Help.HelpCard.SetTitle(item, "Create Score");
             Help.HelpCard.SetText(item,
-                "Creates the score for the whole composition, whichever level the timeline is showing. Nothing " +
-                "reaches the score until this is pressed. It stands at the left end of the bar along the bottom of " +
-                "an opened composition, division or section, and at the bottom left of the composition's one " +
-                "rectangle, divided or not.\n\n" +
-                "It first checks that the composition has a voice and, when it has none, says so and writes " +
-                "nothing.\n\n" +
-                "It adds no bar and takes none away: every section of the sketch that holds no sections of its " +
-                "own already holds at least one bar of the score, made with the section. Bars are added in the " +
-                "piano roll (a right-click on the bar numbers).\n\n" +
-                "When some voices have bars with nothing written in them, it then asks what fills those bars: " +
+                "Creates the score for the whole composition, whichever level the timeline is showing.\n\n" +
+                "The composition must have a voice; with none, it says so and writes nothing.\n\n" +
+                "When some voices have bars with nothing written in them, it asks what fills those bars: " +
                 "Rests (one rest the length of the bar in each) or Artifacts (the grey placeholders of unwritten " +
                 "time, kept as they are).\n\n" +
-                "The time signature, key and initial tempo set for the composition are written over the whole " +
-                "score, and those a division or a section sets for itself over its own bars, from its first bar. " +
-                "Bars that hold music ask Erase, Push or Re-bar before taking a new time signature. A key goes on " +
-                "every pitched staff at the first bar it covers; a tempo onto the tempo curve, which keeps any " +
-                "points drawn on it.\n\n" +
-                "Cancel in any window and nothing is written. Undo in the piano roll takes the whole write back.");
+                "The time signatures, keys and tempos are in the score already: each goes there as it is set in " +
+                "the Sketch.\n\n" +
+                "It adds no bar and takes none away; bars are added in the piano roll (a right-click on the bar " +
+                "numbers). Undo in the piano roll takes the whole write back.");
             item.Click += (_, _) => CreateScore();
             return item;
         }
 
         /// <summary>
         /// Create Score (D494 first amendment): checks that the composition has a voice and says
-        /// so when it has none, writing nothing; else writes the whole composition's time
-        /// signatures, keys and tempos into the bars the leaves hold. It asks for no number of
-        /// bars (D544 second amendment, his "Remove it", 2026-11-24: the Add X bars window is gone).
+        /// so when it has none, writing nothing; else asks what fills the voices' empty bars. The
+        /// time signatures, keys and tempos stand in the score already (D487 fifth amendment, D589);
+        /// any that does not is written. It asks for no number of bars (D544 second amendment, his
+        /// "Remove it", 2026-11-24: the Add X bars window is gone).
         /// </summary>
         internal void CreateScore()
         {
             if (_customForm is null || _composition is null) return;
             CommitPendingSketchEdit();
+            ReadTimesAndTemposFromScore();   // a change just made in the score is not written over
 
             // D544: every leaf holds its bars before anything is written at them (a piano roll
             // undo can have taken a leaf's bar away since the sketch last changed).
@@ -7355,15 +7369,7 @@ namespace Zylafaun.Views
             Services.Editing.SketchScoreWriteResult result;
             try
             {
-                var ask = WriteMeterAskOverride ?? ((stretch, first, last, meter) =>
-                {
-                    var asked = MeterChangeChoiceDialog.Ask(owner, composition, first, last, meter, stretch.Name);
-                    return asked.Cancelled ? null : asked.Request;
-                });
-                IEnumerable<ZyMeter> library;
-                try { library = WriteMeterSource?.Invoke() ?? Services.MeterRegistry.Instance.GetAllMeters(); }
-                catch { library = Array.Empty<ZyMeter>(); }
-                result = Services.Editing.SketchScoreWriter.Write(composition, form, plan, ask, library,
+                result = Services.Editing.SketchScoreWriter.Write(composition, form, plan, MeterAsk(composition), MeterLibrary(),
                     afterUndoRedo: () => ScoreWritten?.Invoke(this, EventArgs.Empty),
                     fillEmptyBarsWithRests: fillEmptyBarsWithRests);
             }
@@ -7377,6 +7383,21 @@ namespace Zylafaun.Views
             TraceLogger.LogInspectorEvent("Sketch", "Write to the Score: " + result.Summary.Replace('\n', ' '));
             if (result.Changed) ScoreWritten?.Invoke(this, EventArgs.Empty);
             Report(result.Summary, owner);
+        }
+
+        /// <summary>The Erase / Push / Re-bar question for bars holding music (D494).</summary>
+        private Services.Editing.SketchMeterAsk MeterAsk(Composition composition) =>
+            WriteMeterAskOverride ?? ((stretch, first, last, meter) =>
+            {
+                var asked = MeterChangeChoiceDialog.Ask(Window.GetWindow(this), composition, first, last, meter, stretch.Name);
+                return asked.Cancelled ? null : asked.Request;
+            });
+
+        /// <summary>The meter library, for the grouped meters a time signature names.</summary>
+        private IEnumerable<ZyMeter> MeterLibrary()
+        {
+            try { return WriteMeterSource?.Invoke() ?? Services.MeterRegistry.Instance.GetAllMeters(); }
+            catch { return Array.Empty<ZyMeter>(); }
         }
 
         private void Report(string text, Window? owner)
@@ -7411,9 +7432,8 @@ namespace Zylafaun.Views
                 "right-clicked; its time, key and tempo stand to the right of the channel controls. " +
                 "A time signature, key or initial tempo set there covers that level and everything inside it, down to any level " +
                 "inside that sets its own; a level that sets none follows the level enclosing it, and the " +
-                "composition's own are followed by every level that sets none. A key set here stands in " +
-                "the score at once; Create Score writes the time signatures and tempos into the score at " +
-                "the first bar of the level that sets them. Every block carries this entry, a subsection's too.");
+                "composition's own are followed by every level that sets none. What is set goes into the " +
+                "score at once, from the level's first bar; a change made there in the score shows here.");
             item.Click += (_, _) => OpenSignatureDrawer(target, label);
             return item;
         }
@@ -8274,7 +8294,7 @@ namespace Zylafaun.Views
             member.TimeSignature = own
                 ? SketchSignatures.InheritedTime(_customForm, member).Value.Copy()
                 : null;
-            SignatureChanged();
+            TimeOrTempoSet();
             ReturnKeyboardToSketch();
         }
 
@@ -8315,6 +8335,183 @@ namespace Zylafaun.Views
         public void ScoreKeysChanged() => SignatureChanged();
 
         /// <summary>
+        /// The score's key signatures were read and no member's own changed. The blocks are drawn
+        /// again only when one would now show another key or color (D487 fourth amendment): a key
+        /// changed in the middle of a section decides whether the next section's begins there, and
+        /// voices that came to agree or disagree decide whether a block shows a key at all.
+        /// </summary>
+        public void RedrawIfKeysShownDiffer()
+        {
+            if (_timelineAboutToBeDrawn || _customForm is null) return;
+            if (Services.Editing.SketchKeyMirror.KeysShown(_composition, _customForm).SameAs(_keysDrawn)) return;
+            RebuildTimeline();
+        }
+
+        // The keys the blocks on the strip were last drawn with.
+        private Services.Editing.SketchKeysShown? _keysDrawn;
+
+        // ── The time signatures and tempos, one with the score's (D487 fifth amendment) ──
+
+        // The time signatures and tempos the blocks were last drawn with.
+        private Services.Editing.SketchTimesAndTemposShown? _timesAndTemposDrawn;
+
+        // The steps the Sketch's time signatures and tempos stand for in the score's history: the
+        // Sketch's own Ctrl+Z takes the step itself back, notes erased or re-barred and all, while it
+        // is still the next one there.
+        private readonly HashSet<Services.IUndoableAction> _stepsInScoreHistory = new();
+
+        // True while they are being written: the Erase / Push / Re-bar window may stand open, and the
+        // score must not be read into the Sketch meanwhile.
+        private bool _writingTimesAndTempos;
+
+        private bool _timeTempoReadQueued;
+
+        /// <summary>
+        /// A time signature or a tempo set or dropped in the Sketch is in the score at once (D487
+        /// fifth amendment, his "yes, build that and run it", 2026-12-19). Bars holding music ask
+        /// Erase, Push or Re-bar; cancelled, the Sketch goes back to what the score has.
+        /// </summary>
+        private void TimeOrTempoSet()
+        {
+            if (_composition is null || _customForm is null) return;
+            bool wrote = WriteTimesAndTempos();
+            Services.Editing.SketchTimeTempoMirror.FromScore(_composition);
+            SignatureChanged();
+            if (wrote) ScoreWritten?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>Writes the Sketch's time signatures and tempos into the score where they differ; true when the score changed.</summary>
+        private bool WriteTimesAndTempos()
+        {
+            if (_composition is not { } composition || _writingTimesAndTempos) return false;
+            _writingTimesAndTempos = true;
+            try
+            {
+                var result = Services.Editing.SketchTimeTempoMirror.Write(composition, MeterAsk(composition), MeterLibrary(),
+                    afterUndoRedo: () => AfterStepInScoreHistory(composition), nameOf: MemberLabel);
+                if (result.Step != null) _stepsInScoreHistory.Add(result.Step);
+                if (result.Cancelled) TraceLogger.LogInspectorEvent("Sketch", "Time signature not written: cancelled; the Sketch keeps the score's.");
+                else if (result.Changed) TraceLogger.LogInspectorEvent("Sketch", "Written into the score: " + result.Summary);
+                return result.Changed;
+            }
+            catch (Exception ex)
+            {
+                TraceLogger.LogInspectorEvent("Sketch", "Writing the time signature or tempo into the score failed: " + ex.Message);
+                return false;
+            }
+            finally { _writingTimesAndTempos = false; }
+        }
+
+        /// <summary>
+        /// One of those steps was undone or redone, in the piano roll or by the Sketch's own Ctrl+Z:
+        /// the bars are put in step, the keys set in the Sketch since are written again (the step
+        /// puts the whole score back as it stood), and the score is drawn again.
+        /// </summary>
+        private void AfterStepInScoreHistory(Composition composition)
+        {
+            if (!ReferenceEquals(composition, _composition)) return;
+            if (_holdScoreRedraw) { _scoreRedrawHeld = true; return; }
+            WithScoreRedrawAfterKeys(() =>
+            {
+                _scoreRedrawHeld = true;
+                SignatureChanged();
+            });
+        }
+
+        /// <summary>
+        /// After an undo, a redo or a Cancel of the Sketch: the score brought to the time signatures
+        /// and tempos the Sketch now holds, by taking the Sketch's own steps back (or putting them
+        /// in again) while they are the next ones in the score's history, else by writing them, the
+        /// question asked where there is music.
+        /// </summary>
+        private void StandScoreAsSketch(bool goingBack)
+        {
+            if (_composition is not { } composition || _customForm is null) return;
+            bool differed = false;
+            while (Services.Editing.SketchTimeTempoMirror.Differs(composition, MeterLibrary()))
+            {
+                differed = true;
+                var history = Services.UndoRedoManager.Instance;
+                var step = goingBack ? history.NextUndo : history.NextRedo;
+                if (step is null || !_stepsInScoreHistory.Contains(step))
+                {
+                    if (WriteTimesAndTempos()) _scoreRedrawHeld = true;
+                    break;
+                }
+                if (goingBack) history.Undo(); else history.Redo();
+            }
+            if (Services.Editing.SketchTimeTempoMirror.FromScore(composition).Count == 0 && !differed) return;
+            _sketchStateLastKnown = Services.Editing.SketchFormSnapshot.Capture(
+                _customForm, composition.ChannelResources, composition.SketchPalette);
+            SignatureChanged();
+        }
+
+        /// <summary>
+        /// The score may have changed: its time signatures and tempos are read into the Sketch, and
+        /// the blocks are drawn again when a level's own changed or a block would show another one
+        /// or another color. The main window calls it after any marker change; the Sketch itself
+        /// after any change of the piece.
+        /// </summary>
+        public void ReadTimesAndTemposFromScore()
+        {
+            if (_composition is null || _customForm is null) return;
+            if (_timelineAboutToBeDrawn || _writingTimesAndTempos || _restoringSketchState || _holdScoreRedraw) return;
+            if (SketchGestureInProgress()) { QueueTimeTempoRead(System.TimeSpan.FromMilliseconds(250)); return; }
+            if (!ReadTimesAndTempos()
+                && Services.Editing.SketchTimeTempoMirror.Shown(_composition, _customForm).SameAs(_timesAndTemposDrawn)) return;
+            SignatureChanged();
+        }
+
+        /// <summary>
+        /// Reads them. A change made in the score is no edit of the Sketch: with no Sketch edit
+        /// under way it is taken into the state the Sketch's history and its Cancel start from, so
+        /// the Sketch's Ctrl+Z never takes it back. While one is under way the reading is its
+        /// consequence and is recorded with it.
+        /// </summary>
+        private bool ReadTimesAndTempos()
+        {
+            if (_composition is null || _customForm is null) return false;
+            if (_writingTimesAndTempos || _restoringSketchState || SketchGestureInProgress()) return false;
+            if (Services.Editing.SketchTimeTempoMirror.FromScore(_composition, apply: false).Count == 0) return false;
+
+            string Now() => Services.Editing.SketchFormSnapshot.Capture(_customForm, _composition.ChannelResources, _composition.SketchPalette);
+            bool editUnderWay = _sketchStatePendingBefore != null || !string.Equals(Now(), _sketchStateLastKnown, StringComparison.Ordinal);
+            var read = Services.Editing.SketchTimeTempoMirror.FromScore(_composition);
+            if (editUnderWay) return true;
+            _sketchStateLastKnown = Now();
+            if (_sketchStateAccepted != null)
+                _sketchStateAccepted = Services.Editing.SketchFormSnapshot.WithRead(_sketchStateAccepted, _customForm, read);
+            return true;
+        }
+
+        /// <summary>The score read once the change under way is done, however many notices it gives.</summary>
+        private void QueueTimeTempoRead(System.TimeSpan? after = null)
+        {
+            if (_timeTempoReadQueued) return;
+            _timeTempoReadQueued = true;
+            void Read()
+            {
+                _timeTempoReadQueued = false;
+                try { ReadTimesAndTemposFromScore(); }
+                catch (Exception ex)
+                {
+                    TraceLogger.LogInspectorEvent("Sketch", "Reading the time signatures and tempos from the score failed: " + ex.Message);
+                }
+            }
+            if (after is not { } delay)
+            {
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(Read));
+                return;
+            }
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = delay };
+            timer.Tick += (_, _) => { timer.Stop(); Read(); };
+            timer.Start();
+        }
+
+        // True while RebuildTimeline puts the score's bars in step, before it draws the blocks.
+        private bool _timelineAboutToBeDrawn;
+
+        /// <summary>
         /// After a pick in the drawer's lists (drop lists take no keyboard focus, and the list
         /// entry that had it is gone with the closed list), the keyboard comes back to the
         /// Sketch, so that Ctrl+Z reaches the sketch's undo (his report 2026-12-17: "Undo doesn't
@@ -8340,7 +8537,7 @@ namespace Zylafaun.Views
             };
             if (SignatureAtComposition) _customForm.TimeSignature = picked;
             else if (SignatureMember is { } member) member.TimeSignature = picked;
-            SignatureChanged();
+            TimeOrTempoSet();
             ReturnKeyboardToSketch();
         }
 
@@ -8367,7 +8564,7 @@ namespace Zylafaun.Views
             member.InitialTempo = own
                 ? SketchSignatures.InheritedTempo(_customForm, member, StartingTempo).Value.Copy()
                 : null;
-            SignatureChanged();
+            TimeOrTempoSet();
             ReturnKeyboardToSketch();
         }
 
@@ -8383,8 +8580,8 @@ namespace Zylafaun.Views
 
         /// <summary>
         /// The tempo takes effect when the box loses the keyboard: a number becomes the aimed
-        /// level's own initial tempo, brought within 20 to 400; a blank or unreadable box is
-        /// refilled with what stands.
+        /// level's own initial tempo, brought within the 40 to 208 the score's tempo lane holds
+        /// (D487 fifth amendment); a blank or unreadable box is refilled with what stands.
         /// </summary>
         private void SigTempoBox_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
             => CommitSignatureTempo();
@@ -8411,7 +8608,7 @@ namespace Zylafaun.Views
             }
             if (SignatureAtComposition) _customForm.InitialTempo = picked;
             else if (SignatureMember is { } member) member.InitialTempo = picked;
-            SignatureChanged();
+            TimeOrTempoSet();
         }
 
         // The Length line (D487 third amendment) left this drawer 2026-11-22 (D74 second
@@ -8426,37 +8623,60 @@ namespace Zylafaun.Views
         }
 
         /// <summary>
-        /// The signature line a block carries: the time, key and initial tempo the member
-        /// SETS ITSELF, "3/4 · G major · ♩ = 96", each left out when it does not set it; empty
-        /// when it sets none (it follows the level enclosing it, and its block says nothing).
+        /// The parts of the signature line a block carries, "3/4 · G major · ♩ = 96", each with
+        /// whether it is drawn gold (else white). All three stand on every block (D487 fourth and
+        /// fifth amendments): gold where one begins at the block's first bar, white where it carries
+        /// over from the bar before.
         /// </summary>
-        internal static string OwnSignatureText(SketchTimeSignature? time, SketchKeySignature? key,
-            SketchTempo? tempo = null)
+        internal static IReadOnlyList<(string Text, bool Gold)> SignatureLine(Services.Editing.SketchSettingShown? time,
+            Services.Editing.SketchKeyShown? key, Services.Editing.SketchSettingShown? tempo = null)
         {
-            var parts = new List<string>(3);
-            if (time != null) parts.Add(time.Numbers);
-            if (key != null) parts.Add(key.Name);
-            if (tempo != null) parts.Add(tempo.Name);
-            return string.Join(" · ", parts);
+            var parts = new List<(string Text, bool Gold)>(3);
+            if (time is { } t) parts.Add((t.Name, t.Begins));
+            if (key is { } k) parts.Add((k.Name, k.Begins));
+            if (tempo is { } m) parts.Add((m.Name, m.Begins));
+            return parts;
         }
 
-        /// <summary>A block's signature line as a small text, or null when it sets none.</summary>
-        private TextBlock? BuildOwnSignatureText(FormTimelineMember member, Thickness margin, HorizontalAlignment align)
+        /// <summary>A signature line as a small text, each part in its color; null when it holds none.</summary>
+        private static TextBlock? BuildSignatureLine(IReadOnlyList<(string Text, bool Gold)> parts)
         {
-            string text = OwnSignatureText(member.TimeSignature, member.KeySignature, member.InitialTempo);
-            if (text.Length == 0) return null;
-            return new TextBlock
+            if (parts.Count == 0) return null;
+            var line = new TextBlock
             {
-                Text = text,
                 FontSize = 9,
                 Foreground = SignatureTextBrush,
-                Margin = margin,
-                HorizontalAlignment = align,
-                VerticalAlignment = VerticalAlignment.Top,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 TextWrapping = TextWrapping.NoWrap,
                 IsHitTestVisible = false,
             };
+            foreach (var (text, gold) in parts)
+            {
+                if (line.Inlines.Count > 0) line.Inlines.Add(new System.Windows.Documents.Run(" · "));
+                line.Inlines.Add(new System.Windows.Documents.Run(text)
+                {
+                    Foreground = gold ? SignatureTextBrush : Brushes.White,
+                });
+            }
+            return line;
+        }
+
+        /// <summary>The signature line of a member's block, or null when it shows none. A member the
+        /// shown keys do not name shows a key it sets itself, and else none.</summary>
+        private TextBlock? BuildMemberSignatureLine(FormTimelineMember member, Thickness margin, HorizontalAlignment align)
+        {
+            Services.Editing.SketchKeyShown? key =
+                _keysDrawn != null && _keysDrawn.Members.TryGetValue(member, out var shown) ? shown
+                : member.KeySignature is { } own ? new Services.Editing.SketchKeyShown(own.Name, Begins: true)
+                : null;
+            Services.Editing.SketchTimeTempoShown? both =
+                _timesAndTemposDrawn != null && _timesAndTemposDrawn.Members.TryGetValue(member, out var two) ? two : null;
+            var line = BuildSignatureLine(SignatureLine(both?.Time, key, both?.Tempo));
+            if (line == null) return null;
+            line.Margin = margin;
+            line.HorizontalAlignment = align;
+            line.VerticalAlignment = VerticalAlignment.Top;
+            return line;
         }
 
         private static readonly SolidColorBrush SignatureTextBrush = Frozen(Color.FromRgb(0xE0, 0xC8, 0x7A));

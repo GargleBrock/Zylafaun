@@ -337,11 +337,31 @@ what matters to ISSUES.md/memory and delete the row.
    named "Dorian section" (it shows no key of its own: it follows the Dorian section's D Dorian),
    then "Mixolydian section" with G Mixolydian. SEEN by him 2026-12-18 afternoon as written; he
    noted that this first part has no gold key line where every other section has one (D487
-   first amendment: a block that follows shows none); whether a followed key shows is put to
-   him. (15) Ctrl+Z: no question about deleting notes;
+   first amendment: a block that follows shows none); his answer is the fourth amendment,
+   below. (15) Ctrl+Z: no question about deleting notes;
    "Dorian section" is one section again, measures 1 to 6 with their melody, 12 measures in
-   all. Ctrl+Shift+Z: the two parts again, the melody in the first. Remove this row when he has
-   confirmed them.
+   all. Ctrl+Shift+Z: the two parts again, the melody in the first. D487 FOURTH AMENDMENT
+   (built 2026-12-19, his order on the followed key): every block shows its key, gold in the
+   piece's first bar and where the key changes, white where it carries over. (16) After (14),
+   double-click "Dorian section": its first part shows D Dorian in gold, "Mixolydian section"
+   G Mixolydian in gold. (17) Go back to the two sections, double-click "Phrygian section" and
+   give it two sections: the first shows E Phrygian in gold, the second E Phrygian in white.
+   (18) In the notation or the piano roll, enter another key across all voices at the second
+   one's first measure: it turns to that key, in gold. (16) to (18) CONFIRMED by him 2026-12-19
+   on file 01, with the two sections' own keys in gold ("all tests passed"). D487 FIFTH AMENDMENT
+   and D589 THIRD AMENDMENT (built 2026-12-19, his "yes, build that and run it"): every block
+   shows its time signature and tempo in the same two colors, read from the score and written
+   into it at once. On file 01 (4/4, ♩ = 120, notes in every measure): (19) the Sketch, opened to
+   its two sections: "Dorian section" 4/4, D Dorian, ♩ = 120 all gold; "Phrygian section" 4/4
+   white, E Phrygian gold, ♩ = 120 white. (20) In the drawer "Voice / Surface Channel Creation",
+   with "Phrygian section" clicked, Initial tempo, Set here, 72: its ♩ = 72 in gold; the tempo
+   drops at measure 7 in playing, with no press of Create Score. (21) The same section's time
+   signature to 3/4: Erase, Push or Re-bar is asked; Re-bar: 3/4 in gold, the notation in 3/4
+   from measure 7 with every note. (22) Cancel, bottom right of the Sketch, "Put it back": 4/4
+   and ♩ = 120 again in white, the notation as it was, no question about notes. (23) In the piano
+   roll or the notation, the time signature changed at measure 7: the block follows, in gold.
+   STILL WAITING: (11), (12), (13), (15) and (19) to (23). Remove this row when he has confirmed
+   them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
@@ -1510,14 +1530,17 @@ what matters to ISSUES.md/memory and delete the row.
    The Apply a Counterpoint Agent box fills in the chosen agent's seed too (D583 fifth
    amendment, check 200). Remove this row at his word.
 
-0ctp46. **The opening of a piece, B natural against B flat, and the fifth of a diminished triad;
-   on as shipped, values of the Style Library's Sonority profile** (built 2026-12-16, night,
-   ruling C190, at his "yes, build all three rules and measure them"; committed and merged at the 2026-12-17 morning full merge, built in
-   place). To check: `E:\ZylaphonX\ZyComps\New openings 2026-12-16` (Guide.txt), seven pieces,
-   measures 1 to 4 of each; checks 191 to 197 in `E:\ZylaphonX\ZyComps\All counterpoint audits
-   2026-12-06.txt`. HIS TO SAY: whether the openings are strong; whether the two parts the
-   session added stand (no bare octaves; hardly any passing dissonance in the first two
-   measures). Remove this row at his word.
+0ctp48. **A dissonance held over the barline: what stands against it, and where it goes; on as
+   shipped, values of the Style Library's "Suspensions and their resolution"** (built
+   2026-12-19, ruling C191 and its first amendment, at his "yes, build all four rules and
+   measure them" and "yes, build the fifth rule and measure it"; from his finding in "Aeolian
+   seed 4, new opening", measure 3). To check:
+   `E:\ZylaphonX\ZyComps\Held dissonances 2026-12-19` (Guide.txt), six pieces, checks 201
+   to 203, 205, and 207 to 209 (204 and 206 withdrawn: the fifth rule changed those measures;
+   210, 211 and 212 PASSED by him 2026-12-19).
+   HIS TO SAY: whether the approach and the resolution now feel right; whether the cost of the
+   first four rules stands (about 135 to 140 of 192 pieces finish within 120 seconds, 161
+   before; the fifth costs nothing that shows). Remove this row at his word.
 
 0ctp43. **The Event Data window: double-click, the tab that stays, and the cadence in the
    annotations** (built 2026-12-15, branch wip/counterpoint-agent-studio, D460 third amendment,
@@ -2330,16 +2353,16 @@ what matters to ISSUES.md/memory and delete the row.
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
 
-0nv10. **Note spheres never touch; labels keep their shape and are sharp after a camera
-   move** (D515 second amendment, D591, 2026-12-17). Audition, Navigator tab in the
-   right-hand window, on "E:\ZylaphonX\ZyComps\Held notes at the cadence 2026-12-15\Dorian
-   seed 1, held notes.zycomp": (1) as the piece opens, the labels' letters have their
-   usual shape, not flattened and wide, small as they are; (2) turn the mouse wheel over
-   the middle of the tree to move the camera close, then stop — within a moment the
-   labels are sharp, "Commissioned CF (seed 1)" among them, and its white plate still runs
-   most of the length of its box; (3) the note spheres above the phrases stand apart, a
-   gap between every two, close or far; (4) click a sphere — the note is shown in the
-   Notation window as before. Remove this row at his word.
+0nv12. **The Notation shows the selected note with every staff of its line** (D515 fourth
+   amendment, 2026-12-19). Audition, on "E:\ZylaphonX\ZyComps\Held notes at the cadence
+   2026-12-15\Dorian seed 1, held notes.zycomp": (1) with the Notation window closed, click
+   a note's sphere well to the right in the Navigator — the Notation opens with that note,
+   red, in view, and all four staves of its line with it; (2) with the Notation open, click
+   a sphere well to the left, then one of another voice — each time the note's four staves
+   are all in view; (3) turn the mouse wheel over the score until the note is out of view
+   and click the same sphere again — its four staves come back; (4) click a note in the
+   piano roll far from there — the Notation shows its four staves. Remove this row at his
+   word.
 
 0nv9. **Each voice's branch is named after its staff; its role says what the voice is**
    (D581, 2026-12-15). Audition, Navigator tab in the right-hand window: (1) open
@@ -4100,15 +4123,6 @@ what matters to ISSUES.md/memory and delete the row.
    Find lane, was removed at his "Verified 100a to 106" the same night.) He verified
    107 to 109 on 2026-12-15; 110 to 113 are replaced by the checks of row 0pal22.
 
-0pal21. **Library Attribute first in the Available drop list, the studio opening on
-   it; every asset in the library of attributes, its Sememe its class** (built
-   2026-12-15 morning, branch wip/asset-palette-manager; his words that morning, D258
-   twelfth and D252 seventeenth amendments; corrected at midday by the eighteenth, his
-   "The assets should be in the library of attributes": the asset classes left the
-   drop list for the Library Attribute list). Verified by tests; NOT tried in the
-   running app. AUDITION: steps 114a to 118d of
-   `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
-
 0pal22. **The attribute and its atoms both shaped: 𝜏Δ Domain(s) Both, the
    attribute's curve from 0.0 to 1.0 modulating its atoms** (built 2026-12-15
    morning, branch wip/asset-palette-manager; his words that morning, D456 sixth
@@ -4117,22 +4131,19 @@ what matters to ISSUES.md/memory and delete the row.
    for the modulation is verified by tests only. AUDITION: steps 119a to 126a of
    `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
 
-0pal23. **The attribute's own value: Carries a value, Value type and Value in the
-   Attribute column; under Both the value is fixed at 0.0 to 1.0** (built 2026-12-15
-   afternoon, branch wip/asset-palette-manager; his words that afternoon, D533 second,
-   D531 eleventh and D456 seventh amendments; the editor is shared with the
-   Composition Initialization window and the Sketch). Verified by tests and pictures
-   drawn off screen; NOT tried in the running app. Nothing reads the attribute's value
-   yet (D533 second amendment, choice (f)). AUDITION: steps 127a to 134c, and step 58,
-   of `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his
-   word.
-
-0pal24. **The Palette Selector: the saved palettes in a window of their own, under a
-   heading for each kind; the studio's Names list wider** (built 2026-12-18 morning,
-   branch wip/asset-palette-manager; his words that morning, D258 thirteenth
-   amendment). Verified by tests and pictures drawn off screen; NOT tried in the
-   running app. AUDITION: steps 135a to 141 of
+0pal25. **A check / X button above each of the lists Names, Sememes and Atoms in the
+   Palette Creation Studio: on the X, the list does not follow the Search box** (built
+   2026-12-19, branch wip/asset-palette-manager; his words that day, D538 sixth
+   amendment). Verified by tests and a picture drawn off screen; NOT tried in the
+   running app. AUDITION: steps 142a to 149 of
    `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
+
+0pal26. **The attribute editor: a click in a box that already holds a symbol greys
+   nothing** (built 2026-12-19, branch wip/asset-palette-manager; his "Yes" that day,
+   D444 seventh amendment; the editor is shared with the Composition Initialization
+   window and the Sketch). Verified by a test off screen; NOT tried in the running app.
+   AUDITION: steps 150a to 154 of `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`.
+   Remove this row at his word.
 
 0gu. **The attribute editor's Type drop list; the Name moved to the top of the symbol
    column** (built 2026-10-23 evening, branch wip/asset-palette-manager; his order that

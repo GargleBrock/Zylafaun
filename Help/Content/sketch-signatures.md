@@ -40,7 +40,7 @@ stands in 4/4 and C major, at its own tempo.
   Hypomixolydian, Ionian and Hypoionian, Aeolian and Hypoaeolian, Locrian and
   Hypolocrian. D with Dorian is D Dorian; G with Dorian is a Dorian on G.
 - **Initial tempo** — the tempo the level starts at, in crotchets per minute,
-  20 to 400, typed in the box.
+  40 to 208, typed in the box.
 
 A typed number takes effect when its box loses the keyboard — click anywhere
 else; the Enter key does nothing. Each choice takes effect at once; Ctrl+Z in
@@ -48,14 +48,21 @@ the sketch takes it back. The OK and Cancel buttons in the black lane at the
 drawer's foot belong to the channel's entry and do not touch these. The Delete
 key pressed here does nothing: it neither takes out a staff nor deletes a block.
 
-**On the blocks.** A block that sets its own shows it in a small gold line
-("3/4 · G major · ♩ = 96"), leaving out what it follows. A block that sets none
-shows nothing.
+**On the blocks.** Every block shows its time signature, its key and its tempo,
+as they stand at the block's first bar in the score.
 
-**Into the score.** Every section that holds no sections of its own holds bars
-of the score (see the Sketch's palette page, "Sections and their bars"). Create
-Score writes the composition's own time signature, key and initial tempo over
-the whole score, and a division's or a section's own over its own bars, from its
-first bar: a key goes on every pitched staff at that bar, a tempo onto the tempo
-curve from that bar. Sections next to each other that follow the same settings
-are written together.
+- **Gold** — it begins at the block's first bar. The first bar of the piece is
+  always gold.
+- **White** — it carries over from the bar before.
+- **No key** — the voices are not all in the same key at the block's first bar.
+
+**Into the score.** What is set here goes into the score at once, from the
+level's first bar: a key on every pitched staff, a tempo on the tempo lane.
+
+- Where the bars hold music, a new time signature asks first: **Erase**,
+  **Push** or **Re-bar**. Cancel leaves the score and the sketch as they were.
+- A time signature or a change of tempo written further inside a section is kept.
+
+**From the score.** A time signature, a key or a tempo changed in the score at a
+block's first bar shows on the block. Ctrl+Z in the sketch does not take back a
+time signature or a tempo changed in the score; undo in the piano roll does.

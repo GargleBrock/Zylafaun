@@ -105,6 +105,51 @@
                 </Style.Triggers>
             </Style>
 
+            <!-- The small button above the top right of each of the three lists (D538
+                 sixth amendment, his order 2026-12-19): a green check mark while the
+                 list follows the Search box, a white X while it does not. The size and
+                 the two drawings are those of a dialog's corner buttons. -->
+            <Style x:Key="FollowsSearchToggle" TargetType="ToggleButton">
+                <Setter Property="Background" Value="Black"/>
+                <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Width" Value="16"/>
+                <Setter Property="Height" Value="16"/>
+                <Setter Property="Margin" Value="0,0,0,2"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="IsChecked" Value="True"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    SnapsToDevicePixels="True">
+                                <Viewbox Stretch="Uniform" Margin="2">
+                                    <Canvas Width="12" Height="12">
+                                        <Path x:Name="Glyph"
+                                              Stroke="White" StrokeThickness="1.8"
+                                              Data="M 1 1 L 11 11 M 11 1 L 1 11"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Glyph" Property="Stroke" Value="#FF00FF00"/>
+                                    <Setter TargetName="Glyph" Property="Data" Value="M 1 7 L 5 11 L 11 3"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1DDDE0"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <Style x:Key="StudioLabel" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="#FF999999"/>
                 <Setter Property="FontSize" Value="11"/>
@@ -236,6 +281,31 @@
                 <TextBlock x:Name="AtomTagListHeading" Grid.Column="2" Text="Atoms"
                            Style="{StaticResource StudioLabel}" Margin="4,0,0,2"
                            Visibility="Collapsed"/>
+
+                <!-- In the headings' lane, at each list's right edge: whether that list
+                     follows the Search box (D538 sixth amendment). Checked whenever the
+                     window opens; the choice is not saved. -->
+                <ToggleButton x:Name="NamesFollowSearch"
+                              Style="{StaticResource FollowsSearchToggle}"
+                              Visibility="Collapsed"
+                              Click="FollowsSearch_Click"
+                              AutomationProperties.Name="Names follows Search"
+                              help:HelpCard.Title="Names and the Search box"
+                              help:HelpCard.Text="**Green check** — the Search box shortens the Names list.&#10;**White X** — it does not."/>
+                <ToggleButton x:Name="SememesFollowSearch" Grid.Column="1"
+                              Style="{StaticResource FollowsSearchToggle}"
+                              Visibility="Collapsed"
+                              Click="FollowsSearch_Click"
+                              AutomationProperties.Name="Sememes follows Search"
+                              help:HelpCard.Title="Sememes and the Search box"
+                              help:HelpCard.Text="**Green check** — the Search box shortens the Sememes list.&#10;**White X** — it does not."/>
+                <ToggleButton x:Name="AtomsFollowSearch" Grid.Column="2"
+                              Style="{StaticResource FollowsSearchToggle}"
+                              Visibility="Collapsed"
+                              Click="FollowsSearch_Click"
+                              AutomationProperties.Name="Atoms follows Search"
+                              help:HelpCard.Title="Atoms and the Search box"
+                              help:HelpCard.Text="**Green check** — the Search box shortens the Atoms list.&#10;**White X** — it does not."/>
 
                 <ListBox x:Name="AvailableList" Grid.Row="1"
                          Style="{StaticResource StudioListBox}"

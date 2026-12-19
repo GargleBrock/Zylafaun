@@ -19,14 +19,14 @@ edge reaches a note of the score, it ends in a small sphere. In a counterpoint t
 spheres stand above each phrase of a composed voice, one for each of its notes. The
 cantus side ends in its words, which stay boxes.
 
-A sphere is never wider than half its note's span, so two neighbouring spheres never
-touch. On a long piece seen whole they are very small; move the camera closer to click
-one.
+The spheres are all one size, small enough that no two neighbours touch. On a long piece
+seen whole they are very small; move the camera closer to click one.
 
 **Click a note's sphere** to see that note in the score. The Notation window opens if
 no Notation is open (one already open, as a window or docked, is brought forward where
 it stands); it shows the score being worked on, the one in the Piano Roll; the note is
-selected and marked there, and the Notation's cursor moves to it. The Piano Roll's
+selected and marked there, the score scrolls to show it with every staff of its line, and
+the Notation's cursor moves to it. The Piano Roll's
 cursor moves to the note with it, since the Notation's cursor follows the roll's; the
 Piano Roll's tab is not brought forward. If the score no longer holds that note — it
 was moved or deleted, or another piece is loaded — nothing changes and the Inspector

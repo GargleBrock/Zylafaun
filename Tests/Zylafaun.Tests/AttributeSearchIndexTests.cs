@@ -402,6 +402,61 @@ public class AttributeSearchIndexTests
         Assert.Empty(index.TagsOf(Array.Empty<int>()).SememeTags);
     }
 
+    // ── A list that does not follow the Search box (D538 sixth amendment) ────
+
+    [Fact]
+    public void AListThatDoesNotFollowTheSearchBox_IsGivenWhole_AndTheOthersAnswer()
+    {
+        var index = new AttributeSearchIndex(Mixed);
+        var whole = index.Search("");
+
+        foreach (string typed in new[] { "r", "rhy", "? cadence", "? ? 3/4", "wal rhythm 3/4" })
+        {
+            var all = index.Search(typed);
+            var namesOff = index.Search(typed, following: new ListsFollowingSearch(false, true, true));
+            Assert.Equal(whole.Attributes, namesOff.Attributes);
+            Assert.Equal(all.SememeTags, namesOff.SememeTags);
+            Assert.Equal(all.AtomTags, namesOff.AtomTags);
+
+            var sememesOff = index.Search(typed, following: new ListsFollowingSearch(true, false, true));
+            Assert.Equal(all.Attributes, sememesOff.Attributes);
+            Assert.Equal(whole.SememeTags, sememesOff.SememeTags);
+            Assert.Equal(all.AtomTags, sememesOff.AtomTags);
+
+            var atomsOff = index.Search(typed, following: new ListsFollowingSearch(true, true, false));
+            Assert.Equal(all.Attributes, atomsOff.Attributes);
+            Assert.Equal(all.SememeTags, atomsOff.SememeTags);
+            Assert.Equal(whole.AtomTags, atomsOff.AtomTags);
+        }
+    }
+
+    [Fact]
+    public void TextThatCannotBeRead_EmptiesOnlyTheListsThatFollow()
+    {
+        var index = new AttributeSearchIndex(Mixed);
+        var whole = index.Search("");
+
+        var found = index.Search("a b c d", following: new ListsFollowingSearch(false, true, false));
+        Assert.True(found.IsError);
+        Assert.Equal(whole.Attributes, found.Attributes);
+        Assert.Empty(found.SememeTags);
+        Assert.Equal(whole.AtomTags, found.AtomTags);
+    }
+
+    [Fact]
+    public void OneEntryNarrowsTheNamesInsideASememePickedInAListThatDoesNotFollow()
+    {
+        var index = new AttributeSearchIndex(Mixed);
+        string one = Mixed[index.Search("", "Rhythm").Attributes[0]].Name;
+
+        // The list follows: the entry may have been typed to find the Sememe, and narrows no more.
+        Assert.Equal(index.Search("", "Rhythm").Attributes, index.Search(one, "Rhythm").Attributes);
+
+        // It does not follow: the entry was typed for the names.
+        var inside = index.Search(one, "Rhythm", following: new ListsFollowingSearch(true, false, true));
+        Assert.Equal(new[] { one }, inside.Attributes.Select(place => Mixed[place].Name));
+    }
+
     // ── The studio's Search box ─────────────────────────────────────────────
 
     private static void Pump()
@@ -638,6 +693,128 @@ public class AttributeSearchIndexTests
                 PickType(studio, PaletteCandidateCatalog.RhythmicCellsKey);
                 Assert.Equal(Visibility.Collapsed, studio.AttributeSearchBox.Visibility);
                 Assert.Equal(SystemRhythmCells.All.Count, Listed(studio.AvailableList).Length);
+            }
+            finally
+            {
+                try { studio.Close(); } catch (InvalidOperationException) { }
+            }
+        });
+
+    /// <summary>A click on one of the check / X buttons, as by hand.</summary>
+    private static void ClickToggle(System.Windows.Controls.Primitives.ToggleButton button)
+    {
+        button.IsChecked = button.IsChecked != true;
+        button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        Pump();
+    }
+
+    /// <summary>The color the button's check mark or X is drawn in.</summary>
+    private static Color GlyphOf(System.Windows.Controls.Primitives.ToggleButton button)
+    {
+        button.ApplyTemplate();
+        var glyph = (System.Windows.Shapes.Path)button.Template.FindName("Glyph", button);
+        return ((SolidColorBrush)glyph.Stroke).Color;
+    }
+
+    [Fact]
+    public void InTheStudio_AListUnderAnX_IsLeftAloneByTheSearchBox() =>
+        TestApplication.RunOnApplicationThread(() =>
+        {
+            using var library = SystemAttributeLibrary.UseStandIn(
+                Rhythm("Waltz", 3, 4, 1), Rhythm("March", 4, 4, 2), Cell("Gallop"), Attr("Final", ZySymbol.Cadence));
+            var studio = new PaletteCreationStudioDialog
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000, Top = -4000, ShowActivated = false,
+                CompositionProvider = () => null,
+            };
+            studio.CloseAskOverride = _ => true;
+            studio.StartOverAskOverride = _ => true;
+            studio.Show();
+            try
+            {
+                Pump();
+                var pairs = new (System.Windows.Controls.Primitives.ToggleButton Button, FrameworkElement Heading, System.Windows.Controls.ListBox List)[]
+                {
+                    (studio.NamesFollowSearch, studio.NameListHeading, studio.AvailableList),
+                    (studio.SememesFollowSearch, studio.SememeTagListHeading, studio.SememeTagList),
+                    (studio.AtomsFollowSearch, studio.AtomTagListHeading, studio.AtomTagList),
+                };
+
+                // On opening every one is a green check mark, in its heading's lane, at its list's right edge.
+                foreach (var (button, heading, list) in pairs)
+                {
+                    Assert.Equal(Visibility.Visible, button.Visibility);
+                    Assert.True(button.IsChecked);
+                    Assert.Equal(Color.FromRgb(0, 0xFF, 0), GlyphOf(button));
+                    var at = button.TranslatePoint(new Point(0, 0), studio);
+                    var listAt = list.TranslatePoint(new Point(0, 0), studio);
+                    Assert.Equal(listAt.X + list.ActualWidth, at.X + button.ActualWidth, 3);
+                    Assert.True(at.Y + button.ActualHeight <= listAt.Y);
+                    double headingMiddle = heading.TranslatePoint(new Point(0, heading.ActualHeight / 2), studio).Y;
+                    Assert.Equal(headingMiddle, at.Y + button.ActualHeight / 2, 0);
+                }
+
+                // Another type has one list and no Search box: no buttons.
+                PickType(studio, PaletteCandidateCatalog.RhythmicCellsKey);
+                Assert.All(pairs, pair => Assert.Equal(Visibility.Collapsed, pair.Button.Visibility));
+                PickType(studio, PaletteCandidateCatalog.AttributesKey);
+
+                // X on Names: white, and typing shortens the other two only.
+                var namesWhole = Listed(studio.AvailableList);
+                ClickToggle(studio.NamesFollowSearch);
+                Assert.Equal(Colors.White, GlyphOf(studio.NamesFollowSearch));
+                object standing = studio.AvailableList.ItemsSource;
+                studio.AvailableList.SelectedItem = studio.AvailableList.Items.Cast<object>().Single(row => row.ToString() == "Waltz");
+                studio.AttributeSearchBox.Text = "cad";
+                Assert.Same(standing, studio.AvailableList.ItemsSource);
+                Assert.Equal("Waltz", studio.AvailableList.SelectedItem?.ToString());
+                Assert.True(studio.AddButton.IsEnabled);
+                Assert.Equal(new[] { "Cadence" }, Listed(studio.SememeTagList));
+                Assert.Empty(Listed(studio.AtomTagList));
+
+                // The same after another window has come between: the rows are read again,
+                // and the name stays highlighted.
+                studio.NoteCameToFront();
+                studio.AttributeSearchBox.Text = "rhy";
+                Assert.Equal(namesWhole, Listed(studio.AvailableList));
+                Assert.Equal("Waltz", studio.AvailableList.SelectedItem?.ToString());
+
+                // What cannot be read leaves it whole too.
+                studio.AttributeSearchBox.Text = "a b c d";
+                Assert.Equal(namesWhole, Listed(studio.AvailableList));
+                Assert.Empty(Listed(studio.SememeTagList));
+
+                // The check mark back: the list answers at once to what stands in the box.
+                studio.AttributeSearchBox.Text = "wal";
+                ClickToggle(studio.NamesFollowSearch);
+                Assert.Equal(Color.FromRgb(0, 0xFF, 0), GlyphOf(studio.NamesFollowSearch));
+                Assert.Equal(new[] { "Waltz" }, Listed(studio.AvailableList));
+                studio.AttributeSearchBox.Text = "";
+
+                // X on Sememes: a Sememe clicked there stays highlighted while a name is
+                // typed, and the names are searched inside it.
+                ClickToggle(studio.SememesFollowSearch);
+                studio.SememeTagList.SelectedItem = "Rhythm";
+                Assert.Equal(new[] { "March", "Waltz" }, Listed(studio.AvailableList));
+                studio.AttributeSearchBox.Text = "mar";
+                Assert.Equal("Rhythm", studio.SememeTagList.SelectedItem);
+                Assert.Equal(new[] { "Cadence", "Rhythm", "RhythmicCells" }, Listed(studio.SememeTagList));
+                Assert.Equal(new[] { "March" }, Listed(studio.AvailableList));
+
+                // The check mark back, with a text that does not find the Sememe: it is no longer picked.
+                ClickToggle(studio.SememesFollowSearch);
+                Assert.Empty(Listed(studio.SememeTagList));
+                Assert.Null(studio.SememeTagList.SelectedItem);
+                Assert.Equal(new[] { "March" }, Listed(studio.AvailableList));
+                studio.AttributeSearchBox.Text = "";
+
+                // X on Atoms: whole while the other two are shortened.
+                ClickToggle(studio.AtomsFollowSearch);
+                var atomsWhole = Listed(studio.AtomTagList);
+                studio.AttributeSearchBox.Text = "? rhythm 3/4";
+                Assert.Equal(atomsWhole, Listed(studio.AtomTagList));
+                Assert.Equal(new[] { "Waltz" }, Listed(studio.AvailableList));
             }
             finally
             {

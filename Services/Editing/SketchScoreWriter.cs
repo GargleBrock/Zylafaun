@@ -56,13 +56,16 @@ namespace Zylafaun.Services.Editing
     /// Since D544 second amendment (2026-11-24) the write adds no bar and takes none away: the
     /// score's bars are the leaves' bars.
     /// <list type="number">
-    /// <item>THE TIME SIGNATURE in force at each leaf, over its bars: bars holding only unwritten
-    /// time simply take it; bars holding music ask Erase, Push or Re-bar, as every
-    /// time-signature change over music does (D494).</item>
+    /// <item>THE TIME SIGNATURE in force at each leaf, where its first bar does not stand in it
+    /// already: bars holding only unwritten time simply take it; bars holding music ask Erase,
+    /// Push or Re-bar, as every time-signature change over music does (D494). Since D487 fifth
+    /// amendment the Sketch writes each as it is set, through the same
+    /// <see cref="SketchTimeTempoMirror"/>, so in the program there is as a rule none left to
+    /// write here, and what is written inside a section is never written over.</item>
     /// <item>THE KEY in force at each run of leaves, on every pitched staff at the run's first
     /// bar, where that key is not already in force.</item>
-    /// <item>THE TEMPO in force at each run of leaves, held on the tempo curve over its bars; a
-    /// run with points drawn inside keeps them.</item>
+    /// <item>THE TEMPO in force at each leaf, by the same rule; a change of tempo drawn inside it
+    /// is kept.</item>
     /// </list>
     /// Leaves standing under the same settings, set by the same members, are written as one
     /// stretch. Only settings the sketch sets are written: following only the starting values
@@ -220,60 +223,38 @@ namespace Zylafaun.Services.Editing
 
             var before = ScoreState.Capture(composition);
             var said = new List<string>();
-            var placed = new List<(SketchScoreStretch Stretch, int First, int Last)>();
-            bool wrote = false;
+
+            // Each stretch's leaves, as a re-bar or a push moves the bars they hold.
+            var leavesOf = plan.Stretches.ToDictionary(s => s, s => SketchLeafBars.Spans(composition, form)
+                .Where(x => x.First >= s.First && x.First <= s.Last).Select(x => x.Leaf ?? (object)form).ToList());
+            HashSet<object> LeavesSetting(Func<SketchScoreStretch, bool> sets) =>
+                new(plan.Stretches.Where(sets).SelectMany(s => leavesOf[s]), ReferenceEqualityComparer.Instance);
+            var (timed, tempoed) = (LeavesSetting(s => s.Time != null), LeavesSetting(s => s.Tempo != null));
+            bool wrote;
             try
             {
-                // 1. Time signatures, in score order; a re-bar or a push moves everything after it.
-                var library = meterLibrary?.ToList() ?? new List<ZyMeter>();
-                int offset = 0;
-                foreach (var s in plan.Stretches)
+                // 1. Time signatures and tempos, where they do not stand at a section's first bar
+                // already (D487 fifth amendment): what is written inside a section is kept.
+                wrote = SketchTimeTempoMirror.WriteLeaves(composition, form, leaf => timed.Contains(leaf ?? (object)form), ask,
+                    meterLibrary, null, said, out bool cancelled, includesTempo: leaf => tempoed.Contains(leaf ?? (object)form));
+                if (cancelled)
                 {
-                    int f = s.First + offset, l = s.Last + offset;
-                    int countBefore = composition.Measures.Count;
-                    if (s.Time != null && f <= countBefore)
-                    {
-                        l = Math.Min(l, countBefore);
-                        var meter = ResolveMeter(composition, s.Time, library);
-                        if (!Stands(composition, f, l, s.Time, meter))
-                        {
-                            if (MeterRewrite.HoldsMusic(composition, f, l))
-                            {
-                                var request = ask(s, f, l, meter);
-                                if (request == null)
-                                {
-                                    before.Restore(composition);
-                                    return new SketchScoreWriteResult(false, true, "Nothing was written: the write was cancelled.");
-                                }
-                                var done = MeterRewrite.Make(composition, request);
-                                if (done.Changed) { wrote = true; said.Add($"{s.Name}: {done.Summary}"); }
-                            }
-                            else if (composition.ChangeMeter(f, l, meter) != null)
-                            {
-                                wrote = true;
-                                said.Add($"{s.Name}: {(f == l ? $"bar {f}" : $"bars {f} to {l}")} set in {s.Time.Numbers}.");
-                            }
-                        }
-                    }
-                    int delta = composition.Measures.Count - countBefore;
-                    placed.Add((s, f, s.Last + offset + delta));
-                    offset += delta;
+                    before.Restore(composition);
+                    return new SketchScoreWriteResult(false, true, "Nothing was written: the write was cancelled.");
                 }
 
                 // 2. Keys, on every pitched staff at each stretch's first bar.
-                foreach (var (s, f, _) in placed)
+                foreach (var (leaf, f, _) in SketchLeafBars.Spans(composition, form))
                 {
-                    if (s.Key == null || f < 1 || f > composition.Measures.Count) continue;
+                    var s = plan.Stretches.FirstOrDefault(x => ReferenceEquals(leavesOf[x].FirstOrDefault(), leaf ?? (object)form));
+                    if (s?.Key == null) continue;
                     int written = WriteKey(composition, composition.Measures[f - 1], s.Key, out bool noStaff);
                     if (noStaff) { said.Add($"{s.Name}: no pitched staff to carry the key {s.Key.Name}."); continue; }
                     if (written > 0) wrote = true;
                     if (written > 0) said.Add($"{s.Name}: key {s.Key.Name} at bar {f}, on {(written == 1 ? "1 staff" : $"{written} staves")}.");
                 }
 
-                // 3. Tempos, on the tempo curve.
-                if (WriteTempos(composition, placed, said)) wrote = true;
-
-                // 4. The voices' empty bars, when he chose rests (D494 third amendment).
+                // 3. The voices' empty bars, when he chose rests (D494 third amendment).
                 if (fillEmptyBarsWithRests)
                 {
                     int filled = FillEmptyBarsWithRests(composition);
@@ -292,7 +273,7 @@ namespace Zylafaun.Services.Editing
 
             if (!wrote)
             {
-                // Nothing changed; a note said on the way (a longer score, a drawn tempo kept) still told.
+                // Nothing changed; a note said on the way (no staff to carry a key) still told.
                 said.Insert(0, "The score already stands as the sketch says: nothing needed writing.");
                 said.AddRange(plan.NotReached);
                 return new SketchScoreWriteResult(false, false, string.Join("\n", said));
@@ -305,13 +286,13 @@ namespace Zylafaun.Services.Editing
                 undo: () =>
                 {
                     try { if (!EditHistory.IsCurrentDocument(composition)) return; } catch { }
-                    before.Restore(composition);
+                    before.Restore(composition, leftAs: after);
                     afterUndoRedo?.Invoke();
                 },
                 redo: () =>
                 {
                     try { if (!EditHistory.IsCurrentDocument(composition)) return; } catch { }
-                    after.Restore(composition);
+                    after.Restore(composition, leftAs: before);
                     afterUndoRedo?.Invoke();
                 });
 
@@ -390,26 +371,6 @@ namespace Zylafaun.Services.Editing
                 ?? new ZyMeter(signature);
         }
 
-        /// <summary>True when every bar from <paramref name="first"/> to <paramref name="last"/>
-        /// already stands in the time signature (and, when the sketch names one, the grouping).</summary>
-        private static bool Stands(Composition composition, int first, int last, SketchTimeSignature time, ZyMeter meter)
-        {
-            var signature = new TimeSignature(Math.Max(1, time.BeatsPerMeasure), Math.Max(1, time.BeatUnit));
-            for (int n = first; n <= last; n++)
-            {
-                var m = composition.Measures[n - 1];
-                if (!string.IsNullOrWhiteSpace(time.MeterLabel))
-                {
-                    if (m.MeterId != meter.Id && MeterLookup.SharedMeter(m)?.Label != time.MeterLabel) return false;
-                }
-                else if (!MeterLookup.SharedTime(m).Equals(signature))
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-
         // ------------------------------------------------------------ keys
 
         /// <summary>
@@ -445,143 +406,10 @@ namespace Zylafaun.Services.Editing
             return written;
         }
 
-        // ------------------------------------------------------------ tempos
-
-        /// <summary>Writes the stretches' tempos; true when the score's tempo changed.</summary>
-        private static bool WriteTempos(Composition composition, List<(SketchScoreStretch Stretch, int First, int Last)> placed, List<string> said)
-        {
-            var wanted = placed.Where(p => p.Stretch.Tempo != null && p.First >= 1 && p.First <= composition.Measures.Count).ToList();
-            if (wanted.Count == 0) return false;
-            bool changed = false;
-
-            var foundation = composition.GetFoundationChannel()
-                ?? composition.GetChannelsByHierarchy().FirstOrDefault(c => c.HierarchyLevel == 0);
-            int n = composition.Measures.Count;
-            var domain = new MeasureSpanEx(StartPositionEx.Create(1, 1, 0, 1), StartPositionEx.Create(n + 1, 1, 0, 1));
-
-            if (foundation == null)
-            {
-                // The piece's own tempo, at least, follows a stretch starting at bar 1.
-                if (wanted[0].First == 1 && wanted[0].Stretch.Tempo!.CrotchetsPerMinute != composition.Tempo)
-                {
-                    composition.Tempo = wanted[0].Stretch.Tempo!.CrotchetsPerMinute;
-                    said.Add($"{wanted[0].Stretch.Name}: the piece's tempo set to {wanted[0].Stretch.Tempo!.Name}.");
-                    changed = true;
-                }
-                said.Add("The piece has no tempo channel: only its opening tempo could be written.");
-                return changed;
-            }
-
-            PiecewiseCurve old;
-            if (composition.TryGetFunctionCurve(foundation.ChannelIndex, Composition.TempoCurveName, out var existing) && existing is PiecewiseCurve pc)
-            {
-                old = pc;
-            }
-            else
-            {
-                double y0 = Composition.CurveYFromTempoBpm(composition.Tempo);
-                old = new PiecewiseCurve(domain, new[] { new MeteredAnchor(domain.Start, y0), new MeteredAnchor(domain.End, y0) });
-            }
-
-            // The old points, the last carried to the new end when bars were added or taken.
-            var oldAnchors = old.Anchors.ToList();
-            if (oldAnchors.Count > 0 && PositionComparer.Compare(oldAnchors[^1].Position, old.Domain.End) == 0)
-                oldAnchors[^1] = oldAnchors[^1] with { Position = domain.End };
-
-            var stretches = new List<(StartPositionEx S, StartPositionEx E, double Y, SketchScoreStretch Stretch, int First, int Last)>();
-            foreach (var (s, f, l) in wanted)
-            {
-                var start = StartPositionEx.Create(f, 1, 0, 1);
-                var end = StartPositionEx.Create(Math.Min(l, n) + 1, 1, 0, 1);
-                bool drawnInside = oldAnchors.Any(a => PositionComparer.Compare(a.Position, start) > 0 && PositionComparer.Compare(a.Position, end) < 0);
-                if (drawnInside)
-                {
-                    said.Add($"{s.Name}: the tempo drawn on the curve there was kept; {s.Tempo!.Name} not written.");
-                    continue;
-                }
-                int bpm = s.Tempo!.CrotchetsPerMinute;
-                double y = Composition.CurveYFromTempoBpm(bpm);
-                double asWritten = Composition.TempoBpmFromCurveY(y);
-                if (Math.Abs(asWritten - bpm) > 0.5)
-                    said.Add($"{s.Name}: {s.Tempo.Name} is outside the tempo lane's {Composition.TempoLaneBpmMin:0} to {Composition.TempoLaneBpmMax:0}; written as {asWritten:0}.");
-                stretches.Add((start, end, y, s, f, l));
-            }
-            if (stretches.Count == 0) return false;
-
-            // The piece's own tempo follows a stretch written from bar 1 (the tempo a new lane starts at).
-            if (stretches[0].First == 1 && stretches[0].Stretch.Tempo!.CrotchetsPerMinute != composition.Tempo)
-            {
-                composition.Tempo = stretches[0].Stretch.Tempo!.CrotchetsPerMinute;
-                changed = true;
-            }
-
-            bool Within(StartPositionEx p) => stretches.Any(w => PositionComparer.Compare(p, w.S) >= 0 && PositionComparer.Compare(p, w.E) <= 0);
-            double LeftOf(StartPositionEx p)
-            {
-                int i = oldAnchors.FindIndex(a => PositionComparer.Compare(a.Position, p) == 0);
-                return i >= 0 ? oldAnchors[i].Y : old.EvaluateSetValue(p);
-            }
-            double RightOf(StartPositionEx p)
-            {
-                int i = oldAnchors.FindLastIndex(a => PositionComparer.Compare(a.Position, p) == 0);
-                return i >= 0 ? oldAnchors[i].Y : old.EvaluateSetValue(p);
-            }
-
-            // Each point: where it stands, its value, and its index in the old curve (-1 = new).
-            var points = new List<(MeteredAnchor A, int OldIndex, int Order)>();
-            var told = new List<string>();
-            int order = 0;
-            for (int i = 0; i < oldAnchors.Count; i++)
-                if (!Within(oldAnchors[i].Position)) points.Add((oldAnchors[i], i, order++));
-            for (int k = 0; k < stretches.Count; k++)
-            {
-                var w = stretches[k];
-                bool joinedBefore = k > 0 && PositionComparer.Compare(stretches[k - 1].E, w.S) == 0;
-                bool joinedAfter = k < stretches.Count - 1 && PositionComparer.Compare(stretches[k + 1].S, w.E) == 0;
-                if (!joinedBefore && PositionComparer.Compare(w.S, domain.Start) > 0)
-                {
-                    double left = LeftOf(w.S);
-                    if (Math.Abs(left - w.Y) > 1e-9) points.Add((new MeteredAnchor(w.S, left), -1, order++));
-                }
-                points.Add((new MeteredAnchor(w.S, w.Y), -1, order++));
-                points.Add((new MeteredAnchor(w.E, w.Y), -1, order++));
-                if (!joinedAfter && PositionComparer.Compare(w.E, domain.End) < 0)
-                {
-                    double right = RightOf(w.E);
-                    if (Math.Abs(right - w.Y) > 1e-9) points.Add((new MeteredAnchor(w.E, right), -1, order++));
-                }
-                told.Add($"{w.Stretch.Name}: tempo {w.Stretch.Tempo!.Name} from bar {w.First}.");
-            }
-
-            var sorted = points
-                .OrderBy(p => p.A.Position, Comparer<StartPositionEx>.Create(PositionComparer.Compare))
-                .ThenBy(p => p.Order)
-                .ToList();
-            var segments = new List<SegmentDef>();
-            for (int i = 0; i + 1 < sorted.Count; i++)
-            {
-                int a = sorted[i].OldIndex, b = sorted[i + 1].OldIndex;
-                segments.Add(a >= 0 && b == a + 1 && a < old.Segments.Count
-                    ? old.Segments[a]
-                    : new SegmentDef(CurveSegmentKind.Linear, null));
-            }
-            // A curve already standing so is left alone: writing again changes nothing.
-            bool same = existing is PiecewiseCurve now
-                && PositionComparer.Compare(now.Domain.End, domain.End) == 0
-                && now.Anchors.Count == sorted.Count
-                && now.Anchors.Zip(sorted, (x, p) => PositionComparer.Compare(x.Position, p.A.Position) == 0 && Math.Abs(x.Y - p.A.Y) < 1e-9).All(ok => ok);
-            if (same) return changed;
-
-            var curve = new PiecewiseCurve(domain, sorted.Select(p => p.A), segments) { Title = old.Title ?? "Tempo", RangeScale = old.RangeScale };
-            composition.SetFunctionCurve(foundation.ChannelIndex, Composition.TempoCurveName, curve);
-            said.AddRange(told);
-            return true;
-        }
-
         // ------------------------------------------------------------ the score's state, for undo
 
         /// <summary>The bars, every channel's events, the tempo curve and the piece's tempo as they stood.</summary>
-        private sealed class ScoreState
+        internal sealed class ScoreState
         {
             private BarListState _bars = null!;
             private ChannelEditSnapshot _events = null!;
@@ -609,9 +437,11 @@ namespace Zylafaun.Services.Editing
                 };
             }
 
-            public void Restore(Composition composition)
+            /// <summary><paramref name="leftAs"/>: for an undo step, the state its change left
+            /// (<see cref="Composition.RestoreBarListState"/>).</summary>
+            public void Restore(Composition composition, ScoreState? leftAs = null)
             {
-                composition.RestoreBarListState(_bars);
+                composition.RestoreBarListState(_bars, leftAs?._bars);
                 _events.RestoreInto(composition.Measures.ToList());
                 if (_tempoChannel is int ch)
                 {

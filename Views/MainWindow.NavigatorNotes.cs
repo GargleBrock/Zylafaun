@@ -24,7 +24,8 @@ namespace Zylafaun.Views
         /// Notation stands open (one standing open is brought forward where it stands, D415
         /// sixth amendment) and loads that score into it; selects the note, which the
         /// Notation marks; and moves the cursor to the note's start, which the Notation's
-        /// cursor line follows (D419). The Piano Roll's tab is not brought forward. Returns
+        /// cursor line follows (D419). The Notation scrolls to show the note's whole line, every
+        /// staff of it (D515 fourth amendment). The Piano Roll's tab is not brought forward. Returns
         /// false, and says so in the Inspector log, when no score is loaded or the score
         /// holds no such note.
         /// </summary>
@@ -44,13 +45,14 @@ namespace Zylafaun.Views
                 return false;
             }
 
-            if (ShowNotationWhereItStands() is null)
+            if (ShowNotationWhereItStands() is not { } notation)
             {
                 TraceLogger.LogInspectorEvent("Navigator", "The Notation could not be opened for the clicked note.");
                 return false;
             }
 
             vm.SelectedNote = note;
+            notation.BringSelectionIntoView();   // D515 fourth amendment: also when it was selected already
             // After the Notation has loaded and laid out, so its line lands on the note.
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
                 pianoRollView.SeekToTicks(note.AbsoluteStartTime, centerInViewport: true, manual: false)));

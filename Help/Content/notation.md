@@ -65,9 +65,9 @@ the control lane says "nothing loaded to notate".
 A thin magenta vertical line stands at the piano roll's cursor, with a small magenta
 triangle on its top end, pointing down, like the one on the piano roll's cursor. While
 nothing plays the line moves whenever the cursor is moved — dragged, stepped, or jumped
-with the transport buttons — and it is there as soon as the Notation opens. When the line
-would stand outside the part of the score in view, the score scrolls to bring it to the
-middle; a line already in view moves nothing.
+with the transport buttons — and it is there as soon as the Notation opens. When the staves
+it crosses are not all in view, the score scrolls to bring them to the middle; staves already
+in view do not move.
 
 Drag the triangle to move the cursor from here. The line follows the pointer through the
 bar under it, and onto another line of the score when the pointer goes there; the score
@@ -204,8 +204,10 @@ engraved in a bright red (ruling D559 first amendment) — its head, its acciden
 stem and its flag; a beam shared with other notes stays black, and a chord's single
 stem takes the red of the note selected in it. A selected rest is drawn in the same
 red. The colour is the same on the white ground and on the black ground. The cursor
-line is magenta. Selecting a note in the piano roll engraves it here the same way and
-scrolls it into view. Clicking makes no sound.
+line is magenta. Selecting a note in the piano roll, or clicking its sphere in
+the Navigator, engraves it here the same way and scrolls it into view with every staff of
+its line. A line taller than the window shows as much as fits, the note included; lower the
+**Size** to see it whole. Clicking makes no sound.
 
 Several notes can be selected together, as in the piano roll (ruling D561):
 

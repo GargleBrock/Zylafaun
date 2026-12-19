@@ -59,12 +59,14 @@ namespace Zylafaun.Services.Editing
     /// that came back; <see cref="TiesLostInto"/> and <see cref="TiesLostOutOf"/> are the numbers,
     /// as the bars now stand, of the first and last bars brought back that had a tie over their
     /// outer bar line, undone when the leaf was deleted and not brought back.
+    /// <see cref="NewLeaves"/> are the leaves given a new empty bar.
     /// </summary>
     public sealed record SketchLeafBarsResult(int Removed, int Added, int Reassigned, bool Reordered,
         int Restored = 0,
         IReadOnlyList<FormTimelineMember>? RestoredLeaves = null,
         IReadOnlyList<int>? TiesLostInto = null,
-        IReadOnlyList<int>? TiesLostOutOf = null)
+        IReadOnlyList<int>? TiesLostOutOf = null,
+        IReadOnlyList<FormTimelineMember?>? NewLeaves = null)
     {
         public bool Changed => Removed > 0 || Added > 0 || Reassigned > 0 || Reordered || Restored > 0;
 
@@ -108,6 +110,8 @@ namespace Zylafaun.Services.Editing
     /// they are kept, and a leaf of that id coming back (the Sketch's Ctrl+Z) gets them back,
     /// everything in them, in place of a new empty bar (D544 first amendment); a tie over their
     /// outer bar lines, undone at the deletion, is not brought back, and the result says so.</item>
+    /// <item>The tempo line follows its bars (D487 fifth amendment, <see cref="TempoLine.Follow"/>):
+    /// a moved leaf's tempos move with it; a new bar holds the tempo before it.</item>
     /// <item>A bar naming no leaf in a divided composition — made by a push, a re-bar, a paste
     /// past the end — belongs to the leaf of the bar before it.</item>
     /// <item>Going back (the Sketch's Ctrl+Z, its Cancel): a leaf whose members are taken away
@@ -297,6 +301,7 @@ namespace Zylafaun.Services.Editing
                 foreach (var (from, to) in plan.PassedDown) passedFrom[to] = from;
 
             var before = composition.Measures.ToList();
+            var tempoLine = TempoLine.Take(composition);
             var inScore = new HashSet<Measure>(before, ReferenceEqualityComparer.Instance);
 
             // The bars of deleted leaves, kept for the leaves' return.
@@ -353,6 +358,7 @@ namespace Zylafaun.Services.Editing
             // then stood where they belong with the rest.
             var final = new List<Measure>(order.Count);
             int added = 0;
+            var newLeaves = new List<FormTimelineMember?>();
             for (int i = 0; i < order.Count; i++)
             {
                 var (bar, leaf) = order[i];
@@ -364,6 +370,7 @@ namespace Zylafaun.Services.Editing
                     : composition.AddMeasure();
                 made.SketchLeafId = leaf?.Id;
                 final.Add(made);
+                newLeaves.Add(leaf);
                 added++;
             }
 
@@ -383,10 +390,12 @@ namespace Zylafaun.Services.Editing
             bool reordered = !before.Where(inFinal.Contains).SequenceEqual(final.Where(inBefore.Contains));
 
             composition.RestoreMeasureList(final);
+            TempoLine.Follow(composition, tempoLine);
             return new SketchLeafBarsResult(plan.Gone.Count + dropped, added, reassigned, reordered,
                 restored, restoredLeaves,
                 lostInto.Select(m => m.MeasureNumber).ToList(),
-                lostOutOf.Select(m => m.MeasureNumber).ToList());
+                lostOutOf.Select(m => m.MeasureNumber).ToList(),
+                newLeaves);
         }
 
         /// <summary>A bar given back gets a channel bar for every voice the composition has gained since it went.</summary>

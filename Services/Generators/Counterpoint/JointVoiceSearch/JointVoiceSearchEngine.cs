@@ -5283,6 +5283,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         for (int u = decision.Onset; u < _columns.Length && _columns[u].GivenIndex == g && accepted; u++)
                             accepted = HoldAgainstGivenAccepts(heldTone, u)
                                 && SpannedColumnAccepts(st, local, holder, u, heldTone, ref created);
+                        if (accepted && HeldOnRefusal(st, local, holder, heldTone, _givenEnd[g]) is string heldOn) { Count(heldOn); accepted = false; }
                     }
                     if (accepted) Count("hold-taken"); else Count("hold-refused");
                 }
@@ -5307,6 +5308,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     for (int u = decision.Onset; u < attacks[0].Col && accepted; u++)
                         accepted = !(_chantPassingRule && GivenStrikeUnlicensedUnderATie(st, holderCol, u, heldPitch))
                             && SpannedColumnAccepts(st, local, holderCol, u, heldPitch, ref created);
+                    // Ruling C191: the note was judged at its own length; here it is held on.
+                    if (accepted && HeldOnRefusal(st, local, holderCol, heldPitch, _columns[attacks[0].Col].Start) is string heldOn) { Count(heldOn); accepted = false; }
                 }
 
                 if (!accepted)
@@ -14285,10 +14288,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     continue;
                 }
                 // Ruling C190 (2026-12-16): the other form straight after, the fifth of a
-                // diminished triad falling silent, the weak opening.
+                // diminished triad falling silent, the weak opening. Ruling C191 (2026-12-19):
+                // what stands around a held dissonance, and every voice on one note name.
+                bool placedIsPlanned = !fixedKept && ((PinActive(slot, col, out int plannedTone) && plannedTone == pitch)
+                    || (ImitationPinActive(slot, col, out int subjectTone) && subjectTone == pitch));
                 if (!fixedKept
-                    && OpeningAndFormsRefusal(st, local, col, pitch, placedLen,
-                        planned: (PinActive(slot, col, out int plannedTone) && plannedTone == pitch) || (ImitationPinActive(slot, col, out int subjectTone) && subjectTone == pitch)) is string openingRefusal)
+                    && (OpeningAndFormsRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
+                        ?? HeldDissonanceRefusal(st, local, col, pitch, placedLen, placedIsPlanned)) is string openingRefusal)
                 {
                     Count(openingRefusal);
                     st.ScratchPlacement.Add(new RefusedPitch(pitch, openingRefusal));

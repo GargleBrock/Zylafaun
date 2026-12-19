@@ -352,9 +352,33 @@ namespace Zylafaun.Tests
 
             var r = SketchScoreWriter.Write(c, form, SketchScoreWriter.Plan(c, form, c.Tempo, Name), NeverAsked);
 
-            Assert.Contains("kept", r.Summary);
+            // D487 fifth amendment: the start takes the tempo, what is drawn after it stays.
+            Assert.True(r.Changed);
             Assert.True(c.TryGetFunctionCurve(foundation.ChannelIndex, Composition.TempoCurveName, out var curve));
             Assert.Equal(3, curve!.Anchors.Count);
+            Assert.Equal(new[] { 80, 100, 120 }, curve.Anchors.Select(a => (int)System.Math.Round(Composition.TempoBpmFromCurveY(a.Y))));
+        }
+
+        [Fact]
+        public void What_is_written_inside_a_section_is_kept()
+        {
+            // D487 fifth amendment: the settings stand at the first bar, so nothing is written over
+            // a time signature at bar 3 or a tempo that rises from bar 1 to the end.
+            var form = new FormDefinition { TimeSignature = Time(3, 4), InitialTempo = SketchTempo.Of(80) };
+            var c = new Composition(surfaceChannelCount: 1, initialMeasureCount: 4);
+            c.ChangeMeter(1, 2, new ZyMeter(new TimeSignature(3, 4)));
+            var domain = new MeasureSpanEx(StartPositionEx.Create(1, 1, 0, 1), StartPositionEx.Create(5, 1, 0, 1));
+            c.SetFunctionCurve(c.GetFoundationChannel()!.ChannelIndex, Composition.TempoCurveName, new PiecewiseCurve(domain, new[]
+            {
+                new MeteredAnchor(domain.Start, Composition.CurveYFromTempoBpm(80)),
+                new MeteredAnchor(domain.End, Composition.CurveYFromTempoBpm(140)),
+            }));
+
+            var r = SketchScoreWriter.Write(c, form, SketchScoreWriter.Plan(c, form, c.Tempo, Name), NeverAsked);
+
+            Assert.False(r.Changed);
+            Assert.Equal(new[] { (3, 4), (3, 4), (4, 4), (4, 4) }, c.Measures.Select(Sig));
+            Assert.Equal(80 + 60 * 6.0 / 14, TempoLine.AtStartOf(c, 3), 6);   // six beats of the fourteen
         }
     }
 }

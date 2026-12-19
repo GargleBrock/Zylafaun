@@ -1,0 +1,622 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Xunit;
+using Zylafaun.Models;
+using Zylafaun.Models.Curves;
+using Zylafaun.Models.Sketch;
+using Zylafaun.Services;
+using Zylafaun.Services.Editing;
+using Zylafaun.Views;
+
+namespace Zylafaun.Tests;
+
+/// <summary>
+/// D487 fifth amendment and D589 third amendment (his "yes, build that and run it", 2026-12-19,
+/// to "Do you want me to build that, so the time signature and tempo show on every block in gold
+/// and white, like the key?"): the Sketch's time signatures and tempos are one with the score's.
+/// </summary>
+public class SketchTimesAndTemposTests
+{
+    private static readonly ulong W = ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+
+    private static SketchSettingShown Gold(string name) => new(name, Begins: true);
+    private static SketchSettingShown White(string name) => new(name, Begins: false);
+    private static SketchTimeSignature Time(int beats, int unit) => new() { BeatsPerMeasure = beats, BeatUnit = unit };
+    private static ZyMeter Meter(int beats, int unit) => new(new TimeSignature(beats, unit));
+
+    /// <summary>One voice; A (bars 1 to 3), B (4 to 6), C (7 to 9), in 4/4 at 120, nothing set.</summary>
+    private static (Composition Score, FormSection A, FormSection B, FormSection C) Three()
+    {
+        var score = new Composition(surfaceChannelCount: 1, initialMeasureCount: 9) { Title = "Three" };
+        var sections = new[] { "A", "B", "C" }.Select(n => new FormSection { Label = n }).ToList();
+        score.SketchForm.Members.AddRange(sections);
+        for (int i = 0; i < 9; i++) score.Measures[i].SketchLeafId = sections[i / 3].Id;
+        score.Tempo = 120;
+        PianoRollView.LayDefaultTempoCurve(score);
+        return (score, sections[0], sections[1], sections[2]);
+    }
+
+    private static string Numbers(Composition score, int bar)
+    {
+        var t = MeterLookup.SharedTime(score.Measures[bar - 1]);
+        return $"{t.BeatsPerMeasure}/{t.BeatUnit}";
+    }
+
+    private static string AllNumbers(Composition score) =>
+        string.Join(" ", Enumerable.Range(1, score.Measures.Count).Select(b => Numbers(score, b)));
+
+    private static int Tempo(Composition score, int bar) => (int)Math.Round(TempoLine.AtStartOf(score, bar));
+
+    private static int[] Tempos(Composition score) => Enumerable.Range(1, score.Measures.Count).Select(b => Tempo(score, b)).ToArray();
+
+    private static MeterRewriteRequest? NeverAsked(SketchScoreStretch s, int f, int l, ZyMeter m) =>
+        throw new Xunit.Sdk.XunitException($"asked about {s.Name}, bars {f} to {l}");
+
+    private static void Draw(Composition score, params (int Bar, int Beat, double Bpm)[] points)
+    {
+        int n = score.Measures.Count;
+        var domain = new MeasureSpanEx(StartPositionEx.Create(1, 1), StartPositionEx.Create(n + 1, 1));
+        score.SetFunctionCurve(TempoLine.Channel(score)!.Value, Composition.TempoCurveName, new PiecewiseCurve(domain,
+            points.Select(p => new MeteredAnchor(StartPositionEx.Create(p.Bar, p.Beat), Composition.CurveYFromTempoBpm(p.Bpm))),
+            Enumerable.Repeat(new SegmentDef(CurveSegmentKind.Linear, null), points.Length - 1)));
+    }
+
+    private static void Note(Composition score, int bar, int pitch = 60) =>
+        score.Measures[bar - 1].GetChannelBar(1)!.AddEvent(new ZyNote(0UL, W, pitch, channel: 1), score);
+
+    // ------------------------------------------------------------------ what the blocks show
+
+    [Fact]
+    public void TheFirstBarAndAChangeAreGold_WhatCarriesOverIsWhite()
+    {
+        var (score, a, b, c) = Three();
+        score.ChangeMeter(4, 9, Meter(3, 4));
+        TempoLine.Write(score, 7, 9, 96);
+        SketchTimeTempoMirror.FromScore(score);
+        var shown = SketchTimeTempoMirror.Shown(score, score.SketchForm);
+
+        Assert.Equal(new(Gold("4/4"), Gold("♩ = 120")), shown.Composition);
+        Assert.Equal(new(Gold("4/4"), Gold("♩ = 120")), shown.Members[a]);
+        Assert.Equal(new(Gold("3/4"), White("♩ = 120")), shown.Members[b]);
+        Assert.Equal(new(White("3/4"), Gold("♩ = 96")), shown.Members[c]);
+    }
+
+    [Fact]
+    public void ATimeSignatureInTheMiddleOfASection_DecidesTheNextSectionsColor()
+    {
+        var (score, _, b, _) = Three();
+        score.ChangeMeter(3, 3, Meter(3, 4));   // the last bar of A
+        SketchTimeTempoMirror.FromScore(score);
+        Assert.Equal(Gold("4/4"), SketchTimeTempoMirror.Shown(score, score.SketchForm).Members[b].Time);
+    }
+
+    [Fact]
+    public void ATempoThatRisesAcrossTheBarLine_CarriesOver()
+    {
+        var (score, _, b, c) = Three();
+        Draw(score, (1, 1, 80), (7, 1, 140), (7, 1, 60), (10, 1, 60));
+        SketchTimeTempoMirror.FromScore(score);
+        var shown = SketchTimeTempoMirror.Shown(score, score.SketchForm);
+        Assert.Equal(White("♩ = 110"), shown.Members[b].Tempo);   // halfway up, at bar 4
+        Assert.Equal(Gold("♩ = 60"), shown.Members[c].Tempo);      // a jump down at bar 7
+    }
+
+    [Fact]
+    public void ASketchWithNoScore_ComparesEachPartWithTheOneBeforeIt()
+    {
+        var (score, a, b, c) = Three();
+        b.TimeSignature = Time(3, 4);
+        b.InitialTempo = SketchTempo.Of(90);
+        var shown = SketchTimeTempoMirror.Shown(null, score.SketchForm);
+        Assert.Equal(new(Gold("4/4"), Gold("♩ = 120")), shown.Members[a]);
+        Assert.Equal(new(Gold("3/4"), Gold("♩ = 90")), shown.Members[b]);
+        Assert.Equal(new(Gold("4/4"), Gold("♩ = 120")), shown.Members[c]);
+    }
+
+    // ------------------------------------------------------------------ the score read
+
+    [Fact]
+    public void AChangeInTheScore_IsReadIntoTheSection_AndNothingIsReadTwice()
+    {
+        var (score, a, b, c) = Three();
+        Assert.Empty(SketchTimeTempoMirror.FromScore(score));
+
+        score.ChangeMeter(4, 6, Meter(3, 4));
+        TempoLine.Write(score, 4, 6, 96);
+        var wouldRead = SketchTimeTempoMirror.FromScore(score, apply: false);
+        Assert.Null(b.TimeSignature);
+        var read = Assert.Single(SketchTimeTempoMirror.FromScore(score));
+        Assert.Equal(new SketchSettingRead(b, Time: true, Tempo: true), read);
+        Assert.Equal(read, Assert.Single(wouldRead));
+        Assert.Equal("3/4", b.TimeSignature!.Numbers);
+        Assert.Equal(96, b.InitialTempo!.CrotchetsPerMinute);
+        Assert.Null(a.TimeSignature);
+        Assert.Null(c.TimeSignature);
+        Assert.Empty(SketchTimeTempoMirror.FromScore(score));
+
+        // Back to what the section would follow: it sets none of its own again.
+        score.ChangeMeter(4, 6, Meter(4, 4));
+        TempoLine.Write(score, 4, 6, 120);
+        SketchTimeTempoMirror.FromScore(score);
+        Assert.Null(b.TimeSignature);
+        Assert.Null(b.InitialTempo);
+    }
+
+    [Fact]
+    public void TheFirstSectionsOwnTimeAndTempo_NeverBecomeTheCompositions()
+    {
+        var (score, a, b, _) = Three();
+        a.TimeSignature = Time(3, 4);
+        a.InitialTempo = SketchTempo.Of(80);
+        Assert.True(SketchTimeTempoMirror.Write(score, NeverAsked).Changed);
+        Assert.Empty(SketchTimeTempoMirror.FromScore(score));
+        Assert.Null(score.SketchForm.TimeSignature);
+        Assert.Null(score.SketchForm.InitialTempo);
+        Assert.Null(b.TimeSignature);
+        Assert.Equal("3/4 3/4 3/4 4/4 4/4 4/4 4/4 4/4 4/4", AllNumbers(score));
+        Assert.Equal(new[] { 80, 80, 80, 120, 120, 120, 120, 120, 120 }, Tempos(score));
+
+        // Then the composition's own: B and C follow it, A keeps its own.
+        score.SketchForm.TimeSignature = Time(6, 8);
+        score.SketchForm.InitialTempo = SketchTempo.Of(132);
+        Assert.True(SketchTimeTempoMirror.Write(score, NeverAsked).Changed);
+        Assert.Empty(SketchTimeTempoMirror.FromScore(score));
+        Assert.Equal("3/4 3/4 3/4 6/8 6/8 6/8 6/8 6/8 6/8", AllNumbers(score));
+        Assert.Equal(new[] { 80, 80, 80, 132, 132, 132, 132, 132, 132 }, Tempos(score));
+    }
+
+    // ------------------------------------------------------------------ the score written
+
+    [Fact]
+    public void ABarOfUnwrittenTime_HoldsOnlyUnwrittenTimeInItsNewLength()
+    {
+        var (score, _, b, _) = Three();
+        b.TimeSignature = Time(5, 4);
+        SketchTimeTempoMirror.Write(score, NeverAsked);
+        var only = Assert.IsType<ZyArtifact>(Assert.Single(score.Measures[3].GetChannelBar(1)!.Events));
+        Assert.Equal(score.Measures[3].Duration, only.MetricChronons);
+        Assert.Equal("5/4", Numbers(score, 6));
+        Assert.Equal("4/4", Numbers(score, 7));
+    }
+
+    [Fact]
+    public void BarsHoldingMusicAsk_OneUndoBringsTheNotesBack_AndCancelLeavesTheScore()
+    {
+        var (score, _, b, _) = Three();
+        Note(score, 5);
+        b.TimeSignature = Time(3, 4);
+
+        Assert.True(SketchTimeTempoMirror.Write(score, (_, _, _, _) => null).Cancelled);
+        Assert.Equal("4/4", Numbers(score, 4));
+        SketchTimeTempoMirror.FromScore(score);
+        Assert.Null(b.TimeSignature);   // the Sketch shows what the score has
+
+        UndoRedoManager.Instance.Clear();
+        b.TimeSignature = Time(3, 4);
+        var asked = new List<(string, int, int)>();
+        var written = SketchTimeTempoMirror.Write(score, (s, f, l, m) =>
+        {
+            asked.Add((s.Name, f, l));
+            return new MeterRewriteRequest(f, l, m, MeterRewriteMode.Erase);
+        });
+        Assert.True(written.Changed);
+        Assert.Equal(("B", 4, 6), Assert.Single(asked));
+        Assert.Same(written.Step, UndoRedoManager.Instance.NextUndo);
+        Assert.Equal("3/4", Numbers(score, 4));
+        Assert.DoesNotContain(score.Measures.SelectMany(m => m.GetChannelBar(1)!.Events), e => e is ZyNote);
+
+        UndoRedoManager.Instance.Undo();
+        Assert.Equal("4/4", Numbers(score, 4));
+        Assert.Single(score.Measures[4].GetChannelBar(1)!.Events.OfType<ZyNote>());
+    }
+
+    [Fact]
+    public void ATempoOverADrawnStretch_SetsItsStart_AndKeepsWhatIsDrawn()
+    {
+        var (score, _, b, _) = Three();
+        Draw(score, (1, 1, 120), (4, 1, 120), (5, 1, 100), (7, 1, 140), (10, 1, 140));
+        SketchTimeTempoMirror.FromScore(score);
+        b.InitialTempo = SketchTempo.Of(60);
+        Assert.True(SketchTimeTempoMirror.Write(score, NeverAsked).Changed);
+        Assert.Equal(new[] { 120, 120, 120, 60, 100, 120, 140, 140, 140 }, Tempos(score));
+        Assert.Equal(120, (int)Math.Round(TempoLine.JustBefore(score, 4)));
+    }
+
+    [Fact]
+    public void ATempoTheLaneCannotHold_IsTheNearestItCan()
+    {
+        var (score, _, b, _) = Three();
+        b.InitialTempo = SketchTempo.Of(300);
+        SketchTimeTempoMirror.Write(score, NeverAsked);
+        Assert.False(SketchTimeTempoMirror.Differs(score));
+        SketchTimeTempoMirror.FromScore(score);
+        Assert.Equal(208, b.InitialTempo!.CrotchetsPerMinute);
+    }
+
+    [Fact]
+    public void ATempoIsWrittenAsShown_WhenTheLinesRangeIsScaled()
+    {
+        var (score, _, b, c) = Three();
+        TempoLine.Write(score, 7, 9, 200);
+        TempoLine.Of(score)!.RangeScale = -0.5;
+        SketchTimeTempoMirror.FromScore(score);
+        var (before, after) = (Tempo(score, 1), Tempo(score, 7));
+        b.InitialTempo = SketchTempo.Of(60);
+        SketchTimeTempoMirror.Write(score, NeverAsked);
+        Assert.Equal(new[] { before, before, before, 60, 60, 60, after, after, after }, Tempos(score));
+        Assert.Equal(after, c.InitialTempo!.CrotchetsPerMinute);
+    }
+
+    // ------------------------------------------------------------------ bars that move
+
+    [Fact]
+    public void ASectionMoved_TakesItsTempoWithIt_AndANewOneHoldsTheTempoBeforeIt()
+    {
+        var (score, a, b, c) = Three();
+        Draw(score, (1, 1, 120), (4, 1, 120), (4, 1, 60), (6, 1, 100), (7, 1, 100), (7, 1, 140), (10, 1, 140));
+        SketchTimeTempoMirror.FromScore(score);
+        Assert.Equal(new[] { 120, 120, 120, 60, 80, 100, 140, 140, 140 }, Tempos(score));
+
+        var form = score.SketchForm;
+        form.Members.Remove(b);
+        form.Members.Add(b);
+        SketchLeafBars.Apply(score, form);
+        Assert.Equal(new[] { 120, 120, 120, 140, 140, 140, 60, 80, 100 }, Tempos(score));
+        Assert.Empty(SketchTimeTempoMirror.FromScore(score));
+
+        var d = new FormSection { Label = "D" };
+        form.Members.Insert(1, d);
+        var result = SketchLeafBars.Apply(score, form);
+        Assert.Same(d, Assert.Single(result.NewLeaves!));
+        Assert.Equal(new[] { 120, 120, 120, 120, 140, 140, 140, 60, 80, 100 }, Tempos(score));
+
+        form.Members.Remove(c);
+        SketchLeafBars.Apply(score, form);
+        Assert.Equal(new[] { 120, 120, 120, 120, 60, 80, 100 }, Tempos(score));
+        Assert.Equal(8, TempoLine.Of(score)!.Domain.End.MeasureNumber);
+        Assert.Same(a, form.Members[0]);
+    }
+
+    [Fact]
+    public void ALevelTempoLine_StaysTwoPoints_WhenBarsAreAdded()
+    {
+        var (score, _, _, _) = Three();
+        score.SketchForm.Members.Insert(1, new FormSection { Label = "D" });
+        SketchLeafBars.Apply(score, score.SketchForm);
+        Assert.Equal(2, TempoLine.Of(score)!.Anchors.Count);
+        Assert.Equal(11, TempoLine.Of(score)!.Domain.End.MeasureNumber);
+    }
+
+    // ------------------------------------------------------------------ a piece opened
+
+    [Fact]
+    public void AtOpening_TheSketchsGoIntoAnUnwrittenScore_AndGiveWayToAWrittenOne()
+    {
+        var (score, _, b, c) = Three();
+        Note(score, 8);
+        b.TimeSignature = Time(3, 4);
+        b.InitialTempo = SketchTempo.Of(72);
+        c.TimeSignature = Time(3, 4);   // over music: the score stands
+        var (written, said) = SketchTimeTempoMirror.Reconcile(score);
+        Assert.True(written);
+        Assert.Equal("4/4 4/4 4/4 3/4 3/4 3/4 4/4 4/4 4/4", AllNumbers(score));
+        Assert.Equal(new[] { 120, 120, 120, 72, 72, 72, 120, 120, 120 }, Tempos(score));
+        Assert.Null(c.TimeSignature);
+        Assert.Contains(said, line => line.Contains("3/4") && line.Contains("for C"));
+
+        // A tempo line already written: the score stands.
+        b.InitialTempo = SketchTempo.Of(100);
+        Assert.False(SketchTimeTempoMirror.Reconcile(score).Written);
+        Assert.Equal(72, b.InitialTempo!.CrotchetsPerMinute);
+    }
+
+    // ------------------------------------------------------------------ the window
+
+    private static void EnsureApplicationResources()
+    {
+        if (Application.Current != null) return;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        foreach (var name in new[] { "Colors", "ButtonStyles", "ComboBoxStyles", "ScrollBarStyles", "DialogLite" })
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/Zylafaun;component/Styles/{name}.xaml", UriKind.Absolute) });
+    }
+
+    private static void Pump(int rounds = 12)
+    {
+        for (int i = 0; i < rounds; i++)
+        {
+            var frame = new DispatcherFrame();
+            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
+            Dispatcher.PushFrame(frame);
+        }
+    }
+
+    private static object? Call(object target, string method, params object?[] args) =>
+        target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!
+            .Invoke(target, args);
+
+    private static IEnumerable<DependencyObject> Inside(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            yield return child;
+            foreach (var deeper in Inside(child)) yield return deeper;
+        }
+    }
+
+    /// <summary>The line drawn on a member's block: "4/4 gold, C major gold, ♩ = 120 gold".</summary>
+    private static string Drawn(SketchView view, FormTimelineMember member)
+    {
+        var block = Inside(view).OfType<Border>().Single(b => ReferenceEquals(b.Tag, member));
+        var line = Inside(block).OfType<TextBlock>().Single(t => t.Inlines.OfType<Run>().Any(r => r.Text.StartsWith("♩")));
+        return string.Join(", ", line.Inlines.OfType<Run>().Where(r => r.Text != " · ")
+            .Select(r => $"{r.Text} {(((SolidColorBrush)r.Foreground).Color == Colors.White ? "white" : "gold")}"));
+    }
+
+    /// <summary>The Sketch on <paramref name="score"/> in a window off the screen, opened to its sections.</summary>
+    private static void WithSketch(Composition score, SketchMeterAsk ask, Action<SketchView, Window> body)
+    {
+        Exception? error = null;
+        var t = new Thread(() =>
+        {
+            try
+            {
+                EnsureApplicationResources();
+                UndoRedoManager.Instance.Clear();
+                var view = new SketchView { WriteMeterSource = () => Array.Empty<ZyMeter>(), WriteMeterAskOverride = ask };
+                var window = new Window
+                {
+                    Content = view,
+                    Left = -20000, Top = -20000, Width = 1400, Height = 900,
+                    ShowActivated = false, ShowInTaskbar = false,
+                    WindowStartupLocation = WindowStartupLocation.Manual,
+                };
+                window.Show();
+                try
+                {
+                    view.SetComposition(score);
+                    Pump();
+                    Call(view, "OpenComposition");
+                    Pump();
+                    body(view, window);
+                }
+                finally { window.Close(); }
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
+        t.Join();
+        if (error != null) throw new Xunit.Sdk.XunitException(error.ToString());
+    }
+
+    /// <summary>A time signature or a tempo set as the drawer sets one, and its edit closed.</summary>
+    private static void Set(SketchView view, Action change)
+    {
+        change();
+        Call(view, "TimeOrTempoSet");
+        Call(view, "CommitPendingSketchEdit");
+        Pump();
+    }
+
+    [Fact]
+    public void ThePiecesBlocks_AreDrawnGoldAndWhite_AndFollowTheScoreByThemselves()
+    {
+        var (score, a, b, c) = Three();
+        WithSketch(score, NeverAsked, (view, window) =>
+        {
+            Assert.Equal("4/4 gold, C major gold, ♩ = 120 gold", Drawn(view, a));
+            Assert.Equal("4/4 white, C major white, ♩ = 120 white", Drawn(view, b));
+
+            // In the score: 3/4 from bar 4 on; a tempo point moved in place, as the tempo lane does.
+            score.ChangeMeter(4, 9, Meter(3, 4));
+            TempoLine.Write(score, 7, 9, 96);
+            Pump();
+            Assert.Equal("3/4 gold, C major white, ♩ = 120 white", Drawn(view, b));
+            Assert.Equal("3/4 white, C major white, ♩ = 96 gold", Drawn(view, c));
+            if (Environment.GetEnvironmentVariable("SKETCH_TIMES_PNG") is { Length: > 0 } png) Save(window, png);
+
+            var line = TempoLine.Of(score)!;
+            for (int i = 0; i < line.Anchors.Count; i++) line.SetAnchor(i, line.Anchors[i] with { Y = Composition.CurveYFromTempoBpm(50) });
+            score.NoteValueChangedInPlace();
+            Pump();
+            Assert.Equal("3/4 white, C major white, ♩ = 50 white", Drawn(view, c));
+
+            // None of it is an edit of the Sketch: its Ctrl+Z has nothing to take back.
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.Equal("3/4", Numbers(score, 4));
+            Assert.Equal(50, Tempo(score, 7));
+        });
+    }
+
+    [Fact]
+    public void SetInTheSketch_ItIsInTheScoreAtOnce_AndTheSketchsUndoTakesItBack()
+    {
+        var (score, a, b, _) = Three();
+        Note(score, 5);
+        WithSketch(score, (_, f, l, m) => new MeterRewriteRequest(f, l, m, MeterRewriteMode.Erase), (view, _) =>
+        {
+            int redrawn = 0;
+            view.ScoreWritten += (_, _) => redrawn++;
+            Set(view, () => b.TimeSignature = Time(3, 4));
+            Assert.Equal(1, redrawn);
+            Assert.Equal("4/4 4/4 4/4 3/4 3/4 3/4 4/4 4/4 4/4", AllNumbers(score));
+            Assert.Empty(score.Measures[4].GetChannelBar(1)!.Events.OfType<ZyNote>());
+            Set(view, () => a.InitialTempo = SketchTempo.Of(80));
+            Assert.Equal(new[] { 80, 80, 80, 120, 120, 120, 120, 120, 120 }, Tempos(score));
+            Assert.Equal("3/4 gold, C major white, ♩ = 120 gold", Drawn(view, (FormSection)score.SketchForm.Members[1]));
+
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.All(Tempos(score), tempo => Assert.Equal(120, tempo));
+            Assert.Equal("3/4", Numbers(score, 4));
+
+            // The erased note comes back with the 4/4.
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.Equal("4/4", Numbers(score, 4));
+            Assert.Single(score.Measures[4].GetChannelBar(1)!.Events.OfType<ZyNote>());
+            Assert.Equal("4/4 white, C major white, ♩ = 120 white", Drawn(view, (FormSection)score.SketchForm.Members[1]));
+
+            Call(view, "RedoSketchEdit");
+            Call(view, "RedoSketchEdit");
+            Pump();
+            Assert.Equal("3/4", Numbers(score, 4));
+            Assert.Empty(score.Measures[4].GetChannelBar(1)!.Events.OfType<ZyNote>());
+            Assert.Equal(80, Tempo(score, 1));
+            Assert.Equal(120, Tempo(score, 4));
+        });
+    }
+
+    [Fact]
+    public void TheSketchsUndo_LeavesATimeSignatureChangedInTheScoreSince()
+    {
+        var (score, a, _, _) = Three();
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            a.Label = "Opening";
+            Call(view, "RefreshSketchBody");
+            Call(view, "CommitPendingSketchEdit");
+            Pump();
+
+            score.ChangeMeter(4, 6, Meter(3, 4));   // in the piano roll
+            Pump();
+            Assert.Equal("3/4", ((FormSection)score.SketchForm.Members[1]).TimeSignature!.Numbers);
+
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.Equal("A", ((FormSection)score.SketchForm.Members[0]).Label);
+            Assert.Equal("3/4", Numbers(score, 4));
+            Assert.Equal("3/4", ((FormSection)score.SketchForm.Members[1]).TimeSignature!.Numbers);
+        });
+    }
+
+    [Fact]
+    public void TheSketchsCancel_PutsBackWhatTheSketchSet_AndLeavesTheScoresOwn()
+    {
+        var (score, a, b, _) = Three();
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            view.SketchCancelAskOverride = _ => true;
+            score.ChangeMeter(7, 9, Meter(6, 8));   // in the piano roll
+            Pump();
+            Set(view, () => a.TimeSignature = Time(2, 2));
+            Set(view, () => b.InitialTempo = SketchTempo.Of(66));
+            Call(view, "SketchCancelButton_Click", view, new RoutedEventArgs());
+            Pump();
+            Assert.Equal("4/4 4/4 4/4 4/4 4/4 4/4 6/8 6/8 6/8", AllNumbers(score));
+            Assert.All(Tempos(score), tempo => Assert.Equal(120, tempo));
+
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.Equal("2/2 2/2 2/2 4/4 4/4 4/4 6/8 6/8 6/8", AllNumbers(score));
+            Assert.Equal(66, Tempo(score, 4));
+        });
+    }
+
+    [Fact]
+    public void TheSketchsCancel_BringsBackMusicReBarred_AskingNothing()
+    {
+        var (score, _, b, c) = Three();
+        for (int bar = 1; bar <= 9; bar++) Note(score, bar, 59 + bar);
+        var asked = new List<string>();
+        WithSketch(score, (s, f, l, m) => { asked.Add($"{s.Name}, bars {f} to {l}, {m.Signature.BeatsPerMeasure}/{m.Signature.BeatUnit}"); return new MeterRewriteRequest(f, l, m, MeterRewriteMode.Rebar); }, (view, _) =>
+        {
+            view.SketchCancelAskOverride = _ => true;
+            Set(view, () => b.InitialTempo = SketchTempo.Of(72));
+            Set(view, () => b.TimeSignature = Time(3, 4));
+            Assert.Equal("B, bars 4 to 6, 3/4", string.Join("; ", asked));
+            Assert.Equal("4/4 4/4 4/4 3/4 3/4 3/4 3/4 4/4 4/4 4/4", AllNumbers(score));   // twelve crotchets: four bars
+            Assert.Equal("3/4 gold, C major white, ♩ = 72 gold", Drawn(view, (FormSection)score.SketchForm.Members[1]));
+
+            Call(view, "SketchCancelButton_Click", view, new RoutedEventArgs());
+            Pump();
+            Assert.Equal("B, bars 4 to 6, 3/4", string.Join("; ", asked));
+            Assert.Equal("4/4 4/4 4/4 4/4 4/4 4/4 4/4 4/4 4/4", AllNumbers(score));
+            Assert.All(Tempos(score), tempo => Assert.Equal(120, tempo));
+            Assert.Equal(Enumerable.Range(60, 9), score.Measures.Select(m => Assert.Single(m.GetChannelBar(1)!.Events.OfType<ZyNote>()).MidiNoteNum));
+            Assert.Equal("4/4 white, C major white, ♩ = 120 white", Drawn(view, (FormSection)score.SketchForm.Members[1]));
+        });
+    }
+
+    [Fact]
+    public void TheScoresUndo_OfWhatTheSketchSet_IsReadBackAndKeepsAKeySetSince()
+    {
+        var (score, _, b, c) = Three();
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            Set(view, () => b.TimeSignature = Time(3, 4));
+            c.KeySignature = new SketchKeySignature { TonicLetter = 4, Mode = "Major" };
+            Call(view, "SignatureChanged");
+            Call(view, "MirrorKeysToScore");
+            Call(view, "CommitPendingSketchEdit");
+            Pump();
+
+            UndoRedoManager.Instance.Undo();   // Ctrl+Z in the piano roll
+            Pump();
+            Assert.Equal("4/4", Numbers(score, 4));
+            Assert.Null(b.TimeSignature);
+            Assert.Single(score.Measures[6].GetChannelBar(1)!.Events.OfType<ZyKeySignature>());
+        });
+    }
+
+    [Fact]
+    public void ANewSection_TakesWhatItsLevelSets()
+    {
+        var (score, _, b, c) = Three();
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            Set(view, () => c.TimeSignature = Time(3, 4));
+            Set(view, () => c.InitialTempo = SketchTempo.Of(90));
+
+            // After C, in the composition's 4/4 at 120: the 3/4 and the 90 cover C alone.
+            var d = new FormSection { Label = "D" };
+            score.SketchForm.Members.Add(d);
+            Call(view, "RefreshSketchBody");
+            Call(view, "CommitPendingSketchEdit");
+            Pump();
+            Assert.Equal("4/4", Numbers(score, 10));
+            Assert.Equal(120, Tempo(score, 10));
+            Assert.Null(d.TimeSignature);
+            Assert.Equal("4/4 gold, C major white, ♩ = 120 gold", Drawn(view, d));
+
+            // Two parts inside C follow C.
+            c.Subsections.Add(new FormSection { Label = "c1" });
+            c.Subsections.Add(new FormSection { Label = "c2" });
+            Call(view, "RefreshSketchBody");
+            Call(view, "CommitPendingSketchEdit");
+            Pump();
+            Assert.Equal("4/4 4/4 4/4 4/4 4/4 4/4 3/4 3/4 3/4 3/4 4/4", AllNumbers(score));
+            Assert.Equal(90, Tempo(score, 10));
+            Assert.Equal(120, Tempo(score, 11));
+            Assert.Null(c.Subsections[1].TimeSignature);
+
+            Call(view, "UndoSketchEdit");
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.Equal("4/4 4/4 4/4 4/4 4/4 4/4 3/4 3/4 3/4", AllNumbers(score));
+            Assert.Equal(new[] { 120, 120, 120, 120, 120, 120, 90, 90, 90 }, Tempos(score));
+            Assert.Null(b.TimeSignature);
+        });
+    }
+
+    private static void Save(Window window, string png)
+    {
+        var image = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            (int)window.ActualWidth * 2, (int)window.ActualHeight * 2, 192, 192, PixelFormats.Pbgra32);
+        image.Render((Visual)window.Content);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
+        using var file = System.IO.File.Create(png);
+        encoder.Save(file);
+    }
+}

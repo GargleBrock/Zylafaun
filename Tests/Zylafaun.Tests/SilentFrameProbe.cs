@@ -320,8 +320,14 @@ public class SilentFrameProbe
         JointVoiceSearchEngine.ProbeOpeningAndForms.Clear();
         foreach (var (key, name) in new[] { ("forms", "OtherFormStraightAfterRefused"), ("silent5", "DiminishedFifthSilentUnderItsRootRefused"), ("openroot", "OpeningChordOnItsRoot"),
             ("opencons", "OpeningConsonantMinimsForCrotchets"), ("opensixth", "OpeningSixthRefusedShare"), ("openpass", "OpeningPassingDissonanceRefusedShare"),
-            ("openlow", "OpeningLowestVoiceOtherDegreePrice"), ("openlow5", "OpeningLowestVoiceFifthPriceShare"), ("openlow4", "OpeningLowestVoiceFourthPriceShare") })
+            ("openlow", "OpeningLowestVoiceOtherDegreePrice"), ("openlow5", "OpeningLowestVoiceFifthPriceShare"), ("openlow4", "OpeningLowestVoiceFourthPriceShare"),
+            // Ruling C191: "heldname", "heldback", "onename" (1 or 0), "heldpitch" a share, "heldleast=N" voices sounding; "helddouble" (1 or 0), its first amendment.
+            ("heldname", "HeldDissonanceAgainstOneNoteNameRefused"), ("heldpitch", "HeldDissonanceOthersOnOnePitchRefusedShare"),
+            ("heldback", "HeldDissonanceStraightBackRefused"), ("onename", "EveryVoiceOnOneNoteNameRefused"), ("helddouble", "HeldDissonanceDoubledRefused") })
             if (C188Value(key, double.NaN) is var given && !double.IsNaN(given)) JointVoiceSearchEngine.ProbeOpeningAndForms[name] = given;
+        JointVoiceSearchEngine.HeldDissonanceLeastVoices = (int)C188Value("heldleast", 3);
+        // "heldplanned=1": a note a plan fixes is judged as well.
+        JointVoiceSearchEngine.ProbeHeldDissonanceJudgesPlannedNotes = C188Value("heldplanned", 0) > 0;
         JointVoiceSearchEngine.ProbeOpeningOfPlannedNotesToo = c188.Contains("openplanned");
         // "nolook": the note before a formula's note is not judged by whether that note can follow it.
         JointVoiceSearchEngine.ProbeFormulaLookAheadOff = c188.Contains("nolook");

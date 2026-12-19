@@ -879,15 +879,16 @@ namespace Zylafaun.Views.Controls
         /// <summary>Which box the symbol list is tied to; None while it serves neither.</summary>
         private SymbolListTarget _symbolListTarget = SymbolListTarget.None;
 
-        /// <summary>True once a choice has been made in the tied box since the tie began:
-        /// the next button pressed ends the tie. Setting it applies the lock (D444
-        /// second amendment): the rest of the bar wakes once a choice is made.</summary>
-        private bool _choiceMadeWhileTied
+        /// <summary>True while the tied box holds a chosen symbol: one chosen since the
+        /// tie began, or one it held already when it was clicked (D444 seventh
+        /// amendment). The next button pressed then ends the tie. Setting it applies the
+        /// lock (D444 second amendment): nothing is greyed while it is true.</summary>
+        private bool _tiedBoxHoldsChoice
         {
-            get => _choiceMadeWhileTiedValue;
-            set { _choiceMadeWhileTiedValue = value; ApplyTieLock(); }
+            get => _tiedBoxHoldsChoiceValue;
+            set { _tiedBoxHoldsChoiceValue = value; ApplyTieLock(); }
         }
-        private bool _choiceMadeWhileTiedValue;
+        private bool _tiedBoxHoldsChoiceValue;
 
         /// <summary>
         /// D444 SECOND AMENDMENT (his order 2026-11-18: "all other controls should be
@@ -903,11 +904,14 @@ namespace Zylafaun.Views.Controls
         /// sets (Carries a value, Add Atom) or binds (the value lanes), so the lock and
         /// those rules never overwrite each other: a lane re-enabled hands each control
         /// inside it back its own state.
+        /// D444 SEVENTH AMENDMENT (his "Yes", 2026-12-19): a box that already holds a
+        /// symbol when it is clicked greys nothing. Until then a click in the Sememe box
+        /// of an attribute opened again greyed its Value box and Apply the changes.
         /// </summary>
         private void ApplyTieLock()
         {
             if (NameLane is null || OkCancelColumn is null || AtomSymbolLane is null) return;
-            bool locked = _symbolListTarget != SymbolListTarget.None && !_choiceMadeWhileTiedValue;
+            bool locked = _symbolListTarget != SymbolListTarget.None && !_tiedBoxHoldsChoiceValue;
 
             // Any tie: every lane goes but the tied box's own (the list and the Search
             // type button are outside every lane and stay live): the atom list, and
@@ -994,7 +998,9 @@ namespace Zylafaun.Views.Controls
         /// <summary>
         /// Ties the list to a box: both framed in bright blue, the list showing the
         /// symbols containing the box's text. The Value box is tied only while the
-        /// value type is Symbol. Tying the box already tied changes nothing.
+        /// value type is Symbol. Tying the box already tied changes nothing. A box that
+        /// holds a symbol already counts as chosen in, so the tie greys nothing (D444
+        /// seventh amendment).
         /// <paramref name="refill"/> false leaves the list's entries as they stand:
         /// for a tie made by a click on one of them, inside the list's own selection
         /// event.
@@ -1007,10 +1013,20 @@ namespace Zylafaun.Views.Controls
             if (_symbolListTarget == target) return;
 
             _symbolListTarget = target;
-            _choiceMadeWhileTied = false;
+            _tiedBoxHoldsChoice = HoldsSymbol(target);
             ShowTie();
             if (refill) ApplyFilter(TiedBox!.Text);
         }
+
+        /// <summary>True when the box holds a chosen symbol: the attribute's or the atom's,
+        /// or, in a Value box, the whole name of one.</summary>
+        private bool HoldsSymbol(SymbolListTarget target) => target switch
+        {
+            SymbolListTarget.SymbolBox or SymbolListTarget.AtomSymbolBox => ChoiceOf(target) != null,
+            SymbolListTarget.ValueBox => ExactSymbol(ValueBox.Text) != null,
+            SymbolListTarget.AttributeValueBox => ExactSymbol(AttributeValueBox.Text) != null,
+            _ => false,
+        };
 
         /// <summary>Ends the tie: the frames come off and the
         /// list goes back to the whole of what the Search by setting offers (D444
@@ -1019,7 +1035,7 @@ namespace Zylafaun.Views.Controls
         private void UntieList()
         {
             _symbolListTarget = SymbolListTarget.None;
-            _choiceMadeWhileTied = false;
+            _tiedBoxHoldsChoice = false;
             ShowTie();
             ShowUntiedList();
         }
@@ -1072,7 +1088,7 @@ namespace Zylafaun.Views.Controls
         {
             if (_writingChoice || SelectedAttributeValueType() != "Symbol") return;
             TieList(SymbolListTarget.AttributeValueBox);
-            _choiceMadeWhileTied = ExactSymbol(AttributeValueBox.Text) != null;
+            _tiedBoxHoldsChoice = ExactSymbol(AttributeValueBox.Text) != null;
             ApplyFilter(AttributeValueBox.Text);
         }
 
@@ -1095,7 +1111,7 @@ namespace Zylafaun.Views.Controls
             if (ChoiceOf(target) is { } chosen && box.Text != chosen)
             {
                 SetChoice(target, null);
-                _choiceMadeWhileTied = false;
+                _tiedBoxHoldsChoice = false;
             }
             ApplyFilter(box.Text);
             // A whole name typed is a choice, with no click in the list needed. Not in
@@ -1131,12 +1147,12 @@ namespace Zylafaun.Views.Controls
             if (target == SymbolListTarget.AttributeValueBox)
             {
                 WriteChoice(AttributeValueBox, symbol);
-                _choiceMadeWhileTied = true;
+                _tiedBoxHoldsChoice = true;
                 return;
             }
             if (writeText) WriteChoice(target == SymbolListTarget.SymbolBox ? SymbolFilterBox : AtomSymbolBox, symbol);
             SetChoice(target, symbol);
-            _choiceMadeWhileTied = true;
+            _tiedBoxHoldsChoice = true;
             // The attribute's symbol chosen is a step (D444 sixth amendment).
             if (target == SymbolListTarget.SymbolBox)
                 NoteListChange("the attribute's symbol", s => s with { Primary = _entryNow.Primary });
@@ -1146,7 +1162,7 @@ namespace Zylafaun.Views.Controls
         {
             if (_writingChoice || SelectedValueType() != "Symbol") return;
             TieList(SymbolListTarget.ValueBox);
-            _choiceMadeWhileTied = ExactSymbol(ValueBox.Text) != null;
+            _tiedBoxHoldsChoice = ExactSymbol(ValueBox.Text) != null;
             ApplyFilter(ValueBox.Text);
         }
 
@@ -1166,12 +1182,12 @@ namespace Zylafaun.Views.Controls
             if (IsWithin(origin, SearchModeToggle)) return;
             if (!PressIsOnAButton(origin)) return;
 
-            if (!_choiceMadeWhileTied && _symbolSearchMode == ZySymbolSearchMode.Alphabetic
+            if (!_tiedBoxHoldsChoice && _symbolSearchMode == ZySymbolSearchMode.Alphabetic
                 && TiedBox is { } box && ResolveTypedSymbol(box.Text) is { } match)
             {
                 Choose(_symbolListTarget, match, writeText: true);
             }
-            if (_choiceMadeWhileTied) UntieList();
+            if (_tiedBoxHoldsChoice) UntieList();
         }
 
         /// <summary>True when the press lands on a button, check box, radio button or
@@ -1270,7 +1286,7 @@ namespace Zylafaun.Views.Controls
         private void WriteValueSymbol(string symbol)
         {
             WriteChoice(ValueBox, symbol);
-            _choiceMadeWhileTied = true;
+            _tiedBoxHoldsChoice = true;
         }
 
         private void WriteChoice(TextBox box, string text)

@@ -1372,6 +1372,8 @@ namespace Zylafaun.Views
             // Taller rows produce longer edges; shorter rows produce shorter edges.
             var rowYPositions = ComputeRowYPositions(rowHeights);
 
+            _surfaceSphereRadius = SharedSurfaceSphereRadius(timeScale * widthScale, rowHeights, rowYPositions);
+
             // Pass 0.5: Calculate row font sizes (consistent font size per visual depth row)
             // Collect all proposed sizes per row, then pick the 25th percentile so that
             // the row font isn't dragged down by a single tiny outlier node.
@@ -1711,9 +1713,6 @@ namespace Zylafaun.Views
             double scaledRootHalf = ((double)_rootNode!.Length * timeScale * widthScale) / 2;
             double left = scaledAbsStart - scaledRootHalf;
             x = left + (width / 2);
-            // The node's own span, before any widening below: a note's sphere is sized
-            // from it (D515 second amendment).
-            double spanWidth = width;
 
             double y;
             bool isLateralTransform = parentY.HasValue && parentBranchIndex.HasValue && node.BranchIndex != parentBranchIndex.Value
@@ -1861,7 +1860,7 @@ namespace Zylafaun.Views
             GeometryModel3D box;
             if (asSurfaceSphere)
             {
-                double radius = SurfaceSphereRadius(spanWidth, boxH, new Point3D(x, y, z));
+                double radius = _surfaceSphereRadius; // one size for every note (D515 third amendment)
                 y = y - boxH / 2.0 + radius;
                 box = CreateSphere(x, y, z, radius, boxColor);
             }

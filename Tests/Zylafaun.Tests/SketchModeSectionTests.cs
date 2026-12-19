@@ -79,6 +79,7 @@ public class SketchModeSectionTests
         view.ScoreWritten += (_, _) =>
         {
             if (SketchKeyMirror.FromScore(score, out _)) view.ScoreKeysChanged();
+            else view.RedrawIfKeysShownDiffer();
         };
 
     private static ZyAttribute Mixo() =>

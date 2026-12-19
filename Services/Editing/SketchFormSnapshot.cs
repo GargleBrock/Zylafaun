@@ -81,6 +81,57 @@ public static class SketchFormSnapshot
     }
 
     /// <summary>
+    /// A captured state with the time signatures and tempos <paramref name="read"/> names set as
+    /// <paramref name="form"/> now has them (D487 fifth amendment: a change made in the score is no
+    /// edit of the Sketch, so the state its Cancel goes back to takes it too). A level the capture
+    /// does not hold is passed over; the text itself when it cannot be read.
+    /// </summary>
+    public static string WithRead(string snapshot, FormDefinition form, IReadOnlyList<SketchSettingRead> read)
+    {
+        SnapshotDto? state;
+        try { state = JsonSerializer.Deserialize<SnapshotDto>(snapshot, Options); }
+        catch (JsonException) { return snapshot; }
+        if (state == null) return snapshot;
+        foreach (var (member, time, tempo) in read)
+        {
+            if (member is null)
+            {
+                if (time) state.Form.TimeSignature = form.TimeSignature?.Copy();
+                if (tempo) state.Form.InitialTempo = form.InitialTempo?.Copy();
+            }
+            else if (SketchLeaves.FindById(state.Form, member.Id) is { } held)
+            {
+                if (time) held.TimeSignature = member.TimeSignature?.Copy();
+                if (tempo) held.InitialTempo = member.InitialTempo?.Copy();
+            }
+        }
+        return JsonSerializer.Serialize(state, Options);
+    }
+
+    /// <summary>
+    /// After an undo or a redo has put <paramref name="restored"/> back: a level's time signature or
+    /// tempo that the edit undone or redone did not touch — the same in the states either side of it,
+    /// <paramref name="restored"/> and <paramref name="otherSide"/> — stays as it was just before,
+    /// in <paramref name="justBefore"/> (D487 fifth amendment: it may have been changed in the score
+    /// since, which the Sketch's Ctrl+Z does not take back).
+    /// </summary>
+    public static void KeepUntouchedTimesAndTempos(FormDefinition restored, FormDefinition? otherSide, FormDefinition? justBefore)
+    {
+        if (otherSide == null || justBefore == null) return;
+        if (SketchTimeTempoMirror.Same(restored.TimeSignature, otherSide.TimeSignature))
+            restored.TimeSignature = justBefore.TimeSignature?.Copy();
+        if (SketchTimeTempoMirror.Same(restored.InitialTempo, otherSide.InitialTempo))
+            restored.InitialTempo = justBefore.InitialTempo?.Copy();
+        foreach (var member in SketchLeaves.AllMembers(restored))
+        {
+            if (SketchLeaves.FindById(otherSide, member.Id) is not { } other
+                || SketchLeaves.FindById(justBefore, member.Id) is not { } now) continue;
+            if (SketchTimeTempoMirror.Same(member.TimeSignature, other.TimeSignature)) member.TimeSignature = now.TimeSignature?.Copy();
+            if (SketchTimeTempoMirror.Same(member.InitialTempo, other.InitialTempo)) member.InitialTempo = now.InitialTempo?.Copy();
+        }
+    }
+
+    /// <summary>
     /// Puts a captured state back INTO the given form and pool — the objects
     /// themselves are kept, because they are the composition's own
     /// <c>SketchForm</c> and <c>ChannelResources</c> (rulings A19, D165) and

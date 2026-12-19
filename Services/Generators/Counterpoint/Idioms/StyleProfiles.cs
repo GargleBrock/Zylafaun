@@ -875,7 +875,28 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // the final in 41 of 101, the fifth 24, the fourth 13.
         double OpeningLowestVoiceOtherDegreePrice = 1000.0,  // [CORPUS-FITTED]
         double OpeningLowestVoiceFifthPriceShare = 0.0,      // [CORPUS-FITTED]
-        double OpeningLowestVoiceFourthPriceShare = 0.8)     // [CORPUS-FITTED]
+        double OpeningLowestVoiceFourthPriceShare = 0.8,     // [CORPUS-FITTED]
+        // ── Ruling C191 (2026-12-19), his finding in one piece: "its approach and resolution do
+        // not feel right". A held dissonance = a note held over a semibreve's beginning that is
+        // dissonant there with a note struck there and then falls a step; 5,426 of his with four
+        // voices sounding. Consumer of all five: JointVoiceSearchEngine.HeldDissonances.cs.
+        // A note a plan or the user fixed is not judged.
+        // The other voices, those on the held note's own name left out, are all on one note
+        // name: 7 of Palestrina's 5,426.
+        bool HeldDissonanceAgainstOneNoteNameRefused = true, // [CORPUS]
+        // The share of the bars at which no two of the other voices may stand on one pitch
+        // under it: they do at 87 of his 5,426.
+        double HeldDissonanceOthersOnOnePitchRefusedShare = 0.95, // [CORPUS-FITTED]
+        // The note fallen to lasts a crotchet or less and goes back to the held note's pitch:
+        // 1 of his 5,426.
+        bool HeldDissonanceStraightBackRefused = true,       // [CORPUS]
+        // First amendment, the same day: another voice sounds the held note's own note name, in
+        // any octave, where the held note is dissonant with the lowest voice: 3 of Palestrina's
+        // 5,087. Where it is consonant with the lowest voice he writes it at 17 of 307: free.
+        bool HeldDissonanceDoubledRefused = true,            // [CORPUS]
+        // From the third bar on, a semibreve begins with all the voices, four or more, on one
+        // note name: 3 in his 499 movements. The piece's last chord is not judged.
+        bool EveryVoiceOnOneNoteNameRefused = true)          // [CORPUS]
     {
         /// <summary>The same style without its rules for a piece's opening (ruling C190), for a
         /// passage that follows other music.</summary>

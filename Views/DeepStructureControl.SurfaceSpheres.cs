@@ -42,31 +42,84 @@ namespace Zylafaun.Views
                     && node.BranchIndex >= Services.Composing.TwoSidedTreeBranches.ComposedSide));
 
         /// <summary>
-        /// The most of its note's span a sphere's diameter may take (D515 second
-        /// amendment). A sphere stands at the middle of its note's span and the notes of
-        /// one voice do not overlap, so two neighbouring spheres' centres are half their
-        /// two spans apart; with each diameter at most half its own span, at least half
-        /// that distance stays clear between them, at any distance from the camera.
+        /// The most of the distance between the two closest neighbouring spheres that a
+        /// sphere's diameter may take (D515 second and third amendments): at least as much
+        /// room stays clear between any two neighbours as either takes, at any distance
+        /// from the camera.
         /// </summary>
-        internal const double MaxSurfaceSphereShareOfSpan = 0.5;
+        internal const double MaxSurfaceSphereShareOfSpacing = 0.5;
+
+        /// <summary>The radius of every note's sphere in the scene being drawn.</summary>
+        private double _surfaceSphereRadius;
 
         /// <summary>
-        /// The sphere's radius: a fifth of the row's box height across, at most three
-        /// tenths of the note's span across, and widened to
-        /// <see cref="MinSurfaceSpherePixels"/> across on screen so it can be clicked —
-        /// but never past <see cref="MaxSurfaceSphereShareOfSpan"/> of the span, so two
-        /// neighbouring spheres never touch (D515 second amendment, his words 2026-12-17:
-        /// "small enough that they never merge with one another"). A third of the first
-        /// build's size, at his word 2026-11-11 ("the balls ... should be much smaller";
-        /// D493 first amendment). <paramref name="spanWidth"/> is the note's own span,
-        /// before any widening for visibility or selection.
+        /// The one radius all the note spheres of the tree are drawn with (D515 third
+        /// amendment, his words 2026-12-19: "They should all be the same size"): a fifth of
+        /// the box height across, widened to <see cref="MinSurfaceSpherePixels"/> across on
+        /// screen at the farthest sphere so each can be clicked, but never past
+        /// <see cref="MaxSurfaceSphereShareOfSpacing"/> of the distance between the two
+        /// closest neighbours in any voice (his words 2026-12-17: "small enough that they
+        /// never merge with one another"). The neighbours are measured in chronons, voice
+        /// by voice, since the voices stand at different depths.
         /// </summary>
-        private double SurfaceSphereRadius(double spanWidth, double rowBoxHeight, Point3D at)
+        private double SharedSurfaceSphereRadius(double worldPerChronon, Dictionary<int, double> rowHeights, Dictionary<int, double> rowYPositions)
         {
-            var (ux, _) = UnitsPerPixelAt(at);
-            double radius = Math.Min(rowBoxHeight * 0.1, spanWidth * 0.15);
-            radius = Math.Max(radius, ux * MinSurfaceSpherePixels / 2.0);
-            return Math.Min(radius, spanWidth * MaxSurfaceSphereShareOfSpan / 2.0);
+            // Twice each note's middle, so that it stays a whole number of chronons.
+            var doubledMiddlesByVoice = new Dictionary<int, List<ulong>>();
+            double lowestBox = BoxHeight, widestPixel = 0.0;
+            double rootHalf = _rootNode!.Length * worldPerChronon / 2.0;
+
+            void Visit(DeepStructureNode node, ulong parentStart, int? parentBranchIndex, int? parentRenderDepth)
+            {
+                // The same row as in RenderNode.
+                int renderDepth = parentRenderDepth ?? node.DepthFromRoot;
+                bool lateral = parentBranchIndex.HasValue && node.BranchIndex != parentBranchIndex.Value
+                    && !ParentIsTheRoot(parentRenderDepth);
+                if (parentRenderDepth.HasValue && !lateral)
+                    renderDepth += LevelsAboveParent(node, parentBranchIndex, parentRenderDepth);
+                ulong start = parentStart + node.Offset;
+
+                if (IsSurfaceNoteNode(node))
+                {
+                    if (!doubledMiddlesByVoice.TryGetValue(node.BranchIndex, out var middles))
+                        doubledMiddlesByVoice[node.BranchIndex] = middles = new List<ulong>();
+                    ulong doubledMiddle = 2 * start + node.Length;
+                    middles.Add(doubledMiddle);
+
+                    if (rowHeights.TryGetValue(renderDepth, out double boxHeight)) lowestBox = Math.Min(lowestBox, boxHeight);
+                    var at = new Point3D(doubledMiddle * worldPerChronon / 2.0 - rootHalf,
+                        GetRowY(rowYPositions, renderDepth) - BoxHeight / 2.0, -node.BranchIndex * BranchDepthSpacing);
+                    widestPixel = Math.Max(widestPixel, UnitsPerPixelAt(at).ux);
+                }
+
+                foreach (var child in node.Children) Visit(child, start, node.BranchIndex, renderDepth);
+            }
+            Visit(_rootNode, 0, null, null);
+
+            double radius = Math.Max(lowestBox * 0.1, widestPixel * MinSurfaceSpherePixels / 2.0);
+            if (ClosestDoubledSpacing(doubledMiddlesByVoice.Values) is { } closest)
+                radius = Math.Min(radius, closest * worldPerChronon / 2.0 * MaxSurfaceSphereShareOfSpacing / 2.0);
+            return radius;
+        }
+
+        /// <summary>
+        /// The smallest distance between two neighbours in any one of the lists, or null
+        /// when no list holds two places. Two notes at the very same place are passed over:
+        /// no size could part them.
+        /// </summary>
+        private static ulong? ClosestDoubledSpacing(IEnumerable<List<ulong>> doubledMiddlesOfEachVoice)
+        {
+            ulong? closest = null;
+            foreach (var middles in doubledMiddlesOfEachVoice)
+            {
+                middles.Sort();
+                for (int i = 1; i < middles.Count; i++)
+                {
+                    ulong spacing = middles[i] - middles[i - 1];
+                    if (spacing > 0 && (closest is null || spacing < closest)) closest = spacing;
+                }
+            }
+            return closest;
         }
 
         /// <summary>A lit sphere of 16 slices and 10 stacks, outward-facing.</summary>

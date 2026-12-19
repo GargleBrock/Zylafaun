@@ -768,7 +768,7 @@
                 <Grid x:Name="SignatureContent" Grid.Row="0" Grid.Column="1"
                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,4,10,6"
                       help:ElementExplanation.Label="Time signature, key and initial tempo"
-                      help:ElementExplanation.Text="The time signature, key and initial tempo of the level the drawer is aimed at, the same level as the channel list's. Set here ticked: the level sets its own, chosen beside it. Cleared: it follows the level enclosing it, shown greyed, and the words beside it say where that comes from. The composition's lines have no box. What a level sets covers it and everything inside it, down to any level inside that sets its own; Create Score writes it into the score at the level's first bar. Each choice takes effect at once (a typed tempo when its box loses the keyboard); the voice entry's Set Values, Keep Edits and Cancel do not touch these; Ctrl+Z in the sketch takes a choice back, and the Cancel at the very bottom of the Sketch window takes back everything since the last OK. Live on a subsection, where the channel controls are dead.">
+                      help:ElementExplanation.Text="The time signature, key and initial tempo of the level the drawer is aimed at, the same level as the channel list's. Set here ticked: the level sets its own, chosen beside it. Cleared: it follows the level enclosing it, shown greyed, and the words beside it say where that comes from. The composition's lines have no box. What a level sets covers it and everything inside it, down to any level inside that sets its own. It goes into the score at once, from the level's first bar, and a change made there in the score shows here. Bars holding music ask Erase, Push or Re-bar before they take a new time signature. Each choice takes effect at once (a typed tempo when its box loses the keyboard); the voice entry's Set Values, Keep Edits and Cancel do not touch these; Ctrl+Z in the sketch takes a choice back, and the Cancel at the very bottom of the Sketch window takes back everything since the last OK. Live on a subsection, where the channel controls are dead.">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -846,7 +846,7 @@
                                  PreviewKeyDown="SigTempoBox_PreviewKeyDown"
                                  LostKeyboardFocus="SigTempoBox_LostKeyboardFocus"
                                  help:HelpCard.Title="Initial tempo"
-                                 help:HelpCard.Text="The tempo the level starts at, in crotchets per minute, 20 to 400. Digits only. The tempo takes effect when the box loses the keyboard — click anywhere else; the Enter key does nothing. A number outside 20 to 400 is brought to the nearer end. Greyed while the level follows the level enclosing it." />
+                                 help:HelpCard.Text="The tempo the level starts at, in crotchets per minute, 40 to 208. Digits only. The tempo takes effect when the box loses the keyboard — click anywhere else; the Enter key does nothing. A number outside 40 to 208 is brought to the nearer end. Greyed while the level follows the level enclosing it." />
                     </StackPanel>
                     <TextBlock x:Name="SigTempoSourceText" Grid.Row="2" Grid.Column="3"
                                Foreground="#FF9A9A9A" FontSize="11"

@@ -66,14 +66,26 @@ namespace Zylafaun.Services
     /// <summary>
     /// What a search finds (D538 third amendment): the attributes, by their places in the
     /// list the index was made of; the Sememe tags; and the atom tags. Each list holds the
-    /// nearest first. <see cref="IsError"/> is true, and the three lists are empty, when
-    /// what was typed cannot be read.
+    /// nearest first. <see cref="IsError"/> is true, and the lists that follow the Search
+    /// box are empty, when what was typed cannot be read.
     /// </summary>
     public sealed record AttributeSearchResult(
         IReadOnlyList<int> Attributes,
         IReadOnlyList<string> SememeTags,
         IReadOnlyList<string> AtomTags,
         bool IsError);
+
+    /// <summary>
+    /// Which of the three lists follow the Search box (D538 sixth amendment, his words
+    /// 2026-12-19: "When the X is selected, that particular list box does not respond to
+    /// the search text box"). A list that does not is filled as if the Search box were
+    /// empty; a tag picked in a list still narrows it.
+    /// </summary>
+    public readonly record struct ListsFollowingSearch(bool Names, bool Sememes, bool Atoms)
+    {
+        /// <summary>Every list follows the Search box, as each does when the window opens.</summary>
+        public static ListsFollowingSearch All { get; } = new(true, true, true);
+    }
 
     /// <summary>
     /// The search tags of a list of attributes, indexed (D538 second amendment,
@@ -206,38 +218,52 @@ namespace Zylafaun.Services
         /// the same nearness. Equally near ones stand alphabetically, a number in a tag
         /// read as a number.
         /// </para>
+        /// <para>
+        /// A LIST THAT DOES NOT FOLLOW THE SEARCH BOX (D538 sixth amendment) is given as if
+        /// nothing were typed, and text that cannot be read does not empty it; the picked
+        /// tags narrow it as ever. The places of the entries do not change with it: the
+        /// second is the Sememe's whether the Sememes list follows or not, and the
+        /// attributes, while their list follows, answer to every entry. One entry read
+        /// against all three kinds gives way to a picked tag only where the tag's own list
+        /// follows, since only there can the entry have been typed to find the tag.
+        /// </para>
         /// </summary>
         /// <param name="typed">What the Search box holds.</param>
         /// <param name="pickedSememe">A Sememe tag as <see cref="AttributeSearchResult.SememeTags"/> gives it, or null.</param>
         /// <param name="pickedAtom">An atom tag as <see cref="AttributeSearchResult.AtomTags"/> gives it, or null.</param>
-        public AttributeSearchResult Search(string? typed, string? pickedSememe = null, string? pickedAtom = null)
+        /// <param name="following">The lists that follow the Search box; null for all three.</param>
+        public AttributeSearchResult Search(string? typed, string? pickedSememe = null, string? pickedAtom = null,
+            ListsFollowingSearch? following = null)
         {
+            var lists = following ?? ListsFollowingSearch.All;
             var entries = AttributeSearchEntries.Read(typed);
-            if (entries.IsError)
-                return new AttributeSearchResult(Array.Empty<int>(), Array.Empty<string>(), Array.Empty<string>(), IsError: true);
 
             bool picked = pickedSememe is not null || pickedAtom is not null;
+            bool sememeFoundByTyping = pickedSememe is not null && lists.Sememes;
+            bool atomFoundByTyping = pickedAtom is not null && lists.Atoms;
 
             // An entry narrows the attributes as the entry of its own kind when it was
             // typed in that kind's place. One entry read against all three kinds narrows
-            // them by their names, until a tag is picked.
-            string? nameEntry = entries.IsOneEntryForAll && picked ? null : entries.Name;
-            string? sememeEntry = entries.IsOneEntryForAll ? null : entries.Sememe;
-            string? atomEntry = entries.IsOneEntryForAll ? null : entries.Atom;
+            // them by their names, until a tag it may have been typed to find is picked.
+            string? nameEntry = !lists.Names || (entries.IsOneEntryForAll && (sememeFoundByTyping || atomFoundByTyping))
+                ? null : entries.Name;
+            string? sememeEntry = !lists.Names || entries.IsOneEntryForAll ? null : entries.Sememe;
+            string? atomEntry = !lists.Names || entries.IsOneEntryForAll ? null : entries.Atom;
 
-            var sememes = SememesAnswering(entries.Sememe);
+            var sememes = SememesAnswering(lists.Sememes ? entries.Sememe : null);
 
             HashSet<int>? ofPickedSememe = pickedSememe is null ? null
                 : Enum.TryParse<ZySymbol>(pickedSememe, out var symbol) && _bySememe.TryGetValue(symbol, out var carriers)
                     ? new HashSet<int>(carriers)
                     : new HashSet<int>();
 
-            var atomTags = ofPickedSememe is null
-                ? AtomTagsAnswering(entries.Atom)
-                : AtomTagsAnswering(atomEntry).Where(tag => tag.Places.Any(ofPickedSememe.Contains)).ToList();
+            var atomTags = AtomTagsAnswering(
+                !lists.Atoms || (entries.IsOneEntryForAll && sememeFoundByTyping) ? null : entries.Atom);
+            if (ofPickedSememe is not null)
+                atomTags = atomTags.Where(tag => tag.Places.Any(ofPickedSememe.Contains)).ToList();
 
             IReadOnlyList<int> attributes;
-            if (!picked && entries.AsksNothing)
+            if (!picked && nameEntry is null && sememeEntry is null && atomEntry is null)
             {
                 attributes = Enumerable.Range(0, _names.Length).ToArray();
             }
@@ -256,7 +282,7 @@ namespace Zylafaun.Services
                 else if (sememeEntry is not null)
                 {
                     var distances = NoneEverywhere();
-                    foreach (var (carried, distance) in sememes)
+                    foreach (var (carried, distance) in SememesAnswering(sememeEntry))
                         foreach (int place in _bySememe[carried])
                             if (distance < distances[place]) distances[place] = distance;
                     AddInto(total, distances);
@@ -286,13 +312,16 @@ namespace Zylafaun.Services
                     .ToArray();
             }
 
+            // Text that cannot be read empties the lists that follow it, and those alone.
             return new AttributeSearchResult(
-                attributes,
-                sememes.OrderBy(found => found.Distance).ThenBy(found => found.Symbol.ToString(), TagOrder)
-                    .Select(found => found.Symbol.ToString()).ToArray(),
-                atomTags.OrderBy(found => found.Distance).ThenBy(found => found.Tag, TagOrder)
-                    .Select(found => found.Tag).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
-                IsError: false);
+                entries.IsError && lists.Names ? Array.Empty<int>() : attributes,
+                entries.IsError && lists.Sememes ? Array.Empty<string>()
+                    : sememes.OrderBy(found => found.Distance).ThenBy(found => found.Symbol.ToString(), TagOrder)
+                        .Select(found => found.Symbol.ToString()).ToArray(),
+                entries.IsError && lists.Atoms ? Array.Empty<string>()
+                    : atomTags.OrderBy(found => found.Distance).ThenBy(found => found.Tag, TagOrder)
+                        .Select(found => found.Tag).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                entries.IsError);
         }
 
         /// <summary>

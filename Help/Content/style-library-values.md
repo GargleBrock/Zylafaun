@@ -810,6 +810,31 @@ Added to the cost of a note that makes a suspension whose striking voice (the vo
 
 Added to the cost of a note when the striking voice of a suspension (the voice that struck against the held note) leaves its strike note by a leap, more than a whole tone, at the resolution. Larger makes such leaps rarer; 0 leaves them free. Shipped 30, fitted: Palestrina's striking voice leaps there 5.2% of the time, moves by step 30.0%, holds through 64.8%.
 
+### Held dissonance against one note name refused
+`SonorityProfile/HeldDissonanceAgainstOneNoteNameRefused`
+
+Read where four or more voices sound. Yes: while a note held over the beginning of a bar is dissonant with a note struck there, the other voices sound at least two note names besides the held note's own. C held against D in three octaves is refused, and so is C held in two voices against D in two; C held against D and F is not. A note that a cadence plan or an imitation plan fixes is not judged. No: the other voices may all be on one note name. In Palestrina's four-voice movements they are in 7 of 5,426 such places. Shipped yes.
+
+### Held dissonance others on one pitch refused share
+`SonorityProfile/HeldDissonanceOthersOnOnePitchRefusedShare`
+
+Read where three or more voices sound. The share of the bars in which no two of the other voices may stand on the same pitch, in the same octave, while a note held over the beginning of the bar is dissonant with a note struck there. A note that a cadence plan or an imitation plan fixes is not judged. 0: no such rule; 1: every bar. In Palestrina's four-voice movements two of the others stand on one pitch in 1.6 of 100 such places. Shipped 0.95, fitted by measurement.
+
+### Held dissonance straight back refused
+`SonorityProfile/HeldDissonanceStraightBackRefused`
+
+Yes: where a note held over the beginning of a bar is dissonant there and falls a step onto a note of a crotchet or less, the voice does not go straight back to the pitch it held. C held, B for a crotchet, C again is refused. A note that a cadence plan or an imitation plan fixes is not judged. No: it may go back. In Palestrina's four-voice movements it does so in 1 of 5,426 such places. Shipped yes.
+
+### Held dissonance doubled refused
+`SonorityProfile/HeldDissonanceDoubledRefused`
+
+Read where three or more voices sound. Yes: while a note held over the beginning of a bar is dissonant there with the lowest voice, no other voice sounds its note name, in any octave. C held over G in the lowest voice, with another C beside it, is refused. A held note that is consonant with the lowest voice and dissonant only with a higher one may be doubled. A note that a cadence plan or an imitation plan fixes is not judged. No: it may be doubled anywhere. In Palestrina's four-voice movements it is doubled in 3 of 5,087 such places. Shipped yes.
+
+### Every voice on one note name refused
+`SonorityProfile/EveryVoiceOnOneNoteNameRefused`
+
+Read where four or more voices sound. Yes: from the third bar on, no bar begins with every voice on one note name, in any octaves. The piece's last chord is not judged, nor is a note that a cadence plan or an imitation plan fixes. No: it may. It happens 3 times in Palestrina's 499 four-voice movements. Shipped yes.
+
 ### Cantus crossing price top
 `SonorityProfile/CantusCrossingPriceTop`
 

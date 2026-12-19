@@ -192,6 +192,103 @@ public class AttributeTieLockTests
         });
     }
 
+    /// <summary>A left press in a box, as a click in it raises it.</summary>
+    private static void PressIn(UIElement box) =>
+        box.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+        {
+            RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+        });
+
+    /// <summary>D444 seventh amendment (his "Yes", 2026-12-19): a click in a box that holds
+    /// a symbol already frames the box and the list and greys nothing. Met in an attribute
+    /// opened again: a click in its Sememe box greyed its Value box and the submits.</summary>
+    [Fact]
+    public void AClickInABoxThatHoldsASymbol_FramesIt_AndGreysNothing()
+    {
+        RunOnStaThread(() =>
+        {
+            var c = new AttributeDefinitionControl { ErrorSink = _ => { } };
+            var window = Host(c);
+            window.Show();
+            try
+            {
+                Pump();
+                c.LoadAttribute(new Zylafaun.Models.Sketch.ZyAttribute
+                    { Name = "Cadence_1", PrimarySymbol = Zylafaun.Models.ZySymbol.Cadence });
+                c.AttributeHasValueCheck.IsChecked = true;
+                c.AttributeValueTypeCombo.SelectedItem = c.AttributeValueTypeCombo.Items
+                    .OfType<ComboBoxItem>().First(i => Equals(i.Content, "int64"));
+                Pump();
+
+                void NothingGreyed()
+                {
+                    foreach (var element in new UIElement[]
+                    {
+                        c.AttributeNameBox, c.SymbolFilterBox, c.AttributeValueBox, c.AtomSymbolBox,
+                        c.SymbolList, c.PendingList, c.AddAttributeToButton, c.OkButton, c.CancelButton,
+                    })
+                        Assert.True(element.IsEnabled, $"{((FrameworkElement)element).Name} should be live");
+                }
+                NothingGreyed();
+
+                // The Sememe box, holding Cadence.
+                PressIn(c.SymbolFilterBox);
+                Pump();
+                Assert.Equal(Visibility.Visible, c.SymbolBoxHighlight.Visibility);
+                Assert.Equal("Cadence", c.SymbolFilterBox.Text);
+                NothingGreyed();
+
+                // The symbol typed away from: nothing is chosen, and the rest is greyed as
+                // before; the whole name typed again chooses it.
+                c.SymbolFilterBox.Text = "Caden";
+                Pump();
+                Assert.False(c.AttributeValueBox.IsEnabled);
+                Assert.False(c.AddAttributeToButton.IsEnabled);
+                Assert.False(c.AtomSymbolBox.IsEnabled);
+                c.SymbolFilterBox.Text = "Cadence";
+                Pump();
+                NothingGreyed();
+
+                // The atom's Symbol box is empty: a click there greys the rest, as before.
+                PressIn(c.AtomSymbolBox);
+                Pump();
+                Assert.Equal(Visibility.Visible, c.AtomSymbolBoxHighlight.Visibility);
+                Assert.False(c.SymbolFilterBox.IsEnabled);
+                Assert.False(c.AddAttributeToButton.IsEnabled);
+                c.AtomSymbolBox.Text = "Tempo";
+                Pump();
+                NothingGreyed();
+
+                // From one filled box to the other and back: the frame moves, nothing greyed.
+                PressIn(c.SymbolFilterBox);
+                Pump();
+                Assert.Equal(Visibility.Visible, c.SymbolBoxHighlight.Visibility);
+                Assert.Equal(Visibility.Collapsed, c.AtomSymbolBoxHighlight.Visibility);
+                NothingGreyed();
+                PressIn(c.AtomSymbolBox);
+                Pump();
+                Assert.Equal(Visibility.Visible, c.AtomSymbolBoxHighlight.Visibility);
+                NothingGreyed();
+
+                // The attribute's own Value box, its value a Symbol: empty it greys the rest,
+                // holding a symbol it greys nothing.
+                c.AttributeValueTypeCombo.SelectedItem = c.AttributeValueTypeCombo.Items
+                    .OfType<ComboBoxItem>().First(i => Equals(i.Content, "Symbol"));
+                Pump();
+                c.AttributeValueBox.Text = "Dorian";
+                Pump();
+                NothingGreyed();
+                PressIn(c.SymbolFilterBox);
+                Pump();
+                PressIn(c.AttributeValueBox);
+                Pump();
+                Assert.Equal(Visibility.Visible, c.AttributeValueBoxHighlight.Visibility);
+                NothingGreyed();
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void TiedToTheValueBox_TheSymbolBoxAndTheOtherLanesAreGreyedOut_UntilAChoice()
     {

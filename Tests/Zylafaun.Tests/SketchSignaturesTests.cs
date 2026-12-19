@@ -146,16 +146,17 @@ public class SketchSignaturesTests
     }
 
     [Fact]
-    public void A_block_shows_only_what_it_sets_itself()
+    public void A_block_shows_each_gold_where_it_begins_and_white_where_it_carries_over()
     {
-        Assert.Equal("", SketchView.OwnSignatureText(null, null));
-        Assert.Equal("3/4", SketchView.OwnSignatureText(Time(3, 4), null));
-        Assert.Equal("B♭ major", SketchView.OwnSignatureText(null, Key(6, -1, "Major")));
-        Assert.Equal("3/4 · G major", SketchView.OwnSignatureText(Time(3, 4), Key(4, 0, "Major")));
-        Assert.Equal("3/4 · G major · ♩ = 96",
-            SketchView.OwnSignatureText(Time(3, 4), Key(4, 0, "Major"), SketchTempo.Of(96)));
-        Assert.Equal("♩ = 60", SketchView.OwnSignatureText(null, null, SketchTempo.Of(60)));
-        Assert.Equal("3/4 · ♩ = 60", SketchView.OwnSignatureText(Time(3, 4), null, SketchTempo.Of(60)));
+        // D487 fourth and fifth amendments.
+        Assert.Empty(SketchView.SignatureLine(null, null));
+        Assert.Equal(new[] { ("3/4", true) }, SketchView.SignatureLine(new SketchSettingShown("3/4", true), null));
+        Assert.Equal(new[] { ("B♭ major", true) }, SketchView.SignatureLine(null, new SketchKeyShown("B♭ major", true)));
+        Assert.Equal(new[] { ("B♭ major", false) }, SketchView.SignatureLine(null, new SketchKeyShown("B♭ major", false)));
+        Assert.Equal(new[] { ("3/4", true), ("G major", false), ("♩ = 96", true) },
+            SketchView.SignatureLine(new SketchSettingShown("3/4", true), new SketchKeyShown("G major", false), new SketchSettingShown("♩ = 96", true)));
+        Assert.Equal(new[] { ("3/4", false), ("♩ = 96", false) },
+            SketchView.SignatureLine(new SketchSettingShown("3/4", false), null, new SketchSettingShown("♩ = 96", false)));
     }
 
     // ── D487 second amendment: the modes, and the initial tempo ──────────────
@@ -336,7 +337,6 @@ public class SketchSignaturesTests
         RunOnStaThread(() =>
         {
             var comp = new Composition(surfaceChannelCount: 1, initialMeasureCount: 2) { Title = "Opus 4" };
-            comp.SketchForm.TimeSignature = new SketchTimeSignature { BeatsPerMeasure = 3, BeatUnit = 4 };
             string? report = null;
             int written = 0;
             int fillAsked = 0;
@@ -367,9 +367,9 @@ public class SketchSignaturesTests
                 view.CreateScore();
                 Assert.Equal(1, fillAsked);
                 Assert.Equal(2, comp.Measures.Count);
-                Assert.All(comp.Measures, m => Assert.Equal(4, m.Meter?.Signature.BeatsPerMeasure ?? 4));
+                Assert.DoesNotContain(comp.Measures, m => m.GetChannelBar(1)!.Events.Any(e => e is ZyRest));
                 Assert.Equal(0, written);
-                fill = false;   // artifacts
+                fill = true;   // rests
 
                 // D494 second amendment: the button stands on the undivided composition's one
                 // rectangle, at its bottom left, and pressing it writes.
@@ -383,13 +383,14 @@ public class SketchSignaturesTests
                 button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 Assert.Equal(2, fillAsked);   // the voice's bars are empty: the question was put
                 Assert.Equal(2, comp.Measures.Count);   // D544 second amendment: no bar added
-                Assert.All(comp.Measures, m => Assert.Equal(3, m.Meter!.Signature.BeatsPerMeasure));
+                Assert.All(comp.Measures, m => Assert.IsType<ZyRest>(Assert.Single(m.GetChannelBar(1)!.Events)));
                 Assert.Equal(1, written);
-                Assert.Contains("bars 1 to 2 set in 3/4", report);
+                Assert.Contains("2 empty bars filled with rests", report);
                 Assert.DoesNotContain("added", report);
 
-                // Writing again: nothing to do, nothing announced.
+                // Writing again: no empty bar to ask about, nothing to do, nothing announced.
                 view.CreateScore();
+                Assert.Equal(2, fillAsked);
                 Assert.Equal(2, comp.Measures.Count);
                 Assert.Equal(1, written);
                 Assert.Contains("nothing needed writing", report);
@@ -397,15 +398,20 @@ public class SketchSignaturesTests
                 // The piano roll's undo takes the write back and the roll is told.
                 Zylafaun.Services.UndoRedoManager.Instance.Undo();
                 Assert.Equal(2, comp.Measures.Count);
-                Assert.All(comp.Measures, m => Assert.Equal(4, m.Meter?.Signature.BeatsPerMeasure ?? 4));
+                Assert.DoesNotContain(comp.Measures, m => m.GetChannelBar(1)!.Events.Any(e => e is ZyRest));
                 Assert.Equal(2, written);
 
                 // No bar is ever taken away: a score holding a note keeps every bar.
                 comp.Measures[1].GetChannelBar(1)!.AddEvent(
                     new ZyNote(0UL, Zylafaun.Models.ChrononTime.CHRONONS_PER_QUARTER_NOTE, 60, channel: 1), comp);
-                comp.SketchForm.TimeSignature = null;
                 view.CreateScore();
                 Assert.Equal(2, comp.Measures.Count);
+
+                // D487 fifth amendment: a time signature written in the score inside the one
+                // section, just before the press, is not written over.
+                comp.ChangeMeter(2, 2, new ZyMeter(new TimeSignature(3, 4)));
+                view.CreateScore();
+                Assert.Equal(new[] { 4, 3 }, comp.Measures.Select(m => MeterLookup.SharedTime(m).BeatsPerMeasure));
             }
             finally { window.Close(); }
         });
@@ -713,12 +719,13 @@ public class SketchSignaturesTests
                 Assert.Equal(88, other.InitialTempo!.CrotchetsPerMinute);
                 tempoBox.Text = "1000";
                 Call(view, "CommitSignatureTempo");
-                Assert.Equal(400, other.InitialTempo!.CrotchetsPerMinute);
-                Assert.Equal("400", tempoBox.Text);
+                // D487 fifth amendment: the score's tempo line holds 40 to 208.
+                Assert.Equal(208, other.InitialTempo!.CrotchetsPerMinute);
+                Assert.Equal("208", tempoBox.Text);
                 tempoBox.Text = "";
                 Call(view, "CommitSignatureTempo");
-                Assert.Equal(400, other.InitialTempo!.CrotchetsPerMinute);
-                Assert.Equal("400", tempoBox.Text);
+                Assert.Equal(208, other.InitialTempo!.CrotchetsPerMinute);
+                Assert.Equal("208", tempoBox.Text);
                 Assert.Null(division.InitialTempo);
 
                 // At the composition, the box holding its own tempo unchanged sets nothing.

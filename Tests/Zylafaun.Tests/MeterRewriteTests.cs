@@ -200,5 +200,88 @@ namespace Zylafaun.Tests
             Assert.Equal(5, c.Measures.Count);
             Assert.Equal(2, Notes(c, 1, 62).Count);
         }
+
+        // D589 third amendment: each bar's sketch section and the tempo line go with the music.
+
+        private static string Leaves(Composition c) => string.Concat(c.Measures.Select(m => m.SketchLeafId));
+
+        private static int[] Tempos(Composition c) =>
+            Enumerable.Range(1, c.Measures.Count).Select(b => (int)System.Math.Round(TempoLine.AtStartOf(c, b))).ToArray();
+
+        /// <summary>Bars A, B, B, C; 60 from the start, 80 over B, 120 over C.</summary>
+        private static Composition Sections()
+        {
+            var c = Piece();
+            for (int i = 0; i < 4; i++) c.Measures[i].SketchLeafId = "ABBC"[i].ToString();
+            TempoLine.Write(c, 1, 1, 60);
+            TempoLine.Write(c, 2, 3, 80);
+            TempoLine.Write(c, 4, 4, 120);
+            Assert.Equal(new[] { 60, 80, 80, 120 }, Tempos(c));
+            return c;
+        }
+
+        [Theory]
+        [InlineData(MeterRewriteMode.Rebar, "ABBBC", new[] { 60, 80, 80, 80, 120 })]   // eight crotchets: three bars of 3/4
+        [InlineData(MeterRewriteMode.Erase, "ABBC", new[] { 60, 80, 80, 120 })]
+        [InlineData(MeterRewriteMode.Push, "ABBBBC", new[] { 60, 80, 80, 80, 80, 120 })]
+        public void Sections_and_tempos_go_with_the_music_and_one_undo_puts_them_back(MeterRewriteMode mode, string leaves, int[] tempos)
+        {
+            var c = Sections();
+            UndoRedoManager.Instance.Clear();
+            MeterRewrite.Apply(c, new MeterRewriteRequest(2, 3, ThreeFour, mode, PushBars: 2, Overflow: PushOverflow.AddBars));
+            Assert.Equal(leaves, Leaves(c));
+            Assert.Equal(tempos, Tempos(c));
+
+            UndoRedoManager.Instance.Undo();
+            Assert.Equal("ABBC", Leaves(c));
+            Assert.Equal(new[] { 60, 80, 80, 120 }, Tempos(c));
+
+            UndoRedoManager.Instance.Redo();
+            Assert.Equal(leaves, Leaves(c));
+            Assert.Equal(tempos, Tempos(c));
+        }
+
+        [Fact]
+        public void A_push_cut_at_the_end_cuts_the_tempo_line_there()
+        {
+            var c = Sections();
+            MeterRewrite.Apply(c, new MeterRewriteRequest(2, 3, ThreeFour, MeterRewriteMode.Push, PushBars: 1, Overflow: PushOverflow.CutAtEnd));
+            Assert.Equal("ABBB", Leaves(c));
+            Assert.Equal(new[] { 60, 80, 80, 80 }, Tempos(c));
+            Assert.Equal(5, TempoLine.Of(c)!.Domain.End.MeasureNumber);
+        }
+
+        [Fact]
+        public void A_change_of_tempo_inside_re_barred_music_stays_where_it_was_in_time()
+        {
+            // 60 to the third crotchet of bar 2, then 90: the sixth crotchet of the piece.
+            var c = Piece();
+            var domain = new Zylafaun.Models.Curves.MeasureSpanEx(StartPositionEx.Create(1, 1), StartPositionEx.Create(5, 1));
+            double Y(double bpm) => Composition.CurveYFromTempoBpm(bpm);
+            c.SetFunctionCurve(TempoLine.Channel(c)!.Value, Composition.TempoCurveName, new Zylafaun.Models.Curves.PiecewiseCurve(domain, new[]
+            {
+                new Zylafaun.Models.Curves.MeteredAnchor(domain.Start, Y(60)),
+                new Zylafaun.Models.Curves.MeteredAnchor(StartPositionEx.Create(2, 3), Y(60)),
+                new Zylafaun.Models.Curves.MeteredAnchor(StartPositionEx.Create(2, 3), Y(90)),
+                new Zylafaun.Models.Curves.MeteredAnchor(domain.End, Y(90)),
+            }));
+            MeterRewrite.Apply(c, new MeterRewriteRequest(1, 4, ThreeFour, MeterRewriteMode.Rebar));
+            Assert.Equal(6, c.Measures.Count);
+            // Six crotchets of 3/4 are two bars: the change stands at bar 3.
+            Assert.Equal(new[] { 60, 60, 90, 90, 90, 90 }, Tempos(c));
+            Assert.Equal(60, TempoLine.JustBefore(c, 3), 3);
+            Assert.Equal(4, TempoLine.Of(c)!.Anchors.Count);
+        }
+
+        [Fact]
+        public void An_undo_leaves_a_bar_to_the_section_made_for_it_since()
+        {
+            var c = Sections();
+            UndoRedoManager.Instance.Clear();
+            MeterRewrite.Apply(c, new MeterRewriteRequest(2, 3, ThreeFour, MeterRewriteMode.Rebar));   // A B B B C
+            c.Measures[3].SketchLeafId = "D";   // the Sketch gives the fourth bar to another section
+            UndoRedoManager.Instance.Undo();
+            Assert.Equal("ABBD", Leaves(c));
+        }
     }
 }

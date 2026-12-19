@@ -7,6 +7,26 @@ using Zylafaun.Models.Sketch;
 namespace Zylafaun.Services.Editing
 {
     /// <summary>
+    /// The key a block of the Sketch shows (D487 fourth amendment): its name, and whether it
+    /// <see cref="Begins"/> at the block's first bar (drawn gold) or was in force already in the
+    /// bar before (drawn white). The piece's first bar always begins its key.
+    /// </summary>
+    public readonly record struct SketchKeyShown(string Name, bool Begins);
+
+    /// <summary>
+    /// What every block of a sketch shows for its key, <see cref="SketchKeyMirror.KeysShown"/>:
+    /// the composition's own block and each member at every level. A member left out shows no
+    /// key: its voices do not agree on one at its first bar, or stand there in none (atonal).
+    /// </summary>
+    public sealed record SketchKeysShown(SketchKeyShown? Composition, IReadOnlyDictionary<FormTimelineMember, SketchKeyShown> Members)
+    {
+        /// <summary>True when every block would be drawn with the same key in the same color.</summary>
+        public bool SameAs(SketchKeysShown? other) =>
+            other != null && Composition == other.Composition && Members.Count == other.Members.Count
+            && Members.All(m => other.Members.TryGetValue(m.Key, out var shown) && shown == m.Value);
+    }
+
+    /// <summary>
     /// The Sketch's key signatures and the score's key-signature events are one truth (D589
     /// second amendment, his words 2026-12-17: "The sketch is not a blueprint ... the sketch
     /// must adjust itself to fit" the score). The score's events are that truth; a member's
@@ -112,14 +132,73 @@ namespace Zylafaun.Services.Editing
             return (written, changed, said);
         }
 
+        // ------------------------------------------------------------------ what the blocks show
+
+        /// <summary>
+        /// The key every block of the sketch shows, and whether it begins there (D487 fourth
+        /// amendment, his words 2026-12-19: "In the first bar, show the key in gold; when the keys
+        /// carry over from the previous section, just show those in white ... and show ones where
+        /// there's a change in gold"). The name is the key in force at the member in the Sketch.
+        /// Whether it begins there is read from the score: the key in force just before the
+        /// member's first bar, so a key changed in the middle of the section before counts. A
+        /// member holding no bar yet, or a score with no key signature there, is compared with the
+        /// leaf before it in the Sketch.
+        /// </summary>
+        public static SketchKeysShown KeysShown(Composition? composition, FormDefinition form)
+        {
+            var shown = new Dictionary<FormTimelineMember, SketchKeyShown>(ReferenceEqualityComparer.Instance);
+            bool hasBars = composition is { Measures.Count: > 0 };
+            var firstBars = hasBars ? FirstBars(composition!, form) : new Dictionary<FormTimelineMember, int>();
+
+            FormTimelineMember? leafBefore = null;
+            foreach (var member in form.Members) Show(member);
+            SketchKeyShown? whole = hasBars && NoOneKey(SignaturesInForce(composition!, composition!.Measures[0].StartTime))
+                ? null
+                : new SketchKeyShown(SketchSignatures.KeyAt(form, null).Value.Name, Begins: true);
+            return new SketchKeysShown(whole, shown);
+
+            void Show(FormTimelineMember member)
+            {
+                var key = SketchSignatures.KeyAt(form, member).Value;
+                if (firstBars.TryGetValue(member, out int first))
+                {
+                    ulong start = composition!.Measures[first - 1].StartTime;
+                    var here = SignaturesInForce(composition, start);
+                    if (!NoOneKey(here))
+                        shown[member] = new(key.Name, first == 1 || BeginsAt(key, here, SignaturesInForce(composition, start - 1)));
+                }
+                else
+                    shown[member] = new(key.Name, DiffersFromLeafBefore(key));
+
+                if (SketchFormOperations.ChildrenOf(member) is { Count: > 0 } inside)
+                    foreach (var child in inside) Show(child);
+                else
+                    leafBefore = member;
+            }
+
+            bool BeginsAt(SketchKeySignature key, IReadOnlyList<IdiomSignature> here, IReadOnlyList<IdiomSignature> before)
+            {
+                if (NoOneKey(before)) return true;
+                if (before.Count == 0) return here.Count > 0 || DiffersFromLeafBefore(key);
+                return !Same(SketchKeyOf(before[0]), key);
+            }
+
+            bool DiffersFromLeafBefore(SketchKeySignature key) =>
+                leafBefore is null || !Same(SketchSignatures.KeyAt(form, leafBefore).Value, key);
+        }
+
+        /// <summary>True when the voices stand in more than one key, or in an atonal signature.</summary>
+        private static bool NoOneKey(IReadOnlyList<IdiomSignature> inForce) =>
+            inForce.Count > 1 || (inForce.Count == 1 && SketchKeyOf(inForce[0]) is null);
+
         // ------------------------------------------------------------------ reading the score
 
         /// <summary>
-        /// The key the voices stand in at <paramref name="at"/>: each pitched staff under its own
-        /// marker in force, else the root's; with no pitched staff, the root's. Null when none
-        /// governs, when the marker is atonal, or when the voices disagree (said).
+        /// The different key signatures the voices stand in at <paramref name="at"/>: each pitched
+        /// staff under its own marker in force, else the root's; with no pitched staff, the root's.
+        /// Empty when none governs.
         /// </summary>
-        private static SketchKeySignature? AgreedKey(Composition composition, ulong at, int measureNumber, List<string> lines)
+        private static List<IdiomSignature> SignaturesInForce(Composition composition, ulong at)
         {
             var voices = Notation.BarSignatureEditor.PitchedStaves(composition);
             var inForce = new List<IdiomSignature>();
@@ -127,7 +206,17 @@ namespace Zylafaun.Services.Editing
                 if ((composition.ChannelKeySignatureAt(ch, at) ?? composition.RootKeySignatureAt(at)) is { } k)
                     inForce.Add(k.Signature);
             if (voices.Count == 0 && composition.RootKeySignatureAt(at) is { } rootKey) inForce.Add(rootKey.Signature);
-            var distinct = inForce.Distinct().ToList();
+            return inForce.Distinct().ToList();
+        }
+
+        /// <summary>
+        /// The one key the voices stand in at <paramref name="at"/>
+        /// (<see cref="SignaturesInForce"/>). Null when none governs, when the marker is atonal, or
+        /// when the voices disagree (said).
+        /// </summary>
+        private static SketchKeySignature? AgreedKey(Composition composition, ulong at, int measureNumber, List<string> lines)
+        {
+            var distinct = SignaturesInForce(composition, at);
             if (distinct.Count == 0) return null;
             if (distinct.Count > 1)
             {
@@ -185,7 +274,7 @@ namespace Zylafaun.Services.Editing
         }
 
         /// <summary>Each member holding bars, with the number of its first bar.</summary>
-        private static Dictionary<FormTimelineMember, int> FirstBars(Composition composition, FormDefinition form)
+        internal static Dictionary<FormTimelineMember, int> FirstBars(Composition composition, FormDefinition form)
         {
             var leafFirst = new Dictionary<FormTimelineMember, int>(ReferenceEqualityComparer.Instance);
             foreach (var (leaf, first, _) in SketchLeafBars.Spans(composition, form))

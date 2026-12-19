@@ -68,6 +68,9 @@ namespace Zylafaun.Services.Editing
     /// chords crossing a new bar line are split there and tied; rests are split; other events
     /// (markers) move whole. Unwritten time (artifacts) is not carried: every gap is filled with
     /// artifacts again afterwards, so no channel is left with an undefined region (D363).
+    /// Each bar's sketch section and the tempo line go with the music (D589 third amendment): the
+    /// bars a section is re-barred into are its own, and the bars a push puts in belong to the
+    /// section of the bar they stand before and hold its tempo.
     /// One undo step takes the whole change back.
     /// </summary>
     public static class MeterRewrite
@@ -143,17 +146,21 @@ namespace Zylafaun.Services.Editing
             var channelsBefore = AllChannels(composition);
             var bars = composition.CaptureBarListState();
             var events = ChannelEditSnapshot.Capture(composition.Measures.ToList(), channelsBefore);
+            var tempoLine = TempoLine.Of(composition);
 
             var result = Run(composition, request);
             if (!result.Changed) return result;
+            var barsAfter = composition.CaptureBarListState();
 
             try { EditHistory.EnterDocument(composition); } catch { }
             UndoRedoManager.Instance.Push(result.Summary,
                 undo: () =>
                 {
                     try { if (!EditHistory.IsCurrentDocument(composition)) return; } catch { }
-                    composition.RestoreBarListState(bars);
+                    composition.RestoreBarListState(bars, leftAs: barsAfter);
                     events.RestoreInto(composition.Measures.ToList());
+                    if (tempoLine != null && TempoLine.Channel(composition) is int tempoChannel)
+                        composition.SetFunctionCurve(tempoChannel, Composition.TempoCurveName, tempoLine);
                     afterUndoRedo?.Invoke();
                 },
                 redo: () =>
@@ -202,8 +209,14 @@ namespace Zylafaun.Services.Editing
             var acted = (r.Channels ?? all).ToHashSet();
             bool everyChannel = all.All(acted.Contains);
 
-            // The new bar list from f on, and where each lifted item goes.
+            // The new bar list from f on (each bar's meter and sketch leaf), and where each lifted item goes.
             var newMeters = new List<string>();
+            var oldLeaves = measures.Select(m => m.SketchLeafId).ToList();
+            var newLeaves = new List<string?>();
+            // The leaf of the bar that stands at a time of the bars being changed; past them, of the last.
+            string? LeafAt(ulong time) => oldLeaves[Math.Clamp(measures.ToList().FindLastIndex(m => m.StartTime <= time), f, l)];
+            var tempoBefore = TempoLine.Take(composition);
+            Action tempoFollows;
             Func<int, Item, Placement> place;
             string summary;
             string sigText = $"{sig.BeatsPerMeasure}/{sig.BeatUnit}";
@@ -216,6 +229,9 @@ namespace Zylafaun.Services.Editing
                     long delta = (long)((ulong)bars * barLength) - (long)regionLength;
                     newMeters.AddRange(Enumerable.Repeat(meterId, bars));
                     newMeters.AddRange(oldMeters.Skip(l + 1).Select(id => id!));
+                    newLeaves.AddRange(Enumerable.Range(0, bars).Select(i => LeafAt(s + (ulong)i * barLength)));
+                    newLeaves.AddRange(oldLeaves.Skip(l + 1));
+                    tempoFollows = () => TempoLine.FollowRebar(composition, tempoBefore, f + 1, l + 1, bars);
                     place = (_, it) => it.Start >= e ? Placement.At(Shift(it.Start, delta), it.Length) : Placement.At(it.Start, it.Length);
                     summary = $"Bars {f + 1} to {l + 1} re-barred in {sigText}: now {bars} bar{(bars == 1 ? "" : "s")}, the music where it stood in time.";
                     break;
@@ -226,6 +242,11 @@ namespace Zylafaun.Services.Editing
                     long delta = (long)((ulong)bars * barLength) - (long)regionLength;
                     newMeters.AddRange(Enumerable.Repeat(meterId, bars));
                     newMeters.AddRange(oldMeters.Skip(l + 1).Select(id => id!));
+                    newLeaves.AddRange(everyChannel ? oldLeaves.Skip(f).Take(count)
+                        : Enumerable.Range(0, bars).Select(i => LeafAt(s + (ulong)i * barLength)));
+                    newLeaves.AddRange(oldLeaves.Skip(l + 1));
+                    // Erased on every channel, the bars keep their numbers, and the tempo line with them.
+                    tempoFollows = () => { if (!everyChannel) TempoLine.FollowRebar(composition, tempoBefore, f + 1, l + 1, bars); };
                     var oldStarts = measures.Select(m => m.StartTime).ToList();
                     place = (ch, it) =>
                     {
@@ -253,6 +274,9 @@ namespace Zylafaun.Services.Editing
                         int keep = n - f;
                         if (newMeters.Count > keep) newMeters.RemoveRange(keep, newMeters.Count - keep);
                     }
+                    newLeaves.AddRange(Enumerable.Repeat(oldLeaves[f], x));
+                    newLeaves.AddRange(oldLeaves.Skip(f));
+                    tempoFollows = () => TempoLine.FollowPush(composition, tempoBefore, f + 1, x);
                     var pushed = r.PushAllChannels ? all.ToHashSet() : acted;
                     place = (ch, it) =>
                     {
@@ -268,7 +292,12 @@ namespace Zylafaun.Services.Editing
                 }
             }
 
-            Relay(composition, all, s, () => composition.RebuildBarsFrom(f, newMeters), place);
+            Relay(composition, all, s, () =>
+            {
+                composition.RebuildBarsFrom(f, newMeters);
+                for (int i = 0; i < newMeters.Count; i++) composition.Measures[f + i].SketchLeafId = newLeaves[i];
+                tempoFollows();
+            }, place);
             return new MeterRewriteResult(true, summary);
         }
 
