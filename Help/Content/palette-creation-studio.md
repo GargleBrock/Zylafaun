@@ -116,12 +116,13 @@ names the button in the way.
       its Sememe, and Atoms its atom tags.
    7. Double-click the name to put the attribute on the palette, or click Add.
 
-   To keep the Search box from shortening one of the three lists:
+   To have one of the three lists show only what matches a click:
    1. Click the green check mark above the right end of that list. It becomes a
-      white X, and the list shows all its entries whatever is typed.
-   2. Click a Sememe or an atom there if you want one: it stays picked while you
-      type. With the X on Sememes, click Rhythm and then type part of a name to
-      search the names of the rhythms only.
+      white X, and the list is empty.
+   2. Click an entry in a list that still has its check mark. The list with the X
+      then shows what matches that entry: with the X on Names, click Rhythm in the
+      Sememes list, and Names lists the rhythms. Typing in the Search box changes
+      nothing in the list with the X.
    3. Click the X to have the list follow the Search box again.
 
    An entry holds no space, so a tag is typed as the lists write it

@@ -402,45 +402,66 @@ public class AttributeSearchIndexTests
         Assert.Empty(index.TagsOf(Array.Empty<int>()).SememeTags);
     }
 
-    // ── A list that does not follow the Search box (D538 sixth amendment) ────
+    // ── A list that does not follow the Search box (D538 sixth and seventh amendments) ────
 
     [Fact]
-    public void AListThatDoesNotFollowTheSearchBox_IsGivenWhole_AndTheOthersAnswer()
+    public void AListThatDoesNotFollowTheSearchBox_HoldsNothing_AndTheOthersAnswer()
     {
         var index = new AttributeSearchIndex(Mixed);
-        var whole = index.Search("");
 
         foreach (string typed in new[] { "r", "rhy", "? cadence", "? ? 3/4", "wal rhythm 3/4" })
         {
             var all = index.Search(typed);
             var namesOff = index.Search(typed, following: new ListsFollowingSearch(false, true, true));
-            Assert.Equal(whole.Attributes, namesOff.Attributes);
+            Assert.Empty(namesOff.Attributes);
             Assert.Equal(all.SememeTags, namesOff.SememeTags);
             Assert.Equal(all.AtomTags, namesOff.AtomTags);
 
             var sememesOff = index.Search(typed, following: new ListsFollowingSearch(true, false, true));
             Assert.Equal(all.Attributes, sememesOff.Attributes);
-            Assert.Equal(whole.SememeTags, sememesOff.SememeTags);
+            Assert.Empty(sememesOff.SememeTags);
             Assert.Equal(all.AtomTags, sememesOff.AtomTags);
 
             var atomsOff = index.Search(typed, following: new ListsFollowingSearch(true, true, false));
             Assert.Equal(all.Attributes, atomsOff.Attributes);
             Assert.Equal(all.SememeTags, atomsOff.SememeTags);
-            Assert.Equal(whole.AtomTags, atomsOff.AtomTags);
+            Assert.Empty(atomsOff.AtomTags);
         }
     }
 
+    /// <summary>D538 seventh amendment, his words 2026-12-19: "It should display nothing
+    /// until an element is clicked in an unchecked box, and then it should display
+    /// matches."</summary>
     [Fact]
-    public void TextThatCannotBeRead_EmptiesOnlyTheListsThatFollow()
+    public void AListThatDoesNotFollowTheSearchBox_HoldsWhatMatchesATagPickedInAnother_WhateverIsTyped()
     {
-        var index = new AttributeSearchIndex(Mixed);
-        var whole = index.Search("");
+        ZyAttribute waltz = Rhythm("Waltz", 3, 4, 1), march = Rhythm("March", 4, 4, 2), gallop = Cell("Gallop"),
+            final = Attr("Final", ZySymbol.Cadence, new Atom { Symbol = ZySymbol.Rhythm });
+        var attributes = new[] { waltz, march, gallop, final };
+        var index = new AttributeSearchIndex(attributes);
+        string[] NamesOf(AttributeSearchResult found) => found.Attributes.Select(place => attributes[place].Name).ToArray();
 
-        var found = index.Search("a b c d", following: new ListsFollowingSearch(false, true, false));
-        Assert.True(found.IsError);
-        Assert.Equal(whole.Attributes, found.Attributes);
-        Assert.Empty(found.SememeTags);
-        Assert.Equal(whole.AtomTags, found.AtomTags);
+        foreach (string typed in new[] { "", "rhy", "cad", "? ? 3/4", "a b c d" })
+        {
+            // Names: the attributes of the Sememe, those that hold the atom, or both.
+            var namesOff = new ListsFollowingSearch(false, true, true);
+            Assert.Equal(new[] { "March", "Waltz" }, NamesOf(index.Search(typed, "Rhythm", following: namesOff)));
+            Assert.Equal(new[] { "Final", "March", "Waltz" }, NamesOf(index.Search(typed, null, "Rhythm", namesOff)));
+            Assert.Equal(new[] { "Final" }, NamesOf(index.Search(typed, "Cadence", "Rhythm", namesOff)));
+
+            // Sememes: those of the attributes that hold the atom.
+            var sememesOff = new ListsFollowingSearch(true, false, true);
+            Assert.Equal(new[] { "Cadence", "Rhythm" }, index.Search(typed, null, "Rhythm", sememesOff).SememeTags);
+            Assert.Equal(new[] { "Rhythm" }, index.Search(typed, null, "3/4", sememesOff).SememeTags);
+
+            // Atoms: those of the attributes of the Sememe.
+            var atomsOff = new ListsFollowingSearch(true, true, false);
+            Assert.Equal(index.Search("", "Rhythm").AtomTags, index.Search(typed, "Rhythm", following: atomsOff).AtomTags);
+
+            // A tag picked in the list itself stays in it.
+            Assert.Equal(new[] { "Rhythm" }, index.Search(typed, "Rhythm", following: sememesOff).SememeTags);
+            Assert.Equal(new[] { "3/4" }, index.Search(typed, null, "3/4", atomsOff).AtomTags);
+        }
     }
 
     [Fact]
@@ -717,7 +738,7 @@ public class AttributeSearchIndexTests
     }
 
     [Fact]
-    public void InTheStudio_AListUnderAnX_IsLeftAloneByTheSearchBox() =>
+    public void InTheStudio_AListUnderAnX_IsEmptyUntilAClickInAnother_AndLeftAloneByTheSearchBox() =>
         TestApplication.RunOnApplicationThread(() =>
         {
             using var library = SystemAttributeLibrary.UseStandIn(
@@ -760,12 +781,28 @@ public class AttributeSearchIndexTests
                 Assert.All(pairs, pair => Assert.Equal(Visibility.Collapsed, pair.Button.Visibility));
                 PickType(studio, PaletteCandidateCatalog.AttributesKey);
 
-                // X on Names: white, and typing shortens the other two only.
-                var namesWhole = Listed(studio.AvailableList);
+                void ClickName(string name) => studio.AvailableList.SelectedItem =
+                    studio.AvailableList.Items.Cast<object>().Single(row => row.ToString() == name);
+
+                // X on Names: white, and the list is empty, whatever is typed.
                 ClickToggle(studio.NamesFollowSearch);
                 Assert.Equal(Colors.White, GlyphOf(studio.NamesFollowSearch));
+                Assert.Empty(Listed(studio.AvailableList));
+                studio.AttributeSearchBox.Text = "rhy";
+                Assert.Empty(Listed(studio.AvailableList));
+                Assert.Equal(new[] { "Rhythm", "RhythmicCells" }, Listed(studio.SememeTagList));
+
+                // A Sememe clicked: Names shows its attributes. Clicked again, its highlight
+                // gone, Names is empty again.
+                studio.SememeTagList.SelectedItem = "Rhythm";
+                Assert.Equal(new[] { "March", "Waltz" }, Listed(studio.AvailableList));
+                studio.SememeTagList.SelectedItem = null;
+                Assert.Empty(Listed(studio.AvailableList));
+                studio.SememeTagList.SelectedItem = "Rhythm";
+
+                // Typing changes nothing in Names: its entries, its highlight, its place.
+                ClickName("Waltz");
                 object standing = studio.AvailableList.ItemsSource;
-                studio.AvailableList.SelectedItem = studio.AvailableList.Items.Cast<object>().Single(row => row.ToString() == "Waltz");
                 studio.AttributeSearchBox.Text = "cad";
                 Assert.Same(standing, studio.AvailableList.ItemsSource);
                 Assert.Equal("Waltz", studio.AvailableList.SelectedItem?.ToString());
@@ -774,32 +811,50 @@ public class AttributeSearchIndexTests
                 Assert.Empty(Listed(studio.AtomTagList));
 
                 // The same after another window has come between: the rows are read again,
-                // and the name stays highlighted.
+                // and the name stays highlighted. Nor does text that cannot be read empty it.
                 studio.NoteCameToFront();
-                studio.AttributeSearchBox.Text = "rhy";
-                Assert.Equal(namesWhole, Listed(studio.AvailableList));
+                studio.AttributeSearchBox.Text = "cade";
+                Assert.Equal(new[] { "March", "Waltz" }, Listed(studio.AvailableList));
                 Assert.Equal("Waltz", studio.AvailableList.SelectedItem?.ToString());
-
-                // What cannot be read leaves it whole too.
                 studio.AttributeSearchBox.Text = "a b c d";
-                Assert.Equal(namesWhole, Listed(studio.AvailableList));
+                Assert.Equal(new[] { "March", "Waltz" }, Listed(studio.AvailableList));
                 Assert.Empty(Listed(studio.SememeTagList));
 
+                // Another click, another set of matches: by a Sememe, then by an atom.
+                studio.AttributeSearchBox.Text = "";
+                studio.SememeTagList.SelectedItem = "Cadence";
+                Assert.Equal(new[] { "Final" }, Listed(studio.AvailableList));
+                studio.SememeTagList.SelectedItem = null;
+                studio.AtomTagList.SelectedItem = "3/4";
+                Assert.Equal(new[] { "Waltz" }, Listed(studio.AvailableList));
+
                 // The check mark back: the list answers at once to what stands in the box.
-                studio.AttributeSearchBox.Text = "wal";
+                studio.AttributeSearchBox.Text = "mar";
                 ClickToggle(studio.NamesFollowSearch);
                 Assert.Equal(Color.FromRgb(0, 0xFF, 0), GlyphOf(studio.NamesFollowSearch));
-                Assert.Equal(new[] { "Waltz" }, Listed(studio.AvailableList));
+                Assert.Equal(new[] { "March" }, Listed(studio.AvailableList));
                 studio.AttributeSearchBox.Text = "";
 
-                // X on Sememes: a Sememe clicked there stays highlighted while a name is
-                // typed, and the names are searched inside it.
-                ClickToggle(studio.SememesFollowSearch);
+                // The X given while a Sememe is highlighted: its matches show at once. Given to
+                // the list the highlight is in, that list is empty and the highlight gone.
                 studio.SememeTagList.SelectedItem = "Rhythm";
+                ClickToggle(studio.NamesFollowSearch);
+                Assert.Equal(new[] { "March", "Waltz" }, Listed(studio.AvailableList));
+                ClickToggle(studio.NamesFollowSearch);
+                ClickToggle(studio.SememesFollowSearch);
+                Assert.Empty(Listed(studio.SememeTagList));
+                Assert.Equal(4, Listed(studio.AvailableList).Length);
+
+                // X on Sememes: a name clicked shows its Sememe; that Sememe clicked lists its
+                // names, stays highlighted while a name is typed, and the names are searched
+                // inside it.
+                ClickName("Waltz");
+                Assert.Equal(new[] { "Rhythm" }, Listed(studio.SememeTagList));
+                studio.SememeTagList.SelectedItem = "Rhythm";
+                Assert.Equal(new[] { "Rhythm" }, Listed(studio.SememeTagList));
                 Assert.Equal(new[] { "March", "Waltz" }, Listed(studio.AvailableList));
                 studio.AttributeSearchBox.Text = "mar";
                 Assert.Equal("Rhythm", studio.SememeTagList.SelectedItem);
-                Assert.Equal(new[] { "Cadence", "Rhythm", "RhythmicCells" }, Listed(studio.SememeTagList));
                 Assert.Equal(new[] { "March" }, Listed(studio.AvailableList));
 
                 // The check mark back, with a text that does not find the Sememe: it is no longer picked.
@@ -809,12 +864,70 @@ public class AttributeSearchIndexTests
                 Assert.Equal(new[] { "March" }, Listed(studio.AvailableList));
                 studio.AttributeSearchBox.Text = "";
 
-                // X on Atoms: whole while the other two are shortened.
+                // X on Atoms: empty, then the atoms of the name or the Sememe clicked; the next
+                // text typed leaves them.
                 ClickToggle(studio.AtomsFollowSearch);
-                var atomsWhole = Listed(studio.AtomTagList);
                 studio.AttributeSearchBox.Text = "? rhythm 3/4";
-                Assert.Equal(atomsWhole, Listed(studio.AtomTagList));
+                Assert.Empty(Listed(studio.AtomTagList));
                 Assert.Equal(new[] { "Waltz" }, Listed(studio.AvailableList));
+                ClickName("Waltz");
+                var ofWaltz = new[] { "1bar", "3/4", "Rhythm" };
+                Assert.Equal(ofWaltz, Listed(studio.AtomTagList).OrderBy(tag => tag, StringComparer.Ordinal));
+                studio.AttributeSearchBox.Text = "cad";
+                Assert.Equal(ofWaltz, Listed(studio.AtomTagList).OrderBy(tag => tag, StringComparer.Ordinal));
+                studio.SememeTagList.SelectedItem = "Cadence";
+                Assert.Empty(Listed(studio.AtomTagList));
+
+                // All three on the X: all empty. Another type and back: empty still.
+                ClickToggle(studio.NamesFollowSearch);
+                ClickToggle(studio.SememesFollowSearch);
+                Assert.All(pairs, pair => Assert.Empty(Listed(pair.List)));
+                PickType(studio, PaletteCandidateCatalog.RhythmicCellsKey);
+                Assert.Equal(SystemRhythmCells.All.Count, Listed(studio.AvailableList).Length);
+                PickType(studio, PaletteCandidateCatalog.AttributesKey);
+                Assert.All(pairs, pair => Assert.Empty(Listed(pair.List)));
+            }
+            finally
+            {
+                try { studio.Close(); } catch (InvalidOperationException) { }
+            }
+        });
+
+    /// <summary>A tag shown for a highlighted name, clicked, while the letters typed do not
+    /// find the tag itself (D538 fifth amendment (d)): the click was lost until 2026-12-19,
+    /// the Sememe not being among those the letters find.</summary>
+    [Fact]
+    public void InTheStudio_ATagShownForANameFoundByTyping_CanBeClicked() =>
+        TestApplication.RunOnApplicationThread(() =>
+        {
+            using var library = SystemAttributeLibrary.UseStandIn(
+                Rhythm("Waltz", 3, 4, 1), Rhythm("March", 4, 4, 2), Attr("Final", ZySymbol.Cadence));
+            var studio = new PaletteCreationStudioDialog
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000, Top = -4000, ShowActivated = false,
+                CompositionProvider = () => null,
+            };
+            studio.CloseAskOverride = _ => true;
+            studio.Show();
+            try
+            {
+                Pump();
+                void ClickName(string name) => studio.AvailableList.SelectedItem =
+                    studio.AvailableList.Items.Cast<object>().Single(row => row.ToString() == name);
+
+                studio.AttributeSearchBox.Text = "wal";
+                ClickName("Waltz");
+                Assert.Equal(new[] { "Rhythm" }, Listed(studio.SememeTagList));
+                studio.SememeTagList.SelectedItem = "Rhythm";
+                Assert.Equal(new[] { "March", "Waltz" }, Listed(studio.AvailableList));
+                Assert.Equal("Rhythm", studio.SememeTagList.SelectedItem);
+
+                // An atom of one of them clicked after it: both highlighted.
+                studio.AtomTagList.SelectedItem = "4/4";
+                Assert.Equal(new[] { "March" }, Listed(studio.AvailableList));
+                Assert.Equal("Rhythm", studio.SememeTagList.SelectedItem);
+                Assert.Equal("4/4", studio.AtomTagList.SelectedItem);
             }
             finally
             {

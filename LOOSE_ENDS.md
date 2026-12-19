@@ -4132,11 +4132,13 @@ what matters to ISSUES.md/memory and delete the row.
    `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
 
 0pal25. **A check / X button above each of the lists Names, Sememes and Atoms in the
-   Palette Creation Studio: on the X, the list does not follow the Search box** (built
-   2026-12-19, branch wip/asset-palette-manager; his words that day, D538 sixth
-   amendment). Verified by tests and a picture drawn off screen; NOT tried in the
-   running app. AUDITION: steps 142a to 149 of
-   `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
+   Palette Creation Studio: on the X, the list is empty until an entry is clicked in a
+   list on the check mark, then shows what matches it, whatever is typed** (built
+   2026-12-19, branch wip/asset-palette-manager; his words that day, D538 sixth and
+   seventh amendments). Verified by tests and pictures drawn off screen; the seventh
+   amendment NOT tried in the running app. AUDITION: steps 155a to 162 of
+   `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt` (they replace 142a to 149).
+   Remove this row at his word.
 
 0pal26. **The attribute editor: a click in a box that already holds a symbol greys
    nothing** (built 2026-12-19, branch wip/asset-palette-manager; his "Yes" that day,

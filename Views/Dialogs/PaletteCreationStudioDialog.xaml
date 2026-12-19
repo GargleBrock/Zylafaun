@@ -291,21 +291,21 @@
                               Click="FollowsSearch_Click"
                               AutomationProperties.Name="Names follows Search"
                               help:HelpCard.Title="Names and the Search box"
-                              help:HelpCard.Text="**Green check** — the Search box shortens the Names list.&#10;**White X** — it does not."/>
+                              help:HelpCard.Text="**Green check** — the Search box shortens the Names list.&#10;**White X** — the Names list shows only what matches an entry clicked in another list."/>
                 <ToggleButton x:Name="SememesFollowSearch" Grid.Column="1"
                               Style="{StaticResource FollowsSearchToggle}"
                               Visibility="Collapsed"
                               Click="FollowsSearch_Click"
                               AutomationProperties.Name="Sememes follows Search"
                               help:HelpCard.Title="Sememes and the Search box"
-                              help:HelpCard.Text="**Green check** — the Search box shortens the Sememes list.&#10;**White X** — it does not."/>
+                              help:HelpCard.Text="**Green check** — the Search box shortens the Sememes list.&#10;**White X** — the Sememes list shows only what matches an entry clicked in another list."/>
                 <ToggleButton x:Name="AtomsFollowSearch" Grid.Column="2"
                               Style="{StaticResource FollowsSearchToggle}"
                               Visibility="Collapsed"
                               Click="FollowsSearch_Click"
                               AutomationProperties.Name="Atoms follows Search"
                               help:HelpCard.Title="Atoms and the Search box"
-                              help:HelpCard.Text="**Green check** — the Search box shortens the Atoms list.&#10;**White X** — it does not."/>
+                              help:HelpCard.Text="**Green check** — the Search box shortens the Atoms list.&#10;**White X** — the Atoms list shows only what matches an entry clicked in another list."/>
 
                 <ListBox x:Name="AvailableList" Grid.Row="1"
                          Style="{StaticResource StudioListBox}"
