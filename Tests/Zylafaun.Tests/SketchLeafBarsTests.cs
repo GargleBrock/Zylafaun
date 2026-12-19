@@ -211,6 +211,99 @@ namespace Zylafaun.Tests
             Assert.Equal(new int?[] { 60, 67, 64 }, c.Measures.Select(PitchIn));
         }
 
+        /// <summary>
+        /// Found 2026-12-18 at his check of D592 first amendment: Ctrl+Z of a division took the
+        /// section's bars away (asking whether to delete its notes) and left it one empty bar.
+        /// Going back, the section gets back the bars it passed to its first part, notes and all;
+        /// the other part's new bar goes and is kept for Ctrl+Shift+Z.
+        /// </summary>
+        [Fact]
+        public void Going_back_over_a_division_gives_the_section_back_the_bars_it_passed_down()
+        {
+            var (a, b) = (S("A"), S("B"));
+            var form = new FormDefinition { Members = { a, b } };
+            var c = Comp(1);
+            var kept = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<Measure>>();
+            var passedFrom = new System.Collections.Generic.Dictionary<string, string>();
+            SketchLeafBars.Apply(c, form, kept: kept, passedFrom: passedFrom);
+            c.InsertMeasureLike(1, c.Measures[0]);
+            SketchLeafBars.Apply(c, form, kept: kept, passedFrom: passedFrom);   // A: bars 1 and 2
+            Note(c, 1, 60);
+            Note(c, 2, 62);
+            Note(c, 3, 64);
+            Assert.Equal(new[] { a.Id, a.Id, b.Id }, LeafIds(c));
+            var aBars = c.Measures.Take(2).ToList();
+
+            // A divided: its bars go to A1; A2 gets a new bar.
+            var (a1, a2) = (S("A1"), S("A2"));
+            a.Subsections.Add(a1);
+            a.Subsections.Add(a2);
+            SketchLeafBars.Apply(c, form, kept: kept, passedFrom: passedFrom);
+            Assert.Equal(new[] { a1.Id, a1.Id, a2.Id, b.Id }, LeafIds(c));
+
+            // Ctrl+Z: A a leaf again, as the Sketch's undo makes it (new objects, the same ids).
+            form.Members[0] = new FormSection { Id = a.Id, Label = "A" };
+            var plan = SketchLeafBars.Plan(c, form, kept, passedFrom);
+            Assert.False(plan.GoneHoldNotes);
+            var result = SketchLeafBars.Apply(c, form, plan, kept, passedFrom);
+            Assert.Equal(0, result.Added);
+            Assert.Equal(1, result.Removed);                          // A2's new bar
+            Assert.Equal(new[] { a.Id, a.Id, b.Id }, LeafIds(c));
+            Assert.Same(aBars[0], c.Measures[0]);
+            Assert.Same(aBars[1], c.Measures[1]);
+            Assert.Equal(new int?[] { 60, 62, 64 }, c.Measures.Select(PitchIn));
+            Assert.True(kept.ContainsKey(a2.Id));
+
+            // Ctrl+Shift+Z: the division again, A1 with A's bars, A2 with its own bar back.
+            form.Members[0] = a;
+            SketchLeafBars.Apply(c, form, kept: kept, passedFrom: passedFrom);
+            Assert.Equal(new[] { a1.Id, a1.Id, a2.Id, b.Id }, LeafIds(c));
+            Assert.Equal(new int?[] { 60, 62, null, 64 }, c.Measures.Select(PitchIn));
+        }
+
+        [Fact]
+        public void Going_back_over_the_first_division_gives_the_composition_its_bars_back()
+        {
+            var c = Comp(2);
+            Note(c, 1, 60);
+            Note(c, 2, 62);
+            var bars = c.Measures.ToList();
+            var (a, b) = (S("A"), S("B"));
+            var form = new FormDefinition { Members = { a, b } };
+            var kept = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<Measure>>();
+            var passedFrom = new System.Collections.Generic.Dictionary<string, string>();
+            SketchLeafBars.Apply(c, form, kept: kept, passedFrom: passedFrom);
+            Assert.Equal(new[] { a.Id, a.Id, b.Id }, LeafIds(c));
+
+            form.Members.Clear();   // Ctrl+Z
+            var plan = SketchLeafBars.Plan(c, form, kept, passedFrom);
+            Assert.False(plan.GoneHoldNotes);
+            SketchLeafBars.Apply(c, form, plan, kept, passedFrom);
+            Assert.Equal(new string?[] { null, null }, LeafIds(c));
+            Assert.Equal(bars, c.Measures);
+            Assert.Equal(new int?[] { 60, 62 }, c.Measures.Select(PitchIn));
+        }
+
+        [Fact]
+        public void Taking_a_sections_parts_away_by_hand_still_takes_their_bars()
+        {
+            // Not going back (no record given to the plan): the parts' bars go, as before.
+            var a = S("A");
+            var form = new FormDefinition { Members = { a, S("B") } };
+            var c = Comp(1);
+            var passedFrom = new System.Collections.Generic.Dictionary<string, string>();
+            SketchLeafBars.Apply(c, form, passedFrom: passedFrom);
+            Note(c, 1, 60);
+            a.Subsections.Add(S("A1"));
+            a.Subsections.Add(S("A2"));
+            SketchLeafBars.Apply(c, form, passedFrom: passedFrom);
+
+            a.Subsections.Clear();
+            var plan = SketchLeafBars.Plan(c, form);
+            Assert.True(plan.GoneHoldNotes);
+            Assert.Equal(new FormTimelineMember?[] { a }, plan.LeavesWithoutBars);
+        }
+
         [Fact]
         public void Bars_made_in_the_score_join_the_bar_before_them()
         {

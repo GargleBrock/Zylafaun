@@ -13,7 +13,8 @@ namespace Zylafaun.Services.Editing
             List<Measure> gone, List<string> goneLeafIds, List<int> goneWithNotes,
             List<FormTimelineMember?> leavesWithoutBars,
             List<(FormTimelineMember? Leaf, List<Measure> Bars)> groups,
-            bool changes)
+            bool changes,
+            List<(string From, string To)>? passedDown = null)
         {
             Gone = gone;
             GoneLeafIds = goneLeafIds;
@@ -21,7 +22,14 @@ namespace Zylafaun.Services.Editing
             LeavesWithoutBars = leavesWithoutBars;
             Groups = groups;
             ChangesAnything = changes;
+            PassedDown = passedDown ?? new List<(string From, string To)>();
         }
+
+        /// <summary>
+        /// The bars passed down by this change: from a leaf given its first members (by its id) to
+        /// its first new leaf; from the undivided composition (an empty id) to the first leaf.
+        /// </summary>
+        internal IReadOnlyList<(string From, string To)> PassedDown { get; }
 
         /// <summary>The bars whose leaf has left the sketch, in score order: they go with it.</summary>
         public IReadOnlyList<Measure> Gone { get; }
@@ -102,6 +110,11 @@ namespace Zylafaun.Services.Editing
     /// outer bar lines, undone at the deletion, is not brought back, and the result says so.</item>
     /// <item>A bar naming no leaf in a divided composition — made by a push, a re-bar, a paste
     /// past the end — belongs to the leaf of the bar before it.</item>
+    /// <item>Going back (the Sketch's Ctrl+Z, its Cancel): a leaf whose members are taken away
+    /// gets back the bars it passed to its first leaf, everything in them, in place of a new
+    /// empty bar; the undivided composition gets back the bars it passed to its first leaf
+    /// (found 2026-12-18, D592 first amendment: Ctrl+Z of a division took the section's music
+    /// away and left it one empty bar).</item>
     /// </list>
     /// Runs with no window (D78).
     /// </summary>
@@ -113,9 +126,15 @@ namespace Zylafaun.Services.Editing
         /// What keeping <paramref name="composition"/>'s bars in step with <paramref name="form"/>
         /// would do. <paramref name="kept"/> is the store of bars deleted leaves took away (by leaf
         /// id): a leaf of the sketch with bars kept there is a change to make, its bars to give back.
+        /// <paramref name="giveBackPassedBars"/>, given only when the sketch goes back (the Sketch's
+        /// Ctrl+Z, its Cancel), is the record <see cref="Apply"/> keeps of the leaf each leaf's bars
+        /// were passed from (an empty id: the undivided composition): a bar whose leaf has left the
+        /// sketch goes back to the leaf it was passed from when that leaf stands in the sketch
+        /// again as a leaf, or to the composition when it stands undivided again.
         /// </summary>
         public static SketchLeafBarsPlan Plan(Composition composition, FormDefinition form,
-            IReadOnlyDictionary<string, List<Measure>>? kept = null)
+            IReadOnlyDictionary<string, List<Measure>>? kept = null,
+            IReadOnlyDictionary<string, string>? giveBackPassedBars = null)
         {
             if (composition == null) throw new ArgumentNullException(nameof(composition));
             if (form == null) throw new ArgumentNullException(nameof(form));
@@ -128,24 +147,46 @@ namespace Zylafaun.Services.Editing
             var target = new FormTimelineMember?[bars.Count];
             var settled = new bool[bars.Count];
             var gone = new List<Measure>();
+            var passedDown = new List<(string From, string To)>();
+
+            var byId = new Dictionary<string, FormTimelineMember>();
+            foreach (var m in SketchLeaves.AllMembers(form)) byId.TryAdd(m.Id ?? "", m);
+            FormTimelineMember? Find(string? id) => id != null && byId.TryGetValue(id, out var m) ? m : null;
+
+            // Going back: the id the bars of a leaf no longer in the sketch were passed from,
+            // followed through leaves also gone, to one standing in the sketch (or to the
+            // composition, an empty id); null when there is none to give them back to.
+            string? PassedFrom(string id)
+            {
+                if (giveBackPassedBars == null) return null;
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                string at = id;
+                while (seen.Add(at) && giveBackPassedBars.TryGetValue(at, out var earlier))
+                {
+                    if (earlier.Length == 0 || Find(earlier) != null) return earlier;
+                    at = earlier;
+                }
+                return null;
+            }
 
             if (undivided)
             {
                 for (int i = 0; i < bars.Count; i++)
                 {
-                    if (bars[i].SketchLeafId == null) { settled[i] = true; continue; }
+                    var id = bars[i].SketchLeafId;
+                    if (id == null) { settled[i] = true; continue; }
+                    // The first division taken back: the bars come back to the composition.
+                    if (PassedFrom(id) == "") { settled[i] = true; continue; }
                     gone.Add(bars[i]);   // its leaf has left the sketch
                 }
             }
             else
             {
-                var byId = new Dictionary<string, FormTimelineMember>();
-                foreach (var m in SketchLeaves.AllMembers(form)) byId.TryAdd(m.Id ?? "", m);
-                FormTimelineMember? Find(string? id) => id != null && byId.TryGetValue(id, out var m) ? m : null;
-
                 // The composition divided for the first time: no bar names a leaf yet, and
                 // every bar goes to the first leaf.
                 bool firstDivision = bars.All(b => b.SketchLeafId == null);
+                if (firstDivision && bars.Count > 0 && leaves[0] is { } firstLeaf)
+                    passedDown.Add(("", firstLeaf.Id));
                 for (int i = 0; i < bars.Count; i++)
                 {
                     var id = bars[i].SketchLeafId;
@@ -157,8 +198,28 @@ namespace Zylafaun.Services.Editing
                     }
                     if (id == null) continue;   // a bar made in the score: joins the bar before it
                     var member = Find(id);
-                    if (member == null) { gone.Add(bars[i]); continue; }
-                    target[i] = SketchLeaves.IsLeaf(member) ? member : SketchLeaves.FirstLeafOf(member);
+                    if (member == null)
+                    {
+                        // Going back over a division: the bars return to the leaf they came from.
+                        if (PassedFrom(id) is { Length: > 0 } from && Find(from) is { } earlierLeaf
+                            && SketchLeaves.IsLeaf(earlierLeaf))
+                        {
+                            target[i] = earlierLeaf;
+                            settled[i] = true;
+                            continue;
+                        }
+                        gone.Add(bars[i]);
+                        continue;
+                    }
+                    if (SketchLeaves.IsLeaf(member))
+                        target[i] = member;
+                    else
+                    {
+                        // A leaf given its first members: its bars go to its first new leaf.
+                        var first = SketchLeaves.FirstLeafOf(member);
+                        target[i] = first;
+                        if (!passedDown.Contains((id, first.Id))) passedDown.Add((id, first.Id));
+                    }
                     settled[i] = true;
                 }
 
@@ -199,7 +260,7 @@ namespace Zylafaun.Services.Editing
             bool returning = kept != null && leaves.Any(l => l != null && kept.ContainsKey(l.Id));
             bool changes = gone.Count > 0 || withoutBars.Count > 0 || reassigns || reorders || returning;
 
-            return new SketchLeafBarsPlan(gone, goneLeafIds, goneWithNotes, withoutBars, groups, changes);
+            return new SketchLeafBarsPlan(gone, goneLeafIds, goneWithNotes, withoutBars, groups, changes, passedDown);
         }
 
         // ------------------------------------------------------------ the change
@@ -216,14 +277,24 @@ namespace Zylafaun.Services.Editing
         /// no note in it (a bar the program made while it was missing) is taken away, and one
         /// holding notes stays, after them. A bar given back gets a bar for any voice added since.
         /// </para>
+        /// <para>
+        /// With <paramref name="passedFrom"/> given, each passing of bars from a leaf given its
+        /// first members to its first new leaf is recorded there (the new leaf's id to the id it
+        /// came from; an empty id for the undivided composition), for <see cref="Plan"/> to give
+        /// them back when the sketch goes back.
+        /// </para>
         /// </summary>
         public static SketchLeafBarsResult Apply(Composition composition, FormDefinition form, SketchLeafBarsPlan? plan = null,
-            Dictionary<string, List<Measure>>? kept = null)
+            Dictionary<string, List<Measure>>? kept = null,
+            Dictionary<string, string>? passedFrom = null)
         {
             if (composition == null) throw new ArgumentNullException(nameof(composition));
             if (form == null) throw new ArgumentNullException(nameof(form));
             plan ??= Plan(composition, form, kept);
             if (!plan.ChangesAnything) return new SketchLeafBarsResult(0, 0, 0, false);
+
+            if (passedFrom != null)
+                foreach (var (from, to) in plan.PassedDown) passedFrom[to] = from;
 
             var before = composition.Measures.ToList();
             var inScore = new HashSet<Measure>(before, ReferenceEqualityComparer.Instance);

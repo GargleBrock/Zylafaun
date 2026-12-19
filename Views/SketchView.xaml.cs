@@ -637,6 +637,7 @@ namespace Zylafaun.Views
             _sketchHistory.Clear();
             // The kept bars of deleted sections go with the history that could bring them back.
             _barsTakenAway.Clear();
+            _barsPassedFrom.Clear();
             _declinedSketchState = null;
             _sketchStateLastKnown = _customForm == null || _composition == null
                 ? null
@@ -2528,7 +2529,7 @@ namespace Zylafaun.Views
         /// </summary>
         internal void ApplyAssetToMember(FormTimelineMember member, ZyAttribute prototype)
         {
-            if (TrySetKeyFromModeAttribute(member, prototype)) return;
+            if (TrySetKeyFromModeAttribute(member, prototype, offerSections: true)) return;
             var attribute = prototype.Clone();
             member.TimelineAttributes.Add(attribute);
             TraceLogger.LogInspectorEvent("Sketch",
@@ -2543,8 +2544,15 @@ namespace Zylafaun.Views
         /// decides: change it to the attribute's mode, or keep it. True when the drop was taken
         /// as a key (set, or kept at his word); false for an attribute of another sememe, or one
         /// naming no mode the key list knows, which is applied as an attribute.
+        /// <para>
+        /// D592 first amendment (his words 2026-12-18: "it needs two more options: add a Mixolydian
+        /// mode section. Place in existing section."): dropped on a member's block
+        /// (<paramref name="offerSections"/>), the box also offers a NEW SECTION in the attribute's
+        /// mode, its key signature, either right after the member on the same level or inside the
+        /// member at the end of what it holds; the member's own key stands.
+        /// </para>
         /// </summary>
-        private bool TrySetKeyFromModeAttribute(FormTimelineMember? member, ZyAttribute prototype)
+        private bool TrySetKeyFromModeAttribute(FormTimelineMember? member, ZyAttribute prototype, bool offerSections = false)
         {
             if (_customForm is null || prototype.PrimarySymbol != ZySymbol.Mode) return false;
             if (Services.Editing.SketchKeyMirror.KeyOf(prototype) is not { } key) return false;
@@ -2553,14 +2561,34 @@ namespace Zylafaun.Views
             string level = LevelName(member);
             if (standing.Owner is not null && !Services.Editing.SketchKeyMirror.Same(standing.Value, key))
             {
-                int choice = Dialogs.MessageBoxLite.ShowChoices(
-                    $"{level} stands in {standing.Value.Name}, its key signature. The attribute '{prototype.DisplayName}' says {key.Name}. "
-                    + "Two modes cannot stand at one place.",
-                    "Mode and Key Signature", Window.GetWindow(this),
-                    new[] { $"Change the key signature to {key.Name}" }, cancelButtonText: $"Keep {standing.Value.Name}");
-                if (choice != 0)
+                var choices = new List<string> { $"Change the key signature to {key.Name}" };
+                var actions = new List<Action?> { null };
+                if (offerSections && member is FormSection && LevelIndexOf(member) >= 0)
+                {
+                    choices.Add($"Add a {key.Name} section after \"{ContainerLabel(member)}\"");
+                    actions.Add(() => AddModeSection(member, key, prototype, inside: false));
+                }
+                if (offerSections && member is FormSection or FormDivision
+                    && SketchFormOperations.CanAddSection(_customForm, member, FormPickTargetLevel(member)))
+                {
+                    choices.Add($"Place a {key.Name} section inside \"{ContainerLabel(member!)}\"");
+                    actions.Add(() => AddModeSection(member!, key, prototype, inside: true));
+                }
+
+                string message = $"{level} stands in {standing.Value.Name}, its key signature. The attribute '{prototype.DisplayName}' says {key.Name}. "
+                    + "Two modes cannot stand at one place.";
+                int choice = ModeDropAskOverride != null
+                    ? ModeDropAskOverride(message, choices)
+                    : Dialogs.MessageBoxLite.ShowChoices(message, "Mode and Key Signature", Window.GetWindow(this),
+                        choices, cancelButtonText: $"Keep {standing.Value.Name}");
+                if (choice < 0 || choice >= choices.Count)
                 {
                     TraceLogger.LogInspectorEvent("Sketch", $"Asset '{prototype.DisplayName}' not applied to {level}: its key signature {standing.Value.Name} kept.");
+                    return true;
+                }
+                if (actions[choice] is { } addSection)
+                {
+                    addSection();
                     return true;
                 }
             }
@@ -2573,6 +2601,54 @@ namespace Zylafaun.Views
             SignatureChanged();
             MirrorKeysToScore();
             return true;
+        }
+
+        /// <summary>
+        /// Test seam for the box "Mode and Key Signature" (D592 and its first amendment): given the
+        /// message and the choices offered, returns the index of the choice taken, or -1 for Keep.
+        /// Null in the app, where the box asks.
+        /// </summary>
+        internal Func<string, IReadOnlyList<string>, int>? ModeDropAskOverride { get; set; }
+
+        /// <summary>
+        /// D592 first amendment: a new section in <paramref name="key"/>, its own key signature,
+        /// named after the mode ("Mixolydian section"). Not <paramref name="inside"/>: right after
+        /// <paramref name="member"/> on the level shown, with one new empty bar (D544). Inside: at
+        /// the end of what the member holds; a member holding nothing yet is first given an
+        /// unnamed section of its own that keeps its bars, music and all, under its key, so the new
+        /// section takes only a new empty bar after them. The member's own key stands either way.
+        /// </summary>
+        private void AddModeSection(FormTimelineMember member, SketchKeySignature key, ZyAttribute prototype, bool inside)
+        {
+            if (_customForm is null) return;
+            var section = new FormSection { Label = $"{key.ModeName} section", KeySignature = key.Copy() };
+            string where;
+            if (inside)
+            {
+                var children = ChildrenOf(member);
+                if (children is null) return;
+                // The section's own music stays in a first part named for the mode in force there,
+                // the key it goes on following (his check 2026-12-18: an unnamed first part read
+                // as "no labeling and no mode association").
+                if (children.Count == 0)
+                    children.Add(new FormSection { Label = $"{SketchSignatures.KeyAt(_customForm, member).Value.ModeName} section" });
+                children.Add(section);
+                where = $"inside {LevelName(member)}, at its end";
+            }
+            else
+            {
+                int index = LevelIndexOf(member);
+                if (index < 0) return;
+                LevelInsert(index + 1, section);
+                where = $"after {LevelName(member)}";
+            }
+            var others = prototype.Atoms.Where(a => a.Symbol is not ZySymbol.Mode and not ZySymbol.Tonic).Select(a => a.Symbol.ToString()).ToList();
+            TraceLogger.LogInspectorEvent("Sketch",
+                $"Asset '{prototype.DisplayName}' makes a new section '{section.Label}' in {key.Name}, its key signature, {where} (D592 first amendment)."
+                + (others.Count > 0 ? $" Its other atoms ({string.Join(", ", others)}) are not kept." : ""));
+            // The new bar is made as the Sketch is drawn again; its key goes into the score before
+            // the score is redrawn and read back.
+            WithScoreRedrawAfterKeys(SignatureChanged);
         }
 
         private void Timeline_Drop(object sender, DragEventArgs e)
@@ -5463,6 +5539,17 @@ namespace Zylafaun.Views
         // Kept as long as the Sketch's history: until another composition is bound.
         private readonly Dictionary<string, List<Measure>> _barsTakenAway = new();
 
+        // For each leaf given the bars of the leaf it divided, that leaf's id (an empty id: the
+        // undivided composition), so that going back over the division gives the bars back
+        // (found 2026-12-18 at his check of D592 first amendment: Ctrl+Z of "Place a ... section
+        // inside" took the section's six bars of music away and left it one empty bar).
+        // Kept as long as the Sketch's history.
+        private readonly Dictionary<string, string> _barsPassedFrom = new();
+
+        // True while a restore takes the sketch back to an earlier state: the Sketch's Ctrl+Z,
+        // its Cancel (and Ctrl+Shift+Z of a Cancel). Only then do bars passed down go back.
+        private bool _restoreGoesBack;
+
         /// <summary>A test's stand-in for the lost-ties message box, given its text; null shows it.</summary>
         internal Action<string>? LostTiesReportSink { get; set; }
 
@@ -5496,6 +5583,29 @@ namespace Zylafaun.Views
 
         // True when putting the bars in step had the piano roll drawn again.
         private bool _scoreRedrawnInStep;
+
+        // D592 first amendment, found at his check 2026-12-18: while a change that both adds bars
+        // and sets a key is under way, the piano roll's redraw (which has the Sketch read its keys
+        // back from the score) waits until the key is in the score; otherwise a new section read
+        // its empty new bar, found the key before it in force there, and lost its own key.
+        private bool _holdScoreRedraw;
+        private bool _scoreRedrawHeld;
+
+        /// <summary>
+        /// Runs <paramref name="change"/> with the score's redraw held, then writes the Sketch's keys
+        /// into the score, then redraws once: so the keys are read back from a score that holds them.
+        /// </summary>
+        private void WithScoreRedrawAfterKeys(Action change)
+        {
+            bool outer = !_holdScoreRedraw;
+            _holdScoreRedraw = true;
+            try { change(); }
+            finally { if (outer) _holdScoreRedraw = false; }
+            if (!outer) return;
+            bool held = _scoreRedrawHeld;
+            _scoreRedrawHeld = false;
+            if (!MirrorKeysToScore() && held) ScoreWritten?.Invoke(this, EventArgs.Empty);
+        }
 
         // True while SetComposition binds a composition (D551: no word to the piano roll then).
         private bool _bindingComposition;
@@ -5538,7 +5648,8 @@ namespace Zylafaun.Views
             try
             {
                 Models.Sketch.SketchLeaves.MakeIdsUnique(_customForm);
-                var plan = Services.Editing.SketchLeafBars.Plan(_composition, _customForm, _barsTakenAway);
+                var plan = Services.Editing.SketchLeafBars.Plan(_composition, _customForm, _barsTakenAway,
+                    _restoringSketchState && _restoreGoesBack ? _barsPassedFrom : null);
                 if (!plan.ChangesAnything) return true;
 
                 if (plan.GoneHoldNotes)
@@ -5571,7 +5682,7 @@ namespace Zylafaun.Views
                     }
                 }
 
-                var result = Services.Editing.SketchLeafBars.Apply(_composition, _customForm, plan, _barsTakenAway);
+                var result = Services.Editing.SketchLeafBars.Apply(_composition, _customForm, plan, _barsTakenAway, _barsPassedFrom);
                 TraceLogger.LogInspectorEvent("Sketch", "The leaves' bars: " + result.Summary);
                 // The piano roll is drawn again only when bars came, went or moved; a bar only
                 // given its leaf's name looks the same.
@@ -5579,7 +5690,8 @@ namespace Zylafaun.Views
                 {
                     // D551: the roll drawn again puts the section starts in step as it draws.
                     _scoreRedrawnInStep = true;
-                    ScoreWritten?.Invoke(this, EventArgs.Empty);
+                    if (_holdScoreRedraw) _scoreRedrawHeld = true;
+                    else ScoreWritten?.Invoke(this, EventArgs.Empty);
                 }
                 // D544 first amendment, his words: "send up a message box that warns that any
                 // such ties will have been lost in the process when it is restored." After the
@@ -5759,7 +5871,7 @@ namespace Zylafaun.Views
                 string.Equals(before, after, StringComparison.Ordinal)) return;
 
             _sketchHistory.Push("Sketch edit",
-                undo: () => RestoreSketchState(before),
+                undo: () => RestoreSketchState(before, goingBack: true),
                 redo: () => RestoreSketchState(after));
         }
 
@@ -5890,8 +6002,8 @@ namespace Zylafaun.Views
 
             _sketchHistory.Push("Sketch put back by Cancel",
                 undo: () => RestoreSketchState(now),
-                redo: () => RestoreSketchState(accepted));
-            RestoreSketchState(accepted);
+                redo: () => RestoreSketchState(accepted, goingBack: true));
+            RestoreSketchState(accepted, goingBack: true);
             TraceLogger.LogInspectorEvent("Sketch", $"Cancel: the sketch put back as it stood {when}.");
         }
 
@@ -5926,7 +6038,15 @@ namespace Zylafaun.Views
         /// create-only limitation, stated in D199's first amendment).
         /// </para>
         /// </summary>
-        private void RestoreSketchState(string snapshot)
+        private void RestoreSketchState(string snapshot, bool goingBack = false) =>
+            // D589 second amendment: the score holds the restored keys too, an undone or redone key
+            // edit of the Sketch written into the score as the edit itself was; and the bars a
+            // restore brings back or takes away are redrawn only once those keys stand in them.
+            WithScoreRedrawAfterKeys(() => RestoreSketchStateCore(snapshot, goingBack));
+
+        /// <param name="goingBack">True when the state put back is an earlier one (Ctrl+Z, Cancel):
+        /// a section whose members go then gets back the bars it passed to its first one.</param>
+        private void RestoreSketchStateCore(string snapshot, bool goingBack)
         {
             if (_customForm == null || _composition == null) return;
 
@@ -5951,6 +6071,7 @@ namespace Zylafaun.Views
             }
 
             _restoringSketchState = true;
+            _restoreGoesBack = goingBack;
             try
             {
                 if (!Services.Editing.SketchFormSnapshot.RestoreInto(
@@ -6005,10 +6126,8 @@ namespace Zylafaun.Views
             finally
             {
                 _restoringSketchState = false;
+                _restoreGoesBack = false;
             }
-            // D589 second amendment: the score holds the restored keys too. An undone or redone
-            // key edit of the Sketch is written into the score as the edit itself was.
-            MirrorKeysToScore();
         }
 
         /// <summary>
@@ -8176,18 +8295,19 @@ namespace Zylafaun.Views
         /// every pitched staff at the stretch's first bar, as Create Score writes it; the main
         /// window then reloads the roll and tells the marker listeners.
         /// </summary>
-        private void MirrorKeysToScore()
+        private bool MirrorKeysToScore()
         {
             ReturnKeyboardToSketch();
-            if (_composition is null) return;
+            if (_composition is null) return false;
             int written;
             try { written = Services.Editing.SketchKeyMirror.ToScore(_composition); }
             catch (Exception ex)
             {
                 TraceLogger.LogInspectorEvent("Sketch", "Writing the key into the score failed: " + ex.Message);
-                return;
+                return false;
             }
             if (written > 0) ScoreWritten?.Invoke(this, EventArgs.Empty);
+            return written > 0;
         }
 
         /// <summary>The score's key signatures changed and the Sketch's members were read from them

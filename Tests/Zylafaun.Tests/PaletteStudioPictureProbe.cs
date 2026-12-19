@@ -88,24 +88,58 @@ namespace Zylafaun.Tests
                     Pump();
                     Wait(TimeSpan.FromMilliseconds(400));
 
-                    report.AppendLine($"Saved palettes list on opening ({studio.SavedPalettesToggleLabel.Text}):");
-                    foreach (string row in studio.SavedPaletteRowTexts) report.AppendLine("  | " + row);
-                    SavePicture((FrameworkElement)VisualTreeHelper.GetChild(studio, 0), Beside(path, "-saved-system"), 2);
+                    // The Names list on opening (Library Attribute, D258 twelfth
+                    // amendment) and the widest name it holds (D258 thirteenth
+                    // amendment: his report that the list was not wide enough).
+                    SavePicture((FrameworkElement)VisualTreeHelper.GetChild(studio, 0), Beside(path, "-opening"), 2);
+                    {
+                        double widest = 0;
+                        string widestName = "";
+                        double dpi = VisualTreeHelper.GetDpi(studio).PixelsPerDip;
+                        foreach (object item in studio.AvailableList.Items)
+                        {
+                            string text = item.ToString() ?? "";
+                            var formatted = new FormattedText(text, System.Globalization.CultureInfo.CurrentUICulture,
+                                FlowDirection.LeftToRight, new Typeface(studio.AvailableList.FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+                                studio.AvailableList.FontSize, Brushes.White, dpi);
+                            if (formatted.WidthIncludingTrailingWhitespace > widest) { widest = formatted.WidthIncludingTrailingWhitespace; widestName = text; }
+                        }
+                        report.AppendLine($"Names list: {studio.AvailableList.Items.Count} names, list {studio.AvailableList.ActualWidth:0.0} wide; "
+                            + $"widest name \"{widestName}\" {widest:0.0} (a row's text has about 10 less than the list: border, padding, scroll bar)");
+                    }
 
-                    // Open the Local palette from the list, as a double-click does;
-                    // nothing is unsaved yet, so nothing is asked.
-                    var local = studio.SavedPaletteListed(PaletteScope.Local, "Probe local palette");
-                    report.AppendLine($"opened from the list: {(local is not null && studio.OpenSavedPalette(local))}; name box reads \"{studio.NameBox.Text}\"");
+                    // The Palette Selector (D258 thirteenth amendment), on the System
+                    // palettes of this computer, then on the composition's.
+                    var selector = studio.MakeSelector();
+                    selector.WindowStartupLocation = WindowStartupLocation.Manual;
+                    selector.Left = -4000;
+                    selector.Top = -4000;
+                    selector.ShowActivated = false;
+                    selector.Show();
                     Pump();
                     Wait(TimeSpan.FromMilliseconds(300));
-                    report.AppendLine($"Saved palettes list with it open ({studio.SavedPalettesToggleLabel.Text}):");
-                    foreach (string row in studio.SavedPaletteRowTexts) report.AppendLine("  | " + row);
+                    report.AppendLine($"Palette Selector ({selector.TreeToggleLabel.Text}):");
+                    foreach (string row in selector.RowTexts) report.AppendLine("  | " + row);
+                    SavePicture((FrameworkElement)VisualTreeHelper.GetChild(selector, 0), Beside(path, "-selector-system"), 2);
+                    var local = selector.Listed(PaletteScope.Local, "Probe local palette");
+                    Pump();
+                    Wait(TimeSpan.FromMilliseconds(200));
+                    report.AppendLine($"Palette Selector ({selector.TreeToggleLabel.Text}):");
+                    foreach (string row in selector.RowTexts) report.AppendLine("  | " + row);
+                    SavePicture((FrameworkElement)VisualTreeHelper.GetChild(selector, 0), Beside(path, "-selector-local"), 2);
+                    selector.Close();
+
+                    // Open the Local palette, as Open in the selector does; nothing is
+                    // unsaved yet, so nothing is asked.
+                    report.AppendLine($"opened from the selector: {(local is not null && studio.OpenSavedPalette(local))}; name box reads \"{studio.NameBox.Text}\"");
+                    Pump();
+                    Wait(TimeSpan.FromMilliseconds(300));
                     SavePicture((FrameworkElement)VisualTreeHelper.GetChild(studio, 0), Beside(path, "-saved"), 2);
 
                     // Start a New Palette empties the window (nothing unsaved, nothing asked).
                     Click(studio.StartOverButton);
                     Pump();
-                    report.AppendLine($"after Start a New Palette, rows marked open here: {studio.SavedPaletteRowTexts.Count(row => row.Contains("open here"))}");
+                    report.AppendLine($"after Start a New Palette, name box reads \"{studio.NameBox.Text}\"");
 
                     // A System palette refuses a Local attribute with a message box,
                     // which would stand in the way here; the palette goes Local first.

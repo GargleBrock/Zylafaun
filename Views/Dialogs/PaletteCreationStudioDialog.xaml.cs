@@ -83,25 +83,16 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
             {
                 RefreshAll();
             }
-            RefreshSavedPalettes();
         };
 
-        // The Saved palettes list (D258 third amendment) is filled again whenever a
-        // palette is saved or deleted, and whenever this window comes to the front:
-        // a composition opened or closed meanwhile announces nothing to it.
-        PaletteAssetRegistry.Instance.PalettesChanged += SavedPalettesChanged;
-        LocalPalettesChanged += SavedPalettesChanged;
+        // A window come to the front reads the attributes again at the next search:
+        // another window may have changed them and announces nothing here.
         Activated += (_, _) => NoteCameToFront();
 
         // Ctrl+Z and Ctrl+Shift+Z on the palette being built (D258 seventh and eighth
         // amendments); a press on the palette brings the keyboard to the window.
         PreviewKeyDown += Studio_PreviewKeyDown;
         PreviewHost.PreviewMouseDown += PreviewHost_PreviewMouseDown;
-        Closed += (_, _) =>
-        {
-            PaletteAssetRegistry.Instance.PalettesChanged -= SavedPalettesChanged;
-            LocalPalettesChanged -= SavedPalettesChanged;
-        };
     }
 
     /// <summary>
@@ -129,6 +120,10 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
     /// deletion began to raise it too.)
     /// </summary>
     public static event EventHandler? LocalPalettesChanged;
+
+    /// <summary>Raises <see cref="LocalPalettesChanged"/> for a Local palette deleted in the Palette Selector.</summary>
+    internal static void NoteLocalPalettesChanged(object sender) =>
+        LocalPalettesChanged?.Invoke(sender, EventArgs.Empty);
 
     // ── Reopening a saved palette ─────────────────────────────────────────────
 
@@ -314,9 +309,8 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
         // work it replaced was asked about before it went.
         ClearHistory();
 
-        // The Saved palettes list turns to the palette's tree and marks it open here.
-        _savedListTree = copy.Scope;
-        RefreshSavedPalettes();
+        // The Palette Selector opens on this palette's tree next (D258 thirteenth amendment).
+        _selectorTree = copy.Scope;
 
         TraceLogger.LogInspectorEvent("Palettes",
             $"Opened {copy.Scope} palette \"{copy.Name}\" for editing ({copy.Buttons.Count} button(s)).");
@@ -753,7 +747,6 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
             _palette.ButtonHeight = state.Palette.ButtonHeight;
             _savedAs = state.SavedAs;
             _ownEntries = new HashSet<PaletteReference>(state.OwnEntries);
-            RefreshSavedPalettes();
         }
 
         _dirty = true;
@@ -1143,9 +1136,6 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
         _savedAs = null;
         _ownEntries = new HashSet<PaletteReference>();
         _dirty = false;
-
-        // No palette is open here now; after a Save, the one just written is listed.
-        RefreshSavedPalettes();
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
@@ -1171,9 +1161,9 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
         bool saved = _palette.Scope == PaletteScope.Local ? SaveLocal(name) : SaveSystem(name);
         if (!saved) return;
 
-        // The Saved palettes list turns to the tree the palette went to, so it is seen
-        // there (D258 eleventh amendment).
-        _savedListTree = _palette.Scope;
+        // The Palette Selector opens on the tree the palette went to, so it is seen
+        // there at once (D258 thirteenth amendment, as the Saved palettes list did).
+        _selectorTree = _palette.Scope;
 
         TraceLogger.LogInspectorEvent("Palettes",
             $"Saved {_palette.Scope} palette \"{name}\" with {_palette.Buttons.Count} button(s).");
@@ -1281,336 +1271,72 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
         return overwrite;
     }
 
-    // ── The Saved palettes list (D258 third amendment) ────────────────────────
-
-    /// <summary>The teal of the house's lit outline, for the palette open here.</summary>
-    private static readonly System.Windows.Media.Brush OpenHereBrush =
-        Frozen(System.Windows.Media.Color.FromRgb(0x1D, 0xDD, 0xE0));
-
-    private static readonly System.Windows.Media.Brush HeadingBrush =
-        Frozen(System.Windows.Media.Color.FromRgb(0x99, 0x99, 0x99));
-
-    private static readonly System.Windows.Media.Brush NoteBrush =
-        Frozen(System.Windows.Media.Color.FromRgb(0x77, 0x77, 0x77));
-
-    private static System.Windows.Media.Brush Frozen(System.Windows.Media.Color color)
-    {
-        var brush = new System.Windows.Media.SolidColorBrush(color);
-        brush.Freeze();
-        return brush;
-    }
-
-    private void SavedPalettesChanged(object? sender, EventArgs e) =>
-        Dispatcher.BeginInvoke(new Action(RefreshSavedPalettes));
+    // ── Opening a saved palette: the Palette Selector (D258 thirteenth amendment) ──
 
     /// <summary>
-    /// The tree whose saved palettes the list shows (D258 eleventh amendment, his order
-    /// 2026-12-14): System, or Local (the composition open now). The toggle above the
-    /// list switches it; a Save, and a palette opened here, turn it to their tree.
+    /// Open a Saved Palette: the Palette Selector, opened on the tree the System / Local
+    /// button names; the palette chosen there opens here, asking first when the palette
+    /// here is not saved. The Saved palettes list that stood at this window's left from
+    /// 2026-11-28 (D258 third amendment) is the selector's list now (his words
+    /// 2026-12-18: "The names list box isn't wide enough to encompass all the names. We
+    /// need a palette selector dialog.").
     /// </summary>
-    private PaletteScope _savedListTree = PaletteScope.System;
-
-    /// <summary>The tree the Saved palettes list shows now; for the tests.</summary>
-    internal PaletteScope SavedPalettesShown => _savedListTree;
-
-    /// <summary>The toggle's label for the composition's palettes: the composition's title, then ": Palettes".</summary>
-    private string CompositionPalettesLabel(Composition? composition) =>
-        (string.IsNullOrWhiteSpace(composition?.Title) ? "Composition" : composition!.Title.Trim()) + ": Palettes";
-
-    /// <summary>The toggle above the list: the other tree's palettes.</summary>
-    private void SavedPalettesToggle_Click(object sender, RoutedEventArgs e) =>
-        ShowSavedPalettesOf(_savedListTree == PaletteScope.System ? PaletteScope.Local : PaletteScope.System);
-
-    /// <summary>Shows the saved palettes of one tree in the list, as the toggle does. Internal for the tests and the probe.</summary>
-    internal void ShowSavedPalettesOf(PaletteScope tree)
+    private void OpenSavedPaletteButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_savedListTree == tree) return;
-        _savedListTree = tree;
-        SavedPalettesList.SelectedItem = null;
-        RefreshSavedPalettes();
+        var selector = MakeSelector();
+        selector.Owner = this;
+        bool chosen = selector.ShowDialog() == true;
+        _selectorTree = selector.ShownTree;
+        if (chosen && selector.SelectedPalette is { } palette)
+            OpenSavedPalette(palette);
     }
 
     /// <summary>
-    /// Fills the Saved palettes list (his order 2026-11-28: "The Palette Studio needs
-    /// a list of currently defined palettes both local and global") with the palettes
-    /// of the tree the toggle above it names (D258 eleventh amendment): every palette
-    /// in the system palette store, or every palette of the composition open now, by
-    /// name. A row is the palette's name and its button count; the palette open here
-    /// is drawn in teal and marked "open here". The row highlighted before is
-    /// highlighted again when it is still there. The toggle's label is set here too,
-    /// so it follows the composition's title.
+    /// The tree the Palette Selector opens on: that of the palette last opened here or
+    /// saved from here, or the one the selector last showed, whichever came last; System
+    /// at first. So a palette just saved is seen at once in its own tree, as the Saved
+    /// palettes list turned to it (D258 eleventh amendment, choice (b)).
     /// </summary>
-    internal void RefreshSavedPalettes()
-    {
-        var highlighted = (SavedPalettesList.SelectedItem as System.Windows.Controls.ListBoxItem)?.Tag as PaletteDefinition;
-        var composition = OpenComposition;
-
-        bool system = _savedListTree == PaletteScope.System;
-        string label = system ? "System Palettes" : CompositionPalettesLabel(composition);
-        SavedPalettesToggleLabel.Text = label;
-        SavedPalettesToggle.ToolTip = label;
-        SplitBorderToggle.SetState(SavedPalettesToggle,
-            system ? SplitBorderToggleState.Initial : SplitBorderToggleState.Alternate);
-
-        SavedPalettesList.Items.Clear();
-
-        if (system)
-        {
-            var stored = PaletteAssetRegistry.Instance.GetAll();
-            if (stored.Count == 0)
-                SavedPalettesList.Items.Add(NoteRow("none saved"));
-            foreach (var palette in stored)
-                SavedPalettesList.Items.Add(PaletteRow(palette, PaletteScope.System));
-        }
-        else if (composition is null)
-            SavedPalettesList.Items.Add(NoteRow("no composition open"));
-        else if (composition.Palettes.Count == 0)
-            SavedPalettesList.Items.Add(NoteRow("none in this composition"));
-        else
-            foreach (var palette in composition.Palettes.OrderBy(p => p.Name, StringComparer.Ordinal))
-                SavedPalettesList.Items.Add(PaletteRow(palette, PaletteScope.Local));
-
-        if (highlighted is not null)
-        {
-            SavedPalettesList.SelectedItem = SavedPalettesList.Items.OfType<System.Windows.Controls.ListBoxItem>()
-                .FirstOrDefault(row => row.Tag is PaletteDefinition p
-                    && p.Scope == highlighted.Scope
-                    && string.Equals(p.Name, highlighted.Name, StringComparison.Ordinal));
-        }
-    }
+    private PaletteScope _selectorTree = PaletteScope.System;
 
     /// <summary>
-    /// The rows the list holds, as text, for the tests and the probe: "Rhythms (5
-    /// buttons)", "no composition open", … — a palette, or a note.
+    /// The Palette Selector as this window opens it: the open composition, the palette
+    /// open here marked, the tree of <see cref="_selectorTree"/>, and a palette deleted
+    /// there that is open here left here as unsaved work. Internal for the tests and the
+    /// probe, which show it without waiting on it.
     /// </summary>
-    internal IReadOnlyList<string> SavedPaletteRowTexts =>
-        SavedPalettesList.Items.OfType<System.Windows.Controls.ListBoxItem>()
-            .Select(System.Windows.Automation.AutomationProperties.GetName)
-            .ToList();
-
-    /// <summary>A note in place of palettes ("none saved", "no composition open"): text only, never highlighted or opened.</summary>
-    private static System.Windows.Controls.ListBoxItem NoteRow(string text)
+    internal PaletteSelectorDialog MakeSelector()
     {
-        var row = new System.Windows.Controls.ListBoxItem
+        var selector = new PaletteSelectorDialog
         {
-            Content = new TextBlock
-            {
-                Text = text,
-                Foreground = NoteBrush,
-                FontStyle = FontStyles.Italic,
-            },
-            Focusable = false,
-            IsHitTestVisible = false,
+            CompositionProvider = CompositionProvider,
+            OpenElsewhere = _savedAs,
+            ShownTree = _selectorTree,
         };
-        System.Windows.Automation.AutomationProperties.SetName(row, text);
-        return row;
-    }
-
-    private System.Windows.Controls.ListBoxItem PaletteRow(PaletteDefinition palette, PaletteScope tree)
-    {
-        bool openHere = _savedAs is { } open
-            && open.Scope == tree
-            && string.Equals(open.Name, palette.Name, StringComparison.Ordinal);
-
-        int count = palette.Buttons.Count;
-        string right = openHere ? "open here" : $"{count} button{(count == 1 ? "" : "s")}";
-
-        var row = new Grid();
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        var name = new TextBlock
-        {
-            Text = palette.Name,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            TextWrapping = TextWrapping.NoWrap,
-        };
-        var tail = new TextBlock
-        {
-            Text = right,
-            Margin = new Thickness(6, 0, 0, 0),
-            Foreground = openHere ? OpenHereBrush : HeadingBrush,
-        };
-        if (openHere)
-        {
-            name.Foreground = OpenHereBrush;
-            name.FontWeight = FontWeights.SemiBold;
-            tail.FontWeight = FontWeights.SemiBold;
-        }
-        Grid.SetColumn(tail, 1);
-        row.Children.Add(name);
-        row.Children.Add(tail);
-
-        // The palette as the list was filled; a double-click reopens it by this,
-        // and the window takes a copy (LoadPalette).
-        var stored = palette.Clone();
-        stored.Scope = tree;
-        var item = new System.Windows.Controls.ListBoxItem
-        {
-            Content = row,
-            Tag = stored,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-        };
-        System.Windows.Automation.AutomationProperties.SetName(item, $"{palette.Name} ({right})");
-        return item;
+        selector.PaletteDeleted += (_, deleted) => NotePaletteDeleted(deleted);
+        return selector;
     }
 
     /// <summary>
-    /// A double-click on a saved palette opens it here for editing, as the Assets
-    /// panel's double-click does, asking first when the palette here is not saved.
-    /// A double-click on a heading or a note does nothing.
+    /// A palette was deleted in the Palette Selector. When it is the one open here, it
+    /// stays here as a palette not saved, so Save would write it again (D258 fourth
+    /// amendment).
     /// </summary>
-    private void SavedPalettesList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void NotePaletteDeleted(PaletteDefinition deleted)
     {
-        if (e.OriginalSource is not DependencyObject source) return;
-        var row = ItemsControl.ContainerFromElement(SavedPalettesList, source) as System.Windows.Controls.ListBoxItem;
-        if (row?.Tag is not PaletteDefinition palette) return;
-
-        OpenSavedPalette(palette);
-    }
-
-    /// <summary>
-    /// The Delete key on a highlighted palette deletes it, after the warning box (his
-    /// order 2026-11-28, D258 fourth amendment: "We need to be able to delete palettes
-    /// in the palette list by using the delete button"). A heading or a note cannot be
-    /// highlighted, so nothing else answers to the key.
-    /// </summary>
-    private void SavedPalettesList_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-        if (e.Key != System.Windows.Input.Key.Delete) return;
-        if ((SavedPalettesList.SelectedItem as System.Windows.Controls.ListBoxItem)?.Tag is not PaletteDefinition palette) return;
-
-        e.Handled = true;
-        DeleteSavedPalette(palette);
-    }
-
-    /// <summary>
-    /// The stern warning a deletion asks through (his words 2026-11-28: "the local
-    /// needs a standard warning box. The local and the global palettes deletion
-    /// warning box need a stern warning"): the house deletion warning box, magenta,
-    /// naming the palette, its tree, what goes and that it cannot be undone. Set by a
-    /// test to answer without a window.
-    /// </summary>
-    internal Func<string, bool>? ConfirmDeletionOverride { get; set; }
-
-    /// <summary>The warning's text for a palette, as the box shows it.</summary>
-    internal string DeletionWarning(PaletteDefinition palette)
-    {
-        int count = palette.Buttons.Count;
-        string buttons = $"{count} button{(count == 1 ? "" : "s")}";
-        bool openHere = _savedAs is { } open
-            && open.Scope == palette.Scope
-            && string.Equals(open.Name, palette.Name, StringComparison.Ordinal);
-
-        string text = palette.Scope == PaletteScope.System
-            ? $"DELETE the System palette \"{palette.Name}\" ({buttons})?\n\n" +
-              "It is removed from the system palette store on this computer at once, " +
-              "and no composition will have it again.\n\n" +
-              "THIS CANNOT BE UNDONE. There is no Undo, and nothing keeps a copy."
-            : $"DELETE the Local palette \"{palette.Name}\" ({buttons}) from this composition?\n\n" +
-              "It is removed from the open composition at once, and from the composition's " +
-              "file the next time the composition is saved.\n\n" +
-              "THIS CANNOT BE UNDONE. There is no Undo; only closing the composition " +
-              "without saving it would bring the palette back.";
-
-        text += "\n\nThe assets and attributes its buttons stood for are not touched.";
-        if (openHere)
-            text += "\n\nIt is open in this window: what stands here stays, as a palette " +
-                    "not saved, and Save would write it again.";
-        return text;
-    }
-
-    /// <summary>
-    /// Deletes a palette of the Saved palettes list from its tree, after the warning
-    /// box; only the box's Delete button deletes. A System palette goes from the
-    /// system palette store, a Local one from the open composition, which then counts
-    /// as changed. A palette deleted while open here stays here as unsaved work.
-    /// Returns true when it was deleted.
-    /// </summary>
-    internal bool DeleteSavedPalette(PaletteDefinition palette)
-    {
-        string warning = DeletionWarning(palette);
-        bool confirmed = ConfirmDeletionOverride?.Invoke(warning)
-            ?? MessageBoxLite.ShowConfirmOverride(
-                warning,
-                palette.Scope == PaletteScope.System ? "Delete a System Palette" : "Delete a Local Palette",
-                this,
-                overrideButtonText: "Delete",
-                cancelButtonText: "Cancel",
-                mode: MessageBoxLiteMode.DeletionWarning);
-        if (!confirmed) return false;
-
-        bool deleted;
-        if (palette.Scope == PaletteScope.System)
-        {
-            deleted = PaletteAssetRegistry.Instance.Delete(palette.Name);
-        }
-        else
-        {
-            var composition = OpenComposition;
-            int index = composition?.Palettes.FindIndex(p => string.Equals(p.Name, palette.Name, StringComparison.Ordinal)) ?? -1;
-            deleted = index >= 0;
-            if (deleted)
-            {
-                composition!.Palettes.RemoveAt(index);
-                composition.NotePalettesChanged();
-                LocalPalettesChanged?.Invoke(this, EventArgs.Empty);
-            }
-        }
-
-        if (!deleted)
-        {
-            MessageBoxLite.Show(
-                $"\"{palette.Name}\" was not found in its tree, so nothing was deleted. The list is filled again.",
-                "Palette Creation Studio", this);
-            RefreshSavedPalettes();
-            return false;
-        }
-
-        TraceLogger.LogInspectorEvent("Palettes",
-            $"Deleted {palette.Scope} palette \"{palette.Name}\" from the Saved palettes list.");
-
-        // The palette open here, if it was this one, is now a palette not saved.
-        if (_savedAs is { } open && open.Scope == palette.Scope
-            && string.Equals(open.Name, palette.Name, StringComparison.Ordinal))
+        if (_savedAs is { } open && open.Scope == deleted.Scope
+            && string.Equals(open.Name, deleted.Name, StringComparison.Ordinal))
         {
             _savedAs = null;
             _dirty = true;
         }
-
-        RefreshSavedPalettes();
-        return true;
     }
 
-    /// <summary>Highlights a palette of the list by its tree and name, as a click does, the list turned to that tree first; for the tests and the probe.</summary>
-    internal bool HighlightSavedPalette(PaletteScope tree, string name)
-    {
-        ShowSavedPalettesOf(tree);
-        var row = SavedPalettesList.Items.OfType<System.Windows.Controls.ListBoxItem>()
-            .FirstOrDefault(r => r.Tag is PaletteDefinition p && p.Scope == tree
-                && string.Equals(p.Name, name, StringComparison.Ordinal));
-        SavedPalettesList.SelectedItem = row;
-        return row is not null;
-    }
-
-    /// <summary>Opens a palette of the Saved palettes list here, asking first when the palette here is not saved.</summary>
+    /// <summary>Opens a saved palette here, asking first when the palette here is not saved.</summary>
     internal bool OpenSavedPalette(PaletteDefinition palette)
     {
         if (!MayDiscardWorkFor(palette)) return false;
         return LoadPalette(palette);
-    }
-
-    /// <summary>
-    /// The palette a row of the Saved palettes list stands for, by its name and tree,
-    /// the list turned to that tree first, as the toggle above it does; null when none
-    /// is listed. For the tests and the probe.
-    /// </summary>
-    internal PaletteDefinition? SavedPaletteListed(PaletteScope tree, string name)
-    {
-        ShowSavedPalettesOf(tree);
-        return SavedPalettesList.Items.OfType<System.Windows.Controls.ListBoxItem>()
-            .Select(row => row.Tag as PaletteDefinition)
-            .FirstOrDefault(p => p is not null && p.Scope == tree && string.Equals(p.Name, name, StringComparison.Ordinal));
     }
 
     // ── Filling the lists and the preview ─────────────────────────────────────
@@ -1856,7 +1582,6 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
     /// <summary>The window has come to the front. Internal for the tests, whose windows never do.</summary>
     internal void NoteCameToFront()
     {
-        RefreshSavedPalettes();
         _availableMayBeOld = true;
     }
 

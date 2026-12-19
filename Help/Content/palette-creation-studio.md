@@ -176,7 +176,7 @@ names the button in the way.
    comes back whole: name, tree, button height and every button. The button height
    and the name are not taken back (the name box takes back its own typing), nor an
    attribute changed in the editor, which lives in its own tree, nor a saved palette
-   deleted from the list on the left. Saving the palette, or opening another one
+   deleted in the Palette Selector. Saving the palette, or opening another one
    here, ends the history.
    A button showing a name is as wide as the name, in 12-point text, with six pixels
    between the name and the outline at either side; only a name wider than the
@@ -217,20 +217,23 @@ palette behaves like a fixed one outside this window.
 
 ## Where saved palettes show, and reopening one
 
-The **Saved palettes** list at the left of the studio shows the palettes saved so
-far, one kind at a time. Click the button above it to choose which:
-**System Palettes**, the palettes in the system palette store, or the open
-composition's palettes, the button then reading the composition's title followed by
-**: Palettes** (with no composition open, the list says so). After **Save**, and
-when a palette is opened in the studio, the list shows that palette's kind. Each row gives
-the palette's name and how many buttons it holds. The palette open in the studio, the
-one loaded there for editing, is drawn in teal and marked **open here**. A palette
-begun in the studio and not yet saved is not listed until Save writes it. A
-double-click on a row opens that palette in the studio, exactly as a double-click in
-the Assets panel does (below). The list fills itself again whenever a palette is saved
-or deleted and whenever the studio is brought to the front.
+To open a saved palette in the studio:
 
-**Deleting a palette.** Highlight it in the Saved palettes list with one click, then
+1. Click **Open a Saved Palette**, at the bottom of the studio. The **Palette
+   Selector** opens.
+2. Choose the palettes to see with the button at the top of the selector:
+   **System Palettes**, or the open composition's palettes (the button then reads the
+   composition's title followed by **: Palettes**). After a palette is saved or
+   opened, the selector opens on that palette's side.
+3. Find the palette under the heading of its kind: Rhythm, Rhythmic Cells, Cadence
+   and so on. A palette holding buttons of more than one kind is under **Mixed**.
+4. Double-click the palette, or click it once and click **Open**. If the studio
+   holds a palette that is not saved, a message asks first.
+
+The palette open in the studio is drawn in teal in the selector and marked **open in
+the studio**. **Cancel** closes the selector and opens nothing.
+
+**Deleting a palette.** In the Palette Selector, click the palette once, then
 press the **Delete** key on the keyboard. A warning box names the palette and its tree
 and says plainly that this cannot be undone; nothing is deleted unless **Delete** is
 clicked there. A **System** palette goes from the system palette store at once, for
@@ -245,8 +248,8 @@ in the **System Assets** pane, a Local palette in the **Composition Assets** pan
 its composition is open. The line under the name says how many buttons the palette
 holds, the button height, and whether it is user extensible.
 
-To reopen one here, double-click it in the Saved palettes list or in either pane of the
-Assets panel, or highlight it in a pane and click that pane's **Edit** button. The studio opens holding the palette — its name, its tree, its
+A palette also opens here from either pane of the Assets panel: double-click it, or
+highlight it in a pane and click that pane's **Edit** button. The studio opens holding the palette — its name, its tree, its
 button height, its extensibility mark and every button — and the saved palette is not
 touched until **Save** writes it back. If the studio is already open with a palette
 that is not saved, a message asks whether to discard that work or keep it.

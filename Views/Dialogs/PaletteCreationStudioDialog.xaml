@@ -136,27 +136,9 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Which saved palettes the list below shows (D258 eleventh amendment, his
-                 order 2026-12-14: "Place a toggle above the list box that holds the
-                 system palettes and local palettes. The toggle should read "System
-                 Palettes" and the other state, <Name of loaded composition: >
-                 "Palettes.""). A two-path button (D46): System Palettes the starting
-                 state, top edge lit; the open composition's palettes the alternate,
-                 bottom edge lit. As wide as the list, standing straight above it; a
-                 long composition name is cut short with "…" and given whole in the
-                 tooltip. Its label is set from code. -->
-            <Button x:Name="SavedPalettesToggle" Grid.Column="0"
-                    Width="200" Height="22" Margin="0,0,8,0" FontSize="11"
-                    HorizontalAlignment="Left"
-                    Style="{StaticResource SplitBorderToggleButton}"
-                    controls:SplitBorderToggle.State="Initial"
-                    Click="SavedPalettesToggle_Click"
-                    help:HelpCard.Title="System Palettes / Composition Palettes"
-                    help:HelpCard.Text="Which saved palettes the list below shows: the System palettes, for every composition, or the palettes of the composition open now.">
-                <TextBlock x:Name="SavedPalettesToggleLabel" Text="System Palettes"
-                           TextTrimming="CharacterEllipsis" Margin="6,0"/>
-            </Button>
-
+            <!-- The System Palettes / composition toggle that stood here at the left
+                 (D258 eleventh amendment) went with the Saved palettes list into the
+                 Palette Selector (D258 thirteenth amendment, 2026-12-18). -->
             <Grid Grid.Column="2" Width="180" Margin="8,0,0,0">
                 <StackPanel x:Name="CandidateTypeLane" Orientation="Horizontal" HorizontalAlignment="Left">
                     <TextBlock Text="Available" Style="{StaticResource StudioLabel}" Margin="0,0,6,0"/>
@@ -215,29 +197,18 @@
              directly above it. -->
         <Grid Grid.Row="1" Margin="0,0,0,8">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <!-- The Saved palettes list (his order 2026-11-28, D258 third amendment:
-                 "The Palette Studio needs a list of currently defined palettes both
-                 local and global"); the palette open here is drawn in teal. Since D258
-                 eleventh amendment (2026-12-14) it shows one tree at a time, the one
-                 the toggle above names: every System palette, or every palette of the
-                 open composition; until then both, under a heading each. Filled from
-                 code. -->
-            <ListBox x:Name="SavedPalettesList" Grid.Column="0" Width="200" Margin="0,0,8,0"
-                     Style="{StaticResource StudioListBox}"
-                     SelectionMode="Single"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     MouseDoubleClick="SavedPalettesList_MouseDoubleClick"
-                     PreviewKeyDown="SavedPalettesList_PreviewKeyDown"
-                     help:HelpCard.Title="Saved palettes"
-                     help:HelpCard.Text="The saved palettes the button above names.&#10;&#10;Double-click a palette to open it here. The Delete key deletes the highlighted palette; the things its buttons stand for are not touched."/>
+            <!-- The Saved palettes list that stood at the left of this lane, 200 wide
+                 (D258 third amendment, 2026-11-28), is the Palette Selector's list now
+                 (D258 thirteenth amendment, his words 2026-12-18: "The names list box
+                 isn't wide enough to encompass all the names. We need a palette
+                 selector dialog."); the lists below took its room. -->
 
-            <!-- The lists of what can go on the palette, 150 high like the Saved
-                 palettes list. For every type but Library Attribute the Available
+            <!-- The lists of what can go on the palette, 150 high. For every type but
+                 Library Attribute the Available
                  list alone fills the area. For Library Attribute (D538 third
                  amendment, his order 2026-12-14: "the name, simim, and atom tags that
                  come closest to alphabetically matching what the user is typing
@@ -245,7 +216,7 @@
                  side, each under its heading: the Available list as the list of
                  names, the Sememe tags, the atom tags. The headings and the two tag
                  lists are collapsed for the other types and take no room. -->
-            <Grid x:Name="AvailableArea" Grid.Column="1" Height="150">
+            <Grid x:Name="AvailableArea" Grid.Column="0" Height="150">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -314,7 +285,7 @@
                  change width as previews come and go. The Available label and its
                  type drop list stood at this column's top until D258 tenth amendment
                  (2026-12-14) moved them straight up into the top lane. -->
-            <Grid Grid.Column="2" Margin="8,0,0,0" Width="180"
+            <Grid Grid.Column="1" Margin="8,0,0,0" Width="180"
                   Height="{Binding ActualHeight, ElementName=AvailableArea}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -468,6 +439,14 @@
                 Background="#FF1E1E1E"
                 BorderBrush="#FF555555" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <!-- Opens the Palette Selector, where a saved palette is chosen to open here
+                 (D258 thirteenth amendment); beside Start a New Palette, the other way
+                 of putting something new in this window. -->
+            <Button x:Name="OpenSavedPaletteButton" Content="Open a Saved Palette" Width="140" Margin="0,0,8,0"
+                    Style="{StaticResource DarkActionButton}"
+                    Click="OpenSavedPaletteButton_Click"
+                    help:HelpCard.Title="Open a Saved Palette"
+                    help:HelpCard.Text="Opens the Palette Selector, to choose a saved palette to open here or to delete one."/>
             <Button x:Name="StartOverButton" Content="Start a New Palette" Width="130" Margin="0,0,8,0"
                     Style="{StaticResource DarkActionButton}"
                     Click="StartOverButton_Click"

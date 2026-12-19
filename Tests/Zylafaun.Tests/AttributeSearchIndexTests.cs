@@ -672,7 +672,7 @@ public class AttributeSearchIndexTests
                 double laneMiddle = At(studio.CandidateTypeLane, studio).Y + studio.CandidateTypeLane.ActualHeight / 2;
                 double nameMiddle = At(studio.NameBox, studio).Y + studio.NameBox.ActualHeight / 2;
                 Assert.Equal(nameMiddle, laneMiddle, 3);
-                Assert.True(laneMiddle < At(studio.SavedPalettesList, studio).Y);
+                Assert.True(laneMiddle < At(studio.AvailableArea, studio).Y);
 
                 // The palette's own properties end against that column: the standard 8 before it.
                 double propertiesEnd = At(studio.ExtensibleToggle, studio).X + studio.ExtensibleToggle.ActualWidth;

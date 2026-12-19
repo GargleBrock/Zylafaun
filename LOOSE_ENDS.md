@@ -320,7 +320,28 @@ what matters to ISSUES.md/memory and delete the row.
    again: D Dorian is written. (6) to (9) CONFIRMED by him 2026-12-17 20:27 on the 19:42 build
    (it holds D592). He has no palettes: (10) is done with a Mode attribute made in the Sketch
    ("Add Asset", symbol Mode, value Mixolydian, "Add attribute to Composition") and its button
-   on the Sketch's palette row dragged onto the block. Remove this row when he has confirmed them.
+   on the Sketch's palette row dragged onto the block (the button at the bar's foot reads "Add
+   attribute to Palette", not "to Composition"; the row is just under "Inventio", top left, and
+   the button shows the sememe, "Mode 0"). (10) CONFIRMED by him 2026-12-18 (the box
+   came up), with his order for two more choices in it: D592 FIRST AMENDMENT (built 2026-12-18):
+   (13) the same drop on the "Dorian section" block now offers four: Change, "Add a G Mixolydian
+   section after "Dorian section"", "Place a G Mixolydian section inside "Dorian section"", Keep;
+   take Add: a "Mixolydian section" stands between the two sections, the notation shows G
+   Mixolydian at measure 7 on a new empty bar, E Phrygian at measure 8. Ctrl+Z takes it back.
+   (14) The same drop, take Place: "Dorian section" now holds an unnamed section (measures 1 to
+   6, the melody) and a "Mixolydian section" (measure 7, new and empty); double-click "Dorian
+   section" to see them; the notation as in (13). At his try of (14) (2026-12-18) the first part
+   showed no name and no mode, and Ctrl+Z after Place took measures 1 to 6 and their melody
+   away; both mended the same day (D592 first amendment). (14) AGAIN, on file 01 as saved (not
+   a copy that lost its melody): take Place; double-click "Dorian section": its first part is
+   named "Dorian section" (it shows no key of its own: it follows the Dorian section's D Dorian),
+   then "Mixolydian section" with G Mixolydian. SEEN by him 2026-12-18 afternoon as written; he
+   noted that this first part has no gold key line where every other section has one (D487
+   first amendment: a block that follows shows none); whether a followed key shows is put to
+   him. (15) Ctrl+Z: no question about deleting notes;
+   "Dorian section" is one section again, measures 1 to 6 with their melody, 12 measures in
+   all. Ctrl+Shift+Z: the two parts again, the melody in the first. Remove this row when he has
+   confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
@@ -4105,6 +4126,13 @@ what matters to ISSUES.md/memory and delete the row.
    yet (D533 second amendment, choice (f)). AUDITION: steps 127a to 134c, and step 58,
    of `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his
    word.
+
+0pal24. **The Palette Selector: the saved palettes in a window of their own, under a
+   heading for each kind; the studio's Names list wider** (built 2026-12-18 morning,
+   branch wip/asset-palette-manager; his words that morning, D258 thirteenth
+   amendment). Verified by tests and pictures drawn off screen; NOT tried in the
+   running app. AUDITION: steps 135a to 141 of
+   `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
 
 0gu. **The attribute editor's Type drop list; the Name moved to the top of the symbol
    column** (built 2026-10-23 evening, branch wip/asset-palette-manager; his order that
