@@ -64,7 +64,27 @@ namespace Zylafaun.Views.Controls
 
         private static void OnTitleTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            ((DropdownBar)d).UpdateTitleInlines();
+            var bar = (DropdownBar)d;
+            if (e.Property == TitleProperty && !bar._settingTitleParts) bar._coloredPart = null;
+            bar.UpdateTitleInlines();
+        }
+
+        // The stretch of the title SetTitle drew in a color of its own; null when there is none.
+        private (int Start, int Length, Brush Brush)? _coloredPart;
+        private bool _settingTitleParts;
+
+        /// <summary>
+        /// Sets the title in three parts, the middle one in <paramref name="brush"/>: the name of
+        /// what the bar is standing on, wherever else in the title the same words occur.
+        /// <see cref="Title"/> reads the three joined; setting it directly ends the coloring.
+        /// </summary>
+        public void SetTitle(string before, string colored, string after, Brush brush)
+        {
+            _coloredPart = colored.Length == 0 ? null : (before.Length, colored.Length, brush);
+            _settingTitleParts = true;
+            try { Title = before + colored + after; }
+            finally { _settingTitleParts = false; }
+            UpdateTitleInlines();   // the same words may have been split elsewhere
         }
 
         /// <summary>
@@ -77,6 +97,14 @@ namespace Zylafaun.Views.Controls
             inlines.Clear();
             string title = Title ?? string.Empty;
             string word = TitleHighlightWord ?? string.Empty;
+
+            if (_coloredPart is { } part && part.Start + part.Length <= title.Length)
+            {
+                inlines.Add(new System.Windows.Documents.Run(title.Substring(0, part.Start)));
+                inlines.Add(new System.Windows.Documents.Run(title.Substring(part.Start, part.Length)) { Foreground = part.Brush });
+                inlines.Add(new System.Windows.Documents.Run(title.Substring(part.Start + part.Length)));
+                return;
+            }
 
             if (word.Length == 0)
             {

@@ -213,7 +213,7 @@ namespace Zylafaun.Views
         private Diagnostics.PlaybackFrameBreakdown? _frameBreakdown;   // what the UI thread did between frames (2026-12-08)
         private double _perfWorstScrollMs, _perfWorstPlayheadMs;      // the slowest handler run, split: scroll and read-outs / playhead and cursor
 
-        private class PlaybackNote { public int Pitch { get; init; } public int Channel { get; init; } public long Start { get; init; } public long End { get; init; } public int Velocity { get; init; } public ProgenitorLink? ProgenitorLink { get; init; } public Services.Playback.AftertouchCurveSnapshot? Curve { get; init; } }
+        private class PlaybackNote { public int Pitch { get; init; } public int Channel { get; init; } public long Start { get; init; } public long End { get; init; } public int Velocity { get; init; } public ProgenitorLink? ProgenitorLink { get; init; } public Services.Playback.AftertouchCurveSnapshot? Curve { get; init; } public ChannelAftertouch Aftertouch { get; init; } = ChannelAftertouch.Default; }
 
         /// <summary>SoundfontPlayer obtained from the ViewModel (shared app-level instance).</summary>
         private SoundfontPlayer? SfPlayer => VM?.SoundfontPlayer;
@@ -5101,7 +5101,11 @@ namespace Zylafaun.Views
                     // The aftertouch curve is copied out of the note here, on the UI
                     // thread, so the scheduler thread never reads a live model object
                     // (D136). Null for a note carrying no anchors, which is most of them.
-                    Curve = Services.Playback.AftertouchCurveSnapshot.FromNote(note, System.Math.Clamp(vel, 1, 127))
+                    Curve = Services.Playback.AftertouchCurveSnapshot.FromNote(note, System.Math.Clamp(vel, 1, 127)),
+                    // How the note's channel sends its aftertouch over MIDI out (D281 tenth
+                    // amendment). An asset workspace's channels have no such setting.
+                    Aftertouch = (workspace ? null : _composition?.GetChannelMetadata(note.Channel)?.Aftertouch)
+                        ?? ChannelAftertouch.Default
                 });
             }
             _playbackNotes.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Pitch.CompareTo(b.Pitch));
@@ -6282,7 +6286,7 @@ namespace Zylafaun.Views
             for (int i = 0; i < _playbackNotes.Count; i++)
             {
                 var n = _playbackNotes[i];
-                events[i] = new Services.Playback.PlaybackNoteScheduler.NoteEvent(n.Pitch, n.Channel, n.Velocity, n.Start, n.End, n.Curve);
+                events[i] = new Services.Playback.PlaybackNoteScheduler.NoteEvent(n.Pitch, n.Channel, n.Velocity, n.Start, n.End, n.Curve, n.Aftertouch);
             }
 
             long end;
@@ -8266,8 +8270,8 @@ namespace Zylafaun.Views
                             n.MidiNoteNum, n.EffectiveVelocity, n.Channel,
                             n.AbsoluteStartTime, n.MetricChronons!.Value)
                         {
-                            // The note's aftertouch curve exports as polyphonic key
-                            // pressure (D136), so the file sounds as the app does.
+                            // The note's aftertouch curve. The exporter writes it as the
+                            // message its channel is set to (D136, D281 tenth amendment).
                             AftertouchAnchors = n.AftertouchAnchors.Count > 0 ? n.AftertouchAnchors.ToList() : null,
                             AftertouchSegmentKinds = n.AftertouchAnchors.Count > 0 ? n.GetAftertouchSegmentKinds().ToList() : null
                         });
@@ -8321,8 +8325,8 @@ namespace Zylafaun.Views
                             n.MidiNoteNum, n.EffectiveVelocity, n.Channel,
                             n.AbsoluteStartTime, n.MetricChronons!.Value)
                         {
-                            // The note's aftertouch curve exports as polyphonic key
-                            // pressure (D136), so the file sounds as the app does.
+                            // The note's aftertouch curve. The exporter writes it as the
+                            // message its channel is set to (D136, D281 tenth amendment).
                             AftertouchAnchors = n.AftertouchAnchors.Count > 0 ? n.AftertouchAnchors.ToList() : null,
                             AftertouchSegmentKinds = n.AftertouchAnchors.Count > 0 ? n.GetAftertouchSegmentKinds().ToList() : null
                         });
@@ -8346,9 +8350,7 @@ namespace Zylafaun.Views
                 notes.Sort((a, b) => a.AbsoluteStartChronons.CompareTo(b.AbsoluteStartChronons));
 
                 var dialog = new MidiExportDialog(
-                    notes, tempo, sourceLabel,
-                    VM.Composition?.VelocityCeiling ?? Services.Playback.AftertouchLevels.DefaultVelocityCeiling,
-                    layout)
+                    notes, tempo, sourceLabel, layout)
                 {
                     Owner = Window.GetWindow(this)
                 };

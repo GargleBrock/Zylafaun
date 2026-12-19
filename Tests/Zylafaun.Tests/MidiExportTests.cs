@@ -59,7 +59,7 @@ namespace Zylafaun.Tests
             string path = TempPath();
             try
             {
-                Assert.Equal(2, MidiExporter.Export(path, notes, 100, 100, layout));
+                Assert.Equal(2, MidiExporter.Export(path, notes, 100, layout));
                 var file = new MidiFile(path, strictChecking: true);
                 Assert.Equal(1, file.FileFormat);
                 Assert.Equal(3, file.Tracks);
@@ -104,7 +104,7 @@ namespace Zylafaun.Tests
             string path = TempPath();
             try
             {
-                MidiExporter.Export(path, notes, 100, 100, layout);
+                MidiExporter.Export(path, notes, 100, layout);
                 var result = MidiFileImporter.Import(path);
                 var comp = result.Composition;
 

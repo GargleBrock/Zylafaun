@@ -24,7 +24,8 @@ public class HeldDissonancesTests
 
     private static readonly SonorityProfile Without = new(
         HeldDissonanceAgainstOneNoteNameRefused: false, HeldDissonanceOthersOnOnePitchRefusedShare: 0,
-        HeldDissonanceStraightBackRefused: false, EveryVoiceOnOneNoteNameRefused: false, HeldDissonanceDoubledRefused: false);
+        HeldDissonanceStraightBackRefused: false, EveryVoiceOnOneNoteNameRefused: false, HeldDissonanceDoubledRefused: false,
+        RestruckDissonanceResolutionSoundingRefused: false, RestruckDissonanceUnderAMinimRefused: false);
 
     // As shipped the rule on one pitch holds in 95 bars of 100; here in every bar.
     private static readonly SonorityProfile InEveryBar = new(HeldDissonanceOthersOnOnePitchRefusedShare: 1);
@@ -54,7 +55,8 @@ public class HeldDissonancesTests
 
     /// <summary>The faults of a piece, by rule: 1 one note name, 2 one pitch, 3 straight back,
     /// 4 every voice on one note name, 5 another voice on the held note's own name where it is
-    /// dissonant with the lowest voice.</summary>
+    /// dissonant with the lowest voice; of a dissonance struck again, 6 another
+    /// voice already sounds the note it falls to, 7 it lasts less than a minim.</summary>
     private static int[] Faults(JointVoiceSearchSuccess r, List<string>? places = null)
     {
         var voices = r.Voices.Select(v =>
@@ -64,7 +66,7 @@ public class HeldDissonancesTests
             return list;
         }).ToList();
         Note? At(int v, long t) => voices[v].FirstOrDefault(n => n.Start <= t && n.End > t);
-        var faults = new int[5];
+        var faults = new int[7];
         long end = voices.Max(v => v[^1].End);
         for (long t = W; t < end - W; t += W)
         {
@@ -75,8 +77,17 @@ public class HeldDissonancesTests
             int lowest = sounding.Min(n => n.Pitch);
             for (int v = 0; v < voices.Count; v++)
             {
-                if (now[v] is not { } held || held.Start >= t) continue;
+                if (now[v] is not { } held) continue;
                 int i = voices[v].IndexOf(held);
+                if (held.Start == t && i > 0 && voices[v][i - 1].End == t && voices[v][i - 1].Pitch == held.Pitch && i + 1 < voices[v].Count
+                    && voices[v][i + 1].Start == held.End && held.Pitch - voices[v][i + 1].Pitch is 1 or 2
+                    && ((held.Pitch != lowest && Dissonant(held.Pitch, lowest, lowest))
+                        || now.Where((n, w) => w != v && n is not null).Any(n => n!.Start == t && Dissonant(n.Pitch, held.Pitch, lowest))))
+                {
+                    if (now.Where((n, w) => w != v && n is not null).Any(n => n!.Pitch % 12 == voices[v][i + 1].Pitch % 12)) faults[5]++;
+                    if (held.End - held.Start < W / 2) faults[6]++;
+                }
+                if (held.Start >= t) continue;
                 if (i + 1 >= voices[v].Count || voices[v][i + 1].Start != held.End || held.Pitch - voices[v][i + 1].Pitch is not (1 or 2)) continue;
                 if (held.End >= t + W) continue;
                 var others = now.Where((n, w) => w != v && n is not null).Select(n => n!).ToList();
@@ -106,22 +117,22 @@ public class HeldDissonancesTests
     };
 
     [Fact]
-    public void FourVoices_HoldNoneOfTheFiveFaults_AndHoldSomeWithoutTheRules()
+    public void FourVoices_HoldNoneOfTheSevenFaults_AndHoldSomeWithoutTheRules()
     {
-        var with = new int[5]; var without = new int[5]; int solved = 0, solvedWithout = 0;
+        var with = new int[7]; var without = new int[7]; int solved = 0, solvedWithout = 0;
         for (long seed = 1; seed <= 32; seed++)
         {
-            if (Solve(InEveryBar, seed) is { } r) { solved++; var places = new List<string>(); var f = Faults(r, places); foreach (string place in places) _output.WriteLine($"seed {seed}, {place}"); for (int i = 0; i < 5; i++) with[i] += f[i]; }
-            if (Solve(Without, seed) is { } q) { solvedWithout++; var f = Faults(q); for (int i = 0; i < 5; i++) without[i] += f[i]; }
+            if (Solve(InEveryBar, seed) is { } r) { solved++; var places = new List<string>(); var f = Faults(r, places); foreach (string place in places) _output.WriteLine($"seed {seed}, {place}"); for (int i = 0; i < 7; i++) with[i] += f[i]; }
+            if (Solve(Without, seed) is { } q) { solvedWithout++; var f = Faults(q); for (int i = 0; i < 7; i++) without[i] += f[i]; }
         }
         _output.WriteLine($"with the rules: {solved} of 32, faults {string.Join(" ", with)}; without: {solvedWithout} of 32, faults {string.Join(" ", without)}");
         Assert.True(solved >= 16, $"{solved} of 32 solved");
-        Assert.Equal(new[] { 0, 0, 0, 0, 0 }, with);
-        Assert.True(without.Sum() > 0 && without[4] > 0, "no fault without the rules: the test shows nothing");
+        Assert.Equal(new int[7], with);
+        Assert.True(without.Sum() > 0 && without[4] > 0 && without[5] > 0 && without[6] > 0, "no fault without the rules: the test shows nothing");
     }
 
     [Fact]
-    public void TheFiveValuesAsShipped()
+    public void TheSevenValuesAsShipped()
     {
         var s = new SonorityProfile();
         Assert.True(s.HeldDissonanceAgainstOneNoteNameRefused);
@@ -129,5 +140,7 @@ public class HeldDissonancesTests
         Assert.True(s.HeldDissonanceStraightBackRefused);
         Assert.True(s.EveryVoiceOnOneNoteNameRefused);
         Assert.True(s.HeldDissonanceDoubledRefused);
+        Assert.True(s.RestruckDissonanceResolutionSoundingRefused);
+        Assert.True(s.RestruckDissonanceUnderAMinimRefused);
     }
 }

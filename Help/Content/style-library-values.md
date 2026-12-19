@@ -830,6 +830,16 @@ Yes: where a note held over the beginning of a bar is dissonant there and falls 
 
 Read where three or more voices sound. Yes: while a note held over the beginning of a bar is dissonant there with the lowest voice, no other voice sounds its note name, in any octave. C held over G in the lowest voice, with another C beside it, is refused. A held note that is consonant with the lowest voice and dissonant only with a higher one may be doubled. A note that a cadence plan or an imitation plan fixes is not judged. No: it may be doubled anywhere. In Palestrina's four-voice movements it is doubled in 3 of 5,087 such places. Shipped yes.
 
+### Restruck dissonance resolution sounding refused
+`SonorityProfile/RestruckDissonanceResolutionSoundingRefused`
+
+Read where three or more voices sound. A restruck dissonance is a note that begins a bar, repeats the voice's note before it, is dissonant with the lowest voice or with a note struck there, and then falls a step. Yes: no other voice sounds the note it falls to, in any octave, when the bar begins. D struck again over A in the lowest voice, with a C beside it, is refused. A note that a cadence plan or an imitation plan fixes is not judged. No: another voice may sound it. In Palestrina's movements one does in 2 of 368 such places. Shipped yes.
+
+### Restruck dissonance under a minim refused
+`SonorityProfile/RestruckDissonanceUnderAMinimRefused`
+
+Read where three or more voices sound. Yes: a restruck dissonance (a note that begins a bar, repeats the voice's note before it and is dissonant with the lowest voice or with a note struck there) lasts a minim or longer before it falls a step. A dissonant note held over from the bar before may fall sooner. A note that a cadence plan or an imitation plan fixes is not judged. No: it may be shorter. In Palestrina's movements it is in 4 of 368 such places. Shipped yes.
+
 ### Every voice on one note name refused
 `SonorityProfile/EveryVoiceOnOneNoteNameRefused`
 

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Zylafaun.Models;
 
 namespace Zylafaun.Services.Playback
 {
@@ -15,8 +17,8 @@ namespace Zylafaun.Services.Playback
     /// layout/render hitch (playback scrolling re-arranges the timeline each
     /// tick; navigator word highlighting does 3D work at word boundaries)
     /// delayed note-ons audibly. This thread sleeps ~1 ms between checks and
-    /// touches nothing but the <see cref="SoundfontPlayer"/> (which is
-    /// internally locked) and its own immutable snapshot data.</para>
+    /// touches nothing but its <see cref="IPlaybackNoteSink"/> destinations
+    /// (which are internally locked) and its own immutable snapshot data.</para>
     ///
     /// <para>Variable tempo is supported via a pre-sampled tempo map (yNorm
     /// per fixed tick step) built on the UI thread at playback start, so the
@@ -28,9 +30,11 @@ namespace Zylafaun.Services.Playback
     {
         internal readonly struct NoteEvent
         {
-            public NoteEvent(int pitch, int channel, int velocity, long start, long end, AftertouchCurveSnapshot? curve = null)
+            public NoteEvent(int pitch, int channel, int velocity, long start, long end, AftertouchCurveSnapshot? curve = null,
+                ChannelAftertouch? aftertouch = null)
             {
                 Pitch = pitch; Channel = channel; Velocity = velocity; Start = start; End = end; Curve = curve;
+                Aftertouch = aftertouch ?? ChannelAftertouch.Default;
             }
             public int Pitch { get; }
             public int Channel { get; }
@@ -39,12 +43,22 @@ namespace Zylafaun.Services.Playback
             public long End { get; }
 
             /// <summary>
-            /// This note's aftertouch curve, or null when it carries none. A note with
-            /// a curve is struck at the composition's velocity ceiling instead of its
-            /// own velocity, and the curve pulls the level down from there (D136 first
-            /// amendment).
+            /// This note's aftertouch curve, or null when it carries none. On the
+            /// soundfont engine a note with a curve is struck at the composition's
+            /// velocity ceiling instead of its own velocity, and the curve pulls the
+            /// level down from there (D136 first amendment). On a destination outside
+            /// the program it is struck at its own velocity (D136 second amendment).
             /// </summary>
             public AftertouchCurveSnapshot? Curve { get; }
+
+            /// <summary>
+            /// How the note's channel sends its aftertouch to a destination outside the
+            /// program (D281 tenth amendment). The soundfont engine does not read it.
+            /// </summary>
+            public ChannelAftertouch Aftertouch { get; }
+
+            /// <summary>The level (0 to 127) the note stands at: its curve's, or its velocity when it has none.</summary>
+            public int LevelAt(ulong offsetChronons) => Curve?.LevelAt(offsetChronons) ?? Velocity;
         }
 
         /// <summary>A note currently sounding.</summary>
@@ -55,8 +69,8 @@ namespace Zylafaun.Services.Playback
         }
 
         /// <summary>
-        /// The pressure byte last sent for each channel and key, so a value is only
-        /// transmitted when it actually changes.
+        /// Sends a pressure byte to <paramref name="sinks"/> when it differs from the one
+        /// last sent for that channel and key, which <paramref name="sent"/> holds.
         ///
         /// <para>Pressure is deliberately NOT reset when a note ends: the note is still
         /// in its release, and resetting would make it jump back up to the ceiling as it
@@ -65,17 +79,91 @@ namespace Zylafaun.Services.Playback
         /// leak onto a later note, and a release tail keeps the level its curve ended
         /// at.</para>
         /// </summary>
-        private void SendPressure(int[] sent, int channel, int pitch, int pressure)
+        private static void SendPressure(IPlaybackNoteSink[] sinks, int[] sent, int channel, int pitch, int pressure)
         {
             // A sounding channel, 0 to 47 (D281 fourth amendment); the clamp only
             // keeps a stray value inside the table.
             int ch = Math.Clamp(channel, 0, Midi.MidiChannelRouting.SoundingChannelCount - 1);
             int key = Math.Clamp(pitch, 0, 127);
-            int idx = ch * 128 + key;
+            int idx = PressureIndex(ch, key);
             if (sent[idx] == pressure) return;
             sent[idx] = pressure;
-            foreach (var sink in _sinks) { try { sink.KeyPressure(ch, key, pressure); } catch { } }
+            foreach (var sink in sinks) { try { sink.KeyPressure(ch, key, pressure); } catch { } }
         }
+
+        /// <summary>
+        /// Moves the mod wheel of a sounding channel on the destinations outside the
+        /// program, when the value differs from the one last sent there.
+        /// </summary>
+        private void SendModWheel(int[] sent, int channel, int value)
+        {
+            int ch = Math.Clamp(channel, 0, Midi.MidiChannelRouting.SoundingChannelCount - 1);
+            if (sent[ch] == value) return;
+            sent[ch] = value;
+            foreach (var sink in _externalSinks) { try { sink.ModWheel(ch, value); } catch { } }
+        }
+
+        /// <summary>
+        /// Strikes a note on the soundfont engine. Every note-on states the pressure its
+        /// key is to sound at, which is what stops a finished curve from quietly
+        /// attenuating the next note to land on the same key. <see cref="SendPressure"/>
+        /// skips the message when the key already holds that value, so a composition with
+        /// no curves in it sends none at all.
+        /// </summary>
+        private void StrikeOnEngine(in NoteEvent n, int[] sentPressure)
+        {
+            if (_engineSinks.Length == 0) return;
+            if (n.Curve != null)
+            {
+                // Strike at the ceiling and place the level with pressure. The pressure
+                // goes FIRST: a voice reads the channel's key pressure when it starts, so
+                // the curve's opening level is in force from the note's first sample.
+                SendPressure(_engineSinks, sentPressure, n.Channel, n.Pitch,
+                    AftertouchLevels.PressureByte(n.Curve.LevelAt(0), _velocityCeiling));
+                foreach (var sink in _engineSinks) { try { sink.NoteOn(n.Channel, n.Pitch, _velocityCeiling); } catch { } }
+            }
+            else
+            {
+                SendPressure(_engineSinks, sentPressure, n.Channel, n.Pitch, 0);
+                foreach (var sink in _engineSinks) { try { sink.NoteOn(n.Channel, n.Pitch, n.Velocity); } catch { } }
+            }
+        }
+
+        /// <summary>
+        /// Strikes a note on the destinations outside the program, at its own velocity
+        /// (D136 second amendment; D281 tenth amendment).
+        /// </summary>
+        private void StrikeOutside(in NoteEvent n, int[] sentPressure, int[] sentModWheel)
+        {
+            if (_externalSinks.Length == 0) return;
+
+            bool pressed = n.Curve != null && n.Aftertouch.Message == AftertouchMessage.KeyPressure;
+
+            // A key left pressed by an earlier note's curve is let go before a note that
+            // has no pressure of its own.
+            if (!pressed)
+                SendPressure(_externalSinks, sentPressure, n.Channel, n.Pitch, 0);
+
+            // The wheel goes BEFORE the note, so the note begins at its level. Every note
+            // of such a channel states it, a curve or none: an instrument that takes its
+            // loudness from the wheel has no other way to be told the note's level.
+            if (n.Aftertouch.Message == AftertouchMessage.ModWheel)
+                SendModWheel(sentModWheel, n.Channel, n.Aftertouch.ModWheelValueOf(n.LevelAt(0)));
+
+            foreach (var sink in _externalSinks) { try { sink.NoteOn(n.Channel, n.Pitch, n.Velocity); } catch { } }
+
+            // Pressure goes AFTER the note: MIDI defines it for a key that is down, and a
+            // synthesizer may begin each note at no pressure. So it is sent here even when
+            // the key was left at the same value.
+            if (pressed)
+            {
+                sentPressure[PressureIndex(n.Channel, n.Pitch)] = -1;
+                SendPressure(_externalSinks, sentPressure, n.Channel, n.Pitch, n.LevelAt(0));
+            }
+        }
+
+        private static int PressureIndex(int channel, int pitch)
+            => Math.Clamp(channel, 0, Midi.MidiChannelRouting.SoundingChannelCount - 1) * 128 + Math.Clamp(pitch, 0, 127);
 
         /// <summary>
         /// True when a note still sounding holds <paramref name="pitch"/> on
@@ -92,11 +180,30 @@ namespace Zylafaun.Services.Playback
             return false;
         }
 
+        /// <summary>
+        /// True when the note at <paramref name="index"/> is the one its sounding channel's
+        /// mod wheel follows: the note struck last among those still sounding there. A
+        /// channel has one mod wheel, so its notes cannot each have their own level. The
+        /// notes stand in <paramref name="active"/> in the order they were struck.
+        /// </summary>
+        private static bool SetsTheModWheel(List<ActiveNote> active, int index)
+        {
+            int channel = active[index].Ev.Channel;
+            for (int i = index + 1; i < active.Count; i++)
+                if (active[i].Ev.Channel == channel && active[i].Ev.Aftertouch.Message == AftertouchMessage.ModWheel)
+                    return false;
+            return true;
+        }
+
         // The destinations note events are sent to (ruling D281): any of the
         // soundfont engine and the MIDI output, chosen at playback start from
         // the composition's two output toggles. Empty is legal — "neither" —
-        // and plays silently while the clock still runs.
+        // and plays silently while the clock still runs. The destinations outside the
+        // program are held apart, because an aftertouch curve goes to them in another
+        // form (D136 second amendment).
         private readonly IPlaybackNoteSink[] _sinks;
+        private readonly IPlaybackNoteSink[] _engineSinks;
+        private readonly IExternalNoteSink[] _externalSinks;
         private readonly NoteEvent[] _notes;            // sorted by Start
         private readonly int _startNoteIndex;           // first note with Start >= startTicks
         private readonly double _startTicks;
@@ -106,7 +213,7 @@ namespace Zylafaun.Services.Playback
         private readonly double _ticksPerQuarter;
         private readonly double[]? _tempoMap;           // curve Y samples on the fixed 40..208 BPM lane range, null = constant rate
         private readonly double _tempoMapStepTicks;
-        private readonly int _velocityCeiling;          // the velocity a note carrying an aftertouch curve is struck at
+        private readonly int _velocityCeiling;          // the velocity a note carrying an aftertouch curve is struck at on the soundfont engine
 
         private Thread? _thread;
         private volatile bool _stopRequested;
@@ -131,6 +238,8 @@ namespace Zylafaun.Services.Playback
         {
             _velocityCeiling = AftertouchLevels.ClampCeiling(velocityCeiling);
             _sinks = sinks ?? Array.Empty<IPlaybackNoteSink>();
+            _externalSinks = _sinks.OfType<IExternalNoteSink>().ToArray();
+            _engineSinks = _sinks.Where(s => s is not IExternalNoteSink).ToArray();
             _notes = notesSortedByStart ?? Array.Empty<NoteEvent>();
             _startNoteIndex = Math.Clamp(startNoteIndex, 0, _notes.Length);
             _startTicks = Math.Max(0, startTicks);
@@ -222,7 +331,12 @@ namespace Zylafaun.Services.Playback
             try { periodSet = TimeBeginPeriod(1) == 0; } catch { }
 
             var active = new List<ActiveNote>(16);
-            var sentPressure = new int[Midi.MidiChannelRouting.SoundingChannelCount * 128];   // last pressure byte per sounding channel and key
+            // The last pressure byte per sounding channel and key, and the last mod wheel
+            // value per sounding channel (-1: none sent yet, so the first note always sends).
+            var sentPressure = new int[Midi.MidiChannelRouting.SoundingChannelCount * 128];
+            var sentPressureOutside = new int[Midi.MidiChannelRouting.SoundingChannelCount * 128];
+            var sentModWheel = new int[Midi.MidiChannelRouting.SoundingChannelCount];
+            Array.Fill(sentModWheel, -1);
             try
             {
                 int nextOn = _startNoteIndex;
@@ -276,26 +390,8 @@ namespace Zylafaun.Services.Playback
                         var n = _notes[nextOn];
                         nextOn++;
 
-                        // Every note-on states the pressure its key is to sound at,
-                        // which is what stops a finished curve from quietly attenuating
-                        // the next note to land on the same key. SendPressure skips the
-                        // message when the key already holds that value, so a
-                        // composition with no curves in it sends none at all.
-                        if (n.Curve != null)
-                        {
-                            // Strike at the ceiling and place the level with pressure.
-                            // The pressure goes FIRST: a voice reads the channel's key
-                            // pressure when it starts, so the curve's opening level is
-                            // in force from the note's first sample.
-                            SendPressure(sentPressure, n.Channel, n.Pitch,
-                                AftertouchLevels.PressureByte(n.Curve.LevelAt(0), _velocityCeiling));
-                            foreach (var sink in _sinks) { try { sink.NoteOn(n.Channel, n.Pitch, _velocityCeiling); } catch { } }
-                        }
-                        else
-                        {
-                            SendPressure(sentPressure, n.Channel, n.Pitch, 0);
-                            foreach (var sink in _sinks) { try { sink.NoteOn(n.Channel, n.Pitch, n.Velocity); } catch { } }
-                        }
+                        StrikeOnEngine(n, sentPressure);
+                        StrikeOutside(n, sentPressureOutside, sentModWheel);
 
                         active.Add(new ActiveNote(n));
                         _firedNoteCount = nextOn;
@@ -307,13 +403,24 @@ namespace Zylafaun.Services.Playback
                     for (int i = 0; i < active.Count; i++)
                     {
                         var a = active[i];
-                        if (a.Ev.Curve == null) continue;
+                        bool setsTheWheel = _externalSinks.Length > 0
+                            && a.Ev.Aftertouch.Message == AftertouchMessage.ModWheel
+                            && SetsTheModWheel(active, i);
+                        if (a.Ev.Curve == null && !setsTheWheel) continue;
 
                         long offset = cur - a.Ev.Start;
                         if (offset < 0) continue;
 
-                        SendPressure(sentPressure, a.Ev.Channel, a.Ev.Pitch,
-                            AftertouchLevels.PressureByte(a.Ev.Curve.LevelAt((ulong)offset), _velocityCeiling));
+                        int level = a.Ev.LevelAt((ulong)offset);
+                        if (setsTheWheel)
+                            SendModWheel(sentModWheel, a.Ev.Channel, a.Ev.Aftertouch.ModWheelValueOf(level));
+                        if (a.Ev.Curve == null) continue;
+
+                        if (_engineSinks.Length > 0)
+                            SendPressure(_engineSinks, sentPressure, a.Ev.Channel, a.Ev.Pitch,
+                                AftertouchLevels.PressureByte(level, _velocityCeiling));
+                        if (_externalSinks.Length > 0 && a.Ev.Aftertouch.Message == AftertouchMessage.KeyPressure)
+                            SendPressure(_externalSinks, sentPressureOutside, a.Ev.Channel, a.Ev.Pitch, level);
                     }
 
                     Interlocked.Exchange(ref _currentTicksBits, BitConverter.DoubleToInt64Bits(ticks));
@@ -333,11 +440,13 @@ namespace Zylafaun.Services.Playback
 
                 // Playback is over: leave every key at rest, so a later playback that
                 // starts before this scheduler's state is rebuilt cannot inherit a
-                // pressure value from it.
+                // pressure value from it. A mod wheel is left where the last note put it:
+                // its place at rest belongs to the instrument, and this program does not
+                // know it.
                 for (int idx = 0; idx < sentPressure.Length; idx++)
                 {
-                    if (sentPressure[idx] == 0) continue;
-                    foreach (var sink in _sinks) { try { sink.KeyPressure(idx / 128, idx % 128, 0); } catch { } }
+                    SendPressure(_engineSinks, sentPressure, idx / 128, idx % 128, 0);
+                    SendPressure(_externalSinks, sentPressureOutside, idx / 128, idx % 128, 0);
                 }
                 if (periodSet) { try { TimeEndPeriod(1); } catch { } }
             }

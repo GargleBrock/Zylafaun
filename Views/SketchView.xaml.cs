@@ -3123,15 +3123,15 @@ namespace Zylafaun.Views
             });
 
             // The time signature, key and tempo the composition starts in (D487 fourth and
-            // fifth amendments), a line under the title.
+            // fifth amendments), at the top, where a section's stand (sixth amendment).
             if (_customForm != null
                 && BuildSignatureLine(SignatureLine(_timesAndTemposDrawn?.Composition.Time, _keysDrawn?.Composition, _timesAndTemposDrawn?.Composition.Tempo))
                     is { } signature)
             {
                 signature.FontSize = 10;
                 signature.HorizontalAlignment = HorizontalAlignment.Center;
-                signature.VerticalAlignment = VerticalAlignment.Center;
-                signature.Margin = new Thickness(0, 34, 0, 0);
+                signature.VerticalAlignment = VerticalAlignment.Top;
+                signature.Margin = new Thickness(4, 2, 4, 0);
                 signature.MaxWidth = System.Math.Max(10, width - 8);
                 panel.Children.Add(signature);
             }
@@ -4580,23 +4580,24 @@ namespace Zylafaun.Views
             var content = new StackPanel
             {
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(4),
+                Margin = new Thickness(4, 0, 4, 0),
             };
             content.Children.Add(nameText);
             content.Children.Add(countText);
-            // The division's key, with the time signature and tempo it sets itself (D487 first
-            // and fourth amendments).
-            if (BuildMemberSignatureLine(division, new Thickness(0, 3, 0, 0), HorizontalAlignment.Center) is { } divisionSignature)
-                content.Children.Add(divisionSignature);
 
             // The division's asset lane at the bottom, as a section block has
             // (D461): the asset buttons for the assets applied to the whole division.
             var layout = new Grid();
+            layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(AttrBottomLaneHeight) });
+            // The division's time signature, key and tempo (D487 fourth and fifth amendments), at
+            // the top, where a section's stand (sixth amendment).
+            if (BuildMemberSignatureLine(division, new Thickness(4, 0, 4, 0), HorizontalAlignment.Center) is { } divisionSignature)
+                layout.Children.Add(divisionSignature);
             var assetLane = BuildMemberAssetLane(division);
-            Grid.SetRow(content, 0);
-            Grid.SetRow(assetLane, 1);
+            Grid.SetRow(content, 1);
+            Grid.SetRow(assetLane, 2);
             layout.Children.Add(content);
             layout.Children.Add(assetLane);
 
@@ -6680,9 +6681,17 @@ namespace Zylafaun.Views
         /// <summary>
         /// Clicking outside the timeline deselects (section, attribute, and
         /// lane selections alike). Clicks inside the timeline keep their own
-        /// selection behavior, and two surfaces are exempt because they act on
+        /// selection behavior, and three surfaces are exempt because they act on
         /// the selection rather than beside it: the properties panel, which is
-        /// editing it, and the palette control lane.
+        /// editing it, the palette control lane, and the drawer under the timeline.
+        /// <para>
+        /// The drawer's exemption is a fix (his report 2026-12-19: "Trying to set the
+        /// Phrygian section tempo sets all tempos to that value"). The drawer is aimed at
+        /// the selected block (D484 third amendment), so a press on its bar, or on "Set
+        /// here" inside it, unselected the block and turned the drawer to the whole
+        /// composition before the control was reached; the tempo typed next was the
+        /// composition's.
+        /// </para>
         /// <para>
         /// The lane's exemption is a fix, not a refinement. This handler
         /// TUNNELS from the control's root, so it ran before the lane's own
@@ -6704,6 +6713,7 @@ namespace Zylafaun.Views
             if (e.OriginalSource is DependencyObject origin &&
                 (IsWithin(origin, TimelineBorder) ||
                  IsWithin(origin, PropertiesPanel) ||
+                 IsWithin(origin, ChannelBar) ||
                  IsWithin(origin, PaletteControlLane))) return;
 
             // Say WHAT took the selection away. A cleared selection is invisible
@@ -6784,7 +6794,8 @@ namespace Zylafaun.Views
         /// boxes holds the keyboard also moves the keyboard to the view — after the
         /// press has acted, and only if that same box still holds it — so the box's
         /// number is taken (the Length and Tempo boxes act when they lose the keyboard)
-        /// and the next Ctrl+Z is the sketch's, not the box's.
+        /// and the next Ctrl+Z is the sketch's, not the box's. The tempo box gives it up to
+        /// a press anywhere in the view: "click anywhere else" is how a tempo is entered.
         /// </para>
         /// </summary>
         private void SketchView_PreviewMouseDown_TakeKeyboard(object sender, MouseButtonEventArgs e)
@@ -6797,7 +6808,8 @@ namespace Zylafaun.Views
             if (Keyboard.FocusedElement is not System.Windows.Controls.Primitives.TextBoxBase box) return;
             if (e.OriginalSource is not DependencyObject origin) return;
             if (IsWithin(origin, box)) return;
-            if (!IsWithin(origin, TimelineBorder) && !IsWithin(origin, AttributeLanesHost)) return;
+            if (!ReferenceEquals(box, SigTempoBox)
+                && !IsWithin(origin, TimelineBorder) && !IsWithin(origin, AttributeLanesHost)) return;
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() =>
             {
                 if (ReferenceEquals(Keyboard.FocusedElement, box)) Keyboard.Focus(this);
@@ -7499,11 +7511,10 @@ namespace Zylafaun.Views
 
             string from = ReferenceEquals(source.Owner, _channelAim) ? ""
                 : source.Owner is FormTimelineMember owner ? MemberLabel(owner) : "the whole composition";
-            ChannelBar.Title = holdsNone
-                ? $"{bar} — {_channelAimLabel}: a subsection holds no staves of its own; these are the staves of {from}"
-                : from.Length > 0
-                    ? $"{bar} — {_channelAimLabel}: the staves of {from}"
-                    : $"{bar} — {_channelAimLabel}";
+            ChannelBar.SetTitle($"{bar} — ", _channelAimLabel, holdsNone
+                ? $": a subsection holds no staves of its own; these are the staves of {from}"
+                : from.Length > 0 ? $": the staves of {from}" : "",
+                SignatureTextBrush);   // D487 sixth amendment: the name in gold
             // The clef row and the list go dead on a subsection; the time, key and tempo
             // beside them stay live (D484 fourteenth amendment), and the entry rests
             // disabled until a clef is chosen.

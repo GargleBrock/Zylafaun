@@ -147,7 +147,7 @@ namespace Zylafaun.Tests
             string path = Path.Combine(Path.GetTempPath(), $"zylafaun-setbyuser-{Guid.NewGuid():n}.mid");
             try
             {
-                MidiExporter.Export(path, notes, 100, 100, layout);
+                MidiExporter.Export(path, notes, 100, layout);
                 var comp = MidiFileImporter.Import(path).Composition;
                 var written = comp.Measures
                     .SelectMany(m => m.ChannelBars.OfType<ChannelBar_Voice>())

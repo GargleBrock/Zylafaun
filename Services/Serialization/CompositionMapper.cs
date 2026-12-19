@@ -477,7 +477,10 @@ public static class CompositionMapper
         Instrument = ch.Instrument is VoiceInstrument instrument
             ? new VoiceInstrumentDto { Name = instrument.Name, KeyLetter = instrument.KeyLetter, KeyAlteration = instrument.KeyAlteration }
             : null,
-        StaffType = ch.StaffType.Name
+        StaffType = ch.StaffType.Name,
+        // Nothing is written for a channel whose setting is the starting one.
+        AftertouchMessage = ch.Aftertouch == ChannelAftertouch.Default ? null : ChannelAftertouch.SavedNameOf(ch.Aftertouch.Message),
+        HighestModWheelValue = ch.Aftertouch == ChannelAftertouch.Default ? null : ch.Aftertouch.HighestModWheelValue
     };
 
     public static ChannelSetDto ToDto(ChannelSet cs) => new()
@@ -1335,7 +1338,8 @@ public static class CompositionMapper
         dto.Instrument is VoiceInstrumentDto instrument
             ? new VoiceInstrument(instrument.Name, instrument.KeyLetter, instrument.KeyAlteration)
             : null,
-        Models.Theory.StaffType.FromName(dto.StaffType));
+        Models.Theory.StaffType.FromName(dto.StaffType),
+        ChannelAftertouch.FromSaved(dto.AftertouchMessage, dto.HighestModWheelValue));
 
     /// <summary>
     /// A channel parameter as the kind of value it was before the save (D552 second
@@ -2305,4 +2309,5 @@ public sealed record ChannelMetadataRestore(
     List<int> AffectedSurfaceChannels, List<int> SourceDeepChannels,
     Dictionary<string, object> Parameters,
     VoiceInstrument? Instrument = null,
-    Models.Theory.StaffType? StaffType = null);
+    Models.Theory.StaffType? StaffType = null,
+    ChannelAftertouch? Aftertouch = null);

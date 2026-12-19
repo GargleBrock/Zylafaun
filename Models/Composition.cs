@@ -1717,6 +1717,20 @@ namespace Zylafaun.Models
         }
 
         /// <summary>
+        /// Sets the MIDI message the channel's aftertouch is sent as over MIDI out and in an
+        /// exported MIDI file (D281 tenth amendment). False when the channel does not exist.
+        /// </summary>
+        public bool SetChannelAftertouch(int channelIndex, ChannelAftertouch aftertouch)
+        {
+            if (!_channelMetadata.TryGetValue(channelIndex, out var metadata)) return false;
+            if (metadata.Aftertouch == aftertouch) return true;
+
+            metadata.Aftertouch = aftertouch;
+            UpdateModifiedTime();
+            return true;
+        }
+
+        /// <summary>
         /// Gets all channels sorted by hierarchy level (foundation → surface)
         /// </summary>
         public IEnumerable<ChannelMetadata> GetChannelsByHierarchy()
@@ -2246,6 +2260,7 @@ namespace Zylafaun.Models
                 meta.Volume = ch.Volume;
                 meta.Pan = ch.Pan;
                 meta.Instrument = ch.Instrument;
+                meta.Aftertouch = ch.Aftertouch ?? ChannelAftertouch.Default;
                 meta.StaffType = ch.StaffType ?? Theory.FiveLineStaff.Instance;
                 meta.Parameters = new Dictionary<string, object>(ch.Parameters);
 
@@ -3131,6 +3146,7 @@ namespace Zylafaun.Models
                 copy.Volume = src.Volume;
                 copy.Pan = src.Pan;
                 copy.Instrument = src.Instrument;
+                copy.Aftertouch = src.Aftertouch;
                 copy.StaffType = src.StaffType;
 
                 // Parameters are a flexible bag; copy values into a new dictionary.
@@ -3166,6 +3182,7 @@ namespace Zylafaun.Models
                 copy.Volume = src.Volume;
                 copy.Pan = src.Pan;
                 copy.Instrument = src.Instrument;
+                copy.Aftertouch = src.Aftertouch;
                 copy.StaffType = src.StaffType;
                 copy.Parameters = new Dictionary<string, object>(src.Parameters);
 

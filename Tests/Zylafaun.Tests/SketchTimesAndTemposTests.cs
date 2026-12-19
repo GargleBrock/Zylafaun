@@ -6,6 +6,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Xunit;
@@ -15,6 +16,7 @@ using Zylafaun.Models.Sketch;
 using Zylafaun.Services;
 using Zylafaun.Services.Editing;
 using Zylafaun.Views;
+using Zylafaun.Views.Controls;
 
 namespace Zylafaun.Tests;
 
@@ -435,6 +437,117 @@ public class SketchTimesAndTemposTests
             Pump();
             Assert.Equal("3/4", Numbers(score, 4));
             Assert.Equal(50, Tempo(score, 7));
+        });
+    }
+
+    /// <summary>A press of the left button as the mouse gives it: first from the window in to the
+    /// element, then from the element out. Setting a control's value alone misses what the first does.</summary>
+    private static void Press(UIElement on)
+    {
+        foreach (var part in new[] { Mouse.PreviewMouseDownEvent, Mouse.MouseDownEvent, Mouse.PreviewMouseUpEvent, Mouse.MouseUpEvent })
+            on.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = part });
+        Pump();
+    }
+
+    private static Border BlockOf(SketchView view, FormTimelineMember member) =>
+        Inside(view).OfType<Border>().Single(b => ReferenceEquals(b.Tag, member));
+
+    /// <summary>What a drop bar's title shows in gold.</summary>
+    private static string GoldOn(DropdownBar bar) =>
+        string.Concat(((TextBlock)bar.FindName("PART_Title")).Inlines.OfType<Run>()
+            .Where(r => r.Foreground is SolidColorBrush { Color: { R: 0xE0, G: 0xC8, B: 0x7A } }).Select(r => r.Text));
+
+    /// <summary>D487 sixth amendment; his report 2026-12-19: "Trying to set the Phrygian section tempo
+    /// sets all tempos to that value". The press on "Set here" unselected the block.</summary>
+    [Fact]
+    public void PressesInTheDrawer_LeaveTheBlockSelected_SoWhatIsSetIsThatSectionsAlone()
+    {
+        var (score, a, b, c) = Three();
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            T Named<T>(string name) => (T)view.FindName(name);
+            var bar = Named<DropdownBar>("ChannelBar");
+            var tempo = Named<TextBox>("SigTempoBox");
+
+            Press(BlockOf(view, b));
+            Assert.Equal("B", GoldOn(bar));   // the name alone, not the c's and b's elsewhere in the title
+            Press((UIElement)bar.FindName("PART_Bar"));   // rolls the drawer open
+            Assert.True(bar.IsOpen);
+            Assert.Equal("B", GoldOn(bar));
+
+            var own = Named<CheckBox>("SigOwnTempoCheck");
+            Press(own);
+            Assert.Equal(Visibility.Visible, own.Visibility);
+            own.IsChecked = true;
+            Press(tempo);
+            Keyboard.Focus(tempo);
+            tempo.Text = "72";
+            Press(BlockOf(view, b));
+            Assert.Equal(new[] { 120, 120, 120, 72, 72, 72, 120, 120, 120 }, Tempos(score));
+            Assert.Null(score.SketchForm.InitialTempo);
+            Assert.Equal("4/4 white, C major white, ♩ = 72 gold", Drawn(view, b));
+            Assert.Equal("4/4 white, C major white, ♩ = 120 gold", Drawn(view, c));
+
+            // A press on the drawer's own ground enters a tempo too.
+            Keyboard.Focus(tempo);
+            tempo.Text = "60";
+            Press(Named<Grid>("SignatureContent"));
+            Assert.Equal(new[] { 120, 120, 120, 60, 60, 60, 120, 120, 120 }, Tempos(score));
+
+            // The time signature, with its list dropped open (an entry stands in a window of its own).
+            var ownTime = Named<CheckBox>("SigOwnTimeCheck");
+            Press(ownTime);
+            ownTime.IsChecked = true;
+            var list = Named<DropList>("SigMeterList");
+            list.IsDropDownOpen = true;
+            Pump();
+            Press((UIElement)list.ItemContainerGenerator.ContainerFromIndex(0));
+            list.IsDropDownOpen = false;
+            Assert.Equal("B", GoldOn(bar));
+            list.SelectedItem = list.Items.OfType<Zylafaun.Services.Notation.MeterChoice>().First(m => m.Display == "3/4");
+            Pump();
+            Assert.Equal("4/4 4/4 4/4 3/4 3/4 3/4 4/4 4/4 4/4", AllNumbers(score));
+            Assert.Null(a.TimeSignature);
+            Assert.Null(score.SketchForm.TimeSignature);
+
+            // A press elsewhere in the Sketch still unselects.
+            Press(view);
+            Assert.StartsWith("Three", GoldOn(bar));
+        });
+    }
+
+    /// <summary>D487 sixth amendment, his words 2026-12-19: "It should be at the top, as it is in all
+    /// the other sections."</summary>
+    [Fact]
+    public void TheCompositionsLine_AndADivisions_StandAtTheTopOfTheBlock_AboveTheName()
+    {
+        var (score, a, b, c) = Three();
+        var division = new FormDivision { Label = "Division" };
+        division.Sections.AddRange(new[] { a, b });
+        score.SketchForm.Members.Clear();
+        score.SketchForm.Members.AddRange(new FormTimelineMember[] { division, c });
+        WithSketch(score, NeverAsked, (view, window) =>
+        {
+            (double LineTop, double LineBottom, double NameTop) In(FrameworkElement block, string name)
+            {
+                var texts = Inside(block).OfType<TextBlock>().ToList();
+                var line = texts.Single(t => t.Inlines.OfType<Run>().Any(r => r.Text.StartsWith("♩")));
+                var title = texts.Single(t => t.Text.StartsWith(name));
+                double TopOf(FrameworkElement e) => e.TransformToAncestor(block).Transform(new Point(0, 0)).Y;
+                return (TopOf(line), TopOf(line) + line.ActualHeight, TopOf(title));
+            }
+
+            var inDivision = In(BlockOf(view, division), "Division");
+            Assert.InRange(inDivision.LineTop, 0, 8);
+            Assert.True(inDivision.LineBottom <= inDivision.NameTop);
+            if (Environment.GetEnvironmentVariable("SKETCH_TOP_PNG") is { Length: > 0 } png) Save(window, png + "-sections.png");
+
+            Call(view, "CloseToComposition");
+            Pump(60);
+            var inWhole = In((FrameworkElement)view.GetType().GetField("_compositionBlockElement", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!, "Three");
+            Assert.InRange(inWhole.LineTop, 0, 8);
+            Assert.True(inWhole.LineBottom <= inWhole.NameTop);
+            if (Environment.GetEnvironmentVariable("SKETCH_TOP_PNG") is { Length: > 0 } png2) Save(window, png2 + "-whole.png");
         });
     }
 

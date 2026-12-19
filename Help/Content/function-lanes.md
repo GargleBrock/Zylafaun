@@ -110,15 +110,24 @@ This related lane shapes loudness rather than a free curve. It is a view of the 
 - The readout shows **vel** and one MIDI value per voice on show, each in that voice's colour.
 - **Undo.** Each change here is one step of the piano roll's undo: a diamond's drag, an aftertouch circle's drag, an added or deleted circle, a change of a segment's kind. **Ctrl+Z** puts the note's values back and **Ctrl+Shift+Z** brings the change forward again. Each stay on screen of a Shift slider or of the Alt range-scale slider described below is one step too.
 
-### How an aftertouch shape sounds
-
-A shape you draw here is played, and is written into an exported MIDI file, as **polyphonic key pressure** — the MIDI message that belongs to one key rather than to a whole channel, so two notes sounding at once each keep their own shape.
+### How an aftertouch shape sounds on the soundfonts
 
 A note that carries a shape is struck at the composition's **velocity ceiling**, and its shape pulls the level down from there. That is what lets a note grow **louder** than the level its own velocity would give it: the room to rise is the gap between that velocity and the ceiling. The ceiling is therefore the loudest a shape can reach — drawing above it sounds the same as drawing at it.
 
 A note with no cyan circles on it is struck at its own velocity and is left alone entirely, at any ceiling setting.
 
+Two notes sounding at once each keep their own shape.
+
 The ceiling belongs to the composition and is saved and loaded with it. **Audio / SoundFont** in the main menu sets the ceiling that a **newly created** composition starts from; changing it there never reaches a composition that already exists. The reading beside that control is the room the ceiling buys, which was measured rather than calculated: a ceiling of 100 gives 4.1 dB of rise, 80 gives 8.0 dB, and 64 gives 11.9 dB. A lower ceiling buys more room to swell, and spends more of the velocity range to get it.
+
+### How an aftertouch shape is sent to an outside synthesizer
+
+This is what goes out when **MIDI Out** is on, and what an exported MIDI file holds.
+
+Every note is struck at its own velocity; the ceiling has no part here. The shape is sent as the levels you drew, 0 to 127, in the message chosen for the voice under **Aftertouch message** in its **Channel Properties** window (right-click one of its notes):
+
+- **Key pressure**, which every voice starts with. Each held key has its own level. What the levels change in the sound is up to the synthesizer, and some instruments ignore key pressure.
+- **Mod wheel**, for an instrument whose loudness follows the mod wheel. A voice then has one level at a time: the level of the note struck last, or of the highest note of a chord. A note with no shape sends its velocity as its level. **Highest mod wheel value** sets how far up the wheel goes: at 64, the level 127 is sent as 64 and the level 80 as 40. When playback stops, the wheel stays where the last note left it.
 
 ### Choosing which voices are shown, and soloing a voice
 

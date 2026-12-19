@@ -8,12 +8,13 @@ namespace Zylafaun.Services.Midi
 {
     /// <summary>
     /// The MIDI output (ruling D281): sends playback note events to external
-    /// MIDI output devices. It is an <see cref="IPlaybackNoteSink"/>, so the
-    /// playback scheduler drives it exactly as it drives the soundfont engine;
+    /// MIDI output devices. It is an <see cref="IExternalNoteSink"/>, so the
+    /// playback scheduler drives it from the clock the soundfont engine is driven by;
     /// whether it sounds is the composition's MIDI Out toggle.
     ///
     /// <para>What it sends now, his scope: note on/off with velocity, and
-    /// aftertouch as polyphonic key pressure. No program changes (performance
+    /// aftertouch as polyphonic key pressure or, on a channel set so, as the mod
+    /// wheel, controller 1 (D281 tenth amendment). No program changes (performance
     /// mode's, D281 item 4), no other controllers yet ("more control channels
     /// to be added later"), no tuning sysex yet (ISS-224).</para>
     ///
@@ -29,7 +30,7 @@ namespace Zylafaun.Services.Midi
     /// Audio/MIDI dialog. All sends are serialized by a lock and never
     /// throw — a failed send is dropped, playback continues.</para>
     /// </summary>
-    public sealed class MidiOutputService : IPlaybackNoteSink, IDisposable
+    public sealed class MidiOutputService : IExternalNoteSink, IDisposable
     {
         public static MidiOutputService Instance { get; } = new();
 
@@ -239,6 +240,9 @@ namespace Zylafaun.Services.Midi
 
         public void KeyPressure(int channel, int pitch, int pressure)
             => Send(channel, 0xA0, pitch, Math.Clamp(pressure, 0, 127));
+
+        public void ModWheel(int channel, int value)
+            => Send(channel, 0xB0, 1, Math.Clamp(value, 0, 127));
 
         /// <summary>
         /// Silences every note on every MIDI channel of every open port

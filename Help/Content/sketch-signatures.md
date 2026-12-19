@@ -8,7 +8,8 @@ score.
 **Where they stand.** The time signature, key and initial tempo stand in the
 **Voice / Surface Channel Creation** drawer under the timeline, to the right of
 its clef buttons and channel list; they have no drawer of their own. A click on
-a block on the timeline aims the drawer at it, and the bar's title names it.
+a block on the timeline aims the drawer at it, and the bar's title names it in
+gold. The block stays selected while you work in the drawer.
 Right-click the composition block, or any block at any level, and pick **Time,
 Key and Tempo** to aim the drawer there and roll it open. On a subsection the
 channel controls are dead, but the time, key and tempo stay live.

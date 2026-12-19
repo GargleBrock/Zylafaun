@@ -31,7 +31,8 @@ public static class MidiExporter
     {
         /// <summary>
         /// The note's aftertouch anchors, or null/empty when it carries no curve.
-        /// Present ones are written as polyphonic key pressure events (D136).
+        /// Present ones are written as polyphonic key pressure events (D136), or as mod
+        /// wheel movements when the note's voice is set so (D281 tenth amendment).
         /// </summary>
         public IReadOnlyList<NoteAftertouchAnchor>? AftertouchAnchors { get; init; }
 
@@ -52,7 +53,11 @@ public static class MidiExporter
     /// One voice's track: the composition channel whose notes it holds, the name written
     /// as the track's name, and the key signatures standing on that voice alone.
     /// </summary>
-    public sealed record ExportVoice(int Channel, string Name, IReadOnlyList<ExportKey> Keys);
+    public sealed record ExportVoice(int Channel, string Name, IReadOnlyList<ExportKey> Keys)
+    {
+        /// <summary>The MIDI message the voice's aftertouch is written as (D281 tenth amendment).</summary>
+        public ChannelAftertouch Aftertouch { get; init; } = ChannelAftertouch.Default;
+    }
 
     /// <summary>
     /// What the file carries besides the notes: the piece's title, the time signatures
@@ -72,7 +77,7 @@ public static class MidiExporter
     }
 
     /// <summary>
-    /// How often a curve is sampled into pressure events, in chronons. A pressure
+    /// How often a curve is sampled into pressure or mod wheel events, in chronons. An
     /// event is written only where the byte actually changes, so this is an upper
     /// bound on resolution rather than a count of events: a flat stretch of curve
     /// writes nothing at all.
@@ -81,27 +86,16 @@ public static class MidiExporter
 
     /// <summary>
     /// Writes a Standard MIDI File containing the supplied notes at the given tempo,
-    /// one track per channel, with no title, signatures or voice names. Returns the
-    /// number of voice tracks written.
+    /// with each note's aftertouch curve, laid out by <paramref name="layout"/> (see
+    /// <see cref="Build"/>); without a layout the file has one track per channel and no
+    /// title, signatures or voice names. Returns the number of voice tracks written;
+    /// nothing is written when there are no notes.
     /// </summary>
-    public static int Export(string filePath, IReadOnlyList<ExportNote> notes, int tempoBpm)
-        => Export(filePath, notes, tempoBpm, Playback.AftertouchLevels.DefaultVelocityCeiling);
-
-    /// <summary>
-    /// Writes a Standard MIDI File containing the supplied notes at the given tempo,
-    /// with each note's aftertouch curve written as polyphonic key pressure, laid out
-    /// by <paramref name="layout"/> (see <see cref="Build"/>). Returns the number of
-    /// voice tracks written; nothing is written when there are no notes.
-    /// </summary>
-    /// <param name="velocityCeiling">
-    /// The composition's velocity ceiling — the velocity a note carrying a curve is
-    /// struck at, and the loudest its curve can reach (D136 first amendment).
-    /// </param>
-    public static int Export(string filePath, IReadOnlyList<ExportNote> notes, int tempoBpm, int velocityCeiling,
+    public static int Export(string filePath, IReadOnlyList<ExportNote> notes, int tempoBpm,
         ExportLayout? layout = null)
     {
         if (notes.Count == 0) return 0;
-        var collection = Build(notes, tempoBpm, velocityCeiling, layout);
+        var collection = Build(notes, tempoBpm, layout);
         MidiFile.Export(filePath, collection);
         return collection.Tracks - 1;
     }
@@ -112,12 +106,16 @@ public static class MidiExporter
     /// one track per channel that holds notes — in the layout's voice order, the rest by
     /// channel number — each holding its voice's name, that voice's own key signatures
     /// and its notes. Every track ends one tick after the last note of the file.
+    ///
+    /// <para>Every note has its own velocity, and an aftertouch curve is written at the
+    /// levels drawn, as a synthesizer outside the program is sent it in playback (D136
+    /// second amendment). The composition's velocity ceiling belongs to the soundfont
+    /// engine and has no part here.</para>
     /// </summary>
-    public static MidiEventCollection Build(IReadOnlyList<ExportNote> notes, int tempoBpm, int velocityCeiling,
+    public static MidiEventCollection Build(IReadOnlyList<ExportNote> notes, int tempoBpm,
         ExportLayout? layout = null)
     {
         layout ??= ExportLayout.Empty;
-        velocityCeiling = Playback.AftertouchLevels.ClampCeiling(velocityCeiling);
 
         var collection = new MidiEventCollection(1, MidiPpq);
         long lastTick = notes.Count == 0
@@ -159,8 +157,15 @@ public static class MidiExporter
             if (voice != null)
                 foreach (var key in voice.Keys)
                     collection.AddEvent(KeySignatureEventAt(key), track);
+
+            bool onTheModWheel = voice?.Aftertouch.Message == AftertouchMessage.ModWheel;
+            // Before the notes, so that at one tick the wheel moves first and the note
+            // begins at its level: events of the same tick keep the order they are added in.
+            if (onTheModWheel)
+                WriteModWheel(collection, track, notesByChannel[channel], voice!.Aftertouch);
+            var pressedKeys = new HashSet<int>();
             foreach (var note in notesByChannel[channel])
-                WriteNote(collection, track, note, velocityCeiling);
+                WriteNote(collection, track, note, writeCurve: !onTheModWheel, pressedKeys);
         }
 
         for (int t = 0; t < collection.Tracks; t++)
@@ -175,7 +180,8 @@ public static class MidiExporter
     /// service reads it): its title; the meter of the first measure and of every measure
     /// where it changes; the authored key-signature markers on the master channel as the
     /// piece's keys; and each voice channel's name and its own authored key markers, in
-    /// the roll's score order. Each key is written with the sharps or flats the Notation
+    /// the roll's score order, with the message its aftertouch is written as. Each key is
+    /// written with the sharps or flats the Notation
     /// tab draws for it (StaffLetterMap), so a church mode is written as a major key with
     /// its collection's signature (D Dorian, with the mode's native B-flat: one flat).
     /// </summary>
@@ -189,7 +195,10 @@ public static class MidiExporter
             .Where(c => c.IsSurface)
             .OrderBy(c => c.ScoreOrder ?? c.ChannelIndex)
             .ThenBy(c => c.ChannelIndex)
-            .Select(c => new ExportVoice(c.ChannelIndex, c.Name ?? string.Empty, KeysOn(measures, c.ChannelIndex)))
+            .Select(c => new ExportVoice(c.ChannelIndex, c.Name ?? string.Empty, KeysOn(measures, c.ChannelIndex))
+            {
+                Aftertouch = c.Aftertouch
+            })
             .ToList();
         return new ExportLayout(composition.Title ?? string.Empty, MetersOf(measures), pieceKeys, voices);
     }
@@ -252,25 +261,45 @@ public static class MidiExporter
     private static KeySignatureEvent KeySignatureEventAt(ExportKey key)
         => new(Math.Clamp(key.SharpsOrFlats, -7, 7), key.IsMinor ? 1 : 0, ChrononToTick(key.AbsoluteChronons));
 
-    /// <summary>One note, its curve if it carries one, and its note-off, into one track.</summary>
-    private static void WriteNote(MidiEventCollection collection, int track, ExportNote note, int velocityCeiling)
+    private static bool HasCurve(ExportNote note)
+        => note.AftertouchAnchors is { Count: > 0 } && note.DurationChronons > 0;
+
+    private static int LevelAt(ExportNote note, ulong offsetChronons)
+        => Playback.AftertouchLevels.LevelAt(
+            note.AftertouchAnchors,
+            note.AftertouchSegmentKinds,
+            note.Velocity,
+            note.DurationChronons,
+            offsetChronons);
+
+    /// <summary>
+    /// One note at its own velocity, its curve as key pressure when it carries one and
+    /// <paramref name="writeCurve"/> is set, and its note-off, into one track.
+    /// <paramref name="pressedKeys"/> holds the keys of this track a curve has left
+    /// pressed: a note without a curve lets its key go first, as playback does.
+    /// </summary>
+    private static void WriteNote(
+        MidiEventCollection collection, int track, ExportNote note, bool writeCurve, HashSet<int> pressedKeys)
     {
         long startTick = ChrononToTick(note.AbsoluteStartChronons);
         long endTick = ChrononToTick(note.AbsoluteStartChronons + note.DurationChronons);
         int duration = (int)Math.Max(1, endTick - startTick);
         int channel = Math.Clamp(note.Channel, 1, 16);
 
-        bool hasCurve = note.AftertouchAnchors is { Count: > 0 } && note.DurationChronons > 0;
+        writeCurve = writeCurve && HasCurve(note);
 
-        // A note carrying a curve is struck at the ceiling and its curve pulls the
-        // level down from there, exactly as playback does it, so an exported file
-        // and the app sound the same.
-        int strikeVelocity = hasCurve ? velocityCeiling : note.Velocity;
+        if (!writeCurve && pressedKeys.Remove(note.MidiPitch))
+            collection.AddEvent(
+                new NoteEvent(startTick, channel, MidiCommandCode.KeyAfterTouch, note.MidiPitch, 0),
+                track);
 
-        collection.AddEvent(new NoteOnEvent(startTick, channel, note.MidiPitch, strikeVelocity, duration), track);
+        collection.AddEvent(new NoteOnEvent(startTick, channel, note.MidiPitch, note.Velocity, duration), track);
 
-        if (hasCurve)
-            WriteCurve(collection, track, note, channel, startTick, endTick, velocityCeiling);
+        if (writeCurve)
+        {
+            WriteCurve(collection, track, note, channel, endTick);
+            pressedKeys.Add(note.MidiPitch);
+        }
 
         collection.AddEvent(
             new NoteEvent(startTick + duration, channel, MidiCommandCode.NoteOff, note.MidiPitch, 0),
@@ -278,34 +307,25 @@ public static class MidiExporter
     }
 
     /// <summary>
-    /// Writes one note's aftertouch curve as polyphonic key pressure events.
+    /// Writes one note's aftertouch curve as polyphonic key pressure events, each holding
+    /// the level drawn, 0 to 127 (D136 second amendment).
     ///
     /// <para>The curve is sampled every <see cref="CurveSampleChronons"/> and an event
     /// is emitted only where the pressure byte changes, so a flat curve costs nothing
-    /// and a moving one costs at most 127 events however long the note is. The opening
-    /// value is always written, at the note-on's own tick, so the level is right from
-    /// the note's first sample.</para>
+    /// and a moving one writes one event for each change. The opening value is always
+    /// written, at the note-on's own tick.</para>
     /// </summary>
     private static void WriteCurve(
         MidiEventCollection collection,
         int track,
         ExportNote note,
         int channel,
-        long startTick,
-        long endTick,
-        int velocityCeiling)
+        long endTick)
     {
         int last = -1;
         for (ulong offset = 0; offset <= note.DurationChronons; offset += CurveSampleChronons)
         {
-            int level = Playback.AftertouchLevels.LevelAt(
-                note.AftertouchAnchors,
-                note.AftertouchSegmentKinds,
-                note.Velocity,
-                note.DurationChronons,
-                offset);
-
-            int pressure = Playback.AftertouchLevels.PressureByte(level, velocityCeiling);
+            int pressure = LevelAt(note, offset);
             if (pressure == last) continue;
             last = pressure;
 
@@ -315,6 +335,53 @@ public static class MidiExporter
             collection.AddEvent(
                 new NoteEvent(tick, channel, MidiCommandCode.KeyAfterTouch, note.MidiPitch, pressure),
                 track);
+        }
+    }
+
+    /// <summary>
+    /// Writes a voice's levels as mod wheel movements (controller 1), by the rule playback
+    /// follows (D281 tenth amendment): the wheel stands at the level of the note struck
+    /// last among those sounding, the highest of a chord; a note with no curve stands at
+    /// its velocity; and the wheel stays where it is while nothing sounds. An event is
+    /// written only where the value changes.
+    /// </summary>
+    private static void WriteModWheel(
+        MidiEventCollection collection, int track, IReadOnlyList<ExportNote> notes, ChannelAftertouch aftertouch)
+    {
+        var inOrder = notes
+            .Where(n => n.DurationChronons > 0)
+            .OrderBy(n => n.AbsoluteStartChronons)
+            .ThenBy(n => n.MidiPitch)
+            .ToList();
+        var changes = inOrder
+            .SelectMany(n => new[] { n.AbsoluteStartChronons, n.AbsoluteStartChronons + n.DurationChronons })
+            .Distinct()
+            .OrderBy(t => t)
+            .ToList();
+
+        var sounding = new List<ExportNote>();   // in the order struck
+        int next = 0;
+        int last = -1;
+        for (int i = 0; i + 1 < changes.Count; i++)
+        {
+            ulong from = changes[i];
+            ulong until = changes[i + 1];
+            sounding.RemoveAll(n => n.AbsoluteStartChronons + n.DurationChronons <= from);
+            while (next < inOrder.Count && inOrder[next].AbsoluteStartChronons <= from)
+                sounding.Add(inOrder[next++]);
+            if (sounding.Count == 0) continue;
+
+            var note = sounding[^1];
+            ulong step = HasCurve(note) ? CurveSampleChronons : until - from;
+            for (ulong at = from; at < until; at += step)
+            {
+                int value = aftertouch.ModWheelValueOf(LevelAt(note, at - note.AbsoluteStartChronons));
+                if (value == last) continue;
+                last = value;
+                collection.AddEvent(
+                    new ControlChangeEvent(ChrononToTick(at), Math.Clamp(note.Channel, 1, 16), MidiController.Modulation, value),
+                    track);
+            }
         }
     }
 

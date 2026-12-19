@@ -879,7 +879,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // ── Ruling C191 (2026-12-19), his finding in one piece: "its approach and resolution do
         // not feel right". A held dissonance = a note held over a semibreve's beginning that is
         // dissonant there with a note struck there and then falls a step; 5,426 of his with four
-        // voices sounding. Consumer of all five: JointVoiceSearchEngine.HeldDissonances.cs.
+        // voices sounding. Consumer of all seven: JointVoiceSearchEngine.HeldDissonances.cs.
         // A note a plan or the user fixed is not judged.
         // The other voices, those on the held note's own name left out, are all on one note
         // name: 7 of Palestrina's 5,426.
@@ -894,6 +894,13 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // any octave, where the held note is dissonant with the lowest voice: 3 of Palestrina's
         // 5,087. Where it is consonant with the lowest voice he writes it at 17 of 307: free.
         bool HeldDissonanceDoubledRefused = true,            // [CORPUS]
+        // Second amendment, the same day. A restruck dissonance = a note on a semibreve's beginning
+        // that repeats the voice's note before it, is dissonant there with the lowest voice or with a
+        // note struck there, and then falls a step; 368 of Palestrina's with three or four voices
+        // sounding. Another voice already sounds the note fallen to, in any octave: 2 of the 368. It
+        // lasts less than a minim: 4.
+        bool RestruckDissonanceResolutionSoundingRefused = true, // [CORPUS]
+        bool RestruckDissonanceUnderAMinimRefused = true,    // [CORPUS]
         // From the third bar on, a semibreve begins with all the voices, four or more, on one
         // note name: 3 in his 499 movements. The piece's last chord is not judged.
         bool EveryVoiceOnOneNoteNameRefused = true)          // [CORPUS]

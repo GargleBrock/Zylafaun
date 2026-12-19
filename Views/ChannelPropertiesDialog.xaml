@@ -3,13 +3,14 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
  xmlns:help="clr-namespace:Zylafaun.Views.Help"
- Height="240" Width="380"
+ xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+ Width="400" AutoFitContentHeight="True"
  Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
  DialogTitle="Channel Properties">
 
  <Grid Margin="6">
   <Grid.RowDefinitions>
-   <RowDefinition Height="*" />
+   <RowDefinition Height="Auto" />
    <RowDefinition Height="Auto" />
   </Grid.RowDefinitions>
 
@@ -37,13 +38,15 @@
 
     <Separator Margin="0,0,0,8" Background="#FF444444" />
 
-    <!-- Polyphony -->
+    <!-- Polyphony, then how the channel's aftertouch is sent over MIDI (D281 tenth amendment). -->
     <Grid>
      <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto" />
       <ColumnDefinition Width="*" />
      </Grid.ColumnDefinitions>
      <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
      </Grid.RowDefinitions>
 
@@ -58,6 +61,34 @@
       help:HelpCard.Text="Checked: this channel holds one voice, so a note lengthened over the events after it shortens or removes them, and a dragged note may not overlap another. Written when you press OK (or the green check); Cancel or the red X leaves it as it was.">
       <TextBlock TextWrapping="Wrap" Text="Monophonic (single voice; growing notes consume neighbors)" />
      </CheckBox>
+
+     <TextBlock Grid.Row="1" Grid.Column="0" Text="Aftertouch message:"
+      FontFamily="Consolas" FontSize="12"
+      Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,8,8,2" />
+     <controls:DropList Grid.Row="1" Grid.Column="1" x:Name="AftertouchMessageList"
+      Width="120" Height="22" HorizontalAlignment="Left" Margin="0,8,0,2"
+      SelectionChanged="AftertouchMessageList_SelectionChanged"
+      help:HelpCard.Title="Aftertouch message"
+      help:HelpCard.Text="The MIDI message this channel's aftertouch is sent as, over MIDI out and in an exported MIDI file. The soundfonts are not affected.&#10;&#10;**Key pressure**&#10;  Each held key has its own level.&#10;**Mod wheel**&#10;  For an instrument whose loudness follows the mod wheel. The channel has one level at a time: that of the note struck last. A note with no aftertouch drawn has the level of its velocity." />
+
+     <TextBlock Grid.Row="2" Grid.Column="0" Text="Highest mod wheel value:"
+      FontFamily="Consolas" FontSize="12"
+      Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,6,8,2" />
+     <Grid Grid.Row="2" Grid.Column="1" Margin="0,6,0,2">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="*" />
+       <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <controls:ZySlider Grid.Column="0" x:Name="HighestModWheelValueSlider"
+       Minimum="1" Maximum="127" SmallChange="1" LargeChange="10"
+       TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+       Slider.ValueChanged="HighestModWheelValueSlider_ValueChanged"
+       help:HelpCard.Title="Highest mod wheel value"
+       help:HelpCard.Text="The mod wheel value sent for the highest level, 127. Lower levels are sent in proportion: at 64, the level 127 is sent as 64 and the level 80 as 40.&#10;&#10;Lower it when the instrument sings or plays too loudly." />
+      <TextBlock Grid.Column="1" x:Name="HighestModWheelValueText" MinWidth="28"
+       FontFamily="Consolas" FontSize="12" Foreground="#FFEEEEEE"
+       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+     </Grid>
     </Grid>
 
     <TextBlock x:Name="UnsupportedBlock"
@@ -74,7 +105,7 @@
   <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
    <Button x:Name="OkButton" Content="OK" Style="{StaticResource DarkActionButton}"
     Height="24" MinWidth="64" Click="Ok_Click"
-    ToolTip="Writes the name and the Monophonic setting, and closes." />
+    ToolTip="Writes the settings shown above to the channel, and closes." />
    <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource DarkActionButton}"
     Height="24" MinWidth="64" Margin="8,0,0,0"
     Command="{x:Static dialogs:DialogLiteWindow.CancelCommand}"

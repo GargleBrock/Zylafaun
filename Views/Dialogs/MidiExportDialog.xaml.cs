@@ -9,15 +9,10 @@ public partial class MidiExportDialog : DialogLiteWindow
     private readonly IReadOnlyList<MidiExporter.ExportNote> _notes;
 
     /// <summary>
-    /// The composition's velocity ceiling, carried through to the exporter so a note
-    /// with an aftertouch curve is written the way playback sounds it (D136).
-    /// </summary>
-    private readonly int _velocityCeiling;
-
-    /// <summary>
     /// The piece's title, signatures and voice names, written into the file's first
-    /// track and each voice's track (D402); null writes the tracks with no title,
-    /// signatures or names.
+    /// track and each voice's track (D402), and the message each voice's aftertouch is
+    /// written as (D281 tenth amendment); null writes the tracks with no title,
+    /// signatures or names, and aftertouch as key pressure.
     /// </summary>
     private readonly MidiExporter.ExportLayout? _layout;
 
@@ -25,14 +20,12 @@ public partial class MidiExportDialog : DialogLiteWindow
         IReadOnlyList<MidiExporter.ExportNote> notes,
         int tempoBpm,
         string sourceLabel,
-        int velocityCeiling = Services.Playback.AftertouchLevels.DefaultVelocityCeiling,
         MidiExporter.ExportLayout? layout = null)
     {
         InitializeComponent();
 
         DialogTitle = "Export MIDI";
         _notes = notes;
-        _velocityCeiling = velocityCeiling;
         _layout = layout;
 
         SourceLabel.Text = sourceLabel;
@@ -78,7 +71,7 @@ public partial class MidiExportDialog : DialogLiteWindow
 
         try
         {
-            int voiceTracks = MidiExporter.Export(FilePathBox.Text, _notes, tempo, _velocityCeiling, _layout);
+            int voiceTracks = MidiExporter.Export(FilePathBox.Text, _notes, tempo, _layout);
             StatusLabel.Text = $"Exported {_notes.Count} notes.";
             TraceLogger.LogInspectorEvent("MidiExport",
                 $"Exported {_notes.Count} notes to {System.IO.Path.GetFileName(FilePathBox.Text)}: the piece's track and {voiceTracks} voice track(s).");

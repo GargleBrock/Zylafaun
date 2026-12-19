@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using Zylafaun.Models;
 using Zylafaun.Views.Controls;
@@ -7,9 +8,10 @@ using Zylafaun.Views.Dialogs;
 namespace Zylafaun.Views
 {
     /// <summary>
-    /// One channel's properties: its number in the channel's colour, its name (editable), and
-    /// the Monophonic setting. Nothing is written until OK or the green check; Cancel and the
-    /// red X close without writing (his orders 2026-10-26 and 2026-10-27).
+    /// One channel's properties: its number in the channel's colour, its name (editable), the
+    /// Monophonic setting, and the MIDI message its aftertouch is sent as (D281 tenth
+    /// amendment). Nothing is written until OK or the green check; Cancel and the red X close
+    /// without writing (his orders 2026-10-26 and 2026-10-27).
     /// </summary>
     public partial class ChannelPropertiesDialog : DialogLiteWindow
     {
@@ -28,6 +30,13 @@ namespace Zylafaun.Views
 
         private void Populate()
         {
+            AftertouchMessageList.Items.Add(new DropListEntry(AftertouchMessage.KeyPressure, "Key pressure"));
+            AftertouchMessageList.Items.Add(new DropListEntry(AftertouchMessage.ModWheel, "Mod wheel"));
+            var aftertouch = _metadata?.Aftertouch ?? ChannelAftertouch.Default;
+            HighestModWheelValueSlider.Value = aftertouch.HighestModWheelValue;
+            AftertouchMessageList.SelectedIndex = aftertouch.Message == AftertouchMessage.ModWheel ? 1 : 0;
+            ShowHighestModWheelValue();
+
             ChannelNumberRun.Text = _channelIndex.ToString();
             var numberBrush = new SolidColorBrush(NoteChannelColors.FillColor(_channelIndex));
             numberBrush.Freeze();
@@ -46,8 +55,38 @@ namespace Zylafaun.Views
                 NameBox.IsEnabled = false;
                 MonophonicCheck.IsChecked = true;
                 MonophonicCheck.IsEnabled = false;
+                AftertouchMessageList.IsEnabled = false;
                 UnsupportedBlock.Visibility = Visibility.Visible;
             }
+        }
+
+        /// <summary>One message as the Aftertouch message list shows it.</summary>
+        private sealed record DropListEntry(AftertouchMessage Message, string Name)
+        {
+            public override string ToString() => Name;
+        }
+
+        /// <summary>The setting the window shows, whether or not it has been written.</summary>
+        private ChannelAftertouch ShownAftertouch => new(
+            (AftertouchMessageList.SelectedItem as DropListEntry)?.Message ?? AftertouchMessage.KeyPressure,
+            (int)System.Math.Round(HighestModWheelValueSlider.Value));
+
+        private void AftertouchMessageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+            => ShowHighestModWheelValue();
+
+        private void HighestModWheelValueSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+            => ShowHighestModWheelValue();
+
+        /// <summary>The slider's number beside it; both are for the mod wheel alone.</summary>
+        private void ShowHighestModWheelValue()
+        {
+            // Raised while the window is still being read from its XAML.
+            if (HighestModWheelValueText == null || AftertouchMessageList == null) return;
+            var shown = ShownAftertouch;
+            HighestModWheelValueText.Text = shown.HighestModWheelValue.ToString();
+            bool usable = _metadata != null && shown.Message == AftertouchMessage.ModWheel;
+            HighestModWheelValueSlider.IsEnabled = usable;
+            HighestModWheelValueText.Opacity = usable ? 1.0 : 0.4;
         }
 
         /// <summary>
@@ -64,6 +103,10 @@ namespace Zylafaun.Views
                     _metadata.Name = name;
             }
             _metadata.IsMonophonic = MonophonicCheck.IsChecked == true;
+
+            var aftertouch = ShownAftertouch;
+            if (_composition == null || !_composition.SetChannelAftertouch(_channelIndex, aftertouch))
+                _metadata.Aftertouch = aftertouch;
         }
 
         protected override void Accept()

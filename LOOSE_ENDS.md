@@ -360,8 +360,13 @@ what matters to ISSUES.md/memory and delete the row.
    from measure 7 with every note. (22) Cancel, bottom right of the Sketch, "Put it back": 4/4
    and ♩ = 120 again in white, the notation as it was, no question about notes. (23) In the piano
    roll or the notation, the time signature changed at measure 7: the block follows, in gold.
-   STILL WAITING: (11), (12), (13), (15) and (19) to (23). Remove this row when he has confirmed
-   them.
+   (19) CONFIRMED by him 2026-12-19. At (20) the tempo went to the whole piece: the press on "Set
+   here" unselected the block; mended the same day with D487 SIXTH AMENDMENT (his two orders at
+   the same checks): (24) the composition's one rectangle shows its gold line at the top, above
+   the name; (25) the bar "Voice / Surface Channel Creation" shows "Phrygian section" in gold
+   when that block is clicked, and goes on showing it while the drawer is worked in; then (20)
+   AGAIN. STILL WAITING: (11), (12), (13), (15) and (20) to (25). Remove this row when he has
+   confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
@@ -1530,17 +1535,20 @@ what matters to ISSUES.md/memory and delete the row.
    The Apply a Counterpoint Agent box fills in the chosen agent's seed too (D583 fifth
    amendment, check 200). Remove this row at his word.
 
-0ctp48. **A dissonance held over the barline: what stands against it, and where it goes; on as
-   shipped, values of the Style Library's "Suspensions and their resolution"** (built
-   2026-12-19, ruling C191 and its first amendment, at his "yes, build all four rules and
-   measure them" and "yes, build the fifth rule and measure it"; from his finding in "Aeolian
-   seed 4, new opening", measure 3). To check:
-   `E:\ZylaphonX\ZyComps\Held dissonances 2026-12-19` (Guide.txt), six pieces, checks 201
-   to 203, 205, and 207 to 209 (204 and 206 withdrawn: the fifth rule changed those measures;
-   210, 211 and 212 PASSED by him 2026-12-19).
-   HIS TO SAY: whether the approach and the resolution now feel right; whether the cost of the
-   first four rules stands (about 135 to 140 of 192 pieces finish within 120 seconds, 161
-   before; the fifth costs nothing that shows). Remove this row at his word.
+0ctp48. **A dissonance on a bar's beginning, held over the barline or struck again: what stands
+   against it, and where it goes; on as shipped, values of the Style Library's "Suspensions and
+   their resolution"** (built 2026-12-19, ruling C191 and its first and second amendments, at his
+   "yes, build all four rules and measure them", "yes, build the fifth rule and measure it" and
+   "yes, build the two rules and measure them"; from his findings in "Aeolian seed 4", measure 3
+   and measure 12). To check: `E:\ZylaphonX\ZyComps\Held dissonances 2026-12-19` (Guide.txt), six
+   pieces made again 2026-12-19 16:10 with all seven rules: checks 213 to 220 (new), and 201 to
+   203, 205, 207 and 208 (their measures did not change). 204, 206 and 209 are withdrawn: their
+   measures changed. 210, 211 and 212 PASSED by him 2026-12-19, 211 and 212 on "Dorian seed 4" as
+   it was before the two newest rules, which changed most of that piece.
+   HIS TO SAY: whether the approach and the resolution now feel right; whether the two newest
+   rules shall hold on beat 3 as well (measured, not built: C191 second amendment); whether the
+   cost of the first four rules stands (126 to 140 of 192 pieces finish within 120 seconds, 161
+   before; the three later rules cost nothing that shows). Remove this row at his word.
 
 0ctp43. **The Event Data window: double-click, the tab that stays, and the cadence in the
    annotations** (built 2026-12-15, branch wip/counterpoint-agent-studio, D460 third amendment,
@@ -3812,6 +3820,21 @@ what matters to ISSUES.md/memory and delete the row.
    channel 1. MY CONSTRUCTIONS, his to change: the eighth amendment's list (b) to (g) ((a)
    is withdrawn by the ninth), and the ninth's held note-off for a unison on one channel.
    Remove this row at his word.
+
+0mi2. **Aftertouch over MIDI out: the levels drawn, as key pressure or as the mod wheel,
+   chosen for each channel** (built 2026-12-19, branch wip/midi-io, rulings D136 second
+   amendment and D281 tenth amendment; his "yes, correct the pressure and build the mod wheel
+   setting"). Not tried by him. The files are in `E:\ZylaphonX\ZyComps\Mod wheel 2026-12-19`,
+   with a `Guide.txt`: the Dorian piece with its four channels already set to the mod wheel
+   (highest value 24 for the sopranos, 21 for the others) and MIDI Out on; and the same with
+   a swell drawn on every long note of the sopranos. AUDITION, with Kontakt and the choir
+   open: (1) open "Dorian seed 3, mod wheel" and Play: the choir sings at a moderate level,
+   with no mod wheel touched in Kontakt; (2) right-click a note of the tenors, Channel
+   Properties: Aftertouch message reads Mod wheel and Highest mod wheel value 21; move it to
+   40, OK, Play: the tenors alone are louder; (3) open "Dorian seed 3, mod wheel, soprano
+   swells" and Play: each long soprano note grows and falls back, and the other voices do
+   not. MY CONSTRUCTIONS, his to change: the tenth amendment's choices (a) to (d). Remove
+   this row at his word.
 
 0he. **MIDI import: the window "Voices from the MIDI file" lists every voice, for the user to
    name it and give it its instrument and the key the instrument is in** (built 2026-10-26,

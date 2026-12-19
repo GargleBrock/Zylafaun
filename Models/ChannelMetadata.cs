@@ -201,6 +201,18 @@ namespace Zylafaun.Models
         }
 
         /// <summary>
+        /// The MIDI message this channel's aftertouch is sent as over MIDI out and in an
+        /// exported MIDI file, and the highest mod wheel value (D281 tenth amendment). Never
+        /// null. Set through <see cref="Composition.SetChannelAftertouch"/>.
+        /// </summary>
+        public ChannelAftertouch Aftertouch
+        {
+            get => _aftertouch;
+            set => SetProperty(ref _aftertouch, value ?? ChannelAftertouch.Default);
+        }
+        private ChannelAftertouch _aftertouch = ChannelAftertouch.Default;
+
+        /// <summary>
         /// The staff this channel's notes are drawn on, one for its whole length (D414 sixth
         /// amendment: a channel holds one staff type and accepts every idiom that uses it). Only
         /// the five-line staff exists so far; a file saved before D414 opens on it.

@@ -11,12 +11,17 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
     // counted; no two of them on one pitch; the note fallen
     // to does not go straight back up after a crotchet; no semibreve from the third bar on begins
     // with every voice on one note name; no other voice sounds the held note's own name where it is
-    // dissonant with the lowest voice (first amendment). A note a plan or the user fixes is not judged.
+    // dissonant with the lowest voice (first amendment). Second amendment, his finding in "Aeolian seed 4,
+    // held dissonances", measure 12: two rules for a dissonance STRUCK AGAIN there, a note that repeats the
+    // voice's note before it on the semibreve's beginning and is dissonant with the lowest voice or with a
+    // note struck there: no other voice sounds the note a step below it, which it falls to; it lasts a minim
+    // at least. A note a plan or the user fixes is not judged.
     public sealed partial class JointVoiceSearchEngine
     {
         // The style's values (SonorityProfile, "Suspensions and their resolution").
         private bool _heldAgainstOneNameRefused, _heldStraightBackRefused, _oneNoteNameRefused, _heldDoubledRefused;
         private double _heldOthersOnOnePitchRefusedShare;
+        private bool _restruckResolutionSoundingRefused, _restruckUnderAMinimRefused;
 
         /// <summary>The least number of voices sounding at which the other voices are refused one
         /// pitch (Palestrina with three voices sounding: 15 of 4,737). Against one note name in
@@ -28,6 +33,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// program's "heldplanned=".</summary>
         internal static bool ProbeHeldDissonanceJudgesPlannedNotes;
 
+        /// <summary>Whether a dissonance struck again on the semibreve's second minim is judged
+        /// as on its first. Not per thread; the test program's "againbeat3=".</summary>
+        internal static bool ProbeRestruckDissonanceOnTheSecondMinimToo;
+
         private void ReadHeldDissonances(Func<string, double?, double> value)
         {
             var style = _req.SonorityProfile;
@@ -37,15 +46,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             _heldStraightBackRefused = YesNo(nameof(SonorityProfile.HeldDissonanceStraightBackRefused), style?.HeldDissonanceStraightBackRefused);
             _oneNoteNameRefused = YesNo(nameof(SonorityProfile.EveryVoiceOnOneNoteNameRefused), style?.EveryVoiceOnOneNoteNameRefused);
             _heldDoubledRefused = YesNo(nameof(SonorityProfile.HeldDissonanceDoubledRefused), style?.HeldDissonanceDoubledRefused);
+            _restruckResolutionSoundingRefused = YesNo(nameof(SonorityProfile.RestruckDissonanceResolutionSoundingRefused), style?.RestruckDissonanceResolutionSoundingRefused);
+            _restruckUnderAMinimRefused = YesNo(nameof(SonorityProfile.RestruckDissonanceUnderAMinimRefused), style?.RestruckDissonanceUnderAMinimRefused);
         }
 
-        /// <summary>The refusal's name where the note breaks one of the five rules against what
+        /// <summary>The refusal's name where the note breaks one of the seven rules against what
         /// is written; null where it breaks none.</summary>
         private string? HeldDissonanceRefusal(PhaseState st, int local, int col, int pitch, long length, bool planned)
         {
             if (planned && !ProbeHeldDissonanceJudgesPlannedNotes) return null;
             if (_heldStraightBackRefused && GoesStraightBackTo(st, local, col, pitch)) return "held-dissonance-straight-back";
-            if (!_heldAgainstOneNameRefused && _heldOthersOnOnePitchRefusedShare <= 0 && !_heldStraightBackRefused && !_oneNoteNameRefused && !_heldDoubledRefused) return null;
+            if (!_heldAgainstOneNameRefused && _heldOthersOnOnePitchRefusedShare <= 0 && !_heldStraightBackRefused && !_oneNoteNameRefused && !_heldDoubledRefused
+                && !_restruckResolutionSoundingRefused && !_restruckUnderAMinimRefused) return null;
 
             int slot = st.Voices[local];
             long end = _columns[col].Start + length;
@@ -54,13 +66,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             {
                 for (int u = col; u < _columns.Length && _columns[u].Start < end; u++)
                 {
-                    if (!OnSemibreveOnset(u)) continue;
+                    bool semibreve = OnSemibreveOnset(u);
+                    if (!semibreve && !(ProbeRestruckDissonanceOnTheSecondMinimToo && _columns[u].Start % (2 * Crotchet) == 0)) continue;
                     SoundingOthers(st, local, u, others);
                     if (others.Count == 0) continue;
                     long at = _columns[u].Start;
                     bool everyVoice = EveryVoiceIsWrittenAt(st, slot, at);
 
-                    if (_oneNoteNameRefused && everyVoice && others.Count >= 3 && at >= 8 * Crotchet
+                    if (_oneNoteNameRefused && semibreve && everyVoice && others.Count >= 3 && at >= 8 * Crotchet
                         && _columns[u].GivenIndex < _givenCount - 1
                         && others.TrueForAll(o => PcOf(o.Pitch) == PcOf(pitch))) return "every-voice-on-one-note-name";
 
@@ -69,13 +82,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     int lowest = pitch;
                     foreach (var o in others) lowest = Math.Min(lowest, o.Pitch);
                     bool struckHere = u == col;
-                    if (!struckHere)
+                    if (semibreve && !struckHere)
                     {
                         bool dissonant = false;
                         foreach (var o in others) if (o.AttacksHere && Dissonant(pitch, o.Pitch)) dissonant = true;
                         if (dissonant && OthersRefusal(-1) is string own) return own;
                     }
-                    for (int h = 0; h < others.Count; h++)
+                    for (int h = 0; h < others.Count && semibreve; h++)
                     {
                         var held = others[h];
                         if (held.AttacksHere || (held.Next is int next && held.Pitch - next is not (1 or 2))) continue;
@@ -85,6 +98,40 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         if (!dissonant) continue;
                         if (OthersRefusal(h) is string theirs) return theirs;
                         if (_heldStraightBackRefused && struckHere && held.IsFree && GoesStraightBack(st, held.FreeSlotOrFixed, u)) return "held-dissonance-straight-back";
+                    }
+
+                    // Second amendment: a dissonance struck again here, by this note or by another voice's.
+                    if ((_restruckResolutionSoundingRefused || _restruckUnderAMinimRefused) && others.Count + 1 >= HeldDissonanceLeastVoices)
+                    {
+                        if (struckHere && ContiguousWithPrev(slot, col) && StandingPitch(st, slot, PrevStartOf(slot, col)) == pitch
+                            && StruckAgainRefusal(-1, length, null) is string ownAgain) return ownAgain;
+                        for (int a = 0; a < others.Count; a++)
+                        {
+                            var again = others[a];
+                            if (!again.AttacksHere || !again.IsFree || again.Prev != again.Pitch || !ContiguousWithPrev(again.FreeSlotOrFixed, u)) continue;
+                            if (StruckAgainRefusal(a, SlotLength(again.FreeSlotOrFixed, u), again.Next) is string theirsAgain) return theirsAgain;
+                        }
+                    }
+
+                    // The note struck again (-1: the note judged), how long it lasts, and the note after it
+                    // (null: not written yet; then either note a step below counts as the one it falls to).
+                    string? StruckAgainRefusal(int index, long lasts, int? next)
+                    {
+                        int again = index < 0 ? pitch : others[index].Pitch;
+                        if (next is int after && again - after is not (1 or 2)) return null;
+                        bool dissonant = (lowestKnown && again != lowest && Dissonant(again, lowest)) || (struckHere && index >= 0 && Dissonant(again, pitch));
+                        for (int a = 0; a < others.Count && !dissonant; a++)
+                            dissonant = a != index && others[a].AttacksHere && Dissonant(again, others[a].Pitch);
+                        if (!dissonant) return null;
+                        if (_restruckUnderAMinimRefused && lasts < 2 * Crotchet) return "restruck-dissonance-under-a-minim";
+                        if (!_restruckResolutionSoundingRefused) return null;
+                        for (int a = 0; a <= others.Count; a++)
+                        {
+                            if (a == index || (a == others.Count && index < 0)) continue;
+                            int name = PcOf(a == others.Count ? pitch : others[a].Pitch);
+                            if (next is int fallenTo ? name == PcOf(fallenTo) : name == PcOf(again - 1) || name == PcOf(again - 2)) return "restruck-dissonance-resolution-sounding";
+                        }
+                        return null;
                     }
 
                     bool Dissonant(int a, int b) => (Math.Abs(a - b) % 12) switch

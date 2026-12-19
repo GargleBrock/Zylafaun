@@ -7,7 +7,9 @@ namespace Zylafaun.Services.Playback
     /// <summary>
     /// The arithmetic of ruling D136 and its first amendment: reading the level a
     /// note's aftertouch curve stands at, and converting that level into the MIDI
-    /// polyphonic key pressure byte that makes FluidSynth sound it.
+    /// polyphonic key pressure byte that makes FluidSynth sound it. The byte is for the
+    /// soundfont engine alone: a synthesizer outside the program and an exported MIDI file
+    /// are given the level itself (D136 second amendment).
     ///
     /// <para>All of it is static and takes its arguments explicitly, so a caller with
     /// no window — playback, MIDI export, a test — gets identical numbers (D78).</para>

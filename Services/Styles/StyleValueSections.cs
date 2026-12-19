@@ -155,7 +155,8 @@ namespace Zylafaun.Services.Styles
                     "HeldSuspensionPreference", "AgentOctaveAtResolutionPrice", "AgentMovesAtResolutionPrice",
                     "AgentLeapAtResolutionPrice", "HeldDissonanceAgainstOneNoteNameRefused",
                     "HeldDissonanceOthersOnOnePitchRefusedShare", "HeldDissonanceStraightBackRefused",
-                    "HeldDissonanceDoubledRefused", "EveryVoiceOnOneNoteNameRefused",
+                    "HeldDissonanceDoubledRefused", "RestruckDissonanceResolutionSoundingRefused",
+                    "RestruckDissonanceUnderAMinimRefused", "EveryVoiceOnOneNoteNameRefused",
                 }),
                 ("Against the given melody", new[]
                 {

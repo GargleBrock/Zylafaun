@@ -356,6 +356,14 @@ public sealed class ChannelMetadataDto
     /// <summary>The channel's staff type by name (D414 sixth amendment), "FiveLine"; absent
     /// from files written before it, which open on the five-line staff.</summary>
     public string? StaffType { get; set; }
+
+    /// <summary>The MIDI message the channel's aftertouch is sent as (D281 tenth amendment),
+    /// "key-pressure" or "mod-wheel"; absent from files written before it, whose channels
+    /// send key pressure.</summary>
+    public string? AftertouchMessage { get; set; }
+
+    /// <summary>The mod wheel value sent for the level 127, 1 to 127.</summary>
+    public int? HighestModWheelValue { get; set; }
 }
 
 /// <summary>
