@@ -4511,6 +4511,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (!PinsHostable(slot, g, attacks.Length)) { Count("figure-pin-unhostable"); _admitWhy = "figure-pin-unhostable"; return false; }
                 // C130 first stage: a shape written only after a note held in.
                 if (!heldIn && VoiceRhythmGrid.NeedsHeldIn(shape)) { Count("figure-needs-held-in"); _admitWhy = "figure-needs-held-in"; return false; }
+                // Ruling C192: two crotchets and a minim only after a crotchet or a shorter note.
+                if (_crotchetPairBetweenMinimsRefused && shape == GivenNoteRhythm.TwoCrotchetsMinim && !AShortNoteLeadsInto(slot, col))
+                { Count("figure-crotchet-pair-between-minims"); _admitWhy = "figure-crotchet-pair-between-minims"; return false; }
                 // Probe (2026-11-15; test program only): a bar rhythm that begins with a
                 // rest is not written straight after a note of a crotchet or less — no
                 // voice of Palestrina's breaks off on a crotchet.
@@ -4883,9 +4886,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (beforeLast is not null && placeHere + crotchets == 4) w *= beforeLast[crotchets - 1];
                 return w;
             }
+            // Ruling C192: no minim after two crotchets with which the bar begins after a minim,
+            // a longer note or a rest. A kept note keeps its length.
+            bool minimRefused = keptCrotchets == 0 && MinimAfterALoneCrotchetPair(slot, col);
             double total = 0;
             foreach (var (crotchets, tableWeight) in lengths)
             {
+                if (minimRefused && crotchets == 2) continue;
                 double weight = Weighted(crotchets, tableWeight);
                 if (weight > 0 && NoteLengthFits(slot, col, crotchets)) total += weight;
             }
@@ -4925,7 +4932,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             foreach (var (crotchets, tableWeight) in lengths)
             {
                 double weight = Weighted(crotchets, tableWeight);
-                if (weight <= 0 || !NoteLengthFits(slot, col, crotchets)) continue;
+                if (weight <= 0 || (minimRefused && crotchets == 2) || !NoteLengthFits(slot, col, crotchets)) continue;
                 var marks = ApplyNoteLength(slot, col, crotchets);
                 int detailFrom = refusalDetail?.Count ?? 0;
                 int tapFrom = heldTapDetail?.Count ?? 0;
@@ -14289,12 +14296,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 }
                 // Ruling C190 (2026-12-16): the other form straight after, the fifth of a
                 // diminished triad falling silent, the weak opening. Ruling C191 (2026-12-19):
-                // what stands around a held dissonance, and every voice on one note name.
+                // what stands around a held dissonance, and every voice on one note name. Ruling C192:
+                // no return to a pitch another voice holds.
                 bool placedIsPlanned = !fixedKept && ((PinActive(slot, col, out int plannedTone) && plannedTone == pitch)
                     || (ImitationPinActive(slot, col, out int subjectTone) && subjectTone == pitch));
                 if (!fixedKept
                     && (OpeningAndFormsRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
-                        ?? HeldDissonanceRefusal(st, local, col, pitch, placedLen, placedIsPlanned)) is string openingRefusal)
+                        ?? HeldDissonanceRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
+                        ?? ReturnToAHeldPitchRefusal(st, local, col, pitch, placedLen, placedIsPlanned)) is string openingRefusal)
                 {
                     Count(openingRefusal);
                     st.ScratchPlacement.Add(new RefusedPitch(pitch, openingRefusal));

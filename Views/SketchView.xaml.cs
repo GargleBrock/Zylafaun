@@ -8690,7 +8690,9 @@ namespace Zylafaun.Views
             return line;
         }
 
-        private static readonly SolidColorBrush SignatureTextBrush = Frozen(Color.FromRgb(0xE0, 0xC8, 0x7A));
+        /// <summary>The gold of a time signature, key or tempo that begins here; the piano roll's
+        /// measure-number lane writes its time signatures in it too (D594).</summary>
+        internal static readonly SolidColorBrush SignatureTextBrush = Frozen(Color.FromRgb(0xE0, 0xC8, 0x7A));
 
         private static SolidColorBrush Frozen(Color c)
         {

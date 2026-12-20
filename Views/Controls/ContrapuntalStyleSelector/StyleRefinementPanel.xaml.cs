@@ -274,9 +274,18 @@ public partial class StyleRefinementPanel : UserControl
         // C155 sixth amendment (2026-11-25): what a rule means is written once,
         // under its weight in the help page of the Style Library's values
         // (StyleValueMeanings), which the Style Library's cards read as well.
-        string musicalTip = StyleValueMeanings.Current.OfRule(rule.RuleId)?.Text ?? rule.DisplayName;
-        if (!rule.Wired)
-            musicalTip += "\n\n" + NotWired;
+        // Its words can be edited on this card as on those (his order 2026-12-19).
+        IReadOnlyList<HelpCardPart> RuleCard()
+        {
+            var parts = new List<HelpCardPart>
+            {
+                StyleValueMeanings.Current.OfRule(rule.RuleId) is { } meaning
+                    ? StyleValueCardWords.Part(meaning)
+                    : HelpCardPart.Made(rule.DisplayName),
+            };
+            if (!rule.Wired) parts.Add(HelpCardPart.Made(NotWired));
+            return parts;
+        }
 
         string scaleTip = !rule.Wired
             ? "Not wired into the ruleset yet — shown as the target rule set."
@@ -289,7 +298,8 @@ public partial class StyleRefinementPanel : UserControl
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
         HelpCard.SetTitle(label, rule.DisplayName);
-        HelpCard.SetText(label, musicalTip);
+        HelpCard.SetParts(label, RuleCard);
+        HelpCard.SetSuppressionKey(label, "StyleRefinement.Rule." + rule.RuleId);
         Grid.SetColumn(label, 0);
         row.Children.Add(label);
         _rowLabels[rule.RuleId] = label;

@@ -92,6 +92,14 @@ namespace Zylafaun.Tests
                 if (path.Contains(StyleValueTree.Separator)) used.Add(path.Substring(0, path.IndexOf(StyleValueTree.Separator)));
             }
             used.Add("StyleOwnValues");
+            foreach (string key in new[]
+            {
+                "StyleLibraryWindow", StyleValueMeanings.CategoryBarKey, StyleValueMeanings.SectionBarKey, StyleValueMeanings.ValueBoxKey,
+            })
+            {
+                Assert.NotNull(page.Under(key));
+                used.Add(key);
+            }
             foreach (var rule in ModalRuleCatalogue.All)
                 used.Add(StyleValueMeanings.RuleWeightGroup + StyleValueTree.Separator + rule.RuleId);
 
@@ -120,7 +128,7 @@ namespace Zylafaun.Tests
             var page = StyleValueMeanings.Parse(
                 "# The page's title\n\nAn opening paragraph.\n\n"
                 + "## Run profile\n`RunProfile`\n\nThe group's meaning.\n\n"
-                + "### Length shares\n\n`RunProfile/LengthShares`\n\nFirst line\nsecond line.\n\nA second paragraph.\n\n"
+                + "### Length shares\n\n`RunProfile/LengthShares`\n\n**A heading**\n  an indented line.\n\n\nA second paragraph.\n\n"
                 + "### Arch share\n`RunProfile/ArchShare`\nOne line.\n\n"
                 + "## Notes\n\nText under a heading before any key line: the heading holds no meaning.\n\n`RunProfile/BowlShare`\n\nnot a meaning\n");
 
@@ -128,10 +136,58 @@ namespace Zylafaun.Tests
             Assert.Equal("The group's meaning.", page.OfGroup("RunProfile")!.Text);
             var lengths = page.Of("RunProfile/LengthShares/3")!;
             Assert.Equal("Length shares", lengths.Heading);
-            Assert.Equal("First line second line.\n\nA second paragraph.", lengths.Text);
+            // Each line stays a line, with the spaces that indent it on the card.
+            Assert.Equal("**A heading**\n  an indented line.\n\nA second paragraph.", lengths.Text);
             Assert.Equal("One line.", page.Of("RunProfile/ArchShare")!.Text);
             // A value with no meaning of its own never takes its group's.
             Assert.Null(page.Of("RunProfile/BowlShare"));
+        }
+
+        /// <summary>His order 2026-12-19, the Style Library's cards are to be editable: every
+        /// entry of the real page takes new words, which are read back as they were typed,
+        /// and no other entry changes by a letter.</summary>
+        [Fact]
+        public void NewWordsForAnEntry_AreReadBackAsTyped_AndNoOtherEntryChanges()
+        {
+            string page = File.ReadAllText(StyleValueMeanings.DefaultFilePath);
+            var before = StyleValueMeanings.Parse(page).Entries;
+            const string words = "**New words**\n  an indented line\n\nA paragraph. <!-- FOR-CLAUDE: a note -->";
+            foreach (string key in before.Keys)
+            {
+                string edited = StyleValueMeanings.WithWords(page, key, words);
+                var after = StyleValueMeanings.Parse(edited).Entries;
+                Assert.Equal(before.Count, after.Count);
+                Assert.Equal(words, after[key].Text);
+                Assert.All(before.Keys.Where(k => k != key), k => Assert.Equal(before[k], after[k]));
+                // The old words again: the page as it stood.
+                Assert.Equal(page, StyleValueMeanings.WithWords(edited, key, before[key].Text));
+            }
+        }
+
+        [Fact]
+        public void WordsThatCannotStandInThePage_AreRefused_AndThePageIsNotWritten()
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"style-values-{Guid.NewGuid():N}.md");
+            byte[] bytes = new byte[] { 0xEF, 0xBB, 0xBF }
+                .Concat(System.Text.Encoding.UTF8.GetBytes("# Page\r\n\r\n### One\r\n`A/One`\r\n\r\nThe words.\r\n")).ToArray();
+            try
+            {
+                File.WriteAllBytes(path, bytes);
+                Assert.Throws<InvalidOperationException>(() => StyleValueMeanings.Write(path, "A/One", " \n "));
+                Assert.Throws<InvalidOperationException>(() => StyleValueMeanings.Write(path, "A/One", "Words\n## a heading"));
+                Assert.Throws<InvalidOperationException>(() => StyleValueMeanings.Write(path, "A/Two", "Words"));
+                Assert.Equal(bytes, File.ReadAllBytes(path));
+
+                // The byte-order mark and the line ends stay.
+                StyleValueMeanings.Write(path, "A/One", "Other words.\nA second line.");
+                byte[] expected = new byte[] { 0xEF, 0xBB, 0xBF }
+                    .Concat(System.Text.Encoding.UTF8.GetBytes("# Page\r\n\r\n### One\r\n`A/One`\r\n\r\nOther words.\r\nA second line.\r\n")).ToArray();
+                Assert.Equal(expected, File.ReadAllBytes(path));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
         }
     }
 }

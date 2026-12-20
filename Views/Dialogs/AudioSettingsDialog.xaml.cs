@@ -184,8 +184,10 @@ namespace Zylafaun.Views.Dialogs
 
             Services.Midi.MidiInputService.Instance.NoteReceived += OnMidiNoteReceivedForKeyboard;
             Services.Midi.MidiDevicePresence.DevicesRefreshed += OnMidiDevicesRefreshed;
+            Services.Midi.KontaktPresence.ReadyChanged += OnKontaktReadyChanged;
             Closed += (_, __) =>
             {
+                Services.Midi.KontaktPresence.ReadyChanged -= OnKontaktReadyChanged;
                 Services.Midi.MidiDevicePresence.DevicesRefreshed -= OnMidiDevicesRefreshed;
                 Services.Midi.MidiInputService.Instance.NoteReceived -= OnMidiNoteReceivedForKeyboard;
                 EndKeyboardNotes();
@@ -458,12 +460,32 @@ namespace Zylafaun.Views.Dialogs
             }
             SelectDeviceEntry(MidiInDeviceCombo, _settings.MidiInputDeviceName);
 
-            // The output toggles show the open composition's stored pair; with no
-            // composition they show the fixed asset-mode behavior, disabled.
-            SoundfontOutputToggle.IsChecked = _composition?.SoundfontOutputEnabled ?? true;
-            MidiOutputToggle.IsChecked = _composition?.MidiOutputEnabled ?? false;
+            // The output toggles show the pair the open composition plays through now;
+            // with no composition they show the fixed asset-mode behavior, disabled.
+            ShowPlaybackOutputs();
             SoundfontOutputToggle.IsEnabled = _composition != null;
             MidiOutputToggle.IsEnabled = _composition != null;
+        }
+
+        // The pair the two toggles were last set to from code.
+        private Services.Playback.PlaybackOutputs _outputsShown;
+
+        private Services.Playback.PlaybackOutputs OutputsOnToggles => new(
+            Soundfont: SoundfontOutputToggle.IsChecked == true,
+            MidiOut: MidiOutputToggle.IsChecked == true);
+
+        private void ShowPlaybackOutputs()
+        {
+            _outputsShown = Services.Playback.PlaybackOutputs.InEffect(_composition);
+            SoundfontOutputToggle.IsChecked = _outputsShown.Soundfont;
+            MidiOutputToggle.IsChecked = _outputsShown.MidiOut;
+        }
+
+        // Kontakt opened or closed while this window was up (D281 eleventh amendment).
+        // A pair the user has already changed here is left alone.
+        private void OnKontaktReadyChanged(object? sender, EventArgs e)
+        {
+            if (OutputsOnToggles == _outputsShown) ShowPlaybackOutputs();
         }
 
         // ── The two drop bars (D281 second amendment) ──
@@ -767,12 +789,11 @@ namespace Zylafaun.Views.Dialogs
 
             // The output pair is COMPOSITION data (D281 item 1), written on OK like
             // everything else here; a Cancel leaves the composition untouched. The
-            // setters mark the composition unsaved only on an actual change.
-            if (_composition != null)
-            {
-                _composition.SoundfontOutputEnabled = SoundfontOutputToggle.IsChecked == true;
-                _composition.MidiOutputEnabled = MidiOutputToggle.IsChecked == true;
-            }
+            // setters mark the composition unsaved only on an actual change. A pair that
+            // is in effect already is not written: it may be Kontakt's, which is never
+            // saved with the composition (D281 eleventh amendment).
+            if (_composition != null && OutputsOnToggles != Services.Playback.PlaybackOutputs.InEffect(_composition))
+                Services.Playback.PlaybackOutputs.ChooseByHand(_composition, OutputsOnToggles);
 
             return true;
         }

@@ -739,6 +739,7 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
         _palette.ButtonHeight = height;
         _palette.Name = name;
         _paletteSelection = state.Selection.ToList();
+        DropButtonsOfDeletedAttributes();
 
         if (whole)
         {
@@ -913,20 +914,62 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
             && string.Equals(open.Name, attribute.Name, StringComparison.OrdinalIgnoreCase);
         if (!alreadyOpen)
         {
-            string next = $"open \"{attribute.DisplayName}\"";
-            bool mayGoOn = _editingAttribute is not null
-                ? LeaveEditing(next)
-                : AttributeDefiner.MayLeaveEntry(next);
-            if (!mayGoOn) return false;
+            if (!MayOpenAnother(attribute)) return false;
 
             _editingAttribute = (reference.Scope, attribute.Name);
             AttributeDefiner.SubmitCaptionOverride = ApplyChangesCaption;
             AttributeDefiner.LoadAttribute(attribute);
         }
 
-        AttributeEditorBar.Title = EditAttributeTitle;
+        UnrollEditor(EditAttributeTitle);
+        return true;
+    }
+
+    /// <summary>Whether the editor may be given this attribute: what stands in it is asked about first.</summary>
+    private bool MayOpenAnother(Zylafaun.Models.Sketch.ZyAttribute attribute)
+    {
+        string next = $"open \"{attribute.DisplayName}\"";
+        return AnExistingAttributeIsOpen ? LeaveEditing(next) : AttributeDefiner.MayLeaveEntry(next);
+    }
+
+    private void UnrollEditor(string title)
+    {
+        AttributeEditorBar.Title = title;
         AttributeEditorBar.IsActionable = true;
         AttributeEditorBar.IsOpen = true;
+    }
+
+    /// <summary>
+    /// The kind and name of the asset open in the editor as the attribute it would become
+    /// (D258 fourteenth amendment), or null. It is in no library yet, so there is nothing to
+    /// apply changes to: the submit adds it to the palette, as Add does.
+    /// </summary>
+    private (string? Kind, string Name)? _openedAsset;
+
+    /// <summary>Whether the editor holds an attribute or an asset opened from a list or the palette, not one entered anew.</summary>
+    private bool AnExistingAttributeIsOpen => _editingAttribute is not null || _openedAsset is not null;
+
+    /// <summary>The bar's title while what is open in the editor was opened, not entered anew.</summary>
+    private string TitleOfOpenAttribute =>
+        _editingAttribute is not null ? EditAttributeTitle : _newAttributeEntry.DisplayName;
+
+    /// <summary>
+    /// Opens an asset of the Names list in the attribute editor, as the attribute it would
+    /// become. The submit keeps its "Add attribute to Palette". Returns true when it is open.
+    /// </summary>
+    private bool OpenAssetAsAttribute(Zylafaun.Models.Sketch.ZyAttribute attribute)
+    {
+        var asset = (AssetAttributes.AssetAtomOf(attribute)?.AssetKind, attribute.Name);
+        if (_openedAsset != asset)
+        {
+            if (!MayOpenAnother(attribute)) return false;
+
+            _openedAsset = asset;
+            AttributeDefiner.SubmitCaptionOverride = null;
+            AttributeDefiner.LoadAttribute(attribute);
+        }
+
+        UnrollEditor(TitleOfOpenAttribute);
         return true;
     }
 
@@ -937,10 +980,10 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
     /// </summary>
     private bool LeaveEditing(string next)
     {
-        if (_editingAttribute is null) return true;
+        if (!AnExistingAttributeIsOpen) return true;
         if (!AttributeDefiner.MayLeaveEntry(next)) return false;
         // Applied (the submit ended the change), discarded, or never changed.
-        if (_editingAttribute is not null)
+        if (AnExistingAttributeIsOpen)
         {
             AttributeDefiner.ClearEntry();
             EndEditing();
@@ -952,8 +995,195 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
     private void EndEditing()
     {
         _editingAttribute = null;
+        _openedAsset = null;
         AttributeDefiner.SubmitCaptionOverride = null;
         if (AttributeEditorBar.IsOpen) AttributeEditorBar.Title = _newAttributeEntry.DisplayName;
+    }
+
+    // ── The Names list: right-click (D258 fourteenth amendment) ──────────────
+    //
+    // His words 2026-12-19: "When a user right-clicks an attribute name in the leftmost
+    // listbox, it should offer to delete the attribute from the system with a warning box.
+    // And it should offer to open the attribute in the attribute editor/viewer."
+
+    /// <summary>The menu a right-click on a name last opened. For the tests.</summary>
+    internal ContextMenu? NameMenu { get; private set; }
+
+    /// <summary>
+    /// A right-click on a name highlights it alone and opens its menu. "Open in the
+    /// Attribute Editor" opens the attribute to be changed, as a double-click on its palette
+    /// button does, or an asset as the attribute it would become. "Delete from the System"
+    /// ("from the Composition" for one of the open composition's own) deletes the attribute
+    /// after the warning box; it is greyed out for an asset, which is no attribute of any
+    /// library and is deleted, where it can be, in the Assets panel.
+    /// </summary>
+    private void AvailableList_PreviewMouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is not DependencyObject source) return;
+        if (ItemsControl.ContainerFromElement(AvailableList, source) is not ListBoxItem { Content: AvailableItem clicked } row)
+            return;
+
+        e.Handled = true;
+        if (AvailableList.SelectedItems.Count != 1 || !ReferenceEquals(AvailableList.SelectedItem, clicked))
+            AvailableList.SelectedItem = clicked;
+
+        var candidate = clicked.Candidate;
+        var menu = DarkContextMenu.Create();
+        menu.Items.Add(MenuEntry("Open in the Attribute Editor", () => OpenCandidate(candidate)));
+        var delete = MenuEntry(
+            candidate.Reference?.Scope == PaletteScope.Local ? "Delete from the Composition" : "Delete from the System",
+            () => DeleteAttribute(candidate));
+        delete.IsEnabled = candidate.Reference is not null;
+        menu.Items.Add(delete);
+
+        NameMenu = menu;
+        menu.PlacementTarget = row;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        menu.IsOpen = true;
+    }
+
+    /// <summary>Opens what a name stands for in the attribute editor; true when it is open.</summary>
+    private bool OpenCandidate(PaletteCandidate candidate)
+    {
+        if (candidate.Reference is not { } reference) return OpenAssetAsAttribute(candidate.Attribute);
+        if (PaletteButtonTypes.AttributeOf(reference, OpenComposition) is not null) return OpenAttributeForEditing(reference);
+
+        NoticeNoLongerThere(candidate);
+        return false;
+    }
+
+    /// <summary>The attribute was deleted elsewhere after the list was filled: says so and fills the list again.</summary>
+    private void NoticeNoLongerThere(PaletteCandidate candidate)
+    {
+        Notice($"\"{candidate.Display}\" is no longer there. The list is filled again.");
+        PopulateAvailable(ListsChange.AttributeDeleted);
+    }
+
+    /// <summary>Set by a test to answer the deletion warning without a window: true deletes.</summary>
+    internal Func<string, bool>? ConfirmDeletionOverride { get; set; }
+
+    /// <summary>
+    /// The stern warning before an attribute is deleted, worded as the Palette Selector's:
+    /// the attribute, its tree, the palettes that lose its button, what stays, and that it
+    /// cannot be undone.
+    /// </summary>
+    private string DeletionWarning(PaletteCandidate candidate, PaletteReference reference)
+    {
+        bool system = reference.Scope == PaletteScope.System;
+        string text = system
+            ? $"DELETE the attribute \"{candidate.Display}\" from the system?\n\n" +
+              "It is removed from the system attribute library on this computer at once."
+            : $"DELETE the attribute \"{candidate.Display}\" from this composition?\n\n" +
+              "It is removed from the open composition at once, and from the composition's " +
+              "file the next time the composition is saved.";
+
+        var palettes = AttributeDeletion.PalettesHolding(reference, OpenComposition);
+        if (palettes.Count > 0)
+            text += (palettes.Count == 1 ? "\n\nIts button goes from this palette: " : "\n\nIts button goes from these palettes: ")
+                + string.Join(", ", palettes.Select(name => $"\"{name}\"")) + ".";
+        if (_palette.HoldsButtonOf(reference))
+            text += "\n\nIts button goes from the palette open in this window.";
+        if (system)
+            text += "\n\nA palette kept in a composition that is not open loses the button as well, if it has one.";
+
+        if (IsOpenInEditor(reference) && AttributeDefiner.HoldsEntryWork)
+            text += "\n\nIt is open in the attribute editor, and the changes not applied there go with it.";
+
+        if (AssetAttributes.AssetAtomOf(candidate.Attribute) is { AssetName: { } assetName } atom
+            && AssetAttributes.TryFind(atom.AssetKind, assetName) is not null)
+            text += $"\n\nThe asset it was made from, \"{assetName}\", is not deleted, so that name still stands in the Names list.";
+
+        return text + (system
+            ? "\n\nTHIS CANNOT BE UNDONE. There is no Undo, and nothing keeps a copy."
+            : "\n\nTHIS CANNOT BE UNDONE. There is no Undo; only closing the composition " +
+              "without saving it would bring the attribute back.");
+    }
+
+    /// <summary>Whether this attribute is the one open in the editor to be changed.</summary>
+    private bool IsOpenInEditor(PaletteReference reference) =>
+        _editingAttribute is { } open && open.Scope == reference.Scope
+        && string.Equals(open.Name, reference.TargetId, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The attributes deleted from this window. Ctrl+Z puts back a palette as it stood, and
+    /// one that stood with a button of a deleted attribute comes back without it.
+    /// </summary>
+    private readonly List<PaletteReference> _deletedAttributes = new();
+
+    /// <summary>
+    /// Deletes the attribute a name stands for, after the warning box; only its Delete
+    /// button deletes. The attribute leaves the editor when it is open there, its button
+    /// leaves the saved palettes (<see cref="AttributeDeletion"/>) and the palette being
+    /// built, and the lists are filled again with the picked tags kept. Returns true when
+    /// it was deleted.
+    /// </summary>
+    private bool DeleteAttribute(PaletteCandidate candidate)
+    {
+        if (candidate.Reference is not { } reference) return false;
+
+        string warning = DeletionWarning(candidate, reference);
+        bool confirmed = ConfirmDeletionOverride?.Invoke(warning)
+            ?? MessageBoxLite.ShowConfirmOverride(
+                warning,
+                reference.Scope == PaletteScope.System ? "Delete a System Attribute" : "Delete a Composition Attribute",
+                this,
+                overrideButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                mode: MessageBoxLiteMode.DeletionWarning);
+        if (!confirmed) return false;
+
+        int place = AvailableList.SelectedIndex;
+        var composition = OpenComposition;
+        bool onLocalPalette = composition?.Palettes.Any(palette => palette.HoldsButtonOf(reference)) == true;
+        if (!AttributeDeletion.Delete(reference, composition))
+        {
+            NoticeNoLongerThere(candidate);
+            return false;
+        }
+
+        if (IsOpenInEditor(reference))
+        {
+            AttributeDefiner.ClearEntry();
+            EndEditing();
+            AttributeEditorBar.IsOpen = false;
+        }
+
+        // The palette here then stands as its saved one does, so it counts as no new work.
+        _deletedAttributes.Add(reference.Clone());
+        DropButtonsOfDeletedAttributes();
+        if (onLocalPalette) NoteLocalPalettesChanged(this);
+
+        RefreshAll();
+        PopulateAvailable(ListsChange.AttributeDeleted);
+        if (AvailableList.Items.Count > 0)
+            AvailableList.ScrollIntoView(AvailableList.Items[Math.Clamp(place, 0, AvailableList.Items.Count - 1)]);
+        return true;
+    }
+
+    /// <summary>
+    /// Takes the buttons of attributes deleted from this window off the palette being
+    /// built; the other selected buttons stay selected. One entered again under the same
+    /// name since is an attribute like any other, and its button stays.
+    /// </summary>
+    private void DropButtonsOfDeletedAttributes()
+    {
+        var gone = _deletedAttributes
+            .Where(deleted => PaletteButtonTypes.AttributeOf(deleted, OpenComposition) is null)
+            .ToList();
+        if (!gone.Any(_palette.HoldsButtonOf)) return;
+
+        var selected = _paletteSelection
+            .Where(index => index >= 0 && index < _palette.Buttons.Count)
+            .Select(index => _palette.Buttons[index])
+            .ToList();
+        foreach (var deleted in gone) _palette.RemoveButtonsOf(deleted);
+        _paletteSelection = selected.Select(button => _palette.Buttons.IndexOf(button)).Where(index => index >= 0).ToList();
+
+        if (_previewSource == PreviewSource.Palette)
+        {
+            _previewedPaletteIndex = _paletteSelection.Count > 0 ? _paletteSelection[^1] : -1;
+            if (_previewedPaletteIndex < 0) _previewSource = PreviewSource.None;
+        }
     }
 
     /// <summary>
@@ -1412,14 +1642,9 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
         // The bar rolled shut on an attribute open to be changed (another type picked,
         // or the bar's own arrow): its changes are asked about; kept, the bar unrolls
         // again on them.
-        if (_editingAttribute is not null && !LeaveEditing("close"))
+        if (!LeaveEditing("close"))
         {
-            Dispatcher.BeginInvoke(new Action(() =>
-            {
-                AttributeEditorBar.Title = EditAttributeTitle;
-                AttributeEditorBar.IsActionable = true;
-                AttributeEditorBar.IsOpen = true;
-            }));
+            Dispatcher.BeginInvoke(new Action(() => UnrollEditor(TitleOfOpenAttribute)));
             return;
         }
 
@@ -1501,6 +1726,8 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
             }
         }
 
+        // An asset opened from the Names list is an attribute of the library now.
+        if (_openedAsset is not null) EndEditing();
         PutNewAttributeOnPalette(e.Attribute.Name, tree);
     }
 
@@ -1587,6 +1814,9 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
 
         /// <summary>A check / X button above a list was clicked (D538 sixth amendment): that list is filled again, and every highlight a list still holds stays.</summary>
         FollowsSearchClicked,
+
+        /// <summary>An attribute was deleted (D258 fourteenth amendment): the attributes were read again, and the picked tags that are still there stay picked.</summary>
+        AttributeDeleted,
     }
 
     /// <summary>The lists that follow the Search box: those whose button shows the green check mark (D538 sixth amendment).</summary>
@@ -1651,6 +1881,15 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
             bool typed = change == ListsChange.SearchTyped;
             if (change == ListsChange.RowsReadAgain || (typed && following.Sememes)) _pickedSememe = null;
             if (change == ListsChange.RowsReadAgain || (typed && following.Atoms)) _pickedAtom = null;
+
+            if (change == ListsChange.AttributeDeleted)
+            {
+                // The last attribute that carried a picked tag may be the one deleted.
+                _availableIndex ??= new AttributeSearchIndex(_available.Select(candidate => candidate.Attribute).ToList());
+                var standing = _availableIndex.Search("");
+                if (_pickedSememe is not null && !standing.SememeTags.Contains(_pickedSememe)) _pickedSememe = null;
+                if (_pickedAtom is not null && !standing.AtomTags.Contains(_pickedAtom)) _pickedAtom = null;
+            }
 
             if (AttributeSearchBox.Visibility == Visibility.Visible)
             {

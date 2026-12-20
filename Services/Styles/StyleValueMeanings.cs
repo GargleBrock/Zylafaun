@@ -37,23 +37,35 @@ namespace Zylafaun.Services.Styles
         public static string DefaultFilePath =>
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Help", "Content", FileName);
 
+        [ThreadStatic] private static string? _filePathOnThisThread;
+
+        /// <summary>The page the cards read: the one beside the program. A test may name
+        /// another, a copy it may write into; the name holds on the test's own thread only.</summary>
+        public static string FilePath
+        {
+            get => _filePathOnThisThread ?? DefaultFilePath;
+            internal set => _filePathOnThisThread = value == DefaultFilePath ? null : value;
+        }
+
         private static readonly object Gate = new();
         private static StyleValueMeanings? _current;
+        private static string? _currentPath;
         private static DateTime _currentWritten;
 
-        /// <summary>The meanings in the page beside the program, read again when the
-        /// page has been written since it was last read. No page: no meanings.</summary>
+        /// <summary>The meanings in the page the cards read, read again when the page has
+        /// been written since it was last read. No page: no meanings.</summary>
         public static StyleValueMeanings Current
         {
             get
             {
                 lock (Gate)
                 {
-                    string path = DefaultFilePath;
+                    string path = FilePath;
                     DateTime written = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTime.MinValue;
-                    if (_current is null || written != _currentWritten)
+                    if (_current is null || written != _currentWritten || path != _currentPath)
                     {
                         _current = Load(path);
+                        _currentPath = path;
                         _currentWritten = written;
                     }
                     return _current;
@@ -136,14 +148,89 @@ namespace Zylafaun.Services.Styles
             return new StyleValueMeanings(entries);
         }
 
-        /// <summary>The meaning's text as the card shows it: the lines of a paragraph
-        /// joined, paragraphs apart by one empty line.</summary>
+        /// <summary>
+        /// The meaning's text as the card shows it: every line as it is written, the
+        /// spaces before it kept (a line with two spaces before it is drawn indented on a
+        /// card), and one empty line between paragraphs. Until 2026-12-19 the lines of a
+        /// paragraph were joined, so a list written one entry a line ran together on the
+        /// card, and words edited on a card did not come back as they were typed.
+        /// </summary>
         private static string Paragraphs(string text)
         {
-            var paragraphs = Regex.Split(text.Trim(), @"\n\s*\n")
-                .Select(p => string.Join(" ", p.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0)))
-                .Where(p => p.Length > 0);
-            return string.Join("\n\n", paragraphs);
+            var kept = new List<string>();
+            foreach (string raw in text.Replace("\r\n", "\n").Split('\n'))
+            {
+                string line = raw.TrimEnd();
+                if (line.Length == 0 && (kept.Count == 0 || kept[^1].Length == 0)) continue;
+                kept.Add(line);
+            }
+            if (kept.Count > 0 && kept[^1].Length == 0) kept.RemoveAt(kept.Count - 1);
+            return string.Join("\n", kept);
+        }
+
+        // ── Writing a meaning back into the page ────────────────────────────────
+
+        /// <summary>
+        /// Writes new words for the meaning under that key into the page at that path (his
+        /// order 2026-12-19: the Style Library's help cards are to be editable). Only that
+        /// meaning's lines change; the page's line ends and its byte-order mark stay as
+        /// they are. Throws with a plain message, and writes nothing, when the page has no
+        /// such key or the words cannot stand under one.
+        /// </summary>
+        public static void Write(string path, string key, string words)
+        {
+            byte[] bytes = File.ReadAllBytes(path);
+            bool mark = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+            string page = Encoding.UTF8.GetString(bytes, mark ? 3 : 0, bytes.Length - (mark ? 3 : 0));
+            string written = WithWords(page, key, words);
+            if (written != page) File.WriteAllText(path, written, new UTF8Encoding(mark));
+        }
+
+        /// <summary>The page's text with new words under that key; see <see cref="Write"/>.</summary>
+        public static string WithWords(string markdown, string key, string words)
+        {
+            string newWords = Paragraphs(words);
+            if (newWords.Length == 0)
+                throw new InvalidOperationException("A card's words cannot be empty.");
+            if (newWords.Split('\n').Any(l => HeadingLine.IsMatch(l)))
+                throw new InvalidOperationException(
+                    "A line of the card begins with the sign # and a space, which marks a heading in the help page. Take the sign away, or put a word before it.");
+
+            string lineEnd = markdown.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+            var lines = markdown.Replace("\r\n", "\n").Split('\n').ToList();
+
+            // The key's line counts only where Parse would take it for one: the first line
+            // with words in it under a heading.
+            int keyLine = -1;
+            bool underAHeading = false;
+            for (int i = 0; i < lines.Count && keyLine < 0; i++)
+            {
+                string line = lines[i].TrimEnd();
+                if (HeadingLine.IsMatch(line)) underAHeading = true;
+                else if (line.Length > 0)
+                {
+                    if (underAHeading && KeyLine.Match(line) is { Success: true } m && m.Groups[1].Value == key) keyLine = i;
+                    underAHeading = false;
+                }
+            }
+            if (keyLine < 0)
+                throw new InvalidOperationException($"The help page {FileName} holds no words under the name {key}, so nothing was written.");
+
+            int next = keyLine + 1;
+            while (next < lines.Count && !HeadingLine.IsMatch(lines[next].TrimEnd())) next++;
+
+            // The empty lines before and after the old words stay as they stand.
+            int first = keyLine + 1, last = next - 1;
+            while (first < next && lines[first].Trim().Length == 0) first++;
+            while (last > first && lines[last].Trim().Length == 0) last--;
+            if (first == next) // a key with no words under it yet
+                lines.InsertRange(keyLine + 1, newWords.Split('\n').Prepend("").Append(""));
+            else
+            {
+                lines.RemoveRange(first, last - first + 1);
+                lines.InsertRange(first, newWords.Split('\n'));
+            }
+            return string.Join(lineEnd, lines);
         }
 
         // ── From a value's path to its key ──────────────────────────────────────
@@ -194,6 +281,20 @@ namespace Zylafaun.Services.Styles
         /// <summary>The meaning of a group of values (the first name of their paths).</summary>
         public StyleValueMeaning? OfGroup(string groupName) =>
             _entries.TryGetValue(groupName, out var meaning) ? meaning : null;
+
+        // ── What the window's bars and boxes say ────────────────────────────────
+
+        /// <summary>The key, in the page, of the words on every category's bar.</summary>
+        public const string CategoryBarKey = "StyleLibraryWindow/CategoryBar";
+
+        /// <summary>The key of the words on every section's bar.</summary>
+        public const string SectionBarKey = "StyleLibraryWindow/SectionBar";
+
+        /// <summary>The key of the words that stand last on every value's box.</summary>
+        public const string ValueBoxKey = "StyleLibraryWindow/ValueBox";
+
+        /// <summary>The words written under exactly that key; null when none are.</summary>
+        public StyleValueMeaning? Under(string key) => _entries.TryGetValue(key, out var meaning) ? meaning : null;
 
         // ── The rules of a style's dissonance grammar ───────────────────────────
 

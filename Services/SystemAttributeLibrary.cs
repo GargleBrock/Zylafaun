@@ -189,6 +189,22 @@ namespace Zylafaun.Services
             return true;
         }
 
+        /// <summary>
+        /// Takes the attribute of this name out of the library and persists the list (D258
+        /// fourteenth amendment). Returns false, having changed nothing, when the library
+        /// holds none. The palettes are not looked at here:
+        /// <see cref="Palettes.AttributeDeletion.Delete"/> does both.
+        /// </summary>
+        public bool Remove(string name)
+        {
+            lock (_lock)
+            {
+                if (!_attributes.Remove(name)) return false;
+                SaveAttributes();
+            }
+            return true;
+        }
+
         private static void EnsureStorageDirectory()
         {
             if (!Directory.Exists(StoragePath))

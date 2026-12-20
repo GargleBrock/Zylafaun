@@ -313,10 +313,11 @@
                          SelectionMode="Extended"
                          SelectionChanged="AvailableList_SelectionChanged"
                          MouseDoubleClick="AvailableList_MouseDoubleClick"
+                         PreviewMouseRightButtonUp="AvailableList_PreviewMouseRightButtonUp"
                          MouseMove="AvailableList_MouseMove"
                          MouseLeave="AvailableList_MouseLeave"
                          help:HelpCard.Title="Available list"
-                         help:HelpCard.Text="The entries of the type chosen in the drop list above. Select entries and click Add, or double-click one.&#10;&#10;For attributes, click a name to see its Sememe and its atoms in the two lists beside it.">
+                         help:HelpCard.Text="The entries of the type chosen in the drop list above. Select entries and click Add, or double-click one.&#10;&#10;For attributes, click a name to see its Sememe and its atoms in the two lists beside it.&#10;&#10;Right-click a name to open it in the attribute editor, or to delete the attribute. An asset is not deleted here.">
                     <ListBox.Resources>
                         <!-- The square where the two scroll bars meet, which Windows
                              fills with its own light color; here the list's own. -->

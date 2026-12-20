@@ -55,8 +55,9 @@ public class HeldDissonancesTests
 
     /// <summary>The faults of a piece, by rule: 1 one note name, 2 one pitch, 3 straight back,
     /// 4 every voice on one note name, 5 another voice on the held note's own name where it is
-    /// dissonant with the lowest voice; of a dissonance struck again, 6 another
-    /// voice already sounds the note it falls to, 7 it lasts less than a minim.</summary>
+    /// dissonant with the lowest voice; of a dissonance struck again on the semibreve's first minim,
+    /// 6 another voice already sounds the note it falls to, 7 it lasts less than a minim; 8 and 9 the
+    /// same two on the second minim.</summary>
     private static int[] Faults(JointVoiceSearchSuccess r, List<string>? places = null)
     {
         var voices = r.Voices.Select(v =>
@@ -66,14 +67,15 @@ public class HeldDissonancesTests
             return list;
         }).ToList();
         Note? At(int v, long t) => voices[v].FirstOrDefault(n => n.Start <= t && n.End > t);
-        var faults = new int[7];
+        var faults = new int[9];
         long end = voices.Max(v => v[^1].End);
-        for (long t = W; t < end - W; t += W)
+        for (long t = W; t < end - W; t += W / 2)
         {
+            bool semibreve = t % W == 0;
             var now = Enumerable.Range(0, voices.Count).Select(v => At(v, t)).ToArray();
             var sounding = now.Where(n => n is not null).Select(n => n!).ToList();
             if (sounding.Count < 3) continue;
-            if (t >= 2 * W && sounding.Count >= 4 && sounding.Select(n => n.Pitch % 12).Distinct().Count() == 1) faults[3]++;
+            if (semibreve && t >= 2 * W && sounding.Count >= 4 && sounding.Select(n => n.Pitch % 12).Distinct().Count() == 1) faults[3]++;
             int lowest = sounding.Min(n => n.Pitch);
             for (int v = 0; v < voices.Count; v++)
             {
@@ -84,10 +86,10 @@ public class HeldDissonancesTests
                     && ((held.Pitch != lowest && Dissonant(held.Pitch, lowest, lowest))
                         || now.Where((n, w) => w != v && n is not null).Any(n => n!.Start == t && Dissonant(n.Pitch, held.Pitch, lowest))))
                 {
-                    if (now.Where((n, w) => w != v && n is not null).Any(n => n!.Pitch % 12 == voices[v][i + 1].Pitch % 12)) faults[5]++;
-                    if (held.End - held.Start < W / 2) faults[6]++;
+                    if (now.Where((n, w) => w != v && n is not null).Any(n => n!.Pitch % 12 == voices[v][i + 1].Pitch % 12)) faults[semibreve ? 5 : 7]++;
+                    if (held.End - held.Start < W / 2) faults[semibreve ? 6 : 8]++;
                 }
-                if (held.Start >= t) continue;
+                if (!semibreve || held.Start >= t) continue;
                 if (i + 1 >= voices[v].Count || voices[v][i + 1].Start != held.End || held.Pitch - voices[v][i + 1].Pitch is not (1 or 2)) continue;
                 if (held.End >= t + W) continue;
                 var others = now.Where((n, w) => w != v && n is not null).Select(n => n!).ToList();
@@ -117,18 +119,18 @@ public class HeldDissonancesTests
     };
 
     [Fact]
-    public void FourVoices_HoldNoneOfTheSevenFaults_AndHoldSomeWithoutTheRules()
+    public void FourVoices_HoldNoneOfTheFaults_AndHoldSomeWithoutTheRules()
     {
-        var with = new int[7]; var without = new int[7]; int solved = 0, solvedWithout = 0;
+        var with = new int[9]; var without = new int[9]; int solved = 0, solvedWithout = 0;
         for (long seed = 1; seed <= 32; seed++)
         {
-            if (Solve(InEveryBar, seed) is { } r) { solved++; var places = new List<string>(); var f = Faults(r, places); foreach (string place in places) _output.WriteLine($"seed {seed}, {place}"); for (int i = 0; i < 7; i++) with[i] += f[i]; }
-            if (Solve(Without, seed) is { } q) { solvedWithout++; var f = Faults(q); for (int i = 0; i < 7; i++) without[i] += f[i]; }
+            if (Solve(InEveryBar, seed) is { } r) { solved++; var places = new List<string>(); var f = Faults(r, places); foreach (string place in places) _output.WriteLine($"seed {seed}, {place}"); for (int i = 0; i < 9; i++) with[i] += f[i]; }
+            if (Solve(Without, seed) is { } q) { solvedWithout++; var f = Faults(q); for (int i = 0; i < 9; i++) without[i] += f[i]; }
         }
         _output.WriteLine($"with the rules: {solved} of 32, faults {string.Join(" ", with)}; without: {solvedWithout} of 32, faults {string.Join(" ", without)}");
         Assert.True(solved >= 16, $"{solved} of 32 solved");
-        Assert.Equal(new int[7], with);
-        Assert.True(without.Sum() > 0 && without[4] > 0 && without[5] > 0 && without[6] > 0, "no fault without the rules: the test shows nothing");
+        Assert.Equal(new int[9], with);
+        Assert.True(without.Skip(4).All(n => n > 0), "no fault without the rules: the test shows nothing");
     }
 
     [Fact]

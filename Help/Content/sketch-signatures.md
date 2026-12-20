@@ -60,8 +60,9 @@ as they stand at the block's first bar in the score.
 **Into the score.** What is set here goes into the score at once, from the
 level's first bar: a key on every pitched staff, a tempo on the tempo lane.
 
-- Where the bars hold music, a new time signature asks first: **Erase**,
-  **Push** or **Re-bar**. Cancel leaves the score and the sketch as they were.
+- Where the bars hold music, a new time signature asks first: **Erase**, **Push**,
+  **Re-bar**, or **Re-bar and follow the new accents**. Cancel leaves the score and
+  the sketch as they were.
 - A time signature or a change of tempo written further inside a section is kept.
 
 **From the score.** A time signature, a key or a tempo changed in the score at a

@@ -6316,10 +6316,11 @@ namespace Zylafaun.Views
             // The destinations this playback sounds through, from the composition's
             // two output toggles (ruling D281). Asset mode has no composition and
             // keeps the pre-D281 behavior: soundfont only. Both toggles off is his
-            // "neither": the empty array plays silently while the clock runs.
+            // "neither": the empty array plays silently while the clock runs. While
+            // Kontakt is open and playable, its pair stands in place of the
+            // composition's (D281 eleventh amendment).
             var sinks = new System.Collections.Generic.List<Services.Playback.IPlaybackNoteSink>(2);
-            bool soundfontOn = _composition?.SoundfontOutputEnabled ?? true;
-            bool midiOn = _composition?.MidiOutputEnabled ?? false;
+            var (soundfontOn, midiOn) = Services.Playback.PlaybackOutputs.InEffect(_composition);
             if (soundfontOn) sinks.Add(SfPlayer);
             if (midiOn && Services.Midi.MidiOutputService.Instance.IsOpen)
                 sinks.Add(Services.Midi.MidiOutputService.Instance);
@@ -7157,8 +7158,12 @@ namespace Zylafaun.Views
             DrawEditSpanBackground(markerOriginPx, hm);
             // D551: the bar line where a section or subsection of the sketch begins is blue.
             var sectionStarts = SectionStartTimes();
-            foreach (var measure in measures)
+            // D594: the time signature stands beside the measure number where it begins.
+            var signaturesBeginning = MeasureLaneText.Beginning(measures);
+            var laneEntries = new List<MeasureLaneEntry>(measures.Count);
+            for (int i = 0; i < measures.Count; i++)
             {
+                var measure = measures[i];
                 // On the map (his orders 2026-10-14) a bar line stands at every measure
                 // once a measure is wider than 20 pixels, else only at measure 1 and
                 // every tenth; a number stands only at measure 1 and every tenth either way.
@@ -7170,12 +7175,17 @@ namespace Zylafaun.Views
                     ? NoteChannelLane.IsOverviewMeasureNumber(measure.MeasureNumber)
                     : Zylafaun.Services.Settings.BarNumbering.ShowsInPianoRoll(measure.MeasureNumber);
                 bool sectionStart = sectionStarts.Contains(measure.StartTime);
-                if (_overviewZoom && !sectionStart && !NoteChannelLane.IsOverviewBarLineDrawn(measure.MeasureNumber, barWidthPx)) continue;
 
                 double contentX = ConvertPositionToPixels(unchecked((long)measure.StartTime));
 
                 double xTop = contentX - topOriginPx;
                 double xMarker = contentX - markerOriginPx;
+
+                if (numbered || signaturesBeginning[i] != null)
+                    laneEntries.Add(new MeasureLaneEntry(xTop, numbered ? measure.MeasureNumber.ToString() : null,
+                        signaturesBeginning[i]?.ToString()));
+
+                if (_overviewZoom && !sectionStart && !NoteChannelLane.IsOverviewBarLineDrawn(measure.MeasureNumber, barWidthPx)) continue;
 
                 TopLaneCanvas.Children.Add(new Line
                 {
@@ -7195,18 +7205,14 @@ namespace Zylafaun.Views
                     Stroke = sectionStart ? NoteChannelLane.SectionStartLineBrush : new SolidColorBrush(Color.FromRgb(130, 130, 130)),
                     StrokeThickness = sectionStart ? NoteChannelLane.SectionStartLineThickness : 1
                 });
+            }
 
-                if (!numbered) continue;
-                var label = new TextBlock
-                {
-                    Text = measure.MeasureNumber.ToString(),
-                    Foreground = new SolidColorBrush(Color.FromRgb(200, 200, 200)),
-                    FontSize = 10,
-                    FontWeight = FontWeights.SemiBold,
-                    IsHitTestVisible = false
-                };
+            foreach (var text in MeasureLaneText.Place(laneEntries, MeasureLaneTextWidth))
+            {
+                var label = MeasureLaneTextBlock(text.Text,
+                    text.IsTimeSignature ? SketchView.SignatureTextBrush : _measureNumberBrush);
                 TopLaneCanvas.Children.Add(label);
-                Canvas.SetLeft(label, xTop + 3);
+                Canvas.SetLeft(label, text.X);
                 Canvas.SetTop(label, 2);
             }
 
@@ -7233,6 +7239,26 @@ namespace Zylafaun.Views
             });
 
             DrawMarkerTriangles();
+        }
+
+        private static readonly Brush _measureNumberBrush = CreateFrozenBrush(Color.FromRgb(200, 200, 200));
+
+        /// <summary>A text of the measure-number lane: a measure's number, or the time signature that begins there.</summary>
+        private static TextBlock MeasureLaneTextBlock(string text, Brush color) => new()
+        {
+            Text = text,
+            Foreground = color,
+            FontSize = 10,
+            FontWeight = FontWeights.SemiBold,
+            IsHitTestVisible = false
+        };
+
+        /// <summary>The width <paramref name="text"/> takes in the measure-number lane.</summary>
+        private static double MeasureLaneTextWidth(string text)
+        {
+            var block = MeasureLaneTextBlock(text, _measureNumberBrush);
+            block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return block.DesiredSize.Width;
         }
 
         /// <summary>

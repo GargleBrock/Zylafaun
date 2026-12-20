@@ -148,7 +148,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // the ceiling several times. So the soprano's ceiling takes the bass's
         // kind of price too: a top-voice candidate at or above its drawn ceiling
         // pays this times its earlier attacks there, over the whole piece.
-        double TopCeilingRetouchPrice = 0.0);        // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        double TopCeilingRetouchPrice = 0.0,         // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        // Ruling C192 (2026-12-19), the same finding: a bar of two crotchets and a minim comes after
+        // a crotchet or a shorter note in 1,236 of Palestrina's 1,271 such bars; after a minim, a
+        // longer note or a rest in 35. Consumer: JointVoiceSearchEngine.ReturnsAndCrotchetPairs.cs,
+        // where the rhythm is chosen bar by bar or note by note.
+        bool CrotchetPairAtBarStartBetweenMinimsRefused = true); // [CORPUS]
 
     /// <summary>Rhythm-surface numbers a style owns beyond the shape table.</summary>
     public sealed record RhythmProfile(
@@ -898,12 +903,20 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // that repeats the voice's note before it, is dissonant there with the lowest voice or with a
         // note struck there, and then falls a step; 368 of Palestrina's with three or four voices
         // sounding. Another voice already sounds the note fallen to, in any octave: 2 of the 368. It
-        // lasts less than a minim: 4.
+        // lasts less than a minim: 4. Third amendment, the same evening: on the semibreve's second
+        // minim as well; there 3 and 17 of Palestrina's 476.
         bool RestruckDissonanceResolutionSoundingRefused = true, // [CORPUS]
         bool RestruckDissonanceUnderAMinimRefused = true,    // [CORPUS]
         // From the third bar on, a semibreve begins with all the voices, four or more, on one
         // note name: 3 in his 499 movements. The piece's last chord is not judged.
-        bool EveryVoiceOnOneNoteNameRefused = true)          // [CORPUS]
+        bool EveryVoiceOnOneNoteNameRefused = true,          // [CORPUS]
+        // ── Ruling C192 (2026-12-19), his finding in one piece: "Seems odd, but it may not be". A
+        // crotchet on the second or fourth beat a step below the notes before and after it, while
+        // another voice holds the very pitch the voice leaves and goes back to: 56 of Palestrina's
+        // 3,063 dissonant lower neighbours there with three or four voices sounding (6 of 795 on
+        // the second beat). Consumer: JointVoiceSearchEngine.ReturnsAndCrotchetPairs.cs. A note a
+        // plan or the user fixed is not judged.
+        bool ReturnToAPitchAnotherVoiceHoldsRefused = true)  // [CORPUS]
     {
         /// <summary>The same style without its rules for a piece's opening (ruling C190), for a
         /// passage that follows other music.</summary>

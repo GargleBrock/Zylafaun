@@ -158,6 +158,10 @@ namespace Zylafaun.Services.Styles
                     "HeldDissonanceDoubledRefused", "RestruckDissonanceResolutionSoundingRefused",
                     "RestruckDissonanceUnderAMinimRefused", "EveryVoiceOnOneNoteNameRefused",
                 }),
+                ("Returning notes", new[]
+                {
+                    "ReturnToAPitchAnotherVoiceHoldsRefused",
+                }),
                 ("Against the given melody", new[]
                 {
                     "CantusCrossingPriceTop", "CantusCrossingPriceInner", "CantusCrossingPriceBottom",
@@ -263,6 +267,10 @@ namespace Zylafaun.Services.Styles
                 {
                     "OctaveDescentCost", "ThirdSkipPrice", "CrotchetRunPreference", "HeldStepDownPreferenceTop",
                     "HeldStepDownPreferenceInner", "HeldStepDownPreferenceBottom",
+                }),
+                ("Crotchets and minims", new[]
+                {
+                    "CrotchetPairAtBarStartBetweenMinimsRefused",
                 }),
             },
             ["TextureProfile"] = new[]

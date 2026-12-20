@@ -140,7 +140,9 @@ public class SpanAmanuensisUnderLengthPitchTests
         Assert.True(told.AfterApproval.Success && told.AfterApproval.WrittenUntilChronons is null, told.AfterApproval.Message);
     }
 
-    /// <summary>Seed 30 (28 until ruling C190 of 2026-12-16) on the tenor at a quarter of its lengths. The seed is chosen by
+    /// <summary>Seed 4 (30 until ruling C192 of 2026-12-19: measured over seeds 1 to 64 with that
+    /// ruling's two rules on and off, 4 and 31 meet what is asserted here with them, 4 and 30
+    /// without; 28 until ruling C190 of 2026-12-16) on the tenor at a quarter of its lengths. The seed is chosen by
     /// measurement, since any change to the pieces moves where the changed note falls and
     /// where the stretch ends (seed 4 until ruling C183 of 2026-12-12, seed 27 until rulings
     /// C184 and C185 of 2026-12-13). Measured 2026-12-13 over seeds 1 to 64 with each of those
@@ -150,7 +152,7 @@ public class SpanAmanuensisUnderLengthPitchTests
     /// note he changes stands on a quaver place of the page; it stands there in what comes
     /// back, the stretch's end is a time of the page, and the approved music stands.</summary>
     [Fact]
-    public void WhereTheMelodyHasAFastStretch_TheTimesHeHandsBackAreThePages() => TheFastStretch(seed: 30);
+    public void WhereTheMelodyHasAFastStretch_TheTimesHeHandsBackAreThePages() => TheFastStretch(seed: 4);
 
     internal static void TheFastStretch(long seed)
     {

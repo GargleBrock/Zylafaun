@@ -88,3 +88,11 @@ pair is saved with the composition. With no composition open, both buttons are
 disabled;
 asset-mode playback always uses the soundfont engine. Changes apply when you
 press OK, from the next press of Play.
+
+While Kontakt is open and listening to the device of one of the MIDI out ports,
+every composition plays with MIDI Out on and Soundfont off. This is not saved
+with the composition: when Kontakt closes, each one plays through its own saved
+pair again. To hear a composition another way while Kontakt is open, change the
+buttons and press OK; your choice holds for that composition until Kontakt
+closes, and is saved with it. Load an instrument in Kontakt before you play: an
+empty Kontakt makes no sound.

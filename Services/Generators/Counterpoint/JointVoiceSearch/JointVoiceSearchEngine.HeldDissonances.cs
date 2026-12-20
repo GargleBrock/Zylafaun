@@ -15,7 +15,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
     // held dissonances", measure 12: two rules for a dissonance STRUCK AGAIN there, a note that repeats the
     // voice's note before it on the semibreve's beginning and is dissonant with the lowest voice or with a
     // note struck there: no other voice sounds the note a step below it, which it falls to; it lasts a minim
-    // at least. A note a plan or the user fixes is not judged.
+    // at least. Third amendment, his finding in the same piece, measure 108: these two hold on the
+    // semibreve's second minim (the bar's third beat) as well. A note a plan or the user fixes is not judged.
     public sealed partial class JointVoiceSearchEngine
     {
         // The style's values (SonorityProfile, "Suspensions and their resolution").
@@ -33,9 +34,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// program's "heldplanned=".</summary>
         internal static bool ProbeHeldDissonanceJudgesPlannedNotes;
 
-        /// <summary>Whether a dissonance struck again on the semibreve's second minim is judged
-        /// as on its first. Not per thread; the test program's "againbeat3=".</summary>
-        internal static bool ProbeRestruckDissonanceOnTheSecondMinimToo;
+        /// <summary>Whether a dissonance struck again is judged on the semibreve's first minim
+        /// only, as before the third amendment. Not per thread; the test program's "againbeat3=0".</summary>
+        internal static bool ProbeRestruckDissonanceOnTheFirstMinimOnly;
 
         private void ReadHeldDissonances(Func<string, double?, double> value)
         {
@@ -61,13 +62,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
             int slot = st.Voices[local];
             long end = _columns[col].Start + length;
+            bool secondMinimToo = (_restruckResolutionSoundingRefused || _restruckUnderAMinimRefused) && !ProbeRestruckDissonanceOnTheFirstMinimOnly;
             var others = RentOthers();
             try
             {
                 for (int u = col; u < _columns.Length && _columns[u].Start < end; u++)
                 {
+                    // The first five rules are asked on the semibreve's first minim, the two for a
+                    // dissonance struck again on both.
                     bool semibreve = OnSemibreveOnset(u);
-                    if (!semibreve && !(ProbeRestruckDissonanceOnTheSecondMinimToo && _columns[u].Start % (2 * Crotchet) == 0)) continue;
+                    if (!semibreve && !(secondMinimToo && _columns[u].Start % (2 * Crotchet) == 0)) continue;
                     SoundingOthers(st, local, u, others);
                     if (others.Count == 0) continue;
                     long at = _columns[u].Start;
@@ -179,7 +183,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             int slot = st.Voices[local];
             bool planned = (PinActive(slot, holderCol, out int plannedTone) && plannedTone == pitch)
                 || (ImitationPinActive(slot, holderCol, out int subjectTone) && subjectTone == pitch);
-            return HeldDissonanceRefusal(st, local, holderCol, pitch, end - _columns[holderCol].Start, planned);
+            long length = end - _columns[holderCol].Start;
+            return HeldDissonanceRefusal(st, local, holderCol, pitch, length, planned)
+                // Ruling C192: another voice goes back to the pitch while it is held on.
+                ?? (_returnToAHeldPitchRefused && !planned && HeldUnderAReturn(st, local, holderCol, pitch, length) ? "return-to-a-held-pitch" : null);
         }
 
         /// <summary>Whether every voice but this one is written at the moment: its note there or

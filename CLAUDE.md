@@ -413,11 +413,10 @@ argued with.
   link to that Glossary entry (D567 first amendment), and a line with two leading
   spaces indented, for exactly this. Where the surface's entries vary with its
   content, the card is CONTEXT-SPECIFIC: the code that fills the surface also
-  builds the card's text from what it wrote and sets `help:HelpCard.Text`
-  programmatically, with `help:HelpCard.IsGenerated="True"` (turns the card's
-  ✎ editor off) and an explicit `SuppressionKey` in the XAML. The Annotations
-  tab in `EventPropertiesDialog.xaml`/`.xaml.cs` is the worked example of all
-  of this. Before finishing any card, apply the test: every sentence either
+  gives the card its parts with `HelpCard.SetParts` (the next rule) and an
+  explicit `SuppressionKey`. The Annotations tab in
+  `EventPropertiesDialog.xaml`/`.xaml.cs` is the worked example of the card's
+  form; it still builds its words in the code and is to be converted. Before finishing any card, apply the test: every sentence either
   tells the user what something on the surface means, or what she can do, or
   what will happen — a sentence doing none of those is deleted.
   **A card is short** (D291 first amendment, his notes of 2026-12-06 on the
@@ -452,6 +451,23 @@ argued with.
   precondition and what happens when unmet, the result and where it lands), kept
   short as D291 first amendment orders (above) — `&#10;&#10;` separates paragraphs. `Views/PianoRollView.xaml`
   is the worked example.
+- **Every help card is editable, and a session checks it in every window it works on**
+  (his order 2026-12-19: "The style library's HelpCards aren't editable, and they need to
+  be. That's something that needs to be checked every time a dialog is opened until we're
+  sure everything is corrected on that front"). Editable means: the card shows its ✎
+  button, and a saved edit is kept in a file of the project. A card authored in XAML is
+  editable. A card whose words stand in the code is not: either it has no ✎
+  (`IsGenerated`), or it has one and the edit is lost when the program closes
+  (`HelpCard.SetText` from code). Never write a new card that way. Put the words in a
+  page under `Help/Content`, each under a key, and give the control its parts:
+  `HelpCard.SetParts(control, () => parts)`, where `HelpCardPart.Written(words, save)` is
+  a part he can edit and `HelpCardPart.Made(words)` one the program makes from what the
+  window shows (a value in force, a count). The Style Library window is the worked example
+  (`StyleLibraryWindow.xaml.cs`, `StyleValueCardWords`, `style-library-values.md`).
+  **The files not yet converted are listed in `HelpCardsAreEditableTests`** (`NotYetEditable`).
+  A session that edits a window, dialog or control whose file is on that list converts its
+  cards and strikes the line in the same commit, and says in its report which windows
+  were done. The test fails when a file outside the list holds such a card.
 - **Drop-down bar help is required and must stay true.** Every `DropdownBar` shows a
   "?" at its right end (the button is part of the control and cannot be turned off)
   and MUST declare a `HelpTopic` naming a markdown file under `Help/Content` —

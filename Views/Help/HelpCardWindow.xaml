@@ -71,6 +71,14 @@
                              MinHeight="90" MaxHeight="320" MinWidth="380"
                              VerticalScrollBarVisibility="Auto"
                              ToolTip="The card's text; Enter starts a new line"/>
+                    <!-- In place of the two boxes above, for a card the code puts together
+                         (HelpCard.Parts): a text box for each part whose words are written
+                         in a help page, the parts the program makes standing between them. -->
+                    <ScrollViewer x:Name="PartsScroll" Visibility="Collapsed"
+                                  MaxHeight="480" MinWidth="380"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="PartsEditPanel"/>
+                    </ScrollViewer>
                     <!-- Insert note to Claude at the left (D457, as the help window has
                          it); Cancel and Save at the right. -->
                     <DockPanel Margin="0,8,0,0" LastChildFill="False">
@@ -81,7 +89,7 @@
                         <Button x:Name="SaveEditButton" DockPanel.Dock="Right"
                                 Content="Save" Width="66" Height="24"
                                 Click="OnSaveEditClick"
-                                ToolTip="Write the edited title and text into this tip's XAML source"/>
+                                ToolTip="Keeps the edited words: the card shows them from now on"/>
                         <Button x:Name="CancelEditButton" DockPanel.Dock="Right"
                                 Content="Cancel" Width="66" Height="24"
                                 Margin="12,0,8,0" Click="OnCancelEditClick"
@@ -114,7 +122,7 @@
                             Foreground="Black" Cursor="Hand"
                             Visibility="Collapsed"
                             Click="OnEditClick"
-                            ToolTip="Edit this help card's title and text"/>
+                            ToolTip="Edit this help card's words"/>
                 </Grid>
             </StackPanel>
         </Grid>

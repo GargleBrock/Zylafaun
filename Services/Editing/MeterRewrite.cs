@@ -6,7 +6,7 @@ using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 
 namespace Zylafaun.Services.Editing
 {
-    /// <summary>The three things a time-signature change over bars holding music may be (D494).</summary>
+    /// <summary>The four things a time-signature change over bars holding music may be (D494, D596).</summary>
     public enum MeterRewriteMode
     {
         /// <summary>The bars to the next change, or to the last bar, are emptied and take the new time signature.</summary>
@@ -17,6 +17,9 @@ namespace Zylafaun.Services.Editing
 
         /// <summary>The music stays where it is in time and is regrouped into bars of the new time signature.</summary>
         Rebar,
+
+        /// <summary>As <see cref="Rebar"/>, and each note's loudness is set to the strength of the beat it now stands on (D596).</summary>
+        RebarAndFollowAccents,
     }
 
     /// <summary>What a push does with music it carries past the composition's last bar (D494's second window).</summary>
@@ -52,7 +55,7 @@ namespace Zylafaun.Services.Editing
 
     /// <summary>
     /// D494 (his words 2026-11-11): a time signature changed over bars that hold music no longer
-    /// cuts or removes notes on its own; it is one of three, chosen by him —
+    /// cuts or removes notes on its own; it is one of four, chosen by him —
     /// <list type="bullet">
     /// <item>ERASE: the covered bars take the new time signature and their music on the
     /// acted-on channels is erased; key, clef and tempo markers stay in their bars.</item>
@@ -61,7 +64,12 @@ namespace Zylafaun.Services.Editing
     /// alone; past the last bar it is cut at the end or bars are added (his choice).</item>
     /// <item>RE-BAR: the music stays where it is in time and is regrouped into bars of the new
     /// time signature; the last regrouped bar is completed with unwritten time, so what follows
-    /// starts on a bar line.</item>
+    /// starts on a bar line. Every velocity stays as it was.</item>
+    /// <item>RE-BAR AND FOLLOW THE NEW ACCENTS (D596): the same, and on the acted-on channels each
+    /// note struck in the regrouped bars is set to the strength of its new beat
+    /// (<see cref="MetricAccentLoudness"/>), at full as loud as the loudest note its channel
+    /// struck in the bar it stood in before: louder and softer bars stay so, what was louder or
+    /// softer inside a bar is replaced. Only loudness changes; no pitch and no time does.</item>
     /// </list>
     /// A channel the change does not act on keeps its music where it is in time, re-barred (his
     /// "yes" to that reading, until polymetric composition is worked out, ISS-257). Notes and
@@ -224,6 +232,7 @@ namespace Zylafaun.Services.Editing
             switch (r.Mode)
             {
                 case MeterRewriteMode.Rebar:
+                case MeterRewriteMode.RebarAndFollowAccents:
                 {
                     int bars = (int)Math.Max(1UL, (regionLength + barLength - 1) / barLength);
                     long delta = (long)((ulong)bars * barLength) - (long)regionLength;
@@ -233,7 +242,9 @@ namespace Zylafaun.Services.Editing
                     newLeaves.AddRange(oldLeaves.Skip(l + 1));
                     tempoFollows = () => TempoLine.FollowRebar(composition, tempoBefore, f + 1, l + 1, bars);
                     place = (_, it) => it.Start >= e ? Placement.At(Shift(it.Start, delta), it.Length) : Placement.At(it.Start, it.Length);
-                    summary = $"Bars {f + 1} to {l + 1} re-barred in {sigText}: now {bars} bar{(bars == 1 ? "" : "s")}, the music where it stood in time.";
+                    summary = $"Bars {f + 1} to {l + 1} re-barred in {sigText}: now {bars} bar{(bars == 1 ? "" : "s")}, the music where it stood in time"
+                        + (r.Mode == MeterRewriteMode.Rebar ? "."
+                            : $", its loudness set to the new accents{(everyChannel ? "" : $" on {ChannelWords(acted)}")}.");
                     break;
                 }
                 case MeterRewriteMode.Erase:
@@ -292,13 +303,50 @@ namespace Zylafaun.Services.Editing
                 }
             }
 
+            var fullAt = r.Mode == MeterRewriteMode.RebarAndFollowAccents
+                ? LoudestStruck(measures, acted.Where(all.Contains), s, e) : null;
             Relay(composition, all, s, () =>
             {
                 composition.RebuildBarsFrom(f, newMeters);
                 for (int i = 0; i < newMeters.Count; i++) composition.Measures[f + i].SketchLeafId = newLeaves[i];
                 tempoFollows();
             }, place);
+            if (fullAt != null) FollowAccents(composition.Measures, fullAt);
             return new MeterRewriteResult(true, summary);
+        }
+
+        // ------------------------------------------------------------ the new accents (D596)
+
+        /// <summary>
+        /// Every note and chord struck on the channels from <paramref name="from"/> up to
+        /// <paramref name="to"/>, by channel and time, with the loudest velocity its channel
+        /// struck in the bar it stands in. One held into the bars from before is not struck there.
+        /// </summary>
+        private static Dictionary<(int Channel, ulong Start), int> LoudestStruck(IReadOnlyList<Measure> measures,
+            IEnumerable<int> channels, ulong from, ulong to)
+        {
+            var found = new Dictionary<(int, ulong), int>();
+            foreach (int ch in channels)
+                foreach (var bar in Collect(measures, ch)
+                    .Where(it => it.Head is ZyNote or ZyChord && it.Start >= from && it.Start < to)
+                    .GroupBy(it => MeasureAt(measures, it.Start)))
+                {
+                    int loudest = bar.Max(it => MetricAccentLoudness.LoudestOf(it.Head));
+                    foreach (var it in bar) found[(ch, it.Start)] = loudest;
+                }
+            return found;
+        }
+
+        /// <summary>Sets each of those notes and chords, with every tied piece of it, to the strength of its beat now.</summary>
+        private static void FollowAccents(IReadOnlyList<Measure> measures, Dictionary<(int Channel, ulong Start), int> fullAt)
+        {
+            foreach (int ch in fullAt.Keys.Select(k => k.Channel).Distinct().ToList())
+                foreach (var it in Collect(measures, ch))
+                {
+                    if (it.Head is not (ZyNote or ZyChord) || !fullAt.TryGetValue((ch, it.Start), out int full) || full <= 0) continue;
+                    int velocity = MetricAccentLoudness.Softened(full, MetricAccentLoudness.StepsBelowStrongest(it.Head));
+                    foreach (var piece in it.Segments) MetricAccentLoudness.Set(piece, velocity);
+                }
         }
 
         private static ulong Shift(ulong t, long delta) => delta >= 0 ? t + (ulong)delta : t - Math.Min(t, (ulong)(-delta));

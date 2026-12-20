@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -100,6 +102,11 @@ public static class HelpCard
     /// written into, and the next regeneration would overwrite an edit anyway.
     /// A generated card should also carry an explicit SuppressionKey, since
     /// its varying text would otherwise derive a different key per showing.
+    ///
+    /// Not for a new card: every help card is to be editable (his order 2026-12-19).
+    /// A card the code puts together takes <see cref="PartsProperty"/> instead, its
+    /// words written in a help page; the cards still marked so are converted when
+    /// their window is worked on (the list is in HelpCardsAreEditableTests).
     /// </summary>
     public static readonly DependencyProperty IsGeneratedProperty =
         DependencyProperty.RegisterAttached("IsGenerated", typeof(bool), typeof(HelpCard),
@@ -107,6 +114,33 @@ public static class HelpCard
 
     public static bool GetIsGenerated(DependencyObject element) => (bool)element.GetValue(IsGeneratedProperty);
     public static void SetIsGenerated(DependencyObject element, bool value) => element.SetValue(IsGeneratedProperty, value);
+
+    /// <summary>
+    /// What makes the parts of a card the code puts together (his order 2026-12-19:
+    /// every help card is to be editable). It is asked when it is set and again each
+    /// time the card is shown, so a card always says what its help page and its window
+    /// say now; it also sets <see cref="TextProperty"/>. The card offers its ✎ button
+    /// when at least one part is written in a file. Such a card needs an explicit
+    /// SuppressionKey, as a generated one does.
+    /// </summary>
+    public static readonly DependencyProperty PartsProperty =
+        DependencyProperty.RegisterAttached("Parts", typeof(Func<IReadOnlyList<HelpCardPart>>), typeof(HelpCard),
+            new PropertyMetadata(null, OnPartsChanged));
+
+    public static Func<IReadOnlyList<HelpCardPart>>? GetParts(DependencyObject element) =>
+        (Func<IReadOnlyList<HelpCardPart>>?)element.GetValue(PartsProperty);
+    public static void SetParts(DependencyObject element, Func<IReadOnlyList<HelpCardPart>> value) =>
+        element.SetValue(PartsProperty, value);
+
+    private static void OnPartsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is Func<IReadOnlyList<HelpCardPart>> makeParts) SetText(d, HelpCardPart.Text(makeParts()));
+    }
+
+    /// <summary>True when the words of the element's card can be edited where they are
+    /// written: the card is authored in XAML, or at least one of its parts is written.</summary>
+    internal static bool IsEditable(DependencyObject element) =>
+        GetParts(element) is { } makeParts ? makeParts().Any(p => p.Save != null) : !GetIsGenerated(element);
 
     // ── Turned off for ONE dialog (the DialogLite ⊝ button, ruling D123) ───
 
@@ -310,6 +344,11 @@ public static class HelpCard
         // cards off. A control in no such dialog is never silenced by this.
         if (HostOf(target) is { HelpCardsHidden: true }) return;
 
+        // A card of parts is put together now, so it says what its page and its window
+        // say at this moment (the words may have been edited on another control's card).
+        var makeParts = GetParts(target);
+        if (makeParts != null) SetText(target, HelpCardPart.Text(makeParts()));
+
         string text = GetText(target);
         if (string.IsNullOrWhiteSpace(text)) return;
 
@@ -355,7 +394,10 @@ public static class HelpCard
         // a saved edit is written into the XAML that authors the tip by the card
         // itself, and put onto this control here, so the next hover shows the new
         // words without a rebuild. Offered only where the source folder is reachable.
-        tip.CanEdit = HelpCardSource.IsAvailable && !GetIsGenerated(target);
+        // A card of parts writes each edited part where that part is written, and is put
+        // together again from its parts after a save.
+        tip.CanEdit = HelpCardSource.IsAvailable && IsEditable(target);
+        tip.MakeParts = makeParts;
         tip.EditSaved += (newTitle, newText) =>
         {
             SetTitle(target, newTitle);

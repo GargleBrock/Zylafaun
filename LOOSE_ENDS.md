@@ -365,7 +365,19 @@ what matters to ISSUES.md/memory and delete the row.
    the same checks): (24) the composition's one rectangle shows its gold line at the top, above
    the name; (25) the bar "Voice / Surface Channel Creation" shows "Phrygian section" in gold
    when that block is clicked, and goes on showing it while the drawer is worked in; then (20)
-   AGAIN. STILL WAITING: (11), (12), (13), (15) and (20) to (25). Remove this row when he has
+   AGAIN. (20) to (25) CONFIRMED by him 2026-12-19, evening; on (23) he first reported that the
+   piano roll was not re-barred, then took that back the same evening: it is. D594 (built
+   2026-12-19 evening, his "yes, build that and run it"): (26) file 01 in the piano roll: the
+   strip of measure numbers reads "1" and beside it "4/4" in gold, and no time signature at any
+   other measure. (27) Double-click the "7" in that strip, click the staff, pick 3/4, press the
+   green check, take Re-bar, Apply: "3/4" stands in gold beside the 7. (28) Ctrl+Z: the "3/4" is
+   gone. D596 (built 2026-12-19, late evening, his "Yes"): (29) file 01, double-click the "7"
+   in that strip, click the staff, pick 3/4, press the green check: the window "Time signature
+   over music" has four choices, the last "Re-bar and follow the new accents"; take it, Apply:
+   3/4 from measure 7, every note where it stood. (30) Double-click the first note of measure
+   7: velocity 90; the second note of measure 8, struck on its second beat: 67. (31) Play from
+   measure 7: the notes struck on a first beat are louder. (32) Ctrl+Z: 4/4, every note at 90.
+   STILL WAITING: (26) to (32), and (11), (12), (13), (15). Remove this row when he has
    confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
@@ -1535,20 +1547,39 @@ what matters to ISSUES.md/memory and delete the row.
    The Apply a Counterpoint Agent box fills in the chosen agent's seed too (D583 fifth
    amendment, check 200). Remove this row at his word.
 
-0ctp48. **A dissonance on a bar's beginning, held over the barline or struck again: what stands
-   against it, and where it goes; on as shipped, values of the Style Library's "Suspensions and
-   their resolution"** (built 2026-12-19, ruling C191 and its first and second amendments, at his
-   "yes, build all four rules and measure them", "yes, build the fifth rule and measure it" and
-   "yes, build the two rules and measure them"; from his findings in "Aeolian seed 4", measure 3
-   and measure 12). To check: `E:\ZylaphonX\ZyComps\Held dissonances 2026-12-19` (Guide.txt), six
-   pieces made again 2026-12-19 16:10 with all seven rules: checks 213 to 220 (new), and 201 to
-   203, 205, 207 and 208 (their measures did not change). 204, 206 and 209 are withdrawn: their
-   measures changed. 210, 211 and 212 PASSED by him 2026-12-19, 211 and 212 on "Dorian seed 4" as
-   it was before the two newest rules, which changed most of that piece.
-   HIS TO SAY: whether the approach and the resolution now feel right; whether the two newest
-   rules shall hold on beat 3 as well (measured, not built: C191 second amendment); whether the
-   cost of the first four rules stands (126 to 140 of 192 pieces finish within 120 seconds, 161
-   before; the three later rules cost nothing that shows). Remove this row at his word.
+0ctp48. **A dissonance on a bar's beginning or its third beat, held over or struck again: what
+   stands against it, and where it goes; on as shipped, values of the Style Library's
+   "Suspensions and their resolution"** (built 2026-12-19, ruling C191 and its three amendments,
+   at his "yes, build all four rules and measure them", "yes, build the fifth rule and measure
+   it", "yes, build the two rules and measure them" and "yes, build the two rules on beat 3 and
+   measure them"; from his findings in "Aeolian seed 4", measures 3, 12 and 108). To check:
+   (a) `E:\ZylaphonX\ZyComps\Held dissonances 2026-12-19` (Guide.txt), six pieces made
+   2026-12-19 16:10, before the two newest rules held on beat 3: checks 213 to 220, and 201 to
+   203, 205, 207 and 208; HE IS AUDITING THESE, the files stay as they are. 204, 206 and 209 are
+   withdrawn. 210, 211 and 212 PASSED by him 2026-12-19. 215 gave his finding at measure 108.
+   (b) `E:\ZylaphonX\ZyComps\Held dissonances on beat 3 2026-12-19` (Guide.txt), three pieces
+   made with the rules on both beats: checks 221 to 226.
+   HIS TO SAY: whether the approach and the resolution now feel right; whether the cost of the
+   first four rules stands (126 to 140 of 192 pieces finish within 120 seconds, 161 before; the
+   later rules cost nothing that shows). Remove this row at his word.
+
+0ctp49. **A voice does not step down and back while another voice holds the pitch it left; two
+   quarter notes at a bar's beginning that go on with a half note come after a short note; on as
+   shipped, values of the Style Library's "Returning notes" and "Crotchets and minims"** (built
+   2026-12-19, ruling C192, at his "yes, build the two rules and measure them"; from his finding
+   in "Aeolian seed 4, beat 3 rules", measure 89). To check:
+   `E:\ZylaphonX\ZyComps\Returning notes 2026-12-19` (Guide.txt), two pieces, checks 227 to 233.
+   HIS TO SAY: whether the second rule shall hold before a note longer than a half note too
+   (checks 230, 232 and 233 are such places). Remove this row at his word.
+
+0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
+   "The style library's HelpCards aren't editable, and they need to be"). To check: open the
+   Style Library, rest the pointer on the name of a value, click the pencil in the card, change a
+   word, save; the card shows the new words when it opens again, and still after the program has
+   been closed and started. The same for a category's and a section's card, and for the rule
+   cards of the style panel. Cards of 26 other windows and controls are not done: the list is
+   `NotYetEditable` in `HelpCardsAreEditableTests`, struck as each window is worked on. Remove
+   this row when he has confirmed the Style Library's.
 
 0ctp43. **The Event Data window: double-click, the tab that stays, and the cadence in the
    annotations** (built 2026-12-15, branch wip/counterpoint-agent-studio, D460 third amendment,
@@ -3836,6 +3867,16 @@ what matters to ISSUES.md/memory and delete the row.
    not. MY CONSTRUCTIONS, his to change: the tenth amendment's choices (a) to (d). Remove
    this row at his word.
 
+0mi3. **While Kontakt is open and playable, MIDI Out is on and Soundfont is off** (built
+   2026-12-19, branch wip/midi-io, ruling D281 eleventh amendment; his "If Kontakt is open
+   and playable. Under Settings, MIDI, enable MIDI Out and disable SoundFont"). Not tried by
+   him. AUDITION: (1) with Kontakt and the choir open, open any piece saved with Soundfont
+   on, and Play: the choir sings it, the soundfont does not, and Save is not lit; (2)
+   Settings, Audio/MIDI, the MIDI bar: at "Playback outputs" Soundfont is off and MIDI Out
+   is on; (3) close Kontakt, wait five seconds, Play: the piece sounds through the soundfont
+   again. MY CONSTRUCTIONS, his to change: the eleventh amendment's choices (a) and (b).
+   Remove this row at his word.
+
 0he. **MIDI import: the window "Voices from the MIDI file" lists every voice, for the user to
    name it and give it its instrument and the key the instrument is in** (built 2026-10-26,
    branch wip/midi-io; first as "Voice names from the MIDI file" for the unnamed staves, ruling
@@ -4169,6 +4210,13 @@ what matters to ISSUES.md/memory and delete the row.
    window and the Sketch). Verified by a test off screen; NOT tried in the running app.
    AUDITION: steps 150a to 154 of `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`.
    Remove this row at his word.
+
+0pal27. **A right-click on a name in the Palette Creation Studio's Names list: open the
+   attribute in the attribute editor, or delete it after a warning box** (built
+   2026-12-19 night, branch wip/asset-palette-manager; his words that day, D258
+   fourteenth amendment). Verified by tests off screen, the right-click given as the
+   mouse gives it; NOT tried in the running app. AUDITION: steps 163a to 170 of
+   `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
 
 0gu. **The attribute editor's Type drop list; the Name moved to the top of the symbol
    column** (built 2026-10-23 evening, branch wip/asset-palette-manager; his order that

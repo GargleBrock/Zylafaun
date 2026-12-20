@@ -350,14 +350,8 @@ namespace Zylafaun.Views.Dialogs
                 UpdateCategoryLane();
             };
             HelpCard.SetTitle(bar, GroupName(name));
-            string groupMeaning = StyleValueMeanings.Current.OfGroup(name) is { } meaning ? meaning.Text + "\n\n" : "";
-            HelpCard.SetText(bar, groupMeaning
-                + "Click to show this category's values under the bar. Every other category that is open closes, and this bar moves to the top of the list.\n\n"
-                + "Hold Shift while you click to keep the other open categories open.\n\n"
-                + "Click an open category's bar to hide its values.\n\n"
-                + "The bar says how many values the category holds, how many of them you changed, and how many you typed and have not applied.");
+            HelpCard.SetParts(bar, () => WrittenUnder(name, StyleValueMeanings.CategoryBarKey));
             HelpCard.SetSuppressionKey(bar, "StyleLibrary.GroupBar");
-            HelpCard.SetIsGenerated(bar, true);
 
             Title();
             ParametersPanel.Children.Add(bar);
@@ -545,11 +539,8 @@ namespace Zylafaun.Views.Dialogs
                 Title();
             };
             HelpCard.SetTitle(bar, GroupName(category) + " · " + section);
-            HelpCard.SetText(bar,
-                "The values of this category that belong together. The bar says how many there are, how many of them you changed, "
-                + "and how many you typed and have not applied.");
+            HelpCard.SetParts(bar, () => WrittenUnder(StyleValueMeanings.SectionBarKey));
             HelpCard.SetSuppressionKey(bar, "StyleLibrary.SectionBar");
-            HelpCard.SetIsGenerated(bar, true);
 
             Title();
             categoryBody.Children.Add(bar);
@@ -815,7 +806,6 @@ namespace Zylafaun.Views.Dialogs
         {
             string path = value.Path;
             Control editor;
-            string how;
             switch (value.Kind)
             {
                 case StyleValueKind.YesNo:
@@ -830,7 +820,6 @@ namespace Zylafaun.Views.Dialogs
                     };
                     tick.Click += (_, _) => Typed(path, tick.IsChecked == true);
                     editor = tick;
-                    how = "Tick the box for yes, untick it for no";
                     break;
                 }
                 case StyleValueKind.Choice:
@@ -848,7 +837,6 @@ namespace Zylafaun.Views.Dialogs
                         if (list.SelectedItem is string picked) Typed(path, picked);
                     };
                     editor = list;
-                    how = "Click the box to open the list, then click an entry";
                     break;
                 }
                 default:
@@ -862,21 +850,34 @@ namespace Zylafaun.Views.Dialogs
                     };
                     box.TextChanged += (_, _) => Typed(path, box.Text);
                     editor = box;
-                    how = value.Kind == StyleValueKind.Text ? "Type the text here" : "Type the number here";
                     break;
                 }
             }
 
             HelpCard.SetTitle(editor, wholeName);
-            HelpCard.SetText(editor,
-                MeaningOf(path) + "\n\n"
-                + $"**Value in force:** {ShownInWords(value.Current)}" + (value.Changed ? " (your value)" : " (the shipped value)") + "\n"
-                + $"**Shipped with the program:** {ShownInWords(value.Shipped)}\n\n"
-                + how + ", then press Apply at the bottom right of this tab. Until Apply is pressed nothing changes, and the box has an amber border.\n\n"
-                + "A teal border marks a value in force that is not the shipped value.");
+            HelpCard.SetParts(editor, () =>
+            {
+                var parts = MeaningOf(path);
+                parts.Add(HelpCardPart.Made(
+                    $"**Value in force:** {ShownInWords(value.Current)}" + (value.Changed ? " (your value)" : " (the shipped value)") + "\n"
+                    + $"**Shipped with the program:** {ShownInWords(value.Shipped)}"));
+                parts.AddRange(WrittenUnder(StyleValueMeanings.ValueBoxKey));
+                return parts;
+            });
             HelpCard.SetSuppressionKey(editor, "StyleLibrary.ValueBox");
-            HelpCard.SetIsGenerated(editor, true);
             return editor;
+        }
+
+        // ── The cards' words ─────────────────────────────────────────────────────
+
+        /// <summary>The words written under those keys in the help page of the values, each
+        /// a part that can be edited on the card (his order 2026-12-19: the Style Library's
+        /// help cards are to be editable). No words of a card stand in this file but those
+        /// made from the values themselves.</summary>
+        private static List<HelpCardPart> WrittenUnder(params string[] keys)
+        {
+            var page = StyleValueMeanings.Current;
+            return keys.Select(page.Under).OfType<StyleValueMeaning>().Select(StyleValueCardWords.Part).ToList();
         }
 
         /// <summary>
@@ -885,27 +886,28 @@ namespace Zylafaun.Views.Dialogs
         /// a rule's weight, the rule's own name first and what its number measures
         /// last.
         /// </summary>
-        internal static string MeaningOf(string path)
+        private static List<HelpCardPart> MeaningOf(string path)
         {
             var meaning = StyleValueMeanings.Current.Of(path);
-            if (meaning is null) return "No meaning is written for this value yet.";
+            if (meaning is null) return new() { HelpCardPart.Made("No meaning is written for this value yet.") };
+            var parts = new List<HelpCardPart> { StyleValueCardWords.Part(meaning) };
             string rulePrefix = StyleValueMeanings.RuleWeightGroup + StyleValueTree.Separator;
-            if (!path.StartsWith(rulePrefix, StringComparison.Ordinal)) return meaning.Text;
+            if (!path.StartsWith(rulePrefix, StringComparison.Ordinal)) return parts;
             string ruleId = path.Substring(rulePrefix.Length);
             bool wired = ModalRuleCatalogue.All.FirstOrDefault(r => r.RuleId == ruleId)?.Wired ?? true;
-            return $"**{meaning.Heading}**\n\n{meaning.Text}\n\n"
-                + (wired
-                    ? $"**The number:** {StyleValueMeanings.RuleWeightScale(ruleId)}"
-                    : "This rule is not applied by the program yet, so its number changes nothing in the music written.");
+            parts.Insert(0, HelpCardPart.Made($"**{meaning.Heading}**"));
+            parts.Add(HelpCardPart.Made(wired
+                ? $"**The number:** {StyleValueMeanings.RuleWeightScale(ruleId)}"
+                : "This rule is not applied by the program yet, so its number changes nothing in the music written."));
+            return parts;
         }
 
         /// <summary>A value's name carries a card that says what the value means.</summary>
         private static void GiveMeaningCard(FrameworkElement name, string path, string wholeName)
         {
             HelpCard.SetTitle(name, wholeName);
-            HelpCard.SetText(name, MeaningOf(path));
+            HelpCard.SetParts(name, () => MeaningOf(path));
             HelpCard.SetSuppressionKey(name, "StyleLibrary.Meaning." + StyleValueMeanings.KeyOf(path));
-            HelpCard.SetIsGenerated(name, true);
         }
 
         /// <summary>A value was typed or picked: it is held as typed where it differs

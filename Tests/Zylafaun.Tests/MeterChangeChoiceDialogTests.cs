@@ -74,5 +74,19 @@ namespace Zylafaun.Tests
                 Assert.Equal(new[] { 2 }, d.Channels);
             });
         }
+
+        /// <summary>D596: the choice after Re-bar.</summary>
+        [Fact]
+        public void Re_bar_and_follow_the_new_accents_is_a_choice_of_its_own()
+        {
+            RunOnStaThread(() =>
+            {
+                var d = new MeterChangeChoiceDialog(7, 12, "3/4");
+                d.Choose(MeterRewriteMode.RebarAndFollowAccents);
+                Assert.True(d.CanApply);
+                Assert.True(d.TryAccept());
+                Assert.Equal(MeterRewriteMode.RebarAndFollowAccents, d.Mode);
+            });
+        }
     }
 }

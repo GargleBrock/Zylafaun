@@ -11,7 +11,8 @@
                           ShowInTaskbar="False"
                           WindowStartupLocation="CenterOwner">
     <!-- D494 (his words 2026-11-11): a time signature changed over bars that hold music
-         no longer cuts notes; it is Erase, Push by X bars, or Re-bar. With an edit span
+         no longer cuts notes; it is Erase, Push by X bars, Re-bar, or Re-bar and follow the
+         new accents (D596). With an edit span
          active, the voices it acts on are picked here. Apply at the far right, Cancel to its
          left; no key submits (D4). -->
     <StackPanel Margin="10" Width="480">
@@ -61,6 +62,12 @@
                      help:HelpCard.Title="Re-bar"
                      help:HelpCard.Text="The music stays exactly where it is in time and is regrouped into bars of the new time signature. A note or chord crossing a new bar line is split there and tied. If the music does not fill the last new bar, the bar is completed with unwritten time, so what follows starts on a bar line.">
             <TextBlock x:Name="RebarText" />
+        </RadioButton>
+
+        <RadioButton x:Name="RebarAndFollowAccentsChoice" GroupName="Meter" Checked="Choice_Changed"
+                     help:HelpCard.Title="Re-bar and follow the new accents"
+                     help:HelpCard.Text="As Re-bar, and each note is made as loud as its new beat is strong: loudest on the first beat, softer on the weaker ones. Louder and softer measures stay so; what was louder or softer inside a measure is replaced.">
+            <TextBlock x:Name="RebarAndFollowAccentsText" />
         </RadioButton>
 
         <!-- With an edit span active: the voices the change acts on, picked each time. -->

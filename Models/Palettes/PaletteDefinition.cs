@@ -185,6 +185,21 @@ namespace Zylafaun.Models.Palettes
         }
 
         /// <summary>
+        /// Whether a button here stands for this attribute. The name is compared without
+        /// regard to letter case, as both trees compare it when they look an attribute up.
+        /// </summary>
+        public bool HoldsButtonOf(PaletteReference attribute) =>
+            Buttons.Any(button => button.NamesSameAttributeAs(attribute));
+
+        /// <summary>
+        /// Takes off every button that stands for this attribute, one of the palette's own
+        /// entries included: the attribute itself is being deleted (D258 fourteenth
+        /// amendment), and a button without one draws nothing. Returns how many went.
+        /// </summary>
+        public int RemoveButtonsOf(PaletteReference attribute) =>
+            Buttons.RemoveAll(button => button.NamesSameAttributeAs(attribute));
+
+        /// <summary>
         /// Moves the button at <paramref name="fromIndex"/> so that it sits at
         /// <paramref name="toIndex"/> in the flow order. A button moves among the
         /// buttons of its type only (his order 2026-10-22). Out-of-range indices, a

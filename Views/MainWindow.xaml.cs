@@ -191,6 +191,10 @@ namespace Zylafaun.Views
             // logs why; nothing throws at startup.
             OpenMidiDevicesFromSettings();
 
+            // After the MIDI out ports: Kontakt is ready when it listens to one of them
+            // (D281 eleventh amendment).
+            Services.Midi.KontaktPresence.Start();
+
             InitializeComponent();
 
             // A test copy never takes the keyboard (D417): its window opens unactivated. WPF

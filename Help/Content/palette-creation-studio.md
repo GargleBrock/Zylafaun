@@ -116,6 +116,27 @@ names the button in the way.
       its Sememe, and Atoms its atom tags.
    7. Double-click the name to put the attribute on the palette, or click Add.
 
+   To open an attribute in the attribute editor:
+   1. Right-click its name in the Names list.
+   2. Click **Open in the Attribute Editor**. The editor opens below the palette with
+      the attribute in it.
+   3. To change the attribute, make the changes and click **Apply the changes**. To
+      leave it as it is, click **Cancel**.
+
+   An asset (a meter, a melody, a rhythm ...) opens the same way, as the attribute it
+   would become. Its button reads **Add attribute to Palette**, since no library holds
+   it yet.
+
+   To delete an attribute:
+   1. Right-click its name in the Names list.
+   2. Click **Delete from the System**, or **Delete from the Composition** for one of
+      the open composition's own.
+   3. A warning box names the attribute and the palettes that lose its button. Click
+      **Delete** to delete it, or **Cancel** to keep it. A deletion cannot be undone.
+
+   An asset cannot be deleted here, and its **Delete** is greyed out. An attribute that
+   was made from an asset can be: the asset stays, and so does its name in the list.
+
    To have one of the three lists show only what matches a click:
    1. Click the green check mark above the right end of that list. It becomes a
       white X, and the list is empty.
@@ -288,12 +309,9 @@ for, because a button holds a reference and never a copy.
 
 ## What is not built yet
 
-- **Only rhythms and rhythmic cells are made into attributes so far.** Melodies, meters
-  and the other assets come later.
 - **Nothing composes yet from the rhythm inside an attribute.**
-- **The system attribute library is interim.** It is one flat list — no surface for
-  editing or deleting what it holds; it is ordered and searched by symbol and symbol
-  group, as above, not divided into categories. The considered
+- **The system attribute library is interim.** It is one flat list, ordered and
+  searched by symbol and symbol group, as above, not divided into categories. The considered
   library is still to be designed; attributes entered now carry over into it.
 - **The Available list itself is provisional.** The drop list segments it, but
   the considered way of choosing what goes on a palette is still to be designed.

@@ -11,6 +11,30 @@ name in the program's code; the cards find their words by it, so leave it as it
 is when editing this page. A value in a table (one number for each voice, each
 note length or each mode) is explained under the table's heading.
 
+## The window's bars and boxes
+`StyleLibraryWindow`
+
+What the bars of the list say, and when a value you change takes effect.
+
+### A category's bar
+`StyleLibraryWindow/CategoryBar`
+
+The bar says how many values the category holds, how many of them you changed, and how many you typed and have not applied.
+
+Hold Shift while you click to keep the other open categories open.
+
+### A section's bar
+`StyleLibraryWindow/SectionBar`
+
+The values of this category that belong together. The bar says how many there are, how many of them you changed, and how many you typed and have not applied.
+
+### A value's box
+`StyleLibraryWindow/ValueBox`
+
+A value you type or pick takes effect when you press Apply, at the bottom right of this tab.
+
+A teal border marks a value in force that is not the shipped value.
+
 ## The style's own values
 `StyleOwnValues`
 
@@ -435,6 +459,11 @@ The price added to a bottom-voice note at or below the lowest note of the range 
 
 The same price for the top voice: added to a top-voice note at or above the highest note of the range set for the voice, times the number of its earlier notes there in the piece so far. Aimed at Palestrina's top voice, which touches its highest note a median of three times a movement. Being fitted; ships at 0 (off). Larger: the top voice touches its highest note less often.
 
+### Crotchet pair at bar start between minims refused
+`MelodicProfile/CrotchetPairAtBarStartBetweenMinimsRefused`
+
+Yes: a bar that begins with two crotchets goes on with a minim only where a crotchet or a shorter note leads into it. After a minim, a longer note or a rest, the two crotchets are followed by another crotchet or by a note longer than a minim. Read by the writing technique By length pitch together. A bar whose rhythm a plan fixes is not judged. No: the two crotchets may stand alone between minims. In Palestrina's four-voice movements they do in 35 of 1,271 bars of two crotchets and a minim. Shipped yes.
+
 ## Rhythm profile
 `RhythmProfile`
 
@@ -833,17 +862,22 @@ Read where three or more voices sound. Yes: while a note held over the beginning
 ### Restruck dissonance resolution sounding refused
 `SonorityProfile/RestruckDissonanceResolutionSoundingRefused`
 
-Read where three or more voices sound. A restruck dissonance is a note that begins a bar, repeats the voice's note before it, is dissonant with the lowest voice or with a note struck there, and then falls a step. Yes: no other voice sounds the note it falls to, in any octave, when the bar begins. D struck again over A in the lowest voice, with a C beside it, is refused. A note that a cadence plan or an imitation plan fixes is not judged. No: another voice may sound it. In Palestrina's movements one does in 2 of 368 such places. Shipped yes.
+Read where three or more voices sound. A restruck dissonance is a note that is struck on the first or the third beat of a bar, repeats the voice's note before it, is dissonant with the lowest voice or with a note struck there, and then falls a step. Yes: no other voice sounds the note it falls to, in any octave, on that beat. D struck again over A in the lowest voice, with a C beside it, is refused. A note that a cadence plan or an imitation plan fixes is not judged. No: another voice may sound it. In Palestrina's movements one does in 2 of 368 such places on the first beat and 3 of 476 on the third. Shipped yes.
 
 ### Restruck dissonance under a minim refused
 `SonorityProfile/RestruckDissonanceUnderAMinimRefused`
 
-Read where three or more voices sound. Yes: a restruck dissonance (a note that begins a bar, repeats the voice's note before it and is dissonant with the lowest voice or with a note struck there) lasts a minim or longer before it falls a step. A dissonant note held over from the bar before may fall sooner. A note that a cadence plan or an imitation plan fixes is not judged. No: it may be shorter. In Palestrina's movements it is in 4 of 368 such places. Shipped yes.
+Read where three or more voices sound. Yes: a restruck dissonance (a note that is struck on the first or the third beat of a bar, repeats the voice's note before it and is dissonant with the lowest voice or with a note struck there) lasts a minim or longer before it falls a step. A dissonant note held over that beat may fall sooner. A note that a cadence plan or an imitation plan fixes is not judged. No: it may be shorter. In Palestrina's movements it is in 4 of 368 such places on the first beat and 17 of 476 on the third. Shipped yes.
 
 ### Every voice on one note name refused
 `SonorityProfile/EveryVoiceOnOneNoteNameRefused`
 
 Read where four or more voices sound. Yes: from the third bar on, no bar begins with every voice on one note name, in any octaves. The piece's last chord is not judged, nor is a note that a cadence plan or an imitation plan fixes. No: it may. It happens 3 times in Palestrina's 499 four-voice movements. Shipped yes.
+
+### Return to a pitch another voice holds refused
+`SonorityProfile/ReturnToAPitchAnotherVoiceHoldsRefused`
+
+Yes: a voice that steps down onto a crotchet on the second or the fourth beat of a bar does not go back to the pitch it left while another voice holds that very pitch, in the same octave. B, A, B in the Tenor while the Alto holds the same B is refused; the voice may go on down instead. A note that a cadence plan or an imitation plan fixes is not judged. No: it may go back. In Palestrina's four-voice movements another voice holds the pitch at 56 of 3,063 such dissonant notes. Shipped yes.
 
 ### Cantus crossing price top
 `SonorityProfile/CantusCrossingPriceTop`

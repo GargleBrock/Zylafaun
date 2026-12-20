@@ -843,8 +843,16 @@ namespace Zylafaun.Views.Controls
             return container;
         }
 
-        private static readonly Brush _laneIdleBrush = new SolidColorBrush(Color.FromRgb(58, 58, 58));
-        private static readonly Brush _laneHoverBrush = new SolidColorBrush(Color.FromRgb(29, 221, 224));
+        // Frozen, so that a roll opened on another thread (two tests of one run) can draw with them.
+        private static readonly Brush _laneIdleBrush = FrozenBrush(Color.FromRgb(58, 58, 58));
+        private static readonly Brush _laneHoverBrush = FrozenBrush(Color.FromRgb(29, 221, 224));
+
+        private static Brush FrozenBrush(Color color)
+        {
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
 
         private static ITimelineChannel? ExtractTimelineChannel(object element)
         {

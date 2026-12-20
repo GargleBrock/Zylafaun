@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -97,6 +100,20 @@ public partial class HelpCardWindow : Window
 
     /// <summary>True while the title and text stand as text boxes.</summary>
     public bool IsEditing => EditPanel.Visibility == Visibility.Visible;
+
+    /// <summary>
+    /// What makes the card's parts, for a card the code puts together
+    /// (<see cref="HelpCard.PartsProperty"/>, his order 2026-12-19); null for a card
+    /// authored in XAML. The editor then shows a box for each written part in place of
+    /// the title and text boxes: the title is the control's own name, not words of the card.
+    /// </summary>
+    internal Func<IReadOnlyList<HelpCardPart>>? MakeParts { get; set; }
+
+    /// <summary>The editor's box for each written part, with the part it edits.</summary>
+    private readonly List<(TextBox Box, HelpCardPart Part)> _partBoxes = new();
+
+    /// <summary>The box a note to Claude goes into: the one the cursor was in last.</summary>
+    private TextBox? _noteBox;
 
     public HelpCardWindow(string title, string text, string suppressionKey, string suppressionTitle)
     {
@@ -292,14 +309,78 @@ public partial class HelpCardWindow : Window
     /// </summary>
     private void OnEditClick(object sender, RoutedEventArgs e)
     {
-        Pin();
-        TitleEditBox.Text = _title;
-        BodyEditBox.Text = _text;
-        EditStatusText.Visibility = Visibility.Collapsed;
-        SetEditing(true);
+        OpenEditor();
+        Dispatcher.BeginInvoke(new Action(KeepOnScreen), System.Windows.Threading.DispatcherPriority.Loaded);
         Activate();
-        BodyEditBox.Focus();
-        BodyEditBox.CaretIndex = BodyEditBox.Text.Length;
+        if (_noteBox == null) return;
+        _noteBox.Focus();
+        _noteBox.CaretIndex = _noteBox.Text.Length;
+    }
+
+    /// <summary>Pins the card and puts its words into the editor's boxes, without taking
+    /// the keyboard (the tests open the editor so).</summary>
+    internal void OpenEditor()
+    {
+        Pin();
+        EditStatusText.Visibility = Visibility.Collapsed;
+        if (MakeParts != null) FillPartBoxes(MakeParts());
+        else
+        {
+            TitleEditBox.Text = _title;
+            BodyEditBox.Text = _text;
+            _noteBox = BodyEditBox;
+        }
+        SetEditing(true);
+    }
+
+    /// <summary>The editor is taller than the card was: where its lower edge, with the
+    /// Save button, would stand below the screen, the card moves toward the screen's top.</summary>
+    private void KeepOnScreen()
+    {
+        if (PresentationSource.FromVisual(this) == null) return;
+        Point corner = PointToScreen(new Point(ShadowMargin, ShadowMargin));
+        Rect area = MonitorWorkArea.ForPhysicalPoint(
+            new NearInvocationPlacement.POINT { X = (int)corner.X, Y = (int)corner.Y }, this);
+        double below = Top + ActualHeight - ShadowMargin - area.Bottom;
+        if (below > 0) Top = Math.Max(area.Top - ShadowMargin, Top - below);
+    }
+
+    /// <summary>The editor of a card of parts: a text box for each written part, the parts
+    /// the program makes drawn between them as they stand on the card.</summary>
+    private void FillPartBoxes(IReadOnlyList<HelpCardPart> parts)
+    {
+        PartsEditPanel.Children.Clear();
+        _partBoxes.Clear();
+        _noteBox = null;
+        foreach (HelpCardPart part in parts)
+        {
+            if (part.Words.Trim().Length == 0) continue;
+            if (part.Save == null)
+            {
+                var made = new StackPanel { Margin = new Thickness(4, 0, 4, 8) };
+                RenderLines(made, part.Words);
+                PartsEditPanel.Children.Add(made);
+                continue;
+            }
+            var box = new TextBox
+            {
+                Text = part.Words,
+                FontSize = 12,
+                Foreground = Brushes.Black,
+                Background = Brushes.White,
+                BorderBrush = BodyEditBox.BorderBrush,
+                Padding = new Thickness(3, 2, 3, 2),
+                Margin = new Thickness(0, 0, 0, 8),
+                TextWrapping = TextWrapping.Wrap,
+                AcceptsReturn = true,
+                MinHeight = 50,   // as tall as its words; PartsScroll scrolls the boxes together
+                ToolTip = BodyEditBox.ToolTip,
+            };
+            box.GotKeyboardFocus += (_, _) => _noteBox = box;
+            PartsEditPanel.Children.Add(box);
+            _partBoxes.Add((box, part));
+            _noteBox ??= box;
+        }
     }
 
     private void OnCancelEditClick(object sender, RoutedEventArgs e)
@@ -322,10 +403,11 @@ public partial class HelpCardWindow : Window
     /// </summary>
     private void OnInsertNoteClick(object sender, RoutedEventArgs e)
     {
-        int caret = BodyEditBox.CaretIndex;
-        BodyEditBox.Text = BodyEditBox.Text.Insert(caret, NoteOpening + NoteClosing);
-        BodyEditBox.Focus();
-        BodyEditBox.CaretIndex = caret + NoteOpening.Length;
+        if (_noteBox == null) return;
+        int caret = _noteBox.CaretIndex;
+        _noteBox.Text = _noteBox.Text.Insert(caret, NoteOpening + NoteClosing);
+        _noteBox.Focus();
+        _noteBox.CaretIndex = caret + NoteOpening.Length;
     }
 
     private static readonly System.Text.RegularExpressions.Regex NotePattern =
@@ -358,6 +440,8 @@ public partial class HelpCardWindow : Window
     /// </summary>
     private void OnSaveEditClick(object sender, RoutedEventArgs e)
     {
+        if (MakeParts != null) { SaveParts(); return; }
+
         string newTitle = (TitleEditBox.Text ?? string.Empty).Replace("\r\n", "\n").Trim();
         string newText = (BodyEditBox.Text ?? string.Empty).Replace("\r\n", "\n").TrimEnd();
         if (WithoutNotes(newText).Trim().Length == 0)
@@ -397,6 +481,43 @@ public partial class HelpCardWindow : Window
     }
 
     /// <summary>
+    /// Save, on a card of parts: each part whose words were changed is written where it is
+    /// written, and the card is put together again from its parts. When one cannot be
+    /// written the card says why and the editor stays open with the words typed, so
+    /// nothing typed is lost; the parts already written stay written.
+    /// </summary>
+    private void SaveParts()
+    {
+        if (_partBoxes.Any(p => WithoutNotes(p.Box.Text).Trim().Length == 0))
+        {
+            ShowEditStatus("The text cannot be empty. Cancel to leave the card as it was.");
+            return;
+        }
+        foreach (var (box, part) in _partBoxes)
+        {
+            string words = box.Text.Replace("\r\n", "\n").TrimEnd();
+            if (words == part.Words) continue;
+            try
+            {
+                string written = part.Save!(words);
+                TraceLogger.LogInspectorEvent("HelpCard", $"{TraceName}: edit written into {written}");
+            }
+            catch (Exception ex)
+            {
+                ShowEditStatus(ex.Message);
+                TraceLogger.LogInspectorEvent("HelpCard", $"{TraceName}: edit NOT written — {ex.Message}");
+                return;
+            }
+        }
+
+        EditStatusText.Visibility = Visibility.Collapsed;
+        _text = HelpCardPart.Text(MakeParts!());
+        RenderBodyText(_text);
+        EditSaved?.Invoke(_title, _text);
+        SetEditing(false);
+    }
+
+    /// <summary>
     /// Puts the card's words into <see cref="BodyPanel"/>, one wrapped line per
     /// block. Two markings carry the D291/D292 card form: a **double-asterisk**
     /// span draws BOLD (the entry headings, left-justified like every line),
@@ -412,13 +533,18 @@ public partial class HelpCardWindow : Window
     private void RenderBodyText(string text)
     {
         BodyPanel.Children.Clear();
+        RenderLines(BodyPanel, text);
+    }
+
+    private void RenderLines(StackPanel into, string text)
+    {
         bool gapPending = false;
         var linked = new System.Collections.Generic.HashSet<string>();
         foreach (string raw in WithoutNotes(text).Split('\n'))
         {
             if (raw.Trim().Length == 0)
             {
-                gapPending = BodyPanel.Children.Count > 0;
+                gapPending = into.Children.Count > 0;
                 continue;
             }
             bool indented = raw.StartsWith("  ", StringComparison.Ordinal);
@@ -431,7 +557,7 @@ public partial class HelpCardWindow : Window
             };
             GlossaryLinkedText.Append(block.Inlines, indented ? raw.TrimStart(' ') : raw, linked, GlossaryLinkBrush,
                 slug => GlossaryWindow.ShowLinkedEntry(slug, this));
-            BodyPanel.Children.Add(block);
+            into.Children.Add(block);
             gapPending = false;
         }
     }
@@ -449,8 +575,13 @@ public partial class HelpCardWindow : Window
     private void SetEditing(bool editing)
     {
         EditPanel.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
+        bool ofParts = MakeParts != null;
+        TitleEditBox.Visibility = ofParts ? Visibility.Collapsed : Visibility.Visible;
+        BodyEditBox.Visibility = ofParts ? Visibility.Collapsed : Visibility.Visible;
+        PartsScroll.Visibility = ofParts ? Visibility.Visible : Visibility.Collapsed;
         BodyPanel.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
-        TitleText.Visibility = editing || _title.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        // The title of a card of parts is not edited, so it stays in sight.
+        TitleText.Visibility = (editing && !ofParts) || _title.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         DontShowAgainCheckBox.Visibility = editing ? Visibility.Hidden : Visibility.Visible;
         EditButton.IsEnabled = !editing;
     }

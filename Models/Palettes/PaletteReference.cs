@@ -84,6 +84,16 @@ namespace Zylafaun.Models.Palettes
             && Scope == other.Scope
             && string.Equals(TargetId, other.TargetId, StringComparison.Ordinal);
 
+        /// <summary>
+        /// Whether both name one attribute of one tree, the letter case of the name left
+        /// aside, as the trees themselves look a name up.
+        /// </summary>
+        public bool NamesSameAttributeAs(PaletteReference other)
+        {
+            ArgumentNullException.ThrowIfNull(other);
+            return Scope == other.Scope && string.Equals(TargetId, other.TargetId, StringComparison.OrdinalIgnoreCase);
+        }
+
         public override bool Equals(object? obj) => Equals(obj as PaletteReference);
 
         public override int GetHashCode() => HashCode.Combine(Scope, TargetId);

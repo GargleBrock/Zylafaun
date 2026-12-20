@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using NAudio.Midi;
 using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 using Zylafaun.Services.Playback;
@@ -56,6 +57,43 @@ namespace Zylafaun.Services.Midi
             catch { }
             return names;
         }
+
+        /// <summary>
+        /// The Windows device path of each device a port is open on, which names the
+        /// device to the MIDI service's report of connections
+        /// (<see cref="KontaktPresence"/>). A device whose driver gives no path is left out.
+        /// </summary>
+        public IReadOnlyList<string> OpenDevicePaths()
+        {
+            string?[] openNames;
+            lock (_gate) openNames = (string?[])_openDeviceNames.Clone();
+
+            var paths = new List<string>();
+            try
+            {
+                for (int i = 0; i < MidiOut.NumberOfDevices; i++)
+                {
+                    if (Array.IndexOf(openNames, MidiOut.DeviceInfo(i).ProductName) < 0) continue;
+                    if (midiOutMessage((IntPtr)i, DrvQueryDeviceInterfaceSize, out int bytes, IntPtr.Zero) != 0 || bytes <= 2)
+                        continue;
+                    var path = new char[bytes / 2];
+                    if (midiOutMessage((IntPtr)i, DrvQueryDeviceInterface, path, (IntPtr)bytes) == 0)
+                        paths.Add(new string(path).TrimEnd('\0'));
+                }
+            }
+            catch { }
+            return paths;
+        }
+
+        private const uint DrvQueryDeviceInterface = 0x80C;
+        private const uint DrvQueryDeviceInterfaceSize = 0x80D;
+
+        // For these two messages Windows takes a device's number in place of a handle.
+        [DllImport("winmm.dll")]
+        private static extern int midiOutMessage(IntPtr device, uint message, out int size, IntPtr unused);
+
+        [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
+        private static extern int midiOutMessage(IntPtr device, uint message, [Out] char[] path, IntPtr size);
 
         /// <summary>The device name <paramref name="port"/> (0 to 2) is open on, or null when it is closed.</summary>
         public string? OpenDeviceNameOf(int port)

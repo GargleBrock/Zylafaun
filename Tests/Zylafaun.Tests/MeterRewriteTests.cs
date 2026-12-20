@@ -283,5 +283,103 @@ namespace Zylafaun.Tests
             UndoRedoManager.Instance.Undo();
             Assert.Equal("ABBD", Leaves(c));
         }
+
+        // D596: Re-bar and follow the new accents.
+
+        /// <summary>Bars of 4/4 in crotchets on each channel, one velocity for each bar.</summary>
+        private static Composition Crotchets(int channels, params int[] velocityByBar)
+        {
+            var c = new Composition(surfaceChannelCount: channels, initialMeasureCount: velocityByBar.Length);
+            for (int ch = 1; ch <= channels; ch++)
+                for (int i = 0; i < 4 * velocityByBar.Length; i++)
+                    NotePlacement.PlaceNote(c.Measures.ToList(), c.ChannelCount, (ulong)i * Q, 60, new MetricLength(4), velocityByBar[i / 4], ch);
+            return c;
+        }
+
+        private static int[] Velocities(Composition c, int ch = 1) => Notes(c, ch, 60).Select(n => n.Velocity).ToArray();
+
+        [Fact]
+        public void Following_the_new_accents_makes_the_first_beats_loudest_and_one_undo_puts_the_loudness_back()
+        {
+            var c = Crotchets(1, 90, 90, 90, 90);
+            UndoRedoManager.Instance.Clear();
+            var r = MeterRewrite.Apply(c, new MeterRewriteRequest(2, 4, ThreeFour, MeterRewriteMode.RebarAndFollowAccents));
+            Assert.Contains("its loudness set to the new accents.", r.Summary);
+            // Bar 1 as it was; four bars of 3/4: the first beat at 90, the others 5 dB softer.
+            var rebarred = Enumerable.Repeat(90, 4).Concat(Enumerable.Repeat(new[] { 90, 67, 67 }, 4).SelectMany(v => v)).ToArray();
+            Assert.Equal(rebarred, Velocities(c));
+            Assert.Equal(Enumerable.Range(0, 16).Select(i => (ulong)i * Q), Notes(c, 1, 60).Select(n => n.AbsoluteStartTime));
+            AssertBarsFull(c);
+
+            UndoRedoManager.Instance.Undo();
+            Assert.Equal(4, c.Measures.Count);
+            Assert.All(Velocities(c), v => Assert.Equal(90, v));
+            UndoRedoManager.Instance.Redo();
+            Assert.Equal(rebarred, Velocities(c));
+        }
+
+        [Fact]
+        public void Plain_rebar_leaves_every_loudness_as_it_was()
+        {
+            var c = Crotchets(1, 90, 60, 100, 80);
+            var before = Velocities(c);
+            MeterRewrite.Apply(c, new MeterRewriteRequest(1, 4, ThreeFour, MeterRewriteMode.Rebar));
+            Assert.Equal(before, Velocities(c));
+        }
+
+        [Fact]
+        public void The_steps_are_those_of_the_meters_accent_map()
+        {
+            // 2/4 set back to 4/4: first beat, two steps down, one step down, two steps down.
+            var c = Crotchets(1, 90, 90);
+            MeterRewrite.Apply(c, new MeterRewriteRequest(1, 2, new ZyMeter(new TimeSignature(2, 4)), MeterRewriteMode.Rebar));
+            MeterRewrite.Apply(c, new MeterRewriteRequest(1, 4, new ZyMeter(new TimeSignature(4, 4)), MeterRewriteMode.RebarAndFollowAccents));
+            Assert.Equal(new[] { 90, 51, 67, 51, 90, 51, 67, 51 }, Velocities(c));
+        }
+
+        [Fact]
+        public void A_louder_bar_stays_louder_and_music_already_accented_takes_the_new_accents()
+        {
+            var c = Crotchets(1, 60, 60, 100);
+            // The old 4/4 accents written on it: the bar's loudest note stands on its first beat.
+            int[] old = { 60, 34, 45, 34, 60, 34, 45, 34, 100, 56, 75, 56 };
+            foreach (var (n, v) in Notes(c, 1, 60).Zip(old)) n.Velocity = v;
+            MeterRewrite.Apply(c, new MeterRewriteRequest(1, 3, ThreeFour, MeterRewriteMode.RebarAndFollowAccents));
+            Assert.Equal(new[] { 60, 45, 45, 60, 45, 45, 60, 45, 75, 100, 75, 75 }, Velocities(c));
+        }
+
+        [Fact]
+        public void Only_the_voices_acted_on_and_the_notes_struck_in_the_bars_change_their_loudness()
+        {
+            var c = Crotchets(2, 90, 90, 90);
+            MeterRewrite.Apply(c, new MeterRewriteRequest(1, 2, ThreeFour, MeterRewriteMode.RebarAndFollowAccents, Channels: new[] { 1 }));
+            Assert.Equal(new[] { 90, 67, 67, 90, 67, 67, 90, 67, 90, 90, 90, 90 }, Velocities(c, 1));   // bar 3 of before: untouched
+            Assert.All(Velocities(c, 2), v => Assert.Equal(90, v));
+
+            // A note held into the bars from before keeps its loudness, every tied piece of it.
+            var held = new Composition(surfaceChannelCount: 1, initialMeasureCount: 3);
+            NotePlacement.PlaceNote(held.Measures.ToList(), held.ChannelCount, 2 * Q, 60, new MetricLength(1), 90, 1);
+            MeterRewrite.Apply(held, new MeterRewriteRequest(2, 3, ThreeFour, MeterRewriteMode.RebarAndFollowAccents));
+            Assert.Equal(new[] { 90, 90 }, Velocities(held));
+        }
+
+        [Fact]
+        public void A_note_tied_over_a_new_bar_line_has_one_loudness_that_of_the_beat_it_is_struck_on()
+        {
+            var c = Piece();   // whole notes at 100, the second of them struck on the second beat of a 3/4 bar
+            MeterRewrite.Apply(c, new MeterRewriteRequest(1, 4, ThreeFour, MeterRewriteMode.RebarAndFollowAccents));
+            Assert.Equal(new[] { 100, 100 }, Notes(c, 1, 60).Select(n => n.Velocity));
+            Assert.Equal(new[] { 75, 75 }, Notes(c, 1, 62).Select(n => n.Velocity));
+        }
+
+        [Fact]
+        public void A_chords_notes_keep_their_balance()
+        {
+            var chord = new ZyChord();
+            chord.AddNote(new ZyNote(0UL, Q, 60, 100, 1));
+            chord.AddNote(new ZyNote(0UL, Q, 64, 75, 1));
+            MetricAccentLoudness.Set(chord, 75);
+            Assert.Equal(new[] { 75, 56 }, chord.Notes.OrderBy(n => n.MidiNoteNum).Select(n => n.Velocity));
+        }
     }
 }

@@ -325,11 +325,13 @@ public class SilentFrameProbe
             ("heldname", "HeldDissonanceAgainstOneNoteNameRefused"), ("heldpitch", "HeldDissonanceOthersOnOnePitchRefusedShare"),
             ("heldback", "HeldDissonanceStraightBackRefused"), ("onename", "EveryVoiceOnOneNoteNameRefused"), ("helddouble", "HeldDissonanceDoubledRefused"),
             // Its second amendment: "againres", "againmin" (1 or 0).
-            ("againres", "RestruckDissonanceResolutionSoundingRefused"), ("againmin", "RestruckDissonanceUnderAMinimRefused") })
+            ("againres", "RestruckDissonanceResolutionSoundingRefused"), ("againmin", "RestruckDissonanceUnderAMinimRefused"),
+            // Ruling C192: "returnheld", "qqminim" (1 or 0).
+            ("returnheld", "ReturnToAPitchAnotherVoiceHoldsRefused"), ("qqminim", "CrotchetPairAtBarStartBetweenMinimsRefused") })
             if (C188Value(key, double.NaN) is var given && !double.IsNaN(given)) JointVoiceSearchEngine.ProbeOpeningAndForms[name] = given;
         JointVoiceSearchEngine.HeldDissonanceLeastVoices = (int)C188Value("heldleast", 3);
-        // "againbeat3=1": a dissonance struck again on the bar's third crotchet is judged as on its first.
-        JointVoiceSearchEngine.ProbeRestruckDissonanceOnTheSecondMinimToo = C188Value("againbeat3", 0) > 0;
+        // "againbeat3=0": a dissonance struck again is judged on the bar's first crotchet only, not on its third.
+        JointVoiceSearchEngine.ProbeRestruckDissonanceOnTheFirstMinimOnly = C188Value("againbeat3", 1) <= 0;
         // "heldplanned=1": a note a plan fixes is judged as well.
         JointVoiceSearchEngine.ProbeHeldDissonanceJudgesPlannedNotes = C188Value("heldplanned", 0) > 0;
         JointVoiceSearchEngine.ProbeOpeningOfPlannedNotesToo = c188.Contains("openplanned");

@@ -151,6 +151,27 @@ namespace Zylafaun.Services
             return removed;
         }
 
+        /// <summary>
+        /// Takes the buttons of an attribute that is being deleted off every system palette
+        /// (D258 fourteenth amendment) and returns how many went. Nothing is written when no
+        /// palette holds one. A palette left with no button stays in the store, empty.
+        /// </summary>
+        public int RemoveButtonsOf(PaletteReference attribute)
+        {
+            ArgumentNullException.ThrowIfNull(attribute);
+
+            int removed;
+            lock (_lock)
+            {
+                removed = _palettes.Values.Sum(palette => palette.RemoveButtonsOf(attribute));
+                if (removed > 0)
+                    SavePalettes();
+            }
+
+            if (removed > 0) RaisePalettesChanged();
+            return removed;
+        }
+
         public event EventHandler? PalettesChanged;
 
         private void RaisePalettesChanged()

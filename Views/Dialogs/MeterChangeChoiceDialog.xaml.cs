@@ -11,8 +11,8 @@ namespace Zylafaun.Views.Dialogs;
 
 /// <summary>
 /// D494 (his words 2026-11-11): asked when a time signature is changed over bars that hold
-/// music — Erase, Push by X bars (with "Move all channels accordingly"), or Re-bar. With an
-/// edit span active it also lists the voices, those holding music in the span ticked, and the
+/// music — Erase, Push by X bars (with "Move all channels accordingly"), Re-bar, or Re-bar and
+/// follow the new accents (D596). With an edit span active it also lists the voices, those holding music in the span ticked, and the
 /// change acts on the ticked ones alone. Nothing is chosen until he picks; Apply is greyed
 /// until then.
 /// </summary>
@@ -39,6 +39,7 @@ public partial class MeterChangeChoiceDialog : DialogLiteWindow
         EraseText.Text = $"Erase — empty {(firstBar == lastBar ? "the bar" : "the bars")} and set {(firstBar == lastBar ? "it" : "them")} in {timeSignature}.";
         PushText.Text = $"Push — put new bars of {timeSignature} in at bar {firstBar}; the music there moves that many bars later, keeping its own time signature.";
         RebarText.Text = $"Re-bar — keep the music where it is in time and regroup it into bars of {timeSignature}.";
+        RebarAndFollowAccentsText.Text = $"Re-bar and follow the new accents — as Re-bar, and make the notes on the strong beats of {timeSignature} louder than those on the weak beats.";
         PushBarsBox.Text = Math.Max(1, lastBar - firstBar + 1).ToString(CultureInfo.InvariantCulture);
 
         if (voices is { Count: > 0 })
@@ -119,6 +120,7 @@ public partial class MeterChangeChoiceDialog : DialogLiteWindow
         {
             MeterRewriteMode.Erase => EraseChoice,
             MeterRewriteMode.Push => PushChoice,
+            MeterRewriteMode.RebarAndFollowAccents => RebarAndFollowAccentsChoice,
             _ => RebarChoice,
         }).IsChecked = true;
     }
@@ -133,7 +135,8 @@ public partial class MeterChangeChoiceDialog : DialogLiteWindow
 
     private void UpdateApply()
     {
-        bool chosen = EraseChoice.IsChecked == true || PushChoice.IsChecked == true || RebarChoice.IsChecked == true;
+        bool chosen = EraseChoice.IsChecked == true || PushChoice.IsChecked == true || RebarChoice.IsChecked == true
+            || RebarAndFollowAccentsChoice.IsChecked == true;
         bool voices = _voiceBoxes.Count == 0 || _voiceBoxes.Any(v => v.Box.IsChecked == true);
         PushOptions.IsEnabled = PushChoice.IsChecked == true;
         PushOptions.Opacity = PushOptions.IsEnabled ? 1.0 : 0.5;
@@ -154,6 +157,7 @@ public partial class MeterChangeChoiceDialog : DialogLiteWindow
         if (!ApplyButton.IsEnabled) return false;
         Mode = PushChoice.IsChecked == true ? MeterRewriteMode.Push
              : EraseChoice.IsChecked == true ? MeterRewriteMode.Erase
+             : RebarAndFollowAccentsChoice.IsChecked == true ? MeterRewriteMode.RebarAndFollowAccents
              : MeterRewriteMode.Rebar;
         PushBars = int.TryParse(PushBarsBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int x)
             ? Math.Clamp(x, 1, 999) : 1;
