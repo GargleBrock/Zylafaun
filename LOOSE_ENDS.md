@@ -1568,9 +1568,11 @@ what matters to ISSUES.md/memory and delete the row.
    shipped, values of the Style Library's "Returning notes" and "Crotchets and minims"** (built
    2026-12-19, ruling C192, at his "yes, build the two rules and measure them"; from his finding
    in "Aeolian seed 4, beat 3 rules", measure 89). To check:
-   `E:\ZylaphonX\ZyComps\Returning notes 2026-12-19` (Guide.txt), two pieces, checks 227 to 233.
+   `E:\ZylaphonX\ZyComps\Audit 2026-12-20` (Guide.txt), checks 227 to 240: four finished pieces,
+   and "Melody for the agent, D Dorian" for applying the agent by hand (238 to 240; seeds 12 and
+   7 named). The folder `Returning notes 2026-12-19` holds two of the same pieces.
    HIS TO SAY: whether the second rule shall hold before a note longer than a half note too
-   (checks 230, 232 and 233 are such places). Remove this row at his word.
+   (checks 230 and 232 to 237 are such places). Remove this row at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
