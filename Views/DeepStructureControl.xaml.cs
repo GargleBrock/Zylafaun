@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using Zylafaun.Models;
+using Zylafaun.Services.Composing;
 using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 using Zylafaun.ViewModels;
 using Zylafaun.ViewModels.ChantStudio;
@@ -715,8 +716,8 @@ namespace Zylafaun.Views
         /// cursor"): on a composition's own generative tree — composed, or opened from its
         /// file, where neither the notes nor the nodes keep the links the chant tree is
         /// followed by — the leaf to highlight is found by TIME: the leaf whose span holds
-        /// <paramref name="time"/>, in the branch of the root named
-        /// <paramref name="voiceName"/> (a voice's branch carries its channel's name); with
+        /// <paramref name="time"/>, in the voice's branch named
+        /// <paramref name="voiceName"/> (it carries its channel's name); with
         /// no such branch, in the voice last followed, else the first branch that has a
         /// leaf there. The view is not moved. False when the tree is not of that kind or no
         /// leaf holds the time.
@@ -727,15 +728,19 @@ namespace Zylafaun.Views
         public bool SelectLeafAtTime(ulong time, string? voiceName)
         {
             if (_rootNode is null || !(TreeHasNoGeneratorBehindIt || IsByzantineChantTree)) return false;
+            // D597: the Cantus is no voice; where it sounds it has a voice's branch too.
+            var voices = CantusTrunk.VoicesOf(_rootNode).ToList();
             if (!string.IsNullOrWhiteSpace(voiceName)
-                && _rootNode.Children.Any(b => string.Equals(b.Name, voiceName, StringComparison.OrdinalIgnoreCase)))
+                && voices.Any(b => string.Equals(b.Name, voiceName, StringComparison.OrdinalIgnoreCase)))
                 _followVoiceName = voiceName;
 
             DeepStructureNode? leaf = null;
-            foreach (var branch in _rootNode.Children
+            foreach (var branch in voices
                 .OrderBy(b => string.Equals(b.Name, _followVoiceName, StringComparison.OrdinalIgnoreCase) ? 0 : 1))
             {
-                leaf = LeafHolding(branch, _rootNode.Offset + branch.Offset, time);
+                ulong parentStart = _rootNode.Offset
+                    + (branch.Parent is { } parent && !ReferenceEquals(parent, _rootNode) ? parent.Offset : 0UL);
+                leaf = LeafHolding(branch, parentStart + branch.Offset, time);
                 if (leaf is not null) break;
             }
             if (leaf is null) return false;
@@ -1360,6 +1365,7 @@ namespace Zylafaun.Views
 
             // Build navigation links for keyboard navigation and algorithms (idempotent)
             _rootNode.BuildNavigationLinks();
+            RefreshCantusTrunk();
 
             // Pass 0: Calculate row heights (min height per visual depth row)
             // This ensures all nodes in a visual row have the same height (the minimum required by any node in that row)
@@ -1467,51 +1473,13 @@ namespace Zylafaun.Views
             return baseWorld * depthScale * durationScale * projectedScale;
         }
 
-        /// <summary>
-        /// D507 (his words 2026-11-15: "the root should be one level lower than all its
-        /// branches ... At the root level, we find the one place where lateral branches are not
-        /// strictly perpendicular to their root"): true when the level given is the root's
-        /// own, so a lateral branch whose parent stands there is the root's. Such a branch is
-        /// placed one level above the root, at its own depth, and its connector rises to it;
-        /// every other lateral branch stands on its parent's level.
-        /// </summary>
-        private bool ParentIsTheRoot(int? parentRenderDepth)
-            => _rootNode != null && parentRenderDepth.HasValue && parentRenderDepth.Value == _rootNode.DepthFromRoot;
-
-        /// <summary>
-        /// D507 first amendment (his words 2026-11-15: "let's change that to two levels below
-        /// for the root node. That makes its edges easier to see"): how many levels above its
-        /// parent a node is drawn. A lateral branch of the root stands TWO levels above the
-        /// root, the level between them left empty, so the root's connectors are long enough
-        /// to see; every other node stands one level above its parent.
-        /// <para>Second amendment (his words 2026-11-15: "the tree the Sketch is building, is
-        /// the Navigator tree"): the rule is the root's, whatever its branches are — every
-        /// child of the root stands two levels above it, lateral or not, so the Sketch's
-        /// divisions and sections do too.</para>
-        /// </summary>
-        private int LevelsAboveParent(DeepStructureNode node, int? parentBranchIndex, int? parentRenderDepth)
-            => ParentIsTheRoot(parentRenderDepth) ? 2 : 1;
-
         private void CollectRowHeights(DeepStructureNode node, double timeScale, Dictionary<int, double> minHeights,
             int? parentBranchIndex = null, int? parentRenderDepth = null)
         {
             // Consistent logic with RenderNode for depth tracking
-            bool isLateralTransform = parentBranchIndex.HasValue && node.BranchIndex != parentBranchIndex.Value
-                && !ParentIsTheRoot(parentRenderDepth);
-            int renderDepth;
-
-            if (isLateralTransform)
-            {
-                renderDepth = parentRenderDepth ?? node.DepthFromRoot;
-            }
-            else if (parentRenderDepth.HasValue)
-            {
-                renderDepth = parentRenderDepth.Value + LevelsAboveParent(node, parentBranchIndex, parentRenderDepth);
-            }
-            else
-            {
-                renderDepth = node.DepthFromRoot;
-            }
+            int renderDepth = parentRenderDepth.HasValue
+                ? parentRenderDepth.Value + LevelsAboveParent(node)
+                : node.DepthFromRoot;
 
             double width = (double)node.Length * timeScale;
             // Note: widthScale is effectively 1.0 since line 532
@@ -1594,8 +1562,7 @@ namespace Zylafaun.Views
             double x = left + (width / 2);
 
             double y;
-            bool isLateralTransform = parentY.HasValue && parentBranchIndex.HasValue && node.BranchIndex != parentBranchIndex.Value
-                && !ParentIsTheRoot(parentRenderDepth);
+            bool isLateralTransform = parentY.HasValue && parentRenderDepth.HasValue && LevelsAboveParent(node) == 0;
             int renderDepth;
             if (isLateralTransform)
             {
@@ -1604,7 +1571,7 @@ namespace Zylafaun.Views
             }
             else if (parentRenderDepth.HasValue)
             {
-                renderDepth = parentRenderDepth.Value + LevelsAboveParent(node, parentBranchIndex, parentRenderDepth);
+                renderDepth = parentRenderDepth.Value + LevelsAboveParent(node);
                 y = GetRowY(rowYPositions, renderDepth);
             }
             else
@@ -1715,8 +1682,7 @@ namespace Zylafaun.Views
             x = left + (width / 2);
 
             double y;
-            bool isLateralTransform = parentY.HasValue && parentBranchIndex.HasValue && node.BranchIndex != parentBranchIndex.Value
-                && !ParentIsTheRoot(parentRenderDepth);
+            bool isLateralTransform = parentY.HasValue && parentRenderDepth.HasValue && LevelsAboveParent(node) == 0;
             int renderDepth;
             if (isLateralTransform)
             {
@@ -1725,7 +1691,7 @@ namespace Zylafaun.Views
             }
             else if (parentRenderDepth.HasValue)
             {
-                renderDepth = parentRenderDepth.Value + LevelsAboveParent(node, parentBranchIndex, parentRenderDepth);
+                renderDepth = parentRenderDepth.Value + LevelsAboveParent(node);
                 y = GetRowY(rowYPositions, renderDepth);
             }
             else
@@ -1796,17 +1762,7 @@ namespace Zylafaun.Views
 
             int? selectedBranch = _selectedNode?.BranchIndex;
             bool isDifferentTree = selectedBranch.HasValue && node.BranchIndex != selectedBranch.Value;
-            Color baseBoxColor = isSelected ? Colors.Yellow : Color.FromRgb(80, 80, 80);
-            Color boxColor = baseBoxColor;
-            if (isDifferentTree)
-            {
-                // Calculate alpha based on transparency slider (0-100% ? alpha 255-0)
-                // _transparencyLevel: 0.0 = opaque (alpha 255), 1.0 = very transparent (alpha ~25)
-                byte alpha = (byte)(255 * (1.0 - _transparencyLevel * 0.9)); // Max 90% transparency
-
-                // Use lighter color for visibility against dark background
-                boxColor = Color.FromArgb(alpha, 180, 180, 180);
-            }
+            Color boxColor = RestingBoxColor(node, isSelected);
 
             // A HOLE / artifact (a deleted slot) renders as a translucent "ghost" box so
             // the slot reads as a visible gap rather than a normal solid node — you see a
@@ -1900,7 +1856,7 @@ namespace Zylafaun.Views
                 // slot could hold any of several components — showing the deleted node's old
                 // name would be misleading (and is what made deleted nodes look like they
                 // "reappeared" on re-render).
-                bool showLabel = (!isDifferentTree || _transparencyLevel == 0.0) && !node.IsHole;
+                bool showLabel = (!FadesBesideSelectedBranch(node) || _transparencyLevel == 0.0) && !node.IsHole;
 
                 if (showLabel)
                 {
@@ -1953,11 +1909,10 @@ namespace Zylafaun.Views
                 }
 
                 bool isChildLateralTransform = child.BranchIndex != node.BranchIndex;
-                // D507: a lateral branch stands on its parent's level, except a branch of the
-                // root, which stands one level above the root like any other child.
-                bool childOnParentLevel = isChildLateralTransform && !ParentIsTheRoot(renderDepth);
-                int childRenderDepthVisual = childOnParentLevel ? renderDepth
-                    : renderDepth + LevelsAboveParent(child, node.BranchIndex, renderDepth);
+                // D507, D597: a lateral branch stands on its parent's level, except a branch of
+                // the root or of the Cantus, which stands above it.
+                int childRenderDepthVisual = renderDepth + LevelsAboveParent(child);
+                bool childOnParentLevel = childRenderDepthVisual == renderDepth;
                 double childY = childOnParentLevel
                 ? y
                 : GetRowY(rowYPositions, childRenderDepthVisual);
@@ -2413,6 +2368,12 @@ namespace Zylafaun.Views
             {
                 container.Background = new SolidColorBrush(Color.FromRgb(255, 232, 170));
             }
+            else if (IsMadeWithSelection(node))
+            {
+                // D597: the phrase made from the selected section of the Cantus, or the
+                // section the selected phrase was made from.
+                container.Background = new SolidColorBrush(MadeWithSelectionColor);
+            }
             else if (ReferenceEquals(node, _repriseEchoSourceNode))
             {
                 // This node is the source of the currently-selected repeat. Glow it
@@ -2431,7 +2392,7 @@ namespace Zylafaun.Views
             }
             else
             {
-                container.Background = Brushes.White;
+                container.Background = _cantusLine.Contains(node) ? new SolidColorBrush(CantusPlateColor) : Brushes.White;
             }
         }
 
@@ -4136,11 +4097,7 @@ namespace Zylafaun.Views
                 if (_isRotating)
                 {
                     if (_isExpandingTree) { e.Handled = true; return; } // Prevent rotation during expansion
-                    _pivot = GetOrbitPivot();
-                    OrbitCamera(cam, _pivot, dx, dy);
-                    // Note: geometry scale is intentionally NOT invalidated on camera
-                    // moves — moving the camera must never resize the tree (that pop
-                    // was the source of the "jump").
+                    RotateViewBy(dx, dy);
                     e.Handled = true; return;
                 }
                 if (_isPanning)
@@ -4162,6 +4119,29 @@ namespace Zylafaun.Views
                 }
                 return;
             }
+        }
+
+        /// <summary>
+        /// Rotates the view about the selected node (the root when nothing is selected) by a
+        /// left-button drag. Rotating LEAVES the edge-on view: its parallel projection, under
+        /// which the wheel and the middle-button drag do nothing, belongs to that one angle,
+        /// so the perspective camera comes back, at the same place and looking the same way,
+        /// and both work again (D19 third amendment, his report 2026-12-20). The edge-on
+        /// view's button brings the edge-on view back.
+        /// </summary>
+        internal void RotateViewBy(double dx, double dy)
+        {
+            if (viewport.Camera is OrthographicCamera)
+            {
+                EnsurePerspectiveCamera();
+                txtStatus.Text = "View: Perspective";
+            }
+            if (viewport.Camera is not ProjectionCamera cam) return;
+            _pivot = GetOrbitPivot();
+            OrbitCamera(cam, _pivot, dx, dy);
+            // Note: geometry scale is intentionally NOT invalidated on camera
+            // moves — moving the camera must never resize the tree (that pop
+            // was the source of the "jump").
         }
 
         /// <summary>
@@ -4474,7 +4454,13 @@ namespace Zylafaun.Views
 
         private void UpdateSelectionHighlighting()
         {
-            int? selectedBranch = _selectedNode?.BranchIndex;
+            // D597: where the selection lights other nodes than before, the tree is drawn again:
+            // one lit in a branch that had faded has no label to recolor.
+            if (RefreshMadeWithSelection() && _rootNode != null)
+            {
+                RenderScene(recalculateScale: false);
+                return;
+            }
 
             foreach (var kvp in _nodeByModel)
             {
@@ -4482,7 +4468,6 @@ namespace Zylafaun.Views
                 var node = kvp.Value;
 
                 bool isSelected = node == _selectedNode || _selectedNodes.Contains(node);
-                bool isDifferentTree = selectedBranch.HasValue && node.BranchIndex != selectedBranch.Value;
 
                 // An isolated-out node keeps its fade through every recolor (D492).
                 if (IsFadedByIsolation(node))
@@ -4493,12 +4478,7 @@ namespace Zylafaun.Views
 
                 // Mirror the RenderScene box-color logic so arrow-key navigation
                 // and click-selection always match a full re-render.
-                Color boxColor = isSelected ? Colors.Yellow : Color.FromRgb(80, 80, 80);
-                if (isDifferentTree)
-                {
-                    byte alpha = (byte)(255 * (1.0 - _transparencyLevel * 0.9));
-                    boxColor = Color.FromArgb(alpha, 180, 180, 180);
-                }
+                Color boxColor = RestingBoxColor(node, isSelected);
 
                 // A HOLE must stay a translucent ghost through highlight updates — mirror
                 // RenderScene. Otherwise this re-color snaps the deleted slot to a solid box
@@ -4528,8 +4508,6 @@ namespace Zylafaun.Views
         /// </summary>
         private void UpdateHoverHighlighting()
         {
-            int? selectedBranch = _selectedNode?.BranchIndex;
-
             foreach (var kvp in _nodeByModel)
             {
                 var model = kvp.Key;
@@ -4537,7 +4515,6 @@ namespace Zylafaun.Views
 
                 bool isHovered = _hoveredNode != null && node == _hoveredNode;
                 bool isSelected = node == _selectedNode || _selectedNodes.Contains(node);
-                bool isDifferentTree = selectedBranch.HasValue && node.BranchIndex != selectedBranch.Value;
 
                 // An isolated-out node keeps its fade and never lights (D492).
                 if (IsFadedByIsolation(node))
@@ -4546,24 +4523,7 @@ namespace Zylafaun.Views
                     continue;
                 }
 
-                Color boxColor;
-                if (isHovered)
-                {
-                    boxColor = Color.FromRgb(140, 200, 255);
-                }
-                else if (isDifferentTree)
-                {
-                    byte alpha = (byte)(255 * (1.0 - _transparencyLevel * 0.9));
-                    boxColor = Color.FromArgb(alpha, 180, 180, 180);
-                }
-                else if (isSelected)
-                {
-                    boxColor = Colors.Yellow;
-                }
-                else
-                {
-                    boxColor = Color.FromRgb(80, 80, 80);
-                }
+                Color boxColor = isHovered ? Color.FromRgb(140, 200, 255) : RestingBoxColor(node, isSelected);
 
                 // A HOLE stays a translucent ghost even when hovered/selected — never snap
                 // to solid. Mirror RenderScene, but keep a hover tint (still translucent).
@@ -5162,21 +5122,28 @@ namespace Zylafaun.Views
         {
             var pos = e.GetPosition(viewport);
             if (!IsOverViewport(pos)) return;
-            if (_isExpandingTree) { e.Handled = true; return; } // Prevent wheel dolly during expansion
+            e.Handled = true;
+            TurnWheelAt(pos, e.Delta);
+        }
+
+        /// <summary>One turn of the wheel with the pointer at <paramref name="pos"/> in the viewport.</summary>
+        internal void TurnWheelAt(Point pos, int delta)
+        {
+            if (_isExpandingTree) return; // Prevent wheel dolly during expansion
             // D19 second amendment (his report 2026-11-15: "Parts of the tree are disappearing
             // while I do that, but there's no change in position of the camera"): under the
             // edge-on view's orthographic camera a move along the view axis changes the size
             // and place of nothing; its one effect was that the camera passed parts of the
-            // tree, which then were no longer drawn. The wheel does nothing in that view.
-            if (viewport.Camera is OrthographicCamera) { e.Handled = true; return; }
+            // tree, which then were no longer drawn. The wheel does nothing in that view;
+            // rotating leaves it (RotateViewBy, third amendment).
+            if (viewport.Camera is OrthographicCamera) return;
             if (viewport.Camera is ProjectionCamera cam)
             {
                 StopCameraTracking(); // user is manually dollying
                 // Always a true dolly (a camera movement) — never a frustum/FOV
                 // zoom, in either projection. Directed along the pointer's ray.
-                DollyByWheel(cam, e.Delta, pos);
+                DollyByWheel(cam, delta, pos);
                 RedrawWhenTheCameraRests();
-                e.Handled = true;
             }
         }
 

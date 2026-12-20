@@ -135,38 +135,30 @@ public class CantusFirmusPieceComposerTests
     // ── The two-sided counterpoint tree (TWO_SIDED_COUNTERPOINT_TREE.md) ─────────
 
     [Fact]
-    public void StructureTree_IsRootWithTwoLateralSides()
+    public void StructureTree_IsTheCantusOnTheRoot_WithTheVoicesGrowingFromIt()
     {
         var cf = RealAsset2();
         if (cf is null) return;
 
         var root = CantusFirmusPieceComposer.Compose(cf, Seed).StructureTree;
 
-        // A root junction with EXACTLY two children — the two sides. This is the whole
-        // point of the redesign: no longer one collapsed spine.
+        // D597: the Cantus is the trunk, the one child of the root, on the root's own plane;
+        // the free voice and the sounding Cantus are lateral branches of it, behind it.
         Assert.Equal(0, root.BranchIndex);
-        Assert.Equal(2, root.Children.Count);
-
-        var cfSide = root.Children.Single(c => c.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide);
-        var composedSide = root.Children.Single(c => c.BranchIndex == TwoSidedTreeBranches.ComposedSide);
-
-        // Both sides are LATERAL branches (off the central spine), not a main spine.
-        Assert.NotEqual(0, cfSide.BranchIndex);
-        Assert.NotEqual(0, composedSide.BranchIndex);
-
-        // Front/back convention: the dominant (given) tree is on the FRONT side (+Z toward
-        // the user → NEGATIVE branch index under z = -BranchIndex*spacing); the composed
-        // voices sit BEHIND it (−Z → positive branch index). So the dominant side's index
-        // is negative and the composed side's is positive.
-        Assert.True(cfSide.BranchIndex < 0, "Dominant/given tree should be on the front (+Z) side.");
-        Assert.True(composedSide.BranchIndex > 0, "Composed voices should sit behind (−Z).");
+        var trunk = Assert.Single(root.Children);
+        Assert.Same(trunk, CantusTrunk.Of(root));
+        Assert.Equal(TwoSidedTreeBranches.Trunk, trunk.BranchIndex);
+        var cfSide = trunk.Children.Where(c => c.BranchIndex == TwoSidedTreeBranches.Trunk).ToList();
+        var composedSide = trunk.Children.Single(c => c.BranchIndex == TwoSidedTreeBranches.ComposedSide);
+        Assert.Equal("Free voice", composedSide.Role);
+        Assert.Same(trunk, VoiceBranchNames.BranchOfTheGivenMelody(root)!.Parent);
 
         // The CF side brings its own generator hierarchy: it has structural depth
         // (Unit → Phrase → Word), not a flat list of leaves.
-        Assert.NotEmpty(cfSide.Children);                       // units
-        Assert.All(cfSide.Children, u => Assert.NotEmpty(u.Children)); // phrases under units
-        int maxDepth = cfSide.GetMaxDepthFromRoot();
-        Assert.True(maxDepth >= 3, $"CF side should be at least Unit/Phrase/Word deep; got depth {maxDepth}.");
+        Assert.NotEmpty(cfSide);                                // units
+        Assert.All(cfSide, u => Assert.NotEmpty(u.Children));   // phrases above units
+        int maxDepth = cfSide.Max(u => u.GetMaxDepthFromRoot());
+        Assert.True(maxDepth >= 4, $"The Cantus's line should be at least Unit/Phrase/Word deep; got depth {maxDepth}.");
 
         // The composed side is its OWN branch with its own division — a Phrase level
         // (one node per span the caller was commissioned over) carrying the note
@@ -181,7 +173,7 @@ public class CantusFirmusPieceComposerTests
             Assert.All(p.Children, n => Assert.True(n.IsSurface));
         });
         int composedDepth = composedSide.GetMaxDepthFromRoot();
-        Assert.True(composedDepth >= 2,
+        Assert.True(composedDepth >= 4,
             $"Composed side should be at least Phrase/note deep; got depth {composedDepth}.");
     }
 
@@ -192,14 +184,21 @@ public class CantusFirmusPieceComposerTests
         if (cf is null) return;
 
         var root = CantusFirmusPieceComposer.Compose(cf, Seed).StructureTree;
-        var cfSide = root.Children.Single(c => c.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide);
+        var cfSide = CantusTrunk.Of(root)!;
 
         // The CF side spans the whole piece and its children tile it with no gap/overlap
         // (the emission-order runs, seated on note-derived spans, sum to the side length).
         Assert.Equal(0UL, cfSide.Offset);
         Assert.Equal(cf.TotalChronons, cfSide.Length);
-        Assert.True(cfSide.ValidateChildren(),
-            "CF-side unit runs should tile the side span contiguously.");
+        var units = cfSide.Children.Where(c => c.BranchIndex == cfSide.BranchIndex).ToList();
+        Assert.NotEmpty(units);
+        ulong reached = 0;
+        foreach (var unit in units)
+        {
+            Assert.Equal(reached, unit.Offset);
+            reached += unit.Length;
+        }
+        Assert.Equal(cfSide.Length, reached);
     }
 
     [Fact]
@@ -209,7 +208,7 @@ public class CantusFirmusPieceComposerTests
         if (cf is null) return;
 
         var root = CantusFirmusPieceComposer.Compose(cf, Seed).StructureTree;
-        var composedSide = root.Children.Single(c => c.BranchIndex == TwoSidedTreeBranches.ComposedSide);
+        var composedSide = CantusTrunk.VoicesOf(root).Single(c => c.BranchIndex == TwoSidedTreeBranches.ComposedSide);
 
         // The composed (free-voice) side must tile its own span with no gaps at BOTH
         // levels: phrase runs abut and reach the side length, and within each phrase

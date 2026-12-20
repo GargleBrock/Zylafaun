@@ -161,6 +161,7 @@ namespace Zylafaun.Services.Styles
                 ("Returning notes", new[]
                 {
                     "ReturnToAPitchAnotherVoiceHoldsRefused",
+                    "FourPitchesStepByStepNotStruckInParallelRefused",
                 }),
                 ("Against the given melody", new[]
                 {

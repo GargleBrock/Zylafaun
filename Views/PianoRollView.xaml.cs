@@ -6334,6 +6334,19 @@ namespace Zylafaun.Views
             if (_takeActive && !_takeMusicOn)
                 sinks.Clear();
 
+            // A note the voice's own instrument does not have goes to one that does (D281
+            // twelfth amendment). Only MIDI out has instruments with a range.
+            if (sinks.Contains(Services.Midi.MidiOutputService.Instance))
+            {
+                var passing = new Services.Midi.OutOfRangeNotePassing(
+                    Services.Midi.MidiNoteRanges.Load(),
+                    channel => Services.Midi.MidiChannelRouting.DestinationOf(channel) is { } to
+                        && Services.Midi.MidiOutputService.Instance.IsPortOpen(to.PortIndex));
+                Services.Playback.PlaybackNoteScheduler.PassOutOfRangeNotes(events, passing);
+                if (passing.Account(events.Select(n => (n.Channel, n.Pitch))) is { } account)
+                    Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("MidiOut", account);
+            }
+
             // Done last, after everything above that takes time, so the clock starts
             // as near the reckoned position as it can.
             if (_takeActive && _takeAnchorTimestamp != 0)

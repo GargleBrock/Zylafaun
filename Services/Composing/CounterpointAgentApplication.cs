@@ -1181,9 +1181,10 @@ namespace Zylafaun.Services.Composing
         /// agent is applied and has to work around existing material"): after the voices are
         /// written, each generated voice's branch takes the name of its staff in the score and
         /// keeps the composer's name for it as its role; the melody standing in the span, where
-        /// it is the cantus, names the given melody's side "Fixed voice, the given melody"; and
-        /// every other staff whose notes stood in the span gets a branch of its own, named
-        /// after the staff, the role "Fixed voice".
+        /// it is the Cantus, has a branch of its own named after its staff, "Fixed voice, the
+        /// given melody", growing from the Cantus; and every other staff whose notes stood in
+        /// the span gets a branch of its own, named after the staff, the role "Fixed voice",
+        /// growing from the root, since it was not generated from the Cantus (D597).
         /// </summary>
         private static void NameTheBranchesAsTheStaves(
             Composition score, ChrononSpan span, Preparation prepared,
@@ -1192,17 +1193,10 @@ namespace Zylafaun.Services.Composing
         {
             var tree = result.Piece?.StructureTree;
             if (tree is null) return;
-            // The deployment assembled the piece on staves of its own first, and may have named
-            // the given melody's side after one of them; here it is the melody as given again,
-            // until the score's staves name it below.
-            if (tree.Children.FirstOrDefault(b => b.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide) is { } side
-                && side.Role == VoiceBranchNames.GivenMelodyAsCantus)
-            {
-                side.Role = VoiceBranchNames.GivenMelody;
-                side.Name = prepared.Request?.GivenMelody?.ResourceNameId is { Length: > 0 } given ? given : "Cantus firmus";
-            }
-            // Likewise each composed voice's branch: its composer's name, until its staff here names it.
-            foreach (var branch in tree.Children.Where(b => b.BranchIndex >= TwoSidedTreeBranches.ComposedSide))
+            // The deployment assembled the piece on staves of its own first, and named the
+            // branches after them; here each has its composer's name again, until its staff in
+            // the score names it.
+            foreach (var branch in CantusTrunk.VoicesOf(tree))
                 if (branch.Role is { Length: > 0 } role && role != VoiceBranchNames.FixedVoice
                     && role != VoiceBranchNames.GivenMelodyStanding)
                     branch.Name = role;
@@ -1210,7 +1204,9 @@ namespace Zylafaun.Services.Composing
             var standingChannels = prepared.StandingChannels ?? Array.Empty<int>();
             if (prepared.MelodyChannel is int melody && !standingChannels.Contains(melody))
                 VoiceBranchNames.NameStandingMelody(tree, score, melody,
-                    soundsAsCantusVoice: prepared.Request?.GivenMelodyStandsInTheScore == true);
+                    prepared.Request?.GivenMelody is { } given
+                        ? MultiVoiceComposer.ReadCfEvents(given) : Array.Empty<VoiceEvent>(),
+                    span.Duration);
             if (prepared.Request?.StandingMaterial is { } standing)
                 for (int i = 0; i < standing.Count && i < standingChannels.Count; i++)
                     VoiceBranchNames.AddFixedVoice(tree,

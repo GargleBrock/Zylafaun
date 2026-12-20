@@ -37,6 +37,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             _openingLowestFourthShare = Value(nameof(SonorityProfile.OpeningLowestVoiceFourthPriceShare), style?.OpeningLowestVoiceFourthPriceShare);
             ReadHeldDissonances(Value);   // ruling C191
             ReadReturnsAndCrotchetPairs();   // ruling C192
+            ReadCloseClusters();             // ruling C193
         }
 
         private const long Crotchet = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;

@@ -74,6 +74,12 @@ public static class ChantLedPlanBuilder
         return BuildFreeCuts(melody, mode, strict, subjectTones, null, drawn);
     }
 
+    /// <summary>Ruling C194 (2026-12-20), per thread; null in every other case: the moment from
+    /// which the line the plan is cut from is no longer the given melody but what follows it in
+    /// the span (<c>ByLengthPitchTogetherWriting.WithTheMeasuresAfter</c>). A section of the
+    /// plan ends with the melody's last note and the next begins with the first note after it.</summary>
+    [ThreadStatic] internal static long? SecondPartFrom;
+
     /// <summary><see cref="BuildFree"/>'s work. <paramref name="cutNotes"/>, where given,
     /// takes for each section the pitch of the melody's note it closes on (-1 for the
     /// piece's last section and for a section with no usable cadence note);
@@ -123,17 +129,26 @@ public static class ChantLedPlanBuilder
         while (first < notes.Count)
         {
             long s = notes[first].StartChronons;
-            int tones = Math.Min(subjectTones, notes.Count - first);
+            // Ruling C194: the line's part this section lies in. Where the line goes on after
+            // the given melody (SecondPartFrom), no section runs from the melody into what
+            // follows it: the melody's own last note ends a section as the line's last does.
+            int partEnd = notes.Count;
+            if (SecondPartFrom is long secondFrom && s < secondFrom)
+            {
+                int k = notes.FindIndex(first, n => n.StartChronons >= secondFrom);
+                if (k > first) partEnd = k;
+            }
+            int tones = Math.Min(subjectTones, partEnd - first);
             // The last note a section may close on: the melody's own last note when what
             // would be left after a cut is under four bars.
             int? chosen = null, fallback = null, shortFallback = null;
             bool chosenPasses = false;
-            foreach (int j in Enumerable.Range(first + tones, Math.Max(0, notes.Count - first - tones))
+            foreach (int j in Enumerable.Range(first + tones, Math.Max(0, partEnd - first - tones))
                          .OrderBy(j => Math.Abs(End(j) - s - 7 * w)))
             {
                 long length = End(j) - s;
-                bool isLast = j == notes.Count - 1;
-                if (!isLast && End(notes.Count - 1) - End(j) < 4 * w) continue;
+                bool isLast = j == partEnd - 1;
+                if (!isLast && End(partEnd - 1) - End(j) < 4 * w) continue;
                 if (!isLast && (length < 4 * w || length > 12 * w)) continue;
                 // Ruling C154 second amendment (2026-12-12, a correction): the melody's last
                 // note, more than 12 bars on, is no cut while a note of 4 to 12 bars on can be
@@ -156,8 +171,8 @@ public static class ChantLedPlanBuilder
                 if (Test(j).Passes) { chosen = j; chosenPasses = true; break; }
             }
             int last = chosen ?? fallback
-                ?? (ProbeSectionMayRunToTheMelodysEnd ? null : shortFallback) ?? notes.Count - 1;
-            if (!chosenPasses && last == notes.Count - 1 && Test(last).Passes) chosenPasses = true;
+                ?? (ProbeSectionMayRunToTheMelodysEnd ? null : shortFallback) ?? partEnd - 1;
+            if (!chosenPasses && last == partEnd - 1 && Test(last).Passes) chosenPasses = true;
             tones = Math.Max(2, Math.Min(tones, last - first));
             if (last - first < 2) { tones = Math.Max(1, last - first); }
             int close = chosenPasses ? Test(last).Close : mode.Finalis;

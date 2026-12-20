@@ -18,6 +18,27 @@ because the naive caller is commissioned leaf-by-leaf; the division belongs to t
 side and is free to diverge later (dovetailed joins crossing the CF's cadence — the
 Palestrina seamless join is the standing case for why the divisions must remain separate).
 
+**RESHAPED 2026-12-20 (D597). Section 1's picture no longer holds.** The given melody is not
+a lateral branch in front of the voices any more: it is the TRUNK. The voices are generated
+from it, so they grow from it.
+
+```
+        voice   voice   voice   voice      (each its own lateral tree, behind)
+           \      |       |      /
+     [1] [2] [3] ... the sections cut from the Cantus ... [15]
+                         |
+                      the Cantus           (on the root's own plane; a colour of its own)
+                         |
+                        root  ---------- a fixed voice that already stood in the score
+```
+
+The root stays a junction. The plan of the sections is recorded on the Cantus, the voices'
+parent. A cantus firmus that keeps its own phrases keeps its units, phrases and words on the
+trunk. The voices are still not divided section by section: the link between a voice's phrase
+and its section is the phrase's own record. One file knows the shape,
+`Services/Composing/CantusTrunk.cs`; `TwoSidedTreeBuilder` builds it. A piece saved before that
+day keeps the two-sided tree it was saved with. What follows is the record as first locked.
+
 **Orientation (CORRECTED 2026-07-02, adopted consistently):** the tree stands like a plant:
 the **root is at the BOTTOM** (most abstract), the **leaves/surface are at the TOP** (most
 concrete); derivation grows **upward** (root → surface). "Above" a node = closer to the

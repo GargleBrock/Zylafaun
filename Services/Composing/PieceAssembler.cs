@@ -117,8 +117,8 @@ namespace Zylafaun.Services.Composing
         /// <summary>
         /// D581 (2026-12-15): each voice's branch of the piece's tree takes the name of the staff
         /// the voice was put on (Soprano, Alto, Tenor, Bass), and keeps what it is as its role.
-        /// The cantus's staff goes to the branch of the voice composed in its place where there is
-        /// one, else to the given melody's side, which then sounds as the cantus.
+        /// The cantus's staff goes to the branch of the voice in the Cantus's place: the Cantus
+        /// itself where it sounds, else the voice composed there.
         /// </summary>
         private static void NameTheBranchesAsTheStaves(
             DeepStructureNode? tree, AssembledMultiPiece assembled, IReadOnlyList<string> voiceNames)
@@ -130,11 +130,11 @@ namespace Zylafaun.Services.Composing
                 .ToList();
             if (assembled.CfChannelIndex >= 0)
             {
-                if (VoiceBranchNames.BranchOfVoice(tree, VoiceBranchNames.CantusVoice) is not null)
-                    written.Add((VoiceBranchNames.CantusVoice, assembled.CfChannelIndex));
-                else
+                if (VoiceBranchNames.BranchOfTheGivenMelody(tree) is not null)
                     VoiceBranchNames.NameGivenMelody(tree, assembled.Composition, assembled.CfChannelIndex,
                         VoiceBranchNames.GivenMelodyAsCantus);
+                else
+                    written.Add((VoiceBranchNames.CantusVoice, assembled.CfChannelIndex));
             }
             VoiceBranchNames.NameComposedVoices(tree, assembled.Composition, written);
         }

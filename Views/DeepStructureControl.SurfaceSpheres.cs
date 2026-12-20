@@ -31,8 +31,8 @@ namespace Zylafaun.Views
         /// a small sphere to click. A leaf of a composed voice made in this session keeps
         /// its <see cref="VoiceEvent"/>; one read back from a file keeps no link (D503), and
         /// is known by what the counterpoint tree builder makes of a note: a surface leaf
-        /// with the role "Component" on a composed voice's branch (branch number 1 and up;
-        /// the given melody's words, also "Component", stand on branch −1 and are shown).
+        /// with the role "Component" on a voice's branch (branch number 1 and up; the words on
+        /// the Cantus's own line, also "Component", stand on branch 0 and are shown).
         /// </summary>
         internal static bool IsSurfaceNoteNode(DeepStructureNode node) =>
             node.Children.Count == 0
@@ -69,14 +69,12 @@ namespace Zylafaun.Views
             double lowestBox = BoxHeight, widestPixel = 0.0;
             double rootHalf = _rootNode!.Length * worldPerChronon / 2.0;
 
-            void Visit(DeepStructureNode node, ulong parentStart, int? parentBranchIndex, int? parentRenderDepth)
+            void Visit(DeepStructureNode node, ulong parentStart, int? parentRenderDepth)
             {
                 // The same row as in RenderNode.
-                int renderDepth = parentRenderDepth ?? node.DepthFromRoot;
-                bool lateral = parentBranchIndex.HasValue && node.BranchIndex != parentBranchIndex.Value
-                    && !ParentIsTheRoot(parentRenderDepth);
-                if (parentRenderDepth.HasValue && !lateral)
-                    renderDepth += LevelsAboveParent(node, parentBranchIndex, parentRenderDepth);
+                int renderDepth = parentRenderDepth.HasValue
+                    ? parentRenderDepth.Value + LevelsAboveParent(node)
+                    : node.DepthFromRoot;
                 ulong start = parentStart + node.Offset;
 
                 if (IsSurfaceNoteNode(node))
@@ -92,9 +90,9 @@ namespace Zylafaun.Views
                     widestPixel = Math.Max(widestPixel, UnitsPerPixelAt(at).ux);
                 }
 
-                foreach (var child in node.Children) Visit(child, start, node.BranchIndex, renderDepth);
+                foreach (var child in node.Children) Visit(child, start, renderDepth);
             }
-            Visit(_rootNode, 0, null, null);
+            Visit(_rootNode, 0, null);
 
             double radius = Math.Max(lowestBox * 0.1, widestPixel * MinSurfaceSpherePixels / 2.0);
             if (ClosestDoubledSpacing(doubledMiddlesByVoice.Values) is { } closest)

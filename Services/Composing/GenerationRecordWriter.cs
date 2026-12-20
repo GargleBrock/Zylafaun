@@ -10,7 +10,8 @@ namespace Zylafaun.Services.Composing
 {
     /// <summary>
     /// D508 third and fourth amendments (2026-11-15): writes onto a composed piece's tree
-    /// what the engine used in writing it — the plan on the ROOT, one
+    /// what the engine used in writing it — the plan on the CANTUS, the voices' parent (D597;
+    /// on the root until then, when the voices grew from the root), one
     /// <see cref="PlanSectionRecord"/> per section, and on each voice's PHRASE node that
     /// voice's own <see cref="VoicePhraseRecord"/> (his principle: information used in
     /// constructing a child node belongs in the parent node). Reads the plans the composer
@@ -24,7 +25,7 @@ namespace Zylafaun.Services.Composing
         /// <param name="phrases">The plan's sections in time order, as chronon spans.</param>
         /// <param name="given">The given line the plans were made on (their given-note
         /// indexes count into it).</param>
-        /// <param name="slotOfVoice">Each composed voice's name (as its branch of the root
+        /// <param name="slotOfVoice">Each composed voice's name (as its branch
         /// is named) to its free-slot number in the plans.</param>
         public static void Record(
             DeepStructureNode root,
@@ -37,7 +38,7 @@ namespace Zylafaun.Services.Composing
         {
             if (root is null || phrases is null || phrases.Count == 0) return;
 
-            // ── The root: the plan ──
+            // ── The Cantus, which every voice grows from: the plan ──
             var sections = new List<PlanSectionRecord>(phrases.Count);
             var firstStatementPitch = new int?[phrases.Count];
             for (int k = 0; k < phrases.Count; k++)
@@ -81,12 +82,15 @@ namespace Zylafaun.Services.Composing
                 }
                 sections.Add(record);
             }
-            root.PlanSections = sections;
+            (CantusTrunk.Of(root) ?? root).PlanSections = sections;
 
             // ── Each voice's phrase nodes: that voice's own part ──
-            foreach (var voice in root.Children)
+            foreach (var voice in CantusTrunk.VoicesOf(root))
             {
                 if (voice.BranchIndex < TwoSidedTreeBranches.ComposedSide) continue;
+                // The Cantus itself, sounding: nothing was planned for it, so it has no part
+                // to record.
+                if (voice.Role == VoiceBranchNames.CantusVoice) continue;
                 if (!slotOfVoice.TryGetValue(voice.Name ?? string.Empty, out int slot)) slot = -1;
                 foreach (var phrase in voice.Children)
                 {

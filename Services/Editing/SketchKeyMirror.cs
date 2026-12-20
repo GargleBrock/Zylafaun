@@ -40,7 +40,7 @@ namespace Zylafaun.Services.Editing
     /// first bar, stays in the score alone and is said.
     /// <see cref="ToScore"/>: Sketch to score, after a key is set or dropped in the Sketch: the
     /// key in force at each stretch's first bar is written on every pitched staff, as Create
-    /// Score writes it. <see cref="Reconcile"/>, at a composition's install: a key the Sketch
+    /// Score writes it, and a key taken away leaves the score. <see cref="Reconcile"/>, at a composition's install: a key the Sketch
     /// holds and the score lacks is written first, then the Sketch is read from the score.
     /// </para>
     /// </summary>
@@ -105,29 +105,105 @@ namespace Zylafaun.Services.Editing
         }
 
         /// <summary>
-        /// Writes the Sketch's keys into the score: the key in force at each stretch's first
-        /// bar, on every pitched staff where it is not already in force. Returns the staves
-        /// written; the composition is told its markers changed when any was.
+        /// Writes the Sketch's keys into the score after a key was set, taken away, undone or
+        /// redone in the Sketch: on every pitched staff, the key in force at each stretch's first
+        /// bar where it is not already in force, and at every other leaf whose voices stand in
+        /// another key at its first bar than the Sketch says. The Sketch was read from the score
+        /// before the edit, so such a leaf is the edit's: it follows a level it did not follow
+        /// before (his report 2026-12-20: keys taken away from two sections, one after the other,
+        /// left the second one's in the score). A key signature that thereby no longer changes the
+        /// key is taken out of the score. Returns the number of changes made; the composition is
+        /// told its markers changed when there was any.
         /// </summary>
-        public static int ToScore(Composition composition)
+        public static int ToScore(Composition composition) => Write(composition, afterEdit: true);
+
+        /// <param name="afterEdit">False at a composition's install, when a key the score holds and
+        /// the Sketch lacks is the score's own, not yet read, and stands.</param>
+        private static int Write(Composition composition, bool afterEdit)
         {
             if (composition?.SketchForm is not { } form || composition.Measures.Count == 0) return 0;
-            var plan = SketchScoreWriter.Plan(composition, form, composition.Tempo);
+            var keys = new SortedDictionary<int, SketchKeySignature>();
+            foreach (var stretch in SketchScoreWriter.Plan(composition, form, composition.Tempo).Stretches)
+                if (stretch.Key is { } key && stretch.First >= 1 && stretch.First <= composition.Measures.Count)
+                    keys[stretch.First] = key;
+
+            var leaves = afterEdit ? LeafStarts(composition, form) : new SortedDictionary<int, FormTimelineMember?>();
+            var changes = KeyChangesAt(composition, form, leaves);
+
             int written = 0;
-            foreach (var stretch in plan.Stretches)
+            foreach (int bar in keys.Keys.Union(leaves.Keys).OrderBy(b => b))
             {
-                if (stretch.Key is null || stretch.First < 1 || stretch.First > composition.Measures.Count) continue;
-                written += SketchScoreWriter.WriteKey(composition, composition.Measures[stretch.First - 1], stretch.Key, out _);
+                var measure = composition.Measures[bar - 1];
+                if (!keys.TryGetValue(bar, out var key))
+                {
+                    key = SketchSignatures.KeyAt(form, leaves[bar]).Value;
+                    var here = SignaturesInForce(composition, measure.StartTime);
+                    if (here.Count != 1 || SketchKeyOf(here[0]) is not { } standing || Same(standing, key)) continue;
+                }
+                written += SketchScoreWriter.WriteKey(composition, measure, key, out _);
             }
+
+            foreach (var (bar, marker, channel) in changes)
+            {
+                ulong at = marker.AbsoluteStartTime;
+                if (!Equals(marker.Signature, KeySpans.KeyAt(composition, channel, at - 1))) continue;
+                bar.RemoveEvent(marker);
+                // The master channel's key at this very point would stand in its place: it stays.
+                if (Equals(marker.Signature, KeySpans.KeyAt(composition, channel, at))) written++;
+                else bar.AddEvent(marker);
+            }
+
             if (written > 0) composition.NoteMarkersChanged();
             return written;
+        }
+
+        /// <summary>
+        /// The bar each leaf of the sketch begins at, its first; the undivided composition (null)
+        /// at bar 1. These are the bars the Sketch's keys are read at.
+        /// </summary>
+        private static SortedDictionary<int, FormTimelineMember?> LeafStarts(Composition composition, FormDefinition form)
+        {
+            var starts = new SortedDictionary<int, FormTimelineMember?>();
+            var seen = new HashSet<FormTimelineMember>(ReferenceEqualityComparer.Instance);
+            foreach (var (leaf, first, _) in SketchLeafBars.Spans(composition, form))
+                if (leaf is null ? first == 1 : seen.Add(leaf)) starts[first] = leaf;
+            return starts;
+        }
+
+        /// <summary>
+        /// The voices' own key signatures at the leaves' first bars that change the key there, bar 1
+        /// left out, and those where a member setting its own key begins: the ones to take out of
+        /// the score should they, after the write, only repeat the key before them.
+        /// </summary>
+        private static List<(ChannelBar Bar, ZyKeySignature Marker, int Channel)> KeyChangesAt(Composition composition,
+            FormDefinition form, IReadOnlyDictionary<int, FormTimelineMember?> leaves)
+        {
+            var changes = new List<(ChannelBar Bar, ZyKeySignature Marker, int Channel)>();
+            if (leaves.Count == 0) return changes;
+            var firstBars = FirstBars(composition, form);
+            foreach (var (first, leaf) in leaves)
+            {
+                if (first == 1) continue;
+                if (SketchSignatures.KeyAt(form, leaf).Owner is FormTimelineMember setter
+                    && firstBars.TryGetValue(setter, out int begins) && begins == first) continue;
+                ulong at = composition.Measures[first - 1].StartTime;
+                foreach (int channel in Notation.BarSignatureEditor.PitchedStaves(composition))
+                {
+                    if (composition.Measures[first - 1].GetChannelBar(channel) is not { } bar) continue;
+                    var marker = bar.Events.OfType<ZyKeySignature>()
+                        .FirstOrDefault(k => k.StartTime == 0 && k.Origin == ChronOrigin.Authored);
+                    if (marker != null && !Equals(marker.Signature, KeySpans.KeyAt(composition, channel, at - 1)))
+                        changes.Add((bar, marker, channel));
+                }
+            }
+            return changes;
         }
 
         /// <summary>At a composition's install: what the Sketch holds and the score lacks goes
         /// into the score, then the Sketch is read from the score.</summary>
         public static (int Written, bool SketchChanged, IReadOnlyList<string> Said) Reconcile(Composition composition)
         {
-            int written = ToScore(composition);
+            int written = Write(composition, afterEdit: false);
             bool changed = FromScore(composition, out var said);
             return (written, changed, said);
         }

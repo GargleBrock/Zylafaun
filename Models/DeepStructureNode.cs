@@ -152,8 +152,9 @@ namespace Zylafaun.Models
         public object? SourceNode { get; set; }
 
         /// <summary>
-        /// D508 fourth amendment: on the ROOT of a composed piece's tree, the plan every
-        /// voice was written from, one record per section. Null on every other node and
+        /// D508 fourth amendment, D597: on the CANTUS of a composed piece's tree (the trunk
+        /// the voices grow from), the plan every voice was written from, one record per
+        /// section. Null on every other node and
         /// on a tree no plan was recorded for. Saved with the tree.
         /// </summary>
         public List<PlanSectionRecord>? PlanSections { get; set; }

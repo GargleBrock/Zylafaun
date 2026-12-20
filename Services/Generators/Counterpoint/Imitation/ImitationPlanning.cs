@@ -991,6 +991,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             var carriedSpans = new List<(long Start, long End, int Pitch)>();
             for (int p = 0; p < phraseCount; p++)
             {
+                OwnRhythmInForce = false;
                 if (!TryPrepare(p, out int gFirst, out int gLast,
                     out bool breath, out bool elide, out var subject))
                     continue;
@@ -1038,6 +1039,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     && pointLayout.Designs[layoutPoint] is { } formDesign)
                     design = formDesign;
                 int[] headRhythm = design.HeadRhythm;
+                // Ruling C194 second part: where the plan was cut from a melody, the subject
+                // is stated in the melody's own note lengths.
+                OwnRhythmInForce = OwnSubjectRhythms is { } ownRhythms && p < ownRhythms.Count
+                    && ownRhythms[p] is { Length: > 0 };
+                if (OwnRhythmInForce) headRhythm = OwnSubjectRhythms![p]!;
 
                 // Form B needs the ruled phrase breath: exactly one silent
                 // semibreve between the previous phrase's last tone and this
@@ -1392,6 +1398,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         AddPinSpans(e, cf, carriedSpans);
                     }
             }
+            OwnRhythmInForce = false;
             return plans;
         }
 
@@ -1481,7 +1488,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // C72: an eliding voice carries exactly ONE tone across the seam
             // (the subject's head, at the close's second minim); a Form B
             // leader pre-states up to three in the breath.
-            int preCount = leads ? Math.Min(subject.Count - 1, 3)
+            int preCount = OwnRhythmInForce ? 0   // C194: the whole subject at its own bar
+                : leads ? Math.Min(subject.Count - 1, 3)
                 : elide ? 1
                 : 0;
             // C71: the in-phrase body states the subject rhythm from its own
@@ -1736,7 +1744,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             {
                 if (pin.GivenIndex >= cf.Count) continue;
                 var g = cf[pin.GivenIndex];
-                if (shapeOf.TryGetValue(pin.GivenIndex, out var shape)
+                // C194: a tone of a statement in the melody's own rhythm, at its bar shape's note.
+                if (OwnRhythmInForce && shapeOf.TryGetValue(pin.GivenIndex, out var own)
+                    && own != GivenNoteRhythm.SingleNote && own != GivenNoteRhythm.TwoNotes
+                    && QuartersOf(own) is { } q && pin.AttackOrdinal >= 0 && pin.AttackOrdinal < q.Length)
+                    spans.Add((g.StartChronons + q[pin.AttackOrdinal].At * g.LengthChronons / 4,
+                               g.StartChronons + (q[pin.AttackOrdinal].At + q[pin.AttackOrdinal].Length) * g.LengthChronons / 4,
+                               pin.Pitch));
+                else if (shapeOf.TryGetValue(pin.GivenIndex, out var shape)
                     && shape == GivenNoteRhythm.TwoNotes)
                 {
                     long half = g.LengthChronons / 2;
@@ -1811,6 +1826,51 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// planned note carries a PRESCRIBED shape, so every pin attacks
         /// exactly at a note start or midpoint the plan chose — the chooser
         /// never moves an entry tone.</summary>
+        /// <summary>Ruling C194 second part (2026-12-20, his "Yes" to "shall an entry state the
+        /// subject in the melody's own rhythm"), per thread; false in every other case: the
+        /// pattern handed to <see cref="StatementLayout.Build"/> is the melody's own note
+        /// lengths in quarter notes, laid bar by bar on the bar shapes, and an entry states
+        /// the subject from its first tone at its own bar (no tone ahead of it at a seam).</summary>
+        [ThreadStatic] internal static bool OwnRhythmInForce;
+
+        /// <summary>Ruling C194 second part, per thread; null in every other case: for each
+        /// phrase of the plan's line, its subject's own note lengths in quarter notes (null
+        /// where the phrase has none). Set by the technique that cuts the plan from a melody.</summary>
+        [ThreadStatic] internal static IReadOnlyList<int[]?>? OwnSubjectRhythms;
+
+        // The bar shapes a statement in the melody's own rhythm is written with: each note's
+        // start and length in quarters of a bar of four.
+        private static readonly (GivenNoteRhythm Shape, (int At, int Length)[] Notes)[] BarShapes =
+        {
+            (GivenNoteRhythm.SingleNote, new[] { (0, 4) }),
+            (GivenNoteRhythm.TwoNotes, new[] { (0, 2), (2, 2) }),
+            (GivenNoteRhythm.TwoCrotchetsMinim, new[] { (0, 1), (1, 1), (2, 2) }),
+            (GivenNoteRhythm.MinimTwoCrotchets, new[] { (0, 2), (2, 1), (3, 1) }),
+            (GivenNoteRhythm.DottedMinimCrotchet, new[] { (0, 3), (3, 1) }),
+            (GivenNoteRhythm.FourNotes, new[] { (0, 1), (1, 1), (2, 1), (3, 1) }),
+        };
+
+        private static (int At, int Length)[]? QuartersOf(GivenNoteRhythm shape)
+        {
+            foreach (var (s, notes) in BarShapes)
+                if (s == shape) return notes;
+            return null;
+        }
+
+        /// <summary>The bar shape whose notes have these lengths: all of them
+        /// (<paramref name="whole"/>) or its first ones; null where no shape has.</summary>
+        private static GivenNoteRhythm? BarShapeOf(IReadOnlyList<int> quarters, bool whole)
+        {
+            foreach (var (shape, notes) in BarShapes)
+            {
+                if (whole ? notes.Length != quarters.Count : notes.Length <= quarters.Count) continue;
+                bool same = true;
+                for (int i = 0; i < quarters.Count && same; i++) same = notes[i].Length == quarters[i];
+                if (same) return shape;
+            }
+            return null;
+        }
+
         private sealed class StatementLayout
         {
             private readonly List<(int Given, GivenNoteRhythm Shape, int Tones)> _notes = new();
@@ -1820,6 +1880,29 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             {
                 var layout = new StatementLayout();
                 if (toneCount <= 0) return layout;
+                // Ruling C194 second part: the melody's own rhythm, bar by bar.
+                if (patternQuarters is not null && OwnRhythmInForce)
+                {
+                    int bar = entryGiven, filled = 0;
+                    var inBar = new List<int>();
+                    for (int i = 0; i < toneCount && i < patternQuarters.Length; i++)
+                    {
+                        int dur = patternQuarters[i];
+                        // A tone held over the bar line is not written by any prescribed shape:
+                        // the statement ends with the tone before it.
+                        if (dur <= 0 || filled + dur > 4) break;
+                        inBar.Add(dur);
+                        filled += dur;
+                        if (filled < 4) continue;
+                        if (BarShapeOf(inBar, whole: true) is not { } full) { inBar.Clear(); break; }
+                        layout._notes.Add((bar, full, inBar.Count));
+                        bar++; filled = 0; inBar.Clear();
+                    }
+                    // The statement's last tones fill part of a bar: the rest of it is free.
+                    if (inBar.Count > 0 && BarShapeOf(inBar, whole: false) is { } part)
+                        layout._notes.Add((bar, part, inBar.Count));
+                    return layout;
+                }
                 if (patternQuarters is null || patternQuarters.Length == 0)
                 {
                     layout._notes.Add((entryGiven, GivenNoteRhythm.SingleNote, 1));
@@ -1885,6 +1968,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         var g = cf[n.Given];
                         if (n.Shape == GivenNoteRhythm.SingleNote)
                             return (g.StartChronons, g.StartChronons + g.LengthChronons);
+                        // C194: a bar shape's own note, in quarters of the bar.
+                        if (QuartersOf(n.Shape) is { } q && i < q.Length)
+                            return (g.StartChronons + q[i].At * g.LengthChronons / 4,
+                                    g.StartChronons + (q[i].At + q[i].Length) * g.LengthChronons / 4);
                         long half = g.LengthChronons / 2;
                         return (g.StartChronons + i * half, g.StartChronons + (i + 1) * half);
                     }

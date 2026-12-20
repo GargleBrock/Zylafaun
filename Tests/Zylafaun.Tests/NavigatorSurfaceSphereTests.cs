@@ -68,9 +68,8 @@ namespace Zylafaun.Tests
 
             var piece = MultiVoiceComposer.Compose(cf, 777001, 2, 0);
             var assembled = PieceAssembler.Assemble(piece, "Spheres");
-            var composedSides = piece.StructureTree.Children
-                .Where(c => c.BranchIndex >= TwoSidedTreeBranches.ComposedSide)
-                .OrderBy(c => c.BranchIndex)
+            var composedSides = piece.Voices
+                .Select(v => VoiceBranchNames.BranchOfVoice(piece.StructureTree, v.Name)!)
                 .ToList();
             Assert.Equal(2, composedSides.Count);
 
@@ -91,9 +90,10 @@ namespace Zylafaun.Tests
                 }
             }
 
-            // The given side's leaves are words, not notes: they stay boxes.
-            var givenSide = piece.StructureTree.Children.Single(c => c.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide);
-            Assert.DoesNotContain(givenSide.SelfAndDescendants(), DeepStructureControl.IsSurfaceNoteNode);
+            // The leaves of the Cantus's own line are words, not notes: they stay boxes.
+            var cantusLine = CantusTrunk.Of(piece.StructureTree)!.Children.Where(c => c.BranchIndex == TwoSidedTreeBranches.Trunk).ToList();
+            Assert.NotEmpty(cantusLine);
+            Assert.DoesNotContain(cantusLine.SelectMany(n => n.SelfAndDescendants()), DeepStructureControl.IsSurfaceNoteNode);
         }
 
         /// <summary>
@@ -385,13 +385,13 @@ namespace Zylafaun.Tests
         /// <summary>
         /// D515: a note read back from a file keeps no link to its event (D503); it is known
         /// as a surface leaf with the role "Component" on a composed voice's branch. A word of
-        /// the given melody — also a "Component" surface leaf, on branch −1 — is not a note.
+        /// the Cantus's own line — also a "Component" surface leaf, on branch 0 — is not a note.
         /// </summary>
         [Fact]
         public void A_note_read_back_from_a_file_is_known_and_a_word_of_the_given_melody_is_not()
         {
             var storedNote = new DeepStructureNode { Name = "G3", Role = "Component", IsSurface = true, BranchIndex = 2 };
-            var givenWord = new DeepStructureNode { Name = "Opening", Role = "Component", IsSurface = true, BranchIndex = TwoSidedTreeBranches.CantusFirmusSide };
+            var givenWord = new DeepStructureNode { Name = "Opening", Role = "Component", IsSurface = true, BranchIndex = TwoSidedTreeBranches.Trunk };
             var phrase = new DeepStructureNode { Name = "Phrase 1", Role = "Phrase", BranchIndex = 2 };
             phrase.Children.Add(storedNote);
 

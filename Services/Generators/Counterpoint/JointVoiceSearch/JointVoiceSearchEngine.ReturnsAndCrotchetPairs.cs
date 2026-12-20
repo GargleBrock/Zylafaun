@@ -64,8 +64,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             finally { ReturnOthers(others); }
         }
 
-        /// <summary>The same from the held note's side: a voice already written steps down from
-        /// <paramref name="pitch"/> and back to it while this note sounds.</summary>
+        /// <summary>The same from the held note's side: a voice already written, or a given voice
+        /// (first amendment), steps down from <paramref name="pitch"/> and back to it while this
+        /// note sounds.</summary>
         private bool HeldUnderAReturn(PhaseState st, int local, int col, int pitch, long length)
         {
             long end = _columns[col].Start + length;
@@ -78,14 +79,33 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     SoundingOthers(st, local, u, others);
                     foreach (var o in others)
                     {
-                        if (!o.AttacksHere || !o.IsFree || o.Prev != pitch || o.Next != pitch || pitch - o.Pitch is not (1 or 2)) continue;
+                        if (!o.AttacksHere || o.Prev != pitch || o.Next != pitch || pitch - o.Pitch is not (1 or 2)) continue;
                         int voice = o.FreeSlotOrFixed;
-                        if (IsWeakCrotchet(voice, u) && ContiguousWithPrev(voice, u) && ContiguousWithPrev(voice, NextStartOf(voice, u))) return true;
+                        if (o.IsFree
+                            ? IsWeakCrotchet(voice, u) && ContiguousWithPrev(voice, u) && ContiguousWithPrev(voice, NextStartOf(voice, u))
+                            : !ProbeGivenVoicesReturnNotJudged && FixedCrotchetBetweenItsNeighbours(voice, u)) return true;
                     }
                 }
                 return false;
             }
             finally { ReturnOthers(others); }
+        }
+
+        /// <summary>MEASUREMENT SWITCH, normally false: the return a GIVEN voice makes is not
+        /// judged, as before the first amendment, so a probe can make the same piece both ways.</summary>
+        internal static bool ProbeGivenVoicesReturnNotJudged;
+
+        /// <summary>Ruling C192, first amendment (2026-12-20): whether a given voice's note struck at
+        /// the column is a crotchet with the note before it ending where it begins and the note
+        /// after it beginning where it ends. The given voice cannot give way, so the held note does.</summary>
+        private bool FixedCrotchetBetweenItsNeighbours(int f, int u)
+        {
+            if (u <= 0 || _fixedPitch[f][u - 1] is null) return false;
+            long end = _columns[u].Start + Crotchet;
+            if (FixedNoteEnd(f, u) != end) return false;
+            for (int c = u + 1; c < _columns.Length; c++)
+                if (_columns[c].Start >= end) return _columns[c].Start == end && _fixedAttacksHere[f][c];
+            return false;
         }
 
         // ── two crotchets at a bar's start between minims ──

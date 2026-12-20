@@ -2558,9 +2558,11 @@ namespace Zylafaun.Services.Composing
                                 : null;
                             var pTree = TwoSidedTreeBuilder.Build(
                                 cfAsset,
-                                TreeVoicesWithCantus(pv, pCantus, aboveCount),
+                                TreeVoicesWithCantus(pv, pCantus ?? CantusSounding(workingCf), aboveCount,
+                                    cantusWasComposed: pCantus is not null && soundingChant is null),
                                 freeFabricTotal ?? cfAsset.TotalChronons,
-                                cfPhrases: phraseSpans);
+                                cfPhrases: phraseSpans,
+                                cantusSections: SectionsCutFromTheCantus());
                             partialPiece = new MultiVoicePiece(
                                 pCantus is not null ? pCantus.Events : workingCf,
                                 pv, mode, pTree,
@@ -2615,16 +2617,20 @@ namespace Zylafaun.Services.Composing
                 // piece no longer ends where the chant does. The chant asset
                 // stays the deep material (it is the derivation source).
                 // His report 2026-11-15 ("a composition that has four voices, and it
-                // only shows three"): every voice that SOUNDS has a branch. The composed
-                // cantus voice fills the Cantus channel (C23/C24) and had no branch; it
-                // now stands between the voices above it and the voices below it.
+                // only shows three"): every voice that SOUNDS has a branch. The voice in the
+                // Cantus's place fills the Cantus channel (C23/C24); it stands between the
+                // voices above it and the voices below it, composed there or, where the
+                // Cantus sounds, the Cantus itself. The Cantus as the SOURCE of them all is
+                // the trunk they grow from, cut into the plan's sections (D597).
                 var jointTree = TwoSidedTreeBuilder.Build(
                     cfAsset,
-                    TreeVoicesWithCantus(jointVoices, cantusVoiceComposed, aboveCount),
+                    TreeVoicesWithCantus(jointVoices, cantusVoiceComposed ?? CantusSounding(workingCf), aboveCount,
+                        cantusWasComposed: cantusVoiceComposed is not null && soundingChant is null),
                     freeFabricTotal ?? cfAsset.TotalChronons,
-                    cfPhrases: phraseSpans);
+                    cfPhrases: phraseSpans,
+                    cantusSections: SectionsCutFromTheCantus());
                 // D508 third and fourth amendments (2026-11-15): what the engine used is
-                // recorded on the tree — the plan on the root, each voice's own part on
+                // recorded on the tree — the plan on the Cantus, each voice's own part on
                 // its phrase nodes.
                 {
                     var slotOfVoice = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -2634,7 +2640,8 @@ namespace Zylafaun.Services.Composing
                         if (ReferenceEquals(v, drone)) continue;
                         slotOfVoice[v.Name] = planSlot++;
                     }
-                    if (cantusVoiceComposed is not null) slotOfVoice[cantusVoiceComposed.Name] = planSlot;
+                    if (cantusVoiceComposed is not null && soundingChant is null)
+                        slotOfVoice[VoiceBranchNames.FreeVoiceInTheCantusPlace] = planSlot;
                     GenerationRecordWriter.Record(jointTree,
                         phraseTuples.Select(p => ((ulong)p.Start, (ulong)p.End)).ToList(),
                         workingCf, recordedImitation, recordedCadences, slotOfVoice,
@@ -2872,11 +2879,13 @@ namespace Zylafaun.Services.Composing
 
                 // Ruling C159: the sounding melody as the piece's cantus voice, its notes
                 // as they stand, in the place of the voice written in the chant's register.
-                ComposedVoice SoundingChantVoice() => new(
-                    "Cantus voice", Above: true, StackIndex: 0, soundingChant!,
-                    FreeVoicePhrasePlanner.Plan(
-                        soundingChant!, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans)),
-                    Array.Empty<RuleViolation>());
+                ComposedVoice SoundingChantVoice() => CantusSounding(soundingChant!);
+
+                // D597: the sections the plan cut the Cantus into, which stand on it in the
+                // tree; null where the piece follows the Cantus's own phrases, which then
+                // stand there themselves.
+                IReadOnlyList<(ulong Start, ulong End)>? SectionsCutFromTheCantus() =>
+                    freeFabricTotal is null ? null : phraseTuples.Select(p => ((ulong)p.Start, (ulong)p.End)).ToList();
 
                 static string RefusalSummary(SearchDiagnostics d) =>
                     d.RefusalCounts.Count == 0
@@ -2936,16 +2945,24 @@ namespace Zylafaun.Services.Composing
             // idiom-supplied, reported blackboard-side (never enforced inside a run).
             var strains = InterVoiceJudge.Judge(voices, idiom, weights, mode);
 
-            // The two-sided tree: CF side in front (−1), each composed voice its own
-            // lateral branch behind (+1, +2, …), in composition order.
+            // The tree (D597): the Cantus the trunk, each voice its own lateral branch of it
+            // (+1, +2, …), in composition order, the sounding Cantus between the voices above
+            // it and the voices below it.
             var structureTree = TwoSidedTreeBuilder.Build(
                 cfAsset,
-                voices.Select(v => (v.Name, v.Phrases)).ToList(),
+                TreeVoicesWithCantus(voices, CantusSounding(cfEvents), aboveCount, cantusWasComposed: false),
                 cfAsset.TotalChronons,
                 cfPhrases: phraseSpans);
 
             return new MultiVoicePiece(cfEvents, voices, mode, structureTree, strains,
                 CantusSource: CantusSourceOf(cfAsset));
+
+            // The Cantus as a voice that sounds, in its own place in the texture (D597), its
+            // notes as they stand.
+            ComposedVoice CantusSounding(IReadOnlyList<VoiceEvent> events) => new(
+                VoiceBranchNames.CantusVoice, Above: true, StackIndex: 0, events,
+                FreeVoicePhrasePlanner.Plan(events, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans)),
+                Array.Empty<RuleViolation>());
 
             // The pedal exemption made real (ISS-103, FLORID_ORGANUM_CALLER_DESIGN
             // §6): a drone is PLACED, not composed — its only parameter is modal.
@@ -4353,16 +4370,19 @@ namespace Zylafaun.Services.Composing
             return new TextureTopology(voices, edges);
         }
 
-        /// <summary>The voices the tree gives a branch to: the free voices, and — where the
-        /// cantus voice was itself composed — that voice too, between the voices above it and
-        /// the voices below it, so that every sounding voice has a branch (his report
-        /// 2026-11-15).</summary>
+        /// <summary>The voices the tree gives a branch to: the free voices, and the voice in the
+        /// Cantus's place, between the voices above it and the voices below it, so that every
+        /// sounding voice has a branch (his report 2026-11-15): the Cantus itself where it
+        /// sounds, else the voice composed there, a free voice like the others and named so
+        /// (D597).</summary>
         internal static List<(string Name, IReadOnlyList<IReadOnlyList<VoiceEvent>> Phrases)> TreeVoicesWithCantus(
-            IReadOnlyList<ComposedVoice> freeVoices, ComposedVoice? composedCantus, int aboveCount)
+            IReadOnlyList<ComposedVoice> freeVoices, ComposedVoice? inTheCantusPlace, int aboveCount, bool cantusWasComposed)
         {
             var list = freeVoices.Select(v => (v.Name, v.Phrases)).ToList();
-            if (composedCantus is not null)
-                list.Insert(Math.Clamp(aboveCount, 0, list.Count), (composedCantus.Name, composedCantus.Phrases));
+            if (inTheCantusPlace is { Events.Count: > 0 })
+                list.Insert(Math.Clamp(aboveCount, 0, list.Count),
+                    (cantusWasComposed ? VoiceBranchNames.FreeVoiceInTheCantusPlace : VoiceBranchNames.CantusVoice,
+                     inTheCantusPlace.Phrases));
             return list;
         }
 

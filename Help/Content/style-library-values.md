@@ -879,6 +879,11 @@ Read where four or more voices sound. Yes: from the third bar on, no bar begins 
 
 Yes: a voice that steps down onto a crotchet on the second or the fourth beat of a bar does not go back to the pitch it left while another voice holds that very pitch, in the same octave. B, A, B in the Tenor while the Alto holds the same B is refused; the voice may go on down instead. A note that a cadence plan or an imitation plan fixes is not judged. No: it may go back. In Palestrina's four-voice movements another voice holds the pitch at 56 of 3,063 such dissonant notes. Shipped yes.
 
+### Four pitches step by step not struck in parallel refused
+`SonorityProfile/FourPitchesStepByStepNotStruckInParallelRefused`
+
+Read at each crotchet. Yes: four pitches that lie step by step, each a second from the next (G, A, B, C in one octave), sound together only where exactly two voices strike, both come from the note before in the same direction and both leave in the same direction. A note that a cadence plan or an imitation plan fixes is not judged. No: they may sound together anywhere. In Palestrina's 499 four-voice movements four such pitches sound together 21 times, 14 of them in this form. Shipped yes.
+
 ### Cantus crossing price top
 `SonorityProfile/CantusCrossingPriceTop`
 

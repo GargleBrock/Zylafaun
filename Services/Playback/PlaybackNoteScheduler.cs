@@ -31,13 +31,23 @@ namespace Zylafaun.Services.Playback
         internal readonly struct NoteEvent
         {
             public NoteEvent(int pitch, int channel, int velocity, long start, long end, AftertouchCurveSnapshot? curve = null,
-                ChannelAftertouch? aftertouch = null)
+                ChannelAftertouch? aftertouch = null, int? midiOutChannel = null)
             {
                 Pitch = pitch; Channel = channel; Velocity = velocity; Start = start; End = end; Curve = curve;
                 Aftertouch = aftertouch ?? ChannelAftertouch.Default;
+                MidiOutChannel = midiOutChannel ?? channel;
             }
             public int Pitch { get; }
+
+            /// <summary>The sounding channel of the note's voice, which the soundfont engine sounds it on.</summary>
             public int Channel { get; }
+
+            /// <summary>
+            /// The sounding channel the note is sent on to a destination outside the program.
+            /// It is <see cref="Channel"/> unless the voice's instrument does not have the note
+            /// and it was passed to another (D281 twelfth amendment).
+            /// </summary>
+            public int MidiOutChannel { get; }
             public int Velocity { get; }
             public long Start { get; }
             public long End { get; }
@@ -59,6 +69,28 @@ namespace Zylafaun.Services.Playback
 
             /// <summary>The level (0 to 127) the note stands at: its curve's, or its velocity when it has none.</summary>
             public int LevelAt(ulong offsetChronons) => Curve?.LevelAt(offsetChronons) ?? Velocity;
+        }
+
+        /// <summary>
+        /// Passes each note of <paramref name="notes"/> that its own instrument does not have to
+        /// an instrument that does (D281 twelfth amendment). Only the channel it has over MIDI
+        /// out changes. A passed note takes the aftertouch setting of the channel it goes to,
+        /// when a voice of the piece sounds there: the setting fits the instrument that sounds
+        /// the note.
+        /// </summary>
+        internal static void PassOutOfRangeNotes(NoteEvent[] notes, Midi.OutOfRangeNotePassing passing)
+        {
+            var aftertouchOf = new Dictionary<int, ChannelAftertouch>();
+            foreach (var n in notes) aftertouchOf.TryAdd(n.Channel, n.Aftertouch);
+
+            for (int i = 0; i < notes.Length; i++)
+            {
+                var n = notes[i];
+                int to = passing.ChannelFor(n.Channel, n.Pitch);
+                if (to == n.Channel) continue;
+                notes[i] = new NoteEvent(n.Pitch, n.Channel, n.Velocity, n.Start, n.End, n.Curve,
+                    aftertouchOf.GetValueOrDefault(to, n.Aftertouch), to);
+            }
         }
 
         /// <summary>A note currently sounding.</summary>
@@ -142,23 +174,23 @@ namespace Zylafaun.Services.Playback
             // A key left pressed by an earlier note's curve is let go before a note that
             // has no pressure of its own.
             if (!pressed)
-                SendPressure(_externalSinks, sentPressure, n.Channel, n.Pitch, 0);
+                SendPressure(_externalSinks, sentPressure, n.MidiOutChannel, n.Pitch, 0);
 
             // The wheel goes BEFORE the note, so the note begins at its level. Every note
             // of such a channel states it, a curve or none: an instrument that takes its
             // loudness from the wheel has no other way to be told the note's level.
             if (n.Aftertouch.Message == AftertouchMessage.ModWheel)
-                SendModWheel(sentModWheel, n.Channel, n.Aftertouch.ModWheelValueOf(n.LevelAt(0)));
+                SendModWheel(sentModWheel, n.MidiOutChannel, n.Aftertouch.ModWheelValueOf(n.LevelAt(0)));
 
-            foreach (var sink in _externalSinks) { try { sink.NoteOn(n.Channel, n.Pitch, n.Velocity); } catch { } }
+            foreach (var sink in _externalSinks) { try { sink.NoteOn(n.MidiOutChannel, n.Pitch, n.Velocity); } catch { } }
 
             // Pressure goes AFTER the note: MIDI defines it for a key that is down, and a
             // synthesizer may begin each note at no pressure. So it is sent here even when
             // the key was left at the same value.
             if (pressed)
             {
-                sentPressure[PressureIndex(n.Channel, n.Pitch)] = -1;
-                SendPressure(_externalSinks, sentPressure, n.Channel, n.Pitch, n.LevelAt(0));
+                sentPressure[PressureIndex(n.MidiOutChannel, n.Pitch)] = -1;
+                SendPressure(_externalSinks, sentPressure, n.MidiOutChannel, n.Pitch, n.LevelAt(0));
             }
         }
 
@@ -171,12 +203,17 @@ namespace Zylafaun.Services.Playback
         /// on one channel (D281 ninth amendment), and a MIDI note-off ends every
         /// note of its key on its channel; so when two of them sound the same pitch
         /// at once, the note-off is sent only when the last of them ends, and the
-        /// unison lasts as long as its longer note.
+        /// unison lasts as long as its longer note. With <paramref name="outside"/> the
+        /// channels compared are those of MIDI out, where a note may have been passed to
+        /// another voice's channel (D281 twelfth amendment).
         /// </summary>
-        private static bool KeyStillHeld(List<ActiveNote> active, int channel, int pitch)
+        private static bool KeyStillHeld(List<ActiveNote> active, int channel, int pitch, bool outside)
         {
             for (int i = 0; i < active.Count; i++)
-                if (active[i].Ev.Channel == channel && active[i].Ev.Pitch == pitch) return true;
+            {
+                var ev = active[i].Ev;
+                if ((outside ? ev.MidiOutChannel : ev.Channel) == channel && ev.Pitch == pitch) return true;
+            }
             return false;
         }
 
@@ -188,9 +225,9 @@ namespace Zylafaun.Services.Playback
         /// </summary>
         private static bool SetsTheModWheel(List<ActiveNote> active, int index)
         {
-            int channel = active[index].Ev.Channel;
+            int channel = active[index].Ev.MidiOutChannel;
             for (int i = index + 1; i < active.Count; i++)
-                if (active[i].Ev.Channel == channel && active[i].Ev.Aftertouch.Message == AftertouchMessage.ModWheel)
+                if (active[i].Ev.MidiOutChannel == channel && active[i].Ev.Aftertouch.Message == AftertouchMessage.ModWheel)
                     return false;
             return true;
         }
@@ -201,7 +238,6 @@ namespace Zylafaun.Services.Playback
         // and plays silently while the clock still runs. The destinations outside the
         // program are held apart, because an aftertouch curve goes to them in another
         // form (D136 second amendment).
-        private readonly IPlaybackNoteSink[] _sinks;
         private readonly IPlaybackNoteSink[] _engineSinks;
         private readonly IExternalNoteSink[] _externalSinks;
         private readonly NoteEvent[] _notes;            // sorted by Start
@@ -237,9 +273,9 @@ namespace Zylafaun.Services.Playback
             int velocityCeiling = AftertouchLevels.DefaultVelocityCeiling)
         {
             _velocityCeiling = AftertouchLevels.ClampCeiling(velocityCeiling);
-            _sinks = sinks ?? Array.Empty<IPlaybackNoteSink>();
-            _externalSinks = _sinks.OfType<IExternalNoteSink>().ToArray();
-            _engineSinks = _sinks.Where(s => s is not IExternalNoteSink).ToArray();
+            sinks ??= Array.Empty<IPlaybackNoteSink>();
+            _externalSinks = sinks.OfType<IExternalNoteSink>().ToArray();
+            _engineSinks = sinks.Where(s => s is not IExternalNoteSink).ToArray();
             _notes = notesSortedByStart ?? Array.Empty<NoteEvent>();
             _startNoteIndex = Math.Clamp(startNoteIndex, 0, _notes.Length);
             _startTicks = Math.Max(0, startTicks);
@@ -380,8 +416,10 @@ namespace Zylafaun.Services.Playback
                         {
                             var n = active[i].Ev;
                             active.RemoveAt(i);
-                            if (KeyStillHeld(active, n.Channel, n.Pitch)) continue;
-                            foreach (var sink in _sinks) { try { sink.NoteOff(n.Channel, n.Pitch); } catch { } }
+                            if (!KeyStillHeld(active, n.Channel, n.Pitch, outside: false))
+                                foreach (var sink in _engineSinks) { try { sink.NoteOff(n.Channel, n.Pitch); } catch { } }
+                            if (!KeyStillHeld(active, n.MidiOutChannel, n.Pitch, outside: true))
+                                foreach (var sink in _externalSinks) { try { sink.NoteOff(n.MidiOutChannel, n.Pitch); } catch { } }
                         }
                     }
 
@@ -413,14 +451,14 @@ namespace Zylafaun.Services.Playback
 
                         int level = a.Ev.LevelAt((ulong)offset);
                         if (setsTheWheel)
-                            SendModWheel(sentModWheel, a.Ev.Channel, a.Ev.Aftertouch.ModWheelValueOf(level));
+                            SendModWheel(sentModWheel, a.Ev.MidiOutChannel, a.Ev.Aftertouch.ModWheelValueOf(level));
                         if (a.Ev.Curve == null) continue;
 
                         if (_engineSinks.Length > 0)
                             SendPressure(_engineSinks, sentPressure, a.Ev.Channel, a.Ev.Pitch,
                                 AftertouchLevels.PressureByte(level, _velocityCeiling));
                         if (_externalSinks.Length > 0 && a.Ev.Aftertouch.Message == AftertouchMessage.KeyPressure)
-                            SendPressure(_externalSinks, sentPressureOutside, a.Ev.Channel, a.Ev.Pitch, level);
+                            SendPressure(_externalSinks, sentPressureOutside, a.Ev.MidiOutChannel, a.Ev.Pitch, level);
                     }
 
                     Interlocked.Exchange(ref _currentTicksBits, BitConverter.DoubleToInt64Bits(ticks));
@@ -435,7 +473,9 @@ namespace Zylafaun.Services.Playback
             {
                 for (int i = 0; i < active.Count; i++)
                 {
-                    foreach (var sink in _sinks) { try { sink.NoteOff(active[i].Ev.Channel, active[i].Ev.Pitch); } catch { } }
+                    var ev = active[i].Ev;
+                    foreach (var sink in _engineSinks) { try { sink.NoteOff(ev.Channel, ev.Pitch); } catch { } }
+                    foreach (var sink in _externalSinks) { try { sink.NoteOff(ev.MidiOutChannel, ev.Pitch); } catch { } }
                 }
 
                 // Playback is over: leave every key at rest, so a later playback that

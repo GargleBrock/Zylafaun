@@ -4,8 +4,8 @@
 
 - **Left Mouse Drag:** Rotate the camera around the selected node (or the root when nothing is selected)
 - **Right Mouse Drag:** Move the camera in the X/Y view plane
-- **Middle Mouse Drag:** Dolly forward/backward along the view axis (not in the edge-on view, where it would change nothing on screen)
-- **Mouse Wheel:** Dolly forward/backward along the view axis (not in the edge-on view, where it would change nothing on screen)
+- **Middle Mouse Drag:** Dolly forward/backward along the view axis (not in the edge-on view, until you rotate it)
+- **Mouse Wheel:** Dolly forward/backward along the view axis (not in the edge-on view, until you rotate it)
 - **Click on Node:** Select a node (turns yellow), and send the surface the tree came from to that node — see *Clicking a node moves its surface* below
 - **Double-Click Node:** Select node and update pivot for rotation
 - **Alt+Click on Node:** Select the node and isolate it — see *Isolating a node and what grows from it* below
@@ -17,7 +17,7 @@ The Navigator never shows the notes themselves: a note belongs to the surface, w
 the tree reaches but does not draw as a node — it has no box and no label. Where an
 edge reaches a note of the score, it ends in a small sphere. In a counterpoint tree the
 spheres stand above each phrase of a composed voice, one for each of its notes. The
-cantus side ends in its words, which stay boxes.
+Cantus has none: it is the source of the voices, not a staff of the score.
 
 The spheres are all one size, small enough that no two neighbours touch. On a long piece
 seen whole they are very small; move the camera closer to click one.
@@ -31,6 +31,25 @@ cursor moves to the note with it, since the Notation's cursor follows the roll's
 Piano Roll's tab is not brought forward. If the score no longer holds that note — it
 was moved or deleted, or another piece is loaded — nothing changes and the Inspector
 log says so.
+
+## The Cantus and the voices made from it
+
+In a piece the Counterpoint agent generated, the **Cantus**, in violet, stands directly
+on the root. It is the melody the voices were made from, so the voices grow from it. It
+is shown whether or not it sounds in the score. If it does sound, its staff has a branch
+among the voices as well.
+
+The **sections** the piece was made in stand on the Cantus, numbered from the beginning.
+
+1. **Click a section.** The phrase each voice made from it turns teal.
+2. **Click a phrase of a voice.** The section it was made from turns teal.
+
+A voice with no teal phrase made nothing from that section.
+
+A staff that already stood in your score, and that the agent worked around, grows from
+the root beside the Cantus, since it was not made from the Cantus.
+
+A piece saved before 20 December 2026 keeps the tree it was saved with.
 
 ## Isolating a node and what grows from it
 
@@ -62,16 +81,18 @@ or nothing; the pointer does not light them, and the arrow keys pass over them.
 - **Orthographic:** Parallel-projection view from the side showing all trees in a row; click a tree to act on it
 - **Perspective:** Perspective view centered on the tree, fit to screen
 
-Both views support the same camera controls: rotation around the selected node, X/Y view-plane moves, and view-axis dollying. There is no zooming — camera moves are always real movements, never a lens change. Dollying forward travels THROUGH the trees and out the far side; the camera does not stop at the selected node.
+Both views can be rotated around the selected node and moved in the X/Y view plane. The edge-on view (the Orthographic button) has no view-axis dollying. Rotating it changes it to perspective, and the wheel and the middle button then dolly as in any other view; the Orthographic button brings the edge-on view back. There is no zooming — camera moves are always real movements, never a lens change. Dollying forward travels THROUGH the trees and out the far side; the camera does not stop at the selected node.
 
 ## Visual Elements
 
 - Normal nodes (gray boxes with labels)
 - Notes are not drawn as nodes; the edges that reach them end in small spheres, which can be clicked
+- The Cantus and its sections (violet)
 - Selected nodes (yellow)
+- The phrases made from a selected section of the Cantus, or the section a selected phrase was made from (teal)
 - Normal edges (gray cylinders connecting parent to child)
 - Lateral transform edges (orange - branch changes)
-- **The root and its branches:** the root stands two levels below all its branches, with the level between them left empty, so its edges are long enough to see. This holds for every tree the Navigator shows, the one the Sketch builds included: the Sketch's divisions and sections stand two levels above the root, and so does each voice's own tree in a counterpoint tree, at its own depth, with a long orange edge rising to it. Every other lateral branch stands on its parent's level, straight behind or in front of it
+- **The root and its branches:** the root stands two levels below all its branches, with the level between them left empty, so its edges are long enough to see. The Sketch's divisions and sections stand so. In a generated piece the Cantus stands one level above the root, its sections above it, and the voices above those, each at its own depth, joined to the Cantus by a long orange edge. Every other lateral branch stands on its parent's level, straight behind or in front of it
 - **Opacity:** Nodes from different trees (branch indices) appear semi-transparent when another tree is selected; with Alt+Click, every node outside the isolated node and what grows from it appears faint
 - **Labels through faint boxes:** A label behind a faint or semi-transparent box shows through it
 - **Edge Thickness:** Scales based on depth, child duration, AND projected node size (edges get smaller when nodes are far from the camera)
@@ -111,7 +132,9 @@ Nothing about this edits anything. It moves a surface to a place and highlights 
 
 **Contents** is the first entry on every node's menu. Point at it and its list shows
 what the node holds: its name and role, the voice it belongs to, how many levels above
-the root it stands, and the number of branches that grow from it. It changes nothing.
+the root it stands, and the number of branches that grow from it. On a section of the
+Cantus it also shows that section's place in the plan and how many phrases were made from
+it; on a voice's phrase, which section it was made from. It changes nothing.
 On a composition's own generative tree, composed or opened from its file, the
 Generate/Regenerate entries are not offered, since no generator stands behind it. On a
 Byzantine chant's tree neither they nor the Delete entries are offered: change the chant
@@ -126,8 +149,8 @@ The view is not moved.
 
 **Each voice's branch is named after its staff** (Soprano, Alto, Tenor, Bass, or the
 staff's own name in your score). Its role, shown under Contents, says what the voice
-is: a free voice, the cantus voice, or a fixed voice, one that stood in the score and
-that the Counterpoint agent wrote around.
+is: a free voice, the Cantus where it sounds, or a fixed voice, one that stood in the
+score and that the Counterpoint agent wrote around.
 
 Right-clicking any node opens its menu: the three **Generate/Regenerate** entries
 (entire subtree, missing branches only, or the immediate children), **Recenter &

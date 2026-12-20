@@ -104,6 +104,86 @@ public class ReturnsAndCrotchetPairsTests
         Assert.True(pairsOfTheFirst > 0 && returnsOfTheSecond > 0, "one rule does the other's work: the test shows nothing");
     }
 
+    // ── first amendment (2026-12-20): the return a GIVEN voice makes ──
+
+    // (length in quarter notes, MIDI pitch; 0 = a rest): nine steps down to a quarter note on
+    // beat 2 or 4 and straight back, in 17 measures.
+    private static readonly (int Length, int Pitch)[] GivenWithReturns =
+    {
+        (1, 62), (1, 60), (2, 62), (2, 65), (1, 67), (1, 65), (2, 67), (2, 69), (1, 72), (1, 71), (2, 72), (2, 69), (2, 67),
+        (1, 65), (1, 64), (2, 65), (2, 67), (1, 69), (1, 67), (4, 69), (2, 0), (2, 69), (1, 72), (1, 71), (2, 72),
+        (2, 69), (1, 71), (1, 69), (2, 71), (2, 67), (1, 69), (1, 67), (2, 69), (2, 65), (2, 64), (2, 65), (1, 64), (1, 62),
+        (4, 64), (4, 62),
+    };
+
+    /// <summary>The places where a generated voice holds the pitch the given melody steps down
+    /// from and goes back to, the agent applied to the melody as the Apply box does; null where
+    /// no voices were written.</summary>
+    private static int? HeldUnderTheGivenVoicesReturns(long seed)
+    {
+        var given = new List<VoiceEvent>();
+        long at = 0;
+        foreach (var (length, pitch) in GivenWithReturns)
+        {
+            if (pitch > 0) given.Add(new VoiceEvent(at * Q, length * Q, pitch));
+            at += length;
+        }
+        int bars = (int)(at / 4);
+        var agent = CounterpointStyleAgentDefinition.CreateNew(
+            "Returning notes test agent",
+            new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: 2, FreeVoicesBelow: 1) })
+        with
+        {
+            RealizationManner = "StyleApproximation",
+            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.DissonanceMethodId,
+            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            StyleYear = 1570,
+            UsesStylePresets = true,
+            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },
+        };
+        var score = SpanTechniqueTrial.ScoreWith(bars + 2, "Dorian", 62, 1, given, null, "Melody", emptyAbove: 2, emptyBelow: 1);
+        var span = new ChrononSpan(0, (ulong)(bars * W));
+        var voices = CounterpointAgentApplication.GeneratedVoicesOf(agent);
+        var offers = CounterpointAgentApplication.StavesOf(score, span);
+        var staves = CounterpointAgentApplication.DefaultStaves(voices, offers);
+        int melodyOn = offers.Single(o => o.HoldsNotesInSpan).Channel;
+        var outcome = CounterpointAgentApplication.Apply(score, span, agent, seed, melodyChannel: melodyOn,
+            timeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(60), _ => false), captureAnnotations: false,
+            voiceStaves: voices.Select((v, i) => new CounterpointAgentApplication.VoiceStaff(v, staves[i]!.Value)).ToList());
+        if (!outcome.Success) return null;
+        int held = 0;
+        for (int i = 1; i + 1 < given.Count; i++)
+        {
+            VoiceEvent a = given[i - 1], b = given[i], c = given[i + 1];
+            if (b.LengthChronons != Q || b.StartChronons % (2 * Q) != Q || a.StartChronons + a.LengthChronons != b.StartChronons
+                || c.StartChronons != b.StartChronons + Q || a.Pitch != c.Pitch || a.Pitch - b.Pitch is not (1 or 2)) continue;
+            held += offers.Where(o => o.Channel != melodyOn).Sum(o => CounterpointAgentApplication.EventsIn(score, o.Channel, span)
+                .Count(e => e.Pitch == a.Pitch && e.StartChronons < b.StartChronons && e.StartChronons + e.LengthChronons >= c.StartChronons));
+        }
+        return held;
+    }
+
+    [Fact]
+    public void NoGeneratedVoiceHoldsThePitchTheGivenMelodyStepsDownFromAndBackTo()
+    {
+        int solved = 0, solvedWithout = 0, held = 0, heldWithout = 0;
+        try
+        {
+            for (long seed = 1; seed <= 8; seed++)
+            {
+                JointVoiceSearchEngine.ProbeGivenVoicesReturnNotJudged = false;
+                if (HeldUnderTheGivenVoicesReturns(seed) is int n) { solved++; held += n; }
+                JointVoiceSearchEngine.ProbeGivenVoicesReturnNotJudged = true;
+                if (HeldUnderTheGivenVoicesReturns(seed) is int m) { solvedWithout++; heldWithout += m; }
+            }
+        }
+        finally { JointVoiceSearchEngine.ProbeGivenVoicesReturnNotJudged = false; }
+        _output.WriteLine($"with the rule: {solved} of 8 written, {held} held; without: {solvedWithout} of 8, {heldWithout} held");
+        Assert.True(solved >= 6, $"{solved} of 8 written");
+        Assert.Equal(0, held);
+        Assert.True(heldWithout > 0, "no such place without the rule: the test shows nothing");
+    }
+
     [Fact]
     public void TheTwoValuesAsShipped()
     {

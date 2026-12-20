@@ -13,18 +13,23 @@ namespace Zylafaun.Services.Composing
     /// Each voice's branch of a generated piece's tree takes the NAME of the staff the voice
     /// stands on (Soprano, Alto, Tenor, Bass, or the staff's own name in his score), and its
     /// ROLE says what the voice is in the structure: the composer's name for a composed voice
-    /// ("Free voice 1 (above)", "Cantus voice", "Drone"), which the tree builder sets and which
-    /// never changes, so the branch is found again by it however often it is named; the given
-    /// melody's place where it sounds; "Fixed voice" for a voice that stood in the score and
-    /// that the agent wrote around.
+    /// ("Free voice 1 (above)", "Drone"), which the tree builder sets and which never changes,
+    /// so the branch is found again by it however often it is named; the Cantus where it
+    /// sounds; "Fixed voice" for a voice that stood in the score and that the agent wrote
+    /// around.
+    /// <para>D597 (2026-12-20): the Cantus itself is the tree's trunk
+    /// (<see cref="CantusTrunk"/>) and keeps its own name; only voices' branches are named
+    /// here. A voice composed in the Cantus's place is a free voice like the others.</para>
     /// </summary>
     public static class VoiceBranchNames
     {
-        /// <summary>The given melody's side as built: the melody the piece was planned from.</summary>
-        public const string GivenMelody = "Given melody";
-
-        /// <summary>The voice composed in the cantus's place, or the chant sounding there (C159).</summary>
+        /// <summary>The composer's name for the voice that fills the Cantus's place in the
+        /// texture: the Cantus itself where it sounds (C159), else a voice composed there.</summary>
         public const string CantusVoice = "Cantus voice";
+
+        /// <summary>The role of a voice composed in the Cantus's place (D597): the voice the
+        /// others are counted from, above and below.</summary>
+        public const string FreeVoiceInTheCantusPlace = "Free voice (in the Cantus's place)";
 
         /// <summary>A voice that stood in the score and that the agent wrote around.</summary>
         public const string FixedVoice = "Fixed voice";
@@ -35,14 +40,23 @@ namespace Zylafaun.Services.Composing
         /// <summary>The given melody, standing in the score as it was (the agent applied over a span).</summary>
         public const string GivenMelodyStanding = "Fixed voice, the given melody";
 
+        private static bool IsGivenMelody(string? role)
+            => role is CantusVoice or GivenMelodyAsCantus or GivenMelodyStanding;
+
         /// <summary>The staff's name, or null where the channel has none.</summary>
         public static string? StaffName(Composition score, int channel)
             => score.GetChannelMetadata(channel)?.Name is { Length: > 0 } name ? name : null;
 
-        /// <summary>The branch of a composed voice, found by the composer's name for it (its role).</summary>
+        /// <summary>The branch of a composed voice, found by the composer's name for it (its
+        /// role). "Cantus voice" finds the voice in the Cantus's place, whichever it is.</summary>
         public static DeepStructureNode? BranchOfVoice(DeepStructureNode? root, string voiceName)
-            => root?.Children.FirstOrDefault(b => b.BranchIndex >= TwoSidedTreeBranches.ComposedSide
-                                                  && string.Equals(b.Role, voiceName, StringComparison.Ordinal));
+            => CantusTrunk.VoicesOf(root).FirstOrDefault(b => b.BranchIndex >= TwoSidedTreeBranches.ComposedSide
+                && (string.Equals(b.Role, voiceName, StringComparison.Ordinal)
+                    || (voiceName == CantusVoice && (IsGivenMelody(b.Role) || b.Role == FreeVoiceInTheCantusPlace))));
+
+        /// <summary>The branch of the given melody, where it sounds; null where it does not.</summary>
+        public static DeepStructureNode? BranchOfTheGivenMelody(DeepStructureNode? root)
+            => CantusTrunk.VoicesOf(root).FirstOrDefault(b => IsGivenMelody(b.Role));
 
         /// <summary>Each composed voice's branch takes the name of the staff the voice was written on.</summary>
         public static void NameComposedVoices(
@@ -54,36 +68,31 @@ namespace Zylafaun.Services.Composing
                     branch.Name = staff;
         }
 
-        /// <summary>The given melody's side takes the name of the staff it sounds on, and
+        /// <summary>The given melody's branch takes the name of the staff it sounds on, and
         /// <paramref name="role"/> says how it stands there.</summary>
         public static void NameGivenMelody(DeepStructureNode? root, Composition score, int channel, string role)
         {
-            var side = root?.Children.FirstOrDefault(b => b.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide);
-            if (side is null || StaffName(score, channel) is not { } staff) return;
-            side.Name = staff;
-            side.Role = role;
+            if (BranchOfTheGivenMelody(root) is not { } branch || StaffName(score, channel) is not { } staff) return;
+            branch.Name = staff;
+            branch.Role = role;
         }
 
         /// <summary>
-        /// The melody standing in the span the agent was applied over, as the cantus. Where it
-        /// sounds as the piece's cantus voice (By length pitch together, C159 and C168), the
-        /// branch holding its notes is that voice's: it takes the staff's name and the role
-        /// "Fixed voice, the given melody", and the given melody's side, the plan's source,
-        /// is named "Given melody" so that no two branches carry one staff's name. Otherwise
-        /// the given melody's side itself takes the staff's name and that role.
+        /// The melody standing in the span the agent was applied over, as the Cantus: its
+        /// branch takes its staff's name and the role "Fixed voice, the given melody". Where
+        /// the piece's voices were generated from it with another voice in its place, the
+        /// melody has no branch yet and gets one, from <paramref name="events"/> (its notes,
+        /// counted from the span's start). It grows from the Cantus, which it is (D597).
         /// </summary>
-        public static void NameStandingMelody(DeepStructureNode? root, Composition score, int channel, bool soundsAsCantusVoice)
+        public static void NameStandingMelody(
+            DeepStructureNode? root, Composition score, int channel, IReadOnlyList<VoiceEvent> events, ulong extent)
         {
             if (root is null || StaffName(score, channel) is not { } staff) return;
-            var side = root.Children.FirstOrDefault(b => b.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide);
-            if (soundsAsCantusVoice && BranchOfVoice(root, CantusVoice) is { } sounding)
-            {
-                sounding.Name = staff;
-                sounding.Role = GivenMelodyStanding;
-                if (side is not null) side.Name = GivenMelody;
-                return;
-            }
-            NameGivenMelody(root, score, channel, GivenMelodyStanding);
+            if (BranchOfTheGivenMelody(root) is null && events.Count > 0)
+                TwoSidedTreeBuilder.AddVoiceBranch(root, staff, GivenMelodyStanding,
+                    PhrasesOf(events, extent), fromTheCantus: true);
+            else
+                NameGivenMelody(root, score, channel, GivenMelodyStanding);
         }
 
         /// <summary>
@@ -91,21 +100,25 @@ namespace Zylafaun.Services.Composing
         /// branch of its own, named after its staff, the role "Fixed voice", its phrases told by
         /// its rests as a melody read from the score is. Its times are counted from the span's
         /// start, as the tree's are. A staff that already has such a branch is left as it is.
+        /// It grows from the root: it was not generated from the Cantus (D597).
         /// </summary>
         public static void AddFixedVoice(
             DeepStructureNode? root, string staff, IReadOnlyList<VoiceEvent> events, ulong extent)
         {
             if (root is null || events.Count == 0) return;
-            if (root.Children.Any(b => string.Equals(b.Role, FixedVoice, StringComparison.Ordinal)
-                                       && string.Equals(b.Name, staff, StringComparison.Ordinal)))
+            if (CantusTrunk.VoicesOf(root).Any(b => string.Equals(b.Role, FixedVoice, StringComparison.Ordinal)
+                                                    && string.Equals(b.Name, staff, StringComparison.Ordinal)))
                 return;
+            TwoSidedTreeBuilder.AddVoiceBranch(root, staff, FixedVoice, PhrasesOf(events, extent));
+        }
+
+        /// <summary>The notes of a voice read from the score, in phrases told by its rests.</summary>
+        private static IReadOnlyList<IReadOnlyList<VoiceEvent>> PhrasesOf(IReadOnlyList<VoiceEvent> events, ulong extent)
+        {
             var ordered = events.OrderBy(e => e.StartChronons).ToList();
-            var spans = CounterpointAgentApplication.PhrasesByRests(ordered, extent);
-            var phrases = new List<List<VoiceEvent>>();
-            foreach (var span in spans.OrderBy(s => s.Start))
-                phrases.Add(new List<VoiceEvent>());
-            if (phrases.Count == 0) phrases.Add(new List<VoiceEvent>());
-            var starts = spans.OrderBy(s => s.Start).Select(s => s.Start).ToList();
+            var starts = CounterpointAgentApplication.PhrasesByRests(ordered, extent)
+                .Select(s => s.Start).OrderBy(s => s).ToList();
+            var phrases = Enumerable.Range(0, Math.Max(1, starts.Count)).Select(_ => new List<VoiceEvent>()).ToList();
             foreach (var e in ordered)
             {
                 ulong at = (ulong)Math.Max(0L, e.StartChronons);
@@ -114,8 +127,7 @@ namespace Zylafaun.Services.Composing
                     if (starts[i] <= at) index = i;
                 phrases[index].Add(e);
             }
-            TwoSidedTreeBuilder.AddVoiceBranch(root, staff, FixedVoice,
-                phrases.Where(p => p.Count > 0).Select(p => (IReadOnlyList<VoiceEvent>)p).ToList());
+            return phrases.Where(p => p.Count > 0).Select(p => (IReadOnlyList<VoiceEvent>)p).ToList();
         }
     }
 }

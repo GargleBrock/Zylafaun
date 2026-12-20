@@ -8,8 +8,8 @@ namespace Zylafaun.Models
     // as named fields (his choice over text lines: "named fields on the node"), each
     // on the PARENT of what it was used to make (his principle: "if the information
     // is used in constructing a child node, it belongs in the parent node"):
-    //   - the ROOT holds the plan every voice was written from, one
-    //     PlanSectionRecord per section;
+    //   - the CANTUS, which every voice's branch grows from (D597; the root until then),
+    //     holds the plan every voice was written from, one PlanSectionRecord per section;
     //   - each voice's PHRASE node holds what governed that voice's notes in that
     //     phrase, one VoicePhraseRecord.
     // Plain data: written once when the piece is composed, saved with the tree,
@@ -40,7 +40,7 @@ namespace Zylafaun.Models
     /// <summary>What governed one voice's notes in one phrase.</summary>
     public sealed class VoicePhraseRecord
     {
-        /// <summary>The number of the root's plan section this phrase realizes, from 1.</summary>
+        /// <summary>The number of the section of the Cantus this phrase was made from, from 1.</summary>
         public int Section { get; set; }
         /// <summary>True where the voice enters with the section's subject; false where
         /// it is free in this phrase.</summary>

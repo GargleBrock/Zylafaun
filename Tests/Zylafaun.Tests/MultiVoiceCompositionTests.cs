@@ -174,16 +174,16 @@ public class MultiVoiceCompositionTests
         if (cf is null) return; // self-skip
 
         var piece = MultiVoiceComposer.Compose(cf, Seed, 2, 1);
-        var composedBranches = piece.StructureTree.Children
-            .Where(c => c.BranchIndex >= TwoSidedTreeBranches.ComposedSide)
+        var composedBranches = CantusTrunk.VoicesOf(piece.StructureTree)
             .OrderBy(c => c.BranchIndex)
             .ToList();
 
-        Assert.Equal(3, composedBranches.Count);
-        Assert.Equal(new[] { 1, 2, 3 }, composedBranches.Select(b => b.BranchIndex));
-        // The CF side is still in front.
-        Assert.Contains(piece.StructureTree.Children,
-            c => c.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide);
+        // The three composed voices and the sounding Cantus, between those above and below it.
+        Assert.Equal(new[] { 1, 2, 3, 4 }, composedBranches.Select(b => b.BranchIndex));
+        Assert.Equal(new[] { piece.Voices[0].Name, piece.Voices[1].Name, VoiceBranchNames.CantusVoice, piece.Voices[2].Name },
+            composedBranches.Select(b => b.Role));
+        // All of them grow from the Cantus, the trunk (D597).
+        Assert.All(composedBranches, b => Assert.Same(CantusTrunk.Of(piece.StructureTree), b.Parent));
     }
 
     // ── Assembly: CF + one channel per voice ─────────────────────────────────

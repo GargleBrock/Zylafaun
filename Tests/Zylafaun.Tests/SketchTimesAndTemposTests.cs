@@ -732,4 +732,62 @@ public class SketchTimesAndTemposTests
         using var file = System.IO.File.Create(png);
         encoder.Save(file);
     }
+
+    /// <summary>
+    /// His report 2026-12-20: "When I remove key changes from sections and they show as being changed
+    /// in the sketch window, they don't seem to be changed anywhere else." The key's "Set here" box
+    /// cleared on two sections, one after the other: the second one's key stayed in the score.
+    /// </summary>
+    [Fact]
+    public void KeysClearedInTheDrawer_SectionAfterSection_LeaveTheScore_AndUndoBringsThemBack()
+    {
+        var (score, a, b, c) = Three();
+        SketchKeySignature Key(int letter, string mode) => new() { TonicLetter = letter, Mode = mode };
+        (a.KeySignature, b.KeySignature, c.KeySignature) = (Key(1, "Dorian"), Key(4, "Mixolydian"), Key(2, "Phrygian"));
+        SketchKeyMirror.Reconcile(score);   // as at a composition's install
+        string Keys() => string.Join(", ", score.Measures.SelectMany(m => m.GetChannelBar(1)!.Events.OfType<ZyKeySignature>()
+            .Select(k => $"{m.MeasureNumber} {k.Signature.ImpliedKey!.Value.Mode}")));
+        Assert.Equal("1 Dorian, 4 Mixolydian, 7 Phrygian", Keys());
+
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            int redrawn = 0;
+            view.ScoreWritten += (_, _) =>   // as the main window answers it
+            {
+                redrawn++;
+                if (SketchKeyMirror.FromScore(score, out var _)) view.ScoreKeysChanged();
+                else view.RedrawIfKeysShownDiffer();
+            };
+            var bar = (DropdownBar)view.FindName("ChannelBar");
+            var own = (CheckBox)view.FindName("SigOwnKeyCheck");
+            void Clear(FormTimelineMember section)
+            {
+                Press(BlockOf(view, section));
+                if (!bar.IsOpen) Press((UIElement)bar.FindName("PART_Bar"));   // rolls the drawer open, which fills it
+                Assert.True(own.IsChecked);
+                own.IsChecked = false;
+                Call(view, "CommitPendingSketchEdit");
+                Pump();
+            }
+
+            Clear(b);
+            Assert.Equal("1 Dorian, 7 Phrygian", Keys());
+            Assert.Equal(1, redrawn);
+            Clear(c);
+            Assert.Equal("1 Dorian", Keys());
+            Assert.Equal(2, redrawn);
+            Assert.Equal("4/4 white, D Dorian white, ♩ = 120 white", Drawn(view, c));
+
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.Equal("1 Dorian, 7 Phrygian", Keys());
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.Equal("1 Dorian, 4 Mixolydian, 7 Phrygian", Keys());
+            Call(view, "RedoSketchEdit");
+            Call(view, "RedoSketchEdit");
+            Pump();
+            Assert.Equal("1 Dorian", Keys());
+        });
+    }
 }

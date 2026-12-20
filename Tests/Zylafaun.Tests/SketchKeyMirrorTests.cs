@@ -178,4 +178,118 @@ public class SketchKeyMirrorTests
         Assert.True(SketchKeyMirror.FromScore(score, out _));
         Assert.Equal("G Mixolydian", c.KeySignature!.Name);
     }
+
+    // ---------------------------------------------------------------- a key taken away in the Sketch
+
+    /// <summary>
+    /// His piece of 2026-12-20: three sections, D Dorian (bars 1-3), G Mixolydian (4-5) and
+    /// E Phrygian (6-8), two voices, as the Sketch and the score stand once the piece is open.
+    /// </summary>
+    private static (Composition Score, FormSection[] Sections) InThreeModes()
+    {
+        var score = new Composition(surfaceChannelCount: 2, initialMeasureCount: 8);
+        var sections = new[]
+        {
+            new FormSection { Label = "Dorian section", KeySignature = Key(1, "Dorian") },
+            new FormSection { Label = "Mixolydian section", KeySignature = Key(4, "Mixolydian") },
+            new FormSection { Label = "Phrygian section", KeySignature = Key(2, "Phrygian") },
+        };
+        score.SketchForm.Members.AddRange(sections);
+        int[] leaves = { 0, 0, 0, 1, 1, 2, 2, 2 };
+        for (int i = 0; i < leaves.Length; i++) score.Measures[i].SketchLeafId = sections[leaves[i]].Id;
+        SketchKeyMirror.Reconcile(score);
+        return (score, sections);
+    }
+
+    /// <summary>The key signatures written on the voices: "1 D Dorian (authentic), 4 C Major"; every voice must have the same.</summary>
+    private static string Written(Composition score)
+    {
+        var each = Voices(score).Select(v => string.Join(", ", score.Measures
+            .SelectMany(m => m.GetChannelBar(v)!.Events.OfType<ZyKeySignature>().Select(k => $"{m.MeasureNumber} {k.Signature.LaneName}")))).Distinct();
+        return Assert.Single(each);
+    }
+
+    /// <summary>A section's key taken away as the drawer's "Set here" box does it, and the score read back.</summary>
+    private static void Drop(Composition score, FormTimelineMember member)
+    {
+        member.KeySignature = null;
+        Assert.True(SketchKeyMirror.ToScore(score) > 0);
+        SketchKeyMirror.FromScore(score, out _);
+        Assert.Null(member.KeySignature);
+        Assert.Equal(0, SketchKeyMirror.ToScore(score));   // settled
+    }
+
+    [Fact]
+    public void KeysTakenAwayFromSections_OneAfterAnother_LeaveTheScoreToo()
+    {
+        var (score, sections) = InThreeModes();
+        Assert.Equal("1 D Dorian (authentic), 4 G Mixolydian (authentic), 6 E Phrygian (authentic)", Written(score));
+        Drop(score, sections[1]);
+        Assert.Equal("1 D Dorian (authentic), 6 E Phrygian (authentic)", Written(score));
+        Drop(score, sections[2]);   // the section before it follows the composition as well
+        Assert.Equal("1 D Dorian (authentic)", Written(score));
+        Assert.Equal("D Dorian (authentic)", CounterpointModeReader.ModeOver(score, new ChrononSpan(0, 8 * W), out _)!.LaneName);
+    }
+
+    [Fact]
+    public void TheOnlyKeyOfAPiece_TakenAway_LeavesNoneInTheScore()
+    {
+        var (score, _, _, b, _) = Sketched();
+        b.KeySignature = Key(4, "Mixolydian");
+        SketchKeyMirror.Reconcile(score);
+        Assert.Equal("3 G Mixolydian (authentic), 5 C Major", Written(score));   // the C major after it, written for it
+        Drop(score, b);
+        Assert.Equal("", Written(score));
+    }
+
+    [Fact]
+    public void AKeyTakenAway_LeavesTheNextSectionItsOwn()
+    {
+        var (score, _, a, b, c) = Sketched();
+        a.KeySignature = Key(1, "Dorian");
+        b.KeySignature = Key(2, "Phrygian");
+        c.KeySignature = Key(2, "Phrygian");
+        SketchKeyMirror.Reconcile(score);
+        Assert.Equal("1 D Dorian (authentic), 3 E Phrygian (authentic)", Written(score));
+        Drop(score, b);
+        Assert.Equal("1 D Dorian (authentic), 5 E Phrygian (authentic)", Written(score));
+        Assert.Equal("E Phrygian", c.KeySignature!.Name);
+    }
+
+    [Fact]
+    public void AKeyTakenAway_LeavesVoicesThatDisagreeElsewhereAlone()
+    {
+        var (score, _, a, b, _) = Sketched();
+        var voices = Voices(score);
+        a.KeySignature = Key(1, "Dorian");
+        b.KeySignature = Key(3, "Lydian");
+        SketchKeyMirror.Reconcile(score);   // C major written at bar 5, after the Lydian
+        score.Measures[4].GetChannelBar(voices[0])!.Events.OfType<ZyKeySignature>().Single().Signature =
+            IdiomSignature.FromKey(new KeySignature(2, 0, "Phrygian"), ModeAmbitus.Authentic);
+        score.Measures[4].GetChannelBar(voices[1])!.Events.OfType<ZyKeySignature>().Single().Signature =
+            IdiomSignature.FromKey(new KeySignature(4, 0, "Dorian"), ModeAmbitus.Authentic);
+        SketchKeyMirror.FromScore(score, out _);
+
+        b.KeySignature = null;
+        Assert.True(SketchKeyMirror.ToScore(score) > 0);
+        Assert.Equal("D Dorian (authentic)", KeyOf(score, voices[0], 3));
+        Assert.Equal("E Phrygian (authentic)", KeyOf(score, voices[0], 5));
+        Assert.Equal("G Dorian (authentic)", KeyOf(score, voices[1], 5));
+    }
+
+    [Fact]
+    public void AtAPiecesOpening_AKeyOfTheScoreTheSketchLacks_Stands()
+    {
+        var (score, _, a, _, c) = Sketched();
+        foreach (int v in Voices(score))
+        {
+            KeyInScore(score, v, 1, 1, "Dorian");
+            KeyInScore(score, v, 5, 2, "Phrygian");
+        }
+        score.SketchForm.KeySignature = Key(1, "Dorian");
+        SketchKeyMirror.Reconcile(score);
+        Assert.Equal("1 D Dorian (authentic), 5 E Phrygian (authentic)", Written(score));
+        Assert.Equal("E Phrygian", c.KeySignature!.Name);
+        Assert.Null(a.KeySignature);
+    }
 }

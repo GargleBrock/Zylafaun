@@ -36,18 +36,20 @@ public class VoiceBranchNamesTests
             Assert.Equal(score.GetChannelMetadata(assembled.VoiceChannelIndices[v])!.Name, branch!.Name);
             Assert.StartsWith("Free voice", branch.Role);
         }
-        // No voice was composed in the cantus's place: the given melody sounds as the cantus.
-        var side = tree.Children.Single(b => b.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide);
+        // No voice was composed in the Cantus's place: the Cantus sounds, a voice among the others.
+        var side = VoiceBranchNames.BranchOfTheGivenMelody(tree)!;
         Assert.Equal(score.GetChannelMetadata(assembled.CfChannelIndex)!.Name, side.Name);
         Assert.Equal(VoiceBranchNames.GivenMelodyAsCantus, side.Role);
+        // The Cantus as the source of them all keeps its own name (D597).
+        Assert.StartsWith("Cantus", CantusTrunk.Of(tree)!.Name);
         // Every staff that sounds names exactly one branch (D509 follows the cursor by it).
         var staves = assembled.VoiceChannelIndices.Append(assembled.CfChannelIndex)
             .Select(c => score.GetChannelMetadata(c)!.Name).ToList();
         Assert.Equal(new[] { "Soprano", "Alto", "Tenor", "Bass" }.OrderBy(s => s), staves.OrderBy(s => s));
-        Assert.All(staves, s => Assert.Single(tree.Children, b => b.Name == s));
+        Assert.All(staves, s => Assert.Single(CantusTrunk.VoicesOf(tree), b => b.Name == s));
         // Assembled again (the deployment and the window each may), the names stay.
         PieceAssembler.Assemble(piece, "D581 again");
-        Assert.All(staves, s => Assert.Single(tree.Children, b => b.Name == s));
+        Assert.All(staves, s => Assert.Single(CantusTrunk.VoicesOf(tree), b => b.Name == s));
     }
 
     private static int Ch(Composition score, int n) => score.GetSurfaceChannelsByScoreOrder().ElementAt(n).ChannelIndex;
@@ -108,14 +110,17 @@ public class VoiceBranchNamesTests
 
         Assert.True(outcome.Success, outcome.Message);
         var tree = score.GenerativeTree!;
-        var voice = Assert.Single(tree.Children, b => b.BranchIndex >= TwoSidedTreeBranches.ComposedSide
+        var voice = Assert.Single(CantusTrunk.VoicesOf(tree), b => b.BranchIndex >= TwoSidedTreeBranches.ComposedSide
                                                      && b.Role?.StartsWith("Free voice") == true);
         Assert.Equal("Soprano", voice.Name);
-        var side = tree.Children.Single(b => b.BranchIndex == TwoSidedTreeBranches.CantusFirmusSide);
-        Assert.Equal("Tenor", side.Name);
+        var side = Assert.Single(CantusTrunk.VoicesOf(tree), b => b.Name == "Tenor");
+        Assert.Same(CantusTrunk.Of(tree), side.Parent);
+        Assert.Same(CantusTrunk.Of(tree), voice.Parent);
         Assert.Equal(VoiceBranchNames.GivenMelodyStanding, side.Role);
         var fixedVoice = Assert.Single(tree.Children, b => b.Role == VoiceBranchNames.FixedVoice);
         Assert.Equal("Bass", fixedVoice.Name);
+        // Not generated from the Cantus: it grows from the root (D597).
+        Assert.Same(tree, fixedVoice.Parent);
         Assert.True(fixedVoice.BranchIndex > voice.BranchIndex);
         // Its notes stand on it as a composed voice's do: a phrase, the four notes above it.
         var notes = fixedVoice.Children.SelectMany(p => p.Children).ToList();

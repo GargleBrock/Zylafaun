@@ -14297,13 +14297,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // Ruling C190 (2026-12-16): the other form straight after, the fifth of a
                 // diminished triad falling silent, the weak opening. Ruling C191 (2026-12-19):
                 // what stands around a held dissonance, and every voice on one note name. Ruling C192:
-                // no return to a pitch another voice holds.
+                // no return to a pitch another voice holds. Ruling C193: four pitches step by step.
                 bool placedIsPlanned = !fixedKept && ((PinActive(slot, col, out int plannedTone) && plannedTone == pitch)
                     || (ImitationPinActive(slot, col, out int subjectTone) && subjectTone == pitch));
                 if (!fixedKept
                     && (OpeningAndFormsRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
                         ?? HeldDissonanceRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
-                        ?? ReturnToAHeldPitchRefusal(st, local, col, pitch, placedLen, placedIsPlanned)) is string openingRefusal)
+                        ?? ReturnToAHeldPitchRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
+                        ?? FourCloseRefusal(st, local, col, pitch, placedLen, placedIsPlanned)) is string openingRefusal)
                 {
                     Count(openingRefusal);
                     st.ScratchPlacement.Add(new RefusedPitch(pitch, openingRefusal));

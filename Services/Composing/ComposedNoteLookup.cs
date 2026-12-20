@@ -17,7 +17,7 @@ namespace Zylafaun.Services.Composing
         /// D515 first amendment: the note of the score a tree leaf stands for. A leaf made
         /// in this session keeps its <see cref="VoiceEvent"/> and is found by
         /// <see cref="NoteOf"/>. A leaf read back from a file keeps no link (D503); it is
-        /// found by what it does keep — its voice (the branch of the root it grows from,
+        /// found by what it does keep — its voice (the voice's branch it grows from,
         /// whose name is its channel's name), its span (offsets summed from the root; the
         /// tree builder widens a note's leaf to cover the breath before it, so the note
         /// starts inside the span, not always at its start) and its name, the note's pitch
@@ -40,7 +40,7 @@ namespace Zylafaun.Services.Composing
                 return false;
             }
             if (!Walk(root)) return null;
-            var voice = path.Count >= 2 ? path[1] : null;
+            var voice = CantusTrunk.VoiceOn(path);
 
             if (leaf.SourceNode is VoiceEvent ev)
             {

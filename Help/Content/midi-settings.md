@@ -75,6 +75,29 @@ written to the Inspector log as one line, so a connected keyboard can be
 confirmed working in either place. To write what you play into a composition,
 use the MIDI page of the piano roll's keypad.
 
+## Note range
+
+An instrument sounds only the notes it has. Tell the program which those are,
+and a note that a staff's own instrument does not have is played by one that
+does.
+
+1. Under **MIDI number**, pick the number the instrument listens on.
+2. Under **From**, pick its lowest note.
+3. Under **To**, pick its highest note.
+4. Do the same for each of the other instruments, then press OK.
+
+Where several instruments have the note, it goes to the one whose range is
+nearest the staff's own. A note that none of them has stays with its own staff.
+A number left at C-1 to G9 is taken to have every note, and no note of another
+staff is sent to it.
+
+A note played by another instrument has that instrument's mod wheel, so while
+the two sound together they are equally loud.
+
+The ranges are kept on this computer and hold for every composition. They
+change what is sent over MIDI out. The soundfont engine and an exported MIDI
+file keep every note with its own staff.
+
 ## Playback outputs
 
 The **Soundfont** and **MIDI Out** buttons act on THE COMPOSITION OPEN IN THE

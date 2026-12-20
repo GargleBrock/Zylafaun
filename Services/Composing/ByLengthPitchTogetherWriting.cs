@@ -117,8 +117,15 @@ namespace Zylafaun.Services.Composing
                 AllowFicta: true);
             var context = CounterpointAssetAdapter.ReadModeContext(reading.Source, fallback);
             var heard = MultiVoiceComposer.ReadCfEvents(reading.Source);
-            return PhraseOpeningsInLongEvenNotes.Find(heard, reading.Struck, reading.StruckAt, context,
-                reading.Settings.StrictCadenceTest, reading.Settings.FullStopAtSectionEndShare);
+            // C194: the plan cut as the composer cuts it, the melody and what follows it apart.
+            var secondPartBefore = ChantLedPlanBuilder.SecondPartFrom;
+            ChantLedPlanBuilder.SecondPartFrom = reading.SecondPartFrom;
+            try
+            {
+                return PhraseOpeningsInLongEvenNotes.Find(heard, reading.Struck, reading.StruckAt, context,
+                    reading.Settings.StrictCadenceTest, reading.Settings.FullStopAtSectionEndShare);
+            }
+            finally { ChantLedPlanBuilder.SecondPartFrom = secondPartBefore; }
         }
 
         [ThreadStatic] private static int _writtenVoicesLengthenedBy;
@@ -201,6 +208,7 @@ namespace Zylafaun.Services.Composing
                     long endPage = map.ToPage(startSearch + (long)node.Length);
                     node.Offset = (ulong)Math.Max(0, startPage - parentPage);
                     node.Length = (ulong)Math.Max(0, endPage - startPage);
+                    MoveThePlansTimes(node, t => (ulong)Math.Max(0, map.ToPage((long)t)));
                     foreach (var child in node.Children) pending.Push((child, startSearch, startPage));
                 }
             }
@@ -214,6 +222,20 @@ namespace Zylafaun.Services.Composing
                 }).ToList(),
                 WrittenUntilChronons = piece.WrittenUntilChronons is long until && map is not null ? map.ToPage(until) : piece.WrittenUntilChronons,
             };
+        }
+
+        /// <summary>The times recorded on a node of the tree (the plan's sections, a phrase's
+        /// entry) moved with the node, so that its contents say where the section and the entry
+        /// stand on the page (D597).</summary>
+        private static void MoveThePlansTimes(DeepStructureNode node, Func<ulong, ulong> toPage)
+        {
+            foreach (var section in node.PlanSections ?? new List<PlanSectionRecord>())
+            {
+                ulong start = toPage(section.Start), end = toPage(section.Start + section.Length);
+                section.Start = start;
+                section.Length = end - start;
+            }
+            if (node.PhraseRecord is { EntryStart: ulong entry } record) record.EntryStart = toPage(entry);
         }
 
         /// <summary>The melody as the search hears it where the written voices are lengthened
@@ -247,6 +269,7 @@ namespace Zylafaun.Services.Composing
                 var node = pending.Pop();
                 node.Offset = checked(node.Offset * (ulong)times);
                 node.Length = checked(node.Length * (ulong)times);
+                MoveThePlansTimes(node, t => checked(t * (ulong)times));
                 foreach (var child in node.Children) pending.Push(child);
             }
             return piece with
@@ -303,6 +326,67 @@ namespace Zylafaun.Services.Composing
 
         private static long GivenExtent(MelodyAsset melody, IReadOnlyList<VoiceEvent> asGiven)
             => Math.Max((long)melody.TotalChronons, asGiven.Max(e => e.StartChronons + e.LengthChronons));
+
+        /// <summary>MEASUREMENT SWITCH, normally false: the measures of a span after the melody's
+        /// last note are left empty, as before ruling C194.</summary>
+        internal static bool ProbeMeasuresAfterTheMelodyLeftEmpty;
+
+        /// <summary>MEASUREMENT SWITCH, normally false: over a span of a score an entry states its
+        /// subject in a rhythm drawn from the table of half and whole notes, as before ruling C194's
+        /// second part, not in the melody's own note lengths.</summary>
+        internal static bool ProbeSubjectsNotInTheMelodysRhythm;
+
+        [ThreadStatic] private static bool _subjectsInTheMelodysRhythm;
+
+        /// <summary>The fewest whole bars after the melody's last note for which the plan's line
+        /// is carried on (ruling C194): fewer are left as they were.</summary>
+        internal const int LeastBarsAfterTheMelody = 3;
+
+        /// <summary>
+        /// Ruling C194: the line the plan is cut from where the span runs on after the melody.
+        /// The melody's notes as they stand, then, from the first bar line at or after its last
+        /// note's end, the same notes again from the melody's beginning (each at its own place
+        /// in the bar; from the beginning once more if there is room), as far as they end before
+        /// the span's last whole bar; then one note on the mode's final, in the melody's
+        /// register, to the span's last bar line. <paramref name="melody"/> itself where fewer
+        /// than <see cref="LeastBarsAfterTheMelody"/> whole bars follow it.
+        /// </summary>
+        internal static IReadOnlyList<VoiceEvent> WithTheMeasuresAfter(
+            IReadOnlyList<VoiceEvent> melody, long spanLength, int finalis)
+        {
+            long w = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+            var notes = melody.OrderBy(e => e.StartChronons).ToList();
+            if (notes.Count == 0) return melody;
+            long melodyEnd = notes.Max(e => e.StartChronons + e.LengthChronons);
+            long from = (melodyEnd + w - 1) / w * w;
+            long to = spanLength / w * w;
+            if (to - from < LeastBarsAfterTheMelody * w) return melody;
+            long closeFrom = to - w;
+            int final = finalis;
+            while (final - notes[^1].Pitch > 6) final -= 12;
+            while (notes[^1].Pitch - final > 6) final += 12;
+
+            var line = new List<VoiceEvent>(notes);
+            long firstBar = notes[0].StartChronons / w * w;
+            long filledTo = from;
+            bool room = true;
+            while (room)
+            {
+                long shift = (filledTo + w - 1) / w * w - firstBar;
+                int taken = 0;
+                foreach (var n in notes)
+                {
+                    long start = n.StartChronons + shift;
+                    if (start + n.LengthChronons > closeFrom) { room = false; break; }
+                    line.Add(n with { StartChronons = start });
+                    filledTo = start + n.LengthChronons;
+                    taken++;
+                }
+                if (taken == 0) room = false;
+            }
+            line.Add(new VoiceEvent(filledTo, to - filledTo, final));
+            return line;
+        }
 
         /// <summary>
         /// Compose one piece under the technique. The request is the Audit's shape (a seed,
@@ -448,6 +532,11 @@ namespace Zylafaun.Services.Composing
             var givenBefore = _givenOnThePage;
             var attacksBefore = _soundingGivenAttacks;
             var openingsBefore = _blockOpenings;
+            var secondPartBefore = ChantLedPlanBuilder.SecondPartFrom;
+            ChantLedPlanBuilder.SecondPartFrom = reading.SecondPartFrom;
+            // C194 second part: over a span of a score, entries state the subject in the melody's own rhythm.
+            bool ownRhythmBefore = _subjectsInTheMelodysRhythm;
+            _subjectsInTheMelodysRhythm = overASpan && !ProbeSubjectsNotInTheMelodysRhythm;
             _writtenVoicesLengthenedBy = lengthenedBy;
             _soundingChant = chantSounds ? events : null;
             _soundingGivenAttacks = chantSounds ? struckAt : null;
@@ -473,6 +562,8 @@ namespace Zylafaun.Services.Composing
                 _givenOnThePage = givenBefore;
                 _soundingGivenAttacks = attacksBefore;
                 _blockOpenings = openingsBefore;
+                ChantLedPlanBuilder.SecondPartFrom = secondPartBefore;
+                _subjectsInTheMelodysRhythm = ownRhythmBefore;
             }
             // Ruling C171: what the caller shows on the page comes back in the page's time: the
             // place where the search laboured (the hot spot) and the verdicts on the user's own
@@ -533,7 +624,9 @@ namespace Zylafaun.Services.Composing
             IReadOnlyList<ChrononSpan> Phrases = null!,
             MelodyAsset Source = null!,
             List<FixedVoiceSpec>? StandingHeard = null,
-            int StandingNotHeard = 0);
+            int StandingNotHeard = 0,
+            // C194: the moment from which the plan's line is no longer the melody but what follows it in the span; null where it is the melody alone.
+            long? SecondPartFrom = null);
 
         /// <summary>
         /// Reads the melody, and over a span of a score the notes on the span's other staves, as
@@ -692,13 +785,31 @@ namespace Zylafaun.Services.Composing
                 }).ToList();
             }
 
+            // Ruling C194 (2026-12-20, his "when it's applied over empty sections before and after
+            // the given material, those sections need to be filled in using the given melody as
+            // source material for imitation"): where the span of the score runs on after the
+            // melody's last note, the line the plan is cut from goes on to the span's end with the
+            // melody's own notes again from its beginning, closed on the mode's final. The melody
+            // that SOUNDS is the melody as it stands (events); only the plan's line is longer, so
+            // the measures after the melody get sections, subjects and a last close of their own.
+            // Not where the passage has a time map (a stretch whose limit is not a crotchet).
+            IReadOnlyList<VoiceEvent> planLine = events;
+            if (overASpan && !ProbeMeasuresAfterTheMelodyLeftEmpty && pageMap is null && lengthenedBy == 1
+                && request.Span is { Duration: > 0 } marked)
+            {
+                planLine = WithTheMeasuresAfter(events, (long)marked.Duration,
+                    CounterpointRequest.ModeContextOf(mode).Finalis);
+                if (planLine.Count > events.Count)
+                    total = Math.Max(total, (ulong)planLine.Max(e => e.StartChronons + e.LengthChronons));
+            }
+
             // The piece's extent: the melody's bars and one more (the last close's room).
             ulong bars = (total + whole - 1) / whole + 1;
             var span = new ChrononSpan(0, bars * whole);
             var phrases = ownPhrases is null
-                ? CounterpointAgentApplication.PhrasesByRests(events, span.Duration)
+                ? CounterpointAgentApplication.PhrasesByRests(planLine, span.Duration)
                 : ownPhrases.Select(p => new ChrononSpan(p.Start / (ulong)lengthenedBy, p.Duration / (ulong)lengthenedBy)).ToList();
-            var source = CounterpointAgentApplication.MelodyAssetOf(events, phrases[^1].End, mode,
+            var source = CounterpointAgentApplication.MelodyAssetOf(planLine, phrases[^1].End, mode,
                 melody.ResourceNameId ?? "Melody");
 
             // Ruling C168: the notes standing on the span's other staves, as the search hears
@@ -732,7 +843,9 @@ namespace Zylafaun.Services.Composing
                 }
             }
             return new SearchReading(null, asGiven, scouting, newRoute, events, mode, settings, pageMap, notHeard,
-                struckAt, struck, chantSounds, lengthenedBy, span, phrases, source, standingHeard, standingNotHeard);
+                struckAt, struck, chantSounds, lengthenedBy, span, phrases, source, standingHeard, standingNotHeard,
+                // C194: where the plan's line goes on after the melody, the moment its second part begins.
+                planLine.Count > events.Count ? planLine[events.Count].StartChronons : null);
         }
 
         /// <summary>Notes of the passage in the search's time: carried through the passage's
@@ -881,6 +994,13 @@ namespace Zylafaun.Services.Composing
                         ? CadenceDegreeDraw.DegreesFor(settings.FittedMode) : null,
                     fullStopShare: settings.FullStopAtSectionEndShare);
                 MultiVoiceComposer.ProbeScaffoldReplace = _ => (even.Events, even.Phrases);
+                // Ruling C194 second part: over a span of a score each section's subject is stated in the
+                // melody's own note lengths (in quarter notes; 0 where a length is no whole number of them).
+                long quarter = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
+                Generators.Counterpoint.Imitation.ImitationPlanner.OwnSubjectRhythms = _subjectsInTheMelodysRhythm
+                    ? even.Plan.Points.Select(pt => (int[]?)pt.Soggetto.CanonicalDurations
+                        .Select(d => d % quarter == 0 ? (int)(d / quarter) : 0).ToArray()).ToList()
+                    : null;
                 TraceLogger.LogInspectorEvent("FreeFabric", "C154, the plan cut from the melody: " + even.Report);
                 return (even.Plan, even.Source);
             };
@@ -990,6 +1110,7 @@ namespace Zylafaun.Services.Composing
                 _done = true;
                 _inForce = null;
                 MultiVoiceComposer.ProbeChantLedPlan = null;
+                Generators.Counterpoint.Imitation.ImitationPlanner.OwnSubjectRhythms = null;
                 MultiVoiceComposer.ProbeScaffoldReplace = null;
                 JointVoiceSearchEngine.ProbeBarRhythms = null;
                 JointVoiceSearchEngine.ProbeNoteLengths = null;

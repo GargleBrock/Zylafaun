@@ -916,7 +916,14 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // 3,063 dissonant lower neighbours there with three or four voices sounding (6 of 795 on
         // the second beat). Consumer: JointVoiceSearchEngine.ReturnsAndCrotchetPairs.cs. A note a
         // plan or the user fixed is not judged.
-        bool ReturnToAPitchAnotherVoiceHoldsRefused = true)  // [CORPUS]
+        bool ReturnToAPitchAnotherVoiceHoldsRefused = true,  // [CORPUS]
+        // ── Ruling C193 (2026-12-20), his finding in one piece: "tone cluster: G, A, B, C. That
+        // cannot be right." Four pitches that lie step by step, each a second from the next, sound
+        // together at a crotchet 21 times in Palestrina's 499 four-voice movements; two voices
+        // strike there every time, and at 14 of the 21 the two come the same way and leave the same
+        // way. Yes: such a place stands only in that form. Consumer:
+        // JointVoiceSearchEngine.CloseClusters.cs. A note a plan or the user fixed is not judged.
+        bool FourPitchesStepByStepNotStruckInParallelRefused = true)  // [CORPUS]
     {
         /// <summary>The same style without its rules for a piece's opening (ruling C190), for a
         /// passage that follows other music.</summary>

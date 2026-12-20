@@ -154,14 +154,20 @@ namespace Zylafaun.Services.Composing
             var freeVoicePhrases = FreeVoicePhrasePlanner.Plan(
                 freeVoice, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans));
 
-            // The composition's STRUCTURAL tree — the two-sided counterpoint tree
-            // (Design, etc/TWO_SIDED_COUNTERPOINT_TREE.md): a root junction with the CF's
-            // OWN generator hierarchy on one side and the free voice on the other, the
-            // free voice carrying its own Phrase level (one node per commissioned span)
-            // with its notes seated beneath. This replaces the flat form-spine as the
-            // piece's structure; `form` above remains only the internal phrase partition
+            // The composition's STRUCTURAL tree (Design, etc/TWO_SIDED_COUNTERPOINT_TREE.md;
+            // D597): the Cantus with its OWN generator hierarchy is the trunk, and the voices
+            // grow from it: the free voice, carrying its own Phrase level (one node per
+            // commissioned span) with its notes above it, and the Cantus where it sounds,
+            // below the free voice. `form` above remains only the internal phrase partition
             // used to fill leaves.
-            var structureTree = TwoSidedTreeBuilder.Build(cfAsset, freeVoicePhrases, cfAsset.TotalChronons);
+            var structureTree = TwoSidedTreeBuilder.Build(cfAsset,
+                new[]
+                {
+                    ("Free voice", freeVoicePhrases),
+                    (VoiceBranchNames.CantusVoice, FreeVoicePhrasePlanner.Plan(
+                        cfEvents, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans))),
+                },
+                cfAsset.TotalChronons);
 
             return new CantusFirmusPiece(cfEvents, freeVoice, form, mode, violations, structureTree);
         }

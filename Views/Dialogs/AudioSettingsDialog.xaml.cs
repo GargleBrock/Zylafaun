@@ -126,6 +126,73 @@ namespace Zylafaun.Views.Dialogs
             LoadToUi();
             WireDropBars();
             WireMidiTestKeyboard();
+            WireNoteRangeLists();
+        }
+
+        // ── The note range of the instrument on each MIDI number (D281 twelfth amendment) ──
+        // The ranges are kept in a file of their own beside the settings file. The lists work
+        // on a copy of them, which OK saves.
+
+        private Services.Midi.MidiNoteRanges _noteRanges = new();
+        private bool _noteRangesChanged;
+
+        /// <summary>A MIDI note as the From and To lists show it, "C4 (60)".</summary>
+        private sealed record NoteEntry(int Pitch)
+        {
+            private static readonly string[] Names = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+            public string Name => $"{Names[Pitch % 12]}{Pitch / 12 - 1}";
+            public override string ToString() => $"{Name} ({Pitch})";
+        }
+
+        private void WireNoteRangeLists()
+        {
+            _noteRanges = Services.Midi.MidiNoteRanges.Load(Services.Midi.MidiNoteRanges.PathBeside(_store.SettingsPath));
+
+            // Lists too long for the screen open on groups (D80 amendment 9): the numbers on
+            // the three ports, the notes on the octaves.
+            NoteRangeNumberList.ItemsSource = Enumerable.Range(1, Services.Midi.StaffMidiNumbers.Highest)
+                .Chunk(Services.Midi.MidiChannelRouting.ChannelsPerPort)
+                .Select(numbers => new Controls.DropListSubmenu($"{numbers[0]}–{numbers[^1]}", numbers.Cast<object>().ToList()))
+                .ToList();
+            var octaves = Enumerable.Range(0, 128).Select(pitch => new NoteEntry(pitch)).Chunk(12)
+                .Select(notes => new Controls.DropListSubmenu($"{notes[0].Name} – {notes[^1].Name}", notes.Cast<object>().ToList()))
+                .ToList();
+            LowestNoteList.ItemsSource = octaves;
+            HighestNoteList.ItemsSource = octaves;
+
+            NoteRangeNumberList.PickedEntry = Services.Midi.StaffMidiNumbers.Lowest;
+            ShowNoteRange();
+
+            NoteRangeNumberList.SubmenuEntryPicked += (_, __) => ShowNoteRange();
+            LowestNoteList.SubmenuEntryPicked += (_, __) => NoteRangePicked();
+            HighestNoteList.SubmenuEntryPicked += (_, __) => NoteRangePicked();
+        }
+
+        private int NoteRangeNumber => (int)NoteRangeNumberList.PickedEntry!;
+
+        // Every note is what a number with no range has.
+        private static readonly Services.Midi.MidiNoteRange EveryNote = new(0, 127);
+
+        private void ShowNoteRange()
+        {
+            var range = _noteRanges.Of(NoteRangeNumber) ?? EveryNote;
+            LowestNoteList.PickedEntry = new NoteEntry(range.Lowest);
+            HighestNoteList.PickedEntry = new NoteEntry(range.Highest);
+        }
+
+        private void NoteRangePicked()
+        {
+            var range = Services.Midi.MidiNoteRange.Between(
+                ((NoteEntry)LowestNoteList.PickedEntry!).Pitch, ((NoteEntry)HighestNoteList.PickedEntry!).Pitch);
+            _noteRanges.Set(NoteRangeNumber, range == EveryNote ? null : range);
+            _noteRangesChanged = true;
+            ShowNoteRange();
+        }
+
+        private void SaveNoteRanges()
+        {
+            if (_noteRangesChanged)
+                _noteRanges.Save(Services.Midi.MidiNoteRanges.PathBeside(_store.SettingsPath));
         }
 
         // ── The MIDI device lists and the test keyboard (rulings D281 and D330) ──
@@ -838,6 +905,7 @@ namespace Zylafaun.Views.Dialogs
             try
             {
                 _store.Save(_settings);
+                SaveNoteRanges();
                 Accept();
             }
             catch (Exception ex)

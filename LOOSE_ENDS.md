@@ -377,8 +377,13 @@ what matters to ISSUES.md/memory and delete the row.
    3/4 from measure 7, every note where it stood. (30) Double-click the first note of measure
    7: velocity 90; the second note of measure 8, struck on its second beat: 67. (31) Play from
    measure 7: the notes struck on a first beat are louder. (32) Ctrl+Z: 4/4, every note at 90.
-   STILL WAITING: (26) to (32), and (11), (12), (13), (15). Remove this row when he has
-   confirmed them.
+   (26) to (30) and (32) CONFIRMED by him 2026-12-20. At (31) the notes fell silent from measure 9
+   on: he was hearing Kontakt, and the melody, on the third staff, goes to its tenors, whose
+   samples stop at G sharp 4 (68) while the melody goes to C5 (72); the playback code was seen to
+   send all 16 notes. (31) AGAIN with Soundfont on and MIDI Out off: every note sounds, to the
+   end (his "yes, they all play", 2026-12-20); whether the first beats were louder he did not say.
+   STILL WAITING: (31) for the loudness alone, and (11), (12), (13), (15). Remove this row when
+   he has confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
@@ -2160,6 +2165,19 @@ what matters to ISSUES.md/memory and delete the row.
    (6) Rest the pointer on the Name box: the card is two short paragraphs.
    Remove this row when he confirms.
 
+0jx. **A key taken away from a section in the Sketch leaves the score too** (built 2026-12-20,
+   branch wip/sketch; ruling D589 second amendment, mended). His words: "When I remove key
+   changes from sections and they show as being changed in the sketch window, they don't seem
+   to be changed anywhere else." AUDITION, on a piece whose sections stand in three modes (D
+   Dorian, G Mixolydian, E Phrygian): (1) In the Sketch, opened to its sections, click the
+   Mixolydian section's block; in the drawer "Voice / Surface Channel Creation" clear the
+   key's Set here box. The block shows D Dorian in white. (2) The same on the Phrygian
+   section. (3) Piano Roll tab: the only key signature is the D Dorian at measure 1. The
+   notation shows no other either. (4) Mark a span over all three sections and apply a
+   counterpoint agent: it is not refused for its modes. (5) Back in the Sketch, Ctrl+Z twice:
+   the Phrygian, then the Mixolydian, are back in the Sketch and in the score.
+   Remove this row at his word.
+
 0jw. **The Sketch's OK and Cancel act on the whole sketch, in a black lane at the very bottom
    of the Sketch window; a light gray line above it; Reset renamed Clear, asking first**
    (built 2026-11-30, branch wip/sketch; ruling D558). His words: "I mistook the bottom lane
@@ -2394,30 +2412,36 @@ what matters to ISSUES.md/memory and delete the row.
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
 
-0nv12. **The Notation shows the selected note with every staff of its line** (D515 fourth
-   amendment, 2026-12-19). Audition, on "E:\ZylaphonX\ZyComps\Held notes at the cadence
-   2026-12-15\Dorian seed 1, held notes.zycomp": (1) with the Notation window closed, click
-   a note's sphere well to the right in the Navigator — the Notation opens with that note,
-   red, in view, and all four staves of its line with it; (2) with the Notation open, click
-   a sphere well to the left, then one of another voice — each time the note's four staves
-   are all in view; (3) turn the mouse wheel over the score until the note is out of view
-   and click the same sphere again — its four staves come back; (4) click a note in the
-   piano roll far from there — the Notation shows its four staves. Remove this row at his
-   word.
+0nv14. **The Cantus is the trunk of a generated piece's tree: it stands on the root, its
+   sections stand on it, and the voices grow from it** (D597, 2026-12-20). His words: "its
+   influence is really from the root up. The tree does not show this relationship."
+   Audition, Navigator tab in the right-hand window, on the piece in
+   "E:\ZylaphonX\ZyComps\Cantus as the trunk 2026-12-20": (1) a violet bar, "Cantus:" and
+   the melody's name, stands directly on the root, and the numbered sections, violet
+   too, stand on it; (2) the four voices, Soprano, Alto, Tenor and Bass, stand above the
+   sections, each joined to the Cantus by an orange line; (3) click a section — it turns
+   yellow and the phrase each voice made from it turns teal; (4) click a phrase of a
+   voice — the section it was made from turns teal; (5) right-click a section and point
+   at Contents — its place in the plan and "Phrases made from it"; on a phrase, "Made
+   from section n of the Cantus"; (6) the Tenor's Contents read "Free voice (in the
+   Cantus's place)"; (7) with the piano roll's tree-link button on, play — the highlight
+   moves in the voices, never in the Cantus. A piece saved before that day keeps its old
+   tree, so rows 0nv7 and 0nv9 are to be looked at on the new piece where they speak of
+   the melody's branch. Remove this row at his word.
 
 0nv9. **Each voice's branch is named after its staff; its role says what the voice is**
-   (D581, 2026-12-15). Audition, Navigator tab in the right-hand window: (1) open
-   "E:\ZylaphonX\ZyComps\Held notes at the cadence 2026-12-15\Dorian seed 1, held
-   notes.zycomp" — the four voices' branches read Soprano, Alto, Tenor and Bass; the
-   front one keeps the chant's name ("Commissioned CF (seed 1)"); (2) right-click a
-   voice's branch and point at Contents — the Role line reads "Free voice 1 (above)" or
-   the like, and on the cantus's branch "Cantus voice"; (3) with the piano roll's
+   (D581, 2026-12-15; the Cantus's place and one role changed by D597). Audition,
+   Navigator tab in the right-hand window: (1) open the piece in
+   "E:\ZylaphonX\ZyComps\Cantus as the trunk 2026-12-20" — the four voices' branches read
+   Soprano, Alto, Tenor and Bass; (2) right-click a voice's branch and point at Contents
+   — the Role line reads "Free voice 1 (above)" or the like, and on the Tenor "Free
+   voice (in the Cantus's place)"; (3) with the piano roll's
    tree-link button on, click a note of the Alto, then play — the highlight moves leaf
    to leaf in the Alto's branch; (4) in a score of your own with a melody on one staff
    and notes of yours on another, apply the agent over a span — its voice's branch
-   takes the name of the staff it was written into, the melody's branch takes the
-   melody's staff's name with the role "Fixed voice, the given melody", and your other
-   staff has a branch of its own, its name, the role "Fixed voice". Remove this row at
+   takes the name of the staff it was written into; the melody's staff has a
+   branch among the voices, its name, the role "Fixed voice, the given melody"; and your
+   other staff grows from the root, its name, the role "Fixed voice". Remove this row at
    his word.
 
 0nv8. **A piece generated by the Counterpoint agent and saved anywhere opens with its
@@ -2487,7 +2511,9 @@ what matters to ISSUES.md/memory and delete the row.
    of opening a window. Remove this row at his word.
 
 0nv3. **The Navigator's root stands two levels below all its branches** (D507 and its
-   first and second amendments, 2026-11-15; built from the sketch tab at his order).
+   first and second amendments, 2026-11-15; built from the sketch tab at his order; since
+   D597 the Cantus of a piece generated from then on stands ONE level above the root, so
+   this row is for an older piece and for the Sketch's tree).
    Audition: (1) open a composed piece with several voices (for example a "Rules test 2
    2026-11-15" piece in the compositions folder) and look at the Navigator tab,
    right-hand window — the bar "Counterpoint root" stands alone at the bottom, and each
@@ -3878,6 +3904,19 @@ what matters to ISSUES.md/memory and delete the row.
    is on; (3) close Kontakt, wait five seconds, Play: the piece sounds through the soundfont
    again. MY CONSTRUCTIONS, his to change: the eleventh amendment's choices (a) and (b).
    Remove this row at his word.
+
+0mi4. **A note outside its own section's range is sung by a section that has it** (built
+   2026-12-20, branch wip/midi-io, ruling D281 twelfth amendment; his "When a voice moves
+   outside its range it goes silent. What should happen is those notes are passed the choir
+   that can handle those notes"). Not tried by him. His four ranges are entered in his
+   settings: number 1, 60 to 82; 2, 52 to 76; 3, 48 to 68; 4, 38 to 60. The second was seen
+   on the instrument; the others were read from the names of its recordings. AUDITION, with
+   Kontakt and the choir open: (1) open "247 with the cluster rule" in
+   `E:\ZylaphonX\ZyComps\Audit 2026-12-20` and Play: the third voice (up to 72) and the
+   fourth (up to 64) have no silent notes; (2) the Inspector log's MidiOut line counts the
+   notes passed; (3) Settings, Audio/MIDI, the MIDI bar, "Note range": picking MIDI number 3
+   shows C3 (48) and G#4 (68). MY CONSTRUCTIONS, his to change: the twelfth amendment's
+   choices (a) to (d). Remove this row at his word.
 
 0he. **MIDI import: the window "Voices from the MIDI file" lists every voice, for the user to
    name it and give it its instrument and the key the instrument is in** (built 2026-10-26,
