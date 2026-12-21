@@ -302,10 +302,29 @@ public class CantusTrunkTests
                 navigator.RotateViewBy(140, 60);
                 Pump();
                 WritePictureWhenAsked(navigator, "piece-rotated");
+                if (sections.Count > 2)
+                {
+                    navigator.ClickNode(sections[2].Node, multi: false, isolate: false);
+                    Pump();
+                    WritePictureWhenAsked(navigator, "piece-rotated-section-clicked");
+                    PumpFor(System.TimeSpan.FromSeconds(2));
+                    WritePictureWhenAsked(navigator, "piece-rotated-section-clicked-later");
+                    var arrival = navigator.DoubleClickNode(sections[2].Node);
+                    while (!arrival.IsCompleted) PumpFor(System.TimeSpan.FromMilliseconds(50));
+                    PumpFor(System.TimeSpan.FromSeconds(1));
+                    WritePictureWhenAsked(navigator, "piece-section-double-clicked");
+                }
             }
             finally { window.Close(); }
         });
     }
+
+    private static void PumpFor(System.TimeSpan time)
+    {
+        var end = DateTime.UtcNow + time;
+        while (DateTime.UtcNow < end) { Pump(); Thread.Sleep(5); }
+    }
+
     private static void AssertLit(DeepStructureControl navigator, params DeepStructureNode[] expected)
     {
         var lit = navigator.RenderedBoxes().Where(b => b.Color == DeepStructureControl.MadeWithSelectionColor).ToList();

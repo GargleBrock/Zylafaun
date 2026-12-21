@@ -380,10 +380,17 @@ what matters to ISSUES.md/memory and delete the row.
    (26) to (30) and (32) CONFIRMED by him 2026-12-20. At (31) the notes fell silent from measure 9
    on: he was hearing Kontakt, and the melody, on the third staff, goes to its tenors, whose
    samples stop at G sharp 4 (68) while the melody goes to C5 (72); the playback code was seen to
-   send all 16 notes. (31) AGAIN with Soundfont on and MIDI Out off: every note sounds, to the
-   end (his "yes, they all play", 2026-12-20); whether the first beats were louder he did not say.
-   STILL WAITING: (31) for the loudness alone, and (11), (12), (13), (15). Remove this row when
-   he has confirmed them.
+   send all 16 notes. (31) AGAIN with Soundfont on and MIDI Out off: "yes, they all play"
+   (2026-12-20), but that copy's log shows no re-bar made in it, so what he heard was the piece in
+   4/4: the louder first beats are not heard yet. (13): he took Add on 2026-12-20 and the section
+   came as written; he then took the keys of the second and third sections away, as a trial, and
+   markers stayed in the piano roll ("That was the only problem, I think"): the key marker of the
+   third section, a fault mended the same morning in the Sketch tab (row 0jx) and not in the copy he
+   had; the blue section starts stay by D551. The 4/4 he read at each section was the piano
+   roll's one readout at the top, right of "+", which follows the playhead (his answer 2026-12-21);
+   no time signature is written at the sections.
+   STILL WAITING: (31), (11), (12), the Ctrl+Z of (13), and (15). Remove this row when he has
+   confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
@@ -2412,20 +2419,29 @@ what matters to ISSUES.md/memory and delete the row.
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
 
+0nv15. **In every Navigator view a click selects, a double-click brings the node to the
+   middle, and only a right-click opens the menu** (D19 fourth amendment, 2026-12-21). His
+   report: a click on a section only opened its menu. Audition, Navigator tab in the
+   right-hand window, on the piece in "E:\ZylaphonX\ZyComps\Cantus as the trunk
+   2026-12-20", checks 4, 9, 10 and 11 of its Guide.txt: (4) click Section 3 — yellow, one
+   phrase in each voice teal, no menu; (9) double-click Section 3 — it comes to the middle,
+   whole and facing you; (10) click empty space — the view goes back; (11) press the
+   edge-on view's button (three upright bars, tooltip "Orthographic"), click a box —
+   yellow, no menu; right-click it — the menu opens. Remove this row at his word.
+
 0nv14. **The Cantus is the trunk of a generated piece's tree: it stands on the root, its
    sections stand on it, and the voices grow from it** (D597, 2026-12-20). His words: "its
-   influence is really from the root up. The tree does not show this relationship."
-   Audition, Navigator tab in the right-hand window, on the piece in
-   "E:\ZylaphonX\ZyComps\Cantus as the trunk 2026-12-20": (1) a violet bar, "Cantus:" and
-   the melody's name, stands directly on the root, and the numbered sections, violet
-   too, stand on it; (2) the four voices, Soprano, Alto, Tenor and Bass, stand above the
-   sections, each joined to the Cantus by an orange line; (3) click a section — it turns
-   yellow and the phrase each voice made from it turns teal; (4) click a phrase of a
-   voice — the section it was made from turns teal; (5) right-click a section and point
-   at Contents — its place in the plan and "Phrases made from it"; on a phrase, "Made
-   from section n of the Cantus"; (6) the Tenor's Contents read "Free voice (in the
-   Cantus's place)"; (7) with the piano roll's tree-link button on, play — the highlight
-   moves in the voices, never in the Cantus. A piece saved before that day keeps its old
+   influence is really from the root up. The tree does not show this relationship." That
+   the Cantus stands on the root, its eighteen sections on it, and the voices above them,
+   joined to it by orange lines, he confirmed 2026-12-21. Left to audition, Navigator tab
+   in the right-hand window, on the piece in "E:\ZylaphonX\ZyComps\Cantus as the trunk
+   2026-12-20", checks 4 to 8 of its Guide.txt: (4) click a section — it turns yellow and
+   the phrase each voice made from it turns teal (it failed 2026-12-21; mended under row
+   0nv15); (5) click a phrase of a voice — the section it was made from turns teal; (6)
+   right-click a section and point at Contents — its place in the plan and "Phrases made
+   from it"; (7) the Tenor's Contents read "Free voice (in the Cantus's place)"; (8) with
+   the piano roll's tree-link button on, play — the highlight moves in the voices, never
+   in the Cantus. A piece saved before that day keeps its old
    tree, so rows 0nv7 and 0nv9 are to be looked at on the new piece where they speak of
    the melody's branch. Remove this row at his word.
 
@@ -4236,14 +4252,11 @@ what matters to ISSUES.md/memory and delete the row.
    for the modulation is verified by tests only. AUDITION: steps 119a to 126a of
    `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
 
-0pal25. **A check / X button above each of the lists Names, Sememes and Atoms in the
-   Palette Creation Studio: on the X, the list is empty until an entry is clicked in a
-   list on the check mark, then shows what matches it, whatever is typed** (built
-   2026-12-19, branch wip/asset-palette-manager; his words that day, D538 sixth and
-   seventh amendments). Verified by tests and pictures drawn off screen; the seventh
-   amendment NOT tried in the running app. AUDITION: steps 155a to 162 of
-   `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt` (they replace 142a to 149).
-   Remove this row at his word.
+0pal28. **The Palette Creation Studio without the check / X buttons: Names, Sememes and
+   Atoms always follow the Search box** (built 2026-12-21, branch
+   wip/asset-palette-manager; his "yes, take the three buttons out and run it" that day,
+   D538 ninth amendment). Verified by tests off screen. AUDITION: steps 177a to 181 of
+   `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
 
 0pal26. **The attribute editor: a click in a box that already holds a symbol greys
    nothing** (built 2026-12-19, branch wip/asset-palette-manager; his "Yes" that day,
@@ -4251,13 +4264,6 @@ what matters to ISSUES.md/memory and delete the row.
    window and the Sketch). Verified by a test off screen; NOT tried in the running app.
    AUDITION: steps 150a to 154 of `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`.
    Remove this row at his word.
-
-0pal27. **A right-click on a name in the Palette Creation Studio's Names list: open the
-   attribute in the attribute editor, or delete it after a warning box** (built
-   2026-12-19 night, branch wip/asset-palette-manager; his words that day, D258
-   fourteenth amendment). Verified by tests off screen, the right-click given as the
-   mouse gives it; NOT tried in the running app. AUDITION: steps 163a to 170 of
-   `E:\ZylaphonX\ZyComps\Palette-checks-2026-12-14.txt`. Remove this row at his word.
 
 0gu. **The attribute editor's Type drop list; the Name moved to the top of the symbol
    column** (built 2026-10-23 evening, branch wip/asset-palette-manager; his order that

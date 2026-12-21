@@ -7,7 +7,8 @@
 - **Middle Mouse Drag:** Dolly forward/backward along the view axis (not in the edge-on view, until you rotate it)
 - **Mouse Wheel:** Dolly forward/backward along the view axis (not in the edge-on view, until you rotate it)
 - **Click on Node:** Select a node (turns yellow), and send the surface the tree came from to that node — see *Clicking a node moves its surface* below
-- **Double-Click Node:** Select node and update pivot for rotation
+- **Double-Click on Node:** Select the node and bring it to the middle of the view, whole and facing you. Click empty space to go back. In the edge-on view the node only moves to the middle
+- **Right-Click on Node:** Open its menu — see *Right-clicking a node* below
 - **Alt+Click on Node:** Select the node and isolate it — see *Isolating a node and what grows from it* below
 - **Click on a note's sphere:** Show that note in the Notation window — see *Notes are not shown* below
 
@@ -78,10 +79,10 @@ or nothing; the pointer does not light them, and the arrow keys pass over them.
 
 ## View Modes
 
-- **Orthographic:** Parallel-projection view from the side showing all trees in a row; click a tree to act on it
+- **Orthographic:** Parallel-projection view from the side showing all trees in a row
 - **Perspective:** Perspective view centered on the tree, fit to screen
 
-Both views can be rotated around the selected node and moved in the X/Y view plane. The edge-on view (the Orthographic button) has no view-axis dollying. Rotating it changes it to perspective, and the wheel and the middle button then dolly as in any other view; the Orthographic button brings the edge-on view back. There is no zooming — camera moves are always real movements, never a lens change. Dollying forward travels THROUGH the trees and out the far side; the camera does not stop at the selected node.
+Clicks, double-clicks and right-clicks do the same in both views. Both views can be rotated around the selected node and moved in the X/Y view plane. The edge-on view (the Orthographic button) has no view-axis dollying. Rotating it changes it to perspective, and the wheel and the middle button then dolly as in any other view; the Orthographic button brings the edge-on view back. There is no zooming — camera moves are always real movements, never a lens change. Dollying forward travels THROUGH the trees and out the far side; the camera does not stop at the selected node.
 
 ## Visual Elements
 

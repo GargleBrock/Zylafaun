@@ -137,15 +137,6 @@ names the button in the way.
    An asset cannot be deleted here, and its **Delete** is greyed out. An attribute that
    was made from an asset can be: the asset stays, and so does its name in the list.
 
-   To have one of the three lists show only what matches a click:
-   1. Click the green check mark above the right end of that list. It becomes a
-      white X, and the list is empty.
-   2. Click an entry in a list that still has its check mark. The list with the X
-      then shows what matches that entry: with the X on Names, click Rhythm in the
-      Sememes list, and Names lists the rhythms. Typing in the Search box changes
-      nothing in the list with the X.
-   3. Click the X to have the list follow the Search box again.
-
    An entry holds no space, so a tag is typed as the lists write it
    (PhrygianHalfCadence). The nearest come first: what begins with the letters typed
    before what only contains them. More than three entries, or three question

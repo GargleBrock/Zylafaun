@@ -92,6 +92,85 @@ namespace Zylafaun.Tests
             });
         }
 
+        /// <summary>
+        /// D19 fourth amendment (his report 2026-12-21: a click on a section only opened its menu,
+        /// which "should only show up on a right-click", and a double-click "should focus it in the
+        /// center of the screen"): the mouse buttons do the same in every view.
+        /// </summary>
+        [Theory]
+        [InlineData("face-on")]
+        [InlineData("edge-on")]
+        [InlineData("turned out of edge-on")]
+        public void Clicks_do_the_same_in_every_view(string view)
+        {
+            InNavigator(navigator =>
+            {
+                if (view != "face-on") GoEdgeOn(navigator);
+                if (view == "turned out of edge-on") navigator.RotateViewBy(160, 40);
+                Pump();
+                WritePictureWhenAsked(navigator, "clicks " + view);
+
+                // A node away from the middle of the view with nothing in front of it.
+                var node = navigator.RenderedBoxes().Select(b => b.Node).First(n =>
+                    ReferenceEquals(navigator.HitTestNodeOrLabel(OnScreen(navigator, n)), n) && FromTheMiddle(navigator, n) > 40);
+                var place = OnScreen(navigator, node);
+                var before = (ProjectionCamera)navigator.viewport.Camera.Clone();
+
+                navigator.LeftClickAt(place);
+                Assert.Same(node, navigator.HighlightedNode);
+                Assert.Equal(System.Windows.Media.Colors.Yellow, navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, node)).Color);
+                Assert.Null(navigator.LastNodeMenu);
+
+                var arrival = navigator.DoubleClickNode(node);
+                PumpUntil(() => arrival.IsCompleted);
+                arrival.GetAwaiter().GetResult();
+                Assert.Null(navigator.LastNodeMenu);
+                Assert.True(FromTheMiddle(navigator, node) < 1.0, $"{FromTheMiddle(navigator, node)} pixels from the middle");
+                Assert.Equal(view == "edge-on", navigator.viewport.Camera is OrthographicCamera);
+                // The whole box is in the view, not only its middle.
+                var box = navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, node)).Bounds;
+                foreach (double x in new[] { box.X, box.X + box.SizeX })
+                {
+                    var end = navigator.modelContainer.TransformToAncestor(navigator.viewport)
+                        .Transform(new Point3D(x, box.Y + box.SizeY / 2, box.Z + box.SizeZ));
+                    Assert.InRange(end.X, 0, navigator.viewport.ActualWidth);
+                }
+                WritePictureWhenAsked(navigator, "double-clicked " + view);
+
+                // A click on empty space goes back: to the same view, or, from a turned one, to
+                // where the first click was turning it, facing the tree from as far away.
+                if (view != "edge-on")
+                {
+                    Point3D Middle() { var b = navigator.RenderedBoxes().Single(x => ReferenceEquals(x.Node, node)).Bounds; return new Point3D(b.X + b.SizeX / 2, b.Y + b.SizeY / 2, b.Z + b.SizeZ / 2); }
+                    double distance = (before.Position - Middle()).Length;
+                    var emptyCorner = new Point(5, 5);
+                    Assert.Null(navigator.HitTestNodeOrLabel(emptyCorner));
+                    navigator.LeftClickAt(emptyCorner);
+                    Assert.Null(navigator.HighlightedNode);
+                    var camera = (PerspectiveCamera)navigator.viewport.Camera;
+                    PumpUntil(() => Math.Abs((camera.Position - Middle()).Length - distance) < 1e-6);
+                    if (view == "face-on") Assert.True((camera.Position - before.Position).Length < 1e-6);
+                    else Assert.True(Vector3D.AngleBetween(camera.LookDirection, new Vector3D(0, 0, -1)) < 1e-6);
+                    WritePictureWhenAsked(navigator, "gone back " + view);
+                }
+
+                // Last, and never waited for: the menu would open on the screen.
+                Assert.True(navigator.RightClickAt(OnScreen(navigator, node)));
+                Assert.NotNull(navigator.LastNodeMenu);
+            });
+        }
+
+        private static Point OnScreen(DeepStructureControl navigator, DeepStructureNode node)
+        {
+            navigator.UpdateLayout();
+            var box = navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, node)).Bounds;
+            var center = new Point3D(box.X + box.SizeX / 2, box.Y + box.SizeY / 2, box.Z + box.SizeZ / 2);
+            return navigator.modelContainer.TransformToAncestor(navigator.viewport).Transform(center);
+        }
+
+        private static double FromTheMiddle(DeepStructureControl navigator, DeepStructureNode node) =>
+            (OnScreen(navigator, node) - new Point(navigator.viewport.ActualWidth / 2, navigator.viewport.ActualHeight / 2)).Length;
+
         private static void GoEdgeOn(DeepStructureControl navigator)
         {
             navigator.btnEdgeOrtho.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
@@ -164,7 +243,7 @@ namespace Zylafaun.Tests
             var limit = DateTime.UtcNow.AddSeconds(20);
             while (!done())
             {
-                Assert.True(DateTime.UtcNow < limit, "the edge-on view did not arrive");
+                Assert.True(DateTime.UtcNow < limit, "the camera did not arrive");
                 Pump();
                 Thread.Sleep(5);
             }

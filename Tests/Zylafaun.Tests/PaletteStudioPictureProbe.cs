@@ -108,23 +108,6 @@ namespace Zylafaun.Tests
                             + $"widest name \"{widestName}\" {widest:0.0} (a row's text has about 10 less than the list: border, padding, scroll bar)");
                     }
 
-                    // The check / X buttons above the three lists (D538 seventh
-                    // amendment): Names on the X, with a Sememe searched for, then clicked.
-                    studio.NamesFollowSearch.IsChecked = false;
-                    studio.NamesFollowSearch.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, studio.NamesFollowSearch));
-                    studio.AttributeSearchBox.Text = "rhy";
-                    Pump();
-                    Wait(TimeSpan.FromMilliseconds(300));
-                    SavePicture((FrameworkElement)VisualTreeHelper.GetChild(studio, 0), Beside(path, "-names-x"), 2);
-                    studio.SememeTagList.SelectedItem = "Rhythm";
-                    Pump();
-                    SavePicture((FrameworkElement)VisualTreeHelper.GetChild(studio, 0), Beside(path, "-names-x-clicked"), 2);
-                    studio.SememeTagList.SelectedItem = null;
-                    studio.AttributeSearchBox.Text = "";
-                    studio.NamesFollowSearch.IsChecked = true;
-                    studio.NamesFollowSearch.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, studio.NamesFollowSearch));
-                    Pump();
-
                     // The Palette Selector (D258 thirteenth amendment), on the System
                     // palettes of this computer, then on the composition's.
                     var selector = studio.MakeSelector();

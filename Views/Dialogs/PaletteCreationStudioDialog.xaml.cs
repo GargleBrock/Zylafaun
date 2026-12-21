@@ -1760,11 +1760,8 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
     /// the catalog's business (<see cref="PaletteCandidateCatalog"/>); the plain list
     /// itself is still the placeholder for the picking surface of ISS-203.
     /// </summary>
-    /// <param name="change">
-    /// What asked for it: the rows read again, or a key typed in the Search box after
-    /// another window may have changed the attributes.
-    /// </param>
-    private void PopulateAvailable(ListsChange change = ListsChange.RowsReadAgain)
+    /// <param name="change">What asked for it.</param>
+    private void PopulateAvailable(ListsChange change = ListsChange.StartAgain)
     {
         // The rows are about to be replaced, so whatever the pointer was over is gone.
         _hoveredAvailableItem = null;
@@ -1780,9 +1777,6 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
         AtomTagListHeading.Visibility = shownForAttributes;
         SememeTagList.Visibility = shownForAttributes;
         AtomTagList.Visibility = shownForAttributes;
-        NamesFollowSearch.Visibility = shownForAttributes;
-        SememesFollowSearch.Visibility = shownForAttributes;
-        AtomsFollowSearch.Visibility = shownForAttributes;
 
         if (CandidateTypeList.SelectedItem is not PaletteCandidateType type)
         {
@@ -1803,32 +1797,15 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
     /// <summary>What asks for the lists to be filled again.</summary>
     private enum ListsChange
     {
-        /// <summary>Another type was picked, or the attributes were read again: every list starts again with nothing highlighted.</summary>
-        RowsReadAgain,
-
-        /// <summary>The Search box changed: the lists that follow it start again; one that does not keeps its highlight.</summary>
-        SearchTyped,
+        /// <summary>Another type was picked, the attributes were read again, or the Search box changed: every list starts again with nothing highlighted.</summary>
+        StartAgain,
 
         /// <summary>A Sememe or an atom tag was clicked (D538 fourth amendment): the highlighted tags narrow the lists.</summary>
         TagClicked,
 
-        /// <summary>A check / X button above a list was clicked (D538 sixth amendment): that list is filled again, and every highlight a list still holds stays.</summary>
-        FollowsSearchClicked,
-
         /// <summary>An attribute was deleted (D258 fourteenth amendment): the attributes were read again, and the picked tags that are still there stay picked.</summary>
         AttributeDeleted,
     }
-
-    /// <summary>The lists that follow the Search box: those whose button shows the green check mark (D538 sixth amendment).</summary>
-    private ListsFollowingSearch FollowingSearch => new(
-        NamesFollowSearch.IsChecked == true,
-        SememesFollowSearch.IsChecked == true,
-        AtomsFollowSearch.IsChecked == true);
-
-    private void FollowsSearch_Click(object sender, RoutedEventArgs e) =>
-        ShowAvailable(ListsChange.FollowsSearchClicked,
-            ReferenceEquals(sender, NamesFollowSearch) ? AvailableList
-            : ReferenceEquals(sender, SememesFollowSearch) ? SememeTagList : AtomTagList);
 
     /// <summary>What the picked type holds, as last read; the Available list shows all of it or what the search finds.</summary>
     private IReadOnlyList<PaletteCandidate> _available = Array.Empty<PaletteCandidate>();
@@ -1854,20 +1831,11 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
     /// fills three lists with what the Search box finds, the nearest first (D538 third
     /// amendment): the Available list with the attributes, by name, and the two lists
     /// beside it with the Sememe tags and the atom tags. What cannot be searched (more
-    /// than three entries, or three question marks) empties the lists that follow the
-    /// Search box and draws the box's outline in the warning color.
-    /// <para>
-    /// A LIST WHOSE BUTTON SHOWS THE X (D538 seventh amendment, his words 2026-12-19: "It
-    /// should display nothing until an element is clicked in an unchecked box, and then it
-    /// should display matches") is empty until an entry is clicked in another list, and
-    /// then holds what matches the entry clicked. Typing changes nothing in it, its
-    /// highlight and its place included, and neither does a click in the list itself; it
-    /// is empty again once no other list has an entry highlighted by a click.
-    /// </para>
+    /// than three entries, or three question marks) empties the three lists and draws
+    /// the Search box's outline in the warning color.
     /// </summary>
     /// <param name="change">What asks for the lists to be filled.</param>
-    /// <param name="at">The list clicked in, or the list whose check / X button was clicked.</param>
-    private void ShowAvailable(ListsChange change, ListBox? at = null)
+    private void ShowAvailable(ListsChange change)
     {
         // The rows are about to be replaced, so whatever the pointer was over is gone.
         _hoveredAvailableItem = null;
@@ -1877,12 +1845,12 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
         _fillingTagLists = true;
         try
         {
-            var following = FollowingSearch;
-            bool typed = change == ListsChange.SearchTyped;
-            if (change == ListsChange.RowsReadAgain || (typed && following.Sememes)) _pickedSememe = null;
-            if (change == ListsChange.RowsReadAgain || (typed && following.Atoms)) _pickedAtom = null;
-
-            if (change == ListsChange.AttributeDeleted)
+            if (change == ListsChange.StartAgain)
+            {
+                _pickedSememe = null;
+                _pickedAtom = null;
+            }
+            else if (change == ListsChange.AttributeDeleted)
             {
                 // The last attribute that carried a picked tag may be the one deleted.
                 _availableIndex ??= new AttributeSearchIndex(_available.Select(candidate => candidate.Attribute).ToList());
@@ -1893,56 +1861,23 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
 
             if (AttributeSearchBox.Visibility == Visibility.Visible)
             {
-                bool buttonClicked = change == ListsChange.FollowsSearchClicked;
-                bool nameWasHighlighted = HighlightedPlaces().Count > 0;
-                var picksBefore = (_pickedSememe, _pickedAtom);
-
-                // A list just given the X keeps its own picked tag only where an entry
-                // highlighted in another list finds it.
-                if (buttonClicked && !nameWasHighlighted)
-                {
-                    if (ReferenceEquals(at, SememeTagList) && !following.Sememes && _pickedAtom is null) _pickedSememe = null;
-                    if (ReferenceEquals(at, AtomTagList) && !following.Atoms && _pickedSememe is null) _pickedAtom = null;
-                }
-
-                var found = FoundByBoxAndPicks(beganToFollow: buttonClicked ? at : null);
+                var found = FoundByBoxAndPicks();
                 error = found.IsError;
-                bool clickGone = buttonClicked && picksBefore != (_pickedSememe, _pickedAtom);
-
-                // A list on the X is left as it stands by typing, by a click in itself,
-                // and by another list's button unless that took away what filled it.
-                bool LeftStanding(ListBox list, bool follows) => !follows && change switch
-                {
-                    ListsChange.SearchTyped => true,
-                    ListsChange.TagClicked => ReferenceEquals(list, at),
-                    ListsChange.FollowsSearchClicked => !ReferenceEquals(list, at) && !clickGone,
-                    _ => false,
-                };
-
-                shown = LeftStanding(AvailableList, following.Names)
-                    ? NamesStanding()
-                    : found.Attributes.Select(place => _available[place]);
-                FillNames(shown, keepHighlight: buttonClicked || (typed && !following.Names));
-
-                // While a name is highlighted the two lists show its tags (D538 fifth
-                // amendment), until a list that follows the Search box is typed for.
-                var highlighted = HighlightedPlaces();
-                clickGone |= buttonClicked && nameWasHighlighted && highlighted.Count == 0;
-                var tags = highlighted.Count > 0 && !typed ? _availableIndex!.TagsOf(highlighted) : found;
-                if (!LeftStanding(SememeTagList, following.Sememes)) FillTagList(SememeTagList, tags.SememeTags, _pickedSememe);
-                if (!LeftStanding(AtomTagList, following.Atoms)) FillTagList(AtomTagList, tags.AtomTags, _pickedAtom);
+                shown = found.Attributes.Select(place => _available[place]);
+                FillTagList(SememeTagList, found.SememeTags, _pickedSememe);
+                FillTagList(AtomTagList, found.AtomTags, _pickedAtom);
             }
             else
             {
                 SememeTagList.ItemsSource = null;
                 AtomTagList.ItemsSource = null;
-                FillNames(shown, keepHighlight: false);
             }
 
             // Set on the box itself, the magenta stands over the gray and the blue of the
             // box's style; taken off, the style's own outline shows again.
             if (error) AttributeSearchBox.BorderBrush = (System.Windows.Media.Brush)FindResource("Magenta");
             else AttributeSearchBox.ClearValue(Control.BorderBrushProperty);
+            AvailableList.ItemsSource = shown.Select(candidate => new AvailableItem { Candidate = candidate }).ToList();
         }
         finally
         {
@@ -1954,63 +1889,21 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
     }
 
     /// <summary>
-    /// Puts the entries into the Available list. With <paramref name="keepHighlight"/> a
-    /// list that already shows these entries is left standing, its highlight and its
-    /// place with it; where the entries changed, those highlighted before and still
-    /// listed are highlighted again.
+    /// What the Search box and the two picked tags find. An atom tag picked before another
+    /// Sememe was clicked, which the attributes of that Sememe do not hold, is no longer
+    /// picked. Any other picked tag stands in its list, whether the letters typed find it
+    /// or not: with "hab" typed and Habanera highlighted, a click on the Rhythm shown for
+    /// it finds every rhythm (D538 fifth amendment).
     /// </summary>
-    private void FillNames(IEnumerable<PaletteCandidate> entries, bool keepHighlight)
-    {
-        var rows = entries.Select(candidate => new AvailableItem { Candidate = candidate }).ToList();
-        if (keepHighlight
-            && AvailableList.ItemsSource is List<AvailableItem> standing
-            && standing.Count == rows.Count
-            && standing.Zip(rows).All(pair => ReferenceEquals(pair.First.Candidate, pair.Second.Candidate)))
-            return;
-
-        var highlighted = keepHighlight
-            ? AvailableList.SelectedItems.OfType<AvailableItem>().Select(item => item.Display).ToHashSet()
-            : new HashSet<string>();
-        AvailableList.ItemsSource = rows;
-        if (highlighted.Count == 0) return;
-
-        var again = rows.Where(row => highlighted.Contains(row.Display)).ToList();
-        foreach (var row in again) AvailableList.SelectedItems.Add(row);
-        if (again.Count > 0) AvailableList.ScrollIntoView(again[0]);
-    }
-
-    /// <summary>
-    /// What the Search box and the two picked tags find. A picked tag is no longer picked
-    /// when it is an atom tag picked before another Sememe was clicked, which the
-    /// attributes of that Sememe do not hold, or when its list has just begun to follow a
-    /// Search box that does not find it. Any other picked tag stands in its list, whether
-    /// the letters typed find it or not: with "hab" typed and Habanera highlighted, a
-    /// click on the Rhythm shown for it finds every rhythm (D538 fifth amendment).
-    /// </summary>
-    /// <param name="beganToFollow">The list whose check / X button was just clicked, or null.</param>
-    private AttributeSearchResult FoundByBoxAndPicks(ListBox? beganToFollow = null)
+    private AttributeSearchResult FoundByBoxAndPicks()
     {
         _availableIndex ??= new AttributeSearchIndex(_available.Select(candidate => candidate.Attribute).ToList());
-        var following = FollowingSearch;
 
         if (_pickedSememe is not null && _pickedAtom is not null
             && !_availableIndex.Search("", _pickedSememe).AtomTags.Contains(_pickedAtom))
             _pickedAtom = null;
 
-        var found = _availableIndex.Search(AttributeSearchBox.Text, _pickedSememe, _pickedAtom, following);
-        if (_pickedSememe is not null && ReferenceEquals(beganToFollow, SememeTagList) && following.Sememes
-            && !found.SememeTags.Contains(_pickedSememe))
-        {
-            _pickedSememe = null;
-            found = _availableIndex.Search(AttributeSearchBox.Text, null, _pickedAtom, following);
-        }
-        if (_pickedAtom is not null && ReferenceEquals(beganToFollow, AtomTagList) && following.Atoms
-            && !found.AtomTags.Contains(_pickedAtom))
-        {
-            _pickedAtom = null;
-            found = _availableIndex.Search(AttributeSearchBox.Text, _pickedSememe, null, following);
-        }
-
+        var found = _availableIndex.Search(AttributeSearchBox.Text, _pickedSememe, _pickedAtom);
         return found with
         {
             SememeTags = WithPicked(found.SememeTags, _pickedSememe),
@@ -2019,20 +1912,6 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
 
         static IReadOnlyList<string> WithPicked(IReadOnlyList<string> tags, string? picked) =>
             picked is null || tags.Contains(picked) ? tags : tags.Prepend(picked).ToArray();
-    }
-
-    /// <summary>
-    /// The entries the Names list shows, for a list on the X that stays as it is. They are
-    /// taken from <see cref="_available"/> by what they show, since the attributes may have
-    /// been read again since; one that is gone is left out.
-    /// </summary>
-    private List<PaletteCandidate> NamesStanding()
-    {
-        var byDisplay = _available.ToLookup(candidate => candidate.Display);
-        return AvailableList.Items.OfType<AvailableItem>()
-            .Select(item => item.Display).Distinct()
-            .SelectMany(display => byDisplay[display])
-            .ToList();
     }
 
     /// <summary>The places in <see cref="_available"/> of the names highlighted in the Names list.</summary>
@@ -2116,7 +1995,7 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
 
         if (ReferenceEquals(sender, SememeTagList)) _pickedSememe = SememeTagList.SelectedItem as string;
         else _pickedAtom = AtomTagList.SelectedItem as string;
-        ShowAvailable(ListsChange.TagClicked, (ListBox)sender);
+        ShowAvailable(ListsChange.TagClicked);
     }
 
     /// <summary>
@@ -2135,8 +2014,8 @@ public partial class PaletteCreationStudioDialog : DialogLiteWindow
 
     private void AttributeSearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (_availableMayBeOld) PopulateAvailable(ListsChange.SearchTyped);
-        else ShowAvailable(ListsChange.SearchTyped);
+        if (_availableMayBeOld) PopulateAvailable();
+        else ShowAvailable(ListsChange.StartAgain);
     }
 
     private void RefreshAll()

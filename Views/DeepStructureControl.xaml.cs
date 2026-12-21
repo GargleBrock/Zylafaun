@@ -2542,12 +2542,18 @@ namespace Zylafaun.Views
             await tcs.Task;
         }
 
-        private async System.Threading.Tasks.Task AnimatePerpendicularDolly(PerspectiveCamera pcam, Point3D nodePos, Action? afterArrival)
+        /// <summary>The distance from which a box of this width spans four fifths of the view's
+        /// width (FieldOfView is the horizontal angle: the view spans 2·d·tan(half) at depth d).</summary>
+        private static double DistanceShowingWholeBox(PerspectiveCamera pcam, double boxWidth) =>
+            boxWidth / (1.6 * Math.Tan(pcam.FieldOfView * Math.PI / 360.0));
+
+        private async System.Threading.Tasks.Task AnimatePerpendicularDolly(PerspectiveCamera pcam, Point3D nodePos, double nodeWidth, Action? afterArrival)
         {
-            // Phase 1: glide to a pose 3 units in front of the node, looking at it.
+            // Phase 1: glide to a pose in front of the node, looking at it: 3 units away, or as
+            // much farther as a wider box needs to be seen from end to end.
             // Routed through the unified camera glide so node focus moves exactly
             // like the Perspective / Orthographic transitions — one motion primitive, no jump.
-            Point3D targetPos = nodePos + new Vector3D(0, 0, 3.0);
+            Point3D targetPos = nodePos + new Vector3D(0, 0, Math.Max(3.0, DistanceShowingWholeBox(pcam, nodeWidth)));
             await AnimateCameraTo(targetPos, nodePos, 420);
 
             afterArrival?.Invoke();
@@ -3153,7 +3159,8 @@ namespace Zylafaun.Views
                 CollectBranchIndices(child, indices);
         }
 
-        /// <summary>Tracks whether the Trees (edge-ortho) view mode is active.</summary>
+        /// <summary>True from the edge-on view's button until the face-on view's: which Height and
+        /// Depth settings are in force. What a click does never depends on it.</summary>
         private bool _isTreesMode;
 
         private void SetViewToggles(bool trees, bool ortho, bool perspective)
@@ -3779,10 +3786,7 @@ namespace Zylafaun.Views
 
             double tanHalf = Math.Tan(pcam.FieldOfView * Math.PI / 360.0);
             if (tanHalf < 1e-9) return false;
-            // The distance at which the node's world width spans 80% of the
-            // screen width (FieldOfView is the HORIZONTAL field of view; the
-            // screen spans 2·d·tanHalf world units at depth d).
-            double arrivalDist = targetWorldWidth / (1.6 * tanHalf);
+            double arrivalDist = DistanceShowingWholeBox(pcam, targetWorldWidth);
 
             var fromTarget = pcam.Position - target;
             double radius = fromTarget.Length;
@@ -3954,53 +3958,12 @@ namespace Zylafaun.Views
             }
             catch { }
 
-            bool isTreesMode = _isTreesMode;
-            if (e.ChangedButton == MouseButton.Left && e.ClickCount >= 2)
+            if (e.ChangedButton == MouseButton.Left && e.ClickCount >= 2
+                && HitTestNodeOrLabel(pos) is { } doubleClicked)
             {
-                DeepStructureNode? hitNode = HitTestNode(pos);
-                if (hitNode != null)
-                {
-                    if (isTreesMode)
-                    {
-                        ShowNodeContextMenu(hitNode, pos);
-                    }
-                    else if (hitNode.IsHole)
-                    {
-                        // A HOLE is a deleted-slot placeholder, not an editable node — opening
-                        // its old properties would be misleading. Select it for context, then
-                        // explain it and offer to jump to the structural timeline to refill it.
-                        ToggleNodeSelection(hitNode, multi: false);
-                        UpdateSelectionHighlighting();
-                        ShowHoleArtifactDialog(hitNode);
-                    }
-                    else
-                    {
-                        // Double-click in normal mode: dolly to the node, then open its dialog
-                        ToggleNodeSelection(hitNode, multi: false);
-                        if (_nodeCenter.TryGetValue(hitNode, out var center))
-                        {
-                            _pivot = center;
-                        }
-
-                        if (viewport.Camera is PerspectiveCamera pcam && _nodeCenter.TryGetValue(hitNode, out var nodePos))
-                        {
-                            // Save camera pose once so background-click can restore it.
-                            _preDoubleClickSnapshot ??= (pcam.Position, pcam.LookDirection, _pivot);
-                            StopCameraTracking(); // the dolly owns the camera now
-                            UpdateSelectionHighlighting();
-                            AnimatePerpendicularDolly(pcam, nodePos, afterArrival: () =>
-                            {
-                                OpenNodeEditor(hitNode);
-                            });
-                        }
-                        else
-                        {
-                            OpenNodeEditor(hitNode);
-                        }
-                    }
-                    e.Handled = true;
-                    return;
-                }
+                _ = DoubleClickNode(doubleClicked);
+                e.Handled = true;
+                return;
             }
             _lastPos = _downPos = pos;
             if (e.ChangedButton == MouseButton.Left) { _lmbDown = true; UpdateRotateViewIcon(); }
@@ -4184,63 +4147,10 @@ namespace Zylafaun.Views
                 return;
             }
 
-            bool isTreesMode = _isTreesMode;
             if (e.ChangedButton == MouseButton.Left && _lmbDown)
             {
                 _lmbDown = false;
-
-                // Resolve the clicked node from box geometry, falling back to its label.
-                // An isolated-out node is passed through (D492).
-                DeepStructureNode? hitNode = HitTestNodeOrLabel(pos);
-
-                // Alt+click (D492): isolate the clicked node's branch, or, on the node
-                // already isolated, on empty space or on a transparent node, show the
-                // whole tree again. On a node it also selects it like a plain click;
-                // anywhere else it does nothing more — the selection stays.
-                bool alt = (Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt;
-                if (alt) _altClickedDuringAltHold = true;
-                if (alt && (hitNode == null || isTreesMode))
-                {
-                    ApplyIsolationClick(hitNode);
-                    e.Handled = true;
-                    return;
-                }
-
-                if (hitNode != null)
-                {
-                    if (isTreesMode)
-                    {
-                        ShowNodeContextMenu(hitNode, pos);
-                    }
-                    else
-                    {
-                        ClickNode(hitNode, multi: (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control, isolate: alt);
-                    }
-                }
-                else
-                {
-                    // Clicked on empty background — deselect all
-                    if (_selectedNode != null || _selectedNodes.Count > 0)
-                    {
-                        _selectedNode = null;
-                        _selectedNodes.Clear();
-                        UpdateSelectedNodeDisplay();
-                        UpdateSelectionHighlighting();
-
-                        if (_composition != null)
-                            _composition.ClearSheafSelection();
-                    }
-
-                    // If a pre-focus-dolly snapshot is stored, animate camera and tree proportions back
-                    if (_preDoubleClickSnapshot.HasValue)
-                    {
-                        var snap = _preDoubleClickSnapshot.Value;
-                        _preDoubleClickSnapshot = null;
-                        StopCameraTracking(); // the return glide owns the camera now
-                        _ = AnimateReturnToInitialAsync(snap.pos, snap.look, snap.pivot);
-                    }
-                }
-
+                LeftClickAt(pos);
                 e.Handled = true;
                 return;
             }
@@ -4248,21 +4158,143 @@ namespace Zylafaun.Views
             else if (e.ChangedButton == MouseButton.Right)
             {
                 _rmbDown = false;
-                if (!_isTreesMode)
-                {
-                    DeepStructureNode? hitNode = HitTestNodeOrLabel(pos);
-                    if (hitNode != null)
-                    {
-                        ShowNodeContextMenu(hitNode, pos);
-                        e.Handled = true;   // the release is spent opening the menu
-                    }
-                }
+                if (RightClickAt(pos)) e.Handled = true;   // the release is spent opening the menu
             }
             else if (e.ChangedButton == MouseButton.Middle) { _mmbDown = false; }
         }
 
         /// <summary>
-        /// A left click on a node in the normal view: selects it, moves the surface to
+        /// A left click, the same in every view: on a node it selects the node, on empty space
+        /// it clears the selection. It never opens a menu (D19 fourth amendment, his words
+        /// 2026-12-21: the context menus "should only show up on a right-click").
+        /// </summary>
+        internal void LeftClickAt(Point pos)
+        {
+            // Resolve the clicked node from box geometry, falling back to its label.
+            // An isolated-out node is passed through (D492).
+            DeepStructureNode? hitNode = HitTestNodeOrLabel(pos);
+
+            // Alt+click (D492): isolate the clicked node's branch, or, on the node
+            // already isolated, on empty space or on a transparent node, show the
+            // whole tree again. On a node it also selects it like a plain click;
+            // anywhere else it does nothing more — the selection stays.
+            bool alt = (Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt;
+            if (alt) _altClickedDuringAltHold = true;
+            if (alt && hitNode == null)
+            {
+                ApplyIsolationClick(hitNode);
+                return;
+            }
+
+            if (hitNode != null)
+            {
+                ClickNode(hitNode, multi: (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control, isolate: alt);
+                return;
+            }
+
+            // Clicked on empty background — deselect all
+            if (_selectedNode != null || _selectedNodes.Count > 0)
+            {
+                _selectedNode = null;
+                _selectedNodes.Clear();
+                UpdateSelectedNodeDisplay();
+                UpdateSelectionHighlighting();
+
+                if (_composition != null)
+                    _composition.ClearSheafSelection();
+            }
+
+            // If a pre-focus-dolly snapshot is stored, animate camera and tree proportions back
+            if (_preDoubleClickSnapshot.HasValue)
+            {
+                var snap = _preDoubleClickSnapshot.Value;
+                _preDoubleClickSnapshot = null;
+                StopCameraTracking(); // the return glide owns the camera now
+                _ = AnimateReturnToInitialAsync(snap.pos, snap.look, snap.pivot);
+            }
+        }
+
+        /// <summary>A right click, the same in every view: opens the menu of the node at
+        /// <paramref name="pos"/>; false where there is none.</summary>
+        internal bool RightClickAt(Point pos)
+        {
+            if (HitTestNodeOrLabel(pos) is not { } hitNode) return false;
+            ShowNodeContextMenu(hitNode, pos);
+            return true;
+        }
+
+        /// <summary>
+        /// A double-click, the same in every view: selects the node and brings it to the middle
+        /// of the view (D19 fourth amendment, his words 2026-12-21: it "should focus it in the
+        /// center of the screen"), then opens its editor where it has one. In a perspective view
+        /// the camera goes close to the node and faces it. The edge-on view stays edge-on, where
+        /// there is no going nearer (D19): the camera slides until the node is in the middle.
+        /// </summary>
+        internal async System.Threading.Tasks.Task DoubleClickNode(DeepStructureNode node)
+        {
+            ToggleNodeSelection(node, multi: false);
+            // The first click may have begun a turn to face the tree. The double-click ends it,
+            // and a click on empty space later goes back to where that turn was going.
+            (Point3D pos, Vector3D look)? turningTo =
+                _trackActive ? (_trackTargetPos, _trackTargetLook - _trackTargetPos) : null;
+            StopCameraTracking();
+            UpdateSelectionHighlighting();
+
+            if (node.IsHole)
+            {
+                // A HOLE is a deleted-slot placeholder, not an editable node — opening
+                // its old properties would be misleading. Select it for context, then
+                // explain it and offer to jump to the structural timeline to refill it.
+                ShowHoleArtifactDialog(node);
+                return;
+            }
+
+            if (!_nodeCenter.TryGetValue(node, out var center))
+            {
+                OpenNodeEditor(node);
+                return;
+            }
+
+            _pivot = center;
+            if (viewport.Camera is PerspectiveCamera pcam)
+            {
+                // Save camera pose once so background-click can restore it.
+                var (restPos, restLook) = turningTo ?? (pcam.Position, pcam.LookDirection);
+                _preDoubleClickSnapshot ??= (restPos, restLook, center);
+                await AnimatePerpendicularDolly(pcam, center, _nodeWidth.GetValueOrDefault(node), afterArrival: () => OpenNodeEditor(node));
+                RedrawWhenTheCameraRests(); // the labels were drawn for the distance it came from
+            }
+            else if (viewport.Camera is OrthographicCamera ocam)
+            {
+                await SlideEdgeOnViewTo(ocam, center);
+                OpenNodeEditor(node);
+            }
+        }
+
+        /// <summary>Slides the edge-on view's camera in its own plane until
+        /// <paramref name="center"/> is in the middle of the view.</summary>
+        private async System.Threading.Tasks.Task SlideEdgeOnViewTo(OrthographicCamera ocam, Point3D center)
+        {
+            if (_isExpandingTree) return;
+            var look = ocam.LookDirection;
+            if (look.LengthSquared < 1e-12) return;
+            look.Normalize();
+            var start = ocam.Position;
+            var toNode = center - start;
+            var target = start + (toNode - look * Vector3D.DotProduct(toNode, look));
+
+            _isExpandingTree = true;
+            try
+            {
+                await RunTween(420, t => ocam.Position = Lerp(start, target, t));
+                ocam.Position = target;
+                _pivot = center;
+            }
+            finally { _isExpandingTree = false; }
+        }
+
+        /// <summary>
+        /// A left click on a node, in any view: selects it, moves the surface to
         /// it, and squares the camera to the tree. With <paramref name="isolate"/> (the
         /// Alt+click, D492) it also isolates the node's branch — AFTER the selection has
         /// moved, because the redraw that isolation makes decides from the selection
@@ -4949,9 +4981,12 @@ namespace Zylafaun.Views
             dlg.LoadPhrase(targetPhrase, targetDeep);
         }
 
+        /// <summary>The menu last opened on a node; null while none has been.</summary>
+        internal ContextMenu? LastNodeMenu { get; private set; }
+
         private void ShowNodeContextMenu(DeepStructureNode node, Point screenPos)
         {
-            var menu = new ContextMenu();
+            var menu = LastNodeMenu = new ContextMenu();
 
             // D508 and its sixth amendment: what the node holds, first on every node's
             // menu, as a submenu of lines.
