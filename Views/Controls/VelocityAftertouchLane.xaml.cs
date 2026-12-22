@@ -887,10 +887,6 @@ namespace Zylafaun.Views.Controls
         private const double VolumeRowGapAboveButtons = 4.0;
         private const double VolumeRowMoveSeconds = 0.18;
         private const double VolumeUnitFadeSeconds = 0.10;
-        // The multi-slider wheel: one notch changes the common factor by this
-        // much, and the factor stops at this ceiling (both are knob candidates).
-        private const double ProportionalFactorPerNotch = 0.02;
-        private const double ProportionalFactorCeiling = 4.0;
 
         private readonly List<OpenChannelVolume> _openVolumes = new();
 
@@ -898,11 +894,14 @@ namespace Zylafaun.Views.Controls
         // are open, the wheel scales every open voice's notes by ONE common factor
         // applied to the velocities captured at the first wheel move of the
         // sequence — every wheel move recomputes from that capture, so wheeling
-        // down until channels crush against 0 and wheeling back restores the exact
-        // starting values. The capture is discarded (and retaken at the next wheel
-        // move) whenever a slider is added, removed, or individually dragged.
+        // away and back restores the exact starting values. D520 tenth amendment:
+        // all the open voices stop together as soon as any one note reaches 0 or
+        // 127 (the arithmetic is Services.Editing.CommonVelocityProportion's). The
+        // capture is discarded (and retaken at the next wheel move) whenever a
+        // slider is added, removed, or individually dragged.
         private bool _proportionalBaselineValid;
-        private double _proportionalFactor = 1.0;
+        private int _proportionalTravel;
+        private (double Lowest, double Highest) _proportionalRange = (1.0, 1.0);
         private readonly Dictionary<ChannelEvent, int> _proportionalBaseline = new();
 
         // The row's horizontal position over the circle buttons, animated for the
@@ -1008,7 +1007,8 @@ namespace Zylafaun.Views.Controls
                 "Shift+Click on further circle buttons adds their voices' sliders to this row, in channel order, " +
                 "and the row keeps itself centered above the shift-clicked circles; Shift+Click on a circle whose " +
                 "slider is up takes that slider back down. While more than one slider is open, the mouse wheel " +
-                "scales ALL the open voices' velocities by one common proportion — wheeling back to the " +
+                "scales ALL the open voices' velocities by one common proportion, and stops them all as soon " +
+                "as any one note reaches 0 or 127 — wheeling back to the " +
                 "starting point restores the exact values from before the wheeling began, and dragging any one " +
                 "slider still moves only its own voice.\n\n" +
                 "The sliders stay until you click somewhere else in the main window; that click closes them all and " +
@@ -1262,16 +1262,18 @@ namespace Zylafaun.Views.Controls
                 foreach (var unit in _openVolumes)
                     foreach (var ev in unit.Baseline.Keys)
                         _proportionalBaseline[ev] = EffectiveVelocityOf(ev);
-                _proportionalFactor = 1.0;
+                // D520 tenth amendment: the factors between which no note of the open
+                // voices passes 0 or 127.
+                _proportionalRange = Services.Editing.CommonVelocityProportion.FactorRange(_proportionalBaseline.Values);
+                _proportionalTravel = 0;
                 _proportionalBaselineValid = true;
             }
 
-            double notches = wheelDelta / 120.0;
-            _proportionalFactor = Math.Clamp(
-                _proportionalFactor + notches * ProportionalFactorPerNotch,
-                0.0, ProportionalFactorCeiling);
+            var (travel, factor) = Services.Editing.CommonVelocityProportion.Turn(
+                _proportionalTravel, wheelDelta, _proportionalRange);
+            _proportionalTravel = travel;
             foreach (var kv in _proportionalBaseline)
-                SetEffectiveVelocity(kv.Key, (int)Math.Round(kv.Value * _proportionalFactor));
+                SetEffectiveVelocity(kv.Key, Services.Editing.CommonVelocityProportion.Scaled(kv.Value, factor));
             // Re-anchor each slider on the moved values so an individual drag
             // starts from the state the wheel left, not from before it. The
             // reseeds do not touch the sequence's own capture above.

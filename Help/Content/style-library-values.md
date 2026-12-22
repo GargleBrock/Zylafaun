@@ -884,6 +884,11 @@ Yes: a voice that steps down onto a crotchet on the second or the fourth beat of
 
 Read at each crotchet. Yes: four pitches that lie step by step, each a second from the next (G, A, B, C in one octave), sound together only where exactly two voices strike, both come from the note before in the same direction and both leave in the same direction. A note that a cadence plan or an imitation plan fixes is not judged. No: they may sound together anywhere. In Palestrina's 499 four-voice movements four such pitches sound together 21 times, 14 of them in this form. Shipped yes.
 
+### Four note names step by step struck by three voices refused
+`SonorityProfile/FourNoteNamesStepByStepStruckByThreeVoicesRefused`
+
+Read at each crotchet. Yes: where four note names that lie step by step sound together, three of the pitches a second apart and the fourth in another octave (D, E, F with the C a seventh above the D), no more than two voices strike; a third holds its note or rests. A note of a given melody struck there is counted. A note that a cadence plan or an imitation plan fixes is not judged. No: three or four voices may strike there. In Palestrina's 499 four-voice movements such a place stands 84 times; exactly two voices strike at 81 of them, three at 2. Shipped yes.
+
 ### Cantus crossing price top
 `SonorityProfile/CantusCrossingPriceTop`
 
@@ -1071,6 +1076,16 @@ Read only where "Parallel fifths and octaves refused under note by note" refuses
 
 **Measured**
   Palestrina's rate in 1,000 moments where two voices both move: 0.23 in four voices, 0.32 in five, 0.49 in six, 2.01 in seven, 1.31 in eight (mostly octaves or unisons), one movement with two doubled bass parts left out.
+
+### Root position triads by step as heard refused
+`SonorityProfile/RootPositionTriadsByStepAsHeardRefused`
+
+Read at each crotchet. Yes: a complete triad in root position does not move to another a crotchet later with every sounding pitch one step away in the same direction (F, A, C to E, G, B), whichever voices carry the pitches. The same move in first inversion is not judged. A note that a cadence plan or an imitation plan fixes is not judged. No: such moves may stand anywhere. In 1,000 bars of Palestrina's four-voice movements there are 4.0 such moves in root position and 12.3 in first inversion. Shipped yes.
+
+### Every voice moving at once on beat two or four refused
+`SonorityProfile/EveryVoiceMovingAtOnceOnBeatTwoOrFourRefused`
+
+Read where four or more voices sound. Yes: the voices do not all leave their notes for new pitches at once on the second or the fourth crotchet of a bar; one voice at least holds, repeats its note or rests. A note that a cadence plan or an imitation plan fixes is not judged. No: they may. In Palestrina's 499 four-voice movements all four voices move at once there 17 times (0.34 in 1,000 bars); on the first and the third crotchet it is ordinary. Shipped yes.
 
 ## Texture profile
 `TextureProfile`

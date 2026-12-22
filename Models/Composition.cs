@@ -1731,6 +1731,22 @@ namespace Zylafaun.Models
         }
 
         /// <summary>
+        /// Sets the Expression, controller 11, the channel's instrument is sent over MIDI out
+        /// and that an exported MIDI file holds, 1 to 127 (D281 thirteenth amendment). False
+        /// when the channel does not exist.
+        /// </summary>
+        public bool SetChannelExpression(int channelIndex, int expression)
+        {
+            if (!_channelMetadata.TryGetValue(channelIndex, out var metadata)) return false;
+            expression = Math.Clamp(expression, 1, global::Zylafaun.Models.ChannelMetadata.FullExpression);
+            if (metadata.Expression == expression) return true;
+
+            metadata.Expression = expression;
+            UpdateModifiedTime();
+            return true;
+        }
+
+        /// <summary>
         /// Gets all channels sorted by hierarchy level (foundation → surface)
         /// </summary>
         public IEnumerable<ChannelMetadata> GetChannelsByHierarchy()
@@ -2261,6 +2277,7 @@ namespace Zylafaun.Models
                 meta.Pan = ch.Pan;
                 meta.Instrument = ch.Instrument;
                 meta.Aftertouch = ch.Aftertouch ?? ChannelAftertouch.Default;
+                meta.Expression = ch.Expression ?? global::Zylafaun.Models.ChannelMetadata.FullExpression;
                 meta.StaffType = ch.StaffType ?? Theory.FiveLineStaff.Instance;
                 meta.Parameters = new Dictionary<string, object>(ch.Parameters);
 
@@ -3147,6 +3164,7 @@ namespace Zylafaun.Models
                 copy.Pan = src.Pan;
                 copy.Instrument = src.Instrument;
                 copy.Aftertouch = src.Aftertouch;
+                copy.Expression = src.Expression;
                 copy.StaffType = src.StaffType;
 
                 // Parameters are a flexible bag; copy values into a new dictionary.
@@ -3183,6 +3201,7 @@ namespace Zylafaun.Models
                 copy.Pan = src.Pan;
                 copy.Instrument = src.Instrument;
                 copy.Aftertouch = src.Aftertouch;
+                copy.Expression = src.Expression;
                 copy.StaffType = src.StaffType;
                 copy.Parameters = new Dictionary<string, object>(src.Parameters);
 

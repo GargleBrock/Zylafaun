@@ -329,7 +329,13 @@ public class SilentFrameProbe
             // Ruling C192: "returnheld", "qqminim" (1 or 0).
             ("returnheld", "ReturnToAPitchAnotherVoiceHoldsRefused"), ("qqminim", "CrotchetPairAtBarStartBetweenMinimsRefused"),
             // Ruling C193: "cluster4" (1 or 0).
-            ("cluster4", "FourPitchesStepByStepNotStruckInParallelRefused") })
+            ("cluster4", "FourPitchesStepByStepNotStruckInParallelRefused"),
+            // Ruling C196: "triadstep" (1 or 0).
+            ("triadstep", "RootPositionTriadsByStepAsHeardRefused"),
+            // Ruling C197: "allmove" (1 or 0).
+            ("allmove", "EveryVoiceMovingAtOnceOnBeatTwoOrFourRefused"),
+            // Ruling C193 first amendment: "names4" (1 or 0).
+            ("names4", "FourNoteNamesStepByStepStruckByThreeVoicesRefused") })
             if (C188Value(key, double.NaN) is var given && !double.IsNaN(given)) JointVoiceSearchEngine.ProbeOpeningAndForms[name] = given;
         JointVoiceSearchEngine.HeldDissonanceLeastVoices = (int)C188Value("heldleast", 3);
         // "againbeat3=0": a dissonance struck again is judged on the bar's first crotchet only, not on its third.

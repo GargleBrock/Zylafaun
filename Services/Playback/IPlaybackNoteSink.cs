@@ -45,5 +45,11 @@ namespace Zylafaun.Services.Playback
     {
         /// <summary>Move the mod wheel (controller 1) of a sounding channel to 0 to 127.</summary>
         void ModWheel(int channel, int value);
+
+        /// <summary>
+        /// Set the Expression (controller 11) of a sounding channel to 0 to 127 (D281
+        /// thirteenth amendment).
+        /// </summary>
+        void Expression(int channel, int value);
     }
 }

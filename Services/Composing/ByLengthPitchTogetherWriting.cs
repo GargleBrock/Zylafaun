@@ -336,6 +336,11 @@ namespace Zylafaun.Services.Composing
         /// second part, not in the melody's own note lengths.</summary>
         internal static bool ProbeSubjectsNotInTheMelodysRhythm;
 
+        /// <summary>MEASUREMENT SWITCH, normally false: the bars before a given melody are written as
+        /// before ruling C195 (two entries in the melody's own rhythm, a voice singing freely from the
+        /// first bar), not as an opening.</summary>
+        internal static bool ProbeOpeningBeforeTheMelodyAsBefore;
+
         [ThreadStatic] private static bool _subjectsInTheMelodysRhythm;
 
         /// <summary>The fewest whole bars after the melody's last note for which the plan's line
@@ -990,6 +995,7 @@ namespace Zylafaun.Services.Composing
                 // Palestrina's shares for the mode.
                 // C182 (0 as shipped): full stops at a share of the section ends.
                 var even = ChantLedPlanBuilder.BuildBars(melody, modeContext, settings.StrictCadenceTest,
+                    subjectTones: Math.Clamp(Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SubjectToneCount, 2, 6),
                     cadenceDegreeShares: settings.CadenceDegreeDrawnByMode
                         ? CadenceDegreeDraw.DegreesFor(settings.FittedMode) : null,
                     fullStopShare: settings.FullStopAtSectionEndShare);
@@ -997,10 +1003,29 @@ namespace Zylafaun.Services.Composing
                 // Ruling C194 second part: over a span of a score each section's subject is stated in the
                 // melody's own note lengths (in quarter notes; 0 where a length is no whole number of them).
                 long quarter = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
-                Generators.Counterpoint.Imitation.ImitationPlanner.OwnSubjectRhythms = _subjectsInTheMelodysRhythm
+                var ownRhythms = _subjectsInTheMelodysRhythm
                     ? even.Plan.Points.Select(pt => (int[]?)pt.Soggetto.CanonicalDurations
                         .Select(d => d % quarter == 0 ? (int)(d / quarter) : 0).ToArray()).ToList()
                     : null;
+                // Ruling C195: where whole bars stand empty before the melody's first note, the
+                // piece's first point is an opening: the voices state the subject in its slow
+                // form, one after another, and the melody's own entry follows.
+                int barsBefore = ownRhythms is { Count: > 0 } && !ProbeOpeningBeforeTheMelodyAsBefore
+                    && _soundingChant is { Count: > 0 } sounding && even.Phrases.Count > 0 && even.Phrases[0].Start == 0
+                    ? (int)(sounding.Min(e => e.StartChronons) / (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE)
+                    : 0;
+                if (barsBefore < Generators.Counterpoint.Imitation.ImitationPlanner.LeastBarsOfAnOpening) barsBefore = 0;
+                // Ruling C195 third amendment: an opening is made only where the measures before the
+                // melody hold the slow statement and two measures more; with fewer the pieces were not
+                // written (three measures: 0 of 16; four: 8 of 16; five and more: 16 of 16).
+                if (barsBefore > 0 && ownRhythms![0] is { } first)
+                {
+                    int[] slow = Generators.Counterpoint.Imitation.ImitationPlanner.SlowFormOf(first);
+                    if (barsBefore < (slow.Sum() + 3) / 4 + Generators.Counterpoint.Imitation.ImitationPlanner.BarsOfAnOpeningBeyondItsStatement) barsBefore = 0;
+                    else ownRhythms[0] = slow;
+                }
+                Generators.Counterpoint.Imitation.ImitationPlanner.BarsBeforeTheGivenMelody = barsBefore;
+                Generators.Counterpoint.Imitation.ImitationPlanner.OwnSubjectRhythms = ownRhythms;
                 TraceLogger.LogInspectorEvent("FreeFabric", "C154, the plan cut from the melody: " + even.Report);
                 return (even.Plan, even.Source);
             };
@@ -1111,6 +1136,7 @@ namespace Zylafaun.Services.Composing
                 _inForce = null;
                 MultiVoiceComposer.ProbeChantLedPlan = null;
                 Generators.Counterpoint.Imitation.ImitationPlanner.OwnSubjectRhythms = null;
+                Generators.Counterpoint.Imitation.ImitationPlanner.BarsBeforeTheGivenMelody = 0;
                 MultiVoiceComposer.ProbeScaffoldReplace = null;
                 JointVoiceSearchEngine.ProbeBarRhythms = null;
                 JointVoiceSearchEngine.ProbeNoteLengths = null;

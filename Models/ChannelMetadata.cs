@@ -212,6 +212,23 @@ namespace Zylafaun.Models
         }
         private ChannelAftertouch _aftertouch = ChannelAftertouch.Default;
 
+        /// <summary>The highest value of MIDI's Expression, controller 11: full loudness.</summary>
+        public const int FullExpression = 127;
+
+        /// <summary>
+        /// The Expression, controller 11, this channel's instrument is sent over MIDI out when
+        /// playback starts, and that an exported MIDI file holds at the start of the channel's
+        /// track (D281 thirteenth amendment): 1 to 127, <see cref="FullExpression"/> until the
+        /// user sets otherwise. With an instrument whose tone follows the mod wheel, it sets
+        /// the loudness alone. Set through <see cref="Composition.SetChannelExpression"/>.
+        /// </summary>
+        public int Expression
+        {
+            get => _expression;
+            set => SetProperty(ref _expression, System.Math.Clamp(value, 1, FullExpression));
+        }
+        private int _expression = FullExpression;
+
         /// <summary>
         /// The staff this channel's notes are drawn on, one for its whole length (D414 sixth
         /// amendment: a channel holds one staff type and accepts every idiom that uses it). Only

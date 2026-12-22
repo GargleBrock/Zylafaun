@@ -364,6 +364,10 @@ public sealed class ChannelMetadataDto
 
     /// <summary>The mod wheel value sent for the level 127, 1 to 127.</summary>
     public int? HighestModWheelValue { get; set; }
+
+    /// <summary>The Expression, controller 11, sent to the channel's instrument, 1 to 127
+    /// (D281 thirteenth amendment); absent when it is 127, and from files written before it.</summary>
+    public int? Expression { get; set; }
 }
 
 /// <summary>

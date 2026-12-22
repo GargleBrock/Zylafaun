@@ -2419,6 +2419,17 @@ what matters to ISSUES.md/memory and delete the row.
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
 
+0nv16. **A note chosen in the piano roll or the Notation lights its path to the root in
+   the Navigator** (D509 first amendment, 2026-12-22; his "let's try that and see how it
+   goes"). Audition, Navigator tab in the right-hand window, on the piece in
+   "E:\ZylaphonX\ZyComps\Cantus as the trunk 2026-12-20", checks 12 to 15 of its
+   Guide.txt: (12) click an Alto note in the piano roll — its ball in the tree turns
+   yellow, and the Alto phrase holding it, the Alto's long bar, the Cantus and the root
+   turn amber, with the lines between them; (13) click a note in the Notation — the same,
+   in that note's voice; (14) with the tree-link button on, play — the amber path moves
+   with the yellow; (15) click empty space in the Navigator — the amber goes. Then his
+   word on whether he wants it kept. Remove this row at his word.
+
 0nv15. **In every Navigator view a click selects, a double-click brings the node to the
    middle, and only a right-click opens the menu** (D19 fourth amendment, 2026-12-21). His
    report: a click on a section only opened its menu. Audition, Navigator tab in the
@@ -3934,6 +3945,30 @@ what matters to ISSUES.md/memory and delete the row.
    shows C3 (48) and G#4 (68). MY CONSTRUCTIONS, his to change: the twelfth amendment's
    choices (a) to (d). Remove this row at his word.
 
+0mi5. **Each channel has an Expression, controller 11, sent over MIDI out** (built 2026-12-22,
+   branch wip/midi-io, ruling D281 thirteenth amendment; his "add controller 11 to the channel
+   settings"). Not tried by him. Measured that morning on his choir: the mod wheel sets the
+   tone and the loudness together, controller 11 the loudness alone. AUDITION, with Kontakt
+   and the choir open: (1) open "Dorian seed 3, mod wheel" in
+   `E:\ZylaphonX\ZyComps\Mod wheel 2026-12-19`, right-click a tenor note, Channel Properties:
+   the new row Expression stands at 127; (2) set Highest mod wheel value to 100 and Expression
+   to 50, OK, Play: the tenors have the brighter tone of loud singing at a soft level; (3)
+   save, close and open the piece again: Expression still reads 50. MY CONSTRUCTIONS, his to
+   change: the thirteenth amendment's choices (a) to (g). Remove this row at his word.
+
+0mi6. **A channel's notes can send their loudness as Expression: velocity at the start, the
+   aftertouch shape after** (built 2026-12-22, branch wip/midi-io, ruling D281 fourteenth
+   amendment; his "velocity sets inital loudness only / Changes in loudness after the initial
+   value set by velocity should be controlled by it's aftertouch values"). Not tried by him.
+   The tone half (the mod wheel from a lane for the voice, his "go with 3D") is NOT built: its
+   saved form is a design question put to him. AUDITION, with Kontakt and the choir open:
+   (1) open "Dorian seed 3, mod wheel" in `E:\ZylaphonX\ZyComps\Mod wheel 2026-12-19`,
+   right-click a tenor note, Channel Properties: Aftertouch message lists Key pressure, Mod
+   wheel, Expression; (2) pick Expression, set the Expression slider to 100, OK, Play: loud
+   and soft tenor notes differ in loudness and not in tone; (3) in the Velocity / Aftertouch
+   lane, Ctrl+click inside a long tenor note to add a circle, drag it up, Play: that note
+   swells. MY CONSTRUCTIONS, his to change: the fourteenth amendment's choices (a) to (c).
+   Remove this row at his word.
 0he. **MIDI import: the window "Voices from the MIDI file" lists every voice, for the user to
    name it and give it its instrument and the key the instrument is in** (built 2026-10-26,
    branch wip/midi-io; first as "Voice names from the MIDI file" for the unnamed staves, ruling
@@ -5274,6 +5309,16 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr98. **With several level sliders open, the wheel stops every open voice as soon as one note
+   reaches 0 or 127** (built 2026-12-22, branch wip/piano-roll, D520 tenth amendment).
+   AUDITION, on "257 six notes, D Dorian seed 2" (green, purple and light blue voices at 80,
+   yellow at 90): (1) Shift+click the green and the yellow circle in the bar under the
+   velocity diamonds: two ↕ sliders open side by side; (2) roll the wheel up with the
+   pointer over the diamonds: both rise, yellow a little faster; (3) keep rolling: both stop
+   when yellow reaches the top of the lane, green a little below it (about 113); (4) roll
+   down: both fall; keep rolling: both stop when green reaches the bottom (0), yellow just
+   above it; (5) click elsewhere: the sliders close and the velocities stay.
 
 0pr97. **A chord already in the roll is changed from the keypad's Chords palette** (built
    2026-12-17, branch wip/piano-roll, D178 second amendment). AUDITION, on a C major triad

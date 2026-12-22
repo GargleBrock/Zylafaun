@@ -38,6 +38,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             ReadHeldDissonances(Value);   // ruling C191
             ReadReturnsAndCrotchetPairs();   // ruling C192
             ReadCloseClusters();             // ruling C193
+            ReadOpeningNoteLengths();        // ruling C195 first amendment
+            ReadTriadsByStep();              // ruling C196
+            ReadMovingAtOnce();              // ruling C197
         }
 
         private const long Crotchet = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
@@ -160,6 +163,40 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             return n;
         }
 
+        // C190 FIRST AMENDMENT (2026-12-22). The opening rule's fourth part (in 91% of the pieces
+        // no dissonance stands between the minims of the first two bars) also judged a generated
+        // voice's held note against the GIVEN melody's own crotchet off the minims. A melody that
+        // begins D, C, D in crotchet, crotchet, minim strikes its C under whatever the others
+        // hold, so no generated voice could hold its first note: each had to leave it with the
+        // melody, and ruling C197 (four voices do not all move at once on beat 2 or 4) then left
+        // no note at all: 1 piece of 8 written in ReturnsAndCrotchetPairsTests, 8 of 8 with C197
+        // off, every one of those with all four voices moving at once on beat 2 of bar 1 or on
+        // beat 4 of bar 2. The melody's
+        // note is the user's and cannot give way, and the chant-passing rule (C159, C162) already
+        // says which of its notes may be struck dissonant under a held note. So: under a note held
+        // from before, such a note of the given melody (a crotchet or shorter off the minims,
+        // come to and left by step, as a passing note or a lower neighbour) is not judged by the
+        // opening rule, for as long as it sounds. A generated voice that strikes with it is judged
+        // against it as before. 8 of 8 written, C197 on.
+
+        /// <summary>MEASUREMENT SWITCH, normally false: the opening rule judges a held note
+        /// against the given melody's passing note too, as before C190's first amendment.</summary>
+        internal static bool ProbeOpeningJudgesTheGivenPassingNote;
+
+        /// <summary>Whether the note sounding at column <paramref name="u"/> is the given melody's,
+        /// was struck after column <paramref name="col"/> off the minims, and is one the
+        /// chant-passing rule licenses under a held note (a passing note or a lower neighbour).
+        /// The search's columns lie closer than a crotchet, so the note is found at every column
+        /// it sounds at, not only where it is struck.</summary>
+        private bool GivenPassingNoteStruckAfter(Other o, int col, int u)
+        {
+            if (o.IsFree || !_req.FixedVoices[o.FreeSlotOrFixed].UserNotes) return false;
+            int f = o.FreeSlotOrFixed, struck = u;
+            while (struck > col && !_fixedAttacksHere[f][struck]) struck--;
+            return struck > col && _columns[struck].Start % (2 * Crotchet) != 0
+                && GivenStrikeLicensedAsPassing(f, struck, o.Pitch);
+        }
+
         private string? OpeningRefusal(PhaseState st, int local, int col, int pitch, long length)
         {
             int slot = st.Voices[local];
@@ -174,6 +211,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     long at = _columns[u].Start;
                     if (at >= Math.Max(8, _openingConsonantCrotchets) * Crotchet) break;
                     SoundingOthers(st, local, u, others);
+                    // C190 first amendment: under a note held from before, the given melody's own
+                    // quick passing note or lower neighbour off the minims is not judged.
+                    if (u > col && !ProbeOpeningJudgesTheGivenPassingNote)
+                        for (int i = others.Count - 1; i >= 0; i--)
+                            if (GivenPassingNoteStruckAfter(others[i], col, u)) others.RemoveAt(i);
                     if (others.Count == 0) continue;
                     bool lowestKnown = LowestIsKnown(st, slot, u);
                     int lowest = pitch;

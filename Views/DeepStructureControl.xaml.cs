@@ -744,7 +744,11 @@ namespace Zylafaun.Views
                 if (leaf is not null) break;
             }
             if (leaf is null) return false;
+            // D509 first amendment: the path from the leaf to the root is lit with it.
+            bool pathWasLit = ReferenceEquals(PathLitFrom, leaf);
+            _pathLitFrom = leaf;
             if (!ReferenceEquals(leaf, _selectedNode)) SelectNode(leaf, moveCamera: false);
+            else if (!pathWasLit) RenderScene(recalculateScale: false);
             return true;
         }
 
@@ -1975,6 +1979,11 @@ namespace Zylafaun.Views
                         edgeColor = Color.FromArgb(alpha, 200, 200, 200);
                     }
                 }
+                // D509 first amendment: a line of the path from a chosen note's node to the root.
+                if (IsLitPathLine(node, child))
+                {
+                    edgeColor = PathToRootColor;
+                }
                 if (fadedByIsolation)
                 {
                     // The connector leaving an isolated-out node fades with it (D492);
@@ -2367,6 +2376,11 @@ namespace Zylafaun.Views
             else if (isStaleWord)
             {
                 container.Background = new SolidColorBrush(Color.FromRgb(255, 232, 170));
+            }
+            else if (IsOnLitPath(node))
+            {
+                // D509 first amendment: a node between the chosen note's node and the root.
+                container.Background = new SolidColorBrush(PathToRootColor);
             }
             else if (IsMadeWithSelection(node))
             {
@@ -4170,6 +4184,9 @@ namespace Zylafaun.Views
         /// </summary>
         internal void LeftClickAt(Point pos)
         {
+            // D509 first amendment: a click in the Navigator ends the path lit from a chosen note.
+            _pathLitFrom = null;
+
             // Resolve the clicked node from box geometry, falling back to its label.
             // An isolated-out node is passed through (D492).
             DeepStructureNode? hitNode = HitTestNodeOrLabel(pos);
@@ -4488,7 +4505,7 @@ namespace Zylafaun.Views
         {
             // D597: where the selection lights other nodes than before, the tree is drawn again:
             // one lit in a branch that had faded has no label to recolor.
-            if (RefreshMadeWithSelection() && _rootNode != null)
+            if ((RefreshMadeWithSelection() | RefreshPathToRoot()) && _rootNode != null)
             {
                 RenderScene(recalculateScale: false);
                 return;
@@ -4984,6 +5001,9 @@ namespace Zylafaun.Views
         /// <summary>The menu last opened on a node; null while none has been.</summary>
         internal ContextMenu? LastNodeMenu { get; private set; }
 
+        /// <summary>The help page holding the words of the menu entries' cards.</summary>
+        internal const string NavigatorMenuPage = "navigator-menu.md";
+
         private void ShowNodeContextMenu(DeepStructureNode node, Point screenPos)
         {
             var menu = LastNodeMenu = new ContextMenu();
@@ -5011,17 +5031,10 @@ namespace Zylafaun.Views
                 var initializingValues = new MenuItem { Header = "Initializing Values" };
                 initializingValues.Click += (_, __) => OpenNodeEditor(node);
                 Help.HelpCard.SetTitle(initializingValues, "Initializing Values");
-                Help.HelpCard.SetText(initializingValues,
-                    "Opens the Composition Initialization window on the composition this Navigator is showing, " +
-                    "loaded with what that composition currently holds — the same window the composition was made in." +
-                    "\n\n" +
-                    "This entry is on the root node only. The root is the composition itself; every node above it is " +
-                    "part of the structure built on it and is edited from its own menu." +
-                    "\n\n" +
-                    "What you accept there is written back into this composition and the Navigator redraws. It " +
-                    "currently accepts edits to every value it shows, not the length alone — and changing a value " +
-                    "the composition was already built on can leave what was built since standing on something " +
-                    "that is no longer true.");
+                // Every help card is editable (his order 2026-12-19): the words are in a help page.
+                Help.HelpCard.SetSuppressionKey(initializingValues, "Navigator.InitializingValues");
+                Help.HelpCard.SetParts(initializingValues,
+                    () => new[] { Help.HelpPageCardWords.Part(NavigatorMenuPage, "InitializingValues") });
                 menu.Items.Add(initializingValues);
                 menu.Items.Add(new Separator());
             }

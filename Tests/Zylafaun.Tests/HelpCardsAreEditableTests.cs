@@ -43,7 +43,6 @@ namespace Zylafaun.Tests
             "Views/Controls/SliderPurposeGlyph.cs",
             "Views/Controls/StructuralTimeline/StructuralTimelineControl.xaml.cs",
             "Views/Controls/UniversalTimeline/UniversalTimelineControl.xaml.cs",
-            "Views/DeepStructureControl.xaml.cs",
             "Views/Dialogs/AddBarsDialog.xaml.cs",
             "Views/Dialogs/ApplyCounterpointAgentDialog.xaml.cs",
             "Views/Dialogs/HarmonicCogencyWindow.xaml",

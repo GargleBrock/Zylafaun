@@ -5,7 +5,7 @@ namespace Zylafaun.Models
     /// <summary>
     /// The MIDI message a channel's aftertouch is sent as over MIDI out and in an exported
     /// MIDI file (D281 tenth amendment). In a saved composition the names are in lower case
-    /// with hyphens: "key-pressure", "mod-wheel" (D536).
+    /// with hyphens: "key-pressure", "mod-wheel", "expression" (D536).
     /// </summary>
     public enum AftertouchMessage
     {
@@ -13,7 +13,15 @@ namespace Zylafaun.Models
         KeyPressure,
 
         /// <summary>The mod wheel, controller 1: one value for the whole MIDI channel.</summary>
-        ModWheel
+        ModWheel,
+
+        /// <summary>
+        /// Expression, controller 11: one value for the whole MIDI channel, which moves the
+        /// loudness alone (D281 fourteenth amendment: the note's velocity sets its starting
+        /// loudness, its aftertouch shape the loudness after). The channel's
+        /// <see cref="ChannelMetadata.Expression"/> is the value sent for the level 127.
+        /// </summary>
+        Expression
     }
 
     /// <summary>
@@ -55,21 +63,41 @@ namespace Zylafaun.Models
         /// The mod wheel value for a level of 0 to 127: the level times
         /// <see cref="HighestModWheelValue"/> over 127, to the nearest whole number.
         /// </summary>
-        public int ModWheelValueOf(int level)
-            => (2 * Math.Clamp(level, 0, 127) * HighestModWheelValue + 127) / 254;
+        public int ModWheelValueOf(int level) => InProportion(level, HighestModWheelValue);
+
+        /// <summary>
+        /// A level of 0 to 127 sent in proportion to <paramref name="highest"/>, the value
+        /// sent for the level 127: the level times it over 127, to the nearest whole number.
+        /// The rule of <see cref="HighestModWheelValue"/>, and of the Expression a channel
+        /// sends its levels under when its message is <see cref="AftertouchMessage.Expression"/>.
+        /// </summary>
+        public static int InProportion(int level, int highest)
+            => (2 * Math.Clamp(level, 0, 127) * Math.Clamp(highest, 0, 127) + 127) / 254;
+
+        /// <summary>
+        /// True when the message is a controller with one value for the whole MIDI channel
+        /// (the mod wheel, Expression), which the note struck last sets.
+        /// </summary>
+        public bool IsOneValuePerChannel => Message != AftertouchMessage.KeyPressure;
 
         /// <summary>The message's name in a saved composition.</summary>
-        public static string SavedNameOf(AftertouchMessage message)
-            => message == AftertouchMessage.ModWheel ? "mod-wheel" : "key-pressure";
+        public static string SavedNameOf(AftertouchMessage message) => message switch
+        {
+            AftertouchMessage.ModWheel => "mod-wheel",
+            AftertouchMessage.Expression => "expression",
+            _ => "key-pressure"
+        };
 
         /// <summary>
         /// The setting a saved composition holds. A composition saved before the setting
         /// existed holds neither value, and its channels have <see cref="Default"/>.
         /// </summary>
         public static ChannelAftertouch FromSaved(string? messageName, int? highestModWheelValue)
-            => new(messageName == SavedNameOf(AftertouchMessage.ModWheel)
-                    ? AftertouchMessage.ModWheel
-                    : AftertouchMessage.KeyPressure,
-                highestModWheelValue ?? ModWheelMaximum);
+        {
+            var message = AftertouchMessage.KeyPressure;
+            foreach (var candidate in new[] { AftertouchMessage.ModWheel, AftertouchMessage.Expression })
+                if (messageName == SavedNameOf(candidate)) message = candidate;
+            return new(message, highestModWheelValue ?? ModWheelMaximum);
+        }
     }
 }

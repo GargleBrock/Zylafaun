@@ -258,5 +258,16 @@ namespace Zylafaun.Tests
                 Dispatcher.PushFrame(frame);
             }
         }
+
+        /// <summary>Every help card is editable (his order 2026-12-19): the card of the root's
+        /// "Initializing Values" entry takes its words from the help page of the Navigator's
+        /// menus, and an edit of them can be written back there.</summary>
+        [Fact]
+        public void The_root_menus_card_is_written_in_a_help_page()
+        {
+            var part = Zylafaun.Views.Help.HelpPageCardWords.Part(DeepStructureControl.NavigatorMenuPage, "InitializingValues");
+            Assert.StartsWith("Opens the Composition Initialization window", part.Words);
+            Assert.NotNull(part.Save);
+        }
     }
 }

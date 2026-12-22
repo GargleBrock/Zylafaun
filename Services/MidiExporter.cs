@@ -57,6 +57,9 @@ public static class MidiExporter
     {
         /// <summary>The MIDI message the voice's aftertouch is written as (D281 tenth amendment).</summary>
         public ChannelAftertouch Aftertouch { get; init; } = ChannelAftertouch.Default;
+
+        /// <summary>The voice's Expression, controller 11, 1 to 127 (D281 thirteenth amendment).</summary>
+        public int Expression { get; init; } = ChannelMetadata.FullExpression;
     }
 
     /// <summary>
@@ -158,14 +161,28 @@ public static class MidiExporter
                 foreach (var key in voice.Keys)
                     collection.AddEvent(KeySignatureEventAt(key), track);
 
-            bool onTheModWheel = voice?.Aftertouch.Message == AftertouchMessage.ModWheel;
-            // Before the notes, so that at one tick the wheel moves first and the note
+            var message = voice?.Aftertouch.Message ?? AftertouchMessage.KeyPressure;
+
+            // The voice's Expression stands at the start of its track, before any note. It is
+            // written only when it is below full, so a voice left at full writes nothing
+            // (D281 thirteenth amendment). A voice whose levels go out as Expression states it
+            // at each note instead (fourteenth amendment).
+            if (voice != null && message != AftertouchMessage.Expression && voice.Expression < ChannelMetadata.FullExpression)
+                collection.AddEvent(
+                    new ControlChangeEvent(0, Math.Clamp(channel, 1, 16), MidiController.Expression, voice.Expression),
+                    track);
+
+            // Before the notes, so that at one tick the controller moves first and the note
             // begins at its level: events of the same tick keep the order they are added in.
-            if (onTheModWheel)
-                WriteModWheel(collection, track, notesByChannel[channel], voice!.Aftertouch);
+            if (message == AftertouchMessage.ModWheel)
+                WriteChannelLevels(collection, track, notesByChannel[channel], MidiController.Modulation,
+                    voice!.Aftertouch.ModWheelValueOf);
+            else if (message == AftertouchMessage.Expression)
+                WriteChannelLevels(collection, track, notesByChannel[channel], MidiController.Expression,
+                    level => ChannelAftertouch.InProportion(level, voice!.Expression));
             var pressedKeys = new HashSet<int>();
             foreach (var note in notesByChannel[channel])
-                WriteNote(collection, track, note, writeCurve: !onTheModWheel, pressedKeys);
+                WriteNote(collection, track, note, writeCurve: message == AftertouchMessage.KeyPressure, pressedKeys);
         }
 
         for (int t = 0; t < collection.Tracks; t++)
@@ -197,7 +214,8 @@ public static class MidiExporter
             .ThenBy(c => c.ChannelIndex)
             .Select(c => new ExportVoice(c.ChannelIndex, c.Name ?? string.Empty, KeysOn(measures, c.ChannelIndex))
             {
-                Aftertouch = c.Aftertouch
+                Aftertouch = c.Aftertouch,
+                Expression = c.Expression
             })
             .ToList();
         return new ExportLayout(composition.Title ?? string.Empty, MetersOf(measures), pieceKeys, voices);
@@ -339,14 +357,17 @@ public static class MidiExporter
     }
 
     /// <summary>
-    /// Writes a voice's levels as mod wheel movements (controller 1), by the rule playback
-    /// follows (D281 tenth amendment): the wheel stands at the level of the note struck
-    /// last among those sounding, the highest of a chord; a note with no curve stands at
-    /// its velocity; and the wheel stays where it is while nothing sounds. An event is
-    /// written only where the value changes.
+    /// Writes a voice's levels as movements of one controller of the whole channel, the mod
+    /// wheel (controller 1, D281 tenth amendment) or Expression (controller 11, fourteenth
+    /// amendment), by the rule playback follows: the controller stands at the level of the
+    /// note struck last among those sounding, the highest of a chord; a note with no curve
+    /// stands at its velocity; and the controller stays where it is while nothing sounds.
+    /// <paramref name="valueOf"/> turns a level into the value written. An event is written
+    /// only where the value changes.
     /// </summary>
-    private static void WriteModWheel(
-        MidiEventCollection collection, int track, IReadOnlyList<ExportNote> notes, ChannelAftertouch aftertouch)
+    private static void WriteChannelLevels(
+        MidiEventCollection collection, int track, IReadOnlyList<ExportNote> notes,
+        MidiController controller, Func<int, int> valueOf)
     {
         var inOrder = notes
             .Where(n => n.DurationChronons > 0)
@@ -375,11 +396,11 @@ public static class MidiExporter
             ulong step = HasCurve(note) ? CurveSampleChronons : until - from;
             for (ulong at = from; at < until; at += step)
             {
-                int value = aftertouch.ModWheelValueOf(LevelAt(note, at - note.AbsoluteStartChronons));
+                int value = valueOf(LevelAt(note, at - note.AbsoluteStartChronons));
                 if (value == last) continue;
                 last = value;
                 collection.AddEvent(
-                    new ControlChangeEvent(ChrononToTick(at), Math.Clamp(note.Channel, 1, 16), MidiController.Modulation, value),
+                    new ControlChangeEvent(ChrononToTick(at), Math.Clamp(note.Channel, 1, 16), controller, value),
                     track);
             }
         }

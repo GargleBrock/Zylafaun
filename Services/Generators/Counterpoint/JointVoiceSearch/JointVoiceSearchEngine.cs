@@ -4889,10 +4889,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // Ruling C192: no minim after two crotchets with which the bar begins after a minim,
             // a longer note or a rest. A kept note keeps its length.
             bool minimRefused = keptCrotchets == 0 && MinimAfterALoneCrotchetPair(slot, col);
+            // Ruling C195 first amendment: in the opening before a given melody a drawn note is a
+            // whole note at the longest.
+            bool longRefused = keptCrotchets == 0 && WholeNoteAtTheLongest(col);
             double total = 0;
             foreach (var (crotchets, tableWeight) in lengths)
             {
-                if (minimRefused && crotchets == 2) continue;
+                if ((minimRefused && crotchets == 2) || (longRefused && crotchets > 4)) continue;
                 double weight = Weighted(crotchets, tableWeight);
                 if (weight > 0 && NoteLengthFits(slot, col, crotchets)) total += weight;
             }
@@ -4932,7 +4935,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             foreach (var (crotchets, tableWeight) in lengths)
             {
                 double weight = Weighted(crotchets, tableWeight);
-                if (weight <= 0 || (minimRefused && crotchets == 2) || !NoteLengthFits(slot, col, crotchets)) continue;
+                if (weight <= 0 || (minimRefused && crotchets == 2) || (longRefused && crotchets > 4) || !NoteLengthFits(slot, col, crotchets)) continue;
                 var marks = ApplyNoteLength(slot, col, crotchets);
                 int detailFrom = refusalDetail?.Count ?? 0;
                 int tapFrom = heldTapDetail?.Count ?? 0;
@@ -14304,7 +14307,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     && (OpeningAndFormsRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
                         ?? HeldDissonanceRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
                         ?? ReturnToAHeldPitchRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
-                        ?? FourCloseRefusal(st, local, col, pitch, placedLen, placedIsPlanned)) is string openingRefusal)
+                        ?? FourCloseRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
+                        ?? TriadByStepRefusal(st, local, col, pitch, placedIsPlanned)
+                        ?? EveryVoiceMovesAtOnceRefusal(st, local, col, pitch, placedIsPlanned)) is string openingRefusal)
                 {
                     Count(openingRefusal);
                     st.ScratchPlacement.Add(new RefusedPitch(pitch, openingRefusal));

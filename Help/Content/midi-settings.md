@@ -63,9 +63,11 @@ MIDI out port 1 and the MIDI in device; it is written to your settings when
 you press OK, and Cancel puts back the devices the dialog opened with.
 
 What goes out: note on/off with velocity, and aftertouch. Aftertouch goes out
-as polyphonic key pressure or as mod wheel movements, whichever is chosen for
-the voice: right-click one of its notes in the piano roll, click **Channel
-Properties**, and choose under **Aftertouch message**. Each staff goes out on the port and MIDI channel its MIDI number
+as polyphonic key pressure, as mod wheel movements or as Expression
+(controller 11) movements, whichever is chosen for the voice: right-click one
+of its notes in the piano roll, click **Channel Properties**, and choose under
+**Aftertouch message**. In the same window, **Expression** sets how loudly the
+voice's instrument plays; it is sent when playback starts. Each staff goes out on the port and MIDI channel its MIDI number
 gives it, as listed above. No program changes are sent — set the receiving
 synth's patches on the synth itself.
 

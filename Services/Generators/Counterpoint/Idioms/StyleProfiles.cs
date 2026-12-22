@@ -923,7 +923,32 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // strike there every time, and at 14 of the 21 the two come the same way and leave the same
         // way. Yes: such a place stands only in that form. Consumer:
         // JointVoiceSearchEngine.CloseClusters.cs. A note a plan or the user fixed is not judged.
-        bool FourPitchesStepByStepNotStruckInParallelRefused = true)  // [CORPUS]
+        bool FourPitchesStepByStepNotStruckInParallelRefused = true,  // [CORPUS]
+        // ── Ruling C196 (2026-12-21), his finding in pieces with a given melody: "a number of these
+        // pieces have parallel triads, several in close proximity." A complete root-position triad
+        // followed a crotchet later by another, every sounding pitch one step away in one direction
+        // as heard (two voices exchange pitches, so no pair makes parallel fifths): per 1,000 bars
+        // Palestrina 4.0, the program 8.4, pieces on a given melody 21.1. Yes: refused where four
+        // voices sound at both chords, and where fewer sound and another such move arrived within the
+        // two bars before. Consumer: JointVoiceSearchEngine.TriadsByStep.cs. A note a plan or the
+        // user fixed is not judged.
+        bool RootPositionTriadsByStepAsHeardRefused = true,  // [CORPUS]
+        // ── Ruling C197 (2026-12-21), his finding in one piece: an E minor triad, a D minor seventh
+        // chord on beat 4, the E minor triad again, every one of the four voices moving at once.
+        // "Never heard that in Palestrina." With four voices sounding, every voice moves to a new
+        // pitch at once on beat 2 or 4 at 17 places in his 49,599 bars (0.34 per 1,000; the program
+        // 4.4, pieces on a given melody 32.9). Yes: refused where four or more voices sound.
+        // Consumer: JointVoiceSearchEngine.MovingAtOnce.cs. A note a plan or the user fixed is not judged.
+        bool EveryVoiceMovingAtOnceOnBeatTwoOrFourRefused = true,  // [CORPUS]
+        // ── Ruling C193 first amendment (2026-12-22), his order to look into one place: the note
+        // names C, D, E, F together (C5, a held E4, F4, D4), three voices striking, the C in
+        // another octave so that the rule on four pitches saw nothing. Four note names step by
+        // step, three of the pitches next to each other and the fourth in another octave, stand at
+        // 84 crotchets of his 49,599 bars (1.69 per 1,000; pieces on a given melody 5.26); exactly
+        // two voices strike at 81 of them, three at 2. Yes: at such a place no more than two
+        // voices strike. Consumer: JointVoiceSearchEngine.CloseClusters.cs. A note a plan or the
+        // user fixed is not judged.
+        bool FourNoteNamesStepByStepStruckByThreeVoicesRefused = true)  // [CORPUS]
     {
         /// <summary>The same style without its rules for a piece's opening (ruling C190), for a
         /// passage that follows other music.</summary>

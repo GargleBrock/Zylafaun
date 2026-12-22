@@ -269,6 +269,69 @@ public class CantusTrunkTests
         });
     }
 
+    /// <summary>
+    /// D509 first amendment (his order 2026-12-22): a note chosen in the piano roll or the
+    /// Notation lights its node yellow and every node from it to the root, with the lines
+    /// joining them, in the path's colour, across the voice's branch, the Cantus and the root
+    /// alike; nothing else takes that colour, and a click in the Navigator ends it.
+    /// </summary>
+    [Fact]
+    public void A_note_chosen_lights_its_path_to_the_root()
+    {
+        RunOnStaThread(() =>
+        {
+            EnsureApplicationResources();
+            var root = CutPiece();
+            var cantus = CantusTrunk.Of(root)!;
+            var soprano = Voice(root, "Soprano");
+            var alto = Voice(root, "Alto");
+
+            var navigator = new DeepStructureControl();
+            var window = new Window
+            {
+                Left = -4000, Top = -4000, Width = 1100, Height = 650,
+                ShowActivated = false, ShowInTaskbar = false, Content = navigator
+            };
+            window.Show();
+            try
+            {
+                Pump();
+                navigator.TreeRoot = new CompositionFormTreeRoot("Cut piece", root);
+                Pump();
+
+                Assert.True(navigator.SelectLeafAtTime((ulong)(5 * W), "Soprano"));
+                Pump();
+                WritePictureWhenAsked(navigator, "path-to-root");
+                var leaf = soprano.Children[1].Children[1];
+                Assert.Same(leaf, navigator.HighlightedNode);
+                var path = new[] { soprano.Children[1], soprano, cantus, root };
+                Assert.Equal(path.Select(n => n.Id).OrderBy(id => id), navigator.PathToRootNodes.Select(n => n.Id).OrderBy(id => id));
+
+                var boxes = navigator.RenderedBoxes().ToDictionary(b => b.Node);
+                Assert.Equal(System.Windows.Media.Colors.Yellow, boxes[leaf].Color);
+                var onPath = boxes.Values.Where(b => b.Color == DeepStructureControl.PathToRootColor).ToList();
+                Assert.Equal(path.Select(n => n.Id).OrderBy(id => id), onPath.Select(b => b.Node.Id).OrderBy(id => id));
+                Assert.All(onPath, b => Assert.False(b.InTranslucentLayer));
+                Assert.All(onPath.Where(b => !b.IsSphere), b => Assert.Equal(1.0, b.LabelOpacity));
+                Assert.Equal(4, navigator.RenderedRodColors().Count(c => c == DeepStructureControl.PathToRootColor));
+
+                // Another note: the path moves with it.
+                Assert.True(navigator.SelectLeafAtTime((ulong)(7 * W), "Alto"));
+                Pump();
+                Assert.Contains(alto, navigator.PathToRootNodes);
+                Assert.DoesNotContain(soprano, navigator.PathToRootNodes);
+
+                // A node chosen in the Navigator itself lights no path.
+                navigator.ClickNode(soprano.Children[0], multi: false, isolate: false);
+                Pump();
+                Assert.Empty(navigator.PathToRootNodes);
+                Assert.DoesNotContain(navigator.RenderedBoxes(), b => b.Color == DeepStructureControl.PathToRootColor);
+                Assert.DoesNotContain(navigator.RenderedRodColors(), c => c == DeepStructureControl.PathToRootColor);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     /// <summary>Not a check: with ZZ_NAVIGATOR_PIECE naming a saved piece, draws its tree (see WritePictureWhenAsked).</summary>
     [Fact]
     public void Draws_a_saved_piece_when_asked()
@@ -291,6 +354,13 @@ public class CantusTrunkTests
                 navigator.TreeRoot = root;
                 Pump();
                 WritePictureWhenAsked(navigator, "piece");
+                if (navigator.SelectLeafAtTime(root.RootNode.Length / 3, "Alto"))
+                {
+                    Pump();
+                    WritePictureWhenAsked(navigator, "piece-note-chosen");
+                    navigator.ShowWholeTree();
+                    Pump();
+                }
                 var sections = CantusTrunk.SectionsOf(root.RootNode);
                 if (sections.Count > 2)
                 {

@@ -170,6 +170,9 @@ namespace Zylafaun.Tests
         private sealed class OutsideSink : EngineSink, IExternalNoteSink
         {
             public void ModWheel(int channel, int value) => Add($"wheel {channel} {value}");
+
+            // Sent at every start; ChannelExpressionTests covers it.
+            public void Expression(int channel, int value) { }
         }
 
         // Half a millisecond a tick. Stopped at `stopAfterTick` when it is given, with notes

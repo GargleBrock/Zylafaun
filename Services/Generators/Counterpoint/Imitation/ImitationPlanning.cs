@@ -992,6 +992,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             for (int p = 0; p < phraseCount; p++)
             {
                 OwnRhythmInForce = false;
+                OpeningJudgesEveryTone = false;
                 if (!TryPrepare(p, out int gFirst, out int gLast,
                     out bool breath, out bool elide, out var subject))
                     continue;
@@ -1167,6 +1168,67 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 if (layoutPoint >= 0 && layoutPoint < pointLayout!.VoicesStating.Count
                     && pointLayout.VoicesStating[layoutPoint] > 0)
                     voicesStating = Math.Min(pointOrder.Count, pointLayout.VoicesStating[layoutPoint]);
+                // Ruling C195 (2026-12-20, his "use that voice, moving slowly, as a preparation
+                // for something ... as other voices come in"; then "yes, build the opening that
+                // way"): where bars stand empty before a given melody, the piece's first point
+                // is an opening as Palestrina's are. Every generated voice states the subject,
+                // the first alone, the second a fifth away after one bar or two, the third later
+                // (never later than two bars before the melody, nor more than four bars after
+                // the second); the melody's own entry follows them.
+                int[]? openingBars = null;
+                if (BarsBeforeTheGivenMelody >= LeastBarsOfAnOpening && gFirst == 0 && plans.Count == 0
+                    && !cantusSounds && !elide)
+                {
+                    int lead = BarsBeforeTheGivenMelody;
+                    // The bars a slow statement fills.
+                    int statementBars = Math.Max(1, (headRhythm.Take(subject.Count).Sum() + 3) / 4);
+                    voicesStating = pointOrder.Count;
+                    // Which voice begins, and how far apart the entries stand, are tried in
+                    // turn: the first order and distances at which every voice can state the
+                    // whole subject, each of its tones consonant with the tones the voices
+                    // before it state at the same time; where none can, the one that keeps the
+                    // most tones. The orders: from the highest voice down, from the lowest up.
+                    // The distances: the second voice one bar after the first, then two, then
+                    // three; the last voice as late as still ends before the melody enters,
+                    // then earlier, then later.
+                    OpeningJudgesEveryTone = true;
+                    var downward = pointOrder.ToList();
+                    var upward = pointOrder.AsEnumerable().Reverse().ToList();
+                    List<int>? bestOrder = null; int[]? bestBars = null; int bestTones = -1;
+                    foreach (var order in new[] { downward, upward })
+                        for (int second = 1; second <= Math.Min(3, lead - 1); second++)
+                        {
+                            int latest = Math.Max(second + 1, lead - statementBars);
+                            var thirds = new List<int> { latest };
+                            for (int b = latest - 1; b > second; b--) thirds.Add(b);
+                            for (int b = latest + 1; b < lead; b++) thirds.Add(b);
+                            foreach (int third in order.Count > 2 ? thirds : new List<int> { second })
+                            {
+                                int[] bars = Enumerable.Range(0, order.Count)
+                                    .Select(i => i == 0 ? 0 : i == 1 ? second : third + (i - 2)).ToArray();
+                                var stated = new List<(long Start, long End, int Pitch)>();
+                                int tones = 0;
+                                for (int i = 0; i < order.Count; i++)
+                                {
+                                    var trial = BuildEntry(
+                                        cf, freeSlots[order[i]], order[i], subject, headRhythm, scale, gFirst, gLastExt,
+                                        gFirst + bars[i], leads: false, cantusSounds, stated,
+                                        preferredInterval: i == 1 ? 7 : 0, cantusSideFree: cantusSideFree);
+                                    if (trial is null) continue;
+                                    tones += trial.Pins.Count;
+                                    AddPinSpans(trial, cf, stated);
+                                }
+                                if (tones > bestTones) { bestTones = tones; bestOrder = order; bestBars = bars; }
+                            }
+                        }
+                    if (bestOrder is not null)
+                    {
+                        pointOrder.Clear();
+                        pointOrder.AddRange(bestOrder);
+                        openingBars = bestBars;
+                    }
+                    else OpeningJudgesEveryTone = false;
+                }
                 // Stage 2 cross-entry verification: the spans of every tone the
                 // ACCEPTED entries of this point have pinned so far, so a later
                 // entry's strong tones can be checked against what will sound.
@@ -1217,7 +1279,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     // at a delay. Stage 2 (no chant statement): the leader
                     // makes the first statement at the phrase start itself.
                     int entryGiven;
-                    if (leads || (i == 0 && !cantusSounds))
+                    // Ruling C195: before a given melody the voices come in one after another,
+                    // the first alone, each at its own bar (OpeningEntryBars).
+                    if (openingBars is not null)
+                    {
+                        entryGiven = gFirst + openingBars[Math.Min(i, openingBars.Length - 1)];
+                        lastFollowerEntry = entryGiven;
+                    }
+                    else if (leads || (i == 0 && !cantusSounds))
                         entryGiven = gFirst;
                     else
                     {
@@ -1308,7 +1377,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         cf, freeSlots[slot], slot, subject, headRhythm, scale, gFirst, gLastExt,
                         entryGiven, leads,
                         cantusSounds, earlierPins,
-                        preferredInterval: design.EntryIntervalSemitones,
+                        // C195: the opening's second voice answers at the fifth.
+                        preferredInterval: openingBars is not null ? (i == 1 ? 7 : 0) : design.EntryIntervalSemitones,
                         elide: elidesHere,
                         elideAgainst: elidesHere
                             ? ClosePitchOf(cadencePlans?.FirstOrDefault(c => c.Phrase == p - 1), slot)
@@ -1399,6 +1469,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     }
             }
             OwnRhythmInForce = false;
+            OpeningJudgesEveryTone = false;
             return plans;
         }
 
@@ -1710,7 +1781,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     int iv = Math.Abs(t - chant) % 12;
                     if (iv is not (0 or 3 or 4 or 7 or 8 or 9)) return i;
                 }
-                else if (pos.Strong && earlierPins.Count > 0)
+                // C195: in an opening every tone is judged against the tones stated before it, not the strong ones alone.
+                else if ((pos.Strong || OpeningJudgesEveryTone) && earlierPins.Count > 0)
                 {
                     var (spanStart, spanEnd) = layout.SpanOf(i - preCount, cf);
                     foreach (var (ps, pe, pp) in earlierPins)
@@ -1837,6 +1909,49 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// phrase of the plan's line, its subject's own note lengths in quarter notes (null
         /// where the phrase has none). Set by the technique that cuts the plan from a melody.</summary>
         [ThreadStatic] internal static IReadOnlyList<int[]?>? OwnSubjectRhythms;
+
+        /// <summary>Ruling C195, per thread; 0 in every other case: the whole bars that stand
+        /// empty before the given melody's first note in the span the agent is applied over.
+        /// At <see cref="LeastBarsOfAnOpening"/> or more the piece's first point is laid as an
+        /// opening (see <see cref="Plan"/>).</summary>
+        [ThreadStatic] internal static int BarsBeforeTheGivenMelody;
+
+        // C195: true while the piece's first point is laid as an opening.
+        [ThreadStatic] private static bool OpeningJudgesEveryTone;
+
+        /// <summary>The fewest empty bars before a given melody that are laid as an opening.</summary>
+        internal const int LeastBarsOfAnOpening = 3;
+        /// <summary>Ruling C195 third amendment: the measures an opening needs beyond its slow statement.</summary>
+        internal const int BarsOfAnOpeningBeyondItsStatement = 2;
+
+        /// <summary>Ruling C195: the subject's SLOW form for an opening: its own note lengths (in
+        /// quarter notes) multiplied by four, or else by two, where every note then still fits
+        /// in a bar and the bars are ones a statement can be written in; the lengths as they
+        /// are where neither does (a subject that already begins with a whole note stays).</summary>
+        internal static int[] SlowFormOf(int[] quarters)
+        {
+            if (quarters.Length == 0 || quarters[0] >= 4) return quarters;
+            foreach (int factor in new[] { 4, 2 })
+            {
+                var slow = quarters.Select(q => q * factor).ToArray();
+                if (slow.Any(q => q <= 0 || q > 4)) continue;
+                var inBar = new List<int>();
+                int filled = 0;
+                bool writable = true;
+                foreach (int q in slow)
+                {
+                    if (filled + q > 4) { writable = false; break; }
+                    inBar.Add(q);
+                    filled += q;
+                    if (filled < 4) continue;
+                    if (BarShapeOf(inBar, whole: true) is null) { writable = false; break; }
+                    inBar.Clear();
+                    filled = 0;
+                }
+                if (writable && (inBar.Count == 0 || BarShapeOf(inBar, whole: false) is not null)) return slow;
+            }
+            return quarters;
+        }
 
         // The bar shapes a statement in the melody's own rhythm is written with: each note's
         // start and length in quarters of a bar of four.

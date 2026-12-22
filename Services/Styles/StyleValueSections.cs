@@ -162,6 +162,7 @@ namespace Zylafaun.Services.Styles
                 {
                     "ReturnToAPitchAnotherVoiceHoldsRefused",
                     "FourPitchesStepByStepNotStruckInParallelRefused",
+                    "FourNoteNamesStepByStepStruckByThreeVoicesRefused",
                 }),
                 ("Against the given melody", new[]
                 {
@@ -171,7 +172,8 @@ namespace Zylafaun.Services.Styles
                 ("Parallel fifths and octaves", new[]
                 {
                     "ParallelFifthsAndOctavesOnlyAsTheLastChoice", "ParallelFifthsAndOctavesRefusedUnderNoteByNote",
-                    "LowestTwoVoicesMayMoveInOctavesFromVoices",
+                    "LowestTwoVoicesMayMoveInOctavesFromVoices", "RootPositionTriadsByStepAsHeardRefused",
+                    "EveryVoiceMovingAtOnceOnBeatTwoOrFourRefused",
                 }),
                 ("Degrees with two forms", new[]
                 {

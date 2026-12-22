@@ -213,7 +213,7 @@ namespace Zylafaun.Views
         private Diagnostics.PlaybackFrameBreakdown? _frameBreakdown;   // what the UI thread did between frames (2026-12-08)
         private double _perfWorstScrollMs, _perfWorstPlayheadMs;      // the slowest handler run, split: scroll and read-outs / playhead and cursor
 
-        private class PlaybackNote { public int Pitch { get; init; } public int Channel { get; init; } public long Start { get; init; } public long End { get; init; } public int Velocity { get; init; } public ProgenitorLink? ProgenitorLink { get; init; } public Services.Playback.AftertouchCurveSnapshot? Curve { get; init; } public ChannelAftertouch Aftertouch { get; init; } = ChannelAftertouch.Default; }
+        private class PlaybackNote { public int Pitch { get; init; } public int Channel { get; init; } public long Start { get; init; } public long End { get; init; } public int Velocity { get; init; } public ProgenitorLink? ProgenitorLink { get; init; } public Services.Playback.AftertouchCurveSnapshot? Curve { get; init; } public ChannelAftertouch Aftertouch { get; init; } = ChannelAftertouch.Default; public int Expression { get; init; } = ChannelMetadata.FullExpression; }
 
         /// <summary>SoundfontPlayer obtained from the ViewModel (shared app-level instance).</summary>
         private SoundfontPlayer? SfPlayer => VM?.SoundfontPlayer;
@@ -5105,7 +5105,11 @@ namespace Zylafaun.Views
                     // How the note's channel sends its aftertouch over MIDI out (D281 tenth
                     // amendment). An asset workspace's channels have no such setting.
                     Aftertouch = (workspace ? null : _composition?.GetChannelMetadata(note.Channel)?.Aftertouch)
-                        ?? ChannelAftertouch.Default
+                        ?? ChannelAftertouch.Default,
+                    // The channel's Expression, controller 11, sent over MIDI out at the start
+                    // (D281 thirteenth amendment).
+                    Expression = (workspace ? null : _composition?.GetChannelMetadata(note.Channel)?.Expression)
+                        ?? ChannelMetadata.FullExpression
                 });
             }
             _playbackNotes.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Pitch.CompareTo(b.Pitch));
@@ -6286,7 +6290,8 @@ namespace Zylafaun.Views
             for (int i = 0; i < _playbackNotes.Count; i++)
             {
                 var n = _playbackNotes[i];
-                events[i] = new Services.Playback.PlaybackNoteScheduler.NoteEvent(n.Pitch, n.Channel, n.Velocity, n.Start, n.End, n.Curve, n.Aftertouch);
+                events[i] = new Services.Playback.PlaybackNoteScheduler.NoteEvent(n.Pitch, n.Channel, n.Velocity, n.Start, n.End, n.Curve, n.Aftertouch,
+                    expression: n.Expression);
             }
 
             long end;

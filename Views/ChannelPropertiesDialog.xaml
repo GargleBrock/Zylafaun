@@ -38,13 +38,15 @@
 
     <Separator Margin="0,0,0,8" Background="#FF444444" />
 
-    <!-- Polyphony, then how the channel's aftertouch is sent over MIDI (D281 tenth amendment). -->
+    <!-- Polyphony, then how the channel's aftertouch is sent over MIDI (D281 tenth amendment),
+         then its Expression (D281 thirteenth amendment). -->
     <Grid>
      <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto" />
       <ColumnDefinition Width="*" />
      </Grid.ColumnDefinitions>
      <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -69,7 +71,7 @@
       Width="120" Height="22" HorizontalAlignment="Left" Margin="0,8,0,2"
       SelectionChanged="AftertouchMessageList_SelectionChanged"
       help:HelpCard.Title="Aftertouch message"
-      help:HelpCard.Text="The MIDI message this channel's aftertouch is sent as, over MIDI out and in an exported MIDI file. The soundfonts are not affected.&#10;&#10;**Key pressure**&#10;  Each held key has its own level.&#10;**Mod wheel**&#10;  For an instrument whose loudness follows the mod wheel. The channel has one level at a time: that of the note struck last. A note with no aftertouch drawn has the level of its velocity." />
+      help:HelpCard.Text="The MIDI message this channel's aftertouch is sent as, over MIDI out and in an exported MIDI file. The soundfonts are not affected.&#10;&#10;**Key pressure**&#10;  Each held key has its own level.&#10;**Mod wheel**&#10;  For an instrument whose dynamics follow the mod wheel.&#10;**Expression**&#10;  Controller 11, the loudness alone. The velocity sets where a note starts, its aftertouch where it goes after.&#10;&#10;With Mod wheel or Expression the channel has one level at a time: that of the note struck last. A note with no aftertouch drawn has the level of its velocity." />
 
      <TextBlock Grid.Row="2" Grid.Column="0" Text="Highest mod wheel value:"
       FontFamily="Consolas" FontSize="12"
@@ -86,6 +88,26 @@
        help:HelpCard.Title="Highest mod wheel value"
        help:HelpCard.Text="The mod wheel value sent for the highest level, 127. Lower levels are sent in proportion: at 64, the level 127 is sent as 64 and the level 80 as 40.&#10;&#10;Lower it when the instrument sings or plays too loudly." />
       <TextBlock Grid.Column="1" x:Name="HighestModWheelValueText" MinWidth="28"
+       FontFamily="Consolas" FontSize="12" Foreground="#FFEEEEEE"
+       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+     </Grid>
+
+     <!-- Controller 11, the loudness alone (D281 thirteenth amendment). -->
+     <TextBlock Grid.Row="3" Grid.Column="0" Text="Expression:"
+      FontFamily="Consolas" FontSize="12"
+      Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,6,8,2" />
+     <Grid Grid.Row="3" Grid.Column="1" Margin="0,6,0,2">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="*" />
+       <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <controls:ZySlider Grid.Column="0" x:Name="ExpressionSlider"
+       Minimum="1" Maximum="127" SmallChange="1" LargeChange="10"
+       TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+       Slider.ValueChanged="ExpressionSlider_ValueChanged"
+       help:HelpCard.Title="Expression"
+       help:HelpCard.Text="How loudly this channel's instrument plays, sent over MIDI out as controller 11 and written in an exported MIDI file. 127 is full. The soundfonts are not affected.&#10;&#10;With Aftertouch message set to Expression, this is the value sent for the highest level, 127; lower levels are sent in proportion." />
+      <TextBlock Grid.Column="1" x:Name="ExpressionText" MinWidth="28"
        FontFamily="Consolas" FontSize="12" Foreground="#FFEEEEEE"
        TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
      </Grid>

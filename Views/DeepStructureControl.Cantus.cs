@@ -98,11 +98,13 @@ namespace Zylafaun.Views
         /// <summary>True for a node of another branch than the selected node's, which fades (the
         /// Transp slider), unless the selection lights it.</summary>
         private bool FadesBesideSelectedBranch(DeepStructureNode node) =>
-            _selectedNode is { } selected && node.BranchIndex != selected.BranchIndex && !IsMadeWithSelection(node);
+            _selectedNode is { } selected && node.BranchIndex != selected.BranchIndex && !IsMadeWithSelection(node)
+            && !IsOnLitPath(node);   // D509 first amendment: the path to the root never fades
 
         /// <summary>A node's box colour while nothing points at it: faded beside the selected
-        /// branch, yellow when selected, lit when made from the selection or the selection from
-        /// it, else the Cantus's colour or the plain grey.</summary>
+        /// branch, yellow when selected, the path's colour between a chosen note's node and the
+        /// root, lit when made from the selection or the selection from it, else the Cantus's
+        /// colour or the plain grey.</summary>
         private Color RestingBoxColor(DeepStructureNode node, bool isSelected)
         {
             if (FadesBesideSelectedBranch(node))
@@ -114,6 +116,7 @@ namespace Zylafaun.Views
                 return Color.FromArgb(alpha, faded.R, faded.G, faded.B);
             }
             if (isSelected) return Colors.Yellow;
+            if (IsOnLitPath(node)) return PathToRootColor;
             if (IsMadeWithSelection(node)) return MadeWithSelectionColor;
             return _cantusLine.Contains(node) ? CantusBoxColor : Color.FromRgb(80, 80, 80);
         }

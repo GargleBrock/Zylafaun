@@ -148,6 +148,9 @@ note's start, in the branch of that note's voice. During playback, with the pian
 roll's tree-link button on, the highlight moves leaf to leaf in the voice last chosen.
 The view is not moved.
 
+The leaf stands in yellow, and every node from it to the root, with the lines joining
+them, stands in amber. A click in the Navigator ends the amber path.
+
 **Each voice's branch is named after its staff** (Soprano, Alto, Tenor, Bass, or the
 staff's own name in your score). Its role, shown under Contents, says what the voice
 is: a free voice, the Cantus where it sounds, or a fixed voice, one that stood in the

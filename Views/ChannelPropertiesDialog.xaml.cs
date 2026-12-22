@@ -9,8 +9,8 @@ namespace Zylafaun.Views
 {
     /// <summary>
     /// One channel's properties: its number in the channel's colour, its name (editable), the
-    /// Monophonic setting, and the MIDI message its aftertouch is sent as (D281 tenth
-    /// amendment). Nothing is written until OK or the green check; Cancel and the red X close
+    /// Monophonic setting, the MIDI message its aftertouch is sent as (D281 tenth and
+    /// fourteenth amendments), and its Expression (D281 thirteenth amendment). Nothing is written until OK or the green check; Cancel and the red X close
     /// without writing (his orders 2026-10-26 and 2026-10-27).
     /// </summary>
     public partial class ChannelPropertiesDialog : DialogLiteWindow
@@ -32,10 +32,18 @@ namespace Zylafaun.Views
         {
             AftertouchMessageList.Items.Add(new DropListEntry(AftertouchMessage.KeyPressure, "Key pressure"));
             AftertouchMessageList.Items.Add(new DropListEntry(AftertouchMessage.ModWheel, "Mod wheel"));
+            AftertouchMessageList.Items.Add(new DropListEntry(AftertouchMessage.Expression, "Expression"));
             var aftertouch = _metadata?.Aftertouch ?? ChannelAftertouch.Default;
             HighestModWheelValueSlider.Value = aftertouch.HighestModWheelValue;
-            AftertouchMessageList.SelectedIndex = aftertouch.Message == AftertouchMessage.ModWheel ? 1 : 0;
+            AftertouchMessageList.SelectedIndex = aftertouch.Message switch
+            {
+                AftertouchMessage.ModWheel => 1,
+                AftertouchMessage.Expression => 2,
+                _ => 0
+            };
             ShowHighestModWheelValue();
+            ExpressionSlider.Value = _metadata?.Expression ?? ChannelMetadata.FullExpression;
+            ShowExpression();
 
             ChannelNumberRun.Text = _channelIndex.ToString();
             var numberBrush = new SolidColorBrush(NoteChannelColors.FillColor(_channelIndex));
@@ -89,6 +97,23 @@ namespace Zylafaun.Views
             HighestModWheelValueText.Opacity = usable ? 1.0 : 0.4;
         }
 
+        /// <summary>The Expression the window shows, whether or not it has been written.</summary>
+        private int ShownExpression => (int)System.Math.Round(ExpressionSlider.Value);
+
+        private void ExpressionSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+            => ShowExpression();
+
+        /// <summary>The Expression slider's number beside it.</summary>
+        private void ShowExpression()
+        {
+            // Raised while the window is still being read from its XAML.
+            if (ExpressionText == null || ExpressionSlider == null) return;
+            ExpressionText.Text = ShownExpression.ToString();
+            bool usable = _metadata != null;
+            ExpressionSlider.IsEnabled = usable;
+            ExpressionText.Opacity = usable ? 1.0 : 0.4;
+        }
+
         /// <summary>
         /// Writes what the dialog shows. An emptied name box leaves the name as it was.
         /// </summary>
@@ -107,6 +132,10 @@ namespace Zylafaun.Views
             var aftertouch = ShownAftertouch;
             if (_composition == null || !_composition.SetChannelAftertouch(_channelIndex, aftertouch))
                 _metadata.Aftertouch = aftertouch;
+
+            int expression = ShownExpression;
+            if (_composition == null || !_composition.SetChannelExpression(_channelIndex, expression))
+                _metadata.Expression = expression;
         }
 
         protected override void Accept()

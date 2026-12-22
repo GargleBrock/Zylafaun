@@ -88,6 +88,9 @@ namespace Zylafaun.Tests
         private sealed class OutsideSink : EngineSink, IExternalNoteSink
         {
             public void ModWheel(int channel, int value) => Add($"wheel {channel} {value}");
+
+            // Sent at every start; not what these tests are about (ChannelExpressionTests).
+            public void Expression(int channel, int value) { }
         }
 
         // A tick is a chronon here and half a millisecond long, so a note lasts as many
@@ -265,7 +268,7 @@ namespace Zylafaun.Tests
                 try
                 {
                     Assert.Equal("Key pressure", List(dlg).SelectedItem.ToString());
-                    Assert.Equal(new[] { "Key pressure", "Mod wheel" }, List(dlg).Items.Cast<object>().Select(i => i.ToString()));
+                    Assert.Equal(new[] { "Key pressure", "Mod wheel", "Expression" }, List(dlg).Items.Cast<object>().Select(i => i.ToString()));
                     Assert.False(Highest(dlg).IsEnabled);
                     List(dlg).SelectedIndex = 1;
                     Assert.True(Highest(dlg).IsEnabled);

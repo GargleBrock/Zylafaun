@@ -282,6 +282,9 @@ namespace Zylafaun.Services.Midi
         public void ModWheel(int channel, int value)
             => Send(channel, 0xB0, 1, Math.Clamp(value, 0, 127));
 
+        public void Expression(int channel, int value)
+            => Send(channel, 0xB0, 11, Math.Clamp(value, 0, 127));
+
         /// <summary>
         /// Silences every note on every MIDI channel of every open port
         /// (controller 123, All Notes Off) — the safety net for a stop that

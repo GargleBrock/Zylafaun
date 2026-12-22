@@ -31,11 +31,12 @@ namespace Zylafaun.Services.Playback
         internal readonly struct NoteEvent
         {
             public NoteEvent(int pitch, int channel, int velocity, long start, long end, AftertouchCurveSnapshot? curve = null,
-                ChannelAftertouch? aftertouch = null, int? midiOutChannel = null)
+                ChannelAftertouch? aftertouch = null, int? midiOutChannel = null, int? expression = null)
             {
                 Pitch = pitch; Channel = channel; Velocity = velocity; Start = start; End = end; Curve = curve;
                 Aftertouch = aftertouch ?? ChannelAftertouch.Default;
                 MidiOutChannel = midiOutChannel ?? channel;
+                Expression = Math.Clamp(expression ?? ChannelMetadata.FullExpression, 1, ChannelMetadata.FullExpression);
             }
             public int Pitch { get; }
 
@@ -67,6 +68,15 @@ namespace Zylafaun.Services.Playback
             /// </summary>
             public ChannelAftertouch Aftertouch { get; }
 
+            /// <summary>
+            /// The Expression, controller 11, of the note's channel, 1 to 127, sent to a
+            /// destination outside the program when playback starts (D281 thirteenth
+            /// amendment). When the channel sends its aftertouch as Expression, it is also the
+            /// value sent for the level 127, and the note's level goes out in proportion to it
+            /// (D281 fourteenth amendment). The soundfont engine does not read it.
+            /// </summary>
+            public int Expression { get; }
+
             /// <summary>The level (0 to 127) the note stands at: its curve's, or its velocity when it has none.</summary>
             public int LevelAt(ulong offsetChronons) => Curve?.LevelAt(offsetChronons) ?? Velocity;
         }
@@ -74,14 +84,19 @@ namespace Zylafaun.Services.Playback
         /// <summary>
         /// Passes each note of <paramref name="notes"/> that its own instrument does not have to
         /// an instrument that does (D281 twelfth amendment). Only the channel it has over MIDI
-        /// out changes. A passed note takes the aftertouch setting of the channel it goes to,
-        /// when a voice of the piece sounds there: the setting fits the instrument that sounds
-        /// the note.
+        /// out changes. A passed note takes the aftertouch setting and the Expression of the
+        /// channel it goes to, when a voice of the piece sounds there: they fit the instrument
+        /// that sounds the note.
         /// </summary>
         internal static void PassOutOfRangeNotes(NoteEvent[] notes, Midi.OutOfRangeNotePassing passing)
         {
             var aftertouchOf = new Dictionary<int, ChannelAftertouch>();
-            foreach (var n in notes) aftertouchOf.TryAdd(n.Channel, n.Aftertouch);
+            var expressionOf = new Dictionary<int, int>();
+            foreach (var n in notes)
+            {
+                aftertouchOf.TryAdd(n.Channel, n.Aftertouch);
+                expressionOf.TryAdd(n.Channel, n.Expression);
+            }
 
             for (int i = 0; i < notes.Length; i++)
             {
@@ -89,7 +104,8 @@ namespace Zylafaun.Services.Playback
                 int to = passing.ChannelFor(n.Channel, n.Pitch);
                 if (to == n.Channel) continue;
                 notes[i] = new NoteEvent(n.Pitch, n.Channel, n.Velocity, n.Start, n.End, n.Curve,
-                    aftertouchOf.GetValueOrDefault(to, n.Aftertouch), to);
+                    aftertouchOf.GetValueOrDefault(to, n.Aftertouch), to,
+                    expressionOf.GetValueOrDefault(to, n.Expression));
             }
         }
 
@@ -136,6 +152,53 @@ namespace Zylafaun.Services.Playback
         }
 
         /// <summary>
+        /// Moves the Expression, controller 11, of a sounding channel on the destinations
+        /// outside the program, when the value differs from the one last sent there by a note
+        /// (D281 fourteenth amendment).
+        /// </summary>
+        private void SendExpressionLevel(int[] sent, int channel, int value)
+        {
+            int ch = Math.Clamp(channel, 0, Midi.MidiChannelRouting.SoundingChannelCount - 1);
+            if (sent[ch] == value) return;
+            sent[ch] = value;
+            foreach (var sink in _externalSinks) { try { sink.Expression(ch, value); } catch { } }
+        }
+
+        /// <summary>
+        /// Sends a note's level as the controller its channel takes it as, when that is one
+        /// value for the whole channel: the mod wheel, in proportion to the channel's highest
+        /// mod wheel value (D281 tenth amendment); or Expression, in proportion to the
+        /// channel's Expression (D281 fourteenth amendment). Key pressure is sent elsewhere.
+        /// </summary>
+        private void SendChannelLevel(in NoteEvent n, int level, int[] sentModWheel, int[] sentExpression)
+        {
+            if (n.Aftertouch.Message == AftertouchMessage.ModWheel)
+                SendModWheel(sentModWheel, n.MidiOutChannel, n.Aftertouch.ModWheelValueOf(level));
+            else if (n.Aftertouch.Message == AftertouchMessage.Expression)
+                SendExpressionLevel(sentExpression, n.MidiOutChannel, ChannelAftertouch.InProportion(level, n.Expression));
+        }
+
+        /// <summary>
+        /// Sends each channel the piece's notes go to outside the program the Expression,
+        /// controller 11, of its voice, before any note (D281 thirteenth amendment). It is
+        /// sent at every start, so a value left there by another piece, or set by hand on the
+        /// instrument, does not stay. Where two voices share a channel, the value of the one
+        /// whose note comes first is sent. <paramref name="sentExpression"/> records it, so a
+        /// note that sends its level as Expression and stands at that value sends nothing more.
+        /// </summary>
+        private void SendExpressions(int[] sentExpression)
+        {
+            var sent = new HashSet<int>();
+            foreach (var n in _notes)
+            {
+                int ch = Math.Clamp(n.MidiOutChannel, 0, Midi.MidiChannelRouting.SoundingChannelCount - 1);
+                if (!sent.Add(ch)) continue;
+                sentExpression[ch] = n.Expression;
+                foreach (var sink in _externalSinks) { try { sink.Expression(ch, n.Expression); } catch { } }
+            }
+        }
+
+        /// <summary>
         /// Strikes a note on the soundfont engine. Every note-on states the pressure its
         /// key is to sound at, which is what stops a finished curve from quietly
         /// attenuating the next note to land on the same key. <see cref="SendPressure"/>
@@ -165,7 +228,7 @@ namespace Zylafaun.Services.Playback
         /// Strikes a note on the destinations outside the program, at its own velocity
         /// (D136 second amendment; D281 tenth amendment).
         /// </summary>
-        private void StrikeOutside(in NoteEvent n, int[] sentPressure, int[] sentModWheel)
+        private void StrikeOutside(in NoteEvent n, int[] sentPressure, int[] sentModWheel, int[] sentExpression)
         {
             if (_externalSinks.Length == 0) return;
 
@@ -176,11 +239,11 @@ namespace Zylafaun.Services.Playback
             if (!pressed)
                 SendPressure(_externalSinks, sentPressure, n.MidiOutChannel, n.Pitch, 0);
 
-            // The wheel goes BEFORE the note, so the note begins at its level. Every note
-            // of such a channel states it, a curve or none: an instrument that takes its
-            // loudness from the wheel has no other way to be told the note's level.
-            if (n.Aftertouch.Message == AftertouchMessage.ModWheel)
-                SendModWheel(sentModWheel, n.MidiOutChannel, n.Aftertouch.ModWheelValueOf(n.LevelAt(0)));
+            // The wheel or the Expression goes BEFORE the note, so the note begins at its
+            // level. Every note of such a channel states it, a curve or none: an instrument
+            // that takes its loudness from that controller has no other way to be told the
+            // note's level, which a note with no curve has from its velocity.
+            SendChannelLevel(n, n.LevelAt(0), sentModWheel, sentExpression);
 
             foreach (var sink in _externalSinks) { try { sink.NoteOn(n.MidiOutChannel, n.Pitch, n.Velocity); } catch { } }
 
@@ -219,15 +282,17 @@ namespace Zylafaun.Services.Playback
 
         /// <summary>
         /// True when the note at <paramref name="index"/> is the one its sounding channel's
-        /// mod wheel follows: the note struck last among those still sounding there. A
-        /// channel has one mod wheel, so its notes cannot each have their own level. The
-        /// notes stand in <paramref name="active"/> in the order they were struck.
+        /// mod wheel, or Expression, follows: the note struck last among those still sounding
+        /// there that send their level as the same controller. A channel has one mod wheel and
+        /// one Expression, so its notes cannot each have their own level. The notes stand in
+        /// <paramref name="active"/> in the order they were struck.
         /// </summary>
-        private static bool SetsTheModWheel(List<ActiveNote> active, int index)
+        private static bool SetsItsChannelValue(List<ActiveNote> active, int index)
         {
             int channel = active[index].Ev.MidiOutChannel;
+            var message = active[index].Ev.Aftertouch.Message;
             for (int i = index + 1; i < active.Count; i++)
-                if (active[i].Ev.MidiOutChannel == channel && active[i].Ev.Aftertouch.Message == AftertouchMessage.ModWheel)
+                if (active[i].Ev.MidiOutChannel == channel && active[i].Ev.Aftertouch.Message == message)
                     return false;
             return true;
         }
@@ -367,14 +432,18 @@ namespace Zylafaun.Services.Playback
             try { periodSet = TimeBeginPeriod(1) == 0; } catch { }
 
             var active = new List<ActiveNote>(16);
-            // The last pressure byte per sounding channel and key, and the last mod wheel
-            // value per sounding channel (-1: none sent yet, so the first note always sends).
+            // The last pressure byte per sounding channel and key, and the last mod wheel and
+            // Expression values a note sent per sounding channel (-1: none sent yet, so the
+            // first note always sends).
             var sentPressure = new int[Midi.MidiChannelRouting.SoundingChannelCount * 128];
             var sentPressureOutside = new int[Midi.MidiChannelRouting.SoundingChannelCount * 128];
             var sentModWheel = new int[Midi.MidiChannelRouting.SoundingChannelCount];
             Array.Fill(sentModWheel, -1);
+            var sentExpression = new int[Midi.MidiChannelRouting.SoundingChannelCount];
+            Array.Fill(sentExpression, -1);
             try
             {
+                if (_externalSinks.Length > 0) SendExpressions(sentExpression);
                 int nextOn = _startNoteIndex;
                 double ticks = _startTicks;
 
@@ -429,7 +498,7 @@ namespace Zylafaun.Services.Playback
                         nextOn++;
 
                         StrikeOnEngine(n, sentPressure);
-                        StrikeOutside(n, sentPressureOutside, sentModWheel);
+                        StrikeOutside(n, sentPressureOutside, sentModWheel, sentExpression);
 
                         active.Add(new ActiveNote(n));
                         _firedNoteCount = nextOn;
@@ -441,17 +510,17 @@ namespace Zylafaun.Services.Playback
                     for (int i = 0; i < active.Count; i++)
                     {
                         var a = active[i];
-                        bool setsTheWheel = _externalSinks.Length > 0
-                            && a.Ev.Aftertouch.Message == AftertouchMessage.ModWheel
-                            && SetsTheModWheel(active, i);
-                        if (a.Ev.Curve == null && !setsTheWheel) continue;
+                        bool setsItsChannelValue = _externalSinks.Length > 0
+                            && a.Ev.Aftertouch.IsOneValuePerChannel
+                            && SetsItsChannelValue(active, i);
+                        if (a.Ev.Curve == null && !setsItsChannelValue) continue;
 
                         long offset = cur - a.Ev.Start;
                         if (offset < 0) continue;
 
                         int level = a.Ev.LevelAt((ulong)offset);
-                        if (setsTheWheel)
-                            SendModWheel(sentModWheel, a.Ev.MidiOutChannel, a.Ev.Aftertouch.ModWheelValueOf(level));
+                        if (setsItsChannelValue)
+                            SendChannelLevel(a.Ev, level, sentModWheel, sentExpression);
                         if (a.Ev.Curve == null) continue;
 
                         if (_engineSinks.Length > 0)
