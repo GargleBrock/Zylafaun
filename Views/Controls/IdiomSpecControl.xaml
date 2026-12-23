@@ -306,7 +306,7 @@
                       Margin="0,0,0,8"
                       SelectionChanged="IdiomComboBox_SelectionChanged"
                       help:ElementExplanation.Label="Idiom"
-                      help:ElementExplanation.Text="With Load Installed Idiom selected above, this list holds the idioms installed in System Assets, by name, and picking one loads a copy of it into the bar.&#10;&#10;With Define New Idiom selected, it holds the base idioms: the base idiom this one is built on — the pitch organization underneath it. Picking one here refills the Style lane below with that idiom's registered styles and clears any style already picked there, so pick the idiom first and the style second.&#10;&#10;Free Chromaticism: all twelve pitch classes are available and nothing governs them. In the piano roll a note moves by semitones, with no snapping to a scale and no note refused for being outside a set; black keys are spelled as sharps. The idiom asserts no center, no key and no consonance or dissonance treatment: whether the music has a center is established by what you write. It has no counterpoint agent, so the Contrapuntal Styles window does not list it. Its Style list stays empty, and Install accepts it so." />
+                      help:ElementExplanation.Text="With Load Installed Idiom selected above, this list holds the idioms installed in System Assets, by name, and picking one loads a copy of it into the bar.&#10;&#10;With Define New Idiom selected, it holds the base idioms: the base idiom this one is built on — the pitch organization underneath it. Picking one here refills the Style lane below with that idiom's registered styles and clears any style already picked there, so pick the idiom first and the style second.&#10;&#10;Free Chromaticism: all twelve pitch classes are available and nothing governs them. In the piano roll a note moves by semitones, with no snapping to a scale and no note refused for being outside a set; black keys are spelled as sharps. The idiom asserts no center, no key and no consonance or dissonance treatment: whether the music has a center is established by what you write. It has no counterpoint agent, so the Contrapuntal Styles window does not list it. It is its own one style, which is picked with it." />
 
             <!-- Style lane: the style for this idiom instance, picked from that base
                  idiom's REGISTERED style list (his order 2026-08-11 — was free text
@@ -334,7 +334,7 @@
                       SelectionChanged="StyleComboBox_SelectionChanged"
                       SubmenuEntryPicked="StyleComboBox_SubmenuEntryPicked"
                       help:ElementExplanation.Label="Style"
-                      help:ElementExplanation.Text="The style this idiom is built as. The list is empty until an idiom is picked in the Idiom list above. It holds styles and style categories: a category, marked ▸, opens a second list beside it with its styles. The style picked is shown in the box. A greyed style is not built yet." />
+                      help:ElementExplanation.Text="The style this idiom is built as. The list is empty until an idiom is picked in the Idiom list above. It holds styles and style categories: a category, marked ▸, opens a second list beside it with its styles. The style picked is shown in the box. A greyed style is not built yet. Free Chromaticism is its own one style." />
 
             <!-- Weight lane: slider + value. The slider's left edge is shared with the
                  α button above it; the sub-grid's 200 width puts the value's right edge

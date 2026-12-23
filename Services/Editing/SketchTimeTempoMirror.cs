@@ -27,9 +27,9 @@ namespace Zylafaun.Services.Editing
             && Members.All(m => other.Members.TryGetValue(m.Key, out var shown) && shown == m.Value);
     }
 
-    /// <summary>A level whose own time signature or tempo was read from the score anew; the
+    /// <summary>A level whose own time signature, tempo or style was read from the score anew; the
     /// composition when <see cref="Member"/> is null.</summary>
-    public sealed record SketchSettingRead(FormTimelineMember? Member, bool Time, bool Tempo);
+    public sealed record SketchSettingRead(FormTimelineMember? Member, bool Time, bool Tempo, bool Style = false);
 
     /// <summary>What <see cref="SketchTimeTempoMirror.Write"/> did; <see cref="Step"/> is its undo
     /// step in the score's history, null when nothing changed.</summary>

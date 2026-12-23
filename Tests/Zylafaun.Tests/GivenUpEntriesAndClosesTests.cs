@@ -108,15 +108,15 @@ public class GivenUpEntriesAndClosesTests
         return root;
     }
 
-    private static DeepStructureNode Voice(DeepStructureNode root, string name)
-        => CantusTrunk.VoicesOf(root).Single(v => v.Name == name);
+    private static IReadOnlyList<DeepStructureNode> Phrases(DeepStructureNode root, string voice)
+        => CantusTrunk.VoicesOf(root).Single(v => v.Name == voice).PhraseNodes;
 
     [Fact]
     public void A_phrase_record_says_which_planned_entry_and_close_were_given_up()
     {
         var root = Piece();
-        var soprano = Voice(root, "Soprano").Children;
-        var alto = Voice(root, "Alto").Children;
+        var soprano = Phrases(root, "Soprano");
+        var alto = Phrases(root, "Alto");
 
         // Section 1: the Soprano's entry was given up, its close written.
         Assert.True(soprano[0].PhraseRecord!.EntersWithSubject);
@@ -157,7 +157,7 @@ public class GivenUpEntriesAndClosesTests
     public void The_contents_say_it_and_the_file_keeps_it()
     {
         var root = Piece();
-        string soprano = TreeNodeContents.Describe(root, Voice(root, "Soprano").Children[0], null);
+        string soprano = TreeNodeContents.Describe(root, Phrases(root, "Soprano")[0], null);
         Assert.Contains("An entry with the subject was planned at bar 1", soprano);
         Assert.Contains("it was given up, and the voice is free there", soprano);
         Assert.DoesNotContain("Enters with the subject", soprano);
@@ -165,16 +165,16 @@ public class GivenUpEntriesAndClosesTests
         Assert.DoesNotContain("none of its notes was written", soprano);
         Assert.DoesNotContain("planned notes", soprano);
 
-        string alto = TreeNodeContents.Describe(root, Voice(root, "Alto").Children[0], null);
+        string alto = TreeNodeContents.Describe(root, Phrases(root, "Alto")[0], null);
         Assert.Contains("Enters with the subject at bar 2", alto);
         Assert.DoesNotContain("not written at their planned pitch", alto);
         Assert.Contains("Part in the close: Basizans was planned; none of its notes was written", alto);
 
-        string soprano3 = TreeNodeContents.Describe(root, Voice(root, "Soprano").Children[2], null);
+        string soprano3 = TreeNodeContents.Describe(root, Phrases(root, "Soprano")[2], null);
         Assert.Contains("Enters with the subject at bar 7; some of its planned notes were not written at their planned pitch", soprano3);
         Assert.Contains("Part in the close: Cantizans; 1 of its 2 planned notes was written at its planned pitch", soprano3);
 
-        string altoSilent = TreeNodeContents.Describe(root, Voice(root, "Alto").Children[1], null);
+        string altoSilent = TreeNodeContents.Describe(root, Phrases(root, "Alto")[1], null);
         Assert.Contains("Part in the close: Altizans", altoSilent);
         Assert.DoesNotContain("planned notes", altoSilent);
         Assert.DoesNotContain("none of its notes", altoSilent);
@@ -185,12 +185,12 @@ public class GivenUpEntriesAndClosesTests
         {
             CompositionFileService.Save(composition, path, storeDerivedAnnotations: false, storeGenerativeTree: true);
             var back = new CompositionFormTreeRoot("Read back", CompositionFileService.Load(path).Composition.GenerativeTree!).RootNode;
-            Assert.True(Voice(back, "Soprano").Children[0].PhraseRecord!.EntryDropped);
-            Assert.Equal(2, Voice(back, "Alto").Children[0].PhraseRecord!.CloseNotesPlanned);
-            Assert.Equal(0, Voice(back, "Alto").Children[0].PhraseRecord!.CloseNotesAtPlannedPitch);
-            Assert.False(Voice(back, "Alto").Children[0].PhraseRecord!.EntryDropped);
-            Assert.True(Voice(back, "Soprano").Children[2].PhraseRecord!.EntryNotAllAtPlannedPitch);
-            Assert.Equal(1, Voice(back, "Soprano").Children[2].PhraseRecord!.CloseNotesAtPlannedPitch);
+            Assert.True(Phrases(back, "Soprano")[0].PhraseRecord!.EntryDropped);
+            Assert.Equal(2, Phrases(back, "Alto")[0].PhraseRecord!.CloseNotesPlanned);
+            Assert.Equal(0, Phrases(back, "Alto")[0].PhraseRecord!.CloseNotesAtPlannedPitch);
+            Assert.False(Phrases(back, "Alto")[0].PhraseRecord!.EntryDropped);
+            Assert.True(Phrases(back, "Soprano")[2].PhraseRecord!.EntryNotAllAtPlannedPitch);
+            Assert.Equal(1, Phrases(back, "Soprano")[2].PhraseRecord!.CloseNotesAtPlannedPitch);
         }
         finally { File.Delete(path); }
     }

@@ -380,12 +380,15 @@ namespace Zylafaun.Services.Composing
         /// change; he changes any list before Apply): the staves holding no note in the span,
         /// from the top of the score down, the highest voice on the highest of them. A voice
         /// left without one (fewer such staves than voices) gets null, and the box asks him to
-        /// choose.
+        /// choose. With <paramref name="inAgentsStyle"/> (D599 first amendment) the staves standing
+        /// in another style than the agent's are passed over, where enough others are empty.
         /// </summary>
         public static IReadOnlyList<int?> DefaultStaves(
-            IReadOnlyList<GeneratedVoice> voices, IReadOnlyList<StaffOffer> staves)
+            IReadOnlyList<GeneratedVoice> voices, IReadOnlyList<StaffOffer> staves, Func<int, bool>? inAgentsStyle = null)
         {
             var empty = staves.Where(s => !s.HoldsNotesInSpan).Select(s => s.Channel).ToList();
+            if (inAgentsStyle is not null && empty.Where(inAgentsStyle).ToList() is { } fitting && fitting.Count >= voices.Count)
+                empty = fitting;
             return voices.Select((_, i) => i < empty.Count ? (int?)empty[i] : null).ToList();
         }
 
@@ -436,6 +439,10 @@ namespace Zylafaun.Services.Composing
                 string? wrong = StavesProblem(score, agent, voiceStaves);
                 if (wrong is not null) return new Preparation(null, wrong);
             }
+            // D599 first amendment (his rule 2026-12-23): the agent writes only where the staves
+            // it is given stand in its own style.
+            if (AgentStyleRule.Refusal(score, span, agent, voiceStaves?.Select(v => v.Channel).ToList()) is { } otherStyle)
+                return new Preparation(null, otherStyle);
             // The staves chosen for the generated voices are written over inside the span
             // (he was asked first when one held notes there): their notes are neither the
             // melody nor heard.
@@ -456,7 +463,8 @@ namespace Zylafaun.Services.Composing
             // is written here; the searches that follow, on other threads, do not touch the store.
             var attributes = CompositionAttributePass.PublishFrom(score) ?? new Models.Attributes.SharedAttributeStore();
             board?.BeginAttributePass(attributes);
-            var mode = CounterpointModeReader.Read(attributes, span, out string modeWhy);
+            var mode = CounterpointModeReader.Read(attributes, span, out string modeWhy,
+                voiceStaves?.Select(v => v.Channel).ToList());
             CompositionAttributePass.Report(attributes);
             if (mode is null)
                 return new Preparation(null, modeWhy);
@@ -792,7 +800,7 @@ namespace Zylafaun.Services.Composing
             // composer's own: the root, the given line's side, each voice a lateral branch).
             // Its times are counted from the span's start.
             score.GenerativeTree = result.Piece.StructureTree;
-            return WithTheModeOnEveryStaff(score, span, Write(score, span, prepared, result));
+            return WithTheModeOnEveryStaff(score, span, prepared, Write(score, span, prepared, result));
         }
 
         /// <summary>D408 ninth amendment (his "yes, put it on every staff", 2026-12-12): where
@@ -800,12 +808,18 @@ namespace Zylafaun.Services.Composing
         /// staff of the score, so the Notation draws its letter: from bar 1 where no pitched
         /// staff stands in any key at the span's start (the mode is the score's own, named by
         /// its idiom, and the letter then opens every staff), else from the span's start.
+        /// Where the Sketch gives the idiom only a part of the piece, the letter opens where the
+        /// idiom begins, not at bar 1 (D599): the bars before it stand in another idiom.
         /// Nothing is written on a staff the mode already governs.</summary>
-        private static Outcome WithTheModeOnEveryStaff(Composition score, ChrononSpan span, Outcome outcome)
+        private static Outcome WithTheModeOnEveryStaff(Composition score, ChrononSpan span, Preparation prepared, Outcome outcome)
         {
             if (outcome.Success && outcome.Mode is { } mode)
+            {
+                int writtenOn = prepared.VoiceStaves is { Count: > 0 } staves ? staves[0].Channel : prepared.MelodyChannel ?? -1;
                 GeneratedPieceMode.PutOnEveryStaff(score, mode.AsMarker(),
-                    GeneratedPieceMode.StandsInNoKeyAt(score, span.Start) ? null : span.Start);
+                    GeneratedPieceMode.StandsInNoKeyAt(score, span.Start)
+                        ? Editing.ScoreStyles.BeganAt(score, writtenOn, span.Start) : span.Start);
+            }
             return outcome;
         }
 
@@ -826,7 +840,7 @@ namespace Zylafaun.Services.Composing
             if (result.Piece is null || result.Piece.Voices.All(v => v.Events.Count == 0))
                 return new Outcome(false, "The search kept no music before it stopped; nothing was written.",
                     result, Mode: prepared.Mode);
-            return WithTheModeOnEveryStaff(score, span, Write(score, span, prepared, result));
+            return WithTheModeOnEveryStaff(score, span, prepared, Write(score, span, prepared, result));
         }
 
         /// <summary>
@@ -1205,8 +1219,7 @@ namespace Zylafaun.Services.Composing
             if (prepared.MelodyChannel is int melody && !standingChannels.Contains(melody))
                 VoiceBranchNames.NameStandingMelody(tree, score, melody,
                     prepared.Request?.GivenMelody is { } given
-                        ? MultiVoiceComposer.ReadCfEvents(given) : Array.Empty<VoiceEvent>(),
-                    span.Duration);
+                        ? MultiVoiceComposer.ReadCfEvents(given) : Array.Empty<VoiceEvent>());
             if (prepared.Request?.StandingMaterial is { } standing)
                 for (int i = 0; i < standing.Count && i < standingChannels.Count; i++)
                     VoiceBranchNames.AddFixedVoice(tree,

@@ -17,8 +17,8 @@ namespace Zylafaun.Tests;
 /// <summary>
 /// D508 ninth and tenth amendments (2026-12-22, his "If it's information that all voices share,
 /// it should be in a node whose time domain is the entire composition", and his "Yes, build it
-/// with that placement"): the mode on the root; the voices' preferences and the order they were
-/// composed in on the Cantus; each voice's range and place on its own node.
+/// with that placement"), and D597 first amendment: the mode on the root; on the Cantus the voices'
+/// preferences, the order they were composed in, and each voice's name, role, range and place.
 /// </summary>
 public class WholePieceAndVoiceRecordsTests
 {
@@ -53,7 +53,7 @@ public class WholePieceAndVoiceRecordsTests
         return root;
     }
 
-    private static DeepStructureNode Voice(DeepStructureNode root, string name)
+    private static TreeVoice Voice(DeepStructureNode root, string name)
         => CantusTrunk.VoicesOf(root).Single(v => v.Name == name);
 
     [Fact]
@@ -79,7 +79,7 @@ public class WholePieceAndVoiceRecordsTests
 
         for (int i = 0; i < Four.Length; i++)
         {
-            var own = Voice(root, Four[i].Name).VoiceRangeAndPlace!;
+            var own = Voice(root, Four[i].Name).RangeAndPlace!;
             Assert.Equal((Four[i].Low, Four[i].High, i + 1), (own.LowestPitch, own.HighestPitch, own.NumberFromTheTop));
             Assert.Equal(i == 0 ? VoicePlace.Top : i == 3 ? VoicePlace.Bottom : VoicePlace.Inner, own.Place);
         }
@@ -89,7 +89,8 @@ public class WholePieceAndVoiceRecordsTests
             Assert.Equal(ReferenceEquals(node, root), node.PieceMode is not null);
             Assert.Equal(ReferenceEquals(node, cantus), node.VoicePreferences is not null);
             Assert.Equal(ReferenceEquals(node, cantus), node.VoicesInTheOrderComposed is not null);
-            Assert.Equal(CantusTrunk.VoicesOf(root).Contains(node), node.VoiceRangeAndPlace is not null);
+            Assert.Equal(ReferenceEquals(node, cantus), node.Voices is not null);
+            Assert.Null(node.VoiceRangeAndPlace);
         }
     }
 
@@ -98,7 +99,7 @@ public class WholePieceAndVoiceRecordsTests
     {
         var root = Piece(ByLengthPitchTogetherWritingSettings.ShippedFor("Aeolian"));
         var cantus = CantusTrunk.Of(root)!;
-        Voice(root, "Tenor").Name = "Tenor I";   // branches take their staves' names after the records are written
+        Voice(root, "Tenor").Name = "Tenor I";   // the voices take their staves' names after the records are written
 
         Assert.Contains("Mode: Aeolian, final A", TreeNodeContents.Describe(root, root, null));
 
@@ -109,21 +110,19 @@ public class WholePieceAndVoiceRecordsTests
         Assert.Contains("Preferences for the top voice:", shared);
         Assert.Contains("Preferences for the inner voices:", shared);
         Assert.Contains("Preferences for the bottom voice:", shared);
-        Assert.DoesNotContain("Range:", shared);
+        Assert.Contains("The voices made from it:", shared);
+        Assert.Contains("  Soprano: Soprano; range C4 to F5; the top voice" + Environment.NewLine
+            + "  Alto: Alto; range E3 to A4; an inner voice, just above the Tenor I, number 2 from the top" + Environment.NewLine
+            + "  Tenor I: Tenor; range C3 to F4; an inner voice, just above the Bass, number 3 from the top" + Environment.NewLine
+            + "  Bass: Bass; range F2 to C4; the bottom voice" + Environment.NewLine, shared);
+        // A phrase carries its voice's name as it stands now.
+        Assert.Contains("Name: Tenor I 1", TreeNodeContents.Describe(root, Voice(root, "Tenor I").PhraseNodes[0], null));
+        Assert.Contains("Voice: Tenor I", TreeNodeContents.Describe(root, Voice(root, "Tenor I").PhraseNodes[0], null));
 
-        string alto = TreeNodeContents.Describe(root, Voice(root, "Alto"), null);
-        Assert.Contains("Range: E3 to A4", alto);
-        Assert.Contains("Place: an inner voice, just above the Tenor I, number 2 from the top", alto);
-        Assert.Contains("Composed by the Cantus's preferences for the inner voices", alto);
-        Assert.Contains("Place: the top voice", TreeNodeContents.Describe(root, Voice(root, "Soprano"), null));
-        Assert.Contains("Place: the bottom voice", TreeNodeContents.Describe(root, Voice(root, "Bass"), null));
-
-        // The first writing technique has no preferences by voice: none on the Cantus, and no
-        // voice speaks of them.
+        // The first writing technique has no preferences by voice: none on the Cantus.
         var older = Piece(settings: null);
         Assert.Null(CantusTrunk.Of(older)!.VoicePreferences);
         Assert.DoesNotContain("Preferences", TreeNodeContents.Describe(older, CantusTrunk.Of(older)!, null));
-        Assert.DoesNotContain("preferences", TreeNodeContents.Describe(older, Voice(older, "Alto"), null));
     }
 
     [Fact]
@@ -139,7 +138,8 @@ public class WholePieceAndVoiceRecordsTests
             foreach (var (was, now) in Everything(root).Zip(Everything(back)))
                 Assert.Equal(TreeNodeContents.Describe(root, was, null), TreeNodeContents.Describe(back, now, null));
             Assert.Equivalent(CantusTrunk.Of(root)!.VoicePreferences, CantusTrunk.Of(back)!.VoicePreferences, strict: true);
-            Assert.Equal(VoicePlace.Inner, Voice(back, "Alto").VoiceRangeAndPlace!.Place);
+            Assert.Equivalent(CantusTrunk.Of(root)!.Voices, CantusTrunk.Of(back)!.Voices, strict: true);
+            Assert.Equal(VoicePlace.Inner, Voice(back, "Alto").RangeAndPlace!.Place);
         }
         finally { File.Delete(path); }
     }
@@ -165,17 +165,39 @@ public class WholePieceAndVoiceRecordsTests
             lines.Add("=== " + Path.GetFileNameWithoutExtension(file));
             var voices = CantusTrunk.VoicesOf(root).ToList();
             var ordered = cantus.VoicesInTheOrderComposed?.SelectMany(g => g).OrderBy(b => b).ToList() ?? new List<int>();
-            lines.Add(ordered.SequenceEqual(voices.Where(v => v.VoiceRangeAndPlace is not null).Select(v => v.BranchIndex).OrderBy(b => b))
+            // D597 first amendment: every voice's phrases on the sections their records name,
+            // meeting end to end but where the voice is silent through a whole section.
+            int onTheirSections = 0, phrasesInAll = 0, pastTheirSection = 0, silentSections = 0;
+            var sections = CantusTrunk.SectionsOf(root);
+            foreach (var voice in voices)
+            {
+                ulong reached = 0;
+                var heard = NotesOf(score, voice);
+                foreach (var p in voice.Phrases)
+                {
+                    phrasesInAll++;
+                    if (p.Section > 0 && ReferenceEquals(p.Node.Parent, sections[p.Section - 1].Node) && p.Node.PhraseRecord?.Section == p.Section) onTheirSections++;
+                    if (p.Start > reached && sections.Any(s => s.Start == p.Start)
+                        && !heard.Any(n => n.Start < p.Start && n.Start + n.Length > reached))
+                        silentSections += sections.Count(s => s.Start >= reached && s.Start < p.Start);
+                    else if (p.Start != reached) lines.Add($"   <-- {p.Node.Name} STARTS AT {p.Start}, NOT AT {reached}");
+                    reached = p.Start + p.Node.Length;
+                    if (p.Section > 0 && reached > sections[p.Section - 1].Start + sections[p.Section - 1].Node.Length) pastTheirSection++;
+                }
+                if (reached != root.Length) lines.Add($"   <-- {voice.Name} ENDS AT {reached}, THE PIECE AT {root.Length}");
+            }
+            lines.Add($"{sections.Count} sections; {onTheirSections} of {phrasesInAll} phrases stand on the section their record names, {pastTheirSection} end after it; a voice silent through a whole section, with no phrase on it: {silentSections}");
+            lines.Add(ordered.SequenceEqual(voices.Where(v => v.RangeAndPlace is not null).Select(v => v.BranchIndex).OrderBy(b => b))
                 ? "every voice stands once in the order" : "   <-- THE ORDER DOES NOT HOLD EACH VOICE ONCE");
             foreach (var voice in voices)
             {
                 var pitches = NotesOf(score, voice).Select(n => n.Pitch).ToList();
                 if (pitches.Count == 0) { lines.Add($"{voice.Name}: no notes found   <-- NO NOTES"); continue; }
-                var own = voice.VoiceRangeAndPlace;
+                var own = voice.RangeAndPlace;
                 int outside = own is null ? 0 : pitches.Count(p => p < own.LowestPitch || p > own.HighestPitch);
                 foreach (var n in NotesOf(score, voice).Where(n => own is not null && (n.Pitch < own.LowestPitch || n.Pitch > own.HighestPitch)))
                     lines.Add($"   {voice.Name}: pitch {n.Pitch} in bar {n.Start / (ulong)W + 1}, crotchet {n.Start % (ulong)W / ((ulong)W / 4) + 1}; its phrase ends in bar "
-                        + string.Join(", ", voice.Children.Select(p => p.PhraseRecord).OfType<VoicePhraseRecord>().Select(r => cantus.PlanSections!.First(s => s.Number == r.Section))
+                        + string.Join(", ", voice.PhraseNodes.Select(p => p.PhraseRecord).OfType<VoicePhraseRecord>().Select(r => cantus.PlanSections!.First(s => s.Number == r.Section))
                             .Where(s => n.Start >= s.Start && n.Start < s.Start + s.Length).Select(s => $"{(s.Start + s.Length - 1) / (ulong)W + 1}, closing on {s.ClosingTone}")));
                 lines.Add($"{voice.Name}: {pitches.Count} notes {pitches.Min()} to {pitches.Max()}; recorded "
                     + (own is null ? "nothing   <-- NO RANGE" : $"{own.LowestPitch} to {own.HighestPitch}, {outside} notes outside"));
@@ -190,7 +212,7 @@ public class WholePieceAndVoiceRecordsTests
             }
             lines.Add(TreeNodeContents.Describe(root, root, null));
             lines.Add(TreeNodeContents.Describe(root, cantus, null).Split("The plan every voice")[0].TrimEnd());
-            foreach (var voice in voices) lines.Add(TreeNodeContents.Describe(root, voice, null));
+            foreach (var voice in voices) lines.Add(TreeNodeContents.Describe(root, voice.PhraseNodes[0], null));
         }
         File.WriteAllLines(outPath, lines);
     }
@@ -201,8 +223,8 @@ public class WholePieceAndVoiceRecordsTests
         return (score, new CompositionFormTreeRoot("piece", score.GenerativeTree!).RootNode);
     }
 
-    /// <summary>The notes on the staff the voice's branch is named after.</summary>
-    private static List<(ulong Start, ulong Length, int Pitch)> NotesOf(Composition score, DeepStructureNode voice)
+    /// <summary>The notes on the staff the voice is named after.</summary>
+    private static List<(ulong Start, ulong Length, int Pitch)> NotesOf(Composition score, TreeVoice voice)
     {
         var staff = score.GetSurfaceChannelsByScoreOrder()
             .FirstOrDefault(c => VoiceBranchNames.StaffName(score, c.ChannelIndex) == voice.Name);

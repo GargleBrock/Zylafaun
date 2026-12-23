@@ -18,8 +18,10 @@ namespace Zylafaun.Services.Composing
     /// sounds; "Fixed voice" for a voice that stood in the score and that the agent wrote
     /// around.
     /// <para>D597 (2026-12-20): the Cantus itself is the tree's trunk
-    /// (<see cref="CantusTrunk"/>) and keeps its own name; only voices' branches are named
-    /// here. A voice composed in the Cantus's place is a free voice like the others.</para>
+    /// (<see cref="CantusTrunk"/>) and keeps its own name; only the voices are named here. A
+    /// voice composed in the Cantus's place is a free voice like the others. Its first
+    /// amendment (2026-12-23): the name and the role of a voice made from the Cantus stand in
+    /// the voice's record on the Cantus, and its phrases carry the name.</para>
     /// </summary>
     public static class VoiceBranchNames
     {
@@ -49,13 +51,13 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>The branch of a composed voice, found by the composer's name for it (its
         /// role). "Cantus voice" finds the voice in the Cantus's place, whichever it is.</summary>
-        public static DeepStructureNode? BranchOfVoice(DeepStructureNode? root, string voiceName)
+        public static TreeVoice? BranchOfVoice(DeepStructureNode? root, string voiceName)
             => CantusTrunk.VoicesOf(root).FirstOrDefault(b => b.BranchIndex >= TwoSidedTreeBranches.ComposedSide
                 && (string.Equals(b.Role, voiceName, StringComparison.Ordinal)
                     || (voiceName == CantusVoice && (IsGivenMelody(b.Role) || b.Role == FreeVoiceInTheCantusPlace))));
 
         /// <summary>The branch of the given melody, where it sounds; null where it does not.</summary>
-        public static DeepStructureNode? BranchOfTheGivenMelody(DeepStructureNode? root)
+        public static TreeVoice? BranchOfTheGivenMelody(DeepStructureNode? root)
             => CantusTrunk.VoicesOf(root).FirstOrDefault(b => IsGivenMelody(b.Role));
 
         /// <summary>Each composed voice's branch takes the name of the staff the voice was written on.</summary>
@@ -82,15 +84,15 @@ namespace Zylafaun.Services.Composing
         /// branch takes its staff's name and the role "Fixed voice, the given melody". Where
         /// the piece's voices were generated from it with another voice in its place, the
         /// melody has no branch yet and gets one, from <paramref name="events"/> (its notes,
-        /// counted from the span's start). It grows from the Cantus, which it is (D597).
+        /// counted from the span's start). Its phrases stand on the sections of the Cantus,
+        /// which it is (D597 first amendment).
         /// </summary>
         public static void NameStandingMelody(
-            DeepStructureNode? root, Composition score, int channel, IReadOnlyList<VoiceEvent> events, ulong extent)
+            DeepStructureNode? root, Composition score, int channel, IReadOnlyList<VoiceEvent> events)
         {
             if (root is null || StaffName(score, channel) is not { } staff) return;
             if (BranchOfTheGivenMelody(root) is null && events.Count > 0)
-                TwoSidedTreeBuilder.AddVoiceBranch(root, staff, GivenMelodyStanding,
-                    PhrasesOf(events, extent), fromTheCantus: true);
+                TwoSidedTreeBuilder.AddTheSoundingCantus(root, staff, GivenMelodyStanding, events);
             else
                 NameGivenMelody(root, score, channel, GivenMelodyStanding);
         }
@@ -109,7 +111,7 @@ namespace Zylafaun.Services.Composing
             if (CantusTrunk.VoicesOf(root).Any(b => string.Equals(b.Role, FixedVoice, StringComparison.Ordinal)
                                                     && string.Equals(b.Name, staff, StringComparison.Ordinal)))
                 return;
-            TwoSidedTreeBuilder.AddVoiceBranch(root, staff, FixedVoice, PhrasesOf(events, extent));
+            TwoSidedTreeBuilder.AddFixedVoice(root, staff, FixedVoice, PhrasesOf(events, extent));
         }
 
         /// <summary>The notes of a voice read from the score, in phrases told by its rests.</summary>

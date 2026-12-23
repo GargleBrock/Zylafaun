@@ -356,7 +356,7 @@
                         AutomationProperties.AutomationId="SketchCancelButton"
                         Click="SketchCancelButton_Click"
                         help:HelpCard.Title="Cancel"
-                        help:HelpCard.Text="Puts the whole sketch back as it stood at the last OK, or, before any OK, when the piece was opened: divisions and sections, their names, lengths and kinds, attributes, staves, and time, key and tempo. It asks first, naming that moment.&#10;&#10;Ctrl+Z in the Sketch brings back everything Cancel took away.&#10;&#10;When nothing has changed since then, Cancel only closes a voice entry standing open. A staff already made in the score stays in the score, as with Ctrl+Z." />
+                        help:HelpCard.Text="Puts the whole sketch back as it stood at the last OK, or, before any OK, when the piece was opened: divisions and sections, their names, lengths and kinds, attributes, staves, and style, time, key and tempo. It asks first, naming that moment.&#10;&#10;Ctrl+Z in the Sketch brings back everything Cancel took away.&#10;&#10;When nothing has changed since then, Cancel only closes a voice entry standing open. A staff already made in the score stays in the score, as with Ctrl+Z." />
             </StackPanel>
         </Border>
         <Border x:Name="SketchOkCancelLine" DockPanel.Dock="Bottom"
@@ -754,7 +754,7 @@
                     </StackPanel>
 
                 <!-- ===========================================================
-                     TIME, KEY AND TEMPO (D487 first and second amendments: a time
+                     STYLE, TIME, KEY AND TEMPO (the style: D599; the rest, D487 first and second amendments: a time
                      signature, key or initial tempo set at any level covers that
                      level and everything inside it). D484 fourteenth amendment (his
                      order 2026-11-26: "Move the time, key, and tempo controls up into
@@ -767,47 +767,88 @@
                      =========================================================== -->
                 <Grid x:Name="SignatureContent" Grid.Row="0" Grid.Column="1"
                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,4,10,6"
-                      help:ElementExplanation.Label="Time signature, key and initial tempo"
-                      help:ElementExplanation.Text="The time signature, key and initial tempo of the level the drawer is aimed at, the same level as the channel list's. Set here ticked: the level sets its own, chosen beside it. Cleared: it follows the level enclosing it, shown greyed, and the words beside it say where that comes from. The composition's lines have no box. What a level sets covers it and everything inside it, down to any level inside that sets its own. It goes into the score at once, from the level's first bar, and a change made there in the score shows here. Bars holding music ask Erase, Push or Re-bar before they take a new time signature. Each choice takes effect at once (a typed tempo when its box loses the keyboard); the voice entry's Set Values, Keep Edits and Cancel do not touch these; Ctrl+Z in the sketch takes a choice back, and the Cancel at the very bottom of the Sketch window takes back everything since the last OK. Live on a subsection, where the channel controls are dead.">
+                      Grid.IsSharedSizeScope="True"
+                      help:ElementExplanation.Label="Style, time signature, key and initial tempo"
+                      help:ElementExplanation.Text="The style, time signature, key and initial tempo of the level the drawer is aimed at, the same level as the channel list's. Set here ticked: the level sets its own, chosen beside it. Cleared: it follows the level enclosing it, shown greyed, and the words beside it say where that comes from. The composition's lines have no box. What a level sets covers it and everything inside it, down to any level inside that sets its own. A composition with one style shows only its name. With more, the lists hold the styles defined in Composition Initialization, and the voices are listed under the style, since each may stand in another one. All four go into the score at once, from the level's first bar, and a change made there in the score shows here. Bars holding music ask Erase, Push or Re-bar before they take a new time signature. Each choice takes effect at once (a typed tempo when its box loses the keyboard); the voice entry's Set Values, Keep Edits and Cancel do not touch these; Ctrl+Z in the sketch takes a choice back, and the Cancel at the very bottom of the Sketch window takes back everything since the last OK. Live on a subsection, where the channel controls are dead.">
                     <Grid.RowDefinitions>
+                        <!-- Rows 0 and 1: the style and its voices (D599), at the top. -->
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
+                    <!-- The voices' rows (row 1) are grids of their own; the shared sizes keep
+                         their lists under the style's list. -->
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="SigName" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="SigBox" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Time signature:"
+                    <!-- D599 (his order 2026-12-23): the style, at the top because it may change
+                         what the lines under it offer. The one style of a composition is only named. -->
+                    <TextBlock x:Name="SigStyleLabel" Grid.Row="0" Grid.Column="0" Text="Style:"
                                Foreground="#FFE8E8E8" VerticalAlignment="Center" Margin="0,0,8,6" />
-                    <CheckBox x:Name="SigOwnTimeCheck" Grid.Row="0" Grid.Column="1"
+                    <TextBlock x:Name="SigOnlyStyleText" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3"
+                               Foreground="#FFE8E8E8" VerticalAlignment="Center" Margin="0,0,0,6"
+                               Visibility="Collapsed" />
+                    <CheckBox x:Name="SigOwnStyleCheck" Grid.Row="0" Grid.Column="1"
+                              Content="Set here" Foreground="#FFE8E8E8"
+                              VerticalAlignment="Center" Margin="0,0,10,6"
+                              Checked="SigOwnStyle_Changed" Unchecked="SigOwnStyle_Changed"
+                              help:HelpCard.Title="Set the style here"
+                              help:HelpCard.Text="Ticked: this level has its own style, and its voices' own. It covers everything inside the level, down to any level inside that sets its own.&#10;&#10;Unticked: the level follows the level enclosing it." />
+                    <controls:DropList x:Name="SigStyleList" Grid.Row="0" Grid.Column="2"
+                                       Width="120" Height="22" FontSize="11"
+                                       HorizontalAlignment="Left" Margin="0,0,10,6"
+                                       SelectionChanged="SigStyleList_SelectionChanged"
+                                       help:HelpCard.Title="Style"
+                                       help:HelpCard.Text="The style of this level, one of those defined in the Composition Initialization window.&#10;&#10;A voice given another style in the rows below keeps it." />
+                    <TextBlock x:Name="SigStyleSourceText" Grid.Row="0" Grid.Column="3"
+                               Foreground="#FF9A9A9A" FontSize="11"
+                               VerticalAlignment="Center" Margin="0,0,0,6" />
+
+                    <!-- One row for each voice of the level, its name and its style, while the
+                         composition has more than one style. Past six rows it scrolls. -->
+                    <ScrollViewer x:Name="SigVoiceStyleScroll" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4"
+                                  MaxHeight="156" HorizontalAlignment="Left" Margin="0,0,0,6"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Focusable="False" Visibility="Collapsed">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+                        </ScrollViewer.Resources>
+                        <StackPanel x:Name="SigVoiceStyleRows" />
+                    </ScrollViewer>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Time signature:"
+                               Foreground="#FFE8E8E8" VerticalAlignment="Center" Margin="0,0,8,6" />
+                    <CheckBox x:Name="SigOwnTimeCheck" Grid.Row="2" Grid.Column="1"
                               Content="Set here" Foreground="#FFE8E8E8"
                               VerticalAlignment="Center" Margin="0,0,10,6"
                               Checked="SigOwnTime_Changed" Unchecked="SigOwnTime_Changed"
                               help:HelpCard.Title="Set the time signature here"
                               help:HelpCard.Text="Ticked: the level this drawer was opened on sets its own time signature, picked in the list beside it. It covers that level and everything inside it — a section's own time signature covers the section and its subsections — down to any level inside that sets its own.&#10;&#10;Unticked: the level follows the time signature of the level enclosing it, shown greyed in the list, and the text beside it says where it comes from. Ticking starts from that value.&#10;&#10;The composition has no box: what is picked for it is followed by every level that sets none of its own. Until it is picked, the composition stands in 4/4." />
-                    <controls:DropList x:Name="SigMeterList" Grid.Row="0" Grid.Column="2"
+                    <controls:DropList x:Name="SigMeterList" Grid.Row="2" Grid.Column="2"
                                        Width="72" Height="22" FontSize="11"
                                        HorizontalAlignment="Left" Margin="0,0,10,6"
                                        SelectionChanged="SigMeterList_SelectionChanged"
                                        help:HelpCard.Title="Time signature"
                                        help:HelpCard.Text="The time signature of the level this drawer was opened on, from the meter library. Greyed while the level follows the level enclosing it." />
-                    <TextBlock x:Name="SigTimeSourceText" Grid.Row="0" Grid.Column="3"
+                    <TextBlock x:Name="SigTimeSourceText" Grid.Row="2" Grid.Column="3"
                                Foreground="#FF9A9A9A" FontSize="11"
                                VerticalAlignment="Center" Margin="0,0,0,6" />
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Key signature:"
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Key signature:"
                                Foreground="#FFE8E8E8" VerticalAlignment="Center" Margin="0,0,8,6" />
-                    <CheckBox x:Name="SigOwnKeyCheck" Grid.Row="1" Grid.Column="1"
+                    <CheckBox x:Name="SigOwnKeyCheck" Grid.Row="3" Grid.Column="1"
                               Content="Set here" Foreground="#FFE8E8E8"
                               VerticalAlignment="Center" Margin="0,0,10,6"
                               Checked="SigOwnKey_Changed" Unchecked="SigOwnKey_Changed"
                               help:HelpCard.Title="Set the key signature here"
                               help:HelpCard.Text="Ticked: the level this drawer was opened on sets its own key, picked in the three lists beside it. It covers that level and everything inside it, down to any level inside that sets its own.&#10;&#10;Unticked: the level follows the key of the level enclosing it, shown greyed, and the text beside it says where it comes from. Ticking starts from that key.&#10;&#10;The composition has no box: what is picked for it is followed by every level that sets none of its own. Until it is picked, the composition stands in C major." />
-                    <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,6">
+                    <StackPanel Grid.Row="3" Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,6">
                         <controls:LeftEndDropList x:Name="SigLetterList" Width="16" Height="22" FontSize="11"
                                                   SelectionChanged="SigKeyList_SelectionChanged"
                                                   help:HelpCard.Title="Key letter"
@@ -821,20 +862,20 @@
                                                    help:HelpCard.Title="Mode"
                                                    help:HelpCard.Text="Major or Minor, or one of the modes by its full name: Dorian and Hypodorian, Phrygian and Hypophrygian, Lydian and Hypolydian, Mixolydian and Hypomixolydian, Ionian and Hypoionian, Aeolian, Locrian and Hypolocrian. The letter and accidental beside it name the final: D with Dorian is D Dorian, G with Dorian a Dorian on G." />
                     </StackPanel>
-                    <TextBlock x:Name="SigKeySourceText" Grid.Row="1" Grid.Column="3"
+                    <TextBlock x:Name="SigKeySourceText" Grid.Row="3" Grid.Column="3"
                                Foreground="#FF9A9A9A" FontSize="11"
                                VerticalAlignment="Center" Margin="0,0,0,6" />
 
                     <!-- D487 second amendment: the initial tempo, on the same rule. -->
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Initial tempo:"
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Initial tempo:"
                                Foreground="#FFE8E8E8" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <CheckBox x:Name="SigOwnTempoCheck" Grid.Row="2" Grid.Column="1"
+                    <CheckBox x:Name="SigOwnTempoCheck" Grid.Row="4" Grid.Column="1"
                               Content="Set here" Foreground="#FFE8E8E8"
                               VerticalAlignment="Center" Margin="0,0,10,0"
                               Checked="SigOwnTempo_Changed" Unchecked="SigOwnTempo_Changed"
                               help:HelpCard.Title="Set the initial tempo here"
                               help:HelpCard.Text="Ticked: the level this drawer was opened on starts at its own tempo, typed in the box beside it. It covers that level and everything inside it, down to any level inside that sets its own.&#10;&#10;Unticked: the level follows the tempo of the level enclosing it, shown greyed, and the text beside it says where it comes from. Ticking starts from that tempo.&#10;&#10;The composition has no box: what is typed for it is followed by every level that sets none of its own. Until it is typed, the composition's own tempo stands." />
-                    <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,0">
+                    <StackPanel Grid.Row="4" Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,0">
                         <TextBlock Text="♩ =" Foreground="#FFE8E8E8" FontSize="13"
                                    VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBox x:Name="SigTempoBox" Width="40" Height="22" FontSize="11"
@@ -848,7 +889,7 @@
                                  help:HelpCard.Title="Initial tempo"
                                  help:HelpCard.Text="The tempo the level starts at, in crotchets per minute, 40 to 208. Digits only. The tempo takes effect when the box loses the keyboard — click anywhere else; the Enter key does nothing. A number outside 40 to 208 is brought to the nearer end. Greyed while the level follows the level enclosing it." />
                     </StackPanel>
-                    <TextBlock x:Name="SigTempoSourceText" Grid.Row="2" Grid.Column="3"
+                    <TextBlock x:Name="SigTempoSourceText" Grid.Row="4" Grid.Column="3"
                                Foreground="#FF9A9A9A" FontSize="11"
                                VerticalAlignment="Center" />
                 </Grid>

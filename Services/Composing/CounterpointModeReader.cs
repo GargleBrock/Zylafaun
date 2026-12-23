@@ -40,17 +40,21 @@ namespace Zylafaun.Services.Composing
         /// The mode over <paramref name="span"/> of <paramref name="score"/>, for a caller that
         /// runs no pass of the blackboard: nothing is written to the Inspector.
         /// </summary>
-        public static PolyphonyModeSignature? ModeOver(Composition score, ChrononSpan span, out string why)
+        public static PolyphonyModeSignature? ModeOver(Composition score, ChrononSpan span, out string why,
+            IReadOnlyCollection<int>? channels = null)
         {
             ArgumentNullException.ThrowIfNull(score);
-            return Read(CompositionAttributePass.Fill(score, out _), span, out why);
+            return Read(CompositionAttributePass.Fill(score, out _), span, out why, channels);
         }
 
         /// <summary>
         /// The mode over <paramref name="span"/> from the pass's attributes, every attribute
         /// recognized being recorded as used or declined. Null, with the reason, when there is none.
+        /// <paramref name="channels"/> are the staves written on: an idiom the Sketch gives to other
+        /// voices only says nothing to them (D599). Null = every voice's idiom counts.
         /// </summary>
-        public static PolyphonyModeSignature? Read(SharedAttributeStore store, ChrononSpan span, out string why)
+        public static PolyphonyModeSignature? Read(SharedAttributeStore store, ChrononSpan span, out string why,
+            IReadOnlyCollection<int>? channels = null)
         {
             ArgumentNullException.ThrowIfNull(store);
 
@@ -59,7 +63,8 @@ namespace Zylafaun.Services.Composing
             foreach (var entry in store.Carrying(ActsOn, span)
                 .OrderByDescending(e => e.Place.Level).ThenByDescending(e => e.IsKeySignature))
             {
-                if (ModeNameOf(entry.Attribute) is { } name) naming.Add((entry, name));
+                if (!entry.HoldsForAnyOf(channels)) store.RecordDecline(entry, ProcessName, "it stands in other voices");
+                else if (ModeNameOf(entry.Attribute) is { } name) naming.Add((entry, name));
                 else store.RecordDecline(entry, ProcessName, "it names no mode");
             }
             if (naming.Count == 0)
@@ -121,7 +126,7 @@ namespace Zylafaun.Services.Composing
                     if (idiomMode is not null && overMode is not null && !Equals(idiomMode, overMode))
                     {
                         store.RecordDecline(entry, ProcessName, $"{over.InWords} says another mode: a collision");
-                        collision ??= $"{entry.InWords} sets {idiomMode.LaneName} over the whole piece, and "
+                        collision ??= $"{entry.InWords} sets {idiomMode.LaneName} over the whole {(entry.Span is null ? "piece" : "of that stretch")}, and "
                             + $"{over.InWords} gives {overMode.LaneName}. Give the idiom's Mode attribute the atom "
                             + "OrganizingElement, so that the form places the modes, or change one of the two.";
                         continue;

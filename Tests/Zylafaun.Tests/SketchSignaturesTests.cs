@@ -641,7 +641,7 @@ public class SketchSignaturesTests
                 Pump();
                 var items = OpenMenuItems();
                 // (D494 first amendment: no Write to the Score entry; Create Score is a button.)
-                Assert.Equal(new[] { "Add/Edit Channels", "Time, Key and Tempo" },
+                Assert.Equal(new[] { "Add/Edit Channels", "Style, Time, Key and Tempo" },
                     items.Select(i => i.Header as string).ToArray());
                 var item = items[1];
                 item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));

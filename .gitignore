@@ -549,3 +549,9 @@ Tools/PalestrinaCorpus/Results/GeneratedFlowCompositions/
 # is committed. The program reads its copy of the library from E:\ZylaphonX\Corpora\Byzantine
 # (outside every tree). The plan document stands beside this folder, not inside it.
 /Design, etc/Byzantia/
+
+# The MIDI files of Orlando di Lasso's music (his collection, 2026-12-23): its README names it
+# prepared "for private musicological analysis (not a redistribution package)", so none of it
+# is committed. The measurements made from it stand outside every tree, in
+# E:\ZylaphonX\ZylafaunResearchMaterial\Lassus measurements.
+/Design, etc/Orlando di Lasso/

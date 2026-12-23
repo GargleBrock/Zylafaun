@@ -61,11 +61,18 @@ public class CantusTrunkTests
         return root;
     }
 
-    private static DeepStructureNode Voice(DeepStructureNode root, string name)
+    private static TreeVoice Voice(DeepStructureNode root, string name)
         => CantusTrunk.VoicesOf(root).Single(v => v.Name == name);
 
+    private static ulong StartOf(DeepStructureNode node)
+    {
+        ulong at = 0;
+        for (var n = node; n is not null; n = n.Parent) at += n.Offset;
+        return at;
+    }
+
     [Fact]
-    public void The_Cantus_stands_on_the_root_with_its_sections_and_the_voices_growing_from_it()
+    public void The_Cantus_stands_on_the_root_with_its_sections_and_each_voices_phrase_on_the_section_it_was_made_from()
     {
         var root = CutPiece();
 
@@ -75,15 +82,98 @@ public class CantusTrunkTests
         Assert.Equal(root.BranchIndex, cantus.BranchIndex);
         Assert.Equal(new[] { "Section 1", "Section 2", "Section 3" }, CantusTrunk.SectionsOf(root).Select(s => s.Node.Name));
         Assert.Equal(new[] { 0UL, (ulong)(4 * W), (ulong)(6 * W) }, CantusTrunk.SectionsOf(root).Select(s => s.Start));
+        // D597 first amendment: nothing but the sections stands on the Cantus. No voice has a
+        // node; the Cantus holds what each keeps for the whole piece.
+        Assert.Equal(CantusTrunk.SectionsOf(root).Select(s => s.Node), cantus.Children);
+        Assert.Equal(new[] { "Soprano", "Alto" }, cantus.Voices!.Select(v => v.Name));
+        Assert.Equal(new[] { 1, 2 }, cantus.Voices!.Select(v => v.BranchIndex));
         Assert.Equal(new[] { "Soprano", "Alto" }, CantusTrunk.VoicesOf(root).Select(v => v.Name));
-        Assert.All(CantusTrunk.VoicesOf(root), v => Assert.Same(cantus, v.Parent));
+        Assert.All(CantusTrunk.VoicesOf(root), v => Assert.Null(v.OwnNode));
+        // Each phrase stands on its section and carries its voice's name and the section's number.
+        Assert.Equal(new[] { "Soprano 1", "Alto 1" }, cantus.Children[0].Children.Select(p => p.Name));
+        Assert.Equal(new[] { "Soprano 2" }, cantus.Children[1].Children.Select(p => p.Name));
+        Assert.Equal(new[] { "Soprano 3", "Alto 3" }, cantus.Children[2].Children.Select(p => p.Name));
         // Levels are counted from the root at every depth.
         Assert.Equal(1, cantus.DepthFromRoot);
         Assert.All(cantus.Children, c => Assert.Equal(2, c.DepthFromRoot));
-        Assert.All(Voice(root, "Alto").Children, p => Assert.Equal(3, p.DepthFromRoot));
-        // The plan the voices were generated from is on the Cantus, their parent (D508).
+        Assert.All(Voice(root, "Alto").PhraseNodes, p => Assert.Equal(3, p.DepthFromRoot));
+        // The plan the voices were generated from is on the Cantus (D508).
         Assert.Null(root.PlanSections);
         Assert.Equal(3, cantus.PlanSections!.Count);
+        // The record of each phrase names the section the phrase stands on.
+        Assert.All(CantusTrunk.VoicesOf(root).SelectMany(v => v.Phrases), p =>
+        {
+            Assert.Equal(p.Section, p.Node.PhraseRecord!.Section);
+            Assert.Same(CantusTrunk.SectionsOf(root)[p.Section - 1].Node, p.Node.Parent);
+        });
+    }
+
+    /// <summary>
+    /// A phrase covers its section, its rests taken in. Where its last note is held past the
+    /// section it ends with that note, and the voice's next phrase begins there; the opened tree
+    /// keeps it so.
+    /// </summary>
+    [Fact]
+    public void A_voices_phrases_meet_end_to_end_and_one_held_past_its_section_ends_with_its_last_note()
+    {
+        var sections = new List<(ulong Start, ulong End)> { (0, (ulong)(4 * W)), ((ulong)(4 * W), (ulong)(8 * W)), ((ulong)(8 * W), (ulong)(12 * W)) };
+        // Section 1: silent for a bar, then three notes, the last held a bar into section 2.
+        // Section 2: two notes, then silence to the section's end. Section 3: four notes.
+        var held = new List<VoiceEvent> { new(W, W, 65), new(2 * W, W, 67), new(3 * W, 2 * W, 69) };
+        var root = TwoSidedTreeBuilder.Build(Melody((ulong)(12 * W)),
+            new List<(string, IReadOnlyList<IReadOnlyList<VoiceEvent>>)> { ("Alto", new[] { held, Notes(5 * W, 67, 65), Notes(8 * W, 64, 65, 67, 65) }) },
+            (ulong)(12 * W), cantusSections: sections);
+        root = new CompositionFormTreeRoot("Opened", root).RootNode;
+
+        var phrases = Voice(root, "Alto").Phrases;
+        Assert.Equal(new[] { 0UL, (ulong)(5 * W), (ulong)(8 * W) }, phrases.Select(p => p.Start));
+        Assert.Equal(new[] { (ulong)(5 * W), (ulong)(8 * W), (ulong)(12 * W) }, phrases.Select(p => p.Start + p.Node.Length));
+        Assert.Equal(new[] { 1, 2, 3 }, phrases.Select(p => p.Section));
+        foreach (var phrase in phrases)
+        {
+            Assert.Equal(phrase.Start, StartOf(phrase.Node));
+            // Its notes fill it, and each note's own start lies within its leaf.
+            ulong reached = phrase.Start;
+            foreach (var leaf in phrase.Node.Children)
+            {
+                Assert.Equal(reached, StartOf(leaf));
+                reached += leaf.Length;
+                Assert.InRange((ulong)((VoiceEvent)leaf.SourceNode!).StartChronons, StartOf(leaf), reached - 1);
+            }
+            Assert.Equal(phrase.Start + phrase.Node.Length, reached);
+        }
+    }
+
+    /// <summary>A piece saved between 20 and 23 December 2026 has a node for each voice on the
+    /// Cantus, with the voice's phrases on it: it is read and shown as it was saved.</summary>
+    [Fact]
+    public void A_tree_with_a_node_for_each_voice_is_still_read_as_it_was_saved()
+    {
+        DeepStructureNode Node(string name, string role, long start, long length, int branch, params DeepStructureNode[] children)
+        {
+            var n = new DeepStructureNode { Name = name, Role = role, Offset = (ulong)(start * W), Length = (ulong)(length * W), BranchIndex = branch };
+            foreach (var child in children) n.AddChild(child);
+            return n;
+        }
+        var second = Node("Phrase 2", "Phrase", 4, 2, 1);
+        second.PhraseRecord = new VoicePhraseRecord { Section = 2 };
+        var first = Node("Phrase 1", "Phrase", 0, 4, 1);
+        first.PhraseRecord = new VoicePhraseRecord { Section = 1 };
+        var alto = Node("Alto", "Free voice 1 (above)", 0, 6, 1, first, second);
+        alto.VoiceRangeAndPlace = new VoiceRangeAndPlaceRecord { LowestPitch = 55, HighestPitch = 67, NumberFromTheTop = 1, Place = VoicePlace.Top };
+        var cantus = Node("Cantus: A chant", CantusTrunk.Role, 0, 6, 0,
+            Node("Section 1", CantusTrunk.SectionRole, 0, 4, 0), Node("Section 2", CantusTrunk.SectionRole, 4, 2, 0), alto);
+        var root = new CompositionFormTreeRoot("Saved", Node("Counterpoint root", "Foundation", 0, 6, 0, cantus)).RootNode;
+
+        var voice = Assert.Single(CantusTrunk.VoicesOf(root));
+        Assert.Same(alto, voice.OwnNode);
+        Assert.Equal("Alto", voice.Name);
+        Assert.Equal(55, voice.RangeAndPlace!.LowestPitch);
+        Assert.Equal(new[] { first, second }, voice.PhraseNodes);
+        Assert.Equal(new[] { second }, CantusTrunk.MadeWith(root, cantus.Children[1]));
+        Assert.Same(cantus.Children[0], Assert.Single(CantusTrunk.MadeWith(root, first)));
+        Assert.Contains("Range: G3 to G4", TreeNodeContents.Describe(root, alto, null));
+        Assert.Contains("Phrases made from it: 1", TreeNodeContents.Describe(root, cantus.Children[1], null));
     }
 
     [Fact]
@@ -91,28 +181,30 @@ public class CantusTrunkTests
     {
         var root = CutPiece();
         var sections = CantusTrunk.SectionsOf(root).Select(s => s.Node).ToList();
-        var soprano = Voice(root, "Soprano").Children;
-        var alto = Voice(root, "Alto").Children;
+        var soprano = Voice(root, "Soprano").PhraseNodes;
+        var alto = Voice(root, "Alto").PhraseNodes;
 
         Assert.Equal(new[] { soprano[0], alto[0] }, CantusTrunk.MadeWith(root, sections[0]));
         Assert.Equal(new[] { soprano[1] }, CantusTrunk.MadeWith(root, sections[1]));
-        // The Alto's SECOND phrase was made from the THIRD section: the record says so, not the count.
+        // The Alto's SECOND phrase was made from the THIRD section.
         Assert.Equal(new[] { soprano[2], alto[1] }, CantusTrunk.MadeWith(root, sections[2]));
         Assert.Same(sections[2], Assert.Single(CantusTrunk.MadeWith(root, alto[1])));
         Assert.Same(sections[1], Assert.Single(CantusTrunk.MadeWith(root, soprano[1])));
 
-        // Nothing else is joined: not the root, the Cantus, a voice's branch or a note.
-        foreach (var other in new[] { root, CantusTrunk.Of(root)!, Voice(root, "Alto"), alto[1].Children[0] })
+        // Nothing else is joined: not the root, the Cantus or a note.
+        foreach (var other in new[] { root, CantusTrunk.Of(root)!, alto[1].Children[0] })
             Assert.Empty(CantusTrunk.MadeWith(root, other));
     }
 
     [Fact]
-    public void A_fixed_voice_of_the_score_grows_from_the_root_and_the_sounding_Cantus_from_the_Cantus()
+    public void A_fixed_voice_of_the_score_grows_from_the_root_and_the_sounding_Cantus_stands_on_its_sections()
     {
         var root = CutPiece();
         VoiceBranchNames.AddFixedVoice(root, "Bass", Notes(0, 48, 50, 52, 50, 48, 47), (ulong)(12 * W));
 
-        var bass = Voice(root, "Bass");
+        var voice = Voice(root, "Bass");
+        var bass = voice.OwnNode!;
+        Assert.False(voice.IsMadeFromTheCantus);
         Assert.Same(root, bass.Parent);
         Assert.Equal(VoiceBranchNames.FixedVoice, bass.Role);
         Assert.Equal(3, bass.BranchIndex);
@@ -123,13 +215,17 @@ public class CantusTrunkTests
         // The melody standing in the score is the Cantus, sounding.
         var score = new Composition(surfaceChannelCount: 1, initialMeasureCount: 12);
         int channel = score.GetSurfaceChannelsByScoreOrder().First().ChannelIndex;
-        VoiceBranchNames.NameStandingMelody(root, score, channel, Notes(0, 60, 62, 64, 62), (ulong)(12 * W));
+        VoiceBranchNames.NameStandingMelody(root, score, channel, Notes(0, 60, 62, 64, 62, 60, 59, 60, 62));
         var melody = VoiceBranchNames.BranchOfTheGivenMelody(root);
         Assert.NotNull(melody);
-        Assert.Same(CantusTrunk.Of(root), melody!.Parent);
+        Assert.Null(melody!.OwnNode);
         Assert.Equal(VoiceBranchNames.StaffName(score, channel), melody.Name);
         Assert.Equal(VoiceBranchNames.GivenMelodyStanding, melody.Role);
         Assert.Equal(4, melody.BranchIndex);
+        // Its notes stand on the sections they were cut into: four, two and two of them.
+        Assert.Equal(new[] { 1, 2, 3 }, melody.Phrases.Select(p => p.Section));
+        Assert.Equal(new[] { 4, 2, 2 }, melody.PhraseNodes.Select(p => p.Children.Count));
+        Assert.Equal($"{melody.Name} 3", melody.PhraseNodes[2].Name);
     }
 
     [Fact]
@@ -141,10 +237,12 @@ public class CantusTrunkTests
         Assert.Contains("Name: Section 2", text);
         Assert.Contains($"Role: {CantusTrunk.SectionRole}", text);
         Assert.Contains("bar 5 to bar 7", text);
-        Assert.Contains("Phrases made from it: 1", text);
+        Assert.Contains("Number of branches: 1", text);
+        Assert.DoesNotContain("Phrases made from it", text);   // they are its branches
         Assert.DoesNotContain("Voice:", text);
 
-        string phrase = TreeNodeContents.Describe(root, Voice(root, "Alto").Children[1], null);
+        string phrase = TreeNodeContents.Describe(root, Voice(root, "Alto").PhraseNodes[1], null);
+        Assert.Contains("Name: Alto 3", phrase);
         Assert.Contains("Voice: Alto", phrase);
         Assert.Contains("Level: 3 above the root", phrase);
         Assert.Contains("Made from section 3 of the Cantus", phrase);
@@ -163,8 +261,9 @@ public class CantusTrunkTests
             var sections = CantusTrunk.SectionsOf(root).Select(s => s.Node).ToList();
             Assert.Equal(3, sections.Count);
             Assert.Equal(3, CantusTrunk.Of(root)!.PlanSections!.Count);
-            Assert.Equal(new[] { Voice(root, "Soprano").Children[2], Voice(root, "Alto").Children[1] },
+            Assert.Equal(new[] { Voice(root, "Soprano").PhraseNodes[2], Voice(root, "Alto").PhraseNodes[1] },
                 CantusTrunk.MadeWith(root, sections[2]));
+            Assert.Equal(new[] { "Soprano 3", "Alto 3" }, sections[2].Children.Select(p => p.Name));
         }
         finally { File.Delete(path); }
     }
@@ -178,10 +277,11 @@ public class CantusTrunkTests
         var root = piece.StructureTree;
         var cantus = CantusTrunk.Of(root)!;
 
-        // Its own phrases stand on it, since no plan cut it, and each voice's phrases join them.
+        // Its own phrases stand on it, since no plan cut it, and each voice's phrases stand on them.
         Assert.NotEmpty(CantusTrunk.SectionsOf(root));
-        Assert.All(CantusTrunk.VoicesOf(root), v => Assert.Same(cantus, v.Parent));
-        Assert.Equal(4, CantusTrunk.VoicesOf(root).Count());
+        Assert.All(cantus.Children, c => Assert.Equal(cantus.BranchIndex, c.BranchIndex));
+        Assert.All(CantusTrunk.VoicesOf(root), v => Assert.Null(v.OwnNode));
+        Assert.Equal(4, CantusTrunk.VoicesOf(root).Count);
         foreach (var (section, _) in CantusTrunk.SectionsOf(root))
             Assert.Equal(4, CantusTrunk.MadeWith(root, section).Count);
 
@@ -189,7 +289,7 @@ public class CantusTrunkTests
         var sounding = VoiceBranchNames.BranchOfTheGivenMelody(root)!;
         Assert.Equal(3, sounding.BranchIndex);
         Assert.Equal(piece.CantusFirmus.Select(e => e.Pitch),
-            sounding.Children.SelectMany(p => p.Children).Select(n => ((VoiceEvent)n.SourceNode!).Pitch));
+            sounding.PhraseNodes.SelectMany(p => p.Children).Select(n => ((VoiceEvent)n.SourceNode!).Pitch));
     }
 
     /// <summary>What the Navigator draws: the levels, the Cantus's colour, and what a selection lights.</summary>
@@ -203,9 +303,9 @@ public class CantusTrunkTests
             VoiceBranchNames.AddFixedVoice(root, "Bass", Notes(0, 48, 50, 52, 50, 48, 47), (ulong)(12 * W));
             var cantus = CantusTrunk.Of(root)!;
             var sections = CantusTrunk.SectionsOf(root).Select(s => s.Node).ToList();
-            var soprano = Voice(root, "Soprano");
-            var alto = Voice(root, "Alto");
-            var bass = Voice(root, "Bass");
+            var soprano = Voice(root, "Soprano").PhraseNodes;
+            var alto = Voice(root, "Alto").PhraseNodes;
+            var bass = Voice(root, "Bass").OwnNode!;
 
             var navigator = new DeepStructureControl();
             var window = new Window
@@ -224,13 +324,32 @@ public class CantusTrunkTests
                 var boxes = navigator.RenderedBoxes().ToDictionary(b => b.Node);
                 double level = boxes[cantus].Bounds.Y - boxes[root].Bounds.Y;
                 Assert.True(level > 0);
-                void StandsAt(DeepStructureNode node, int levels) =>
+                void StandsAt(DeepStructureNode node, double levels) =>
                     Assert.True(Math.Abs(boxes[node].Bounds.Y - boxes[root].Bounds.Y - levels * level) < 1e-6, $"{node.Name} is not {levels} levels above the root");
                 Assert.All(sections, s => StandsAt(s, 2));
-                StandsAt(soprano, 3);
-                StandsAt(alto, 3);
-                StandsAt(bass, 3);              // beside them, though it grows from the root
-                StandsAt(alto.Children[0], 4);
+                // Every phrase one level and a half above its section, one voice behind another.
+                Assert.All(soprano.Concat(alto), p => StandsAt(p, 3.5));
+                Assert.All(soprano, p => Assert.Equal(boxes[soprano[0]].Bounds.Z, boxes[p].Bounds.Z, 6));
+                Assert.All(alto, p => Assert.True(boxes[p].Bounds.Z < boxes[soprano[0]].Bounds.Z));
+                Assert.All(soprano, p => Assert.Equal(boxes[p.Parent!].Bounds.X, boxes[p].Bounds.X, 6));
+                StandsAt(bass, 3.5);            // beside them, though it grows from the root
+                // The root, the Cantus and the sections under the middle of the voices made from it.
+                double InDepth(DeepStructureNode node) => boxes[node].Bounds.Z + boxes[node].Bounds.SizeZ / 2;
+                Assert.All(sections.Append(cantus).Append(root),
+                    n => Assert.Equal((InDepth(soprano[0]) + InDepth(alto[0])) / 2, InDepth(n), 6));
+
+                // The Height slider moves every level, and the phrases stay one and a half above.
+                double heightWas = navigator.sliderEdgeHeight.Value;
+                navigator.sliderEdgeHeight.Value = 90;
+                Pump();
+                boxes = navigator.RenderedBoxes().ToDictionary(b => b.Node);
+                double higher = boxes[cantus].Bounds.Y - boxes[root].Bounds.Y;
+                Assert.True(higher > level * 1.2);
+                level = higher;
+                Assert.All(sections, s => StandsAt(s, 2));
+                Assert.All(soprano.Concat(alto).Append(bass), p => StandsAt(p, 3.5));
+                navigator.sliderEdgeHeight.Value = heightWas;
+                Pump();
 
                 // Nothing selected: the Cantus's own colour on it and its sections, and on nothing else.
                 foreach (var box in boxes.Values)
@@ -240,14 +359,18 @@ public class CantusTrunkTests
                 // A section selected lights the phrases made from it, solid and labelled.
                 navigator.ClickNode(sections[2], multi: false, isolate: false);
                 Pump();
-                AssertLit(navigator, soprano.Children[2], alto.Children[1]);
+                AssertLit(navigator, soprano[2], alto[1]);
                 WritePictureWhenAsked(navigator, "cantus-section-selected");
 
                 // A phrase selected lights its section; the others go out.
-                navigator.ClickNode(alto.Children[0], multi: false, isolate: false);
+                navigator.ClickNode(alto[0], multi: false, isolate: false);
                 Pump();
                 AssertLit(navigator, sections[0]);
                 WritePictureWhenAsked(navigator, "cantus-phrase-selected");
+                // The rest of its voice stays solid and labelled; the other voice fades.
+                var beside = navigator.RenderedBoxes().ToDictionary(b => b.Node);
+                Assert.False(beside[alto[1]].InTranslucentLayer);
+                Assert.All(soprano, p => Assert.True(beside[p].InTranslucentLayer));
 
                 // A fixed voice's phrase was made from no section.
                 navigator.ClickNode(bass.Children[0], multi: false, isolate: false);
@@ -256,7 +379,7 @@ public class CantusTrunkTests
 
                 // The cursor is followed in the voices, never onto the Cantus.
                 Assert.True(navigator.SelectLeafAtTime((ulong)(5 * W), "Soprano"));
-                Assert.Same(soprano.Children[1].Children[1], navigator.HighlightedNode);
+                Assert.Same(soprano[1].Children[1], navigator.HighlightedNode);
 
                 navigator.ShowWholeTree();
                 Pump();
@@ -272,8 +395,8 @@ public class CantusTrunkTests
     /// <summary>
     /// D509 first amendment (his order 2026-12-22): a note chosen in the piano roll or the
     /// Notation lights its node yellow and every node from it to the root, with the lines
-    /// joining them, in the path's colour, across the voice's branch, the Cantus and the root
-    /// alike; nothing else takes that colour, and a click in the Navigator ends it.
+    /// joining them, in the path's colour: its phrase, the section the phrase was made from, the
+    /// Cantus and the root; nothing else takes that colour, and a click in the Navigator ends it.
     /// </summary>
     [Fact]
     public void A_note_chosen_lights_its_path_to_the_root()
@@ -283,8 +406,8 @@ public class CantusTrunkTests
             EnsureApplicationResources();
             var root = CutPiece();
             var cantus = CantusTrunk.Of(root)!;
-            var soprano = Voice(root, "Soprano");
-            var alto = Voice(root, "Alto");
+            var soprano = Voice(root, "Soprano").PhraseNodes;
+            var alto = Voice(root, "Alto").PhraseNodes;
 
             var navigator = new DeepStructureControl();
             var window = new Window
@@ -302,9 +425,9 @@ public class CantusTrunkTests
                 Assert.True(navigator.SelectLeafAtTime((ulong)(5 * W), "Soprano"));
                 Pump();
                 WritePictureWhenAsked(navigator, "path-to-root");
-                var leaf = soprano.Children[1].Children[1];
+                var leaf = soprano[1].Children[1];
                 Assert.Same(leaf, navigator.HighlightedNode);
-                var path = new[] { soprano.Children[1], soprano, cantus, root };
+                var path = new[] { soprano[1], cantus.Children[1], cantus, root };
                 Assert.Equal(path.Select(n => n.Id).OrderBy(id => id), navigator.PathToRootNodes.Select(n => n.Id).OrderBy(id => id));
 
                 var boxes = navigator.RenderedBoxes().ToDictionary(b => b.Node);
@@ -318,15 +441,126 @@ public class CantusTrunkTests
                 // Another note: the path moves with it.
                 Assert.True(navigator.SelectLeafAtTime((ulong)(7 * W), "Alto"));
                 Pump();
-                Assert.Contains(alto, navigator.PathToRootNodes);
-                Assert.DoesNotContain(soprano, navigator.PathToRootNodes);
+                Assert.Contains(alto[1], navigator.PathToRootNodes);
+                Assert.Contains(cantus.Children[2], navigator.PathToRootNodes);
+                Assert.DoesNotContain(soprano[1], navigator.PathToRootNodes);
+                Assert.DoesNotContain(cantus.Children[1], navigator.PathToRootNodes);
 
                 // A node chosen in the Navigator itself lights no path.
-                navigator.ClickNode(soprano.Children[0], multi: false, isolate: false);
+                navigator.ClickNode(soprano[0], multi: false, isolate: false);
                 Pump();
                 Assert.Empty(navigator.PathToRootNodes);
                 Assert.DoesNotContain(navigator.RenderedBoxes(), b => b.Color == DeepStructureControl.PathToRootColor);
                 Assert.DoesNotContain(navigator.RenderedRodColors(), c => c == DeepStructureControl.PathToRootColor);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    /// <summary>
+    /// D19 sixth amendment (his report 2026-12-23: "Double-clicking on an unselected node does not
+    /// bring it forward. If I select it first and then double-click, it does"): the first click on
+    /// a node not yet selected draws the tree again, and the second press must still arrive.
+    /// </summary>
+    [Fact]
+    public void A_double_click_on_the_name_of_an_unselected_node_brings_it_near()
+    {
+        RunOnStaThread(() =>
+        {
+            EnsureApplicationResources();
+            var root = CutPiece();
+            VoiceBranchNames.AddFixedVoice(root, "Bass", Notes(0, 48, 50, 52, 50, 48, 47), (ulong)(12 * W));
+            // Not focusable: a press gives the Navigator the keyboard, and Windows would then put
+            // this window in front of the one the user is typing in (and of another test's open
+            // menu, which closes; found 2026-12-23).
+            var navigator = new DeepStructureControl { Focusable = false };
+            var place = SyntheticMouse.PlaceOfAWindowOfItsOwn;
+            var window = new Window
+            {
+                Left = place.X, Top = place.Y, Width = 1100, Height = 650,
+                ShowActivated = false, ShowInTaskbar = false, Content = navigator
+            };
+            window.Show();
+            try
+            {
+                Pump();
+                navigator.TreeRoot = new CompositionFormTreeRoot("Cut piece", root);
+                Pump();
+                var mouse = new SyntheticMouse(navigator);
+
+                System.Windows.Media.Media3D.Point3D Middle(DeepStructureNode n)
+                {
+                    var b = navigator.RenderedBoxes().Single(x => ReferenceEquals(x.Node, n)).Bounds;
+                    return new(b.X + b.SizeX / 2, b.Y + b.SizeY / 2, b.Z + b.SizeZ);
+                }
+                System.Windows.Media.Media3D.Point3D Eye() =>
+                    ((System.Windows.Media.Media3D.PerspectiveCamera)navigator.viewport.Camera).Position;
+                double Away(DeepStructureNode n) => (Eye() - Middle(n)).Length;
+
+                // Waits until the camera has stood still for a third of a second, however busy the machine is.
+                void UntilTheCameraRests()
+                {
+                    var limit = DateTime.UtcNow.AddSeconds(20);
+                    var since = DateTime.UtcNow;
+                    var last = Eye();
+                    while (DateTime.UtcNow - since < System.TimeSpan.FromMilliseconds(350))
+                    {
+                        Assert.True(DateTime.UtcNow < limit, "the camera never came to rest");
+                        PumpFor(System.TimeSpan.FromMilliseconds(20));
+                        if ((Eye() - last).Length > 1e-9) { last = Eye(); since = DateTime.UtcNow; }
+                    }
+                }
+
+                // Where the node is seen from the front: the middle, where its name is, or for a phrase that
+                // stands partly behind another voice's, the part of it that shows.
+                Point PlaceSeen(DeepStructureNode n, bool mayStandBehindAnother)
+                {
+                    var toScreen = navigator.modelContainer.TransformToAncestor(navigator.viewport);
+                    var middle = toScreen.Transform(Middle(n));
+                    if (!mayStandBehindAnother || ReferenceEquals(navigator.HitTestNodeOrLabel(middle), n)) return middle;
+                    var b = navigator.RenderedBoxes().Single(x => ReferenceEquals(x.Node, n)).Bounds;
+                    return (from up in Enumerable.Range(0, 11) from along in Enumerable.Range(1, 39)
+                            select toScreen.Transform(new System.Windows.Media.Media3D.Point3D(
+                                b.X + b.SizeX * along / 40, b.Y + b.SizeY * up / 10, b.Z + b.SizeZ)))
+                        .First(p => ReferenceEquals(navigator.HitTestNodeOrLabel(p), n));
+                }
+
+                var alto = Voice(root, "Alto").PhraseNodes[1];
+                UntilTheCameraRests();
+
+                foreach (var node in new[]
+                {
+                    CantusTrunk.SectionsOf(root)[0].Node, CantusTrunk.SectionsOf(root)[2].Node,
+                    Voice(root, "Soprano").PhraseNodes[0], alto, CantusTrunk.Of(root)!, root,
+                })
+                {
+                    double before = Away(node);
+                    Assert.NotSame(node, navigator.HighlightedNode);
+                    navigator.UpdateLayout();
+                    var seen = PlaceSeen(node, mayStandBehindAnother: ReferenceEquals(node, alto));
+                    Assert.Same(node, navigator.HitTestNodeOrLabel(seen));
+                    navigator.PointerPlaceInTests = seen;
+
+                    mouse.MoveTo(navigator.viewport, seen);
+                    mouse.Click(afterMilliseconds: 2000);
+                    Assert.Same(node, navigator.HighlightedNode);
+                    mouse.Click(afterMilliseconds: 120);
+                    PumpFor(System.TimeSpan.FromSeconds(1));
+                    UntilTheCameraRests();
+                    Assert.True(Away(node) < 9 && Away(node) < before / 3, $"'{node.Name}': from {before} to {Away(node)}");
+
+                    // Back to the whole tree; then another node is the selected one.
+                    navigator.LeftClickAt(
+                        (from y in Enumerable.Range(1, 50) from x in Enumerable.Range(1, 50)
+                         select new Point(x * navigator.viewport.ActualWidth / 51, y * navigator.viewport.ActualHeight / 51))
+                        .First(p => navigator.HitTestNodeOrLabel(p) is null));
+                    PumpFor(System.TimeSpan.FromSeconds(1));
+                    UntilTheCameraRests();
+                    Assert.Null(navigator.HighlightedNode);
+                    Assert.Equal(before, Away(node), 3);
+                    navigator.SelectNode(CantusTrunk.SectionsOf(root)[1].Node, moveCamera: false);
+                    Pump();
+                }
             }
             finally { window.Close(); }
         });

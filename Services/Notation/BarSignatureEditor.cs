@@ -39,9 +39,18 @@ namespace Zylafaun.Services.Notation
         // them the key is written at this measure and stands to each staff's next key change.
         // KeyOffset counts only where KeyFirst is this measure.
         int? KeyFirst = null,
-        int? KeyLast = null)
+        int? KeyLast = null,
+        // D599 first amendment (the Style lane): one of the composition's styles by its ID, on this
+        // staff or on every voice, over the measures StyleFirst to StyleLast when both are given,
+        // else to each staff's next change of style. StyleOffset is where in the measure it begins,
+        // as KeyOffset is the key's; a style begins at that instant on every staff, notes held or not.
+        int? StyleId = null,
+        bool StyleAllStaves = false,
+        ulong StyleOffset = 0,
+        int? StyleFirst = null,
+        int? StyleLast = null)
     {
-        public bool IsEmpty => Time == null && Meter == null && Key == null && Clef == null;
+        public bool IsEmpty => Time == null && Meter == null && Key == null && Clef == null && StyleId == null;
     }
 
     /// <summary>One entry of the editor's meter drop list: a meter and the name it is shown by.</summary>
@@ -51,10 +60,11 @@ namespace Zylafaun.Services.Notation
     }
 
     /// <summary>What <see cref="BarSignatureEditor.Apply"/> did.</summary>
-    public sealed record BarSignatureEditResult(bool MeterChanged, bool KeyChanged, bool ClefChanged, string Summary);
+    public sealed record BarSignatureEditResult(bool MeterChanged, bool KeyChanged, bool ClefChanged, string Summary, bool StyleChanged = false);
 
     /// <summary>
     /// Writes the bar-signatures editor's choices into the composition (D399, 2026-10-24):
+    /// the style as style changes on that staff or on every voice (<see cref="StyleChanges"/>, D599 first amendment);
     /// the key signature as a marker on that channel — or on every pitched channel — at the
     /// measure's start or before the clicked note (first amendment), a marker already
     /// standing at that point being changed in place, else one placed, and on a staff in the middle
@@ -153,7 +163,25 @@ namespace Zylafaun.Services.Notation
             var redo = new List<Action>();
             var summary = new List<string>();
 
-            bool keyChanged = false, clefChanged = false, meterChanged = false;
+            bool styleChanged = false, keyChanged = false, clefChanged = false, meterChanged = false;
+
+            if (edit.StyleId is int styleId)
+            {
+                bool named = edit.StyleFirst != null && edit.StyleLast != null;
+                if (named && (edit.StyleFirst > edit.StyleLast || composition.GetMeasure(edit.StyleFirst!.Value) == null
+                              || KeySpans.EndOf(composition, edit.StyleLast!.Value) == null))
+                    throw new ArgumentOutOfRangeException(nameof(edit), $"The piece has no measures {edit.StyleFirst} to {edit.StyleLast}.");
+                ulong at = PointOf(composition, measureNumber, named ? edit.StyleFirst!.Value : measureNumber, edit.StyleOffset);
+                ulong? until = named ? KeySpans.EndOf(composition, edit.StyleLast!.Value) : null;
+                int written = (edit.StyleAllStaves ? ScoreStyles.VoiceChannels(composition) : new[] { channelIndex })
+                    .Count(ch => StyleChanges.Write(composition, ch, styleId, at, until, undo, redo));
+                styleChanged = written > 0;
+                if (styleChanged)
+                    summary.Add($"style {ScoreStyles.NameOf(styleId, composition)} on "
+                        + (edit.StyleAllStaves ? $"{written} staves" : $"channel {channelIndex}")
+                        + $" from measure {KeyChangePoints.MeasureNumberAt(composition, at)}"
+                        + (named ? $" to the end of measure {edit.StyleLast}" : string.Empty));
+            }
 
             if (edit.Key is { } key)
             {
@@ -270,7 +298,7 @@ namespace Zylafaun.Services.Notation
             string text = summary.Count == 0
                 ? "Nothing changed."
                 : $"Measure {measureNumber}, channel {channelIndex}: " + string.Join("; ", summary) + ".";
-            return new BarSignatureEditResult(meterChanged, keyChanged, clefChanged, text);
+            return new BarSignatureEditResult(meterChanged, keyChanged, clefChanged, text, styleChanged);
         }
 
         /// <summary>The instant the edit's key is written at: the beginning of its first measure, or
@@ -278,8 +306,15 @@ namespace Zylafaun.Services.Notation
         public static ulong KeyPointOf(Composition composition, int measureNumber, BarSignatureEdit edit)
         {
             int first = edit.KeyFirst != null && edit.KeyLast != null ? edit.KeyFirst.Value : measureNumber;
-            var measure = composition.GetMeasure(first) ?? throw new ArgumentOutOfRangeException(nameof(edit));
-            return measure.StartTime + (first == measureNumber && edit.KeyOffset < measure.Duration ? edit.KeyOffset : 0);
+            return PointOf(composition, measureNumber, first, edit.KeyOffset);
+        }
+
+        /// <summary>The beginning of the measure <paramref name="first"/>, or the instant that far
+        /// inside it when it is the edited measure.</summary>
+        private static ulong PointOf(Composition composition, int measureNumber, int first, ulong offset)
+        {
+            var measure = composition.GetMeasure(first) ?? throw new ArgumentOutOfRangeException(nameof(first));
+            return measure.StartTime + (first == measureNumber && offset < measure.Duration ? offset : 0);
         }
 
         /// <summary>The instant the edit's key ends at when its measures are named; null when it

@@ -22,8 +22,10 @@ namespace Zylafaun.Tests;
 /// them opens another drop list immediately beside it, as if it were a pop-up menu that has
 /// the actual styles of that style class. When a style is selected from the second pop-up
 /// menu drop list it is shown at the top of the style drop list." D546 (2026-11-24) gave
-/// the three styles of that category: Palestrina, with Byrd and Lassus greyed; its first
-/// amendment made the one picked the idiom's style.
+/// the three styles of that category, Palestrina, Byrd and Lassus; its first amendment made
+/// the one picked the idiom's style. The style library names them, and Byrd is greyed while it
+/// holds no values for him (D599 second amendment, his words 2026-12-23: "Late Renaissance
+/// polyphony now includes Orlando di Lasso. Late Renaissance polyphony is a collection of styles.").
 /// </summary>
 public class IdiomStyleCategoryTests
 {
@@ -66,13 +68,13 @@ public class IdiomStyleCategoryTests
                 Pump();
 
                 // The category is an entry that opens a list of its own, not a style
-                // that can be selected; its styles: Palestrina, and Byrd and Lassus greyed.
+                // that can be selected; its styles: Palestrina and Lassus, and Byrd greyed.
                 Assert.Null(StyleItem(editor, Category));
                 var category = CategoryEntry(editor);
                 Assert.Equal(new[] { "Palestrina", "Byrd", "Lassus" }, category.Entries.Select(e => e.ToString()));
                 Assert.IsType<string>(category.Entries[0]);
                 Assert.IsType<DropListGreyedEntry>(category.Entries[1]);
-                Assert.IsType<DropListGreyedEntry>(category.Entries[2]);
+                Assert.IsType<string>(category.Entries[2]);
                 // The fundamental styles stand in the list itself.
                 Assert.NotNull(StyleItem(editor, "Roman school"));
                 Assert.Null(StyleItem(editor, "Palestrina"));
@@ -88,6 +90,10 @@ public class IdiomStyleCategoryTests
                 Assert.Equal("Palestrina", editor.StyleComboBox.PickedEntry);
                 Assert.Equal("Palestrina", editor.StyleName);
                 Assert.Null(editor.StyleComboBox.SelectedItem);
+                PickInCategory(editor.StyleComboBox, category, "Lassus");
+                Pump();
+                Assert.Equal("Lassus", editor.StyleComboBox.PickedEntry);
+                Assert.Equal("Lassus", editor.StyleName);
 
                 // A style of the list itself, then the category's again, then the same
                 // style of the list once more: each is the style in its turn.
@@ -133,11 +139,17 @@ public class IdiomStyleCategoryTests
                 Assert.Null(StyleItem(editor, "Palestrina"));
                 Assert.Single(editor.StyleComboBox.Items.OfType<DropListSubmenu>());
 
+                editor.Open(initial: Diatonic(), existingName: "Lassus", editSlot: 0);
+                Pump();
+                Assert.Equal("Lassus", editor.StyleComboBox.PickedEntry);
+                Assert.Null(StyleItem(editor, "Lassus"));
+
                 // Saved under the category's own name (before 2026-11-24's first
-                // amendment): its first style that can be picked.
+                // amendment): a collection of styles is no style, and none is picked.
                 editor.Open(initial: Diatonic(), existingName: Category, editSlot: 0);
                 Pump();
-                Assert.Equal("Palestrina", editor.StyleName);
+                Assert.Null(editor.StyleComboBox.PickedEntry);
+                Assert.Equal("Diatonic Modal", editor.StyleName);
                 Assert.Null(StyleItem(editor, Category));
 
                 // A style of the list itself.
@@ -164,10 +176,10 @@ public class IdiomStyleCategoryTests
         });
     }
 
-    /// <summary>A category selected by code (a click opens its list instead) stands for
-    /// its first style that can be picked, and is not left selected.</summary>
+    /// <summary>A category selected by code (a click opens its list instead) is no style:
+    /// it picks none and is not left selected.</summary>
     [Fact]
-    public void A_category_selected_by_code_gives_its_first_style()
+    public void A_category_selected_by_code_picks_no_style()
     {
         RunOnStaThread(() =>
         {
@@ -182,7 +194,7 @@ public class IdiomStyleCategoryTests
                 Pump();
                 editor.StyleComboBox.SelectedItem = CategoryEntry(editor);
                 Pump();
-                Assert.Equal("Palestrina", editor.StyleName);
+                Assert.Null(editor.StyleComboBox.PickedEntry);
                 Assert.Null(editor.StyleComboBox.SelectedItem);
             }
             finally { window.Close(); }

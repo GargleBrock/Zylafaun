@@ -223,7 +223,7 @@ holds the three as styles; it is an era, not a school. Jeppesen's name for the
 repertory is "classical vocal polyphony"; the program says "Late Renaissance",
 because "Classical" also names the later era of Haydn and Mozart.
 
-- **In the program — baseline live:** selecting this entry gives the settings fitted to Palestrina's music, the same settings as the Roman school entry. Lassus has settings of its own: Palestrina's, except those already fitted, provisionally, to Lassus's music. Beside Palestrina, Lassus repeats a note more often, also on the weak crotchets, moves less by step, leaps more in the lowest voice, and writes fewer dissonances. Byrd has no settings yet. A three-point control that mixes the three masters is designed and waits until Byrd's and Lassus's settings exist.
+- **In the program — baseline live:** selecting this entry gives the settings fitted to Palestrina's music, the same settings as the Roman school entry. Lassus has settings of its own: Palestrina's, except those already fitted, provisionally, to Lassus's music. Beside Palestrina, Lassus repeats a note more often, also on the weak crotchets, moves less by step, leaps more in the lowest voice, writes fewer dissonances, has more complete triads and more major ones, crosses the voices less, moves the harmony more by falling fifths, keeps all the voices sounding longer, ornaments the suspension at a cadence more often, and often repeats a closing passage. Byrd has no settings yet. A three-point control that mixes the three masters is designed and waits until Byrd's and Lassus's settings exist.
 - **Sources:** Jeppesen (1946); Jeppesen, Counterpoint (1939).
 
 ### Roman school (1550–1620)

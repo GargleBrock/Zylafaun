@@ -88,7 +88,8 @@ namespace Zylafaun.Services.Editing
     /// explicit declarations, in the ruled precedence (D142 first and second
     /// amendments): a key-signature marker on the note's own channel, then one on
     /// the master channel, then the channel's melody resource (mode + finalis,
-    /// stamped at chant registration), then the composition's idiom. Nothing is
+    /// stamped at chant registration), then the idiom the Sketch gives that voice
+    /// at that place (D599). Nothing is
     /// ever parsed from prose; a station that cannot answer passes to the next.
     /// </summary>
     public static class PitchContextResolver
@@ -133,7 +134,9 @@ namespace Zylafaun.Services.Editing
                 return null;
             }
 
-            return FromIdiom(composition.GetGlobalIdiom());
+            // The idiom standing there for this voice, as the Sketch assigns it (D599).
+            return FromIdiom(ScoreStyles.InForce(composition, channel, absChronon)?.Idiom
+                             ?? composition.GetGlobalIdiom());
         }
 
         /// <summary>

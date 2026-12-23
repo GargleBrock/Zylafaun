@@ -75,6 +75,9 @@ namespace Zylafaun.Views
         // D543: the notes one drag of the cursor is measured against, tied chains joined
         // into one note each; made at the drag's first move, discarded at its press and release.
         private List<ZyNote>? _scrubJoinedNotes;
+        // D585 first amendment: what sounds those notes, on the outputs playback uses; made
+        // and discarded with them.
+        private Services.Playback.CursorDragSound? _scrubSound;
         private int? _lastSelectedScrubChannel;
         private string? _statusBeforeScrub;
         private const double HandleWidth = 12;
@@ -4746,6 +4749,10 @@ namespace Zylafaun.Views
             }
         }
 
+        // The mouse taken away in mid-drag (another window came to the front) ends the drag as
+        // the Notation's grab does; without this its notes would go on sounding.
+        private void PlayheadHandle_LostMouseCapture(object sender, MouseEventArgs e) => EndCursorDrag();
+
         /// <summary>
         /// The cursor drag's press, shared by the handle above and the Notation's grab (D419
         /// third amendment, his words 2026-11-25: "Want the behavior of that cursor to match
@@ -4756,6 +4763,7 @@ namespace Zylafaun.Views
         internal void BeginCursorDrag()
         {
             _isDraggingPlayhead = true;
+            EndScrubSound();
             _scrubHeldNotes.Clear();
             _scrubJoinedNotes = null;
             _statusBeforeScrub = VM?.StatusText;
@@ -4780,6 +4788,7 @@ namespace Zylafaun.Views
         {
             if (!_isDraggingPlayhead) return;
             _isDraggingPlayhead = false;
+            EndScrubSound();
             SfPlayer?.AllNotesOff();
             _scrubHeldNotes.Clear();
             _scrubJoinedNotes = null;
@@ -4831,8 +4840,6 @@ namespace Zylafaun.Views
         {
             // With no sound to be had the drag still follows the notes, so the status line
             // names them (and a test with no sound can see the drag reach them).
-            var player = SfPlayer is { IsInitialized: true } ready ? ready : null;
-            player?.Start();
 
             // The notes the cursor crosses sound whatever staves are shown (his report
             // 2026-12-15: "Dragging the piano roll cursor no longer plays notes"). The drag
@@ -4873,21 +4880,19 @@ namespace Zylafaun.Views
                     return;
                 }
                 _scrubJoinedNotes = CursorDragAudition.JoinTiedNotes(sourceNotes);
+                _scrubSound = NewScrubSound(_scrubJoinedNotes);
             }
 
             // The steps name each note by its own channel; the staff's sounding channel
-            // (D281 fourth amendment) is found here. A staff with no MIDI number sounds
-            // nothing, and its status line still follows.
-            var scrubComposition = IsWorkspaceTimelineActive ? null : _composition;
-
+            // (D281 fourth amendment) is found by the drag's sound. A staff with no MIDI
+            // number sounds nothing, and its status line still follows.
             var steps = CursorDragAudition.StepsCrossed(_scrubJoinedNotes, startTicks, endTicks, _scrubHeldNotes);
+            _scrubSound?.MoveWheelsTo((long)endTicks);
             foreach (var step in steps)
             {
-                int soundingChannel = Services.Midi.StaffMidiNumbers.SoundingChannelOf(scrubComposition, step.Channel);
-
                 if (step.IsAttack)
                 {
-                    if (soundingChannel >= 0) player?.NoteOn(soundingChannel, step.Pitch, step.Velocity);
+                    _scrubSound?.Strike(step);
 
                     if (step.Channel == displayChannel && VM != null)
                     {
@@ -4897,7 +4902,7 @@ namespace Zylafaun.Views
                 }
                 else
                 {
-                    if (soundingChannel >= 0) player?.NoteOff(soundingChannel, step.Pitch);
+                    _scrubSound?.Release(step);
 
                     if (step.Channel == displayChannel && VM != null)
                     {
@@ -4916,22 +4921,51 @@ namespace Zylafaun.Views
                     : (string.IsNullOrWhiteSpace(_statusBeforeScrub) ? "Ready" : _statusBeforeScrub);
         }
 
-        private void SilenceScrubNotes()
+        /// <summary>
+        /// What sounds one drag of the cursor: the outputs playback would use now, sent what
+        /// playback sends them (D585 first amendment).
+        /// </summary>
+        private Services.Playback.CursorDragSound NewScrubSound(List<ZyNote> joinedNotes)
         {
-            var player = SfPlayer;
-            if (player?.IsInitialized != true) return;
+            var sinks = SinksInEffect();
+            if (SfPlayer is { } player && sinks.Contains(player)) player.Start();
 
-            var scrubComposition = IsWorkspaceTimelineActive ? null : _composition;
-            foreach (var key in _scrubHeldNotes)
-            {
-                int soundingChannel = Services.Midi.StaffMidiNumbers.SoundingChannelOf(scrubComposition, key.Channel);
-                if (soundingChannel >= 0) player.NoteOff(soundingChannel, key.Pitch);
-            }
+            var piece = IsWorkspaceTimelineActive ? null : _composition;
+            if (!sinks.Contains(Services.Midi.MidiOutputService.Instance))
+                return new Services.Playback.CursorDragSound(sinks, joinedNotes, piece);
+            return new Services.Playback.CursorDragSound(sinks, joinedNotes, piece,
+                Services.Midi.OutOfRangeNotePassing.ForOpenPorts(),
+                piece == null ? null : Services.Midi.ModWheelCurveSampler.LanesForPlayback(piece, unchecked((long)piece.TotalDuration)));
+        }
 
-            _scrubHeldNotes.Clear();
+        /// <summary>Ends whatever the cursor's drag has sounding.</summary>
+        private void EndScrubSound()
+        {
+            _scrubSound?.Silence();
+            _scrubSound = null;
+        }
 
-            if (VM != null)
-                VM.StatusText = string.IsNullOrWhiteSpace(_statusBeforeScrub) ? "Ready" : _statusBeforeScrub;
+        /// <summary>The outputs the drag under way sounds on; null between drags. For tests.</summary>
+        internal IReadOnlyCollection<Services.Playback.IPlaybackNoteSink>? CursorDragSinks => _scrubSound?.Sinks;
+
+        /// <summary>
+        /// The destinations the roll's music sounds through now, for playback and for the
+        /// cursor's drag alike, from the composition's two output toggles (ruling D281). Asset
+        /// mode with no composition is the soundfont engine alone. Both toggles off is his
+        /// "neither": no destination, silence. While Kontakt is open and playable, its pair
+        /// stands in place of the composition's (D281 eleventh amendment).
+        /// </summary>
+        private List<Services.Playback.IPlaybackNoteSink> SinksInEffect()
+        {
+            var sinks = new List<Services.Playback.IPlaybackNoteSink>(2);
+            var (soundfontOn, midiOn) = Services.Playback.PlaybackOutputs.InEffect(_composition);
+            if (soundfontOn && SfPlayer != null) sinks.Add(SfPlayer);
+            if (midiOn && Services.Midi.MidiOutputService.Instance.IsOpen)
+                sinks.Add(Services.Midi.MidiOutputService.Instance);
+            else if (midiOn)
+                Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent(
+                    "MidiOut", "MIDI Out is on but no output device is open — pick one in Settings > Audio/MIDI");
+            return sinks;
         }
 
         private List<int> ResolveActiveDisplayChannels()
@@ -5130,6 +5164,7 @@ namespace Zylafaun.Views
                 return;
             }
 
+            _scrubSound?.Silence();   // Play pressed in the middle of a drag of the cursor
             SfPlayer.AllNotesOff();
             SfPlayer.Start();
 
@@ -6318,20 +6353,8 @@ namespace Zylafaun.Views
 
             double[]? tempoMap = BuildTempoMapSnapshot(out double stepTicks);
 
-            // The destinations this playback sounds through, from the composition's
-            // two output toggles (ruling D281). Asset mode has no composition and
-            // keeps the pre-D281 behavior: soundfont only. Both toggles off is his
-            // "neither": the empty array plays silently while the clock runs. While
-            // Kontakt is open and playable, its pair stands in place of the
-            // composition's (D281 eleventh amendment).
-            var sinks = new System.Collections.Generic.List<Services.Playback.IPlaybackNoteSink>(2);
-            var (soundfontOn, midiOn) = Services.Playback.PlaybackOutputs.InEffect(_composition);
-            if (soundfontOn) sinks.Add(SfPlayer);
-            if (midiOn && Services.Midi.MidiOutputService.Instance.IsOpen)
-                sinks.Add(Services.Midi.MidiOutputService.Instance);
-            else if (midiOn)
-                Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent(
-                    "MidiOut", "MIDI Out is on but no output device is open — pick one in Settings > Audio/MIDI");
+            // With no destination the clock still runs, silently.
+            var sinks = SinksInEffect();
 
             // MIDI recording (D315): during a take begun with "Music off" on the keypad's
             // MIDI page, the composition stays silent and the take runs against the
@@ -6343,10 +6366,7 @@ namespace Zylafaun.Views
             // twelfth amendment). Only MIDI out has instruments with a range.
             if (sinks.Contains(Services.Midi.MidiOutputService.Instance))
             {
-                var passing = new Services.Midi.OutOfRangeNotePassing(
-                    Services.Midi.MidiNoteRanges.Load(),
-                    channel => Services.Midi.MidiChannelRouting.DestinationOf(channel) is { } to
-                        && Services.Midi.MidiOutputService.Instance.IsPortOpen(to.PortIndex));
+                var passing = Services.Midi.OutOfRangeNotePassing.ForOpenPorts();
                 Services.Playback.PlaybackNoteScheduler.PassOutOfRangeNotes(events, passing);
                 if (passing.Account(events.Select(n => (n.Channel, n.Pitch))) is { } account)
                     Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("MidiOut", account);
@@ -7477,6 +7497,7 @@ namespace Zylafaun.Views
             ZyKeySignature => "key signature",
             ZyTempoChange => "tempo",
             ZyClef => "clef",
+            ZyStyleChange => "style change",
             ZyTuplet => "tuplet",
             ZySlur => "slur",
             ZyHairpin => "hairpin",
@@ -7514,9 +7535,14 @@ namespace Zylafaun.Views
             var composition = VM is { IsAssetMode: false } vm ? vm.Composition : null;
             bool modal = composition != null && marker is ZyKeySignature { Signature: LetteredModeSignature };
 
+            // D599 first amendment: a style changed on several staves at once is one change.
+            var style = composition != null ? marker as ZyStyleChange : null;
+            int styleStaves = style != null ? Services.Editing.StyleChanges.Together(composition!, style).Count : 0;
+
             bool confirmed = Zylafaun.Views.Dialogs.MessageBoxLite.ShowConfirmOverride(
                 $"Delete this {MarkerDisplayName(marker)} marker?"
-                    + (modal ? " A modal piece shares its mode on every staff: the same marker goes from every staff." : string.Empty),
+                    + (modal ? " A modal piece shares its mode on every staff: the same marker goes from every staff." : string.Empty)
+                    + (styleStaves > 1 ? $" The style changes here on {styleStaves} staves: the change goes from all of them." : string.Empty),
                 "Delete marker",
                 Window.GetWindow(this),
                 overrideButtonText: "Delete",
@@ -7529,8 +7555,10 @@ namespace Zylafaun.Views
             // a deleted marker could not be brought back with Ctrl+Z).
             if (VM is { } owner && owner.ActiveDocument() is { } document && GetActiveMeasures() is { } measures)
             {
-                int gone = Services.Editing.MarkerEdits.Delete(document, measures, composition, marker, owner.NotifyMarkersChanged);
-                if (gone > 1)
+                int gone = style != null
+                    ? Services.Editing.StyleChanges.Delete(composition!, style, owner.NotifyMarkersChanged)
+                    : Services.Editing.MarkerEdits.Delete(document, measures, composition, marker, owner.NotifyMarkersChanged);
+                if (gone > 1 && style == null)
                     TraceLogger.LogInspectorEvent("MarkerLane",
                         $"Mode marker at chronon {marker.AbsoluteStartTime} deleted on {gone - 1} other staves too (a modal piece shares its mode).");
                 SetSelectedMarker(null);
@@ -7565,6 +7593,8 @@ namespace Zylafaun.Views
             // value set through [Edit] is visible without reopening the dialog.
             if (_selectedMarker is ZyKeySignature keyMarker)
                 name += " — " + Views.Dialogs.KeySignatureMarkerDialog.DisplayText(keyMarker.Signature);
+            if (_selectedMarker is ZyStyleChange styleMarker)
+                name = "Style — " + Services.Editing.ScoreStyles.NameOf(styleMarker.StyleId, VM is { IsAssetMode: false } roll ? roll.Composition : null);
             // D551: a section start names the members in force from it.
             if (_selectedMarker is ZySectionStart sectionStart)
                 name += " — " + sectionStart.PathText;
@@ -7584,6 +7614,7 @@ namespace Zylafaun.Views
             ZyKeySignature => "Sets the key, chant mode or atonal context from this point.",
             ZyTempoChange => "Changes the tempo from this point.",
             ZyClef => "Sets the reading clef from this point.",
+            ZyStyleChange => "Sets the style from this point.",
             ZyTuplet => "Tuplet span endpoint (gesture-created on a note).",
             ZySlur => "Phrase-structural slur span.",
             ZyHairpin => "Dynamic hairpin span (crescendo / diminuendo).",
@@ -7619,7 +7650,8 @@ namespace Zylafaun.Views
 
         /// <summary>[Edit] opens the per-kind value dialog where a marker's value is set (4/4 vs 3/4,
         /// D minor, ♩=120, tuplet ratio…). Built so far: the key signature
-        /// (<see cref="Views.Dialogs.KeySignatureMarkerDialog"/>). The remaining kinds log the
+        /// (<see cref="Views.Dialogs.KeySignatureMarkerDialog"/>) and the style
+        /// (<see cref="Views.Dialogs.StyleChangeMarkerDialog"/>). The remaining kinds log the
         /// intent so the seam stays exercised until their dialogs are built.</summary>
         private void MarkerEditButton_Click(object sender, RoutedEventArgs e)
         {
@@ -7656,6 +7688,24 @@ namespace Zylafaun.Views
                     RefreshMarkerInfoLane();
                     VM?.NotifyMarkersChanged();
                 }
+                return;
+            }
+
+            if (_selectedMarker is ZyStyleChange styleMarker)
+            {
+                if (VM is not { IsAssetMode: false, Composition: { } composition } owner) return;
+                var dlg = new Views.Dialogs.StyleChangeMarkerDialog(composition, styleMarker) { Owner = Window.GetWindow(this) };
+                if (dlg.ShowDialog() != true || dlg.Result is not int picked || picked == styleMarker.StyleId) return;
+                ulong at = styleMarker.AbsoluteStartTime;
+                int channel = styleMarker.Channel;
+                int changed = Services.Editing.StyleChanges.ChangeTo(composition, styleMarker, picked, owner.NotifyMarkersChanged);
+                TraceLogger.LogInspectorEvent("MarkerLane",
+                    $"Style at chronon {at} set to {Services.Editing.ScoreStyles.NameOf(picked, composition)} on {changed} staves.");
+                // The change standing there now, selected in the old one's place; none when the
+                // style picked is the one before it.
+                SetSelectedMarker(ShownMarkersInOrder().OfType<ZyStyleChange>()
+                    .FirstOrDefault(m => m.AbsoluteStartTime == at && m.Channel == channel));
+                owner.NotifyMarkersChanged();
                 return;
             }
 

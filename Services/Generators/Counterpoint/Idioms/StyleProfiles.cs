@@ -407,7 +407,19 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // Ruling C188 sixth amendment: the style's libraries of formulas. Null = Palestrina's
         // (Cadences.PalestrinaCadenceFormulas.Libraries). While it is null the Style Library
         // lists nothing of it (the rows for the formulas are the build's later part).
-        IReadOnlyList<Cadences.CadenceFormulaLibrary>? FormulaLibraries = null)
+        IReadOnlyList<Cadences.CadenceFormulaLibrary>? FormulaLibraries = null,
+        // ── Ruling C200 (2026-12-23) ──
+        // The share of the pieces whose closing passage is sung again, note for note, in the
+        // same voices. Lassus repeats a passage in the second half of 8 of his 21 four-voice
+        // motets and songs. 0 = never. Only for a piece composed from its own plan, not over
+        // a span of a score. Consumer: MultiVoiceComposer (ClosingRepetition).
+        double ClosingRepetitionShare = 0.0,
+        // The share of the suspension cadences at which the voice leaves the dissonance
+        // after a crotchet and touches the resolution and the note below it in quavers
+        // before the resolution is struck in its own place. Lassus's four-voice Masses and
+        // motets: 21 of 91 suspension cadences; Palestrina's four-voice Masses: 6 of 220.
+        // 0 = never. Consumer: MultiVoiceComposer (ResolutionQuavers).
+        double QuaversAtTheResolutionShare = 0.0)
     {
         /// <summary>C156 eleventh and twelfth amendments: the experiments as the planner
         /// and the chant's lengthening read them (a method, so that the Style Library,

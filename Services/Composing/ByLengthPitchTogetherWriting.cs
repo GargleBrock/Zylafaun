@@ -557,6 +557,21 @@ namespace Zylafaun.Services.Composing
             {
                 using (PutInForce(settings))
                     result = CounterpointAgentDeployment.DeployAsRequested(board, techniqueRequest);
+                // Ruling C200 (2026-12-23): where each cadence's degree is drawn at the composer's
+                // shares for the mode, a drawn degree now and then asks for a cadence the voices
+                // cannot reach. Such a piece is composed once more with the cadences on the degrees
+                // the melody itself gives: no piece is lost to the draw. A search ended by the
+                // clock is not repeated (the same seed gives the same piece on every machine).
+                if (!result.Success && settings.CadenceDegreeDrawnByMode
+                    && result.DeadEnd is { } lost && lost.Cause != DeadEndCause.TimeAllotmentDeclined)
+                {
+                    TraceLogger.LogInspectorEvent("CounterpointAgents",
+                        "The piece could not be finished with its cadences on the degrees drawn for the mode "
+                        + $"(the search ended at {lost.VoiceName} in phrase {lost.PhraseIndex + 1}, {lost.Cause}); it is composed once "
+                        + "more with the cadences on the degrees the melody gives.");
+                    using (PutInForce(settings with { CadenceDegreeDrawnByMode = false }))
+                        result = CounterpointAgentDeployment.DeployAsRequested(board, techniqueRequest);
+                }
             }
             finally
             {
@@ -997,7 +1012,7 @@ namespace Zylafaun.Services.Composing
                 var even = ChantLedPlanBuilder.BuildBars(melody, modeContext, settings.StrictCadenceTest,
                     subjectTones: Math.Clamp(Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SubjectToneCount, 2, 6),
                     cadenceDegreeShares: settings.CadenceDegreeDrawnByMode
-                        ? CadenceDegreeDraw.DegreesFor(settings.FittedMode) : null,
+                        ? CadenceDegreeDraw.DegreesFor(settings.FittedMode, settings.FittedStyle) : null,
                     fullStopShare: settings.FullStopAtSectionEndShare);
                 MultiVoiceComposer.ProbeScaffoldReplace = _ => (even.Events, even.Phrases);
                 // Ruling C194 second part: over a span of a score each section's subject is stated in the
@@ -1071,6 +1086,10 @@ namespace Zylafaun.Services.Composing
             JointVoiceSearchEngine.ProbeClosingOnHeldToneRefused = settings.ClosingOnAHeldToneRefused;
             JointVoiceSearchEngine.ProbeLastNoteBeforeRestWhole = settings.LastNoteBeforeARestHeldTheWholeBar;
             JointVoiceSearchEngine.ProbeIncompleteTriadPrice = settings.IncompleteTriadPrice;
+            JointVoiceSearchEngine.ProbeCompleteTriadStrength = settings.CompleteTriadStrength;
+            JointVoiceSearchEngine.ProbeVoiceCrossingPrice = settings.VoiceCrossingPrice;
+            JointVoiceSearchEngine.ProbeMinorTriadPrice = settings.MinorTriadPrice;
+            JointVoiceSearchEngine.ProbeRootMovePrices = JointVoiceSearchEngine.RootMovePricesOf(settings.RootMovePrices);
             JointVoiceSearchEngine.ProbeLastNotePricePerBit = settings.LastNoteBeforeARestPricePerBit;
             JointVoiceSearchEngine.ProbeLastNoteTable = settings.LastNoteBeforeARestPricePerBit > 0 ? LastNoteBeforeRestFit.For(settings.FittedMode) : null;
 
@@ -1173,6 +1192,10 @@ namespace Zylafaun.Services.Composing
                 JointVoiceSearchEngine.ProbeClosingOnHeldToneRefused = false;
                 JointVoiceSearchEngine.ProbeLastNoteBeforeRestWhole = false;
                 JointVoiceSearchEngine.ProbeIncompleteTriadPrice = 0;
+                JointVoiceSearchEngine.ProbeCompleteTriadStrength = 0;
+                JointVoiceSearchEngine.ProbeVoiceCrossingPrice = 0;
+                JointVoiceSearchEngine.ProbeMinorTriadPrice = 0;
+                JointVoiceSearchEngine.ProbeRootMovePrices = null;
                 JointVoiceSearchEngine.ProbeLastNotePricePerBit = 0;
                 JointVoiceSearchEngine.ProbeLastNoteTable = null;
                 JointVoiceSearchEngine.ProbeOpeningIsFirstNoteOnly = false;

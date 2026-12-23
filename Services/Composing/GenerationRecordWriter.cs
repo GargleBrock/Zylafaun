@@ -11,8 +11,8 @@ namespace Zylafaun.Services.Composing
 {
     /// <summary>
     /// D508 third and fourth amendments (2026-11-15): writes onto a composed piece's tree
-    /// what the engine used in writing it — the plan on the CANTUS, the voices' parent (D597;
-    /// on the root until then, when the voices grew from the root), one
+    /// what the engine used in writing it — the plan on the CANTUS, which every voice's
+    /// phrases grow from by way of its sections (D597 and its first amendment), one
     /// <see cref="PlanSectionRecord"/> per section, and on each voice's PHRASE node that
     /// voice's own <see cref="VoicePhraseRecord"/> (his principle: information used in
     /// constructing a child node belongs in the parent node). Reads the plans the composer
@@ -101,13 +101,13 @@ namespace Zylafaun.Services.Composing
             // ── Each voice's phrase nodes: that voice's own part ──
             foreach (var voice in CantusTrunk.VoicesOf(root))
             {
-                if (voice.BranchIndex < TwoSidedTreeBranches.ComposedSide) continue;
+                if (!voice.IsMadeFromTheCantus) continue;
                 // The Cantus itself, sounding: nothing was planned for it, so it has no part
                 // to record.
                 if (voice.Role == VoiceBranchNames.CantusVoice) continue;
                 if (!slotOfVoice.TryGetValue(voice.Name ?? string.Empty, out int slot)) slot = -1;
                 var notes = NotesOf(voice);
-                foreach (var phrase in voice.Children)
+                foreach (var phrase in voice.PhraseNodes)
                 {
                     // The phrase's section: the one its first note starts in.
                     if (phrase.Children.FirstOrDefault(c => c.SourceNode is VoiceEvent)?.SourceNode is not VoiceEvent first)
@@ -162,12 +162,12 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>
         /// D508 ninth and tenth amendments (2026-12-22, his "If it's information that all voices
-        /// share, it should be in a node whose time domain is the entire composition"): on the
-        /// CANTUS the preferences the voices' notes were chosen by and the order the voices were
-        /// composed in; on each voice's OWN node its range and its place among the voices, which
-        /// says which of the preferences are its.
+        /// share, it should be in a node whose time domain is the entire composition"), and D597
+        /// first amendment: on the CANTUS the preferences the voices' notes were chosen by, the
+        /// order the voices were composed in, and, in each voice's record, its range and its
+        /// place among the voices, which says which of the preferences are its.
         /// </summary>
-        /// <param name="slotOfVoice">Each composed voice's name (as its branch is named) to its
+        /// <param name="slotOfVoice">Each composed voice's name (as the tree names it) to its
         /// free-slot number.</param>
         /// <param name="ranges">Each free slot's range, as the search held the voice to it.</param>
         /// <param name="composed">How the search took the voices; null leaves the order and the
@@ -188,12 +188,12 @@ namespace Zylafaun.Services.Composing
             var branchOfSlot = new Dictionary<int, int>();
             foreach (var voice in CantusTrunk.VoicesOf(root))
             {
-                if (voice.BranchIndex < TwoSidedTreeBranches.ComposedSide) continue;
+                if (!voice.IsMadeFromTheCantus) continue;
                 if (!slotOfVoice.TryGetValue(voice.Name ?? string.Empty, out int slot)) continue;
                 if (slot >= ranges.Count || slot >= composed.PlaceFromTheTopOfSlot.Count) continue;
                 branchOfSlot[slot] = voice.BranchIndex;
                 int place = composed.PlaceFromTheTopOfSlot[slot];
-                voice.VoiceRangeAndPlace = new VoiceRangeAndPlaceRecord
+                voice.RangeAndPlace = new VoiceRangeAndPlaceRecord
                 {
                     LowestPitch = ranges[slot].Lowest,
                     HighestPitch = ranges[slot].Highest,
@@ -238,22 +238,9 @@ namespace Zylafaun.Services.Composing
             return sets;
         }
 
-        /// <summary>Every note of a voice's branch, in time order.</summary>
-        private static List<VoiceEvent> NotesOf(DeepStructureNode voice)
-        {
-            var notes = new List<VoiceEvent>();
-            void Walk(DeepStructureNode node)
-            {
-                foreach (var child in node.Children)
-                {
-                    if (child.SourceNode is VoiceEvent note) notes.Add(note);
-                    Walk(child);
-                }
-            }
-            Walk(voice);
-            notes.Sort((a, b) => a.StartChronons.CompareTo(b.StartChronons));
-            return notes;
-        }
+        /// <summary>Every note of a voice, in time order.</summary>
+        private static List<VoiceEvent> NotesOf(TreeVoice voice) =>
+            voice.Nodes.Select(n => n.SourceNode).OfType<VoiceEvent>().OrderBy(n => n.StartChronons).ToList();
 
         /// <summary>
         /// What became of the voice's planned entry, as the search tagged it: the state the

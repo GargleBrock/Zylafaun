@@ -110,6 +110,22 @@ namespace Zylafaun.Views.Controls
         public static ComponentResourceKey EntryStyleKey { get; } =
             new(typeof(DropList), "DropListEntryStyle");
 
+        /// <summary>
+        /// The width that shows the longest of the names whole, from 100 to 260 pixels: the text has
+        /// 4 pixels on each side, and the open list is exactly as wide as the box.
+        /// </summary>
+        public double WidthFor(System.Collections.Generic.IEnumerable<string> names)
+        {
+            double widest = 0;
+            foreach (var name in names)
+            {
+                var text = new TextBlock { Text = name, FontSize = FontSize, FontFamily = FontFamily };
+                text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                widest = Math.Max(widest, text.DesiredSize.Width);
+            }
+            return Math.Clamp(Math.Ceiling(widest) + 14, 100, 260);
+        }
+
         /// <summary>True between a mouse release on an entry and the selection
         /// change it causes — see <see cref="SelectedItemChanged"/>.</summary>
         private bool _pickedFromList;

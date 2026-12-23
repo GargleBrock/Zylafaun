@@ -158,6 +158,9 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
             BuildStaffRows();
             FillInAgentsSeed();
         };
+        // The styles can be changed in the score while the box is open: the line under the
+        // staves, and Apply, are set again when the user comes back to it.
+        Activated += (_, _) => { if (!_running) UpdateStavesNote(); };
 
         var subjects = new List<string> { SpanMelody };
         subjects.AddRange(melodyNames);
@@ -244,7 +247,8 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
             return;
         }
 
-        var defaults = CounterpointAgentApplication.DefaultStaves(_voices, _staves);
+        var defaults = CounterpointAgentApplication.DefaultStaves(_voices, _staves,
+            agent is null ? null : staff => StyleRefusal(agent, new[] { staff }) is null);
         bool sameScoreAndSpan = _lastScore is not null && _lastScore.TryGetTarget(out var lastScore)
             && ReferenceEquals(lastScore, _score) && _lastSpan == _span;
         var labels = _staves.Select(s => s.Label).ToList();
@@ -254,20 +258,9 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
             StavesGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         if (melodyRow)
         {
-            const string card =
-                "The melody standing in the span. The agent does not generate it: it sounds as it stands, and the "
-                + "agent's voices are generated around it. The rows over this one are the voices generated above the "
-                + "melody, the rows under it the voices generated below it; 'Free voice 1' is the voice next to the "
-                + "melody on its side, 'Free voice 2' the next one outward.\n\nThe list cannot be changed: it holds "
-                + "the one entry 'The fixed melody'. After it comes the melody's staff, by its number from the top "
-                + "of the score, when one staff other than those chosen for the generated voices has notes in the "
-                + "span. 'asked at Apply' stands there when several staves have: Apply then asks which one is the "
-                + "melody, and the others are kept as they are and heard. 'none in the span' stands there when no "
-                + "such staff has notes; Apply then says that the agent was given no melody.";
             var melodyName = new TextBlock { Text = "Melody" };
             melodyName.SetResourceReference(StyleProperty, "LineText");
-            HelpCard.SetTitle(melodyName, "Melody");
-            HelpCard.SetText(melodyName, card);
+            SetCard(melodyName, "Melody", "Melody");
             Grid.SetRow(melodyName, melodyAt);
             Grid.SetColumn(melodyName, 0);
             StavesGrid.Children.Add(melodyName);
@@ -279,8 +272,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
                 Margin = new Thickness(0, 3, 0, 3),
                 IsEnabled = false,
             };
-            HelpCard.SetTitle(melodyList, "Melody");
-            HelpCard.SetText(melodyList, card);
+            SetCard(melodyList, "Melody", "Melody");
             Grid.SetRow(melodyList, melodyAt);
             Grid.SetColumn(melodyList, 1);
             StavesGrid.Children.Add(melodyList);
@@ -310,18 +302,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
                 ItemsSource = labels,
                 SelectedIndex = channel is int c ? _staves.ToList().FindIndex(s => s.Channel == c) : -1,
             };
-            HelpCard.SetTitle(list, $"Staff for {voice.Name}");
-            HelpCard.SetText(list,
-                $"The staff the voice '{voice.Name}' is written into, over the span only. The list holds every staff "
-                + "of the score, numbered from the top. A staff marked '(notes in the span)' has notes inside the span: "
-                + "the voice is written over them, and Apply asks first. Each voice needs a staff of its own; the agent "
-                + "makes no new staff.\n\nThe list starts on the staff chosen last time for this voice when the piece "
-                + "and the span are the same; otherwise on the staves with no notes in the span, from the top down, "
-                + "the highest voice on the highest of them.\n\nOnce voices have been generated from this box the "
-                + "list keeps its choice and cannot be changed, so that Apply generates again into the same staves. "
-                + "It can be changed again when an agent that generates other voices is chosen in the Agent list."
-                + "\n\nClick the box to open the list; clicking an entry "
-                + "selects it and closes the list, and a click outside leaves the choice unchanged.");
+            SetCard(list, $"Staff for {voice.Name}", "VoiceStaff");
             list.SelectionChanged += (_, _) => UpdateStavesNote();
             Grid.SetRow(list, row);
             Grid.SetColumn(list, 1);
@@ -329,6 +310,32 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
             _staffLists.Add(list);
         }
         UpdateStavesNote();
+    }
+
+    /// <summary>A card whose words stand in the help page apply-counterpoint-agent-cards.md under
+    /// <paramref name="key"/>, so that they can be edited on the card.</summary>
+    private static void SetCard(FrameworkElement control, string title, string key)
+    {
+        HelpCard.SetTitle(control, title);
+        HelpCard.SetSuppressionKey(control, "ApplyCounterpointAgent." + key);
+        HelpCard.SetParts(control, () => new[] { HelpPageCardWords.Part("apply-counterpoint-agent-cards.md", key) });
+    }
+
+    /// <summary>D599 first amendment: why the agent cannot write on the staves over the span, their
+    /// style being another than its own; null when it can.</summary>
+    private string? StyleRefusal(CounterpointStyleAgentDefinition agent, IReadOnlyList<int> staves) =>
+        _score is not null && _span is { Duration: > 0 } span ? AgentStyleRule.Refusal(_score, span, agent, staves) : null;
+
+    /// <summary>The same for the staves chosen so far; with none chosen, only when no staff of
+    /// the score is in the agent's style.</summary>
+    private string? StyleRefusal()
+    {
+        int index = AgentList.SelectedIndex;
+        if (index < 0 || index >= _agents.Count || _staves is not { Count: > 0 }) return null;
+        var chosen = Chosen().Where(s => s is not null).Select(s => s!.Channel).Distinct().ToList();
+        if (chosen.Count > 0) return StyleRefusal(_agents[index], chosen);
+        var each = _staves.Select(s => StyleRefusal(_agents[index], new[] { s.Channel })).ToList();
+        return each.Contains(null) ? null : StyleRefusal(_agents[index], _staves.Select(s => s.Channel).ToList());
     }
 
     /// <summary>The staves chosen in the lists, voice by voice; null where a list has no
@@ -343,7 +350,8 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
     /// D560: the line under the lists, and whether Apply can be pressed. The score may have
     /// fewer staves than the agent generates voices (the third point D560 left open; the
     /// session's choice: nothing is written and the line says how to add a staff); a list
-    /// may have no choice; two voices may share a staff. A staff with notes in the span is
+    /// may have no choice; two voices may share a staff; a staff may stand in another style than
+    /// the agent's (D599 first amendment). A staff with notes in the span is
     /// said here and asked about at Apply.
     /// </summary>
     private void UpdateStavesNote()
@@ -360,6 +368,11 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
             note = $"This agent generates {_voices.Count} voices and the score has {_staves.Count} "
                 + $"staff{(_staves.Count == 1 ? "" : "s")}. Add a staff first: the View menu at the top of the main "
                 + "window, Add Surface Channel.";
+            ready = false;
+        }
+        else if (StyleRefusal() is { } otherStyle)
+        {
+            note = otherStyle;
             ready = false;
         }
         else

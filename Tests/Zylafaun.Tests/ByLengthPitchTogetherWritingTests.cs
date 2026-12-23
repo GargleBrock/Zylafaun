@@ -285,6 +285,9 @@ public class ByLengthPitchTogetherWritingTests
             Assert.True(JointVoiceSearchEngine.ProbeClosingOnHeldToneRefused);
             Assert.True(JointVoiceSearchEngine.ProbeLastNoteBeforeRestWhole);
             Assert.Equal(800, JointVoiceSearchEngine.ProbeIncompleteTriadPrice);
+            Assert.Equal(0, JointVoiceSearchEngine.ProbeCompleteTriadStrength);   // C199: Palestrina does not look ahead
+            Assert.Equal((0.0, 0.0), (JointVoiceSearchEngine.ProbeVoiceCrossingPrice, JointVoiceSearchEngine.ProbeMinorTriadPrice));   // C200
+            Assert.Null(JointVoiceSearchEngine.ProbeRootMovePrices);
         }
         Assert.Null(ByLengthPitchTogetherWriting.InForce);
         Assert.Null(JointVoiceSearchEngine.ProbeNoteLengths);
@@ -298,6 +301,21 @@ public class ByLengthPitchTogetherWritingTests
         Assert.False(JointVoiceSearchEngine.ProbeClosingOnHeldToneRefused);
         Assert.False(JointVoiceSearchEngine.ProbeLastNoteBeforeRestWhole);
         Assert.Equal(0, JointVoiceSearchEngine.ProbeIncompleteTriadPrice);
+        // Ruling C199: Lassus does, and nothing is left standing after his piece.
+        var lassus = ByLengthPitchTogetherWritingSettings.ShippedFor("Dorian", Zylafaun.Services.Styles.StyleLibrary.Lassus);
+        using (ByLengthPitchTogetherWriting.PutInForce(lassus))
+        {
+            Assert.Equal(lassus.CompleteTriadStrength, JointVoiceSearchEngine.ProbeCompleteTriadStrength);
+            Assert.Equal(lassus.VoiceCrossingPrice, JointVoiceSearchEngine.ProbeVoiceCrossingPrice);
+            Assert.Equal(lassus.MinorTriadPrice, JointVoiceSearchEngine.ProbeMinorTriadPrice);
+            // By the semitones the root rises: 5 = falls a fifth, 7 = rises a fifth, 6 = a tritone.
+            var moves = JointVoiceSearchEngine.ProbeRootMovePrices!;
+            Assert.Equal((lassus.RootMovePrices.FallsAFifth, lassus.RootMovePrices.RisesAFifth, lassus.RootMovePrices.MovesATritone, 0.0),
+                (moves[5], moves[7], moves[6], moves[0]));
+        }
+        Assert.Equal(0, JointVoiceSearchEngine.ProbeCompleteTriadStrength);
+        Assert.Equal((0.0, 0.0), (JointVoiceSearchEngine.ProbeVoiceCrossingPrice, JointVoiceSearchEngine.ProbeMinorTriadPrice));
+        Assert.Null(JointVoiceSearchEngine.ProbeRootMovePrices);
         Assert.Same(seams, ByLengthPitchTogetherWriting.SeamOptionsOver(seams));
     }
 

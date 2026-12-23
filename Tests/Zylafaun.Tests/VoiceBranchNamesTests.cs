@@ -114,8 +114,15 @@ public class VoiceBranchNamesTests
                                                      && b.Role?.StartsWith("Free voice") == true);
         Assert.Equal("Soprano", voice.Name);
         var side = Assert.Single(CantusTrunk.VoicesOf(tree), b => b.Name == "Tenor");
-        Assert.Same(CantusTrunk.Of(tree), side.Parent);
-        Assert.Same(CantusTrunk.Of(tree), voice.Parent);
+        // Both on the sections of the Cantus, their phrases named after their staves (D597 first amendment).
+        var sections = CantusTrunk.SectionsOf(tree).Select(s => s.Node).ToList();
+        foreach (var made in new[] { side, voice })
+        {
+            Assert.True(made.IsMadeFromTheCantus);
+            Assert.NotEmpty(made.Phrases);
+            Assert.All(made.PhraseNodes, p => Assert.Contains(p.Parent, sections));
+            Assert.All(made.PhraseNodes, p => Assert.StartsWith(made.Name + " ", p.Name));
+        }
         Assert.Equal(VoiceBranchNames.GivenMelodyStanding, side.Role);
         var fixedVoice = Assert.Single(tree.Children, b => b.Role == VoiceBranchNames.FixedVoice);
         Assert.Equal("Bass", fixedVoice.Name);

@@ -235,6 +235,30 @@ namespace Zylafaun.Services.Composing
         /// 0 the pieces did 32%, at 800 (as shipped) 46%, and a higher price adds nothing.</summary>
         public double IncompleteTriadPrice { get; init; } = 800;
 
+        /// <summary>Ruling C199 (2026-12-23): how strongly a voice generated after the others
+        /// works to complete the triad (COMPLETE_TRIAD_STRENGTH): the price of one crotchet in
+        /// which three or more voices would sound without a complete triad, counted ahead
+        /// from the note to the end of the piece. 0 = the voice does not look ahead, as
+        /// Palestrina ships.</summary>
+        public double CompleteTriadStrength { get; init; }
+
+        /// <summary>Ruling C200 (2026-12-23): the price on a note for each other voice it is
+        /// crossed with, that is, stands above though its own place is below, or below though
+        /// its own place is above (VOICE_CROSSING). Where the voices look ahead for complete
+        /// triads (<see cref="CompleteTriadStrength"/>) it is counted there too, for each
+        /// crotchet. 0 = crossing costs nothing, as Palestrina ships.</summary>
+        public double VoiceCrossingPrice { get; init; }
+
+        /// <summary>Ruling C200: the price on a note that completes a minor triad (MINOR_TRIAD),
+        /// counted in the look ahead too. 0 = none, as Palestrina ships.</summary>
+        public double MinorTriadPrice { get; init; }
+
+        /// <summary>Ruling C200: the price on how the root moves from the sonority sounding just
+        /// before a note to the one the note makes (ROOT_MOVES); a root that stays costs nothing. All 0 = the root's move is
+        /// not weighed, as Palestrina ships.</summary>
+        public (double FallsAFifth, double RisesAFifth, double FallsAThird, double RisesAThird,
+            double FallsAStep, double RisesAStep, double MovesATritone) RootMovePrices { get; init; }
+
         /// <summary>Ruling C178 (2026-12-07, an experiment, off as shipped): the price of one
         /// bit on the note a voice ends on before a rest of whole bars (LAST_NOTE_PRICE);
         /// 0 = no price. The bits are fitted to Palestrina's four-voice movements of the
@@ -625,7 +649,14 @@ namespace Zylafaun.Services.Composing
         ///   passing dissonances per 100 notes   (5.9 → 3.3;  3.3, 0.4 to 3.7)
         ///   suspensions per 100 notes           (3.2 → 2.6;  2.6, 0.1 to 3.1)
         ///   weak crotchets that repeat a note, %  (0 → 47;  37, 10 to 59; Palestrina 0.4 to 9)
-        /// NOT REACHED by any value tried: complete triads (49% of the time; Lassus 71 to 91).
+        /// Complete triads were reached by no value; ruling C199 (2026-12-23) gave the
+        /// composing code the look ahead of <see cref="CompleteTriadStrength"/>. The same
+        /// 144 pieces, before it → with it; then his four-voice Masses and motets:
+        ///   complete triads while four voices sound, % of the time  (59 → 72;  74 to 84)
+        ///   complete triads over all, % of the time  (49 → 62;  71 to 91)
+        /// Ruling C200 (the same day) brought the four voices to sound together 75% of the
+        /// time (59 before), and with that the first of the two shares from 72 to 65; over all
+        /// it is 63. All the melodic and rhythmic traits above lie inside his range.
         /// The measurements: "Lassus measured beside Palestrina.md", in the research folder.
         /// </summary>
         private static ByLengthPitchTogetherWritingSettings FittedToLassus(ByLengthPitchTogetherWritingSettings palestrinas)
@@ -637,11 +668,13 @@ namespace Zylafaun.Services.Composing
 
                 // He repeats a note twice as often as Palestrina does, most of all in the
                 // inner voices, and his lowest voice leaps by a fourth and a fifth.
-                // The four prices: the same note, a step, a third, a larger leap.
+                // The four prices: the same note, a step, a third, a larger leap. (The leaps
+                // of the inner and the lowest voice are dearer by 100 and 90 since ruling C200:
+                // the prices on the root's moves, below, make both leap more.)
                 MovePricesByVoice = Voices(
                     new[] { move[0][0] - 25, move[0][1], move[0][2], move[0][3] },
-                    new[] { move[1][0] - 70, move[1][1], move[1][2], move[1][3] + 60 },
-                    new[] { move[2][0] - 70, move[2][1], move[2][2], move[2][3] - 70 }),
+                    new[] { move[1][0] - 70, move[1][1], move[1][2], move[1][3] + 160 },
+                    new[] { move[2][0] - 70, move[2][1], move[2][2], move[2][3] + 20 }),
 
                 // He repeats a note on the weak crotchet, which Palestrina all but never does
                 // (Palestrina's price of 1,000,000 forbids it).
@@ -666,6 +699,31 @@ namespace Zylafaun.Services.Composing
                     WithWeights(palestrinas.NoteLengthWeightsByPlace[2], crotchet: 11, minim: 52),
                     palestrinas.NoteLengthWeightsByPlace[3],
                 },
+
+                // Ruling C199: with four voices sounding he has a complete triad far more often
+                // than Palestrina, so the voices generated last look ahead for one.
+                CompleteTriadStrength = 3000,
+
+                // ── Ruling C200 (2026-12-23): the techniques the scholars name ──
+                // The voices cross only now and then in his four voices: the middle two 4.8% of
+                // their time (Palestrina 12.5; the program before 20, now 6.4).
+                VoiceCrossingPrice = 1500,
+
+                // His triads are major more often than Palestrina's: 69% of the time of his
+                // triads (59; before 53, now 56).
+                MinorTriadPrice = 700,
+
+                // His harmony falls by fifths: 27.5% of his root moves (19.5; before 15, now 22),
+                // and in chains of three or more. By a third 27% (29; before 39, now 34).
+                RootMovePrices = (-150, 0, 300, 450, 200, 150, 1000),
+
+                // His four voices sound together 76% of the time (42.5; before 59, now 75).
+                SeamRestRate = 0.2,
+
+                // His cadences inside a piece stand on other degrees than the final more than
+                // half of the time, as Palestrina's do: 54% (54; before 11, now 45). The
+                // table of his degrees: CadenceDegreeDraw.Lassus.
+                CadenceDegreeDrawnByMode = true,
             };
 
             static IReadOnlyList<(int Crotchets, double Weight)> WithWeights(

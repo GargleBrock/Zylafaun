@@ -99,9 +99,10 @@ public class CompositionSetupCompleteTests
         });
     }
 
-    /// <summary>Free Chromaticism offers no style, so it is complete without one.</summary>
+    /// <summary>"For now, the idiom, free chromaticism can also be its singular style" (D599 first
+    /// amendment, 2026-12-23): the Style list holds it alone, picked by itself, and the idiom is complete.</summary>
     [Fact]
-    public void An_idiom_whose_base_idiom_offers_no_style_is_complete_without_one()
+    public void Free_Chromaticism_has_itself_for_its_one_style_and_is_complete_with_it()
     {
         RunOnStaThread(() =>
         {
@@ -122,10 +123,13 @@ public class CompositionSetupCompleteTests
                 editor.IdiomComboBox.SelectedIndex = 2;   // Free Chromaticism
                 Pump();
                 Assert.Equal("Free Chromaticism", editor.IdiomName);
+                Assert.Equal("Free Chromaticism", Assert.Single(editor.StyleComboBox.Items.Cast<object>()) is ContentControl only ? only.Content?.ToString() : null);
+                Assert.Equal("Free Chromaticism", editor.StyleComboBox.PickedEntry as string);
                 Press(editor.PlaceButton);
                 Wait(TimeSpan.FromMilliseconds(900));
                 Assert.Empty(notices);
                 Assert.True(dialog.IdiomSet.IsAssigned(0));
+                Assert.Equal("Free Chromaticism", IdiomSpecControl.StyleOf(dialog.IdiomSet[0]));
                 Requery();
                 Assert.True(dialog.SaveAndContinueButton.IsEnabled);
             }

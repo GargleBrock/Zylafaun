@@ -1599,14 +1599,58 @@ what matters to ISSUES.md/memory and delete the row.
    right, opens the library on Lassus; the note over the values says that some are fitted to
    Lassus's music, provisionally. (4) The same agent and seed audited in Palestrina and in
    Lassus give two different pieces, and in the Lassus piece the voices repeat notes more. (5)
-   Save the agent in Lassus and load it: the Style box reads "Lassus". Remove this row at his word.
+   Save the agent in Lassus and load it: the Style box reads "Lassus". THE EIGHT PIECES AGAIN,
+   2026-12-23, at his "Rebuild the eight pieces in Lassus style so I can hear with the new rule"
+   (C198, no parallel octaves heard through a crossing; same seeds, same settings, from master
+   at 37911037): E:\ZylaphonX\ZyComps\Lassus beside Palestrina 2026-12-23, new rule, checks 5
+   to 7 of its Guide.txt. Five came out note for note the same; changed are Aeolian in both
+   styles (nearly all) and Mixolydian Palestrina (measures 6 to 16). Octaves through a crossing:
+   7 in three of the old pieces, now 0. Remove this row at his word.
 
-0las2. **His listening finding: parallel descending chords in a Lassus piece** (reported by him
-   2026-12-23, just after midnight; RECORDED ONLY, at his word "Don't do anything with it";
-   not looked at, not verified). The piece: "Aeolian seed 1, Lassus.zycomp" in
-   E:\ZylaphonX\ZyComps\Lassus beside Palestrina 2026-12-22 (check 4 of row 0las1), measure 17,
-   beats 2 to 3. His words: "Parallel descending chords Obscured by voice crossings GBD to
-   FAC". Take it up only at his word.
+0las2. **His listening finding: parallel descending triads in a Lassus piece, CONSISTENT WITH LASSUS,
+   not a fault** (reported by him 2026-12-23, just after midnight, "Don't do anything with it";
+   judged by him the same day: "Voices 2, 3, and 4 form parallel triads moving down by step. It's
+   obscured because of voice crossing. It's consistent with Orlando di Lasso."). The piece:
+   "Aeolian seed 1, Lassus.zycomp" in E:\ZylaphonX\ZyComps\Lassus beside Palestrina 2026-12-22,
+   measure 17, beats 2 to 3. VERIFIED in the file: bottom staff G3 to F3, second staff B3 to C4,
+   third staff D4 to A3, under a held A4 in the top staff: heard G B D to F A C, while only the
+   lowest voice moves down by step. MEASURED (three voices striking together, root-position triad
+   to root-position triad, each heard note one step down, the voices exchanged): Lassus 4 places in
+   30 movements (4,358 whole notes), Palestrina 5 in 30 (7,600). The same three moves (step down,
+   step up, fourth down) stand in Lassus's Missa Ecce nunc benedicite, Credo, encoded measures 121
+   and 122: A C E to G B D in the low voices, repeated at once by the high ones. Without a crossing
+   1 place in each. Upward through a crossing: Lassus 33, Palestrina 25. So it is Lassus's, and
+   Palestrina's too; it does not tell them apart. For the rules: a rule against FIFTHS heard
+   through a crossing (C198 judges octaves only) would refuse this. CORRECTED 2026-12-23, midday:
+   a rule does look for such chords. C196's first amendment refuses a whole root-position triad that
+   moves by step as heard; this place passed only because the top staff's held A4 is no part of the
+   first chord. Both ways together, up and down: Lassus 37 places through a crossing, about 8.5 per
+   1,000 whole notes, Palestrina about 4 (that difference stands in five and six voices only; in four
+   voices the two are about alike, 0.2 and 0.3 in 100 whole notes). ANSWERED by him 2026-12-23: "Yes",
+   Lassus's pieces are free of that rule (ruling C200); it stays in force for Palestrina. To hear it:
+   the "Triads" lines of checks 12 to 15, row 0las4. Remove this row at his word.
+
+0las3. **Complete triads in the Lassus pieces** (built 2026-12-23, branch wip/lassus, ruling C199; not
+   committed when written; needs a copy built from this tree, but the pieces open in any copy). To
+   check: (1) LISTEN: four pairs, "as before" and "complete triads", in
+   E:\ZylaphonX\ZyComps\Lassus complete triads 2026-12-23, checks 8 to 11 of its Guide.txt. Listen for
+   fuller harmony, and for inner voices that leap or repeat too much. (2) Style Library, Lassus, "By
+   length pitch together", section "Notes sounding together": "Complete triad strength" stands at 3000;
+   the same in Palestrina at 0. (3) An audit in Lassus takes about as long as before. Remove this row
+   at his word.
+
+0las4. **Lassus's techniques as the scholars name them** (built 2026-12-23, branch wip/lassus, ruling
+   C200; not committed when written; needs a copy built from this tree, but the pieces open in any
+   copy). To check: (1) LISTEN: four pairs, "complete triads" (the pieces of checks 8 to 11) and "his
+   techniques", in E:\ZylaphonX\ZyComps\Lassus techniques 2026-12-23, checks 12 to 15 of its
+   Guide.txt, which names the measures of the ornament at a cadence, of the parallel triads and of the
+   closing passage that is sung again. (2) Style Library, Lassus, "By length pitch together": "Voice
+   crossing price" 1500, "Minor triad price" 700, "Root move prices" seven numbers; the same in
+   Palestrina at 0. (3) Style Library, Lassus, the cadence values: "Quavers at the resolution share"
+   0.65 and "Closing repetition share" 0.4; in Palestrina 0. NOT DONE, his word needed: imitation (5% of
+   the phrases against Lassus's 41; the program's Palestrina pieces 3% against 71: the work of the
+   imitation planner, which belongs to the counterpoint thread); five and more voices; Pfisterer's study,
+   which needs a sign-in at academia.edu. Remove this row at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
@@ -2194,6 +2238,19 @@ what matters to ISSUES.md/memory and delete the row.
    (6) Rest the pointer on the Name box: the card is two short paragraphs.
    Remove this row when he confirms.
 
+0jy. **The style: named in the Sketch, changed at any point in the score, and kept to by the
+   counterpoint agent** (built 2026-12-23, branch wip/sketch; ruling D599 and its first amendment).
+   His words: "we'll deal with the style name"; "Styles can be changed at any point in the score,
+   just as time signatures and key signatures can"; "An agent cannot be applied to passages that
+   don't match its style." AUDITION: the checks in
+   `E:\ZylaphonX\ZyComps\Styles in the Sketch and the score 2026-12-23\Checks.txt`, on the pieces 01
+   to 05 of that folder: one style, its name alone; two styles in the Sketch; the score following; a
+   style changed in the score inside a measure and on all staves; a change deleted; two styles at the
+   same time; save and open again; the agent refused and applied; the agents' music in two styles;
+   Free Chromaticism's own style; (21) to (24), added the same afternoon (second amendment): Lassus
+   picked in Composition Initialization, and a Palestrina agent refused where Lassus stands. The list of the morning, on the pieces
+   "Idioms in the Sketch", is void. Remove this row at his word.
+
 0jx. **A key taken away from a section in the Sketch leaves the score too** (built 2026-12-20,
    branch wip/sketch; ruling D589 second amendment, mended). His words: "When I remove key
    changes from sections and they show as being changed in the sketch window, they don't seem
@@ -2441,6 +2498,25 @@ what matters to ISSUES.md/memory and delete the row.
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
 
+0nv21. **Each phrase stands on the section it was made from, and a voice has no long bar of
+   its own** (D597 first amendment, 2026-12-23; his "Yes, build it that way and then run it.
+   We'll give it a try, at least; I'm still uncertain."). Audition, Navigator tab in the
+   right-hand window, on "Aeolian seed 7, phrases on the sections" in
+   "E:\ZylaphonX\ZyComps\Phrases on the sections 2026-12-23", checks 1 to 6 of its
+   Guide.txt: (1) each violet section has four phrases above it, one for each voice, joined
+   to it by orange lines; (2) click "Section 4" — Alto 4, Soprano 4, Tenor 4 and Bass 4 turn
+   teal; (3) click "Alto 4" — the Alto's whole row stays solid, the other voices fade, and
+   Section 4 turns teal; (4) right-click the Cantus and point at Contents — the four voices,
+   each with its range and its place; (5) click an Alto note in the piano roll — its phrase,
+   its section, the Cantus and the root turn amber; (6) click empty space, then double-click
+   "Tenor 4" — it comes near; (7) with nothing selected, turn the tree by dragging with the
+   left button — the root, the Cantus and the sections stand under the middle of the four
+   voices, two in front and two behind (second amendment, his "move the Cantus tree and its
+   two other levels under the center of the four voice phrase lines"); (8) the voices' phrases
+   stand half as far again above the sections as the sections above the Cantus, and still do
+   when the Height slider is moved (third amendment). Then his word: keep it, or take it back. "Aeolian seed 7, what the nodes hold" is
+   the same piece with the tree as it was before. Remove this row at his word.
+
 0nv19. **The root shows the mode; the Cantus shows the order the voices were composed in and
    the voices' preferences; each voice shows its range and its place** (D508 tenth amendment,
    2026-12-22; his "Yes, build it with that placement and then run it."). Audition, Navigator
@@ -2483,6 +2559,17 @@ what matters to ISSUES.md/memory and delete the row.
    in that note's voice; (14) with the tree-link button on, play — the amber path moves
    with the yellow; (15) click empty space in the Navigator — the amber goes. Then his
    word on whether he wants it kept. Remove this row at his word.
+
+0nv20. **A double-click brings every node near, however long its box, and whether or not it
+   was selected before** (D19 fifth and sixth amendments, 2026-12-23). His reports: "Double
+   Clicking on a node, it no longer brings it forward"; then "The node shouldn't have to be
+   selected before the double-click brings it forward." Audition, Navigator tab in the
+   right-hand window, on the piece in "E:\ZylaphonX\ZyComps\What the nodes hold
+   2026-12-22", selecting nothing first: (1) double-click the name on the Alto's long bar —
+   it comes near; (2) click empty space — the whole tree is back and nothing is yellow; (3)
+   double-click the name of a section — it comes near and is seen whole; (4) click empty
+   space, turn the tree by dragging with the left button, double-click the Bass's long bar —
+   it comes near, facing you. Remove this row at his word.
 
 0nv15. **In every Navigator view a click selects, a double-click brings the node to the
    middle, and only a right-click opens the menu** (D19 fourth amendment, 2026-12-21). His
@@ -5377,6 +5464,15 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr99. **Dragging the cursor sounds through the outputs Play uses, Kontakt among them** (built
+   2026-12-23, branch wip/piano-roll, D585 first amendment). AUDITION, with Kontakt and the
+   choir open and a piece of several voices: (1) drag the magenta grip in the cursor lane
+   slowly to the right across some notes: the choir sings them, and the program's own voices
+   are silent; (2) let go in the middle of a note: it stops; (3) press Play over the same
+   bars: the same sections sing at about the same loudness; (4) in the Notation, drag the
+   cursor's magenta triangle: the choir again; (5) close Kontakt, wait five seconds, drag
+   again: the program's own voices sound, if the piece was saved with Soundfont on.
 
 0pr98. **With several level sliders open, the wheel stops every open voice as soon as one note
    reaches 0 or 127** (built 2026-12-22, branch wip/piano-roll, D520 tenth amendment).
@@ -12104,8 +12200,14 @@ which arrived at the eighteenth merge and are unrelated.)*
   strikers rule on.zycomp`, turn on the chord button in the piano roll's toolbar, put the
   cursor on measure 14 beat 4: expected "Minor Sixth", the D5 gray, "D5 passing tone" under
   the staff; measure 15 beat 1: "Major Triad, root position". Provisional, his to change:
-  the idiom is taken from the key marker (a church mode reads in context); a suspension is
-  counted and named; one reading is shown. ALSO TO AUDITION, his rule of the same night
+  the idiom is taken from the key marker (a church mode reads in context). DECIDED
+  2026-12-23 (D598 third amendment), ALSO TO AUDITION: a suspended note is left out until
+  it resolves. Same file, measure 21 beat 2: expected "Minor Sixth", the E4 gray, "E4
+  suspension" under the staff; beats 1 and 3 of that measure: nothing gray (check 268 in
+  that folder's Guide.txt). DECIDED 2026-12-23 (D598 fourth amendment), ALSO TO AUDITION:
+  both readings side by side. Same place: under the staff "In context: Minor Sixth, Root
+  F" on the left and "Notes alone: Minor Thirteenth, root position, Root A" on the right
+  (check 269). ALSO TO AUDITION, his rule of the same night
   (D101 second amendment): the order of the notes chooses the reading. In an empty piece
   with no key marker, with the chord button on: B3 D4 F4 A4 reads "Half Diminished
   Seventh, root position" with B marked as the root; D4 F4 A4 B4 reads "Minor Thirteenth,

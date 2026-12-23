@@ -17,9 +17,12 @@ namespace Zylafaun.Models
     // and his "Yes, build it with that placement"):
     //   - the ROOT holds the mode, one PieceModeRecord: the Cantus itself was composed in it;
     //   - the CANTUS also holds the three sets of preferences the voices' notes were chosen
-    //     by, one VoicePreferencesRecord each, and the order the voices were composed in;
-    //   - each VOICE's own node holds its range and its place among the voices, one
-    //     VoiceRangeAndPlaceRecord; its place says which of the three sets is its.
+    //     by, one VoicePreferencesRecord each, and the order the voices were composed in.
+    // D597 first amendment (2026-12-23): each phrase stands on the SECTION it was made from,
+    // and no voice made from the Cantus has a node of its own:
+    //   - the CANTUS holds, for each voice, what it keeps for the whole piece, one VoiceRecord:
+    //     its name, its role, and its range and place among the voices (one
+    //     VoiceRangeAndPlaceRecord); its place says which of the three sets is its.
     // Plain data: written once when the piece is composed, saved with the tree,
     // read by the Navigator's contents box. Times are chronons from the piece's
     // start; pitches are MIDI numbers.
@@ -71,7 +74,24 @@ namespace Zylafaun.Models
         public double LargerLeapPrice { get; set; }
     }
 
-    /// <summary>One voice's range and its place among the voices, held by the voice's own node.</summary>
+    /// <summary>
+    /// D597 first amendment (2026-12-23): what one voice made from the Cantus keeps for the whole
+    /// piece. The Cantus holds one for each such voice; the voice's phrases stand on the sections
+    /// they were made from, and carry its name and its <see cref="BranchIndex"/>.
+    /// </summary>
+    public sealed class VoiceRecord
+    {
+        /// <summary>The voice's number, the branch number of every one of its nodes.</summary>
+        public int BranchIndex { get; set; }
+        /// <summary>The voice's name: its staff's, once the voice stands on one.</summary>
+        public string Name { get; set; } = string.Empty;
+        /// <summary>What the voice is in the structure: "Free voice 1 (above)", "Cantus voice".</summary>
+        public string Role { get; set; } = string.Empty;
+        /// <summary>Its range and its place among the voices; null where none was recorded.</summary>
+        public VoiceRangeAndPlaceRecord? RangeAndPlace { get; set; }
+    }
+
+    /// <summary>One voice's range and its place among the voices.</summary>
     public sealed class VoiceRangeAndPlaceRecord
     {
         /// <summary>The lowest and the highest note of the range drawn for the voice.</summary>

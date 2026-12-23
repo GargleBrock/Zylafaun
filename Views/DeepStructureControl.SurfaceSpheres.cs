@@ -86,7 +86,7 @@ namespace Zylafaun.Views
 
                     if (rowHeights.TryGetValue(renderDepth, out double boxHeight)) lowestBox = Math.Min(lowestBox, boxHeight);
                     var at = new Point3D(doubledMiddle * worldPerChronon / 2.0 - rootHalf,
-                        GetRowY(rowYPositions, renderDepth) - BoxHeight / 2.0, -node.BranchIndex * BranchDepthSpacing);
+                        GetRowY(rowYPositions, renderDepth) - BoxHeight / 2.0, DepthOf(node));
                     widestPixel = Math.Max(widestPixel, UnitsPerPixelAt(at).ux);
                 }
 
@@ -165,20 +165,5 @@ namespace Zylafaun.Views
             main?.ShowTreeNoteInNotation(_rootNode, node);
         }
 
-        /// <summary>
-        /// Every note event of the voice <paramref name="note"/> belongs to: the leaves of
-        /// its voice's lateral branch (the highest ancestor still on the note's branch).
-        /// Lets the lookup tell two voices in unison apart.
-        /// </summary>
-        internal static List<VoiceEvent> VoiceEventsOfVoice(DeepStructureNode note)
-        {
-            var side = note;
-            while (side.Parent is { } parent && parent.BranchIndex == note.BranchIndex)
-                side = parent;
-            return side.SelfAndDescendants()
-                .Where(n => IsSurfaceNoteNode(n) && n.SourceNode is VoiceEvent)
-                .Select(n => (VoiceEvent)n.SourceNode!)
-                .ToList();
-        }
     }
 }

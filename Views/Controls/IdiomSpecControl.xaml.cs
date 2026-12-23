@@ -128,6 +128,16 @@ namespace Zylafaun.Views.Controls
                 .Select(name => new IdiomStyleChoice(name, Built: true))
                 .ToArray());
 
+        /// <summary>
+        /// Free Chromaticism's one style, itself (his words 2026-12-23: "eventually, we will assign
+        /// styles to free chromaticism. For now, the idiom, free chromaticism can also be its
+        /// singular style"; D599 first amendment, which ends D586's reading that it has none).
+        /// </summary>
+        private static readonly IdiomStyleChoice[] FreeChromaticStyles =
+        {
+            new(BaseIdiomNameFor(Syntax.Chromaticism), Built: true),
+        };
+
         /// <summary>The registered styles for a base idiom's Syntax. Empty for an
         /// idiom (like every OTHER Syntax value, still pitch-organization kinds
         /// with no idiom entry yet) that has none registered.</summary>
@@ -135,55 +145,36 @@ namespace Zylafaun.Views.Controls
         {
             Syntax.DiatonicModalTempered => DiatonicModalStyles.Value,
             Syntax.ToneRow => ToneRowStyles,
-
-            // Free Chromaticism registers NO styles, and the empty list is the
-            // assertion, not an omission: the idiom is the absence of a
-            // predetermined restriction, so there is nothing yet to narrow it
-            // to. The Style lane sits empty and Install accepts that — a style
-            // is not required, only a distinct Name. The named positions on the
-            // continuum become styles when there is machinery behind them.
-            Syntax.Chromaticism => Array.Empty<IdiomStyleChoice>(),
+            Syntax.Chromaticism => FreeChromaticStyles,
 
             _ => Array.Empty<IdiomStyleChoice>(),
         };
 
         /// <summary>
-        /// The styles of the category Late Renaissance polyphony. D546 (his order
-        /// 2026-11-24): "three sub-options: Palestrina, Byrd, and Lassus. The Byrd and
-        /// Lassus should be disabled for the time being." Built = false greys an entry,
-        /// as in the Style list itself. Palestrina is what the style is fitted to (C142).
+        /// The styles of a style CATEGORY; empty for a name that is no category (D546 second
+        /// amendment, his order 2026-12-12: "We should not have a category of substyle, only
+        /// styles. The style drop list includes both fundamental styles and style categories,
+        /// such as late Renaissance polyphony"). A category is shown in the Style list as an
+        /// entry that opens a second list beside it with these styles, and is never itself the
+        /// idiom's style. The style library names them, as it does for the Counterpoint Agent
+        /// Studio's Style list, and a style with no values there yet is greyed (D599 second
+        /// amendment, 2026-12-23: Lassus can be picked; Byrd is grey).
         /// </summary>
-        private static readonly IdiomStyleChoice[] LateRenaissancePolyphonyStyles =
-        {
-            new("Palestrina", Built: true),
-            new("Byrd", Built: false),
-            new("Lassus", Built: false),
-        };
-
-        /// <summary>
-        /// The style CATEGORIES, each with its styles (D546 second amendment, his order
-        /// 2026-12-12: "We should not have a category of substyle, only styles. The style
-        /// drop list includes both fundamental styles and style categories, such as late
-        /// Renaissance polyphony"). A name of the base idiom's style list that stands
-        /// here is shown in the Style list as a category: an entry that opens a second
-        /// list beside it holding these styles, and is never itself the idiom's style.
-        /// </summary>
-        private static readonly (string Category, IdiomStyleChoice[] Styles)[] StyleCategories =
-        {
-            (Services.Generators.Counterpoint.StyleSettingsPresets.LateRenaissancePolyphony, LateRenaissancePolyphonyStyles),
-        };
-
-        /// <summary>The styles of a category; empty for a name that is no category.</summary>
         private static IReadOnlyList<IdiomStyleChoice> StylesInCategory(string? category) =>
-            StyleCategories.FirstOrDefault(g => g.Category == category).Styles ?? Array.Empty<IdiomStyleChoice>();
+            category is null ? Array.Empty<IdiomStyleChoice>()
+            : Services.Styles.StyleLibrary.Current.Index.Where(e => e.HeldBy == category)
+                .Select(e => new IdiomStyleChoice(e.Name, Built: e.HasSettings)).ToArray();
+
+        /// <summary>True for the name of a style category, a collection of styles: it names no
+        /// style (his words 2026-12-23: "Late Renaissance polyphony is a collection of styles").</summary>
+        internal static bool IsStyleCategory(string? name) => StylesInCategory(name).Count > 0;
 
         /// <summary>
         /// The category whose list holds the style <paramref name="name"/>, or null when
         /// the style stands in the Style list itself.
         /// </summary>
         internal static string? CategoryHoldingStyle(string? name) =>
-            name is null ? null
-            : StyleCategories.FirstOrDefault(g => g.Styles.Any(s => s.Name == name)).Category;
+            Services.Styles.StyleLibrary.Current.Entry(name)?.HeldBy;
 
         /// <summary>
         /// Gets the user-specified weight (0.0–1.0). Order is not set here — it is calculated
@@ -216,8 +207,7 @@ namespace Zylafaun.Views.Controls
 
         /// <summary>
         /// True when the base idiom offers a style that can be picked: a built style of its
-        /// list, or a category holding one. Free Chromaticism offers none, so an idiom on it
-        /// is complete without a style (D586).
+        /// list, or a category holding one (D586).
         /// </summary>
         internal static bool OffersStyles(Syntax syntax) =>
             StylesFor(syntax).Any(s => StylesInCategory(s.Name) is { Count: > 0 } inCategory
@@ -226,15 +216,28 @@ namespace Zylafaun.Views.Controls
 
         /// <summary>
         /// D586 (his order 2026-12-16): an idiom is fully specified when it has its base
-        /// idiom and, where the base idiom offers styles, a style picked. An idiom installed
-        /// with no style carries its base idiom's name as its style (see
-        /// <see cref="StyleName"/>), which is no style.
+        /// idiom and, where the base idiom offers styles, a style (<see cref="StyleOf"/>).
         /// </summary>
         internal static bool IsFullySpecified(Models.IdiomIdRecord record) =>
-            record.Idiom is { } idiom
-            && (!OffersStyles(idiom.SystemKind)
-                || (!string.IsNullOrWhiteSpace(record.StyleName)
-                    && record.StyleName != BaseIdiomNameFor(idiom.SystemKind)));
+            record.Idiom is { } idiom && (!OffersStyles(idiom.SystemKind) || StyleOf(record) is not null);
+
+        /// <summary>
+        /// The style an idiom ID holds, by its name; null when it has none. An idiom installed
+        /// with no style carries its base idiom's name as its style (see <see cref="StyleName"/>),
+        /// which is no style, except where the base idiom is its own style: Free Chromaticism.
+        /// The name of a style category, in a piece made before 2026-11-24, is no style either.
+        /// </summary>
+        internal static string? StyleOf(Models.IdiomIdRecord record)
+        {
+            if (record.Idiom is not { } idiom) return null;
+            string baseIdiom = BaseIdiomNameFor(idiom.SystemKind), style = record.StyleName?.Trim() ?? string.Empty;
+            if (style.Length > 0 && style != baseIdiom && !IsStyleCategory(style)) return style;
+            return IsItsOwnStyle(idiom.SystemKind) ? baseIdiom : null;
+        }
+
+        /// <summary>True for a base idiom that stands in its own style list: Free Chromaticism.</summary>
+        private static bool IsItsOwnStyle(Syntax syntax) =>
+            StylesFor(syntax).Any(s => s.Name == BaseIdiomNameFor(syntax));
 
         /// <summary>True when a style is picked in the Style list.</summary>
         private bool StyleIsPicked => !string.IsNullOrWhiteSpace(StyleComboBox?.PickedEntry as string);
@@ -491,8 +494,9 @@ namespace Zylafaun.Views.Controls
         /// not built as <see cref="DropListGreyedEntry"/>. A <paramref name="preselect"/>
         /// that is a style of a category is shown in the box and nothing is added to
         /// the list; one that names a category itself (an idiom saved while the
-        /// category could be picked as a style) shows the category's first style that
-        /// can be picked.
+        /// category could be picked as a style) picks nothing, a category being no
+        /// style (D599 second amendment). Free Chromaticism's one style is picked as the
+        /// idiom is (D599 first amendment).
         /// </remarks>
         private void RefreshStyleChoices(string? preselect = null)
         {
@@ -503,6 +507,8 @@ namespace Zylafaun.Views.Controls
                 StyleComboBox.PickedEntry = null;
 
                 if (SelectedBaseIdiom is not { } selected) return;
+
+                if (IsItsOwnStyle(selected.Syntax)) preselect ??= selected.DisplayName;
 
                 foreach (var style in StylesFor(selected.Syntax))
                 {
@@ -524,14 +530,8 @@ namespace Zylafaun.Views.Controls
                     }
                 }
 
-                if (preselect == null || StyleComboBox.PickedEntry != null) return;
-
-                // A category named where a style is wanted: its first style that can be picked.
-                if (FirstStyleThatCanBePicked(preselect) is { } first)
-                {
-                    StyleComboBox.PickedEntry = first;
-                    return;
-                }
+                // A category named where a style is wanted names none: the box stays empty.
+                if (preselect == null || StyleComboBox.PickedEntry != null || IsStyleCategory(preselect)) return;
 
                 // A style of a category shown in this list: the box shows it.
                 if (CategoryHoldingStyle(preselect) is { } category
@@ -550,11 +550,6 @@ namespace Zylafaun.Views.Controls
             finally { _settingStyle = false; }
         }
 
-        /// <summary>The first style of a category that is built, or null when the name
-        /// is no category or none of its styles is built.</summary>
-        private static string? FirstStyleThatCanBePicked(string? category) =>
-            StylesInCategory(category).FirstOrDefault(s => s.Built)?.Name;
-
         /// <summary>True while this control itself is changing the Style list's entries
         /// or selection, so <see cref="StyleComboBox_SelectionChanged"/> leaves the box
         /// as the code set it.</summary>
@@ -564,8 +559,8 @@ namespace Zylafaun.Views.Controls
         /// A style picked in the Style list itself becomes what the box shows (D546
         /// second amendment: the box shows <see cref="DropList.PickedEntry"/>, for a
         /// style of the list as for one of a category). A category can be selected only
-        /// by code, a click on it opening its list instead; it then stands for its
-        /// first style that can be picked, and is not left selected.
+        /// by code, a click on it opening its list instead; being no style, it then
+        /// picks none and is not left selected.
         /// </summary>
         private void StyleComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -576,9 +571,9 @@ namespace Zylafaun.Views.Controls
                 case ComboBoxItem { Content: string name }:
                     StyleComboBox.PickedEntry = name;
                     break;
-                case DropListSubmenu category:
+                case DropListSubmenu:
                     ClearStyleListSelection();
-                    StyleComboBox.PickedEntry = FirstStyleThatCanBePicked(category.Label);
+                    StyleComboBox.PickedEntry = null;
                     break;
                 default:
                     StyleComboBox.PickedEntry = null;
@@ -1047,7 +1042,8 @@ namespace Zylafaun.Views.Controls
             DefinitionNameTextBox.Text = asset.Name;
             // An idiom installed with no style picked carries its base idiom's name as
             // its style (see StyleName): nothing is picked for it here either.
-            bool noStyle = string.IsNullOrWhiteSpace(asset.StyleName) || asset.StyleName == baseIdiom.DisplayName;
+            bool noStyle = string.IsNullOrWhiteSpace(asset.StyleName)
+                || (asset.StyleName == baseIdiom.DisplayName && !IsItsOwnStyle(baseIdiom.Syntax));
             RefreshStyleChoices(noStyle ? null : asset.StyleName);
             WeightSlider.Value = Math.Clamp(asset.Weight, IdiomOrdering.MinWeight, IdiomOrdering.MaxWeight);
 

@@ -128,7 +128,7 @@ public class GivenUpEntriesAndClosesProbe
             Zylafaun.Services.Serialization.CompositionFileService.Load(file).Composition.GenerativeTree!).RootNode;
         var lines = new List<string>();
         foreach (var voice in CantusTrunk.VoicesOf(root))
-            foreach (var phrase in voice.Children.Where(p => p.PhraseRecord is not null))
+            foreach (var phrase in voice.PhraseNodes.Where(p => p.PhraseRecord is not null))
             {
                 var r = phrase.PhraseRecord!;
                 // GIVEN_UP_LIST_SECTION n: every voice's phrase of section n, given up or not.

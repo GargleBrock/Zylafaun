@@ -66,7 +66,7 @@
                        Foreground="#FF1A1A1A"
                        TextAlignment="Center"/>
             <!-- D598 second amendment (2026-12-22): under a church-mode key marker, the kinds
-                 of the notes set aside and of a sounding suspension, in words ("D5 passing
+                 of the notes set aside, a sounding suspension among them, in words ("D5 passing
                  tone"); or why the piece was read from the notes alone. Collapsed while empty,
                  so the window is as before wherever nothing is said. -->
             <TextBlock x:Name="ContextText"
@@ -76,6 +76,38 @@
                        FontSize="9"
                        Foreground="#FF1A1A1A"
                        TextAlignment="Center"/>
+            <!-- D598 fourth amendment (2026-12-23, his "Both readings side by side"): where a
+                 note is set aside, the reading in context and the reading from the notes alone
+                 stand beside each other, each with its chord name and its root. Collapsed
+                 wherever nothing is set aside: the two readings are then the same reading.
+                 A long name wraps inside its column, so the window stays narrow. -->
+            <Grid x:Name="BothReadingsGrid"
+                  Visibility="Collapsed"
+                  Margin="0,4,0,0"
+                  HorizontalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" MaxWidth="96">
+                    <TextBlock Text="In context" FontFamily="Segoe UI" FontSize="9"
+                               Foreground="#FF1A1A1A" TextAlignment="Center"/>
+                    <TextBlock x:Name="InContextNameText" FontFamily="Segoe UI" FontSize="9" FontWeight="Bold"
+                               Foreground="#FF1A1A1A" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="InContextRootText" FontFamily="Segoe UI" FontSize="9" FontWeight="Bold"
+                               Foreground="#FF1A1A1A" TextAlignment="Center"/>
+                </StackPanel>
+                <Border Grid.Column="1" Width="1" Margin="6,0,6,0" Background="#FF1A1A1A"/>
+                <StackPanel Grid.Column="2" MaxWidth="96">
+                    <TextBlock Text="Notes alone" FontFamily="Segoe UI" FontSize="9"
+                               Foreground="#FF1A1A1A" TextAlignment="Center"/>
+                    <TextBlock x:Name="NotesAloneNameText" FontFamily="Segoe UI" FontSize="9" FontWeight="Bold"
+                               Foreground="#FF1A1A1A" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="NotesAloneRootText" FontFamily="Segoe UI" FontSize="9" FontWeight="Bold"
+                               Foreground="#FF1A1A1A" TextAlignment="Center"/>
+                </StackPanel>
+            </Grid>
         </StackPanel>
     </Border>
 </Window>

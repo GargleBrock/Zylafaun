@@ -149,6 +149,8 @@ public sealed class FormTemplateStore
             t => string.Equals(t.Name, form.Name, StringComparison.OrdinalIgnoreCase));
 
         var copy = DeepCopy(form);
+        // A style ID names another style in another composition (D599).
+        SketchStyles.TakeOff(copy.Members);
         if (existing >= 0) templates[existing] = copy;
         else templates.Add(copy);
 

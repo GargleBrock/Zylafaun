@@ -23,15 +23,15 @@ of the section holding it.
 click on a block on the timeline aims the drawer at it, and the bar's title
 names it ("(the whole composition)" for the composition's one rectangle).
 Right-clicking the composition block, a division or a section and picking
-**Add/Edit Channels**, or any block and picking **Time, Key and Tempo**, aims
+**Add/Edit Channels**, or any block and picking **Style, Time, Key and Tempo**, aims
 it there too and rolls the drawer open.
 
 **The drawer's layout.** Every control stands 10 pixels in from the drawer's
 left edge. On the left: the row of clef buttons, the channel list under it,
 the entry's two buttons under the list when they are shown, and the channel's
-entry under them. To the right of the clef buttons and the list: the **time
+entry under them. To the right of the clef buttons and the list: the **style, time
 signature, key and initial tempo** of the same level (their own page,
-[Time, Key and Tempo](sketch-signatures.md), tells how they work). The black
+[Style, Time, Key and Tempo](sketch-signatures.md), tells how they work). The black
 lane with **OK** and **Cancel** is not part of this drawer: it runs across the
 very bottom of the Sketch window, and its OK and Cancel act on the whole
 sketch ([The sketch palette](sketch-palette.md) tells how).
@@ -52,7 +52,7 @@ Below the row is the list of the staves the selected level has, as rows: color
 square, clef symbol, and name. When the level sets none of its own, the list
 shows those of the level it follows, and the bar's title says so ("Section 2:
 the staves of the whole composition"). On a subsection the list shows its
-section's staves and the channel controls are dead; the time, key and tempo
+section's staves and the channel controls are dead; the style, time, key and tempo
 beside them stay live, since a subsection may set its own.
 
 **A clef button takes the composition's mode.** In a modal piece all staves

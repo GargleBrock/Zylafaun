@@ -3659,6 +3659,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 phaseIndex, phaseVoices.Select(v => _req.FreeSlots[v].Name).ToList()));
 
             PrepareCompletableTable(phaseVoices);
+            PrepareCompleteTriadsAhead(phaseVoices);
             return RunPhaseLoop(phaseIndex, phaseVoices, priorComposed, st);
         }
 
@@ -3741,27 +3742,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 lengths[c] = noteLengths(c).Where(x => x.Weight > 0 && x.Crotchets is >= 1 and <= 8)
                     .Select(x => x.Crotchets).Distinct().OrderBy(x => x).ToArray();
 
-            var standing = new List<IReadOnlyList<CompletableNoteTable.StandingNote>>();
-            foreach (var given in _req.FixedVoices)
-            {
-                if (!given.Sounding || !given.JudgePairwise) continue;
-                var notes = given.Events.OrderBy(e => e.StartChronons)
-                    .Select(e => new CompletableNoteTable.StandingNote(e.StartChronons, e.StartChronons + e.LengthChronons, e.Pitch))
-                    .ToList();
-                for (int i = 0; i + 1 < notes.Count; i++)
-                    if (notes[i].End > notes[i + 1].Start) notes[i] = notes[i] with { End = notes[i + 1].Start };
-                if (notes.Count > 0) standing.Add(notes);
-            }
-            for (int s = 0; s < _committed.Length; s++)
-            {
-                if (_committed[s] is not { } written || phaseVoices.Contains(s)) continue;
-                var notes = new List<CompletableNoteTable.StandingNote>();
-                for (int c = 0; c < _columns.Length; c++)
-                    if (_startsHere[s][c] && written[c] is int pitch)
-                        notes.Add(new CompletableNoteTable.StandingNote(
-                            _columns[c].Start, _columns[c].Start + SlotLength(s, c), pitch));
-                if (notes.Count > 0) standing.Add(notes);
-            }
+            var standing = VoicesStandingBeside(phaseVoices);
 
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var table = CompletableNoteTable.Build(new CompletableNoteTable.Input
@@ -10899,7 +10880,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// reads the plain cases: the lower tone of a fifth, nearest above the bass
         /// first; with no fifth, the lower tone of a third. -1 = no root (one pitch
         /// class, or only seconds and tritones).</summary>
-        private static int RootOfMask(int mask, int bassPc)
+        internal static int RootOfMask(int mask, int bassPc)
         {
             for (int k = 0; k < 12; k++)
             {
@@ -11283,7 +11264,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (o.Judge) { judged.Add(o); judgedLowest = Math.Min(judgedLowest, o.Pitch); }
             // Probe (2026-11-19): the root standing just before this attack, read once
             // for the root-move price; -1 where the probe is off or no root stands.
-            int probeRootBefore = ProbeRootMovePricePerBit > 0 ? RootStandingBefore(st, col) : -1;
+            int probeRootBefore = ProbeRootMovePrices is not null ? StyleRootBefore(st, col)
+                : ProbeRootMovePricePerBit > 0 ? RootStandingBefore(st, col) : -1;
             int probeRootBeforeThat = probeRootBefore >= 0 && ProbeRootSurprisalBits is not null
                 ? RootBeforeTheLastChange(st, col, probeRootBefore) : -1;
 
@@ -11571,6 +11553,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             if (_keptPitch?[slot]?[col] is int keptTone) { loopLow = keptTone; loopHigh = keptTone; }
             // Ruling C188 seventh amendment: a required tone is the decision's one pitch.
             if (requiredHere && requiredClash) { loopLow = 1; loopHigh = 0; }
+            var triadsAhead = ReadTriadsAhead(st, local, col, candEnd);   // ruling C199
             for (int pitch = loopLow; pitch <= loopHigh; pitch++)
             {
                 if (requiredHere && !RequiredAllows(pitch)) continue;
@@ -12881,6 +12864,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     rank += ThirdInBassPrice(slot, pitch, judged);
                     rank += BlockTriadPrice(col, pitch, judged);
                     rank += IncompleteTriadPrice(st, local, col, pitch, judged);
+                    rank += CompleteTriadsAheadPrice(triadsAhead, pitch);
+                    rank += VoiceCrossingPrice(slot, pitch, judged);
+                    rank += MinorTriadPrice(pitch, judged);
+                    rank += StyleRootMovePrice(slot, pitch, judged, probeRootBefore);
                     rank += LastNoteBeforeRestPrice(slot, col, pitch, ownPrev, judged, st, local);
                     rank += FormPrice(slot, pitch);
                     rank += UnplannedMajorThirdPrice(lineFacts, pitch, pinActive && pinnedTone == pitch);
@@ -12903,6 +12890,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     Term(ThirdInBassPrice(slot, pitch, judged), "style: third in the lowest voice");
                     Term(BlockTriadPrice(col, pitch, judged), "style: a chordal block's sonority is not a complete triad");
                     Term(IncompleteTriadPrice(st, local, col, pitch, judged), "style: three or more voices leave the triad incomplete");
+                    Term(CompleteTriadsAheadPrice(triadsAhead, pitch), "style: incomplete triads ahead");
+                    Term(VoiceCrossingPrice(slot, pitch, judged), "style: voices crossed");
+                    Term(MinorTriadPrice(pitch, judged), "style: a minor triad");
+                    Term(StyleRootMovePrice(slot, pitch, judged, probeRootBefore), "style: how the root moves");
                     Term(LastNoteBeforeRestPrice(slot, col, pitch, ownPrev, judged, st, local), "style: a voice's last note before a rest");
                     Term(FormPrice(slot, pitch), "style: form of a two-form degree");
                     Term(UnplannedMajorThirdPrice(lineFacts, pitch, pinActive && pinnedTone == pitch), "style: a major third the plan did not put in the last sonority");

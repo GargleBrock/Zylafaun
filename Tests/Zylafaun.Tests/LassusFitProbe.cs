@@ -31,8 +31,13 @@ namespace Zylafaun.Tests;
 ///   LASSUS_FIT_MODES    modes separated by ; (default all twelve)
 ///   LASSUS_FIT_SEEDS    seeds a mode (default 16); LASSUS_FIT_SECONDS a piece (default 60)
 ///   LASSUS_FIT_SCORES   a folder: each piece also saved there as a composition
+///   LASSUS_FIT_TITLE    words added to the title and the file name of each such composition
 ///   LASSUS_FIT_TECHNIQUE  ByLengthPitchTogether (default) or ByRhythmFigureFirst
 ///   LASSUS_FIT_AGENT    a stored agent whose settings are used (default: a new agent's)
+///   LASSUS_FIT_TRACE    a folder for the search's decisions, one file a piece, one line a decision
+///   LASSUS_FIT_TRIADS   name=value;name=value, other costs of the look ahead for complete triads
+///   LASSUS_FIT_ENTRIES  a file: what each piece's planned entries came to, one line a piece
+///   LASSUS_FIT_IMITATION  name=value;name=value, other values of the imitation planner (test only)
 ///   LASSUS_FIT_LIST     a file for the style's values, path | kind | shipped | current
 /// </summary>
 public class LassusFitProbe
@@ -77,6 +82,15 @@ public class LassusFitProbe
                 File.WriteAllLines(list, library.ValuesOf(style == StyleLibrary.Lassus ? StyleLibrary.Lassus : StyleLibrary.Palestrina)
                     .Select(v => string.Create(CultureInfo.InvariantCulture, $"{v.Path} | {v.Kind} | {v.Shipped} | {v.Current}")));
 
+            if (Env("LASSUS_FIT_TRIADS") is { Length: > 0 } costs)
+            {
+                var given = new CompleteTriadsAheadTable.Costs();
+                foreach (string pair in costs.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                    typeof(CompleteTriadsAheadTable.Costs).GetProperty(pair.Split('=')[0].Trim())!
+                        .SetValue(given, double.Parse(pair.Split('=')[1], CultureInfo.InvariantCulture));
+                JointVoiceSearchEngine.ProbeCompleteTriadCosts = given;
+            }
+
             var agent = CounterpointStyleAgentDefinition.CreateNew("Lassus fit agent",
                 new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: 2, FreeVoicesBelow: 1) })
             with
@@ -90,6 +104,18 @@ public class LassusFitProbe
             };
             if (Env("LASSUS_FIT_AGENT") is { Length: > 0 } storedName)
                 agent = agent with { PlanSettings = CounterpointAgentLibrary.Instance.All.First(a => a.Name == storedName).PlanSettings! with { WritingTechnique = technique } };
+
+            if (Env("LASSUS_FIT_IMITATION") is { Length: > 0 } imitation)
+            {
+                var options = agent.PlanSettings!.Imitation with { };
+                foreach (string pair in imitation.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var property = typeof(Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions).GetProperty(pair.Split('=')[0].Trim())!;
+                    property.SetValue(options, Convert.ChangeType(pair.Split('=')[1], property.PropertyType, CultureInfo.InvariantCulture));
+                }
+                agent = agent with { PlanSettings = agent.PlanSettings! with { Imitation = options } };
+            }
+            var entryLines = new string[seeds * modes.Length];
 
             var lines = new string[seeds * modes.Length];
             var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -113,6 +139,14 @@ public class LassusFitProbe
                     _ => throw new InvalidOperationException($"'{mode}' is not one of the twelve modes."),
                 };
                 var own = System.Diagnostics.Stopwatch.StartNew();
+                // LASSUS_FIT_TRACE: every decision of the search, one line each.
+                StringBuilder? trace = Env("LASSUS_FIT_TRACE").Length > 0 ? new StringBuilder() : null;
+                if (trace is not null)
+                {
+                    JointVoiceSearchEngine.ProbeDecisionTraceFrom = 0;
+                    JointVoiceSearchEngine.ProbeDecisionTraceTo = long.MaxValue;
+                    JointVoiceSearchEngine.ProbeDecisionTrace = line => trace.AppendLine(line);
+                }
                 try
                 {
                     var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
@@ -123,6 +157,7 @@ public class LassusFitProbe
                         lines[i] = $"{mode} seed {seed}: NOT written in {own.Elapsed.TotalSeconds:0.0} s; {result.Message.Split('\n')[0]}";
                         return;
                     }
+                    entryLines[i] = EntriesOf(mode, seed, piece.StructureTree);
                     double crotchet = ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0;
                     var text = new StringBuilder();
                     var voices = piece.Voices.Select(v => (v.Name, Events: (IReadOnlyList<VoiceEvent>)v.Events)).ToList();
@@ -137,7 +172,7 @@ public class LassusFitProbe
                     // LASSUS_FIT_SCORES: the piece also saved as a composition, named by its style, mode and seed.
                     if (Env("LASSUS_FIT_SCORES") is { Length: > 0 } scores && result.Assembled is { } assembled)
                     {
-                        string title = $"{mode} seed {seed}, {(style == StyleLibrary.Lassus ? "Lassus" : "Palestrina")}";
+                        string title = $"{mode} seed {seed}, {(style == StyleLibrary.Lassus ? "Lassus" : "Palestrina")}{(Env("LASSUS_FIT_TITLE") is { Length: > 0 } words ? ", " + words : "")}";
                         var score = assembled.Composition;
                         score.GenerativeTree = piece.StructureTree;
                         score.Title = title;
@@ -151,16 +186,46 @@ public class LassusFitProbe
                 {
                     lines[i] = $"{mode} seed {seed}: FAULT {ex.GetType().Name} {ex.Message}";
                 }
+                finally
+                {
+                    JointVoiceSearchEngine.ProbeDecisionTrace = null;
+                    if (trace is not null)
+                    {
+                        Directory.CreateDirectory(Path.Combine(Env("LASSUS_FIT_TRACE"), mode));
+                        File.WriteAllText(Path.Combine(Env("LASSUS_FIT_TRACE"), mode, $"seed {seed:000}.txt"), trace.ToString());
+                    }
+                }
             });
+            if (Env("LASSUS_FIT_ENTRIES") is { Length: > 0 } entriesFile) File.WriteAllLines(entriesFile, entryLines.Where(l => l is not null));
             int written = lines.Count(l => l.Contains(": written", StringComparison.Ordinal));
             File.WriteAllLines(Path.Combine(outPath, "report.txt"),
                 lines.Prepend($"{style}, {technique}: {written} of {lines.Length} written in {clock.Elapsed:mm\\:ss}"));
         }
         finally
         {
+            JointVoiceSearchEngine.ProbeCompleteTriadCosts = null;
             library.RestoreDefaults(StyleLibrary.Lassus);
             library.RestoreDefaults(StyleLibrary.Palestrina);
             CounterpointPlanSettings.Current = planBefore;
+        }
+
+        static string EntriesOf(string mode, long seed, DeepStructureNode root)
+        {
+            int phrases = 0, none = 0, dropped = 0, partly = 0, whole = 0;
+            var first = new List<string>();
+            void Walk(DeepStructureNode node)
+            {
+                if (node.PhraseRecord is { } part)
+                {
+                    phrases++;
+                    string state = !part.EntersWithSubject ? "none" : part.EntryDropped ? "dropped" : part.EntryNotAllAtPlannedPitch ? "partly" : "whole";
+                    if (state == "none") none++; else if (state == "dropped") dropped++; else if (state == "partly") partly++; else whole++;
+                    if (part.Section == 1) first.Add(state + (part.EntryStart is ulong at ? "@" + (at / (ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0)).ToString("0.#", CultureInfo.InvariantCulture) : ""));
+                }
+                foreach (var child in node.Children) Walk(child);
+            }
+            Walk(root);
+            return $"{mode} seed {seed}|{phrases}|{none}|{dropped}|{partly}|{whole}|{string.Join(' ', first)}";
         }
 
         void Change(string owner, string path, string value)

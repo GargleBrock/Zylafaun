@@ -1218,8 +1218,24 @@ namespace Zylafaun.Tests
             view.BeginCursorDrag();
             view.DragCursorTo(Q / 2);
             Assert.Equal("Scrub: A3 B3", vm.StatusText);
+            Assert.Contains(view.CursorDragSinks!, s => s is Zylafaun.Services.SoundfontPlayer);
             view.EndCursorDrag();
             Assert.Equal("before the drag", vm.StatusText);
+            // D585 first amendment, his report 2026-12-23: with Kontakt open and the Soundfont
+            // button off, the drag played the program's own voices. (No MIDI port is open in a
+            // test, so there is no destination at all.)
+            view.SeekToTicks(0);
+            Zylafaun.Services.Midi.KontaktPresence.SetReady(true);
+            try
+            {
+                view.BeginCursorDrag();
+                view.DragCursorTo(Q / 2);
+                Assert.Empty(view.CursorDragSinks!);
+                Assert.Equal("Scrub: A3 B3", vm.StatusText);
+                view.EndCursorDrag();
+                Assert.Null(view.CursorDragSinks);
+            }
+            finally { Zylafaun.Services.Midi.KontaktPresence.SetReady(false); }
             started = released = 0;
             // D565: the selection and the cursor are independent; a note selected before
             // the drag stays the selection after it, wherever the cursor is let go.

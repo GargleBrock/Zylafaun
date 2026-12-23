@@ -2588,6 +2588,73 @@ namespace Zylafaun.Services.Composing
                         dead with { SeamPlansDropped = seamPlansDropped }, partialPiece) { Suggestion = pendingSuggestion };
                 }
 
+                // Ruling C200 (2026-12-23): two quavers at the resolution of a cadence's suspension,
+                // at the style's share (Lassus's; 0 in every other style). Not after a change of the
+                // user's: the music then stands as the user left it.
+                if (cadenceProfile is { QuaversAtTheResolutionShare: > 0 } resolutions && continueAfterChange is null)
+                {
+                    var alsoSounding = new List<IReadOnlyList<VoiceEvent>>();
+                    if (soundingChant is not null) alsoSounding.Add(soundingChant);
+                    else if (!composedCantus) alsoSounding.Add(workingCf);
+                    if (drone is not null) alsoSounding.Add(drone.Events);
+                    if (standingMaterial is not null) alsoSounding.AddRange(standingMaterial.Select(s => s.Events));
+                    var (ornamented, quavers) = Generators.Counterpoint.Cadences.ResolutionQuavers.Write(
+                        success.Voices.Select(v => v.Events).ToList(), alsoSounding,
+                        mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray(),
+                        resolutions.QuaversAtTheResolutionShare, baseSeed, checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE));
+                    if (quavers > 0)
+                    {
+                        success = success with { Voices = success.Voices.Select((v, i) => v with { Events = ornamented[i] }).ToList() };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"{quavers} suspension(s) at a cadence leave the dissonance after a crotchet, with two quavers before the resolution.");
+                    }
+                }
+
+                // Ruling C200 (2026-12-23): the closing passage sung again, at the style's share
+                // (Lassus's; 0 in every other style). Only a whole piece composed at one go from
+                // its own plan: over a span of a score the length is the user's, and after a
+                // change of the user's the music stands as the user left it.
+                if (cadenceProfile is { ClosingRepetitionShare: > 0 } closings
+                    && freeFabricTotal is ulong plannedEnd && soundingChant is null && continueAfterChange is null
+                    && success.WrittenUntilGivenIndex < 0
+                    && (spanChronons is null || ByLengthPitchTogetherWriting.InForce is not null)
+                    && Generators.Counterpoint.Form.ClosingRepetition.DrawnFor(baseSeed, closings.ClosingRepetitionShare))
+                {
+                    long bar = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
+                    var passage = Generators.Counterpoint.Form.ClosingRepetition.Find(
+                        success.Voices.Select(v => v.Events).ToList(),
+                        phraseTuples.Select(p => (long)p.Start).ToList(),
+                        mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray(), bar);
+                    if (passage is { } again)
+                    {
+                        ulong from = (ulong)again.From, second = (ulong)again.Again, later = (ulong)again.Later;
+                        // The plan's phrases: the second statement is a phrase of its own.
+                        var spans = phraseTuples.Where(p => p.Start < second)
+                            .Select(p => (p.Start, End: Math.Min(p.End, second))).ToList();
+                        spans[^1] = (spans[^1].Start, second);
+                        spans.Add((second, plannedEnd + later));
+                        int closed = phraseTuples.Count - 1;
+                        phraseTuples = spans;
+                        cfPhraseSpans = spans.Select(p => new FreeVoicePhrasePlanner.PhraseBoundary(p.Start, p.End)).ToList();
+                        freeFabricTotal = plannedEnd + later;
+                        workingCf = Generators.Counterpoint.Form.ClosingRepetition.Repeat(workingCf, again, spans.Count);
+                        recordedCadences = recordedCadences?
+                            .Concat(recordedCadences.Where(c => c.Phrase == closed).Select(c => c with { Phrase = spans.Count - 1 })).ToList();
+                        success = success with
+                        {
+                            Voices = success.Voices.Select(v => v with
+                            {
+                                Events = Generators.Counterpoint.Form.ClosingRepetition.Repeat(v.Events, again, spans.Count),
+                            }).ToList(),
+                        };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"The closing passage is sung again: bars {again.From / bar + 1} to {again.Again / bar} stand once more from bar {again.Again / bar + 1}.");
+                    }
+                    else
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            "The closing passage was to be sung again, and no place in the last twelve bars lets it begin without a fault; the piece ends as composed.");
+                }
+
                 var jointVoices = new List<ComposedVoice>();
                 int solvedIdx = 0;
                 // C124 second amendment: the user's own notes back in their voice.
@@ -2617,11 +2684,12 @@ namespace Zylafaun.Services.Composing
                 // piece no longer ends where the chant does. The chant asset
                 // stays the deep material (it is the derivation source).
                 // His report 2026-11-15 ("a composition that has four voices, and it
-                // only shows three"): every voice that SOUNDS has a branch. The voice in the
+                // only shows three"): every voice that SOUNDS is in the tree. The voice in the
                 // Cantus's place fills the Cantus channel (C23/C24); it stands between the
                 // voices above it and the voices below it, composed there or, where the
                 // Cantus sounds, the Cantus itself. The Cantus as the SOURCE of them all is
-                // the trunk they grow from, cut into the plan's sections (D597).
+                // the trunk, cut into the plan's sections, and each voice's phrases stand on
+                // the sections they were made from (D597 and its first amendment).
                 var jointTree = TwoSidedTreeBuilder.Build(
                     cfAsset,
                     TreeVoicesWithCantus(jointVoices, cantusVoiceComposed ?? CantusSounding(workingCf), aboveCount,
@@ -2647,8 +2715,8 @@ namespace Zylafaun.Services.Composing
                         workingCf, recordedImitation, recordedCadences, slotOfVoice,
                         givenStatesSubjectFirst: !composedCantus
                             || Generators.Counterpoint.Imitation.ImitationPlanner.ProbeChantIsAnEntry);
-                    // D508 tenth amendment: what the voices share on the Cantus, each voice's
-                    // range and place on its own node.
+                    // D508 tenth amendment: what the voices share on the Cantus; D597 first
+                    // amendment: each voice's range and place there too, in the voice's record.
                     GenerationRecordWriter.RecordVoices(jointTree, slotOfVoice,
                         success.Voices.Select(v => v.Slot.Window).ToList(),
                         success.Diagnostics.Voices, ByLengthPitchTogetherWriting.InForce);
@@ -2950,7 +3018,8 @@ namespace Zylafaun.Services.Composing
             // idiom-supplied, reported blackboard-side (never enforced inside a run).
             var strains = InterVoiceJudge.Judge(voices, idiom, weights, mode);
 
-            // The tree (D597): the Cantus the trunk, each voice its own lateral branch of it
+            // The tree (D597 and its first amendment): the Cantus the trunk, each voice's
+            // phrases on the sections they were made from, every voice in its own plane
             // (+1, +2, …), in composition order, the sounding Cantus between the voices above
             // it and the voices below it.
             var structureTree = TwoSidedTreeBuilder.Build(
@@ -4375,9 +4444,9 @@ namespace Zylafaun.Services.Composing
             return new TextureTopology(voices, edges);
         }
 
-        /// <summary>The voices the tree gives a branch to: the free voices, and the voice in the
+        /// <summary>The voices the tree holds: the free voices, and the voice in the
         /// Cantus's place, between the voices above it and the voices below it, so that every
-        /// sounding voice has a branch (his report 2026-11-15): the Cantus itself where it
+        /// sounding voice is in the tree (his report 2026-11-15): the Cantus itself where it
         /// sounds, else the voice composed there, a free voice like the others and named so
         /// (D597).</summary>
         internal static List<(string Name, IReadOnlyList<IReadOnlyList<VoiceEvent>> Phrases)> TreeVoicesWithCantus(

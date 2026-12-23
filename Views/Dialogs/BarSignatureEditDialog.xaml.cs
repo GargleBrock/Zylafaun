@@ -26,6 +26,8 @@ namespace Zylafaun.Views.Dialogs
     /// switch, Start and End of its own, as the meter's (eleventh amendment), and its
     /// switches This staff / All staves and Start of the measure / Before the clicked note (the
     /// measure then appears under the staff and a click on one of its notes marks the point).
+    /// Above the meter, with two or more styles in the composition, stands the style with the same
+    /// switches, Start and End as the key's (D599 first amendment).
     /// OK (D399 tenth amendment) and the green check return the requested values in
     /// <see cref="Result"/> — refusing, with a message, what cannot be written — and Cancel and
     /// the red X return nothing. Writing them is <see cref="BarSignatureEditor"/>'s.
@@ -117,6 +119,17 @@ namespace Zylafaun.Views.Dialogs
         private ulong? _clickedOffset;
         private Rect? _clickedBounds;
 
+        /// <summary>The composition's styles, offered when there are two or more and the channel is a voice.</summary>
+        private readonly List<StyleChoice> _styles;
+        private readonly bool _offersStyle;
+        /// <summary>The style in force on this staff at the measure's end when the dialog opened, and the measures it stood in.</summary>
+        private readonly int? _initialStyle;
+        private readonly int _styleRunFirst, _styleRunLast;
+        private bool _styleSpanTyped;
+        private bool _styleThroughNextChange = true;
+        private bool _styleAllStaves;
+        private bool _styleBeforeNote;
+
         /// <summary>The requested values, valid after the dialog returns true.</summary>
         public BarSignatureEdit? Result { get; private set; }
 
@@ -133,7 +146,8 @@ namespace Zylafaun.Views.Dialogs
             DialogTitle = $"M {measure.MeasureNumber}, channel {lane.ChannelIndex}";
             HelpButtonToolTipText =
                 "Changes this channel's signatures at this measure. The staff at the top shows the " +
-                "result as you choose. The meter is one for all staves, written into every measure " +
+                "result as you choose. The style, shown when the composition has two or more, has its own Start and End and " +
+                "goes on this staff or on all staves. The meter is one for all staves, written into every measure " +
                 "from Start to End. The key has its own Start and End, and goes on this staff " +
                 "or on all staves, at a measure's start or before a note you click. The clef is " +
                 "this staff's. OK or the green check writes what you changed; Cancel or the red X leaves " +
@@ -148,6 +162,12 @@ namespace Zylafaun.Views.Dialogs
             (_keyRunFirst, _keyRunLast) = KeySpans.RunAround(composition, lane.ChannelIndex,
                 measure.StartTime + Math.Max(1UL, measure.Duration) - 1);
 
+            _offersStyle = composition.Idioms.AssignedCount > 1 && ScoreStyles.VoiceChannels(composition).Contains(lane.ChannelIndex);
+            _styles = _offersStyle ? ScoreStyles.Choices(composition.Idioms) : new List<StyleChoice>();
+            ulong styleAt = measure.StartTime + Math.Max(1UL, measure.Duration) - 1;
+            _initialStyle = _offersStyle ? ScoreStyles.InForce(composition, lane.ChannelIndex, styleAt)?.Id : null;
+            (_styleRunFirst, _styleRunLast) = _offersStyle ? ScoreStyles.RunAround(composition, lane.ChannelIndex, styleAt) : (1, 1);
+
             var key = lane.Key ?? new KeySignature(0, "Major");
             (_initialLetter, _initialAlteration) = KeySignatureSpelling.SpellTonic(key);   // the stored name (D404)
             _initialModeIndex = ModeIndexOf(lane.Key, lane.KeyAmbitus);
@@ -155,6 +175,19 @@ namespace Zylafaun.Views.Dialogs
             _loading = true;
             try
             {
+                if (_offersStyle)
+                {
+                    StyleList.ItemsSource = _styles;
+                    StyleList.Width = StyleList.WidthFor(_styles.Select(s => s.Name));
+                    StyleList.SelectedIndex = _styles.FindIndex(s => s.Id == _initialStyle);
+                    FillStyleSpan();
+                }
+                else
+                {
+                    foreach (UIElement e in new UIElement[] { StyleLabel, StyleList, StyleSpan, StyleSwitches })
+                        e.Visibility = Visibility.Collapsed;
+                }
+
                 MeterList.ItemsSource = _meters;
                 MeterList.SelectedIndex = _initialMeterIndex;
                 FillSpan();
@@ -270,6 +303,92 @@ namespace Zylafaun.Views.Dialogs
             }
             finally { _filling = false; }
         }
+
+        // ------------------------------------------------------------------ the style (D599 first amendment)
+
+        private int? ChosenStyle => (StyleList.SelectedItem as StyleChoice)?.Id;
+
+        private bool StylePicked => ChosenStyle is int id && id != _initialStyle;
+
+        /// <summary>The style lane's Start and End boxes as measure numbers; null while either is not a whole number.</summary>
+        private (int First, int Last)? TypedStyleSpan
+            => int.TryParse(StyleStartBox.Text.Trim(), out int first) && int.TryParse(StyleEndBox.Text.Trim(), out int last)
+                ? (first, last)
+                : null;
+
+        /// <summary>The style is written over the measures named in the boxes, as <see cref="KeyMeasuresNamed"/>.</summary>
+        private bool StyleMeasuresNamed => _styleSpanTyped || !_styleThroughNextChange;
+
+        /// <summary>A style is requested when another was picked, or when the one shown is to go on all
+        /// staves, before a note or over the measures typed.</summary>
+        private bool StyleRequested
+            => _offersStyle && ChosenStyle != null
+               && (StylePicked || _styleAllStaves || _styleBeforeNote
+                   || (_styleSpanTyped && TypedStyleSpan != (_styleRunFirst, _styleRunLast)));
+
+        /// <summary>The point the style is to change at, in chronons from the piece's start.</summary>
+        private ulong StylePoint => _measure.StartTime + (_styleBeforeNote && _clickedOffset is { } clicked ? clicked : 0);
+
+        /// <summary>Fills the style lane's Start and End as <see cref="FillKeySpan"/> does the key's.</summary>
+        private void FillStyleSpan()
+        {
+            if (!_offersStyle) return;
+            int here = _measure.MeasureNumber;
+            StyleStartBox.IsEnabled = !_styleBeforeNote;
+            bool asItStands = _styleThroughNextChange && !StylePicked && !_styleAllStaves && !_styleBeforeNote;
+            (int first, int last) = asItStands
+                ? (_styleRunFirst, _styleRunLast)
+                : (here, _styleThroughNextChange ? ScoreStyles.RunAround(_composition, _initial.ChannelIndex, StylePoint).Last : here);
+            _filling = true;
+            try
+            {
+                if (!_styleSpanTyped || _styleBeforeNote) StyleStartBox.Text = first.ToString();
+                if (!_styleSpanTyped) StyleEndBox.Text = last.ToString();
+            }
+            finally { _filling = false; }
+        }
+
+        private void StyleList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_loading) FillStyleSpan();
+        }
+
+        private void StyleSpanBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_loading && !_filling) _styleSpanTyped = true;
+        }
+
+        private void StyleScopeToggle_Click(object sender, RoutedEventArgs e)
+        {
+            _styleThroughNextChange = !_styleThroughNextChange;
+            SetSwitch(StyleScopeToggle, !_styleThroughNextChange, "To the next change", "This measure only");
+            _styleSpanTyped = false;
+            FillStyleSpan();
+        }
+
+        private void StyleStavesToggle_Click(object sender, RoutedEventArgs e)
+        {
+            _styleAllStaves = !_styleAllStaves;
+            SetSwitch(StyleStavesToggle, _styleAllStaves, "This staff", "All staves");
+            FillStyleSpan();
+        }
+
+        private void StyleAtToggle_Click(object sender, RoutedEventArgs e)
+        {
+            _styleBeforeNote = !_styleBeforeNote;
+            SetSwitch(StyleAtToggle, _styleBeforeNote, "Start of the measure", "Before the clicked note");
+            ShowMeasureToClick();
+            FillStyleSpan();
+        }
+
+        /// <summary>The measure stands under the staff while the key or the style is to begin before a clicked note.</summary>
+        private void ShowMeasureToClick()
+        {
+            MeasureHost.Visibility = _beforeNote || _styleBeforeNote ? Visibility.Visible : Visibility.Collapsed;
+            DrawClickedNote();
+        }
+
+        // ------------------------------------------------------------------ the key
 
         /// <summary>The key part of what OK writes, as the dialog stands; the measures only where they are in the piece.</summary>
         private BarSignatureEdit KeyEdit(KeySignature? key)
@@ -429,8 +548,7 @@ namespace Zylafaun.Views.Dialogs
         {
             _beforeNote = !_beforeNote;
             SetSwitch(AtToggle, _beforeNote, "Start of the measure", "Before the clicked note");
-            MeasureHost.Visibility = _beforeNote ? Visibility.Visible : Visibility.Collapsed;
-            DrawClickedNote();
+            ShowMeasureToClick();
             FillKeySpan();
             UpdatePreview();
         }
@@ -445,12 +563,12 @@ namespace Zylafaun.Views.Dialogs
         private void MeasureStaff_PreviewMouseWheel(object sender, MouseWheelEventArgs e) => e.Handled = true;
 
         /// <summary>
-        /// A click on a note of the measure marks the point the key change stands before: the
+        /// A click on a note of the measure marks the point the change of key or style stands before: the
         /// note under the pointer, else the nearest note across, within reach. Rests are not taken.
         /// </summary>
         private void MeasureStaff_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (!_initial.IsPitched) return;
+            if (!_beforeNote && !_styleBeforeNote) return;
             var p = e.GetPosition(MeasureStaff);
             var notes = MeasureStaff.Records.Where(r => !r.IsRest).ToList();
             if (notes.Count == 0) return;
@@ -470,6 +588,7 @@ namespace Zylafaun.Views.Dialogs
             e.Handled = true;
             DrawClickedNote();
             FillKeySpan();
+            FillStyleSpan();
             UpdatePreview();
         }
 
@@ -477,7 +596,7 @@ namespace Zylafaun.Views.Dialogs
         private void DrawClickedNote()
         {
             MeasureOverlay.Children.Clear();
-            if (!_beforeNote || _clickedBounds is not { } b) return;
+            if ((!_beforeNote && !_styleBeforeNote) || _clickedBounds is not { } b) return;
             var outline = new Rectangle
             {
                 Width = b.Width + 6,
@@ -519,6 +638,19 @@ namespace Zylafaun.Views.Dialogs
 
         protected override void Accept()
         {
+            bool styleRequested = StyleRequested;
+            if (styleRequested && StyleMeasuresNamed && (TypedStyleSpan is not { } styleSpan || !IsInPiece(styleSpan)))
+            {
+                ShowSpanMessage("Style");
+                return;
+            }
+            if (styleRequested && _styleBeforeNote && _clickedOffset == null)
+            {
+                MessageBoxLite.Show("Click a note in the measure first: the change of style goes before the note you click.",
+                    "Style", this);
+                return;
+            }
+
             bool keyRequested = KeyRequested;
             KeySignature? key = null;
             bool laterOnHeldStaves = false;
@@ -584,7 +716,12 @@ namespace Zylafaun.Views.Dialogs
                 Meter = meterRequested ? ChosenMeter!.Meter : null,
                 MeterFirst = meterRequested ? span.First : null,
                 MeterLast = meterRequested ? span.Last : null,
-                KeyLaterOnHeldStaves = laterOnHeldStaves
+                KeyLaterOnHeldStaves = laterOnHeldStaves,
+                StyleId = styleRequested ? ChosenStyle : null,
+                StyleAllStaves = _styleAllStaves,
+                StyleOffset = StylePoint - _measure.StartTime,
+                StyleFirst = styleRequested && StyleMeasuresNamed ? TypedStyleSpan!.Value.First : null,
+                StyleLast = styleRequested && StyleMeasuresNamed ? TypedStyleSpan!.Value.Last : null
             };
             base.Accept();
         }

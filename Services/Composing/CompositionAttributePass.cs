@@ -14,7 +14,8 @@ namespace Zylafaun.Services.Composing
     /// <see cref="SharedAttributeStore"/> from a composition before the pass, and writes to the
     /// Inspector afterward what became of each attribute.
     /// <para>
-    /// Published: the attributes of each assigned idiom, the composition's own, and those
+    /// Published: the attributes of each idiom, over the stretches and for the voices the Sketch
+    /// assigns it (D599), the composition's own, and those
     /// placed in the Sketch, each with the span of the division or section it was put on (an
     /// attribute applies to the whole of it, D461; its bars are those of its leaves, D544). A
     /// key signature set in the Sketch is published as a Mode attribute over the same span,
@@ -54,7 +55,8 @@ namespace Zylafaun.Services.Composing
         /// <summary>
         /// The same store, with nothing written to the Inspector.
         /// <paramref name="withoutBars"/> names the members of the sketch that carry attributes
-        /// and hold no bar: theirs are not published, having no span.
+        /// and hold no bar, and the idioms that stand in no bar: theirs are not published,
+        /// having no span.
         /// </summary>
         public static SharedAttributeStore Fill(Composition? composition, out IReadOnlyList<string> withoutBars)
         {
@@ -63,13 +65,18 @@ namespace Zylafaun.Services.Composing
             withoutBars = missing;
             if (composition is null) return store;
 
-            // The idioms, the dominant one first: the greatest weight, the earliest installed on a tie.
-            foreach (var idiom in composition.Idioms.Assigned.OrderByDescending(r => r.Weight).ThenBy(r => r.CreatedAt))
+            // The attributes of each style's idiom, over the stretches and for the voices standing in
+            // it (D599), the dominant one first: the greatest weight, the earliest installed on a tie.
+            foreach (var stretch in ScoreStyles.Stretches(composition)
+                .OrderByDescending(s => s.Style.Weight).ThenBy(s => s.Style.CreatedAt))
             {
-                var place = new AttributePlace($"idiom:{idiom.Id}", $"the idiom '{idiom.Name}' ({idiom.IdLetter})",
-                    AttributePlace.IdiomLevel);
-                foreach (var attribute in idiom.Attributes) store.Publish(attribute, SymbolSource.User, place);
+                var place = PlaceOf(composition, stretch);
+                foreach (var attribute in stretch.Style.Attributes)
+                    store.Publish(attribute, SymbolSource.User, place, stretch.Span, channels: stretch.Channels);
             }
+            foreach (var idiom in composition.Idioms.Assigned)
+                if (idiom.Attributes.Any() && !store.All.Any(e => e.Place.Id == $"idiom:{idiom.Id}" || e.Place.Id.StartsWith($"idiom:{idiom.Id}:", System.StringComparison.Ordinal)))
+                    missing.Add("the style " + ScoreStyles.NameOf(idiom, composition.Idioms));
 
             var form = composition.SketchForm;
             if (form?.KeySignature is { } wholeKey)
@@ -91,6 +98,28 @@ namespace Zylafaun.Services.Composing
             }
             FillFromScore(store, composition);
             return store;
+        }
+
+        /// <summary>A style as the place its idiom's attributes were put on, in words: where it does not
+        /// stand over the whole piece for every voice, its measures and its voices are named.</summary>
+        private static AttributePlace PlaceOf(Composition composition, StyleStretch stretch)
+        {
+            string id = $"idiom:{stretch.Style.Id}";
+            string name = "the style " + ScoreStyles.NameOf(stretch.Style, composition.Idioms);
+            if (stretch.Span is { } span)
+            {
+                id += $":{span.Start}";
+                name += stretch.FirstMeasure == stretch.LastMeasure
+                    ? $" at measure {stretch.FirstMeasure}"
+                    : $" at measures {stretch.FirstMeasure} to {stretch.LastMeasure}";
+            }
+            if (stretch.Channels is { } channels)
+            {
+                id += ":" + string.Join(",", channels);
+                name += " in " + string.Join(", ", channels.Select(ch =>
+                    composition.ChannelMetadata.TryGetValue(ch, out var voice) ? voice.Name : $"channel {ch}"));
+            }
+            return new AttributePlace(id, name, AttributePlace.IdiomLevel);
         }
 
         /// <summary>

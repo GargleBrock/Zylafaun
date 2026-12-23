@@ -489,6 +489,11 @@ Palestrina's figures for his cadences: the bottom voice at a suspension cadence,
 
 The share of cadential suspensions whose resolution is ornamented with the lower-neighbour pair of quavers, against a plain step down (84%). A share from 0 to 1 of such cadences; a larger number would mean more ornamented resolutions. Measured in Palestrina's music: 12%. The program does not read it while composing, so changing it changes nothing in the music written.
 
+### Quavers at the resolution share
+`CadenceProfile/QuaversAtTheResolutionShare`
+
+The share of the suspension cadences at which the voice leaves the dissonance after a quarter note, touches the resolution and the note below it in eighth notes, and then strikes the resolution in its own place. Written into the finished piece, and only where the other voices stand still under it and agree with the resolution. 0, as shipped for Palestrina: never. 0.65 as shipped for Lassus. Lassus's four-voice Masses and motets have it at 21 of 91 suspension cadences, Palestrina's four-voice Masses at 6 of 220; the program's Lassus pieces at about a quarter.
+
 ### Bassizans share
 `CadenceProfile/BassizansShare`
 
@@ -748,6 +753,11 @@ The same share for the sections closing on any degree other than the final and t
 `CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare`
 
 An experiment, 0 as shipped. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the lowest voice comes to its closing note by a whole-tone step from above, the held note a seventh over it and resolving to a sixth, in place of leaping from the fifth above or the fourth below. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the lowest voice steps only where neither leap fits its range. Measured: at Palestrina's full cadences the lowest voice sounding is the voice that steps down at 64 in 100 (60 to 73 by mode) and leaps at 36; in the program's pieces at 0 it steps at 9 in 100.
+
+### Closing repetition share
+`CadenceProfile/ClosingRepetitionShare`
+
+The share of the pieces whose closing passage is sung again: three to twelve measures, note for note, in the same voices. The passage begins where no voice holds a note over, best where the voices breathe or a phrase begins; where no place fits, the piece ends as composed. Only for a piece composed from its own plan, not over a span of a score. 0, as shipped for Palestrina: never. 0.4 as shipped for Lassus: 8 of 21 four-voice motets and songs of Lassus repeat a passage in their second half.
 
 ### Cadence formula share
 `CadenceProfile/CadenceFormulaShare`
@@ -1674,6 +1684,26 @@ Read only while "Voices rest until their entry" is no. Yes: in the piece's first
 `ByLengthPitchTogether/IncompleteTriadPrice`
 
 A price added to the cost of a note that leaves three or more voices short of a complete major or minor triad: the whole price where the voices still to take a note at that moment are too few to complete it, half where a third or fourth voice only doubles a note already sounding. Nothing where only two voices sound, and nothing for a dissonance. Larger: more complete triads, fewer bare octaves, fifths, thirds and sixths. 0: no price. An experiment of 2026-12-06: Palestrina's four-voice movements sound a complete triad half of the time, the program's pieces under a third.
+
+### Complete triad strength
+`ByLengthPitchTogether/CompleteTriadStrength`
+
+How strongly the voices generated last, one or two of them, work to complete the triad. 0, as shipped for Palestrina: they weigh only the moment a note is struck. Above 0 (3000, as shipped for Lassus): they look ahead over the whole piece, the other voices standing, and a note pays this price for each quarter note in which three or more voices would sound without a complete major or minor triad after it. No rule is relaxed, and no note is refused for this. It prefers, less strongly, the root doubled and the root in the lowest voice. Measured with four voices sounding: complete triads 59% of the time at 0 and 72% at 3000 alone; 65% together with Lassus's other values, which keep the four voices sounding longer; Lassus 74 to 95%. It does nothing where three or more voices are generated together after the others, and only the technique "By length pitch together" reads it.
+
+### Voice crossing price
+`ByLengthPitchTogether/VoiceCrossingPrice`
+
+A price added to the cost of a note for each voice it is crossed with: the note stands above a voice that is by its place the higher one, or below one that is the lower. Where "Complete triad strength" is above 0 it is counted in the look ahead too, for each quarter note. 0, as shipped for Palestrina: a crossing costs nothing. 1500 as shipped for Lassus. In Lassus's four-voice pieces the two middle voices are crossed 5% of the time, in Palestrina's 12%; in the program's Lassus pieces 20% at 0 and 6% at 1500.
+
+### Minor triad price
+`ByLengthPitchTogether/MinorTriadPrice`
+
+A price added to the cost of a note that completes a minor triad, counted in the look ahead for complete triads too. 0, as shipped for Palestrina: major and minor triads cost the same. 700 as shipped for Lassus. Of the time of all triads, major ones fill 69% in Lassus's four-voice pieces and 59% in Palestrina's; in the program's Lassus pieces 53% at 0 and 56% at 700.
+
+### Root move prices
+`ByLengthPitchTogether/RootMovePrices`
+
+Seven prices on how the root moves from one triad to the next: it falls a fifth, rises a fifth, falls a third, rises a third, falls a step, rises a step, or moves a tritone. (A fall of a fifth and a rise of a fourth are the same move.) A root that stays costs nothing. A larger price makes the move rarer; a price below 0 makes it more frequent. They are counted in the look ahead for complete triads too. All 0, as shipped for Palestrina: the root's move is not weighed. For Lassus: -150, 0, 300, 450, 200, 150 and 1000. Lassus's root falls a fifth in 27 of 100 moves, Palestrina's in 20; in the program's Lassus pieces 15 at 0 and 22 with these prices.
 
 ### Last note before a rest price per bit
 `ByLengthPitchTogether/LastNoteBeforeARestPricePerBit`

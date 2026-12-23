@@ -22,9 +22,17 @@ namespace Zylafaun.Services.Analysis.Context
     // (DissonanceAnalyzer.Analyze, Vocabulary.OrnamentTones, RootTrace.KeepFrameTones),
     // so this reader and the Harmonic Flow Analysis window cannot name a note
     // differently. Set aside, the whole note: passing tone, neighbor tone, cambiata,
-    // escape tone, anticipation (C82). Kept: a suspension (its earlier part is its
-    // consonant preparation), and a tone that clashes only with a note being set
-    // aside (C82 fourth amendment).
+    // escape tone, anticipation (C82). Kept by the Root Trace: a suspension (its
+    // earlier part is its consonant preparation), and a tone that clashes only with
+    // a note being set aside (C82 fourth amendment).
+    //
+    // THE SUSPENDED NOTE (D598 third amendment, 2026-12-23; his "Leave the suspended
+    // note out until it resolves if that moves us closer to Palestrina's style", and
+    // the measurement that met the condition). While its dissonance lasts a suspended
+    // note is set aside HERE as well, and is a chord tone again before and after. The
+    // Root Trace still keeps it, so at such a moment this reader's chord tones are one
+    // note fewer than the notes the Harmonic Flow Analysis window reads its root from:
+    // RootTracePitches gives the window's notes. Switch: SuspendedNoteIsLeftOut.
     //
     // WHAT IS A SECOND COPY, said plainly: the step from a composition to the
     // grammar's movement (ticks, voices, the 4/4 bar read as two half-note beats)
@@ -35,7 +43,8 @@ namespace Zylafaun.Services.Analysis.Context
     // ─────────────────────────────────────────────────────────────────────────
 
     /// <summary>What a sounding note is at a moment, as the Palestrina grammar reads it.
-    /// The five kinds from PassingTone to Anticipation are set aside; the rest are kept.</summary>
+    /// The five kinds from PassingTone to Anticipation are set aside, and so is a Suspension
+    /// while its dissonance lasts (D598 third amendment); the rest are kept.</summary>
     public enum NoteInContextKind
     {
         /// <summary>A note of the chord: consonant here, or dissonant only against a note that is set aside.</summary>
@@ -45,7 +54,8 @@ namespace Zylafaun.Services.Analysis.Context
         Cambiata,
         EscapeTone,
         Anticipation,
-        /// <summary>A suspended note while its dissonance lasts. Kept in the chord.</summary>
+        /// <summary>A suspended note while its dissonance lasts. Left out of the chord until it
+        /// resolves (D598 third amendment); kept by the Root Trace.</summary>
         Suspension,
         /// <summary>Dissonant here in a way the grammar does not set aside (struck by leap, entered
         /// from a rest, held while another voice moved against it). Kept in the chord.</summary>
@@ -93,9 +103,15 @@ namespace Zylafaun.Services.Analysis.Context
                 .Select(g => (g.Key, g.OrderBy(n => n.ChannelIndex).First().Kind))
                 .OrderBy(x => x.Key).ToList();
 
-        /// <summary>The pitches a voice holds as a suspension at this moment (kept in the chord).</summary>
+        /// <summary>The pitches a voice holds as a suspension at this moment, set aside or not.</summary>
         public IReadOnlyList<int> SuspendedPitches =>
             Notes.Where(n => n.Kind == NoteInContextKind.Suspension).Select(n => n.MidiNoteNum).Distinct().OrderBy(p => p).ToList();
+
+        /// <summary>The pitches the Harmonic Flow Analysis window's Root Trace reads its root
+        /// from: the sounding pitches without the five incidental kinds, a sounding suspension
+        /// still among them. Lowest first.</summary>
+        public IReadOnlyList<int> RootTracePitches =>
+            Notes.Where(n => !n.SetAside || n.Kind == NoteInContextKind.Suspension).Select(n => n.MidiNoteNum).OrderBy(p => p).ToList();
     }
 
     /// <summary>A whole piece read once by the grammar; ask it for any moment.</summary>
@@ -112,6 +128,11 @@ namespace Zylafaun.Services.Analysis.Context
         }
 
         private readonly List<Voice> _voices;
+
+        /// <summary>D598 third amendment (2026-12-23): a suspended note is left out of the chord
+        /// while its dissonance lasts. Normally true; false reads as before the amendment (the
+        /// suspended note named and kept). A switch in the code, not on screen.</summary>
+        public static bool SuspendedNoteIsLeftOut = true;
 
         /// <summary>False when the piece could not be read voice by voice; every note is then
         /// a chord tone, as the analyzer reads today.</summary>
@@ -225,7 +246,11 @@ namespace Zylafaun.Services.Analysis.Context
 
         /// <summary>The notes sounding at <paramref name="chronon"/> (a note sounds from its
         /// start up to, not at, its end), in the order the channels were given.</summary>
-        public SonorityInContext At(ulong chronon)
+        public SonorityInContext At(ulong chronon) => At(chronon, SuspendedNoteIsLeftOut);
+
+        /// <summary>As <see cref="At(ulong)"/>, with the choice of D598's third amendment said
+        /// by the caller: true leaves a suspended note out of the chord while its dissonance lasts.</summary>
+        public SonorityInContext At(ulong chronon, bool suspendedNoteLeftOut)
         {
             var notes = new List<NoteInContext>();
             foreach (var v in _voices)
@@ -259,9 +284,8 @@ namespace Zylafaun.Services.Analysis.Context
             // another KEPT note; clashing with nothing but a note set aside, it is a chord tone
             // (the C82 fourth amendment's reading, by the grammar's own test:
             // DissonanceAnalyzer.DissonantAt against the kept notes).
-            for (int i = 0; i < notes.Count; i++)
+            bool ClashesWithAKeptNote(int i)
             {
-                if (notes[i].Kind is not (NoteInContextKind.Suspension or NoteInContextKind.OtherDissonance)) continue;
                 int pitch = notes[i].MidiNoteNum, lowest = pitch;
                 bool clash = false;
                 for (int j = 0; j < notes.Count; j++)
@@ -271,8 +295,21 @@ namespace Zylafaun.Services.Analysis.Context
                     if (other < lowest) lowest = other;
                     if (SonorityAnalyzer.Ic(other - pitch) is 1 or 2) clash = true;
                 }
-                if (pitch > lowest && (pitch - lowest) % 12 is 5 or 6) clash = true;
-                if (!clash) notes[i] = notes[i] with { Kind = NoteInContextKind.ChordTone };
+                return clash || (pitch > lowest && (pitch - lowest) % 12 is 5 or 6);
+            }
+            for (int i = 0; i < notes.Count; i++)
+                if (notes[i].Kind is NoteInContextKind.Suspension or NoteInContextKind.OtherDissonance && !ClashesWithAKeptNote(i))
+                    notes[i] = notes[i] with { Kind = NoteInContextKind.ChordTone };
+
+            // D598 third amendment: the suspended note is left out until it resolves. A kept
+            // note that was dissonant only against it is then a chord tone, by the same test.
+            if (suspendedNoteLeftOut && notes.Any(n => n.Kind == NoteInContextKind.Suspension))
+            {
+                for (int i = 0; i < notes.Count; i++)
+                    if (notes[i].Kind == NoteInContextKind.Suspension) notes[i] = notes[i] with { SetAside = true };
+                for (int i = 0; i < notes.Count; i++)
+                    if (notes[i].Kind == NoteInContextKind.OtherDissonance && !ClashesWithAKeptNote(i))
+                        notes[i] = notes[i] with { Kind = NoteInContextKind.ChordTone };
             }
             return new SonorityInContext(chronon, notes, ReadInContext);
         }

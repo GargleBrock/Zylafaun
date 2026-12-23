@@ -94,13 +94,14 @@ public class GenerativeTreeStorageTests
             CompositionFileService.Save(assembled.Composition, path, storeDerivedAnnotations: true, storeGenerativeTree: true);
             var tree = CompositionFileService.Load(path).Composition.GenerativeTree;
             Assert.NotNull(tree);
-            // The Cantus, the three composed voices' branches and the sounding Cantus's all come back.
+            // The Cantus, the three composed voices and the sounding Cantus all come back.
             var cantus = Zylafaun.Services.Composing.CantusTrunk.Of(tree);
             Assert.NotNull(cantus);
             Assert.Equal(piece.StructureTree.Children[0].Children.Count, cantus!.Children.Count);
             var voices = Zylafaun.Services.Composing.CantusTrunk.VoicesOf(tree).ToList();
             Assert.Equal(4, voices.Count);
-            Assert.All(voices, branch => Assert.NotEmpty(branch.Children));
+            Assert.All(voices, voice => Assert.NotEmpty(voice.Phrases));
+            Assert.Equal(piece.StructureTree.SelfAndDescendants().Count(), tree!.SelfAndDescendants().Count());
         }
         finally { File.Delete(path); }
     }

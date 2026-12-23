@@ -170,8 +170,9 @@ namespace Zylafaun.Views.Dialogs
 
             // D598 and its second amendment: under a key marker with a church mode the chord
             // is read IN CONTEXT. The incidental dissonances (passing tone, neighbor tone,
-            // cambiata, escape tone, anticipation) are set aside before the root and the name
-            // are read. Under any other marker, or none, the notes are read alone as before.
+            // cambiata, escape tone, anticipation), and a suspended note until it resolves
+            // (third amendment), are set aside before the root and the name are read.
+            // Under any other marker, or none, the notes are read alone as before.
             Services.Analysis.Context.SonorityInContext? inContext = null;
             string notInContext = string.Empty;
             if (HarmonicAnalyzer.IsModal(signature?.Mode) && slice.Length >= 2)
@@ -209,15 +210,22 @@ namespace Zylafaun.Views.Dialogs
             if (inContext is not null)
             {
                 // The notes set aside stay on the staff, gray, and take no part in the root
-                // or the name; their kinds, and a sounding suspension (kept), are said in words.
+                // or the name; their kinds are said in words. D598 third amendment: a
+                // suspended note is one of them until it resolves. (A suspended pitch that
+                // is not gray, because the switch is off or another voice sounds the same
+                // pitch as a chord tone, is still named.)
                 var setAside = inContext.SetAsidePitches;
                 var gray = new HashSet<int>(setAside.Select(x => x.Pitch));
                 var words = setAside.Select(x => (x.Pitch, x.Kind.Words()))
-                    .Concat(inContext.SuspendedPitches.Select(p => (p, Services.Analysis.Context.NoteInContextKind.Suspension.Words())))
+                    .Concat(inContext.SuspendedPitches.Where(p => !gray.Contains(p))
+                        .Select(p => (p, Services.Analysis.Context.NoteInContextKind.Suspension.Words())))
                     .ToList();
+                // D598 fourth amendment: where a note is set aside, the reading from the notes
+                // alone stands beside the reading in context.
                 Display(slice, signature, TritoneResolutionResult.NoTritone,
                     analysisSlice: gray.Count > 0 ? slice.Where(x => !gray.Contains(x.Pitch)).ToArray() : null,
-                    grayPitches: gray, pitchWords: words);
+                    grayPitches: gray, pitchWords: words,
+                    notesAloneBeside: ShowsBothReadings && gray.Count > 0);
                 return;
             }
 
@@ -227,6 +235,12 @@ namespace Zylafaun.Views.Dialogs
                 : TritoneResolutionResult.NoTritone,
                 contextNote: notInContext.Length > 0 ? "Notes alone: " + notInContext : string.Empty);
         }
+
+        /// <summary>D598 fourth amendment (2026-12-23, his "Both readings side by side"): where
+        /// a note is set aside, the window shows the reading in context and the reading from the
+        /// notes alone beside each other. Normally true; false shows the reading in context only,
+        /// as before the amendment. A switch in the code, not on screen.</summary>
+        public static bool ShowsBothReadings = true;
 
         // The piece as the grammar read it, kept until the notes change. The cursor asks on
         // every move and on every frame of playback; the grammar reads the whole piece.
@@ -450,7 +464,8 @@ namespace Zylafaun.Views.Dialogs
             (int Pitch, int Channel, bool SharpStamped)[]? analysisSlice = null,
             ISet<int>? grayPitches = null,
             IReadOnlyList<(int Pitch, string Words)>? pitchWords = null,
-            string contextNote = "")
+            string contextNote = "",
+            bool notesAloneBeside = false)
         {
             // D381 second amendment: the staff draws `slice`; the analysis reads
             // `analysisSlice` (the same notes unless a chord edit says otherwise), and
@@ -607,6 +622,20 @@ namespace Zylafaun.Views.Dialogs
             ContextText.Text = contextLine;
             ContextText.Visibility = contextLine.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
+            // D598 fourth amendment: both readings side by side. On the left the reading in
+            // context (the one the name line, the staff and the values line show); on the right
+            // the reading of every sounding note, the gray ones counted. Each with its root's
+            // note name, because the staff marks the root of the reading in context only.
+            var alone = notesAloneBeside
+                ? ReadingOfTheNotesAlone(displayPitches, key, sharpStamped.Contains)
+                : (Name: string.Empty, Root: string.Empty);
+            bool both = alone.Name.Length > 0;
+            BothReadingsGrid.Visibility = both ? Visibility.Visible : Visibility.Collapsed;
+            InContextNameText.Text = both ? ChordNameText.Text : string.Empty;
+            InContextRootText.Text = both && rootPosition is { Count: > 0 } ? "Root " + NoteLetterName(rootPosition[0]) : string.Empty;
+            NotesAloneNameText.Text = alone.Name;
+            NotesAloneRootText.Text = alone.Root.Length > 0 ? "Root " + alone.Root : string.Empty;
+
             if (spelled != null && spelled.Count > 0)
             {
                 ChordStaff.ChordPitches = null;
@@ -625,15 +654,52 @@ namespace Zylafaun.Views.Dialogs
         /// LETTER's octave, so C♭4 (sounding B3) reads "Cb4".</summary>
         internal static string SingleNoteName(Controls.GrandStaffChordControl.SpelledChordNote n)
         {
-            var (text, offset) = n.Accidental switch
+            int offset = n.Accidental switch
             {
-                Controls.GrandStaffChordControl.SpelledAccidental.Flat => ("b", -1),
-                Controls.GrandStaffChordControl.SpelledAccidental.Sharp => ("#", 1),
-                Controls.GrandStaffChordControl.SpelledAccidental.DoubleFlat => ("%", -2),
-                Controls.GrandStaffChordControl.SpelledAccidental.DoubleSharp => ("*", 2),
-                _ => ("", 0),
+                Controls.GrandStaffChordControl.SpelledAccidental.Flat => -1,
+                Controls.GrandStaffChordControl.SpelledAccidental.Sharp => 1,
+                Controls.GrandStaffChordControl.SpelledAccidental.DoubleFlat => -2,
+                Controls.GrandStaffChordControl.SpelledAccidental.DoubleSharp => 2,
+                _ => 0,
             };
-            return "CDEFGAB"[Math.Clamp(n.LetterStep, 0, 6)] + text + ((n.MidiPitch - offset) / 12 - 1);
+            return NoteLetterName(n) + ((n.MidiPitch - offset) / 12 - 1);
+        }
+
+        /// <summary>A note's name without its octave: letter and accidental ("F", "Bb", "C#"),
+        /// in the same characters as <see cref="SingleNoteName"/>. A root is named so.</summary>
+        internal static string NoteLetterName(Controls.GrandStaffChordControl.SpelledChordNote n)
+        {
+            string accidental = n.Accidental switch
+            {
+                Controls.GrandStaffChordControl.SpelledAccidental.Flat => "b",
+                Controls.GrandStaffChordControl.SpelledAccidental.Sharp => "#",
+                Controls.GrandStaffChordControl.SpelledAccidental.DoubleFlat => "%",
+                Controls.GrandStaffChordControl.SpelledAccidental.DoubleSharp => "*",
+                _ => "",
+            };
+            return "CDEFGAB"[Math.Clamp(n.LetterStep, 0, 6)] + accidental;
+        }
+
+        /// <summary>D598 fourth amendment: the reading of the given pitches by themselves, no
+        /// note set aside: the chord's name with its inversion, and the root's note name. Both
+        /// empty where the analyzer gives nothing (one pitch, a unison).</summary>
+        internal static (string Name, string Root) ReadingOfTheNotesAlone(
+            int[] pitches, KeyDiatonic? key, Func<int, bool>? sharpStamped = null)
+        {
+            try
+            {
+                if (pitches.Distinct().Count() < 2) return (string.Empty, string.Empty);
+                HarmonicAnalysisService.EnsureInitialized();
+                SpellingContext spelling = key != null
+                    ? SpellingContext.FromKey(key)
+                    : HarmonicAnalysisToGrandStaff.FlatChromaticSpelling(pitches, sharpStamped);
+                var analyzer = HarmonicAnalysisService.Analyze(pitches, spelling);
+                string inversion = HarmonicAnalysisReadouts.InversionName(analyzer);
+                string name = (analyzer.ChordName ?? string.Empty) + (inversion.Length > 0 ? ", " + inversion : string.Empty);
+                var column = HarmonicAnalysisToGrandStaff.BuildSoundingRootPositionChord(analyzer, pitches, null);
+                return (name, column is { Count: > 0 } ? NoteLetterName(column[0]) : string.Empty);
+            }
+            catch { return (string.Empty, string.Empty); }
         }
 
         /// <summary>

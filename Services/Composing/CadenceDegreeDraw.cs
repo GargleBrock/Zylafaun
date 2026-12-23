@@ -31,9 +31,12 @@ namespace Zylafaun.Services.Composing
     {
         /// <summary>His shares (the final, 2, 3, 4, 5, 6, 7) for one of the technique's
         /// fitted modes ("Dorian", "Hypodorian" and so on); any other name reads the
-        /// shares of all his movements together.</summary>
-        public static double[] DegreesFor(string fittedMode)
+        /// shares of all his movements together. Lassus has a table of his own (ruling
+        /// C200).</summary>
+        public static double[] DegreesFor(string fittedMode, string? style = null)
         {
+            if (style == Styles.StyleLibrary.Lassus)
+                return fittedMode is "Phrygian" or "Hypophrygian" ? LassusPhrygian : Lassus;
             Generators.Counterpoint.PalestrinaValueReads.Note("cadence degrees drawn by mode");
             string family = fittedMode.StartsWith("Hypo", StringComparison.Ordinal) && fittedMode.Length > 4
                 ? char.ToUpperInvariant(fittedMode[4]) + fittedMode[5..]
@@ -59,6 +62,13 @@ namespace Zylafaun.Services.Composing
         public static readonly double[] Aeolian = { 40.3, 0.4, 10.0, 26.1, 12.2, 5.0, 6.1 };
         public static readonly double[] Ionian = { 42.0, 6.5, 8.2, 2.2, 30.3, 10.8, 0.0 };
         public static readonly double[] AllModes = { 38.0, 5.6, 6.6, 16.6, 24.8, 4.3, 4.0 };
+
+        // Lassus's, ruling C200 (2026-12-23): his suspension cadences inside a piece, 26 four-voice
+        // pieces, 119 cadences, all modes together: too few for a table of each mode. On the final
+        // 48%, the fifth 26, the fourth 9. In the Phrygian modes the fifth bears no such cadence,
+        // and its share is the fourth's, where Palestrina too has most of his there. Provisional.
+        public static readonly double[] Lassus = { 48.0, 5.0, 3.5, 9.0, 26.0, 3.5, 5.0 };
+        public static readonly double[] LassusPhrygian = { 48.0, 5.0, 3.5, 35.0, 0.0, 3.5, 5.0 };
 
         /// <summary>The tones a cadence may stand on where the melody has
         /// <paramref name="note"/>: the note itself; the mode's tone a third below it, where

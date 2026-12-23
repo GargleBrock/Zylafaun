@@ -7,7 +7,7 @@
 - **Middle Mouse Drag:** Dolly forward/backward along the view axis (not in the edge-on view, until you rotate it)
 - **Mouse Wheel:** Dolly forward/backward along the view axis (not in the edge-on view, until you rotate it)
 - **Click on Node:** Select a node (turns yellow), and send the surface the tree came from to that node — see *Clicking a node moves its surface* below
-- **Double-Click on Node:** Select the node and bring it to the middle of the view, whole and facing you. Click empty space to go back. In the edge-on view the node only moves to the middle
+- **Double-Click on Node:** Select the node and bring it near, in the middle of the view and facing you. The ends of a very long one, such as the Cantus, are out of view. Click empty space to go back. In the edge-on view the node only moves to the middle
 - **Right-Click on Node:** Open its menu — see *Right-clicking a node* below
 - **Alt+Click on Node:** Select the node and isolate it — see *Isolating a node and what grows from it* below
 - **Click on a note's sphere:** Show that note in the Notation window — see *Notes are not shown* below
@@ -36,21 +36,23 @@ log says so.
 ## The Cantus and the voices made from it
 
 In a piece the Counterpoint agent generated, the **Cantus**, in violet, stands directly
-on the root. It is the melody the voices were made from, so the voices grow from it. It
-is shown whether or not it sounds in the score. If it does sound, its staff has a branch
-among the voices as well.
+on the root. It is the melody the voices were made from. It is shown whether or not it
+sounds in the score.
 
 The **sections** the piece was made in stand on the Cantus, numbered from the beginning.
+On each section stand the phrases made from it, one for each voice: on Section 4 stand
+Soprano 4, Alto 4, Tenor 4 and Bass 4. A voice that is silent through the whole section
+has no phrase there. If the Cantus sounds, its staff has phrases there too.
 
 1. **Click a section.** The phrase each voice made from it turns teal.
-2. **Click a phrase of a voice.** The section it was made from turns teal.
+2. **Click a phrase.** The section it was made from turns teal, and the other voices turn
+   faint, so that this voice can be followed through the piece.
 
-A voice with no teal phrase made nothing from that section.
+A staff that already stood in your score, and that the agent worked around, has a node of
+its own on the root beside the Cantus, since it was not made from the Cantus.
 
-A staff that already stood in your score, and that the agent worked around, grows from
-the root beside the Cantus, since it was not made from the Cantus.
-
-A piece saved before 20 December 2026 keeps the tree it was saved with.
+A piece saved before 23 December 2026 keeps the tree it was saved with, with a long bar
+for each voice.
 
 ## Isolating a node and what grows from it
 
@@ -93,7 +95,7 @@ Clicks, double-clicks and right-clicks do the same in both views. Both views can
 - The phrases made from a selected section of the Cantus, or the section a selected phrase was made from (teal)
 - Normal edges (gray cylinders connecting parent to child)
 - Lateral transform edges (orange - branch changes)
-- **The root and its branches:** the root stands two levels below all its branches, with the level between them left empty, so its edges are long enough to see. The Sketch's divisions and sections stand so. In a generated piece the Cantus stands one level above the root, its sections above it, and the voices above those, each at its own depth, joined to the Cantus by a long orange edge. Every other lateral branch stands on its parent's level, straight behind or in front of it
+- **The root and its branches:** the root stands two levels below all its branches, with the level between them left empty, so its edges are long enough to see. The Sketch's divisions and sections stand so. In a generated piece the Cantus stands one level above the root, its sections above it, and the voices' phrases above those, each voice at its own depth and each phrase joined to its section by an orange edge. The root, the Cantus and its sections stand under the middle of the voices: of four voices, two are in front of them and two behind. The distance from the sections to the phrases is one and a half times the distance between the other levels. Every other lateral branch stands on its parent's level, straight behind or in front of it
 - **Opacity:** Nodes from different trees (branch indices) appear semi-transparent when another tree is selected; with Alt+Click, every node outside the isolated node and what grows from it appears faint
 - **Labels through faint boxes:** A label behind a faint or semi-transparent box shows through it
 - **Edge Thickness:** Scales based on depth, child duration, AND projected node size (edges get smaller when nodes are far from the camera)
@@ -136,14 +138,13 @@ what the node holds: its name and role, the voice it belongs to, how many levels
 the root it stands, and the number of branches that grow from it. On a composed piece:
 
 - The **root** also shows the piece's mode and its final.
-- The **Cantus** shows the order the voices were composed in, the preferences for the top
-  voice, the inner voices and the bottom voice, and the plan. A note length at 3 has three
-  times its usual weight in those voices, one at 0.5 half. A move is the interval from one
-  note to the next: the lowest price is the most preferred.
-- A **section** of the Cantus shows its place in the plan and how many phrases were made
-  from it.
-- A **voice** shows its range, its place among the voices, and which of the Cantus's
-  preferences it was composed by. A planned note of a close can lie outside the range.
+- The **Cantus** shows the voices made from it, each with its range and its place among
+  them; the order they were composed in; the preferences for the top voice, the inner
+  voices and the bottom voice; and the plan. A planned note of a close can lie outside its
+  voice's range. A note length at 3 has three times its usual weight in those voices, one
+  at 0.5 half. A move is the interval from one note to the next: the lowest price is the
+  most preferred.
+- A **section** of the Cantus shows where its subject comes from and the tone it closes on.
 - A **phrase** of a voice shows which section it was made from, whether the voice was to
   enter with the subject there, and its part in the close. Where the entry was given up,
   or some of its planned notes are not at their planned pitch, the line says so; where not
@@ -167,10 +168,9 @@ The view is not moved.
 The leaf stands in yellow, and every node from it to the root, with the lines joining
 them, stands in amber. A click in the Navigator ends the amber path.
 
-**Each voice's branch is named after its staff** (Soprano, Alto, Tenor, Bass, or the
-staff's own name in your score). Its role, shown under Contents, says what the voice
-is: a free voice, the Cantus where it sounds, or a fixed voice, one that stood in the
-score and that the Counterpoint agent wrote around.
+**Each voice is named after its staff** (Soprano, Alto, Tenor, Bass, or the staff's own
+name in your score), and each of its phrases has that name and its section's number. The
+Cantus's Contents say what each voice is: a free voice, or the Cantus where it sounds.
 
 Right-clicking any node opens its menu: the three **Generate/Regenerate** entries
 (entire subtree, missing branches only, or the immediate children), **Recenter &

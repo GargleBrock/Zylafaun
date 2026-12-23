@@ -107,7 +107,8 @@ file keep every note with its own staff.
 The **Soundfont** and **MIDI Out** buttons act on THE COMPOSITION OPEN IN THE
 PIANO ROLL, not on your settings: each independently turns that destination
 on (teal label) or off (white) for its playback — either, both, or neither,
-where neither plays silently while the cursor still moves. With MIDI Out on,
+where neither plays silently while the cursor still moves. The notes sounded by
+dragging the cursor follow the two buttons too. With MIDI Out on,
 each staff is sent to the device of its MIDI out port, as listed under Devices
 above; a port left on **(none)** sends nothing, and with no device open on any
 of the three ports nothing is sent and the Inspector log says so at Play. The

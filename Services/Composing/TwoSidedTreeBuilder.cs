@@ -10,24 +10,26 @@ namespace Zylafaun.Services.Composing
 {
     // ─────────────────────────────────────────────────────────────────────────
     // The counterpoint tree (Design, etc/TWO_SIDED_COUNTERPOINT_TREE.md; reshaped by
-    // D597, 2026-12-20, on his word that the Cantus's influence is "from the root up").
+    // D597, 2026-12-20, on his word that the Cantus's influence is "from the root up", and
+    // by its first amendment, 2026-12-23, on his word that a link from a section to the
+    // phrases made from it "means the hierarchy is violated").
     //
-    //     voices' branches               a voice that stood in the score and
-    //     (BranchIndex +1, +2, …)        was not generated (AddVoiceBranch):
-    //     = each its OWN division:       a lateral branch of the ROOT
-    //       phrases carrying the                  |
-    //       note leaves                           |
+    //     the phrase each voice made     a voice that stood in the score and
+    //     from the section               was not generated (AddFixedVoice):
+    //     (BranchIndex +1, +2, …),       a lateral branch of the ROOT
+    //     with its note leaves                    |
     //           \   |   /                         |
-    //        sections of the Cantus               |
+    //        a section of the Cantus              |
     //               |                             |
     //            the Cantus  (the TRUNK, BranchIndex 0: the source
-    //               |         the voices were generated from)
+    //               |         the voices were generated from; it holds a record
+    //               |         of each voice: name, role, range, place)
     //               +-----------------------------+
     //               |
     //              root
     //
     // The Cantus stands on the trunk whether or not it sounds. Where it sounds, its staff
-    // has a voice's branch among the others as well, which the caller hands in with them.
+    // has a voice's phrases among the others as well, which the caller hands in with them.
     // The trunk's own line holds the sections the piece was cut into, or, where the piece
     // was not cut, the Cantus's own generator hierarchy (Unit → Phrase → Word) in EMISSION
     // ORDER (a reprise is a repeated subtree at its real time). CantusTrunk reads the shape.
@@ -61,13 +63,13 @@ namespace Zylafaun.Services.Composing
         /// <summary>The Cantus, the source the voices were generated from: the root's own plane.</summary>
         public const int Trunk = 0;
 
-        /// <summary>The first voice's branch; the others follow behind it.</summary>
+        /// <summary>The first voice's number; the others follow behind it.</summary>
         public const int ComposedSide = 1;
     }
 
     /// <summary>
-    /// Builds the counterpoint tree: the root, the Cantus standing on it as the trunk, and
-    /// each voice a lateral branch of the Cantus.
+    /// Builds the counterpoint tree: the root, the Cantus standing on it as the trunk, its
+    /// sections on it, and on each section the phrase every voice made from it.
     /// </summary>
     public static class TwoSidedTreeBuilder
     {
@@ -117,10 +119,6 @@ namespace Zylafaun.Services.Composing
                 : BuildGivenMelodySide(cfPhrases!, totalLength, title);
             root.AddChild(cantus);
 
-            for (int v = 0; v < voices.Count; v++)
-                cantus.AddChild(BuildComposedSide(
-                    voices[v].Phrases, totalLength, voices[v].Name, TwoSidedTreeBranches.ComposedSide + v));
-
             // The builders above set ABSOLUTE chronon spans (needed for emission-order
             // grouping and contiguity). DeepStructureNode.Offset is contracted to be
             // PARENT-RELATIVE (its start within its parent), which is what the Navigator's
@@ -128,8 +126,68 @@ namespace Zylafaun.Services.Composing
             // the whole tree in one pass; without this, every level re-adds the absolute
             // offset and nodes drift progressively right (the last word ends up far off).
             RebaseToParentRelative(root, parentAbsolute: 0);
+
+            cantus.Voices = new List<VoiceRecord>();
+            for (int v = 0; v < voices.Count; v++)
+                StandOnTheSections(root, cantus, voices[v].Name, voices[v].Name,
+                    TwoSidedTreeBranches.ComposedSide + v, voices[v].Phrases);
             Finish(root);
             return root;
+        }
+
+        /// <summary>
+        /// D597 first amendment (2026-12-23): puts one voice's phrases on the sections of the
+        /// Cantus they were made from, each on the section its first note starts in, and the
+        /// voice's record on the Cantus. The phrases come from the composer (generation
+        /// provenance; the model forbids inferring structure from the realized surface).
+        /// <para>The voice's phrases meet end to end (D571): a phrase begins where its section
+        /// does and ends where its section does, the rests within it taken in. Where its last
+        /// note is held past the section, the phrase ends with that note, and the voice's next
+        /// phrase begins there.</para>
+        /// </summary>
+        private static void StandOnTheSections(
+            DeepStructureNode root, DeepStructureNode cantus, string name, string role, int branch,
+            IReadOnlyList<IReadOnlyList<VoiceEvent>> phrases)
+        {
+            (cantus.Voices ??= new List<VoiceRecord>()).Add(new VoiceRecord { BranchIndex = branch, Name = name, Role = role });
+            ulong pieceStart = root.Offset, pieceEnd = root.Offset + root.Length;
+            var sections = CantusTrunk.SectionsOf(root);
+            if (sections.Count == 0) sections = new[] { (cantus, pieceStart + cantus.Offset) };
+
+            var groups = phrases.Where(p => p.Count > 0)
+                .Select(p => p.OrderBy(e => e.StartChronons).ToList())
+                .Select(notes => (Notes: notes, Start: (ulong)Math.Max(0L, notes[0].StartChronons)))
+                .OrderBy(p => p.Start)
+                .Select(p => (p.Notes, p.Start, Section: SectionHolding(p.Start)))
+                .ToList();
+            int SectionHolding(ulong at)
+            {
+                int found = 0;
+                for (int s = 1; s < sections.Count; s++)
+                    if (sections[s].Start <= at) found = s;
+                return found;
+            }
+
+            ulong reached = pieceStart;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                var (notes, firstNote, s) = groups[i];
+                var (section, sectionStart) = sections[s];
+                ulong notesEnd = notes.Max(e => (ulong)Math.Max(0L, e.StartChronons) + (ulong)Math.Max(1L, e.LengthChronons));
+                bool lastInItsSection = i == groups.Count - 1 || groups[i + 1].Section != s;
+                ulong start = Math.Min(Math.Max(reached, sectionStart), Math.Max(firstNote, sectionStart));
+                ulong end = lastInItsSection ? Math.Max(notesEnd, sectionStart + section.Length) : notesEnd;
+                end = Math.Max(Math.Min(end, pieceEnd), start + 1);
+
+                var phrase = NewNode("Phrase", CantusTrunk.PhraseRole, start, end, branch);
+                foreach (var ev in notes) phrase.AddChild(NoteLeaf(ev, branch));
+                MakeContiguous(phrase, start, end);
+                RebaseToParentRelative(phrase, parentAbsolute: sectionStart);
+                section.AddChild(phrase);
+                reached = end;
+            }
+            var voice = CantusTrunk.VoicesOf(root).First(v => v.IsMadeFromTheCantus && v.BranchIndex == branch);
+            voice.Name = name;   // names the phrases with it
         }
 
         /// <summary>The links, levels and distances of the whole tree. The levels are counted
@@ -147,27 +205,49 @@ namespace Zylafaun.Services.Composing
             root.CalculateDistanceToSurface();
         }
 
+        /// <summary>The number of the next voice put on a built tree: behind all the others.</summary>
+        private static int NextBranch(DeepStructureNode root) => Math.Max(TwoSidedTreeBranches.ComposedSide,
+            CantusTrunk.VoicesOf(root).Select(c => c.BranchIndex).DefaultIfEmpty(0).Max() + 1);
+
         /// <summary>
         /// D581 (2026-12-15): a voice that stands in the score and was not generated gets its
-        /// own branch on a built tree, as every sounding voice has one: the next branch number
-        /// behind the others, the phrases given, each holding its notes, exactly as a composed
-        /// voice's branch is made. Times are the tree's own, counted from its root's start.
-        /// D597: it grows from the ROOT, since it was not generated from the Cantus, unless
-        /// <paramref name="fromTheCantus"/> says that it is the Cantus itself, sounding.
+        /// own branch on a built tree, as every sounding voice is in it: the next branch number
+        /// behind the others, the phrases given, each holding its notes. Times are the tree's
+        /// own, counted from its root's start. D597: it grows from the ROOT, since it was not
+        /// generated from the Cantus.
         /// </summary>
-        internal static DeepStructureNode AddVoiceBranch(
-            DeepStructureNode root, string name, string role,
-            IReadOnlyList<IReadOnlyList<VoiceEvent>> phrases, bool fromTheCantus = false)
+        internal static DeepStructureNode AddFixedVoice(
+            DeepStructureNode root, string name, string role, IReadOnlyList<IReadOnlyList<VoiceEvent>> phrases)
         {
             if (root is null) throw new ArgumentNullException(nameof(root));
-            int branch = Math.Max(TwoSidedTreeBranches.ComposedSide,
-                CantusTrunk.VoicesOf(root).Select(c => c.BranchIndex).DefaultIfEmpty(0).Max() + 1);
-            var side = BuildComposedSide(phrases, root.Length, name, branch);
+            var side = BuildVoiceWithItsOwnNode(phrases, root.Length, name, NextBranch(root));
             side.Role = role;
             RebaseToParentRelative(side, parentAbsolute: 0);
-            ((fromTheCantus ? CantusTrunk.Of(root) : null) ?? root).AddChild(side);
+            root.AddChild(side);
             Finish(root);
             return side;
+        }
+
+        /// <summary>
+        /// The Cantus where it stands in the score, sounding, and has no phrases in a built tree
+        /// yet: a voice behind the others, its notes on the sections they were cut into (D597
+        /// first amendment). In a tree without a Cantus it stands on the root.
+        /// </summary>
+        internal static void AddTheSoundingCantus(
+            DeepStructureNode root, string name, string role, IReadOnlyList<VoiceEvent> events)
+        {
+            if (root is null) throw new ArgumentNullException(nameof(root));
+            if (CantusTrunk.Of(root) is not { Voices: not null } cantus)
+            {
+                AddFixedVoice(root, name, role, new[] { events });
+                return;
+            }
+            var sections = CantusTrunk.SectionsOf(root);
+            var phrases = events.OrderBy(e => e.StartChronons)
+                .GroupBy(e => sections.Count(s => s.Start <= (ulong)Math.Max(0L, e.StartChronons)))
+                .Select(g => (IReadOnlyList<VoiceEvent>)g.ToList()).ToList();
+            StandOnTheSections(root, cantus, name, role, NextBranch(root), phrases);
+            Finish(root);
         }
 
         /// <summary>
@@ -333,21 +413,29 @@ namespace Zylafaun.Services.Composing
             }
         }
 
-        // ── Composed side: the free voice as its OWN lateral tree ────────────────
+        // ── A voice's notes and phrases ──────────────────────────────────────────
+
+        /// <summary>One note of a voice, a leaf of the tree at its ABSOLUTE time.</summary>
+        private static DeepStructureNode NoteLeaf(VoiceEvent ev, int branchIndex)
+        {
+            ulong start = (ulong)Math.Max(0L, ev.StartChronons);
+            var note = NewNode($"{PitchName(ev.Pitch)}", "Component", start,
+                start + (ulong)Math.Max(1L, ev.LengthChronons), branchIndex);
+            note.IsSurface = true;
+            // D493: the leaf keeps the note it was made from, so the Navigator
+            // draws it as a sphere and a click on it finds the note in the score
+            // (ComposedNoteLookup.NoteOf). A runtime link, never saved.
+            note.SourceNode = ev;
+            return note;
+        }
 
         /// <summary>
-        /// Build the composed voice's lateral tree with its OWN division: one Phrase node
-        /// per group in <paramref name="freeVoicePhrases"/> — the free voice's own phrase
-        /// partition as decided by <see cref="FreeVoicePhrasePlanner"/> (generation
-        /// provenance; the model forbids inferring structure from the realized surface),
-        /// each phrase carrying its note leaves. The composed side is NOT collapsed back
-        /// into the CF's division: today the phrase spans coincide with the CF's because the
-        /// planner's only policy is MIRROR, but the boundaries are OWNED here and free to
-        /// diverge later (e.g. dovetailed joins that cross the CF's cadence). Generalizes
-        /// later to N voices, each its own lateral tree.
+        /// A voice that was not made from the Cantus, on a node of its own that lasts the whole
+        /// piece: one Phrase node per group in <paramref name="phrases"/>, each carrying its
+        /// note leaves.
         /// </summary>
-        private static DeepStructureNode BuildComposedSide(
-            IReadOnlyList<IReadOnlyList<VoiceEvent>> freeVoicePhrases, ulong totalLength,
+        private static DeepStructureNode BuildVoiceWithItsOwnNode(
+            IReadOnlyList<IReadOnlyList<VoiceEvent>> phrases, ulong totalLength,
             string voiceName, int branchIndex)
         {
             var composedSide = new DeepStructureNode
@@ -355,14 +443,11 @@ namespace Zylafaun.Services.Composing
                 Name = voiceName,
                 Offset = 0,
                 Length = totalLength,
-                // D581 (2026-12-15): the branch keeps what it is in the structure as its role
-                // ("Free voice 1 (above)", "Cantus voice"); its name becomes its staff's name
-                // once the voice is written onto a staff (VoiceBranchNames).
                 Role = voiceName,
                 BranchIndex = branchIndex,
             };
 
-            foreach (var phraseEvents in freeVoicePhrases)
+            foreach (var phraseEvents in phrases)
             {
                 DeepStructureNode? phrase = null;
                 foreach (var ev in phraseEvents.OrderBy(e => e.StartChronons))
@@ -379,14 +464,7 @@ namespace Zylafaun.Services.Composing
                     }
                     else Extend(phrase, end);
 
-                    var note = NewNode($"{PitchName(ev.Pitch)}", "Component", start, end,
-                                       branchIndex);
-                    note.IsSurface = true;
-                    // D493: the leaf keeps the note it was made from, so the Navigator
-                    // draws it as a sphere and a click on it finds the note in the score
-                    // (ComposedNoteLookup.NoteOf). A runtime link, never saved.
-                    note.SourceNode = ev;
-                    phrase.AddChild(note);
+                    phrase.AddChild(NoteLeaf(ev, branchIndex));
                 }
             }
 

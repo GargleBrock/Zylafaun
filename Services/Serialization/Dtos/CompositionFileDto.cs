@@ -624,7 +624,7 @@ public sealed class ChannelEventDto
     // ------------------------------------------------------------------ marker fields
     // ChronLine markers live inline in the channel bars, exactly where notes do, so they
     // serialize through this same DTO under their own Type discriminators
-    // ("ZyTimeSignature", "ZyKeySignature", "ZyTempoChange", "ZyClef", "ZyTuplet",
+    // ("ZyTimeSignature", "ZyKeySignature", "ZyTempoChange", "ZyClef", "ZyStyleChange", "ZyTuplet",
     // "ZySlur", "ZyHairpin", "ZyOttava", "ZyPedal", "ZyResponsorialSection"). Only
     // AUTHORED markers are written — derived ones (barlines, tension tags, derived
     // responsorial spans) are regenerated, never stored, per their own contracts.
@@ -669,6 +669,10 @@ public sealed class ChannelEventDto
 
     /// <summary>Clef marker: the ClefType name ("TrebleG", "BassF", ...).</summary>
     public string? ClefType { get; set; }
+
+    /// <summary>Style-change marker (D599 first amendment): the composition's ID of the style that
+    /// begins there, as <see cref="IdiomIdRecordDto"/> names it: 0 = α, 1 = β, 2 = γ.</summary>
+    public int? StyleId { get; set; }
 
     /// <summary>A-metric artifact: its label text. Null for a metric artifact, which carries none.</summary>
     public string? ArtifactLabel { get; set; }
@@ -915,7 +919,10 @@ public sealed class DeepStructureNodeDto
     /// <summary>D508 tenth amendment: the order the voices were composed in, on the Cantus, as branch numbers; null elsewhere.</summary>
     public List<List<int>>? VoicesInTheOrderComposed { get; set; }
 
-    /// <summary>D508 tenth amendment: a voice's range and its place among the voices, on its own node; null elsewhere.</summary>
+    /// <summary>D597 first amendment: on the Cantus, one record for each voice made from it; null elsewhere.</summary>
+    public List<Zylafaun.Models.VoiceRecord>? Voices { get; set; }
+
+    /// <summary>D508 tenth amendment: a voice's range and its place among the voices, on the voice's own node in a piece saved before D597's first amendment; null elsewhere.</summary>
     public Zylafaun.Models.VoiceRangeAndPlaceRecord? VoiceRangeAndPlace { get; set; }
 }
 

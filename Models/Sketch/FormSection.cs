@@ -148,6 +148,13 @@ namespace Zylafaun.Models.Sketch
         /// </summary>
         public SketchTempo? InitialTempo { get; set; }
 
+        /// <summary>
+        /// The styles this member sets for itself, its voices' included, or null when it
+        /// follows the level enclosing it (D599), on the same rule as
+        /// <see cref="TimeSignature"/>. Read with <see cref="SketchStyles.At"/>.
+        /// </summary>
+        public SketchStyleSetting? Style { get; set; }
+
         // No length in bars (D487 third amendment, 2026-11-11 to 2026-11-22): taken out
         // with every composition length (D74 first amendment and its second, his "it should
         // go as well"). A file holding "bars" on a member reads without it.
@@ -359,20 +366,27 @@ namespace Zylafaun.Models.Sketch
         /// </summary>
         public SketchTempo? InitialTempo { get; set; }
 
+        /// <summary>
+        /// The composition's own styles, its voices' included (D599), followed by every member
+        /// that sets none of its own; null until set, when the composition's starting style
+        /// stands everywhere (<see cref="SketchStyles.Starting"/>).
+        /// </summary>
+        public SketchStyleSetting? Style { get; set; }
+
         // No length in bars for the composition either (taken out 2026-11-22, D74 second
         // amendment): since D544 every leaf of the sketch holds its own bars.
 
         /// <summary>
         /// True when the form holds anything worth saving: a member, an asset applied
         /// to the whole composition, a channel instantiated at the composition, or the
-        /// composition's own time signature, key signature or initial tempo. The
+        /// composition's own style, time signature, key signature or initial tempo. The
         /// composition file writes the form only then (an undivided composition with its
         /// own assets, channels or signatures holds no member, and is saved all the same).
         /// </summary>
         [JsonIgnore]
         public bool HoldsAnything =>
             Members.Count > 0 || TimelineAttributes.Count > 0 || ChannelInstantiations.Count > 0
-            || TimeSignature != null || KeySignature != null || InitialTempo != null;
+            || TimeSignature != null || KeySignature != null || InitialTempo != null || Style != null;
 
         /// <summary>
         /// Settles every division's own length claim (ruling D55). A division

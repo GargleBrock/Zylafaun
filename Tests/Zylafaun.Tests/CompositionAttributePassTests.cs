@@ -77,7 +77,7 @@ public class CompositionAttributePassTests
         var store = CompositionAttributePass.PublishFrom(score)!;
         Assert.Equal(new (string, ChrononSpan?)[]
         {
-            ("'Mode' on the idiom 'Modal' (α)", null),
+            ("'Mode' on the style Modal", null),
             ("'Global' on the composition", null),
             ("'Root' on the composition", null),
             ("'Same' on division 'One'", new ChrononSpan(0, 4 * W)),

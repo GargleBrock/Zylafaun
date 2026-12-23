@@ -28,15 +28,14 @@ namespace Zylafaun.Services.Composing
 
             var path = PathTo(root, node) ?? new List<DeepStructureNode> { node };
 
-            // The voice: the branch this node stands in (the node itself when it is one), a
-            // branch of the Cantus or of the root (D597). A tree of one voice has none: its
-            // phrases grow from the root itself (D582).
-            var voice = CantusTrunk.VoiceOn(path) is { } branch && branch.BranchIndex != 0 ? branch : null;
+            // The voice this node belongs to (D597). A tree of one voice has none: its phrases
+            // grow from the root itself (D582).
+            var voice = CantusTrunk.VoiceOn(path) is { } found && found.BranchIndex != 0 ? found : null;
 
             var text = new StringBuilder();
             text.AppendLine($"Name: {(string.IsNullOrWhiteSpace(node.Name) ? "(none)" : node.Name)}");
             if (!string.IsNullOrWhiteSpace(node.Role)) text.AppendLine($"Role: {node.Role}");
-            if (voice is not null && !ReferenceEquals(voice, node)) text.AppendLine($"Voice: {voice.Name}");
+            if (voice is not null && !ReferenceEquals(voice.OwnNode, node)) text.AppendLine($"Voice: {voice.Name}");
             text.AppendLine($"Level: {path.Count - 1} above the root");
             // D508 second amendment (2026-11-15): below the four lines above, only the
             // count of branches; no start, end or length, no list of the branches, no notes.
@@ -45,13 +44,23 @@ namespace Zylafaun.Services.Composing
             // D508 third and fourth amendments: what the engine used, written out from
             // the node's named fields — the plan on the Cantus, each section's line on the
             // section too (D597), a voice's own part on its phrase node.
-            // Tenth amendment: the mode on the root; on the Cantus, above the plan, the order the
-            // voices were composed in and the preferences of the top, the inner and the bottom
-            // voices; on a voice's own node, its range and its place.
+            // Tenth amendment, and D597's first: the mode on the root; on the Cantus, above the
+            // plan, each voice with its role, range and place, the order they were composed in
+            // and the preferences of the top, the inner and the bottom voices.
             if (node.PieceMode is { } mode)
             {
                 text.AppendLine();
                 text.AppendLine($"Mode: {mode.Mode}, final {mode.Final}");
+            }
+            if (node.Voices is { Count: > 0 } records)
+            {
+                text.AppendLine();
+                text.AppendLine("The voices made from it:");
+                foreach (var record in records.OrderBy(r => r.RangeAndPlace?.NumberFromTheTop ?? int.MaxValue))
+                    text.AppendLine($"  {record.Name}: {record.Role}"
+                        + (record.RangeAndPlace is { } its
+                            ? $"; range {PitchName(its.LowestPitch)} to {PitchName(its.HighestPitch)}; {PlaceOf(root, its)}"
+                            : ""));
             }
             if (node.VoicesInTheOrderComposed is { Count: > 0 } order)
             {
@@ -88,7 +97,9 @@ namespace Zylafaun.Services.Composing
                 text.AppendLine();
                 if (CantusTrunk.Of(root)?.PlanSections?.FirstOrDefault(s => s.Number == number) is { } section)
                     text.AppendLine(SectionLine(section));
-                text.AppendLine($"Phrases made from it: {CantusTrunk.MadeWith(root, node).Count}");
+                // Where the phrases stand on the section, they are its branches, counted above.
+                int phrases = CantusTrunk.MadeWith(root, node).Count;
+                if (phrases != node.Children.Count) text.AppendLine($"Phrases made from it: {phrases}");
             }
             if (node.PhraseRecord is { } part)
             {
@@ -126,8 +137,8 @@ namespace Zylafaun.Services.Composing
             _ => "the inner voices",
         };
 
-        /// <summary>The names of the voices standing on the branches <paramref name="branches"/>,
-        /// as the branches are named now: "Alto and Tenor".</summary>
+        /// <summary>The names of the voices with the numbers <paramref name="branches"/>, as they
+        /// are named now: "Alto and Tenor".</summary>
         private static string NamesOf(DeepStructureNode root, IReadOnlyList<int> branches)
         {
             var names = branches.Select(b => CantusTrunk.VoicesOf(root).FirstOrDefault(v => v.BranchIndex == b)?.Name
@@ -141,7 +152,7 @@ namespace Zylafaun.Services.Composing
         {
             if (own.Place != VoicePlace.Inner) return VoicesIn(own.Place);
             var below = CantusTrunk.VoicesOf(root)
-                .FirstOrDefault(v => v.VoiceRangeAndPlace?.NumberFromTheTop == own.NumberFromTheTop + 1);
+                .FirstOrDefault(v => v.RangeAndPlace?.NumberFromTheTop == own.NumberFromTheTop + 1);
             return "an inner voice" + (below is null ? "" : $", just above the {below.Name}")
                    + $", number {own.NumberFromTheTop} from the top";
         }

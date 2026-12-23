@@ -39,6 +39,32 @@ and its section is the phrase's own record. One file knows the shape,
 `Services/Composing/CantusTrunk.cs`; `TwoSidedTreeBuilder` builds it. A piece saved before that
 day keeps the two-sided tree it was saved with. What follows is the record as first locked.
 
+**RESHAPED AGAIN 2026-12-23 (D597 first amendment, on trial). A voice made from the Cantus has
+no node of its own; each of its phrases stands on the section it was made from.** So a phrase's
+parent is what the phrase was made from, and no link runs across the tree.
+
+```
+     Alto 1  Soprano 1  Tenor 1  Bass 1     Alto 2  Soprano 2  Tenor 2  Bass 2     (each voice
+          \      |        |      /               \      |        |      /           in a plane
+           ----- Section 1 -----                  ----- Section 2 -----             of its own)
+                        \                          /
+                         ------ the Cantus -------      (holds each voice's name, role,
+                                    |                    range and place: its Voices list)
+                                   root  ---------- a fixed voice that already stood in the
+                                                    score, on a node of its own
+```
+
+`Services/Composing/TreeVoice.cs` is one voice of a tree, however that tree holds it: its phrases
+in time order, its name and role, its range and place. `CantusTrunk.VoicesOf` gives them for all
+three shapes: this one, the one of 20 to 23 December (a node for each voice on the Cantus), and
+a tree without a Cantus (the voices on the root). A phrase covers its section; one whose last
+note is held past the section ends with that note, and the voice's next phrase begins there. A
+voice silent through a whole section has no phrase on it. In depth, the root, the Cantus and
+its sections stand under the middle of the voices made from the Cantus (second amendment, the
+same day). The root, the Cantus and the sections are the ROOT TREE; its TOP is where the first
+lateral branches begin, and the voices' phrases stand 1.5 times as far above it as the other
+levels stand apart (third amendment, the same day).
+
 **Orientation (CORRECTED 2026-07-02, adopted consistently):** the tree stands like a plant:
 the **root is at the BOTTOM** (most abstract), the **leaves/surface are at the TOP** (most
 concrete); derivation grows **upward** (root → surface). "Above" a node = closer to the

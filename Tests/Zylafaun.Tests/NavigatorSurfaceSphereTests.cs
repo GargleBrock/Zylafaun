@@ -75,7 +75,7 @@ namespace Zylafaun.Tests
 
             for (int v = 0; v < composedSides.Count; v++)
             {
-                var leaves = composedSides[v].SelfAndDescendants().Where(n => n.Children.Count == 0).ToList();
+                var leaves = composedSides[v].Nodes.Where(n => n.Children.Count == 0).ToList();
                 Assert.NotEmpty(leaves);
                 foreach (var leaf in leaves)
                 {
@@ -83,7 +83,7 @@ namespace Zylafaun.Tests
                     var ev = (VoiceEvent)leaf.SourceNode!;
                     // The voices of this piece meet in unison (an E5 struck together by both,
                     // same role, same provenance): only the voice tells the two notes apart.
-                    var note = ComposedNoteLookup.NoteOf(assembled.Composition, ev, DeepStructureControl.VoiceEventsOfVoice(leaf));
+                    var note = ComposedNoteLookup.NoteOfTreeLeaf(assembled.Composition, piece.StructureTree, leaf);
                     Assert.NotNull(note);
                     Assert.Equal((ulong)ev.StartChronons, note!.AbsoluteStartTime);
                     Assert.Equal(assembled.VoiceChannelIndices[v], note.Channel);
@@ -93,7 +93,8 @@ namespace Zylafaun.Tests
             // The leaves of the Cantus's own line are words, not notes: they stay boxes.
             var cantusLine = CantusTrunk.Of(piece.StructureTree)!.Children.Where(c => c.BranchIndex == TwoSidedTreeBranches.Trunk).ToList();
             Assert.NotEmpty(cantusLine);
-            Assert.DoesNotContain(cantusLine.SelectMany(n => n.SelfAndDescendants()), DeepStructureControl.IsSurfaceNoteNode);
+            Assert.DoesNotContain(cantusLine.SelectMany(n => n.SelfAndDescendants()).Where(n => n.BranchIndex == TwoSidedTreeBranches.Trunk),
+                DeepStructureControl.IsSurfaceNoteNode);
         }
 
         /// <summary>

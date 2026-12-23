@@ -71,27 +71,55 @@ public class SonorityInContextTests
         Assert.Equal((74, 3 * Q, 4 * Q), (only.MidiNoteNum, only.StartChronon, only.EndChronon));
     }
 
+    /// <summary>D598 third amendment (2026-12-23): the suspended note is left out of the chord
+    /// while its dissonance lasts, and is a chord tone before (its preparation) and after.</summary>
     [Fact]
-    public void ASuspensionIsNamedWhileItsDissonanceLasts_AndIsKept()
+    public void ASuspendedNoteIsLeftOutUntilItResolves()
     {
         var (comp, ch) = FourVoices();
         var piece = PieceInContext.Read(comp, ch);
+        Assert.True(PieceInContext.SuspendedNoteIsLeftOut);   // as shipped
 
-        var held = piece.At(12 * Q).Notes.Single(n => n.ChannelIndex == ch[0]);
+        var moment = piece.At(12 * Q);
+        var held = moment.Notes.Single(n => n.ChannelIndex == ch[0]);
+        Assert.Equal(NoteInContextKind.Suspension, held.Kind);
+        Assert.True(held.SetAside);
+        Assert.Equal((10 * Q, 14 * Q), (held.StartChronon, held.EndChronon));   // the tied notes are one note
+        Assert.Equal(new[] { 43, 55, 62 }, moment.ChordTonePitches);
+        Assert.Equal((72, NoteInContextKind.Suspension), Assert.Single(moment.SetAsidePitches));
+        Assert.Equal(new[] { 43, 55, 62, 72 }, moment.RootTracePitches);
+
+        // The preparation, and the note it resolves to: chord tones, nothing set aside.
+        var before = piece.At(10 * Q).Notes.Single(n => n.ChannelIndex == ch[0]);
+        Assert.Equal((NoteInContextKind.ChordTone, false), (before.Kind, before.SetAside));
+        var after = piece.At(14 * Q).Notes.Single(n => n.ChannelIndex == ch[0]);
+        Assert.Equal((71, NoteInContextKind.ChordTone, false), (after.MidiNoteNum, after.Kind, after.SetAside));
+
+        // The whole-piece list holds the notes set aside for their whole length; the suspended
+        // note, set aside for a part of its length only, is not one of them.
+        Assert.DoesNotContain(piece.SetAsideNotes, n => n.MidiNoteNum == 72);
+    }
+
+    /// <summary>The switch off reads as before the third amendment: named, and kept.</summary>
+    [Fact]
+    public void WithTheSwitchOff_ASuspendedNoteIsNamedAndKept()
+    {
+        var (comp, ch) = FourVoices();
+        var moment = PieceInContext.Read(comp, ch).At(12 * Q, suspendedNoteLeftOut: false);
+
+        var held = moment.Notes.Single(n => n.ChannelIndex == ch[0]);
         Assert.Equal(NoteInContextKind.Suspension, held.Kind);
         Assert.False(held.SetAside);
-        Assert.Equal((10 * Q, 14 * Q), (held.StartChronon, held.EndChronon));   // the tied notes are one note
-        Assert.Contains(72, piece.At(12 * Q).ChordTonePitches);
-
-        Assert.Equal(NoteInContextKind.ChordTone, piece.At(10 * Q).Notes.Single(n => n.ChannelIndex == ch[0]).Kind);
-        Assert.Equal(NoteInContextKind.ChordTone, piece.At(14 * Q).Notes.Single(n => n.ChannelIndex == ch[0]).Kind);
+        Assert.Contains(72, moment.ChordTonePitches);
+        Assert.Empty(moment.SetAsidePitches);
     }
 
     /// <summary>The reader and the Harmonic Flow Analysis window run one grammar: at the start of
-    /// every event the window traces, the Hindemith root of the reader's chord tones is the
-    /// Hindemith root the window reports for that event.</summary>
+    /// every event the window traces, the Hindemith root of the reader's Root Trace notes (the
+    /// chord tones, and a sounding suspension, which the Root Trace keeps) is the Hindemith root
+    /// the window reports for that event.</summary>
     [Fact]
-    public void TheChordTonesAreTheNotesTheHarmonicFlowWindowReadsItsRootsFrom()
+    public void TheRootTraceNotesAreTheNotesTheHarmonicFlowWindowReadsItsRootsFrom()
     {
         var (comp, ch) = FourVoices();
         var flow = HarmonicCogencyService.Measure(comp, ch, "Aeolian", finalPc: 9);
@@ -99,7 +127,7 @@ public class SonorityInContextTests
 
         Assert.NotEmpty(flow.Events);
         foreach (var e in flow.Events)
-            Assert.Equal(e.HindemithRootPc, Classing.HindemithSounding(piece.At(e.StartChronon).ChordTonePitches.ToArray()).RootPc);
+            Assert.Equal(e.HindemithRootPc, Classing.HindemithSounding(piece.At(e.StartChronon).RootTracePitches.ToArray()).RootPc);
         // The measure with the passing tone is one event on C throughout: the D5 starts no new event.
         Assert.DoesNotContain(flow.Events, e => e.StartChronon == 3 * Q);
     }

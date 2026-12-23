@@ -148,7 +148,8 @@ and the Hindemith tree were clean and level with the trunk when their files were
 
 - Under a key marker with a church mode the window reads in context. A note set aside is
   drawn gray, takes no part in the root or the name, and is named under the staff
-  ("D5 passing tone"). A suspension is named there too and stays in the chord.
+  ("D5 passing tone"). A suspended note is treated the same way until it resolves
+  (decided 2026-12-23, see "Decision 2, measured and decided" below).
 - Where the piece cannot be read voice by voice, the notes are read alone and the line under
   the staff says why.
 - Under a Major or minor key marker, or none, the window reads as before.
@@ -195,8 +196,44 @@ lowest place; a missing degree does not break the order. The tension still reads
 root, so no tension value and no generated piece changes.
 
 Provisional answers to the decisions below, his to change: decision 1, the key marker decides
-(a church mode reads in context); decision 2, a suspension is counted and named; decision 3,
-one reading is shown.
+(a church mode reads in context). Decisions 2 and 3 are decided (2026-12-23; the next part,
+and the list of decisions at the end).
+
+## Decision 2, measured and decided (ruling D598 third amendment, 2026-12-23)
+
+His words: "Leave the suspended note out until it resolves if that moves us closer to
+Palestrina's style." The condition was measured first (untracked Audit1223SuspensionRootProbe;
+result `obj\audit-1223\suspension-root.txt`).
+
+The question put to the corpus: while a suspension sounds, which reading already gives the root
+the chord has at the moment the suspended note has stepped down? Palestrina's 499 four-voice
+movements; a suspension sounds at 12,951 moments; 12,289 of them are compared (one suspended
+note, which steps down, and no other suspension sounding at the resolution).
+
+| At the compared moments | Moments |
+|---|---|
+| Both readings give the resolution's root | 5,349 |
+| Only the reading with the suspended note LEFT OUT gives it | 1,550 |
+| Only the reading with the suspended note COUNTED gives it | 9 |
+| Neither gives it | 4,799 |
+| Leaving the note out leaves one note (two voices sounding) | 582 |
+
+- Where the other voices hold through the resolution (4,846 moments with two or more notes
+  left): left out gives the resolution's root at 4,256 (88%), counted at 3,653 (75%).
+- With the suspended note counted, the root is the suspended note itself at 2,191 of the
+  12,289 moments (18%).
+- "Neither" is mostly a resolution at which another voice moves too (4,210 of the 4,799).
+  Among the other 589 (seen in the examples, not counted by kind): the 7 to 6 suspension,
+  whose resolution is a sixth with the resolution tone as its root.
+
+So the condition is met, and it is built: while its dissonance lasts the suspended note is drawn
+gray, named under the staff ("E4 suspension") and left out of the root and the name; before
+(its preparation) and after (the note it steps down to) nothing is set aside. Switch in the
+code: `PieceInContext.SuspendedNoteIsLeftOut`, normally true.
+
+What this does not change: no generated piece and no tension value. The Root Trace behind the
+Harmonic Flow Analysis window still keeps the suspended note, so at a suspension the two windows
+can now show different roots.
 
 Not built: step 5's corpus cases, an on-screen switch for step 4, the tonal analyzer.
 
@@ -222,10 +259,12 @@ to know which idiom a piece is in (see decision 1 below).
 1. **How the program knows the idiom.** Today a key marker with a church mode reads as modal
    and one with Major or a minor reads as tonal; nothing marks a piece as atonal. Is the key
    marker enough, or does a piece carry its idiom as a setting of its own?
-2. **Suspensions.** While a suspension sounds, is the held dissonant note counted in the chord
-   at the cursor, or shown as "suspension" and left out of the root? The Root Trace keeps it.
-3. **Both readings or one.** Show only the root in context, or the root from the notes alone
-   beside it (the Harmonic Flow window shows two roots side by side today).
+2. **Suspensions.** DECIDED 2026-12-23: left out of the chord at the cursor until it resolves
+   (see "Decision 2, measured and decided"). Still open under it: whether the Root Trace of the
+   Harmonic Flow Analysis window, which keeps the suspended note, follows.
+3. **Both readings or one.** DECIDED 2026-12-23, his "Both readings side by side" (ruling
+   D598 fourth amendment), built: where a note is set aside the window shows two columns
+   under the staff, "In context" and "Notes alone", each with its chord name and its root.
 4. **The counterpoint rules.** Some rules read chords from the notes alone (the rule against
    root-position triads moving by step, for one). The plan leaves them as they are; whether
    they should read in context is a separate question, to be measured.

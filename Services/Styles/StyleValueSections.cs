@@ -89,7 +89,8 @@ namespace Zylafaun.Services.Styles
                 }),
                 ("Notes sounding together", new[]
                 {
-                    "IncompleteTriadPrice", "ClosingOnAHeldToneRefused", "InflectionClashRefused", "LowPairRefused",
+                    "IncompleteTriadPrice", "CompleteTriadStrength", "MinorTriadPrice", "RootMovePrices",
+                    "VoiceCrossingPrice", "ClosingOnAHeldToneRefused", "InflectionClashRefused", "LowPairRefused",
                     "ConsonantFourthWeight", "OpeningIsFirstNoteOnly", "PreviousNoteJudgedAtItsEnd",
                 }),
             },
@@ -97,7 +98,7 @@ namespace Zylafaun.Services.Styles
             {
                 ("Kinds of cadence", new[]
                 {
-                    "OrnamentedResolutionShare", "BassizansShare", "BassStepsUpShare", "BassFromRestShare",
+                    "OrnamentedResolutionShare", "QuaversAtTheResolutionShare", "BassizansShare", "BassStepsUpShare", "BassFromRestShare",
                     "EvasionRate", "LeadingNoteTritoneShare",
                 }),
                 ("Degrees and spacing", new[]
@@ -128,7 +129,7 @@ namespace Zylafaun.Services.Styles
                     "LastSonorityMajorThirdLydian", "LastSonorityMajorThirdMixolydian", "LastSonorityMajorThirdAeolian",
                     "LastSonorityMajorThirdIonian", "LastCloseProcedures", "LastBassWaysDorian",
                     "LastBassWaysPhrygian", "LastBassWaysLydian", "LastBassWaysMixolydian", "LastBassWaysAeolian",
-                    "LastBassWaysIonian",
+                    "LastBassWaysIonian", "ClosingRepetitionShare",
                 }),
             },
             ["SonorityProfile"] = new[]

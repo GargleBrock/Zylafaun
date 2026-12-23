@@ -143,15 +143,16 @@ public class CantusFirmusPieceComposerTests
         var root = CantusFirmusPieceComposer.Compose(cf, Seed).StructureTree;
 
         // D597: the Cantus is the trunk, the one child of the root, on the root's own plane;
-        // the free voice and the sounding Cantus are lateral branches of it, behind it.
+        // the phrases of the free voice and of the sounding Cantus stand on its phrases.
         Assert.Equal(0, root.BranchIndex);
         var trunk = Assert.Single(root.Children);
         Assert.Same(trunk, CantusTrunk.Of(root));
         Assert.Equal(TwoSidedTreeBranches.Trunk, trunk.BranchIndex);
         var cfSide = trunk.Children.Where(c => c.BranchIndex == TwoSidedTreeBranches.Trunk).ToList();
-        var composedSide = trunk.Children.Single(c => c.BranchIndex == TwoSidedTreeBranches.ComposedSide);
+        Assert.Equal(cfSide, trunk.Children);
+        var composedSide = CantusTrunk.VoicesOf(root).Single(c => c.BranchIndex == TwoSidedTreeBranches.ComposedSide);
         Assert.Equal("Free voice", composedSide.Role);
-        Assert.Same(trunk, VoiceBranchNames.BranchOfTheGivenMelody(root)!.Parent);
+        Assert.NotEmpty(VoiceBranchNames.BranchOfTheGivenMelody(root)!.Phrases);
 
         // The CF side brings its own generator hierarchy: it has structural depth
         // (Unit → Phrase → Word), not a flat list of leaves.
@@ -164,15 +165,17 @@ public class CantusFirmusPieceComposerTests
         // (one node per span the caller was commissioned over) carrying the note
         // leaves. No longer a flat note-to-note list, and still not collapsed into the
         // CF's division.
-        Assert.NotEmpty(composedSide.Children);
-        Assert.All(composedSide.Children, p =>
+        var ofTheCantus = CantusTrunk.SectionsOf(root).Select(s => s.Node).ToList();
+        Assert.NotEmpty(composedSide.Phrases);
+        Assert.All(composedSide.PhraseNodes, p =>
         {
             Assert.False(p.IsSurface);                     // phrases are structural
-            Assert.StartsWith("Phrase", p.Name);           // "Phrase 1", "Phrase 2", …
+            Assert.StartsWith("Free voice ", p.Name);      // "Free voice 1", "Free voice 2", …
+            Assert.Contains(p.Parent, ofTheCantus);        // each on the Cantus's phrase it was made from
             Assert.NotEmpty(p.Children);                   // each phrase carries notes
             Assert.All(p.Children, n => Assert.True(n.IsSurface));
         });
-        int composedDepth = composedSide.GetMaxDepthFromRoot();
+        int composedDepth = composedSide.PhraseNodes.Max(p => p.GetMaxDepthFromRoot());
         Assert.True(composedDepth >= 4,
             $"Composed side should be at least Phrase/note deep; got depth {composedDepth}.");
     }
@@ -214,15 +217,15 @@ public class CantusFirmusPieceComposerTests
         // levels: phrase runs abut and reach the side length, and within each phrase
         // the note leaves (breaths absorbed) abut and reach the phrase length. Gaps
         // here are what showed as unexplained spaces in the Navigator.
-        Assert.Equal(0UL, composedSide.Offset);
-        var phrases = composedSide.Children;
+        var phrases = composedSide.PhraseNodes;
         Assert.NotEmpty(phrases);
 
         ulong cursor = 0;
         for (int i = 0; i < phrases.Count; i++)
         {
-            Assert.True(phrases[i].Offset == cursor,
-                $"Free-voice phrase {i} starts at {phrases[i].Offset}, expected {cursor} (gap/overlap).");
+            ulong phraseStart = composedSide.Phrases[i].Start;
+            Assert.True(phraseStart == cursor,
+                $"Free-voice phrase {i} starts at {phraseStart}, expected {cursor} (gap/overlap).");
 
             var notes = phrases[i].Children;
             Assert.NotEmpty(notes);
@@ -236,10 +239,10 @@ public class CantusFirmusPieceComposerTests
             Assert.True(noteCursor == phrases[i].Length,
                 $"Notes of phrase {i} reach {noteCursor}, expected phrase length {phrases[i].Length}.");
 
-            cursor = phrases[i].Offset + phrases[i].Length;
+            cursor = phraseStart + phrases[i].Length;
         }
-        Assert.True(cursor == composedSide.Length,
-            $"Free-voice phrases reach {cursor}, expected side length {composedSide.Length}.");
+        Assert.True(cursor == root.Length,
+            $"Free-voice phrases reach {cursor}, expected the piece's length {root.Length}.");
     }
 
 }

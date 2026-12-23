@@ -261,7 +261,9 @@ namespace Zylafaun.Models.Sketch
             return path is { Count: > 1 } ? path[^2] : null;
         }
 
-        private static SketchSignatureSource<T> Resolve<T>(
+        /// <summary>The nearest setting from <paramref name="member"/> toward the root, then the
+        /// composition's, then the starting value; the rule every line of the drawer follows.</summary>
+        internal static SketchSignatureSource<T> Resolve<T>(
             FormDefinition? form, FormTimelineMember? member,
             System.Func<FormTimelineMember, T?> own, T? composition, T fallback) where T : class
         {

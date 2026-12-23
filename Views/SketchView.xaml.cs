@@ -640,6 +640,7 @@ namespace Zylafaun.Views
             _barsPassedFrom.Clear();
             _declinedSketchState = null;
             _stepsInScoreHistory.Clear();
+            _stylesStood = null;
             _sketchStateLastKnown = _customForm == null || _composition == null
                 ? null
                 : Services.Editing.SketchFormSnapshot.Capture(
@@ -2805,7 +2806,7 @@ namespace Zylafaun.Views
             _timelineAboutToBeDrawn = true;
             try { if (!KeepBarsInStepWithSketch()) return; }
             finally { _timelineAboutToBeDrawn = false; }
-            ReadTimesAndTempos();
+            ReadTimesTemposAndStyles();
             RecordSketchEditIfChanged();
 
             // The time signature, key and tempo each block shows, gold or white (D487 fourth and
@@ -2814,6 +2815,9 @@ namespace Zylafaun.Views
                 : Services.Editing.SketchKeyMirror.KeysShown(_composition, _customForm);
             _timesAndTemposDrawn = _customForm == null ? null
                 : Services.Editing.SketchTimeTempoMirror.Shown(_composition, _customForm);
+            // Its style, while the composition has more than one (D599).
+            _stylesDrawn = _customForm == null ? null
+                : Services.Editing.ScoreStyles.Shown(_composition, _customForm);
 
             // The signatures drawer shuts the moment the level it is aimed at leaves the
             // form (deleted, or the sketch reset) rather than writing into a detached member.
@@ -3125,7 +3129,7 @@ namespace Zylafaun.Views
             // The time signature, key and tempo the composition starts in (D487 fourth and
             // fifth amendments), at the top, where a section's stand (sixth amendment).
             if (_customForm != null
-                && BuildSignatureLine(SignatureLine(_timesAndTemposDrawn?.Composition.Time, _keysDrawn?.Composition, _timesAndTemposDrawn?.Composition.Tempo))
+                && BuildSignatureLine(SignatureLine(_timesAndTemposDrawn?.Composition.Time, _keysDrawn?.Composition, _timesAndTemposDrawn?.Composition.Tempo, _stylesDrawn?.Composition))
                     is { } signature)
             {
                 signature.FontSize = 10;
@@ -3869,7 +3873,7 @@ namespace Zylafaun.Views
             block.MouseLeftButtonUp += Block_MouseLeftButtonUp;
             // The right-click menu: Add/Edit Channels (D168) on first-level sections
             // only — with a SECTION opened the blocks on show are subsections, which
-            // never own channel instantiations — and Time, Key and Tempo on every
+            // never own channel instantiations — and Style, Time, Key and Tempo on every
             // section at every level (D487 first amendment).
             block.MouseRightButtonUp += (_, e) =>
             {
@@ -4631,7 +4635,7 @@ namespace Zylafaun.Views
             block.MouseMove += DivisionBlock_MouseMove;
             block.MouseLeftButtonUp += DivisionBlock_MouseLeftButtonUp;
             // Add/Edit Channels (D168): every division may own channel
-            // instantiations; Time, Key and Tempo (D487 first amendment).
+            // instantiations; Style, Time, Key and Tempo (D487 first amendment).
             block.MouseRightButtonUp += (_, e) =>
             {
                 e.Handled = true;
@@ -5585,12 +5589,44 @@ namespace Zylafaun.Views
 
             _scoreRedrawnInStep = false;
             bool kept = KeepLeafBarsInStep();
-            if (kept) RefreshSectionStarts(_scoreRedrawnInStep);
-            return kept;
+            if (!kept) return false;
+            // D599 first amendment: a style this change to the sketch gave a section or a voice
+            // stands in the score at once, before the styles are read back from it.
+            if (WriteStylesToScore() && !_scoreRedrawnInStep && !_bindingComposition) RedrawScore();
+            RefreshSectionStarts(_scoreRedrawnInStep);
+            return true;
         }
 
         // True when putting the bars in step had the piano roll drawn again.
         private bool _scoreRedrawnInStep;
+
+        /// <summary>The piano roll drawn again, or held until the change under way is whole.</summary>
+        private void RedrawScore()
+        {
+            _scoreRedrawnInStep = true;
+            if (_holdScoreRedraw) _scoreRedrawHeld = true;
+            else ScoreWritten?.Invoke(this, EventArgs.Empty);
+        }
+
+        // What the Sketch last said of every section's staves (D599 first amendment): what an edit
+        // changed since is written into the score.
+        private Services.Editing.SketchStyleMirror.SketchStylesStood? _stylesStood;
+
+        /// <summary>Writes into the score the styles the Sketch now gives otherwise than it last did;
+        /// true when the score changed.</summary>
+        private bool WriteStylesToScore()
+        {
+            if (_composition is null || _customForm is null) return false;
+            int written = 0;
+            try { written = Services.Editing.SketchStyleMirror.ToScore(_composition, _stylesStood); }
+            catch (Exception ex)
+            {
+                TraceLogger.LogInspectorEvent("Sketch", "Writing the styles into the score failed: " + ex.Message);
+            }
+            _stylesStood = Services.Editing.SketchStyleMirror.Take(_composition);
+            if (written > 0) TraceLogger.LogInspectorEvent("Sketch", "Styles in the score: " + Services.Editing.ScoreStyles.Standing(_composition));
+            return written > 0;
+        }
 
         // D592 first amendment, found at his check 2026-12-18: while a change that both adds bars
         // and sets a key is under way, the piano roll's redraw (which has the Sketch read its keys
@@ -5696,14 +5732,13 @@ namespace Zylafaun.Views
                 // in force there in the Sketch, before they are read back from the score.
                 if (result.NewLeaves is { Count: > 0 } newLeaves)
                     Services.Editing.SketchTimeTempoMirror.WriteNewLeaves(_composition, newLeaves, MeterLibrary());
+                WriteStylesToScore();
                 // The piano roll is drawn again only when bars came, went or moved; a bar only
                 // given its leaf's name looks the same.
                 if (result.Added > 0 || result.Removed > 0 || result.Reordered || result.Restored > 0)
                 {
                     // D551: the roll drawn again puts the section starts in step as it draws.
-                    _scoreRedrawnInStep = true;
-                    if (_holdScoreRedraw) _scoreRedrawHeld = true;
-                    else ScoreWritten?.Invoke(this, EventArgs.Empty);
+                    RedrawScore();
                 }
                 // D544 first amendment, his words: "send up a message box that warns that any
                 // such ties will have been lost in the process when it is restored." After the
@@ -6006,7 +6041,7 @@ namespace Zylafaun.Views
                 : "when the piece was opened";
             string text = $"Put the sketch back as it stood {when}?\n\n" +
                           "Everything done in the Sketch since then is taken back: divisions and sections, " +
-                          "attributes, staves, and time, key and tempo. A staff already made in the score " +
+                          "attributes, staves, and style, time, key and tempo. A staff already made in the score " +
                           "stays in the score.\n\n" +
                           "Ctrl+Z in the Sketch brings it all back.";
             bool putBack = SketchCancelAskOverride?.Invoke(text) ?? AskPutSketchBack(text, Window.GetWindow(this));
@@ -6054,7 +6089,8 @@ namespace Zylafaun.Views
             // D589 second amendment: the score holds the restored keys too, an undone or redone key
             // edit of the Sketch written into the score as the edit itself was; and the bars a
             // restore brings back or takes away are redrawn only once those keys stand in them. The
-            // same for the time signatures and tempos (D487 fifth amendment).
+            // same for the time signatures and tempos (D487 fifth amendment), and the styles, by
+            // which the score's notes are spelled and dragged (D599).
             WithScoreRedrawAfterKeys(() =>
             {
                 RestoreSketchStateCore(snapshot, goingBack, otherSide);
@@ -6064,7 +6100,7 @@ namespace Zylafaun.Views
         /// <param name="goingBack">True when the state put back is an earlier one (Ctrl+Z, Cancel):
         /// a section whose members go then gets back the bars it passed to its first one.</param>
         /// <param name="otherSide">The state at the other side of the edit undone or redone: a time
-        /// signature or tempo the same in both was not touched by it, and stays as it now is.</param>
+        /// signature, tempo or style the same in both was not touched by it, and stays as it now is.</param>
         private void RestoreSketchStateCore(string snapshot, bool goingBack, string? otherSide)
         {
             if (_customForm == null || _composition == null) return;
@@ -6101,7 +6137,7 @@ namespace Zylafaun.Views
                         "A recorded sketch state could not be read back — the sketch was left as it stands.");
                     return;
                 }
-                Services.Editing.SketchFormSnapshot.KeepUntouchedTimesAndTempos(
+                Services.Editing.SketchFormSnapshot.KeepUntouchedTimesTemposAndStyles(
                     _customForm, Services.Editing.SketchFormSnapshot.ReadForm(otherSide), justBefore);
                 // The row of palette buttons shows the restored palette (D199 fourth
                 // amendment): every attribute object in it has just been replaced.
@@ -7195,7 +7231,7 @@ namespace Zylafaun.Views
 
         /// <summary>
         /// The right-click menu of a timeline block: Add/Edit Channels (his order, D168) on
-        /// a division or a first-level section, and Time, Key and Tempo (D487 first
+        /// a division or a first-level section, and Style, Time, Key and Tempo (D487 first
         /// amendment) on every member at every level.
         /// </summary>
         private void ShowMemberMenu(FormTimelineMember member)
@@ -7204,15 +7240,7 @@ namespace Zylafaun.Views
             var menu = DarkContextMenu.Create();
             if (MemberMayOwnChannels(member))
             {
-                menu.Items.Add(ChannelMenuItem(
-                    member, label,
-                    "Opens the Voice / Surface Channel Creation drawer under the timeline, aimed at the division or " +
-                    "section that was right-clicked; its list shows the staves it has. A staff added there goes to " +
-                    "every section, or to this division or section only, as the Every section / This section only " +
-                    "button in the drawer says. A staff set on a level stands in every section inside it that does " +
-                    "not set its own.\n\n" +
-                    "This entry is on the composition block, divisions, a division's sections and the sections at the " +
-                    "top level: a subsection always has the staves of the section holding it."));
+                menu.Items.Add(ChannelMenuItem(member, label, "AddEditChannels"));
             }
             menu.Items.Add(SignatureMenuItem(member, label));
             ShowMenu(menu);
@@ -7221,18 +7249,14 @@ namespace Zylafaun.Views
         /// <summary>
         /// The composition block's right-click menu (D484, his order 2026-11-10): Add/Edit
         /// Channels aimed at the composition itself, whether it is still undivided or not;
-        /// then its own Time, Key and Tempo (D487 first amendment).
+        /// then its own Style, Time, Key and Tempo (D487 first amendment).
         /// </summary>
         private void ShowCompositionMenu()
         {
             if (_customForm is null) return;
             string label = $"{CompositionLabel()} (the whole composition)";
             var menu = DarkContextMenu.Create();
-            menu.Items.Add(ChannelMenuItem(
-                _customForm, label,
-                "Opens the Voice / Surface Channel Creation drawer under the timeline, aimed at the composition " +
-                "itself. Staves added there stand in the whole of it, before it is divided and after, in every " +
-                "division and section that does not set staves of its own. A division or section may set its own."));
+            menu.Items.Add(ChannelMenuItem(_customForm, label, "AddEditChannelsOfTheComposition"));
             menu.Items.Add(SignatureMenuItem(_customForm, label));
             ShowMenu(menu);
         }
@@ -7270,17 +7294,7 @@ namespace Zylafaun.Views
                 ToolTip = "Create the score for the whole composition as the sketch now defines it",
             };
             System.Windows.Automation.AutomationProperties.SetAutomationId(item, "CreateScoreButton");
-            Help.HelpCard.SetTitle(item, "Create Score");
-            Help.HelpCard.SetText(item,
-                "Creates the score for the whole composition, whichever level the timeline is showing.\n\n" +
-                "The composition must have a voice; with none, it says so and writes nothing.\n\n" +
-                "When some voices have bars with nothing written in them, it asks what fills those bars: " +
-                "Rests (one rest the length of the bar in each) or Artifacts (the grey placeholders of unwritten " +
-                "time, kept as they are).\n\n" +
-                "The time signatures, keys and tempos are in the score already: each goes there as it is set in " +
-                "the Sketch.\n\n" +
-                "It adds no bar and takes none away; bars are added in the piano roll (a right-click on the bar " +
-                "numbers). Undo in the piano roll takes the whole write back.");
+            SetCard(item, "Create Score", "CreateScore");
             item.Click += (_, _) => CreateScore();
             return item;
         }
@@ -7296,7 +7310,7 @@ namespace Zylafaun.Views
         {
             if (_customForm is null || _composition is null) return;
             CommitPendingSketchEdit();
-            ReadTimesAndTemposFromScore();   // a change just made in the score is not written over
+            ReadTimesTemposAndStylesFromScore();   // a change just made in the score is not written over
 
             // D544: every leaf holds its bars before anything is written at them (a piano roll
             // undo can have taken a leaf's bar away since the sketch last changed).
@@ -7425,29 +7439,30 @@ namespace Zylafaun.Views
         }
 
         /// <summary>One Add/Edit Channels entry, aimed at the composition or a member.</summary>
-        private MenuItem ChannelMenuItem(object aim, string label, string help)
+        private MenuItem ChannelMenuItem(object aim, string label, string cardWords)
         {
             var addEdit = new MenuItem { Header = "Add/Edit Channels" };
-            Help.HelpCard.SetTitle(addEdit, "Add/Edit Channels");
-            Help.HelpCard.SetText(addEdit, help);
+            SetCard(addEdit, "Add/Edit Channels", cardWords);
             addEdit.Click += (_, _) => OpenChannelDrawer(aim, label);
             return addEdit;
         }
 
-        /// <summary>One Time, Key and Tempo entry, aimed at the composition or a member.</summary>
+        /// <summary>One Style, Time, Key and Tempo entry, aimed at the composition or a member.</summary>
         private MenuItem SignatureMenuItem(object target, string label)
         {
-            var item = new MenuItem { Header = "Time, Key and Tempo" };
-            Help.HelpCard.SetTitle(item, "Time, Key and Tempo");
-            Help.HelpCard.SetText(item,
-                "Opens the Voice / Surface Channel Creation drawer under the timeline, aimed at what was " +
-                "right-clicked; its time, key and tempo stand to the right of the channel controls. " +
-                "A time signature, key or initial tempo set there covers that level and everything inside it, down to any level " +
-                "inside that sets its own; a level that sets none follows the level enclosing it, and the " +
-                "composition's own are followed by every level that sets none. What is set goes into the " +
-                "score at once, from the level's first bar; a change made there in the score shows here.");
+            var item = new MenuItem { Header = "Style, Time, Key and Tempo" };
+            SetCard(item, "Style, Time, Key and Tempo", "StyleTimeKeyAndTempo");
             item.Click += (_, _) => OpenSignatureDrawer(target, label);
             return item;
+        }
+
+        /// <summary>The help card of a control made here: its words are written in the page
+        /// sketch-cards.md, so that they can be edited on the card.</summary>
+        private static void SetCard(FrameworkElement control, string title, string key)
+        {
+            Help.HelpCard.SetTitle(control, title);
+            Help.HelpCard.SetSuppressionKey(control, "SketchView." + key);
+            Help.HelpCard.SetParts(control, () => new[] { Help.HelpPageCardWords.Part("sketch-cards.md", key) });
         }
 
         /// <summary>
@@ -7692,6 +7707,12 @@ namespace Zylafaun.Views
         /// <summary>Refills the list with the staves standing at the aimed level.</summary>
         private void RefreshChannelList()
         {
+            FillChannelList();
+            RefreshStyleLines();   // the voices listed under the style are the list's (D599)
+        }
+
+        private void FillChannelList()
+        {
             // The selected channel stays selected across a refill (the rows are made
             // anew each time).
             var selected = (ChannelListBox.SelectedItem as ChannelRow)?.Resource;
@@ -7801,6 +7822,7 @@ namespace Zylafaun.Views
             if (ReferenceEquals(_channelInitResource, row.Resource)) RestChannelInitPanel();
             ShowChannelAim();
             RecordSketchEditIfChanged();
+            RedrawIfStylesShownDiffer();
             TraceLogger.LogInspectorEvent("Sketch", $"Staff '{row.Resource.Name}' taken out of {ChannelBar.Title}.");
             // The row that took its place is highlighted, so Delete pressed again goes on.
             if (ChannelListBox.Items.Count > 0)
@@ -7836,7 +7858,8 @@ namespace Zylafaun.Views
                 || clef is ClefType.Percussion or ClefType.PercussionWithDrumMap) return null;
             var first = _composition.Measures[0];
             return Services.Composing.CounterpointModeReader
-                .ModeOver(_composition, new ChrononSpan(first.StartTime, first.Duration), out _)?.AsMarker();
+                .ModeOver(_composition, new ChrononSpan(first.StartTime, first.Duration), out _,
+                    Services.Editing.ScoreStyles.ChannelsInTheLevelsStyle(_composition, first.StartTime))?.AsMarker();
         }
 
         private void AddChannelCore(ClefType clef, LetteredModeSignature? mode)
@@ -7867,12 +7890,15 @@ namespace Zylafaun.Views
 
             SketchStaves.Add(_customForm, ChannelAimMember, resource.Id, _channelEverySection);
             _composition.SyncSurfaceChannelsToInstantiations();
+            bool styled = WriteStylesToScore();   // the new staff stands in its sections' styles
             mode = ModeForNewVoice(resource, clef, mode);
             if (mode != null) PlaceModeAtVoiceStart(resource, mode);
             VoicesChanged?.Invoke(this, EventArgs.Empty);
+            if (styled) ScoreWritten?.Invoke(this, EventArgs.Empty);
             ShowChannelAim();
             ChannelListBox.SelectedIndex = _channelTargetIds?.IndexOf(resource.Id) ?? -1;
             RecordSketchEditIfChanged();
+            RedrawIfStylesShownDiffer();
 
             OpenChannelInit(resource, clef);
         }
@@ -8142,7 +8168,7 @@ namespace Zylafaun.Views
         internal Func<IEnumerable<ZyMeter>>? SignatureMeterSource { get; set; }
 
         /// <summary>
-        /// The right-click entry Time, Key and Tempo: opens the voice drawer under the
+        /// The right-click entry Style, Time, Key and Tempo: opens the voice drawer under the
         /// timeline, whose time, key and tempo stand right of its channel controls (D484
         /// fourteenth amendment; they had a drawer of their own), aimed at the composition
         /// or one member; the bar's title names it. The time-signature list is read afresh
@@ -8254,6 +8280,169 @@ namespace Zylafaun.Views
                 SigKeySourceText.Text = SignatureSourceText(ownKey, key.Owner);
             }
             finally { _signatureFilling = false; }
+            RefreshStyleLines();
+        }
+
+        // ── The style, at the top of the drawer's lines (D599) ──
+
+        // The styles the blocks were last drawn with.
+        private Services.Editing.SketchStylesShown? _stylesDrawn;
+
+        /// <summary>One voice's row under the style: its name and its own style list.</summary>
+        private sealed record VoiceStyleRow(int Voice, TextBlock Name, DropList List);
+
+        private readonly List<VoiceStyleRow> _voiceStyleRows = new();
+
+        /// <summary>
+        /// Shows the aimed level's style and, with two or more defined in Composition Initialization,
+        /// each of its voices' (D599, his order 2026-12-23). With one ("in the usual case, only one
+        /// style will have been defined, and these controls are not needed. The style just needs to
+        /// be asserted in a label"), the line is its name alone; with none there is no line.
+        /// </summary>
+        private void RefreshStyleLines()
+        {
+            if (_composition is null || _customForm is null || _signatureTarget is null) return;
+            var member = SignatureMember;
+            if (member != null && SketchSignatures.PathTo(_customForm, member) is null) return;
+
+            var styles = _composition.Idioms;
+            var choices = Services.Editing.ScoreStyles.Choices(styles);
+            var standing = SketchStyles.At(_customForm, member, styles);
+            bool several = choices.Count > 1;
+            bool own = several && (SignatureAtComposition || ReferenceEquals(standing?.Owner, member));
+            static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
+
+            bool filling = _signatureFilling;
+            _signatureFilling = true;
+            try
+            {
+                SigStyleLabel.Visibility = Shown(choices.Count > 0);
+                SigOnlyStyleText.Visibility = Shown(choices.Count == 1);
+                SigOnlyStyleText.Text = choices.Count == 1 ? choices[0].Name : string.Empty;
+
+                SigOwnStyleCheck.Visibility = !several ? Visibility.Collapsed
+                    : SignatureAtComposition ? Visibility.Hidden : Visibility.Visible;
+                SigOwnStyleCheck.IsChecked = own;
+                double width = SigStyleList.WidthFor(choices.Select(c => c.Name));
+                SigStyleList.Visibility = SigStyleSourceText.Visibility = Shown(several);
+                ShowStyle(SigStyleList, choices, standing?.Value.Style, width);
+                SigStyleList.IsEnabled = own;
+                SigStyleList.Opacity = own ? 1.0 : 0.5;
+                SigStyleSourceText.Text = several ? SignatureSourceText(own, standing?.Owner) : string.Empty;
+
+                var voices = several
+                    ? SketchStaves.At(_customForm, member).Ids
+                        .Select(id => _composition.ChannelResources.Find(id)).OfType<ChannelResource>().ToList()
+                    : new List<ChannelResource>();
+                if (!voices.Select(v => v.Id).SequenceEqual(_voiceStyleRows.Select(r => r.Voice))) MakeVoiceStyleRows(voices);
+                foreach (var (voice, row) in voices.Zip(_voiceStyleRows))
+                {
+                    row.Name.Text = voice.Name;
+                    ShowStyle(row.List, choices, standing is { } s ? SketchStyles.Of(s.Value, voice.Id, styles) : null, width);
+                    row.List.IsEnabled = own;
+                    row.List.Opacity = own ? 1.0 : 0.5;
+                }
+                SigVoiceStyleScroll.Visibility = Shown(voices.Count > 0);
+            }
+            finally { _signatureFilling = filling; }
+        }
+
+        private static void ShowStyle(DropList list, List<Services.Editing.StyleChoice> choices, int? style, double width)
+        {
+            if (list.ItemsSource is not List<Services.Editing.StyleChoice> shown || !shown.SequenceEqual(choices)) list.ItemsSource = choices;
+            list.SelectedIndex = style is int id ? choices.FindIndex(c => c.Id == id) : -1;
+            list.Width = width;
+        }
+
+        /// <summary>Makes the voices' rows afresh, one for each voice of the level, in its order.
+        /// The rows' columns are as wide as the lines' own, so that the lists stand in one column.</summary>
+        private void MakeVoiceStyleRows(IReadOnlyList<ChannelResource> voices)
+        {
+            _voiceStyleRows.Clear();
+            SigVoiceStyleRows.Children.Clear();
+            foreach (var voice in voices)
+            {
+                int id = voice.Id;
+                var row = new Grid { Height = 26 };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "SigName" });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "SigBox" });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                // The name stands under the word Style, set in, and may reach over the empty
+                // place of the Set here box.
+                var name = new TextBlock
+                {
+                    Foreground = SigOwnStyleCheck.Foreground,
+                    Margin = new Thickness(14, 0, 8, 0),
+                    MaxWidth = 150,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                Grid.SetColumnSpan(name, 2);
+                row.Children.Add(name);
+
+                var list = new DropList
+                {
+                    Height = 22,
+                    FontSize = 11,
+                    Margin = new Thickness(0, 0, 10, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                System.Windows.Automation.AutomationProperties.SetAutomationId(list, $"VoiceStyleList{id}");
+                SetCard(list, "Voice style", "VoiceStyle");
+                list.SelectionChanged += (_, _) => VoiceStylePicked(id, list);
+                Grid.SetColumn(list, 2);
+                row.Children.Add(list);
+
+                SigVoiceStyleRows.Children.Add(row);
+                _voiceStyleRows.Add(new VoiceStyleRow(id, name, list));
+            }
+        }
+
+        /// <summary>
+        /// "Set here" for the style, as <see cref="SigOwnTime_Changed"/>: ticked, the level takes
+        /// as its own the style it was following, its voices' included.
+        /// </summary>
+        private void SigOwnStyle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_signatureFilling || _composition is null || _customForm is null || SignatureMember is not { } member) return;
+            member.Style = SigOwnStyleCheck.IsChecked == true
+                ? SketchStyles.Inherited(_customForm, member, _composition.Idioms)?.Value.Copy()
+                : null;
+            StyleSet();
+        }
+
+        /// <summary>A style picked: the aimed level's own from now on.</summary>
+        private void SigStyleList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_signatureFilling || _composition is null || _customForm is null || _signatureTarget is null) return;
+            if (SigStyleList.SelectedItem is not Services.Editing.StyleChoice picked) return;
+            if (SketchStyles.Set(_customForm, SignatureMember, picked.Id, _composition.Idioms)) StyleSet();
+        }
+
+        /// <summary>A style picked in a voice's row: that voice's own at the aimed level.</summary>
+        private void VoiceStylePicked(int voice, DropList list)
+        {
+            if (_signatureFilling || _composition is null || _customForm is null || _signatureTarget is null) return;
+            if (list.SelectedItem is not Services.Editing.StyleChoice picked) return;
+            if (SketchStyles.SetVoice(_customForm, SignatureMember, voice, picked.Id, _composition.Idioms)) StyleSet();
+        }
+
+        /// <summary>After a style is set or dropped: the blocks and the drawer show it, and the rebuild
+        /// writes it into the score (<see cref="WriteStylesToScore"/>) and draws the piano roll again.</summary>
+        private void StyleSet()
+        {
+            SignatureChanged();
+            ReturnKeyboardToSketch();
+        }
+
+        /// <summary>A voice added or taken out: the blocks are drawn again only when one would now
+        /// show other styles.</summary>
+        private void RedrawIfStylesShownDiffer()
+        {
+            if (_customForm is null || _composition is null || _composition.Idioms.AssignedCount < 2) return;
+            if (!Services.Editing.ScoreStyles.Shown(_composition, _customForm).SameAs(_stylesDrawn)) RebuildTimeline();
         }
 
         /// <summary>
@@ -8458,36 +8647,40 @@ namespace Zylafaun.Views
         }
 
         /// <summary>
-        /// The score may have changed: its time signatures and tempos are read into the Sketch, and
+        /// The score may have changed: its time signatures, tempos and styles are read into the Sketch, and
         /// the blocks are drawn again when a level's own changed or a block would show another one
         /// or another color. The main window calls it after any marker change; the Sketch itself
         /// after any change of the piece.
         /// </summary>
-        public void ReadTimesAndTemposFromScore()
+        public void ReadTimesTemposAndStylesFromScore()
         {
             if (_composition is null || _customForm is null) return;
             if (_timelineAboutToBeDrawn || _writingTimesAndTempos || _restoringSketchState || _holdScoreRedraw) return;
             if (SketchGestureInProgress()) { QueueTimeTempoRead(System.TimeSpan.FromMilliseconds(250)); return; }
-            if (!ReadTimesAndTempos()
-                && Services.Editing.SketchTimeTempoMirror.Shown(_composition, _customForm).SameAs(_timesAndTemposDrawn)) return;
+            if (!ReadTimesTemposAndStyles()
+                && Services.Editing.SketchTimeTempoMirror.Shown(_composition, _customForm).SameAs(_timesAndTemposDrawn)
+                && Services.Editing.ScoreStyles.Shown(_composition, _customForm).SameAs(_stylesDrawn)) return;
             SignatureChanged();
         }
 
         /// <summary>
-        /// Reads them. A change made in the score is no edit of the Sketch: with no Sketch edit
+        /// Reads them, and the styles (D599 first amendment). A change made in the score is no edit of the Sketch: with no Sketch edit
         /// under way it is taken into the state the Sketch's history and its Cancel start from, so
         /// the Sketch's Ctrl+Z never takes it back. While one is under way the reading is its
         /// consequence and is recorded with it.
         /// </summary>
-        private bool ReadTimesAndTempos()
+        private bool ReadTimesTemposAndStyles()
         {
             if (_composition is null || _customForm is null) return false;
             if (_writingTimesAndTempos || _restoringSketchState || SketchGestureInProgress()) return false;
-            if (Services.Editing.SketchTimeTempoMirror.FromScore(_composition, apply: false).Count == 0) return false;
+            if (Services.Editing.SketchTimeTempoMirror.FromScore(_composition, apply: false).Count == 0
+                && Services.Editing.SketchStyleMirror.FromScore(_composition, apply: false).Count == 0) return false;
 
             string Now() => Services.Editing.SketchFormSnapshot.Capture(_customForm, _composition.ChannelResources, _composition.SketchPalette);
             bool editUnderWay = _sketchStatePendingBefore != null || !string.Equals(Now(), _sketchStateLastKnown, StringComparison.Ordinal);
-            var read = Services.Editing.SketchTimeTempoMirror.FromScore(_composition);
+            var read = Services.Editing.SketchTimeTempoMirror.FromScore(_composition)
+                .Concat(Services.Editing.SketchStyleMirror.FromScore(_composition)).ToList();
+            _stylesStood = Services.Editing.SketchStyleMirror.Take(_composition);
             if (editUnderWay) return true;
             _sketchStateLastKnown = Now();
             if (_sketchStateAccepted != null)
@@ -8503,7 +8696,7 @@ namespace Zylafaun.Views
             void Read()
             {
                 _timeTempoReadQueued = false;
-                try { ReadTimesAndTemposFromScore(); }
+                try { ReadTimesTemposAndStylesFromScore(); }
                 catch (Exception ex)
                 {
                     TraceLogger.LogInspectorEvent("Sketch", "Reading the time signatures and tempos from the score failed: " + ex.Message);
@@ -8637,12 +8830,15 @@ namespace Zylafaun.Views
         /// The parts of the signature line a block carries, "3/4 · G major · ♩ = 96", each with
         /// whether it is drawn gold (else white). All three stand on every block (D487 fourth and
         /// fifth amendments): gold where one begins at the block's first bar, white where it carries
-        /// over from the bar before.
+        /// over from the bar before. The style stands before them while the composition has more
+        /// than one (D599), as it stands over them in the drawer.
         /// </summary>
         internal static IReadOnlyList<(string Text, bool Gold)> SignatureLine(Services.Editing.SketchSettingShown? time,
-            Services.Editing.SketchKeyShown? key, Services.Editing.SketchSettingShown? tempo = null)
+            Services.Editing.SketchKeyShown? key, Services.Editing.SketchSettingShown? tempo = null,
+            Services.Editing.SketchSettingShown? style = null)
         {
-            var parts = new List<(string Text, bool Gold)>(3);
+            var parts = new List<(string Text, bool Gold)>(4);
+            if (style is { } s) parts.Add((s.Name, s.Begins));
             if (time is { } t) parts.Add((t.Name, t.Begins));
             if (key is { } k) parts.Add((k.Name, k.Begins));
             if (tempo is { } m) parts.Add((m.Name, m.Begins));
@@ -8682,7 +8878,9 @@ namespace Zylafaun.Views
                 : null;
             Services.Editing.SketchTimeTempoShown? both =
                 _timesAndTemposDrawn != null && _timesAndTemposDrawn.Members.TryGetValue(member, out var two) ? two : null;
-            var line = BuildSignatureLine(SignatureLine(both?.Time, key, both?.Tempo));
+            Services.Editing.SketchSettingShown? style =
+                _stylesDrawn != null && _stylesDrawn.Members.TryGetValue(member, out var one) ? one : null;
+            var line = BuildSignatureLine(SignatureLine(both?.Time, key, both?.Tempo, style));
             if (line == null) return null;
             line.Margin = margin;
             line.HorizontalAlignment = align;

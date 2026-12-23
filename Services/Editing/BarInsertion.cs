@@ -230,7 +230,7 @@ namespace Zylafaun.Services.Editing
         }
 
         /// <summary>
-        /// The opening signatures — key, clef, time signature and tempo markers at the very
+        /// The opening signatures — key, clef, time signature, tempo and style markers at the very
         /// start of the old first bar — move to the start of the new first bar.
         /// </summary>
         private static void MoveOpeningSignatures(Composition? composition, Measure oldFirst, Measure newFirst)
@@ -239,7 +239,7 @@ namespace Zylafaun.Services.Editing
             {
                 if (oldBar == null) continue;
                 var opening = oldBar.Events
-                    .Where(e => e.StartTime == 0 && e is ZyKeySignature or ZyClef or ZyTimeSignature or ZyTempoChange)
+                    .Where(e => e.StartTime == 0 && e is ZyKeySignature or ZyClef or ZyTimeSignature or ZyTempoChange or ZyStyleChange)
                     .ToList();
                 if (opening.Count == 0) continue;
                 var newBar = newFirst.GetChannelBar(oldBar.ChannelIndex);

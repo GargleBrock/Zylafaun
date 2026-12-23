@@ -254,6 +254,7 @@ namespace Zylafaun.Services.Editing
             ZyTimeSignature => "a time signature",
             ZyTempoChange => "a tempo change",
             ZyClef => "a clef",
+            ZyStyleChange => "a style change",
             ZySlur => "a slur",
             ZyNote or ZyChord or ZyAMNote => "a note",
             _ => $"a {evt.GetType().Name.Replace("Zy", string.Empty).ToLowerInvariant()} event",

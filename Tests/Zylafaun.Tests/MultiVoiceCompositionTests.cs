@@ -165,10 +165,10 @@ public class MultiVoiceCompositionTests
         Assert.True(piece.Voices[0].Above);
     }
 
-    // ── Structure tree: one lateral branch per composed voice ────────────────
+    // ── Structure tree: every sounding voice, its phrases on the Cantus's own ─
 
     [Fact]
-    public void StructureTree_GivesEachVoiceItsOwnLateralBranch()
+    public void StructureTree_HoldsEverySoundingVoice_ItsPhrasesOnTheCantussOwn()
     {
         var cf = StoreCf();
         if (cf is null) return; // self-skip
@@ -182,8 +182,10 @@ public class MultiVoiceCompositionTests
         Assert.Equal(new[] { 1, 2, 3, 4 }, composedBranches.Select(b => b.BranchIndex));
         Assert.Equal(new[] { piece.Voices[0].Name, piece.Voices[1].Name, VoiceBranchNames.CantusVoice, piece.Voices[2].Name },
             composedBranches.Select(b => b.Role));
-        // All of them grow from the Cantus, the trunk (D597).
-        Assert.All(composedBranches, b => Assert.Same(CantusTrunk.Of(piece.StructureTree), b.Parent));
+        // The phrases of all of them stand on the Cantus's phrases (D597 first amendment).
+        var sections = CantusTrunk.SectionsOf(piece.StructureTree).Select(s => s.Node).ToList();
+        Assert.All(composedBranches, b => Assert.All(b.PhraseNodes, p => Assert.Contains(p.Parent, sections)));
+        Assert.All(composedBranches, b => Assert.NotEmpty(b.Phrases));
     }
 
     // ── Assembly: CF + one channel per voice ─────────────────────────────────

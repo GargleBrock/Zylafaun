@@ -717,6 +717,11 @@ public static class CompositionMapper
             dto.Type = "ZyClef";
             dto.ClefType = clef.Clef.ToString();
         }
+        else if (ev is ZyStyleChange styleChange)
+        {
+            dto.Type = "ZyStyleChange";
+            dto.StyleId = styleChange.StyleId;
+        }
         else if (ev is ZyRootLine rootLine)
         {
             // Derived by construction: only reachable here when the D137 switch is on.
@@ -857,6 +862,7 @@ public static class CompositionMapper
             PieceMode = node.PieceMode,
             VoicePreferences = node.VoicePreferences,
             VoicesInTheOrderComposed = node.VoicesInTheOrderComposed,
+            Voices = node.Voices,
             VoiceRangeAndPlace = node.VoiceRangeAndPlace
         };
 
@@ -1678,6 +1684,7 @@ public static class CompositionMapper
             "ZyClef" => new ZyClef(
                 Enum.TryParse<Models.Theory.ClefType>(dto.ClefType, out var clefType)
                     ? clefType : Models.Theory.ClefType.TrebleG),
+            "ZyStyleChange" => new ZyStyleChange(dto.StyleId ?? 0),
             "ZyTuplet" => new ZyTuplet
             {
                 ActualCount = dto.TupletActualCount ?? 3,
@@ -1866,6 +1873,7 @@ public static class CompositionMapper
         node.PieceMode = dto.PieceMode;
         node.VoicePreferences = dto.VoicePreferences;
         node.VoicesInTheOrderComposed = dto.VoicesInTheOrderComposed;
+        node.Voices = dto.Voices;
         node.VoiceRangeAndPlace = dto.VoiceRangeAndPlace;
 
         foreach (var childDto in dto.Children)

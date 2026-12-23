@@ -656,13 +656,10 @@ namespace Zylafaun.Models
         /// dialog and were discarded when it closed.
         /// </para>
         /// <para>
-        /// NOT YET PERSISTED: the saved file carries a single idiom as a Foundation
-        /// resource and has no place for three IDs, their names or their attributes,
-        /// so this set is lost on save and reload. Nor is it yet consumed — the
-        /// composition still lays one global idiom over the whole score
-        /// (<see cref="EnsureGlobalIdiomFoundationSpans"/>). Where an idiom applies is
-        /// a sketch-level decision, made by placing an attribute over a portion of the
-        /// score, and that path is not built.
+        /// Saved whole with the composition (D160). WHERE each one applies is set in the
+        /// Sketch, level by level and voice by voice (D599, <see cref="Sketch.SketchStyles"/>);
+        /// where nothing is set, the only idiom installed stands everywhere, or the one of
+        /// the greatest weight.
         /// </para>
         /// </summary>
         public CompositionIdiomSet Idioms { get; } = new();

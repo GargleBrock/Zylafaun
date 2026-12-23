@@ -32,7 +32,7 @@ The sketch is part of the composition and is stored in the composition's saved f
 **OK and Cancel at the bottom of the Sketch window.** A black lane runs across the very bottom of the Sketch window, with a light gray line across the window just above it. Its **OK** and **Cancel**, at its right end, act on the whole sketch:
 
 - **OK** keeps everything done in the Sketch and makes this the point Cancel goes back to. A voice entry standing open in the voice drawer is kept and closed as Set Values or Keep Edits would; when its check fails (no name, or the lowest pitch above the highest) a message says so and nothing else is done. OK does not save the piece: File > Save does.
-- **Cancel** puts the whole sketch back as it stood at the last OK, or, before any OK, when the piece was opened: divisions and sections, their names, lengths and kinds, attributes, staves, and time, key and tempo. It asks first, naming that moment, with **Put it back** and **Keep it**. Ctrl+Z in the Sketch brings back everything it took away. With nothing changed since then, it asks nothing and only closes a voice entry standing open. What it covers is what Ctrl+Z in the Sketch covers: a staff already made in the score stays in the score.
+- **Cancel** puts the whole sketch back as it stood at the last OK, or, before any OK, when the piece was opened: divisions and sections, their names, lengths and kinds, attributes, staves, and style, time, key and tempo. It asks first, naming that moment, with **Put it back** and **Keep it**. Ctrl+Z in the Sketch brings back everything it took away. With nothing changed since then, it asks nothing and only closes a voice entry standing open. What it covers is what Ctrl+Z in the Sketch covers: a staff already made in the score stays in the score.
 
 **The templates control shows at every level.** The **Form Templates / Inventio** toggle and the **Select template** combo stay in the lane however deep you open — a form can always be dropped into the composition or a division, and a section at any depth takes the restricted set (its four stock forms plus your saved forms). Where a pick lands, at any level: into the **selected** member if one is selected; otherwise into the **container you have opened**, its new sections appearing in place without the view moving; at the whole timeline with nothing selected, it appends at the top level. A subsection at any depth can therefore be given a form directly — select it, or open it, and pick.
 
@@ -144,13 +144,13 @@ The sketch and the Navigator's tree are one tree, the composition at its root. A
 
 One bar always stands under the timeline while a composition is loaded:
 **Voice / Surface Channel Creation**. Its drawer holds the channel controls on
-the left and, to their right, the time signature, key and initial tempo; a
+the left and, to their right, the style, time signature, key and initial tempo; a
 black lane across its foot holds the channel entry's OK and Cancel. Click the
 bar to roll the drawer open or shut; the bar itself stays. **Click a block on
 the timeline and the drawer loads that block** — the bar's title names it.
 With nothing selected it shows the level the strip has opened, and on the
 composition's one rectangle, the composition. A click never rolls the drawer
-open or shut. The right-click entries Add/Edit Channels and Time, Key and Tempo
+open or shut. The right-click entries Add/Edit Channels and Style, Time, Key and Tempo
 do the same aiming and also roll the drawer open.
 
 ## Channels at a division or first-level section

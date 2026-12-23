@@ -44,7 +44,6 @@ namespace Zylafaun.Tests
             "Views/Controls/StructuralTimeline/StructuralTimelineControl.xaml.cs",
             "Views/Controls/UniversalTimeline/UniversalTimelineControl.xaml.cs",
             "Views/Dialogs/AddBarsDialog.xaml.cs",
-            "Views/Dialogs/ApplyCounterpointAgentDialog.xaml.cs",
             "Views/Dialogs/HarmonicCogencyWindow.xaml",
             "Views/Dialogs/HarmonicCogencyWindow.xaml.cs",
             "Views/Dialogs/HouseFileDialog.xaml.cs",
@@ -59,7 +58,6 @@ namespace Zylafaun.Tests
             "Views/MainWindow.xaml",                 // two cards set by a style's setter, which the pencil's Save does not find
             "Views/MotivicToneRowView.xaml.cs",
             "Views/RhythmStudioWindow.xaml.cs",
-            "Views/SketchView.xaml.cs",
         };
 
         private static readonly Regex WordsInTheCode = new(

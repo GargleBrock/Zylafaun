@@ -935,7 +935,11 @@ namespace Zylafaun.Models
         // D551 (his order 2026-11-26): where a section or subsection of the Sketch begins
         // in the score, a context marker in the root channel. Derived from the sketch and
         // the bars' leaves, never persisted.
-        SectionStart
+        SectionStart,
+
+        // D599 first amendment (his words 2026-12-23): a change of style on a staff, governing it
+        // to the staff's next one.
+        StyleChange
     }
 
     /// <summary>

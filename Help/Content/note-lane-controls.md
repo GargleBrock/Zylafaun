@@ -87,7 +87,7 @@ The marker lane shows the markers you place and the markers the piece derives th
 name a position — time signature, key, section, and the rest. Each marker is a
 narrow triangle in the top half of the lane, its point down on the marker's place:
 bright green for a clef, key signature, time signature or other mark of the score,
-sky blue for a section start. Yellow belongs to the edit span alone.
+sky blue for a section start or a change of style. Yellow belongs to the edit span alone.
 It does **not** show
 harmonic tension. The analyzer measures the tension of every sounding combination
 and records one reading per onset, which would fill the lane with a triangle at
@@ -200,7 +200,9 @@ chord on its lowest note: Half Diminished Seventh on B. The same notes in any ot
 Under a key marker with a church mode (Dorian, Aeolian and the others) the chord is read
 in context. A passing tone, neighbor tone, cambiata, escape tone or anticipation is drawn
 gray and takes no part in the root or the name; its kind is written under the staff, as
-in "D5 passing tone". A suspension is named there too and stays in the chord. Where a
+in "D5 passing tone". A suspended note is treated the same way until it resolves. Where a
+note is gray, two readings stand side by side under the staff: "In context", without the
+gray note, and "Notes alone", with it, each with its chord name and its root. Where a
 channel sounds two notes at once the notes are read alone, and the line under the staff
 says so. Under any other key marker, or none, the notes are read alone as before.
 

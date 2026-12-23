@@ -187,8 +187,17 @@ namespace Zylafaun.Models
         public List<List<int>>? VoicesInTheOrderComposed { get; set; }
 
         /// <summary>
+        /// D597 first amendment: on the CANTUS, one record for each voice made from it, in the
+        /// order the voices were put on it. Where it is present the voices' phrases stand on the
+        /// sections. Null elsewhere. Saved with the tree.
+        /// </summary>
+        public List<VoiceRecord>? Voices { get; set; }
+
+        /// <summary>
         /// D508 tenth amendment: on a composed VOICE's own node, its range and its place among
-        /// the voices. Null elsewhere. Saved with the tree.
+        /// the voices. Only a piece saved on 2026-12-22 or 23 has it there; since D597's first
+        /// amendment it stands in the voice's record on the Cantus (<see cref="Voices"/>).
+        /// Null elsewhere. Saved with the tree.
         /// </summary>
         public VoiceRangeAndPlaceRecord? VoiceRangeAndPlace { get; set; }
 

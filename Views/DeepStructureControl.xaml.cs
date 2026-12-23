@@ -265,7 +265,8 @@ namespace Zylafaun.Views
         private bool _mouseOverViewport;
 
         // Darker passive-gray for the rotate-view icon (visible against #2D2D30 toolbar)
-        private static readonly SolidColorBrush RotateIconPassiveBrush = new(Color.FromRgb(0x50, 0x50, 0x50));
+        private static readonly Brush RotateIconPassiveBrush =
+            (Brush)new SolidColorBrush(Color.FromRgb(0x50, 0x50, 0x50)).GetAsFrozen();
 
         // Two-pass rendering for proper transparency
         private List<GeometryModel3D>? _currentOpaqueModels;
@@ -716,9 +717,9 @@ namespace Zylafaun.Views
         /// cursor"): on a composition's own generative tree — composed, or opened from its
         /// file, where neither the notes nor the nodes keep the links the chant tree is
         /// followed by — the leaf to highlight is found by TIME: the leaf whose span holds
-        /// <paramref name="time"/>, in the voice's branch named
+        /// <paramref name="time"/>, in the voice named
         /// <paramref name="voiceName"/> (it carries its channel's name); with
-        /// no such branch, in the voice last followed, else the first branch that has a
+        /// no such voice, in the voice last followed, else the first voice that has a
         /// leaf there. The view is not moved. False when the tree is not of that kind or no
         /// leaf holds the time.
         /// </summary>
@@ -728,19 +729,17 @@ namespace Zylafaun.Views
         public bool SelectLeafAtTime(ulong time, string? voiceName)
         {
             if (_rootNode is null || !(TreeHasNoGeneratorBehindIt || IsByzantineChantTree)) return false;
-            // D597: the Cantus is no voice; where it sounds it has a voice's branch too.
-            var voices = CantusTrunk.VoicesOf(_rootNode).ToList();
+            // D597: the Cantus is no voice; where it sounds it has a voice's phrases too.
+            var voices = CantusTrunk.VoicesOf(_rootNode);
             if (!string.IsNullOrWhiteSpace(voiceName)
                 && voices.Any(b => string.Equals(b.Name, voiceName, StringComparison.OrdinalIgnoreCase)))
                 _followVoiceName = voiceName;
 
             DeepStructureNode? leaf = null;
-            foreach (var branch in voices
+            foreach (var voice in voices
                 .OrderBy(b => string.Equals(b.Name, _followVoiceName, StringComparison.OrdinalIgnoreCase) ? 0 : 1))
             {
-                ulong parentStart = _rootNode.Offset
-                    + (branch.Parent is { } parent && !ReferenceEquals(parent, _rootNode) ? parent.Offset : 0UL);
-                leaf = LeafHolding(branch, parentStart + branch.Offset, time);
+                leaf = voice.NodesNearestTheRoot.Select(n => LeafHolding(n.Node, n.Start, time)).FirstOrDefault(n => n is not null);
                 if (leaf is not null) break;
             }
             if (leaf is null) return false;
@@ -1515,6 +1514,8 @@ namespace Zylafaun.Views
         /// Computes cumulative Y positions for each render-depth row.
         /// The gap between row N and row N+1 is proportional to the height of row N.
         /// Taller parent rows produce longer edges; shorter rows produce shorter edges.
+        /// The voices' phrases stand farther above the top of the root tree (D597 third
+        /// amendment, <see cref="LateralChildrenHeightFactor"/>).
         /// Row 0 is always at Y=0.
         /// </summary>
         private Dictionary<int, double> ComputeRowYPositions(Dictionary<int, double> rowHeights)
@@ -1535,6 +1536,7 @@ namespace Zylafaun.Views
                 double parentRowHeight = rowHeights.TryGetValue(row - 1, out double ph) ? ph : BoxHeight;
                 double heightRatio = parentRowHeight / BoxHeight; // 0..1
                 double edgeGap = HierarchySpacing * heightRatio;
+                if (row == RowOfTheLateralChildren) edgeGap *= LateralChildrenHeightFactor;
 
                 y += edgeGap;
                 positions[row] = y;
@@ -1599,7 +1601,7 @@ namespace Zylafaun.Views
                 y -= (BoxHeight - boxH) / 2.0;
             }
 
-            double z = -node.BranchIndex * BranchDepthSpacing;
+            double z = DepthOf(node);
             double boxD = BoxDepth;
             double frontZ = z + (boxD / 2);
 
@@ -1704,7 +1706,7 @@ namespace Zylafaun.Views
                 y = GetRowY(rowYPositions, renderDepth);
             }
 
-            double z = -node.BranchIndex * BranchDepthSpacing;
+            double z = DepthOf(node);
 
             double projected = ProjectedWidthPixels(width, new Point3D(x, y, z));
             // Selection is tracked by REFERENCE. The persisted Id is only a
@@ -1914,7 +1916,7 @@ namespace Zylafaun.Views
 
                 bool isChildLateralTransform = child.BranchIndex != node.BranchIndex;
                 // D507, D597: a lateral branch stands on its parent's level, except a branch of
-                // the root or of the Cantus, which stands above it.
+                // the root, of the Cantus or of one of its sections, which stands above it.
                 int childRenderDepthVisual = renderDepth + LevelsAboveParent(child);
                 bool childOnParentLevel = childRenderDepthVisual == renderDepth;
                 double childY = childOnParentLevel
@@ -1933,7 +1935,7 @@ namespace Zylafaun.Views
                 // the wide holes. Uses the child's OWN depth (childZ) for units-per-pixel.
                 if (child.IsSurface && child.Children.Count == 0)
                 {
-                    double childZForClamp = -child.BranchIndex * BranchDepthSpacing;
+                    double childZForClamp = DepthOf(child);
                     var (uxChild, _) = UnitsPerPixelAt(new Point3D(0, childY, childZForClamp));
                     double minLeafWorld = uxChild * NodePixelThreshold;
                     if (childWidth < minLeafWorld) childWidth = minLeafWorld;
@@ -1953,7 +1955,7 @@ namespace Zylafaun.Views
                     childY -= (BoxHeight - childBoxH) / 2.0;
                 }
 
-                double childZ = -child.BranchIndex * BranchDepthSpacing;
+                double childZ = DepthOf(child);
                 ulong childAbsStart = absoluteStartFromRoot + child.Offset;
                 double childProportion = (double)child.Length / (double)_rootNode!.Length;
                 double childScaledAbsStart = (double)childAbsStart * timeScale * widthScale;
@@ -2196,6 +2198,11 @@ namespace Zylafaun.Views
                 Background = Brushes.White,
                 BorderBrush = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
+                // The plate must not be what the pointer stands on: every redraw of the tree
+                // replaces the plates, and WPF sends a press to the element the pointer last
+                // stood on, gone or not, so the second press of a double-click was lost (D19
+                // sixth amendment). A click on a plate is found by HitTestLabelNode.
+                IsHitTestVisible = false,
                 Width = pixelWidth,
                 Height = pixelHeight,
                 Child = new Viewbox
@@ -2561,13 +2568,23 @@ namespace Zylafaun.Views
         private static double DistanceShowingWholeBox(PerspectiveCamera pcam, double boxWidth) =>
             boxWidth / (1.6 * Math.Tan(pcam.FieldOfView * Math.PI / 360.0));
 
+        /// <summary>The farthest from a node that a double-click leaves the camera (D19 fifth
+        /// amendment): a box wider than the view is from here (the root, the Cantus, a voice)
+        /// runs off both sides of it, so that it too comes near.</summary>
+        internal const double FarthestDoubleClickDistance = 8.0;
+
+        /// <summary>How far from a box of this width a double-click brings the camera: where the
+        /// whole box is seen, but never nearer than 3 units and never farther than
+        /// <see cref="FarthestDoubleClickDistance"/>.</summary>
+        private static double DoubleClickDistance(PerspectiveCamera pcam, double boxWidth) =>
+            Math.Clamp(DistanceShowingWholeBox(pcam, boxWidth), 3.0, FarthestDoubleClickDistance);
+
         private async System.Threading.Tasks.Task AnimatePerpendicularDolly(PerspectiveCamera pcam, Point3D nodePos, double nodeWidth, Action? afterArrival)
         {
-            // Phase 1: glide to a pose in front of the node, looking at it: 3 units away, or as
-            // much farther as a wider box needs to be seen from end to end.
+            // Phase 1: glide to a pose in front of the node, looking at it.
             // Routed through the unified camera glide so node focus moves exactly
             // like the Perspective / Orthographic transitions — one motion primitive, no jump.
-            Point3D targetPos = nodePos + new Vector3D(0, 0, Math.Max(3.0, DistanceShowingWholeBox(pcam, nodeWidth)));
+            Point3D targetPos = nodePos + new Vector3D(0, 0, DoubleClickDistance(pcam, nodeWidth));
             await AnimateCameraTo(targetPos, nodePos, 420);
 
             afterArrival?.Invoke();
@@ -3953,9 +3970,15 @@ namespace Zylafaun.Views
         private static Point3D Lerp(Point3D a, Point3D b, double t) =>
             new Point3D(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t);
 
+        /// <summary>Where a test's own presses fall: Windows gives the place of the real pointer,
+        /// which a test must not move. Null in the program.</summary>
+        internal Point? PointerPlaceInTests { get; set; }
+
+        private Point PlaceInViewport(MouseEventArgs e) => PointerPlaceInTests ?? e.GetPosition(viewport);
+
         private void HandleMouseDown(object? sender, MouseButtonEventArgs e)
         {
-            var pos = e.GetPosition(viewport);
+            var pos = PlaceInViewport(e);
             if (!IsOverViewport(pos)) return;
 
             // Any button press starts a different camera gesture — the wheel
@@ -3973,12 +3996,13 @@ namespace Zylafaun.Views
             catch { }
 
             if (e.ChangedButton == MouseButton.Left && e.ClickCount >= 2
-                && HitTestNodeOrLabel(pos) is { } doubleClicked)
+                && NodeOfDoubleClickAt(pos) is { } doubleClicked)
             {
                 _ = DoubleClickNode(doubleClicked);
                 e.Handled = true;
                 return;
             }
+            _lastClickedNode = null;
             _lastPos = _downPos = pos;
             if (e.ChangedButton == MouseButton.Left) { _lmbDown = true; UpdateRotateViewIcon(); }
             else if (e.ChangedButton == MouseButton.Right) _rmbDown = true;
@@ -4013,7 +4037,7 @@ namespace Zylafaun.Views
 
         private void HandleMouseMove(object? sender, MouseEventArgs e)
         {
-            var pos = e.GetPosition(viewport);
+            var pos = PlaceInViewport(e);
 
             // Track whether the cursor is over the viewport bounds (Viewport3D has no
             // background, so its MouseEnter/Leave only fire over 3D geometry).
@@ -4137,7 +4161,7 @@ namespace Zylafaun.Views
 
         private void HandleMouseUp(object? sender, MouseButtonEventArgs e)
         {
-            var pos = e.GetPosition(viewport);
+            var pos = PlaceInViewport(e);
             bool overVp = IsOverViewport(pos);
 
             // Always end drag/button state regardless of cursor position
@@ -4189,7 +4213,7 @@ namespace Zylafaun.Views
 
             // Resolve the clicked node from box geometry, falling back to its label.
             // An isolated-out node is passed through (D492).
-            DeepStructureNode? hitNode = HitTestNodeOrLabel(pos);
+            DeepStructureNode? hitNode = _lastClickedNode = HitTestNodeOrLabel(pos);
 
             // Alt+click (D492): isolate the clicked node's branch, or, on the node
             // already isolated, on empty space or on a transparent node, show the
@@ -4213,6 +4237,7 @@ namespace Zylafaun.Views
             if (_selectedNode != null || _selectedNodes.Count > 0)
             {
                 _selectedNode = null;
+                _selectedNodeId = null;     // or the next redraw restores it by its Id
                 _selectedNodes.Clear();
                 UpdateSelectedNodeDisplay();
                 UpdateSelectionHighlighting();
@@ -4230,6 +4255,18 @@ namespace Zylafaun.Views
                 _ = AnimateReturnToInitialAsync(snap.pos, snap.look, snap.pivot);
             }
         }
+
+        /// <summary>The node the last left click fell on; null after one on empty space, or once
+        /// another button press has begun.</summary>
+        private DeepStructureNode? _lastClickedNode;
+
+        /// <summary>
+        /// The node a double-click is on: the one its first click fell on. The first click may be
+        /// turning the view to face the tree, and by the second the node can have moved out from
+        /// under a pointer that has not moved at all (D19 fifth amendment).
+        /// </summary>
+        internal DeepStructureNode? NodeOfDoubleClickAt(Point pos) =>
+            _lastClickedNode is { } first && _nodeCenter.ContainsKey(first) ? first : HitTestNodeOrLabel(pos);
 
         /// <summary>A right click, the same in every view: opens the menu of the node at
         /// <paramref name="pos"/>; false where there is none.</summary>

@@ -54,13 +54,34 @@ public class LassusStyleTests
             [all + "NoteLengthWeightsByPlace/1/2/Weight"] = 43,
             [all + "NoteLengthWeightsByPlace/3/1/Weight"] = 11,
             [all + "NoteLengthWeightsByPlace/3/2/Weight"] = 52,
+            [all + "CompleteTriadStrength"] = 3000,
             ["SonorityProfile/ThirdInLowestVoicePrice"] = 1500,
+            // Ruling C200 (2026-12-23): the techniques the scholars name.
+            [all + "VoiceCrossingPrice"] = 1500,
+            [all + "MinorTriadPrice"] = 700,
+            [all + "RootMovePrices/FallsAFifth"] = -150,
+            [all + "RootMovePrices/FallsAThird"] = 300,
+            [all + "RootMovePrices/RisesAThird"] = 450,
+            [all + "RootMovePrices/FallsAStep"] = 200,
+            [all + "RootMovePrices/RisesAStep"] = 150,
+            [all + "RootMovePrices/MovesATritone"] = 1000,
+            [all + "SeamRestRate"] = 0.2,
+            [all + "CadenceDegreeDrawnByMode"] = 1,
+            ["SonorityProfile/RootPositionTriadsByStepAsHeardRefused"] = 0,
+            ["CadenceProfile/SuspensionCadencesOnOtherDegrees"] = 1,
+            ["CadenceProfile/SuspensionAtThePhrygianClose"] = 1,
+            ["CadenceProfile/RisingVoiceClosesInItsOwnRange"] = 1,
+            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.85,
+            ["CadenceProfile/EvasionRate"] = 0.5,
+            ["CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare"] = 0.25,
+            ["CadenceProfile/QuaversAtTheResolutionShare"] = 0.65,
+            ["CadenceProfile/ClosingRepetitionShare"] = 0.4,
         };
         // By mode: Palestrina's value of the mode, shifted alike in every mode.
         foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
         {
             var palestrinas = ByLengthPitchTogetherWritingSettings.ShippedFor(mode);
-            foreach (var (voice, move, shift) in new[] { (1, 1, -25), (2, 1, -70), (3, 1, -70), (2, 4, 60), (3, 4, -70) })
+            foreach (var (voice, move, shift) in new[] { (1, 1, -25), (2, 1, -70), (3, 1, -70), (2, 4, 160), (3, 4, 20) })
                 fitted[$"ByLengthPitchTogether/{mode}/MovePricesByVoice/{voice}/{move}"] = palestrinas.MovePricesByVoice[voice - 1][move - 1] + shift;
             fitted[$"ByLengthPitchTogether/{mode}/HeldSuspensionPreference"] = Math.Round(0.4 * palestrinas.HeldSuspensionPreference);
         }
@@ -270,9 +291,11 @@ public class LassusStyleTests
             if (palestrinaChanged)
                 foreach (var (path, value) in ChangesOfPalestrina)
                     Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Palestrina, path, value));
-            var shipped = StyleLibrary.Current.ValuesOf(StyleLibrary.Palestrina).ToDictionary(v => v.Path, v => v.Shipped);
+            // Palestrina's value in force: where the test changed one that Lassus has of his own, his
+            // does not follow the change.
+            var inForce = StyleLibrary.Current.ValuesOf(StyleLibrary.Palestrina).ToDictionary(v => v.Path, v => v.Current);
             foreach (string path in FittedToLassus().Keys)
-                Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Lassus, path, shipped[path]));
+                Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Lassus, path, inForce[path]));
             foreach (long seed in seeds)   // seeds whose pieces are written in a few seconds (2026-12-22)
             {
                 var palestrina = Compose(Late, technique, seed);
@@ -322,7 +345,7 @@ public class LassusStyleTests
     /// <summary>A value given to Lassus is heard in his piece and not in Palestrina's.</summary>
     [Theory]
     [InlineData(WritingTechnique.ByLengthPitchTogether, "ByLengthPitchTogether/AllModes/IncompleteTriadPrice", 3000, new long[] { 1, 3, 4 })]
-    [InlineData(WritingTechnique.ByRhythmFigureFirst, "RuleWeightSettings/" + ModalRuleKeys.Suspension76, 100, new long[] { 5, 1, 3 })]
+    [InlineData(WritingTechnique.ByRhythmFigureFirst, "SonorityProfile/ThirdInLowestVoicePrice", 0, new long[] { 5, 1, 3 })]
     public void AValueGivenToLassusChangesHisPiece_AndNotPalestrinas(WritingTechnique technique, string path, double value, long[] seeds)
     {
         var planBefore = CounterpointPlanSettings.Current;
@@ -334,7 +357,11 @@ public class LassusStyleTests
                 if (changed) break;
                 var before = Compose(Late, technique, seed);
                 var lassusBefore = Compose(StyleLibrary.Lassus, technique, seed);
-                if (!before.Written || !lassusBefore.Written) continue;
+                if (!before.Written || !lassusBefore.Written)
+                {
+                    _output.WriteLine($"seed {seed}: Palestrina {(before.Written ? "written" : before.Piece)}; Lassus {(lassusBefore.Written ? "written" : lassusBefore.Piece)}");
+                    continue;
+                }
                 Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Lassus, path, value));
                 Assert.Equal(before.Piece, Compose(Late, technique, seed).Piece);
                 changed = Compose(StyleLibrary.Lassus, technique, seed).Piece != lassusBefore.Piece;

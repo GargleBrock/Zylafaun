@@ -32,6 +32,15 @@ namespace Zylafaun.Services.Midi
         }
 
         /// <summary>
+        /// The passing in force now: this computer's ranges, and the instruments whose MIDI out
+        /// port has an open device.
+        /// </summary>
+        public static OutOfRangeNotePassing ForOpenPorts()
+            => new(MidiNoteRanges.Load(),
+                channel => MidiChannelRouting.DestinationOf(channel) is { } to
+                    && MidiOutputService.Instance.IsPortOpen(to.PortIndex));
+
+        /// <summary>
         /// The sounding channel the note <paramref name="pitch"/> of a voice on
         /// <paramref name="soundingChannel"/> goes to over MIDI out. It is the voice's own when
         /// its instrument has the note, when no range is set for it, and when no instrument has

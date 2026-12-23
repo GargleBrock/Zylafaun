@@ -164,10 +164,12 @@ every value you left alone, and your own changes stay.
 
 ## The values fitted to Lassus
 
-These differ from Palestrina's as the program ships them. All but the last are
-in the writing technique "By length pitch together", so they act in agents that
-write by that technique; the last acts in both techniques. They are provisional:
-six Masses show Lassus's main habits, not his habits in each mode.
+These differ from Palestrina's as the program ships them. The first group is in
+the writing technique "By length pitch together" and acts in agents that write by
+that technique; the second group acts in both techniques. They are provisional:
+they were fitted to all of Lassus's pieces together, not mode by mode.
+
+In the writing technique:
 
 - **Move prices by voice:** the same note again is preferred more in every
   voice; the larger leap is preferred more in the lowest voice and less in the
@@ -180,11 +182,32 @@ six Masses show Lassus's main habits, not his habits in each mode.
   preference:** fewer suspensions.
 - **Note length weights by place:** fewer crotchets and more minims on the first
   and the third crotchet of the bar.
+- **Complete triad strength:** the voices generated last look ahead for complete
+  triads. For Palestrina it is 0.
+- **Voice crossing price:** the voices cross less often.
+- **Minor triad price:** more of the triads are major.
+- **Root move prices:** the harmony falls by a fifth more often, and moves by a
+  third less often.
+- **Seam rest rate:** the voices rest less often, so that all of them sound
+  together for longer.
+- **Cadence degree drawn by mode:** yes. A cadence inside the piece may stand on
+  the fifth, the fourth or another degree, at Lassus's own shares.
+
+In both techniques:
+
 - **Third in lowest voice price:** the root of a triad is in the lowest voice
   more often.
-
-Lassus writes complete triads far more often than the program does. No value
-brings the program to that rate.
+- **Root position triads by step as heard refused:** no. Three voices may move in
+  parallel triads by step where a crossing hides it.
+- **Suspension cadences on other degrees, Suspension at the Phrygian close, Rising
+  voice closes in its own range:** yes. More of the cadences have a suspension.
+- **Full cadence share on the final, Evasion rate, Lowest voice steps down under
+  the suspension share:** how often a cadence is full on the final, how often it
+  is evaded, and how often the lowest voice comes to it by step.
+- **Quavers at the resolution share:** two eighth notes before the resolution at
+  about a quarter of the suspension cadences.
+- **Closing repetition share:** the closing passage is sung again in about three
+  pieces of ten.
 
 ## Not yet in this window
 

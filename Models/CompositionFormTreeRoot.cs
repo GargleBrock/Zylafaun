@@ -35,8 +35,12 @@ namespace Zylafaun.Models
 
             // D571: every sheaf covers its whole span, at every level. The builder now
             // makes its trees so; a tree saved before that, with rests left bare between
-            // its phrases, is closed up here, so no composition opens with gaps.
-            RootNode.CloseGapsBetweenChildren();
+            // its phrases, is closed up here, so no composition opens with gaps. A tree whose
+            // voices' phrases stand on the sections of the Cantus was made closed, and is left
+            // as it is: a phrase whose last note is held past its section ends after it, and
+            // the voice's next phrase starts there (D597 first amendment).
+            if (!RootNode.Children.Exists(c => c.Voices is not null))
+                RootNode.CloseGapsBetweenChildren();
 
             // The tree builder does not link Parent/sibling pointers or distances; the
             // Navigator relies on both. Do it once here, up front, mirroring the chant

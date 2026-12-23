@@ -1,0 +1,21 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.StyleChangeMarkerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+        xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+        Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+        DialogTitle="Style"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <!--
+        The value editor for a style-change marker (D599 first amendment): the composition's
+        styles. The chrome's green check stores the choice; the red X leaves the marker unchanged.
+    -->
+    <StackPanel Orientation="Horizontal" Margin="6,4,6,6">
+        <TextBlock Text="Style" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <controls:DropList x:Name="StyleList" Height="22"
+                           ToolTip="The style from this point to the next change of style."/>
+    </StackPanel>
+</dialogs:DialogLiteWindow>

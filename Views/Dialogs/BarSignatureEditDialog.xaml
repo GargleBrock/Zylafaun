@@ -18,7 +18,8 @@
         opened by a click on a staff in the signatures window. At the top, the clef (label and
         drop list), then on black the staff that was clicked, redrawn as the choices change
         (and, while "Before the clicked note" is chosen, the measure itself on this channel,
-        whose notes can be clicked). Below: the meter as a drop list of all our meters, with
+        whose notes can be clicked). Below: with two or more styles in the composition, the style
+        with its switches, Start and End (D599 first amendment); the meter as a drop list of all our meters, with
         its switch To the next change / This measure only and the Start and End measures it
         is written over (third amendment); the key as three joined drop lists — letter,
         accidental, mode — with its own switch, Start and End (eleventh amendment) and, under
@@ -56,7 +57,7 @@
                                                         PreviewMouseWheel="MeasureStaff_PreviewMouseWheel"
                                                         MouseLeftButtonUp="MeasureStaff_MouseLeftButtonUp"
                                                         help:HelpCard.Title="The measure"
-                                                        help:HelpCard.Text="This measure on this channel. Click a note: the key change will stand before it, and the note is outlined in teal."/>
+                                                        help:HelpCard.Text="This measure on this channel. Click a note: a change of key or style set to Before the clicked note begins there."/>
                             <Canvas x:Name="MeasureOverlay" IsHitTestVisible="False"/>
                         </Grid>
                     </StackPanel>
@@ -75,17 +76,76 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
+                <!-- Style (D599 first amendment, "Styles can be changed at any point in the score, just as
+                     time signatures and key signatures can"): the topmost line, as in the Sketch; shown only
+                     when the composition has two or more styles. Its switches work as the key's. -->
+                <TextBlock x:Name="StyleLabel" Grid.Row="0" Grid.Column="0" Text="Style" Foreground="#D4D4D4"
+                           VerticalAlignment="Center" Margin="0,0,10,6"/>
+                <controls:DropList x:Name="StyleList" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" Margin="0,0,0,6"
+                                   Height="22" FontSize="11"
+                                   SelectionChanged="StyleList_SelectionChanged"
+                                   help:HelpCard.Title="Style"
+                                   help:HelpCard.Text="The style the music stands in here: one of those defined in Composition Initialization."/>
+                <StackPanel x:Name="StyleSpan" Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button x:Name="StyleScopeToggle" Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="To the next change"
+                            controls:WidestLabelWidth.SecondLabel="This measure only"
+                            Content="To the next change"
+                            Height="22" FontSize="11" Margin="8,0,0,0"
+                            Click="StyleScopeToggle_Click"
+                            help:HelpCard.Title="To the next change / This measure only"
+                            help:HelpCard.Text="**To the next change**&#10;  The style lasts until the staff's style changes again.&#10;**This measure only**&#10;  Start and End are both this measure."/>
+                    <TextBlock Text="Start" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="12,0,6,0"/>
+                    <TextBox x:Name="StyleStartBox" Width="36" Height="22" FontSize="11"
+                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                             Background="Black" Foreground="#D4D4D4" CaretBrush="#D4D4D4"
+                             BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+                             TextChanged="StyleSpanBox_TextChanged"
+                             help:HelpCard.Title="Start"
+                             help:HelpCard.Text="The number of the measure where the style begins. With Before the clicked note it is always this measure."/>
+                    <TextBlock Text="End" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                    <TextBox x:Name="StyleEndBox" Width="36" Height="22" FontSize="11"
+                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                             Background="Black" Foreground="#D4D4D4" CaretBrush="#D4D4D4"
+                             BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
+                             TextChanged="StyleSpanBox_TextChanged"
+                             help:HelpCard.Title="End"
+                             help:HelpCard.Text="The number of the last measure in the style. Changes of style from Start to End are replaced; the measures after End keep their style."/>
+                </StackPanel>
+                <StackPanel x:Name="StyleSwitches" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button x:Name="StyleStavesToggle" Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="This staff"
+                            controls:WidestLabelWidth.SecondLabel="All staves"
+                            Content="This staff"
+                            Height="22" FontSize="11"
+                            Click="StyleStavesToggle_Click"
+                            ToolTip="The style goes on this staff only, or on all staves."/>
+                    <Button x:Name="StyleAtToggle" Style="{StaticResource SplitBorderToggleButton}"
+                            controls:SplitBorderToggle.State="Initial"
+                            controls:WidestLabelWidth.FirstLabel="Start of the measure"
+                            controls:WidestLabelWidth.SecondLabel="Before the clicked note"
+                            Content="Start of the measure"
+                            Height="22" FontSize="11" Margin="8,0,0,0"
+                            Click="StyleAtToggle_Click"
+                            help:HelpCard.Title="Start of the measure / Before the clicked note"
+                            help:HelpCard.Text="**Start of the measure**&#10;  The style begins with the measure.&#10;**Before the clicked note**&#10;  Click a note in the measure shown under the staff: the style begins just before it, on all staves at that same moment."/>
+                </StackPanel>
+
                 <!-- Meter: the drop list, its switch, and the measures it is written over. -->
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Meter" Foreground="#D4D4D4"
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Meter" Foreground="#D4D4D4"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <controls:DropList x:Name="MeterList" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" Margin="0,0,0,8"
+                <controls:DropList x:Name="MeterList" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" Margin="0,0,0,8"
                                    Width="62" Height="22" FontSize="11"
                                    SelectionChanged="MeterList_SelectionChanged"
                                    help:HelpCard.Title="Meter"
                                    help:HelpCard.Text="All our meters: the meter library's, and the composition's own. The pick sets the time signature, with its accents, for every staff — one time signature serves all staves — over the measures from Start to End."/>
-                <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,8">
+                <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,8">
                     <Button x:Name="ScopeToggle" Style="{StaticResource SplitBorderToggleButton}"
                             controls:SplitBorderToggle.State="Initial"
                             controls:WidestLabelWidth.FirstLabel="To the next change"
@@ -114,9 +174,9 @@
                 </StackPanel>
 
                 <!-- Key: three joined drop lists — letter, accidental, mode. -->
-                <TextBlock x:Name="KeyLabel" Grid.Row="1" Grid.Column="0" Text="Key" Foreground="#D4D4D4"
+                <TextBlock x:Name="KeyLabel" Grid.Row="3" Grid.Column="0" Text="Key" Foreground="#D4D4D4"
                            VerticalAlignment="Center" Margin="0,0,10,6"/>
-                <StackPanel x:Name="KeyLists" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,6">
+                <StackPanel x:Name="KeyLists" Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,6">
                     <controls:LeftEndDropList x:Name="LetterList" Width="16" Height="22" FontSize="11"
                                               SelectionChanged="KeyList_SelectionChanged"
                                               help:HelpCard.Title="Key letter"
@@ -133,7 +193,7 @@
                                                help:HelpCard.Text="Major, Minor, or a mode: Dorian, Phrygian, Lydian, Mixolydian, Aeolian or Ionian, each also in its plagal form (Hypo-). A mode goes on every staff, and the Notation shows it as its letter."/>
                 </StackPanel>
                 <!-- The key's own switch, Start and End, as the meter's (D399 eleventh amendment). -->
-                <StackPanel x:Name="KeySpan" Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,6">
+                <StackPanel x:Name="KeySpan" Grid.Row="3" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,6">
                     <Button x:Name="KeyScopeToggle" Style="{StaticResource SplitBorderToggleButton}"
                             controls:SplitBorderToggle.State="Initial"
                             controls:WidestLabelWidth.FirstLabel="To the next change"
@@ -162,7 +222,7 @@
                 </StackPanel>
 
                 <!-- The key's other two switches. -->
-                <StackPanel x:Name="KeySwitches" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                <StackPanel x:Name="KeySwitches" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
                     <Button x:Name="StavesToggle" Style="{StaticResource SplitBorderToggleButton}"
                             controls:SplitBorderToggle.State="Initial"
                             controls:WidestLabelWidth.FirstLabel="This staff"

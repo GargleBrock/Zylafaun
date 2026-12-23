@@ -36,13 +36,16 @@ namespace Zylafaun.Models.Attributes
     /// <param name="Span">The stretch of the score it holds over, in chronons; null = all of it.</param>
     /// <param name="IsKeySignature">True for a key signature set in the Sketch, which the store
     /// carries as a Mode attribute (D476 first amendment: the mode is given there).</param>
+    /// <param name="Channels">The voices it holds for, by channel index; null = all of them. An
+    /// idiom assigned in the Sketch to some voices only reaches those (D599).</param>
     public sealed record StoredAttribute(
         ZyAttribute Attribute,
         SymbolSource Source,
         AttributePlace Place,
         ChrononSpan? Span,
         bool IsKeySignature,
-        DateTimeOffset PublishedAt)
+        DateTimeOffset PublishedAt,
+        IReadOnlyList<int>? Channels = null)
     {
         /// <summary>The entry in words: "'Mode' on section 'A'", "D Dorian, the key signature of section 'A'".</summary>
         public string InWords => IsKeySignature
@@ -52,6 +55,11 @@ namespace Zylafaun.Models.Attributes
         /// <summary>True when the entry holds over some part of <paramref name="span"/>.</summary>
         public bool HoldsOverPartOf(ChrononSpan span) =>
             Span is not { } own || (own.Start < span.Start + span.Duration && span.Start < own.Start + own.Duration);
+
+        /// <summary>True when the entry holds for at least one of <paramref name="channels"/>
+        /// (null = every voice).</summary>
+        public bool HoldsForAnyOf(IReadOnlyCollection<int>? channels) =>
+            Channels is null || channels is null || Channels.Any(channels.Contains);
     }
 
     /// <summary>A process that recognized an attribute and did not use it, and why.</summary>
@@ -105,17 +113,20 @@ namespace Zylafaun.Models.Attributes
         /// </summary>
         /// <param name="place">Null = the composition.</param>
         /// <param name="span">Null = the whole composition.</param>
+        /// <param name="channels">Null = every voice.</param>
         public bool Publish(ZyAttribute attribute, SymbolSource source, AttributePlace? place = null,
-            ChrononSpan? span = null, bool isKeySignature = false, DateTimeOffset? publishedAt = null)
+            ChrononSpan? span = null, bool isKeySignature = false, DateTimeOffset? publishedAt = null,
+            IReadOnlyList<int>? channels = null)
         {
             ArgumentNullException.ThrowIfNull(attribute);
             place ??= AttributePlace.Composition;
-            var entry = new StoredAttribute(attribute, source, place, span, isKeySignature, publishedAt ?? DateTimeOffset.Now);
+            var entry = new StoredAttribute(attribute, source, place, span, isKeySignature, publishedAt ?? DateTimeOffset.Now, channels);
             if (attribute.PrimarySymbol != ZySymbol.Undefined)
             {
                 var standing = _entries.FirstOrDefault(e => e.Place.Id == place.Id
                     && e.Attribute.PrimarySymbol == attribute.PrimarySymbol
-                    && (e.Span is not { } s || entry.HoldsOverPartOf(s)));
+                    && (e.Span is not { } s || entry.HoldsOverPartOf(s))
+                    && entry.HoldsForAnyOf(e.Channels));
                 if (standing is not null)
                 {
                     _refusals.Add($"{entry.InWords} is not on the blackboard: {standing.InWords} has the same sememe "

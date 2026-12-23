@@ -6,8 +6,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
     // ─────────────────────────────────────────────────────────────────────────
     // Lassus's style values (ruling C155 tenth amendment, 2026-12-22).
     //
-    // ONE value here is fitted to Lassus, provisionally: the price of the third in
-    // the lowest voice (Sonority). Every other is a COPY of Palestrina's. The
+    // Fitted to Lassus so far: the price of the third in the lowest voice and the rule on
+    // parallel triads (Sonority), and the cadence values of ruling C200 (Cadence).
+    // Every other is a COPY of Palestrina's. The
     // copies are objects of their own, and the tables that Palestrina's cadence
     // profile leaves unstated are written out, so that a value measured on Lassus
     // can replace its copy here and Palestrina's stands untouched.
@@ -35,6 +36,26 @@ namespace Zylafaun.Services.Generators.Counterpoint
             LastBassWaysAeolian = PalestrinaLastBassWays.Aeolian with { },
             LastBassWaysIonian = PalestrinaLastBassWays.Ionian with { },
             LastCloseProcedures = PalestrinaLastCloseProcedures.ByMode.Select(line => line with { }).ToArray(),
+
+            // Ruling C200 (2026-12-23), on his four-voice Masses and motets. Suspension
+            // cadences in 100 semibreves: his 5.9; the program's before 2.1, almost all of them
+            // on the final; now 4.9.
+            SuspensionCadencesOnOtherDegrees = true,
+            SuspensionAtThePhrygianClose = true,
+            RisingVoiceClosesInItsOwnRange = true,
+            // On the final 46% of them; at 1.0 the program's stood there 60%, now 55%.
+            FullCadenceShareOnTheFinal = 0.85,
+            // Two of three of his cadences are evaded (67%; the program's before 78, now 62).
+            EvasionRate = 0.5,
+            // The lowest voice falls a fifth or rises a fourth at 65% of them (Palestrina's
+            // 28); at 0 the program's did so at 85%, now at 68%.
+            LowestVoiceStepsDownUnderTheSuspensionShare = 0.25,
+            // At 29% of them the dissonance lasts a crotchet, nearly always with two quavers
+            // before the resolution (Palestrina 4.5%). At 1.0 the program reached 42%, now
+            // 24%: the other voices do not always stand still for it.
+            QuaversAtTheResolutionShare = 0.65,
+            // 8 of his 21 four-voice motets and songs repeat a passage in their second half.
+            ClosingRepetitionShare = 0.4,
         };
         public static SonorityProfile Sonority { get; } = PalestrinaCorpusProfiles.Sonority with
         {
@@ -46,6 +67,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // further. By the first technique (ByRhythmFigureFirst) 70.7 → 75.5, and as
             // many pieces were finished.
             ThirdInLowestVoicePrice = 1500,
+
+            // Ruling C200 (2026-12-23): three voices of his may move in parallel triads by
+            // step, root lowest among them, where a crossing of the voices hides it (his four
+            // voices 0.2 times in 100 semibreves, his five 1.4; Palestrina 0.3 and 0.5). The rule
+            // stays in force for Palestrina.
+            RootPositionTriadsByStepAsHeardRefused = false,
         };
         public static TextureProfile Texture { get; } = PalestrinaCorpusProfiles.Texture with { };
         public static ImitationProfile Imitation { get; } = PalestrinaCorpusProfiles.Imitation with

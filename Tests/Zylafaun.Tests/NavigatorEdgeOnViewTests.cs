@@ -18,13 +18,13 @@ namespace Zylafaun.Tests
     /// </summary>
     public class NavigatorEdgeOnViewTests
     {
-        // root ─┬─ given side (branch −1) ── phrases G1, G2
-        //       └─ free voice (branch +1) ── phrases F1, F2
+        // root ─┬─ given side (branch −1) ── phrases G1, G2 …
+        //       └─ free voice (branch +1) ── phrases F1, F2 …
         private sealed class TwoVoiceTree : INavigableTreeRoot
         {
             public DeepStructureNode Root;
 
-            public TwoVoiceTree()
+            public TwoVoiceTree(int phrasesInAVoice)
             {
                 static DeepStructureNode Node(string name, ulong offset, ulong length, int depth, int branch, params DeepStructureNode[] children)
                 {
@@ -32,9 +32,13 @@ namespace Zylafaun.Tests
                     n.Children.AddRange(children);
                     return n;
                 }
-                var given = Node("Given", 0, 3840, 1, -1, Node("G1", 0, 1920, 2, -1), Node("G2", 1920, 1920, 2, -1));
-                var free = Node("Free", 0, 3840, 1, 1, Node("F1", 0, 1920, 2, 1), Node("F2", 1920, 1920, 2, 1));
-                Root = Node("Root", 0, 3840, 0, 0, given, free);
+                const ulong length = 3840;
+                ulong phrase = length / (ulong)phrasesInAVoice;
+                DeepStructureNode[] Phrases(string letter, int branch) => Enumerable.Range(0, phrasesInAVoice)
+                    .Select(i => Node($"{letter}{i + 1}", (ulong)i * phrase, phrase, 2, branch)).ToArray();
+                var given = Node("Given", 0, length, 1, -1, Phrases("G", -1));
+                var free = Node("Free", 0, length, 1, 1, Phrases("F", 1));
+                Root = Node("Root", 0, length, 0, 0, given, free);
                 Root.BuildNavigationLinks();
             }
 
@@ -127,14 +131,6 @@ namespace Zylafaun.Tests
                 Assert.Null(navigator.LastNodeMenu);
                 Assert.True(FromTheMiddle(navigator, node) < 1.0, $"{FromTheMiddle(navigator, node)} pixels from the middle");
                 Assert.Equal(view == "edge-on", navigator.viewport.Camera is OrthographicCamera);
-                // The whole box is in the view, not only its middle.
-                var box = navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, node)).Bounds;
-                foreach (double x in new[] { box.X, box.X + box.SizeX })
-                {
-                    var end = navigator.modelContainer.TransformToAncestor(navigator.viewport)
-                        .Transform(new Point3D(x, box.Y + box.SizeY / 2, box.Z + box.SizeZ));
-                    Assert.InRange(end.X, 0, navigator.viewport.ActualWidth);
-                }
                 WritePictureWhenAsked(navigator, "double-clicked " + view);
 
                 // A click on empty space goes back: to the same view, or, from a turned one, to
@@ -160,6 +156,98 @@ namespace Zylafaun.Tests
             });
         }
 
+        /// <summary>
+        /// D19 fifth amendment (his report 2026-12-23: "Double Clicking on a node, it no longer
+        /// brings it forward"): a box wider than the view (the root, a voice) comes near too, its
+        /// ends out of view.
+        /// </summary>
+        [Fact]
+        public void A_double_click_brings_a_wide_box_near()
+        {
+            InNavigator(navigator =>
+            {
+                foreach (var name in new[] { "Root", "Free" })
+                {
+                    var node = navigator.RenderedBoxes().Select(b => b.Node).Single(n => n.Name == name);
+                    double farAway = FromTheCamera(navigator, node);
+                    Assert.True(farAway > 5 * DeepStructureControl.FarthestDoubleClickDistance, $"{name} stood only {farAway} away before");
+
+                    var arrival = navigator.DoubleClickNode(node);
+                    PumpUntil(() => arrival.IsCompleted);
+                    arrival.GetAwaiter().GetResult();
+
+                    Assert.Equal(DeepStructureControl.FarthestDoubleClickDistance, FromTheCamera(navigator, node), 6);
+                    Assert.True(FromTheMiddle(navigator, node) < 1.0);
+                    WritePictureWhenAsked(navigator, "double-clicked wide " + name);
+
+                    // Back to the whole tree.
+                    navigator.LeftClickAt(new Point(5, 5));
+                    PumpUntil(() => Math.Abs(FromTheCamera(navigator, node) - farAway) < 1e-6);
+                }
+            });
+        }
+
+        /// <summary>D19 fourth amendment: a box that is near enough when it is seen whole is seen whole.</summary>
+        [Fact]
+        public void A_double_click_shows_a_narrow_box_whole()
+        {
+            InNavigator(navigator =>
+            {
+                var node = navigator.RenderedBoxes().Select(b => b.Node).Single(n => n.Name == "F7");
+                var arrival = navigator.DoubleClickNode(node);
+                PumpUntil(() => arrival.IsCompleted);
+                arrival.GetAwaiter().GetResult();
+
+                Assert.True(FromTheMiddle(navigator, node) < 1.0);
+                Assert.InRange(FromTheCamera(navigator, node), 3.0, DeepStructureControl.FarthestDoubleClickDistance);
+                var box = navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, node)).Bounds;
+                foreach (double x in new[] { box.X, box.X + box.SizeX })
+                {
+                    var end = navigator.modelContainer.TransformToAncestor(navigator.viewport)
+                        .Transform(new Point3D(x, box.Y + box.SizeY / 2, box.Z + box.SizeZ));
+                    Assert.InRange(end.X, 0, navigator.viewport.ActualWidth);
+                }
+                WritePictureWhenAsked(navigator, "double-clicked narrow");
+            }, phrasesInAVoice: 18);
+        }
+
+        /// <summary>
+        /// D19 fifth amendment: in a turned view the first click of a double-click begins to turn
+        /// the tree to face the camera, and by the second click the node can have left the pointer.
+        /// The double-click is still on the node the first click fell on.
+        /// </summary>
+        [Fact]
+        public void A_double_click_is_on_the_node_its_first_click_fell_on()
+        {
+            InNavigator(navigator =>
+            {
+                navigator.RotateViewBy(160, 50);
+                Pump();
+                navigator.UpdateLayout();
+                var node = navigator.RenderedBoxes().Select(b => b.Node).Single(n => n.Name == "Root");
+                var box = navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, node)).Bounds;
+                var place = navigator.modelContainer.TransformToAncestor(navigator.viewport)
+                    .Transform(new Point3D(box.X + box.SizeX * 0.25, box.Y + box.SizeY / 2, box.Z + box.SizeZ / 2));
+                Assert.Same(node, navigator.HitTestNodeOrLabel(place));
+
+                navigator.LeftClickAt(place);
+                PumpUntil(() => !ReferenceEquals(node, navigator.HitTestNodeOrLabel(place)));
+                Assert.Same(node, navigator.NodeOfDoubleClickAt(place));
+
+                // A first click on empty space chooses nothing for the second.
+                var emptyCorner = new Point(5, 5);
+                navigator.LeftClickAt(emptyCorner);
+                Assert.Null(navigator.NodeOfDoubleClickAt(emptyCorner));
+            });
+        }
+
+        private static double FromTheCamera(DeepStructureControl navigator, DeepStructureNode node)
+        {
+            var b = navigator.RenderedBoxes().Single(x => ReferenceEquals(x.Node, node)).Bounds;
+            var middle = new Point3D(b.X + b.SizeX / 2, b.Y + b.SizeY / 2, b.Z + b.SizeZ / 2);
+            return (((ProjectionCamera)navigator.viewport.Camera).Position - middle).Length;
+        }
+
         private static Point OnScreen(DeepStructureControl navigator, DeepStructureNode node)
         {
             navigator.UpdateLayout();
@@ -177,7 +265,7 @@ namespace Zylafaun.Tests
             PumpUntil(() => navigator.viewport.Camera is OrthographicCamera);
         }
 
-        private static void InNavigator(Action<DeepStructureControl> body)
+        private static void InNavigator(Action<DeepStructureControl> body, int phrasesInAVoice = 2)
         {
             Exception? error = null;
             var t = new Thread(() =>
@@ -197,7 +285,7 @@ namespace Zylafaun.Tests
                     try
                     {
                         Pump();
-                        navigator.TreeRoot = new TwoVoiceTree();
+                        navigator.TreeRoot = new TwoVoiceTree(phrasesInAVoice);
                         Pump();
                         body(navigator);
                     }

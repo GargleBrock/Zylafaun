@@ -2700,7 +2700,7 @@ namespace Zylafaun.Views
                 if (comp?.SketchForm == null) return;
                 // D487 fifth amendment: the time signatures and tempos first, before the keys' own
                 // reading is recorded.
-                sketchView.ReadTimesAndTemposFromScore();
+                sketchView.ReadTimesTemposAndStylesFromScore();
                 try
                 {
                     if (!Services.Editing.SketchKeyMirror.FromScore(comp, out var said))
@@ -3598,6 +3598,13 @@ namespace Zylafaun.Views
             catch (Exception ex)
             {
                 TraceLogger.LogInspectorEvent("Sketch", "Reconciling the Sketch's time signatures and tempos with the score failed: " + ex.Message);
+            }
+
+            // D599 first amendment: the Sketch's levels read their styles from the score.
+            try { Services.Editing.SketchStyleMirror.FromScore(comp); }
+            catch (Exception ex)
+            {
+                TraceLogger.LogInspectorEvent("Sketch", "Reading the Sketch's styles from the score failed: " + ex.Message);
             }
 
             _currentFilePath = filePath;

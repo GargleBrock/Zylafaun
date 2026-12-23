@@ -112,6 +112,8 @@ namespace Zylafaun.Services.Editing
     /// outer bar lines, undone at the deletion, is not brought back, and the result says so.</item>
     /// <item>The tempo line follows its bars (D487 fifth amendment, <see cref="TempoLine.Follow"/>):
     /// a moved leaf's tempos move with it; a new bar holds the tempo before it.</item>
+    /// <item>So do the styles (D599 first amendment, <see cref="StyleChanges.Follow"/>): a bar keeps
+    /// the style each staff had in it; a new leaf's bar takes the style the sketch gives the leaf.</item>
     /// <item>A bar naming no leaf in a divided composition — made by a push, a re-bar, a paste
     /// past the end — belongs to the leaf of the bar before it.</item>
     /// <item>Going back (the Sketch's Ctrl+Z, its Cancel): a leaf whose members are taken away
@@ -302,6 +304,7 @@ namespace Zylafaun.Services.Editing
 
             var before = composition.Measures.ToList();
             var tempoLine = TempoLine.Take(composition);
+            var stylesStood = StyleChanges.Take(composition);
             var inScore = new HashSet<Measure>(before, ReferenceEqualityComparer.Instance);
 
             // The bars of deleted leaves, kept for the leaves' return.
@@ -391,6 +394,7 @@ namespace Zylafaun.Services.Editing
 
             composition.RestoreMeasureList(final);
             TempoLine.Follow(composition, tempoLine);
+            StyleChanges.Follow(composition, stylesStood, form);
             return new SketchLeafBarsResult(plan.Gone.Count + dropped, added, reassigned, reordered,
                 restored, restoredLeaves,
                 lostInto.Select(m => m.MeasureNumber).ToList(),
