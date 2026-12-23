@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using Zylafaun.Models;
@@ -44,6 +45,37 @@ namespace Zylafaun.Services.Composing
             // D508 third and fourth amendments: what the engine used, written out from
             // the node's named fields — the plan on the Cantus, each section's line on the
             // section too (D597), a voice's own part on its phrase node.
+            // Tenth amendment: the mode on the root; on the Cantus, above the plan, the order the
+            // voices were composed in and the preferences of the top, the inner and the bottom
+            // voices; on a voice's own node, its range and its place.
+            if (node.PieceMode is { } mode)
+            {
+                text.AppendLine();
+                text.AppendLine($"Mode: {mode.Mode}, final {mode.Final}");
+            }
+            if (node.VoicesInTheOrderComposed is { Count: > 0 } order)
+            {
+                text.AppendLine();
+                text.AppendLine("The order the voices were composed in:");
+                for (int i = 0; i < order.Count; i++)
+                    text.AppendLine($"  {i + 1}. {NamesOf(root, order[i])}{(order[i].Count > 1 ? ", together" : "")}");
+            }
+            if (node.VoicePreferences is { Count: > 0 } preferences)
+                foreach (var set in preferences)
+                {
+                    text.AppendLine();
+                    text.AppendLine($"Preferences for {VoicesIn(set.Place)}:");
+                    text.AppendLine($"  Note lengths, as multiples of the usual share: {LengthsOf(set)}");
+                    text.AppendLine($"  Moves by price, the most preferred first: {MovesOf(set)}");
+                }
+            if (node.VoiceRangeAndPlace is { } own)
+            {
+                text.AppendLine();
+                text.AppendLine($"Range: {PitchName(own.LowestPitch)} to {PitchName(own.HighestPitch)}");
+                text.AppendLine($"Place: {PlaceOf(root, own)}");
+                if (CantusTrunk.Of(root)?.VoicePreferences is { Count: > 0 })
+                    text.AppendLine($"Composed by the Cantus's preferences for {VoicesIn(own.Place)}");
+            }
             if (node.PlanSections is { Count: > 0 } plan)
             {
                 text.AppendLine();
@@ -62,18 +94,70 @@ namespace Zylafaun.Services.Composing
             {
                 text.AppendLine();
                 text.AppendLine($"Made from section {part.Section} of the Cantus");
-                text.AppendLine(part.EntersWithSubject
-                    ? "Enters with the subject"
-                      + (part.EntryStart is ulong at ? $" at {Place(at)}" : "")
-                      + (part.EntryIntervalSemitones is int by ? $", {IntervalName(by)} the first statement" : "")
-                    : "Free in this phrase: no entry with the subject was planned for this voice");
-                text.AppendLine(part.PartInClose is { } close
-                    ? $"Part in the close: {close}" : "Part in the close: none planned");
-                if (part.EntryDropped) text.AppendLine("The search dropped the planned entry");
-                if (part.CloseDropped) text.AppendLine("The search dropped the planned close");
+                string entry = (part.EntryStart is ulong at ? $" at {Place(at)}" : "")
+                    + (part.EntryIntervalSemitones is int by ? $", {IntervalName(by)} the first statement" : "");
+                // D508 seventh amendment: an entry or a close that was given up says so on its
+                // own line. Eighth amendment: so does one written with some of its planned notes
+                // not at their planned pitch.
+                text.AppendLine(!part.EntersWithSubject
+                    ? "Free in this phrase: no entry with the subject was planned for this voice"
+                    : part.EntryDropped
+                        ? $"An entry with the subject was planned{entry}; it was given up, and the voice is free there"
+                        : part.EntryNotAllAtPlannedPitch
+                            ? $"Enters with the subject{entry}; some of its planned notes were not written at their planned pitch"
+                            : $"Enters with the subject{entry}");
+                int planned = part.CloseNotesPlanned, written = part.CloseNotesAtPlannedPitch;
+                text.AppendLine(part.PartInClose is not { } close ? "Part in the close: none planned"
+                    : planned > 0 && written == 0
+                        ? $"Part in the close: {close} was planned; none of its notes was written"
+                        : written < planned
+                            ? $"Part in the close: {close}; {written} of its {planned} planned notes "
+                              + (written == 1 ? "was written at its planned pitch" : "were written at their planned pitch")
+                            : $"Part in the close: {close}");
             }
             return text.ToString().TrimEnd();
         }
+
+        /// <summary>"the top voice", "the inner voices", "the bottom voice".</summary>
+        private static string VoicesIn(VoicePlace place) => place switch
+        {
+            VoicePlace.Top => "the top voice",
+            VoicePlace.Bottom => "the bottom voice",
+            _ => "the inner voices",
+        };
+
+        /// <summary>The names of the voices standing on the branches <paramref name="branches"/>,
+        /// as the branches are named now: "Alto and Tenor".</summary>
+        private static string NamesOf(DeepStructureNode root, IReadOnlyList<int> branches)
+        {
+            var names = branches.Select(b => CantusTrunk.VoicesOf(root).FirstOrDefault(v => v.BranchIndex == b)?.Name
+                                             ?? $"Branch {b}").ToList();
+            return names.Count < 2 ? string.Concat(names) : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
+        }
+
+        /// <summary>A voice's place in words: "the top voice", "the bottom voice", or for one
+        /// between them "an inner voice, just above the Tenor" (the next composed voice below it).</summary>
+        private static string PlaceOf(DeepStructureNode root, VoiceRangeAndPlaceRecord own)
+        {
+            if (own.Place != VoicePlace.Inner) return VoicesIn(own.Place);
+            var below = CantusTrunk.VoicesOf(root)
+                .FirstOrDefault(v => v.VoiceRangeAndPlace?.NumberFromTheTop == own.NumberFromTheTop + 1);
+            return "an inner voice" + (below is null ? "" : $", just above the {below.Name}")
+                   + $", number {own.NumberFromTheTop} from the top";
+        }
+
+        /// <summary>Each note length with its factor, the largest first: "crotchet 3.12, minim 0.83".</summary>
+        private static string LengthsOf(VoicePreferencesRecord set) => string.Join(", ", new (string Length, double Factor)[]
+            {
+                ("crotchet", set.CrotchetFactor), ("minim", set.MinimFactor), ("dotted minim", set.DottedMinimFactor),
+                ("semibreve", set.SemibreveFactor), ("dotted semibreve", set.DottedSemibreveFactor), ("breve", set.BreveFactor),
+            }.OrderByDescending(l => l.Factor).Select(l => $"{l.Length} {l.Factor.ToString("0.##", CultureInfo.InvariantCulture)}"));
+
+        /// <summary>Each kind of move with its price, the lowest first: "step −200, third −150".</summary>
+        private static string MovesOf(VoicePreferencesRecord set) => string.Join(", ", new (string Move, double Price)[]
+            {
+                ("same note", set.SameNotePrice), ("step", set.StepPrice), ("third", set.ThirdPrice), ("larger leap", set.LargerLeapPrice),
+            }.OrderBy(m => m.Price).Select(m => $"{m.Move} {m.Price.ToString("0.##", CultureInfo.InvariantCulture)}"));
 
         /// <summary>One section of the plan in words: where it stands, where its subject came
         /// from, what it closes on.</summary>

@@ -394,8 +394,11 @@ namespace Zylafaun.Services.Composing
                     assembled.Composition.DeclareKey(declared.KeyNote, declared.ModeName);
                     // D408 ninth amendment (his "yes, put it on every staff", 2026-12-12): the
                     // mode stands on every staff at bar 1, so the Notation draws its letter.
-                    GeneratedPieceMode.PutOnEveryStaff(assembled.Composition,
-                        GeneratedPieceMode.SignatureFor(request.Mode, cf, declared));
+                    var signature = GeneratedPieceMode.SignatureFor(request.Mode, cf, declared);
+                    GeneratedPieceMode.PutOnEveryStaff(assembled.Composition, signature);
+                    // D508 tenth amendment: the piece's tree holds its mode too, on the root.
+                    GenerationRecordWriter.RecordMode(piece.StructureTree,
+                        signature?.FullName ?? declared.ModeName, signature?.Key.TonicName ?? declared.KeyNote);
                 }
 
                 // Name the realization so the log shows WHICH caller ran (florid

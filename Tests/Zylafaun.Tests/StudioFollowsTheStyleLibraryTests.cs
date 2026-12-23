@@ -83,7 +83,7 @@ namespace Zylafaun.Tests
         /// C155 ninth amendment (2026-12-12, his "Counterpoint Agent Studio still has this
         /// substyle field. Fix that."): the Studio has no Substyle list. Its Style list
         /// holds styles and style categories; Late Renaissance polyphony is a category
-        /// whose list holds Palestrina, and Byrd and Lassus greyed; the style picked there
+        /// whose list holds Palestrina, Lassus (C155 tenth amendment), and Byrd greyed; the style picked there
         /// is what the Style box shows, the Configure Style bar names and the Style Library
         /// button opens, while the agent is composed and saved under the category's name.
         /// </summary>
@@ -120,7 +120,7 @@ namespace Zylafaun.Tests
                         category.Entries.Select(e => e.ToString()).ToArray());
                     Assert.IsType<string>(category.Entries[0]);
                     Assert.IsType<Zylafaun.Views.Controls.DropListGreyedEntry>(category.Entries[1]);
-                    Assert.IsType<Zylafaun.Views.Controls.DropListGreyedEntry>(category.Entries[2]);
+                    Assert.IsType<string>(category.Entries[2]);
 
                     // A style of the category, picked: the box shows it, the bar names it,
                     // and the agent's style is the category's name.
@@ -137,6 +137,24 @@ namespace Zylafaun.Tests
                     studio.SelectStyle(StyleLibrary.Byrd);
                     Pump();
                     Assert.Equal(StyleLibrary.Palestrina, studio.StyleShown);
+
+                    // C155 tenth amendment: Lassus picked is Lassus in the box, on the bar and in
+                    // the agent, and stays picked while the wheel turns within the category's years.
+                    studio.SelectStyle(StyleLibrary.Lassus);
+                    Pump();
+                    Assert.Equal(StyleLibrary.Lassus, studio.StyleShown);
+                    Assert.Equal(StyleLibrary.Lassus, studio.StyleLabel);
+                    Assert.Equal("Configure Style: Lassus Refinement", studio.ConfigureStyleBar.Title);
+                    Assert.Equal(StyleLibrary.Lassus, studio.CaptureStudioState().StyleComboSelection);
+                    foreach (int year in new[] { 1555, 1590, 1575 })
+                    {
+                        studio.StyleTimeline.CurrentYear = year;
+                        Pump();
+                        Assert.Equal((StyleLibrary.Lassus, StyleLibrary.Lassus), (studio.StyleShown, studio.StyleLabel));
+                    }
+                    studio.SelectStyle(StyleLibrary.Palestrina);
+                    Pump();
+                    Assert.Equal((StyleLibrary.Palestrina, Late), (studio.StyleShown, studio.StyleLabel));
 
                     // A style of the list itself, if the year shows one: the box shows it
                     // and it is the agent's style.

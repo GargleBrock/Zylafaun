@@ -21,6 +21,7 @@ namespace Zylafaun.Services.Composing
         /// "Hypodorian" and so on); any other name reads the table of all modes.</summary>
         public static LastNoteBeforeRestTable For(string fittedMode)
         {
+            Generators.Counterpoint.PalestrinaValueReads.Note("last note before a rest");
             string family = fittedMode.StartsWith("Hypo", StringComparison.Ordinal) && fittedMode.Length > 4
                 ? char.ToUpperInvariant(fittedMode[4]) + fittedMode[5..]
                 : fittedMode;

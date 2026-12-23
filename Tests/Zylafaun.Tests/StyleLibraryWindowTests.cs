@@ -43,7 +43,8 @@ namespace Zylafaun.Tests
                 Assert.Contains(Late, shown);
                 Assert.Contains("Palestrina · Roman school", shown);
                 Assert.Contains("Byrd · English school (no values yet)", shown);
-                Assert.Contains("Lassus · Franco-Flemish school (no values yet)", shown);
+                Assert.Contains("Lassus · Franco-Flemish school", shown);
+                Assert.Contains(StyleLibrary.Lassus, choosable);
                 Assert.Contains("Roman school (reads Palestrina's values)", shown);
 
                 // The window opens on the first style; the entry that holds the three shows Palestrina.

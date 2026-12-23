@@ -166,6 +166,33 @@ namespace Zylafaun.Models
         public VoicePhraseRecord? PhraseRecord { get; set; }
 
         /// <summary>
+        /// D508 tenth amendment: on the ROOT of a composed piece's tree, the mode the Cantus
+        /// and every voice were composed in. Null elsewhere. Saved with the tree.
+        /// </summary>
+        public PieceModeRecord? PieceMode { get; set; }
+
+        /// <summary>
+        /// D508 tenth amendment: on the CANTUS, the preferences the voices' notes were chosen
+        /// by, one set for the top voice, one for the inner voices, one for the bottom voice.
+        /// Null elsewhere, and where the voices were composed without such sets. Saved with
+        /// the tree.
+        /// </summary>
+        public List<VoicePreferencesRecord>? VoicePreferences { get; set; }
+
+        /// <summary>
+        /// D508 tenth amendment: on the CANTUS, the order the voices were composed in, the
+        /// first first. Each entry holds the branch numbers of the voices composed together at
+        /// that point: one number for a voice composed alone. Null elsewhere. Saved with the tree.
+        /// </summary>
+        public List<List<int>>? VoicesInTheOrderComposed { get; set; }
+
+        /// <summary>
+        /// D508 tenth amendment: on a composed VOICE's own node, its range and its place among
+        /// the voices. Null elsewhere. Saved with the tree.
+        /// </summary>
+        public VoiceRangeAndPlaceRecord? VoiceRangeAndPlace { get; set; }
+
+        /// <summary>
         /// Hierarchical path from root in format "BranchIndex:path.to.node"
         /// Example: "0:2.0.1" = Main branch (0), 3rd child of root (2), 1st child (0), 2nd child (1)
         /// Example: "1:0" = First lateral branch (1), 1st child of lateral root (0)

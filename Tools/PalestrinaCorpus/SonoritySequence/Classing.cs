@@ -80,6 +80,11 @@ public static class Classing
             // voicing, ordering and doubling the commission's class definition requires.
             int[] midis = pcs.Select(pc => 60 + pc).OrderBy(m => m).ToArray();
             string basis = RootBasisOf(pcs);
+            // D101 second amendment (2026-12-22): the analyzer's note-order rule reads the order
+            // of the sounding notes, and this voicing has none (ordering is erased above). The
+            // rule is suspended for this call, so a class is named as it was before the rule.
+            bool suspendedBefore = HarmonicAnalyzer.NoteOrderRuleSuspendedOnThisThread;
+            HarmonicAnalyzer.NoteOrderRuleSuspendedOnThisThread = true;
             try
             {
                 var rec = HarmonicAnalysisService.TotalAnalysis(_profile, midis, _key);
@@ -108,6 +113,7 @@ public static class Classing
                     RootBasis = basis,
                 };
             }
+            finally { HarmonicAnalyzer.NoteOrderRuleSuspendedOnThisThread = suspendedBefore; }
         }
         Cache[key] = c;
         return c;

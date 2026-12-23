@@ -6371,6 +6371,8 @@ namespace Zylafaun.Views
                 _composition?.VelocityCeiling ?? Services.Playback.AftertouchLevels.DefaultVelocityCeiling);
             if (_takeActive && _takeClickOn)
                 AttachRecordingClick(_noteScheduler);
+            if (!IsWorkspaceTimelineActive && _composition != null && sinks.Contains(Services.Midi.MidiOutputService.Instance))
+                _noteScheduler.SetModWheelLanes(Services.Midi.ModWheelCurveSampler.LanesForPlayback(_composition, end));
             _noteScheduler.Start();
         }
 

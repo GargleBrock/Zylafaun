@@ -178,13 +178,27 @@ namespace Zylafaun.Views.Controls
             if (oldValue != null)
             {
                 oldValue.FunctionCurveChanged -= OnCompositionFunctionCurveChanged;
+                oldValue.ModWheelCurveChanged -= OnCompositionModWheelCurveChanged;
             }
             if (newValue != null)
             {
                 newValue.FunctionCurveChanged -= OnCompositionFunctionCurveChanged;
                 newValue.FunctionCurveChanged += OnCompositionFunctionCurveChanged;
+                newValue.ModWheelCurveChanged -= OnCompositionModWheelCurveChanged;
+                newValue.ModWheelCurveChanged += OnCompositionModWheelCurveChanged;
             }
             _compositionSubscription = newValue;
+        }
+
+        /// <summary>A voice was given a mod wheel curve or had it taken away: its lane comes or goes.</summary>
+        private void OnCompositionModWheelCurveChanged(object? sender, int channelIndex)
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(Rebuild));
+                return;
+            }
+            Rebuild();
         }
 
         private void OnCompositionFunctionCurveChanged(object? sender, FunctionCurveChangedEventArgs e)
@@ -485,6 +499,31 @@ namespace Zylafaun.Views.Controls
                     PixelsPerUnit = PixelsPerUnit,
                     Composition = Composition
                 }));
+                lanesAdded++;
+            }
+
+            // 1d. A mod wheel lane for each voice shown that has a mod wheel curve (D281
+            // fourteenth amendment), in score order. The curve is the voice's own, held by its
+            // channel; the lane reads it as MIDI values, 0 to 127.
+            Composition.FitModWheelCurvesToMeasures();
+            foreach (var voice in metas
+                .Where(m => voiceChannels.Contains(m.ChannelIndex) && m.ModWheelCurve != null)
+                .OrderBy(m => m.ScoreOrder ?? m.ChannelIndex)
+                .ThenBy(m => m.ChannelIndex))
+            {
+                string voiceName = string.IsNullOrWhiteSpace(voice.Name) ? $"Channel {voice.ChannelIndex}" : voice.Name;
+                var wheelLane = new FunctionChannelLane
+                {
+                    HeaderText = $"Mod wheel \u2013 {voiceName}",
+                    IsOpen = true,
+                    ShowMeasureLines = ShowDeepMeasureLines,
+                    MeasurePositions01 = MeasurePositions01,
+                    ChannelId = voice.ChannelIndex,
+                    ShowsMidiValue = true,
+                    Curve = voice.ModWheelCurve,
+                    VerticalScale = GetFunctionLaneVerticalScale(voice.ChannelIndex)
+                };
+                PART_Stack.Children.Add(WrapWithFrame(wheelLane));
                 lanesAdded++;
             }
 

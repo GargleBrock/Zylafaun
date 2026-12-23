@@ -65,6 +65,17 @@
                        FontWeight="Bold"
                        Foreground="#FF1A1A1A"
                        TextAlignment="Center"/>
+            <!-- D598 second amendment (2026-12-22): under a church-mode key marker, the kinds
+                 of the notes set aside and of a sounding suspension, in words ("D5 passing
+                 tone"); or why the piece was read from the notes alone. Collapsed while empty,
+                 so the window is as before wherever nothing is said. -->
+            <TextBlock x:Name="ContextText"
+                       Visibility="Collapsed"
+                       Margin="0,2,0,0"
+                       FontFamily="Segoe UI"
+                       FontSize="9"
+                       Foreground="#FF1A1A1A"
+                       TextAlignment="Center"/>
         </StackPanel>
     </Border>
 </Window>

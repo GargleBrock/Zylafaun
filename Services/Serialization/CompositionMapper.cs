@@ -481,7 +481,8 @@ public static class CompositionMapper
         // Nothing is written for a channel whose setting is the starting one.
         AftertouchMessage = ch.Aftertouch == ChannelAftertouch.Default ? null : ChannelAftertouch.SavedNameOf(ch.Aftertouch.Message),
         HighestModWheelValue = ch.Aftertouch == ChannelAftertouch.Default ? null : ch.Aftertouch.HighestModWheelValue,
-        Expression = ch.Expression == ChannelMetadata.FullExpression ? null : ch.Expression
+        Expression = ch.Expression == ChannelMetadata.FullExpression ? null : ch.Expression,
+        ModWheelCurve = ch.ModWheelCurve == null ? null : CurveSerializer.ToDto(ch.ModWheelCurve)
     };
 
     public static ChannelSetDto ToDto(ChannelSet cs) => new()
@@ -852,7 +853,11 @@ public static class CompositionMapper
             IsProjector = node is Projector,
             IsSchematicProcessor = node is SchematicProcessor,
             PlanSections = node.PlanSections,
-            PhraseRecord = node.PhraseRecord
+            PhraseRecord = node.PhraseRecord,
+            PieceMode = node.PieceMode,
+            VoicePreferences = node.VoicePreferences,
+            VoicesInTheOrderComposed = node.VoicesInTheOrderComposed,
+            VoiceRangeAndPlace = node.VoiceRangeAndPlace
         };
 
         if (node is Sheaf sheaf)
@@ -1341,7 +1346,8 @@ public static class CompositionMapper
             : null,
         Models.Theory.StaffType.FromName(dto.StaffType),
         ChannelAftertouch.FromSaved(dto.AftertouchMessage, dto.HighestModWheelValue),
-        dto.Expression);
+        dto.Expression,
+        dto.ModWheelCurve == null ? null : CurveSerializer.FromDto(dto.ModWheelCurve));
 
     /// <summary>
     /// A channel parameter as the kind of value it was before the save (D552 second
@@ -1857,6 +1863,10 @@ public static class CompositionMapper
 
         node.PlanSections = dto.PlanSections;
         node.PhraseRecord = dto.PhraseRecord;
+        node.PieceMode = dto.PieceMode;
+        node.VoicePreferences = dto.VoicePreferences;
+        node.VoicesInTheOrderComposed = dto.VoicesInTheOrderComposed;
+        node.VoiceRangeAndPlace = dto.VoiceRangeAndPlace;
 
         foreach (var childDto in dto.Children)
         {
@@ -2313,4 +2323,5 @@ public sealed record ChannelMetadataRestore(
     VoiceInstrument? Instrument = null,
     Models.Theory.StaffType? StaffType = null,
     ChannelAftertouch? Aftertouch = null,
-    int? Expression = null);
+    int? Expression = null,
+    PiecewiseCurve? ModWheelCurve = null);

@@ -697,7 +697,7 @@ namespace Zylafaun.Services.Composing
 
                 // The mode: the melody's own church mode and final, else the mode asked for.
                 mode = ModeOf(kept, events, request.Mode);
-                settings = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus);
+                settings = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus, request.Agent.ResolvedStylePreset?.StyleLabel);
                 total = kept.TotalChronons;
                 // (Its repeated notes not joined: each of them is struck.)
                 struck = ReadMelody(events, total, settings with { RepeatedMelodyNotesJoined = false }).Events;
@@ -716,7 +716,7 @@ namespace Zylafaun.Services.Composing
                 // generated voices hold through them (the session's choice, named in the build).
                 kept = melody;
                 mode = ModeOf(melody, asGiven, request.Mode);
-                settings = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus);
+                settings = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus, request.Agent.ResolvedStylePreset?.StyleLabel);
                 pageMap = PassageTimeMap.From(scouting!.Stretches);
                 var givenInSearchTime = InSearchTime(asGiven, pageMap);
                 struck = givenInSearchTime;
@@ -1030,8 +1030,8 @@ namespace Zylafaun.Services.Composing
                 return (even.Plan, even.Source);
             };
 
-            // Rhythm: Palestrina's bar rhythms, and the notes' lengths note by note.
-            JointVoiceSearchEngine.ProbeBarRhythms = ByLengthPitchTogetherWritingSettings.BarRhythms;
+            // Rhythm: the style's bar rhythms, and the notes' lengths note by note.
+            JointVoiceSearchEngine.ProbeBarRhythms = ByLengthPitchTogetherWritingSettings.BarRhythmsOf(settings.FittedStyle);
             var lengths = settings.NoteLengthWeightsByPlace;
             JointVoiceSearchEngine.ProbeNoteLengths = place => lengths[place];
             JointVoiceSearchEngine.ProbeNoteRhythmScale = settings.NoteLengthScale;

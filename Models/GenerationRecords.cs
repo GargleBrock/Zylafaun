@@ -12,10 +12,77 @@ namespace Zylafaun.Models
     //     holds the plan every voice was written from, one PlanSectionRecord per section;
     //   - each voice's PHRASE node holds what governed that voice's notes in that
     //     phrase, one VoicePhraseRecord.
+    // D508 ninth and tenth amendments (2026-12-22, his "If it's information that all
+    // voices share, it should be in a node whose time domain is the entire composition",
+    // and his "Yes, build it with that placement"):
+    //   - the ROOT holds the mode, one PieceModeRecord: the Cantus itself was composed in it;
+    //   - the CANTUS also holds the three sets of preferences the voices' notes were chosen
+    //     by, one VoicePreferencesRecord each, and the order the voices were composed in;
+    //   - each VOICE's own node holds its range and its place among the voices, one
+    //     VoiceRangeAndPlaceRecord; its place says which of the three sets is its.
     // Plain data: written once when the piece is composed, saved with the tree,
     // read by the Navigator's contents box. Times are chronons from the piece's
     // start; pitches are MIDI numbers.
     // ─────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The mode a piece was composed in, held by the root of its tree.</summary>
+    public sealed class PieceModeRecord
+    {
+        /// <summary>The mode's name, a plagal mode under its Hypo- name: "Aeolian", "Hypodorian".</summary>
+        public string Mode { get; set; } = string.Empty;
+        /// <summary>The mode's final, by its note name: "A", "Bb".</summary>
+        public string Final { get; set; } = string.Empty;
+    }
+
+    /// <summary>A voice's place among the voices that sound, by the height of its range: the
+    /// highest, the lowest, or one between them.</summary>
+    public enum VoicePlace
+    {
+        Top,
+        Inner,
+        Bottom,
+    }
+
+    /// <summary>
+    /// What the notes of the voices standing in one place were chosen by: how much each note
+    /// length was favoured, and the price of each kind of move from note to note. The Cantus
+    /// holds three, for the top voice, the inner voices and the bottom voice.
+    /// </summary>
+    public sealed class VoicePreferencesRecord
+    {
+        /// <summary>The voices these are the preferences of.</summary>
+        public VoicePlace Place { get; set; }
+
+        /// <summary>The factor on the weight each note length has for every voice alike: above 1
+        /// the length comes more often in these voices, below 1 more rarely.</summary>
+        public double CrotchetFactor { get; set; }
+        public double MinimFactor { get; set; }
+        public double DottedMinimFactor { get; set; }
+        public double SemibreveFactor { get; set; }
+        public double DottedSemibreveFactor { get; set; }
+        public double BreveFactor { get; set; }
+
+        /// <summary>The price of each kind of move from the note before: the lower the price,
+        /// the more the move is preferred. The style's price for every voice and its price for
+        /// these voices, added, as the search adds them.</summary>
+        public double SameNotePrice { get; set; }
+        public double StepPrice { get; set; }
+        public double ThirdPrice { get; set; }
+        public double LargerLeapPrice { get; set; }
+    }
+
+    /// <summary>One voice's range and its place among the voices, held by the voice's own node.</summary>
+    public sealed class VoiceRangeAndPlaceRecord
+    {
+        /// <summary>The lowest and the highest note of the range drawn for the voice.</summary>
+        public int LowestPitch { get; set; }
+        public int HighestPitch { get; set; }
+        /// <summary>The voice's number counted from the highest, 1; every voice that sounds is
+        /// counted, those that stood in the score too.</summary>
+        public int NumberFromTheTop { get; set; }
+        /// <summary>Which of the Cantus's three sets of preferences the voice was composed by.</summary>
+        public VoicePlace Place { get; set; }
+    }
 
     /// <summary>One section of the plan (a point of imitation), common to every voice.</summary>
     public sealed class PlanSectionRecord
@@ -54,11 +121,19 @@ namespace Zylafaun.Models
         /// <summary>Its part in the close, in the engine's own name for it; null when
         /// it has none planned.</summary>
         public string? PartInClose { get; set; }
-        /// <summary>True where the search could not write the planned entry and wrote
-        /// the voice freely.</summary>
+        /// <summary>True where the search gave up the planned entry and wrote the voice
+        /// freely there (D508 seventh amendment).</summary>
         public bool EntryDropped { get; set; }
-        /// <summary>True where the search could not write the planned close and wrote
-        /// the voice's close freely.</summary>
-        public bool CloseDropped { get; set; }
+        /// <summary>True where the entry stands but some of its planned notes were not
+        /// written at their planned pitch (D508 eighth amendment).</summary>
+        public bool EntryNotAllAtPlannedPitch { get; set; }
+        /// <summary>How many notes were planned for the voice's part in the close; 0 when it
+        /// has none, or was planned silent there (D508 eighth amendment).</summary>
+        public int CloseNotesPlanned { get; set; }
+        /// <summary>How many of them were written at their planned pitch (D508 eighth
+        /// amendment). None, with some planned, where the search gave the close up or wrote
+        /// none of its notes at its planned pitch (the seventh amendment's "none of its notes
+        /// was written").</summary>
+        public int CloseNotesAtPlannedPitch { get; set; }
     }
 }

@@ -1058,6 +1058,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         // discard (C9-31 rebuild) can subtract them from _phraseCosts exactly.
         private double[]?[] _committedPhraseCosts = null!;
         private int[] _registerRank = null!;    // [freeSlot] rank among ALL voices, 0 = topmost
+        // D508 tenth amendment: the groups of voices in the order they were finished.
+        private readonly List<IReadOnlyList<int>> _finishedGroups = new();
         private int _phraseCount;
         // C9-31: 0 for the linear construction (byte-identical to the old
         // engine), then 1, 2, … for each interleaved rebuild attempt.
@@ -1122,6 +1124,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             _committed = new int?[request.FreeSlots.Count][];
             _committedViolations = new List<RuleViolation>[request.FreeSlots.Count];
             _committedPhraseCosts = new double[request.FreeSlots.Count][];
+            _finishedGroups.Clear();
             _steps = 0; _oracleCalls = 0; _maxSeamsCrossed = 0;
             _phraseCosts = new double[Math.Max(1, _phraseCount)];
             _refusals.Clear();
@@ -1634,6 +1637,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// for every note, phrase costs subtracted, slots reopened.</summary>
         private void DiscardCommitted(IReadOnlyList<int> slots)
         {
+            _finishedGroups.RemoveAll(group => group.Any(slots.Contains));
             foreach (int slot in slots)
             {
                 if (_committed[slot] is not int?[] notes) continue;
@@ -1688,7 +1692,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             _phraseCosts.ToList(), new Dictionary<string, long>(_refusals),
             _refusalsByPhrase.ToDictionary(
                 kv => kv.Key,
-                kv => (IReadOnlyDictionary<string, long>)new Dictionary<string, long>(kv.Value)));
+                kv => (IReadOnlyDictionary<string, long>)new Dictionary<string, long>(kv.Value)),
+            new VoicesAsComposed(_finishedGroups.ToList(), _registerRank.ToArray(), MaxRegisterRank()));
 
         /// <summary>Ruling C15/C18.3 (2026-08-03): a given note whose sounding
         /// length plus its trailing rest complete EXACTLY ONE SEMIBREVE is a
@@ -4380,6 +4385,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// not at each placement.</summary>
         private void CommitPhase(PhaseState st, int phaseIndex)
         {
+            _finishedGroups.Add(st.Voices.ToList());
             for (int i = 0; i < st.Voices.Count; i++)
             {
                 _committed[st.Voices[i]] = st.Assignment[i];
@@ -10759,7 +10765,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
         private double _thirdInBassPrice;
         private double _formPricePerBit;
-        private SonorityProfile _formShares = PalestrinaCorpusProfiles.Sonority;
+        private SonorityProfile _formShares = new();   // set from the style when the search begins
         private bool _lastSonorityRuled;      // the style rules the last sonority, refusing or pricing
         private bool _lastSonorityRefuses;    // other tones refused there (else priced)
         private double _lastSonorityOtherTonePrice;
@@ -14300,7 +14306,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // Ruling C190 (2026-12-16): the other form straight after, the fifth of a
                 // diminished triad falling silent, the weak opening. Ruling C191 (2026-12-19):
                 // what stands around a held dissonance, and every voice on one note name. Ruling C192:
-                // no return to a pitch another voice holds. Ruling C193: four pitches step by step.
+                // no return to a pitch another voice holds. Ruling C193: four pitches step by step. Ruling C198: octaves heard through a crossing.
                 bool placedIsPlanned = !fixedKept && ((PinActive(slot, col, out int plannedTone) && plannedTone == pitch)
                     || (ImitationPinActive(slot, col, out int subjectTone) && subjectTone == pitch));
                 if (!fixedKept
@@ -14309,7 +14315,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         ?? ReturnToAHeldPitchRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
                         ?? FourCloseRefusal(st, local, col, pitch, placedLen, placedIsPlanned)
                         ?? TriadByStepRefusal(st, local, col, pitch, placedIsPlanned)
-                        ?? EveryVoiceMovesAtOnceRefusal(st, local, col, pitch, placedIsPlanned)) is string openingRefusal)
+                        ?? EveryVoiceMovesAtOnceRefusal(st, local, col, pitch, placedIsPlanned)
+                        ?? OctavesThroughACrossingRefusal(st, local, col, pitch, placedLen, placedIsPlanned)) is string openingRefusal)
                 {
                     Count(openingRefusal);
                     st.ScratchPlacement.Add(new RefusedPitch(pitch, openingRefusal));

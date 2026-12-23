@@ -459,7 +459,23 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         // same counts keyed by the phrase of the decision that provoked them,
         // so a report can say where the search LABORED rather than where its
         // backtracking exhausted. Null from any pre-census constructor.
-        IReadOnlyDictionary<int, IReadOnlyDictionary<string, long>>? RefusalsByPhrase = null);
+        IReadOnlyDictionary<int, IReadOnlyDictionary<string, long>>? RefusalsByPhrase = null,
+        // D508 tenth amendment (2026-12-22): for the piece's tree in the Navigator.
+        VoicesAsComposed? Voices = null);
+
+    /// <summary>How the search took the voices it generated (D508 tenth amendment,
+    /// 2026-12-22): read by the record written on the piece's tree, and by nothing in the
+    /// search.</summary>
+    /// <param name="SlotsInTheOrderFinished">The free slots in the order the voices were
+    /// finished, those found together in one group. A group thrown away and generated again
+    /// stands only where it was last finished.</param>
+    /// <param name="PlaceFromTheTopOfSlot">Each free slot's place among all the voices that
+    /// sound, by the middle of its range: 0 is the top voice.</param>
+    /// <param name="LowestPlace">The bottom voice's place.</param>
+    public sealed record VoicesAsComposed(
+        IReadOnlyList<IReadOnlyList<int>> SlotsInTheOrderFinished,
+        IReadOnlyList<int> PlaceFromTheTopOfSlot,
+        int LowestPlace);
 
     public abstract record JointVoiceSearchResult;
 

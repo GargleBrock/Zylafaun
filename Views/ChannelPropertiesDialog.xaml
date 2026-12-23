@@ -39,13 +39,14 @@
     <Separator Margin="0,0,0,8" Background="#FF444444" />
 
     <!-- Polyphony, then how the channel's aftertouch is sent over MIDI (D281 tenth amendment),
-         then its Expression (D281 thirteenth amendment). -->
+         then its Expression (D281 thirteenth amendment), then its mod wheel lane (fourteenth). -->
     <Grid>
      <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto" />
       <ColumnDefinition Width="*" />
      </Grid.ColumnDefinitions>
      <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -111,6 +112,15 @@
        FontFamily="Consolas" FontSize="12" Foreground="#FFEEEEEE"
        TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
      </Grid>
+
+     <!-- The voice's own lane, whose curve is sent as the mod wheel (D281 fourteenth amendment). -->
+     <TextBlock Grid.Row="4" Grid.Column="0" Text="Mod wheel lane:"
+      FontFamily="Consolas" FontSize="12"
+      Foreground="#FFEEEEEE" VerticalAlignment="Center" Margin="0,6,8,2" />
+     <CheckBox Grid.Row="4" Grid.Column="1" x:Name="ModWheelLaneCheck"
+      VerticalAlignment="Center" Margin="0,6,0,2"
+      help:HelpCard.Title="Mod wheel lane"
+      help:HelpCard.Text="Checked: this voice has a lane of its own under the piano roll, whose curve is sent over MIDI out as the mod wheel, 0 to 127, and written in an exported MIDI file. The soundfonts are not affected.&#10;&#10;With an instrument whose tone follows the mod wheel, the curve sets the tone. While the lane is there, the voice's notes do not move the mod wheel.&#10;&#10;Unchecking it removes the lane and its curve." />
     </Grid>
 
     <TextBlock x:Name="UnsupportedBlock"

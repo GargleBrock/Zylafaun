@@ -34,6 +34,7 @@ namespace Zylafaun.Services.Composing
         /// shares of all his movements together.</summary>
         public static double[] DegreesFor(string fittedMode)
         {
+            Generators.Counterpoint.PalestrinaValueReads.Note("cadence degrees drawn by mode");
             string family = fittedMode.StartsWith("Hypo", StringComparison.Ordinal) && fittedMode.Length > 4
                 ? char.ToUpperInvariant(fittedMode[4]) + fittedMode[5..]
                 : fittedMode;

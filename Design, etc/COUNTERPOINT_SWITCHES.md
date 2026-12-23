@@ -1,6 +1,6 @@
 # The switches of the counterpoint work, and where each one is
 
-Made 2026-12-22 10:28 by the test program (SwitchListProbe). Two kinds:
+Made 2026-12-22 12:43 by the test program (SwitchListProbe). Two kinds:
 
 - PART 1, on screen: the 60 yes/no values of the Style Library window (its Parameters tab), style Palestrina. Each is found under its category, then under the bar of its section.
 - PART 2, in the code only: the measurement switches. They are not on screen; a session sets them in a test run to compare a rule on and off.
@@ -314,6 +314,10 @@ Each is normally off. Listed by file; the words are the code's own note on the s
 - `ProbeHeldDissonanceJudgesPlannedNotes`: Whether a note a plan fixes is judged as well. Not per thread; the test program's "heldplanned=".
 - `ProbeRestruckDissonanceOnTheFirstMinimOnly`: Whether a dissonance struck again is judged on the semibreve's first minim only, as before the third amendment. Not per thread; the test program's "againbeat3=0".
 
+### Services/Generators/Counterpoint/JointVoiceSearch/JointVoiceSearchEngine.OctavesThroughACrossing.cs
+
+- `ProbeOctavesThroughACrossingAllowed`: MEASUREMENT SWITCH, normally false: octaves heard through a crossing of voices may stand, as before ruling C198.
+
 ### Services/Generators/Counterpoint/JointVoiceSearch/JointVoiceSearchEngine.OpeningAndForms.cs
 
 - `ProbeOpeningOfPlannedNotesToo`: The opening's rules are asked of a planned note too (measurement only).
@@ -325,6 +329,7 @@ Each is normally off. Listed by file; the words are the code's own note on the s
 
 ### Services/Generators/Counterpoint/JointVoiceSearch/JointVoiceSearchEngine.ReturnsAndCrotchetPairs.cs
 
+- `ProbePlannedNoteHeldUnderAGivenReturnAllowed`: MEASUREMENT SWITCH, normally false: a note a plan fixes may hold the pitch a given voice steps down from and back to, as before C192's second amendment.
 - `ProbeGivenVoicesReturnNotJudged`: MEASUREMENT SWITCH, normally false: the return a GIVEN voice makes is not judged, as before the first amendment, so a probe can make the same piece both ways.
 
 ### Services/Generators/Counterpoint/JointVoiceSearch/LineRefusalRules.cs

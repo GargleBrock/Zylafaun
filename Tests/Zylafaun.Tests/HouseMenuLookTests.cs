@@ -108,6 +108,52 @@ public class HouseMenuLookTests
     }
 
     /// <summary>
+    /// D554: a list longer than its room scrolls with the house's dark scroll bar, in a menu
+    /// and in a list that flies out of one (the Navigator's Contents of a Cantus is such a list).
+    /// </summary>
+    [Fact]
+    public void A_list_longer_than_its_room_scrolls_with_the_dark_scroll_bar()
+    {
+        RunOnStaThread(() =>
+        {
+            var resources = new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Zylafaun;component/Styles/MenuStyles.xaml", UriKind.Absolute)
+            };
+            var itemStyle = (Style)resources["HouseMenuItemStyle"];
+            var heading = new MenuItem { Header = "Contents", Style = itemStyle, Resources = resources };
+            var menu = new ContextMenu { Style = (Style)resources["HouseContextMenuStyle"], Resources = resources };
+            for (int i = 0; i < 40; i++) heading.Items.Add(new MenuItem { Header = $"Line {i}", Style = itemStyle });
+            menu.Items.Add(heading);
+            for (int i = 0; i < 40; i++) menu.Items.Add(new MenuItem { Header = $"Entry {i}", Style = itemStyle });
+
+            void Check(FrameworkElement list)
+            {
+                list.Measure(new Size(400, 200));
+                list.Arrange(new Rect(0, 0, 400, 200));
+                list.UpdateLayout();
+                var bar = Below(list).OfType<System.Windows.Controls.Primitives.ScrollBar>()
+                    .Single(b => b.Orientation == Orientation.Vertical && b.Visibility == Visibility.Visible);
+                Assert.Equal(8.0, bar.ActualWidth);
+            }
+            Check(menu);
+            heading.ApplyTemplate();
+            var popup = (System.Windows.Controls.Primitives.Popup)heading.Template.FindName("PART_Popup", heading);
+            Check((FrameworkElement)popup.Child);
+        });
+    }
+
+    private static IEnumerable<DependencyObject> Below(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            yield return child;
+            foreach (var deeper in Below(child)) yield return deeper;
+        }
+    }
+
+    /// <summary>
     /// No window or control keeps a menu look of its own: outside the house styles, no XAML
     /// file styles a MenuItem or a ContextMenu, or answers IsHighlighted. A menu that must
     /// differ is a ruling first, and then an entry here.

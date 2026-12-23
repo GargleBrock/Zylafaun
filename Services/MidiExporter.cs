@@ -60,7 +60,17 @@ public static class MidiExporter
 
         /// <summary>The voice's Expression, controller 11, 1 to 127 (D281 thirteenth amendment).</summary>
         public int Expression { get; init; } = ChannelMetadata.FullExpression;
+
+        /// <summary>
+        /// The voice's mod wheel lane as the changes of its value from the start of the piece,
+        /// or null when the voice has none (D281 fourteenth amendment). Written as mod wheel
+        /// movements in place of the notes' own levels.
+        /// </summary>
+        public IReadOnlyList<ExportControllerChange>? ModWheelLane { get; init; }
     }
+
+    /// <summary>A controller's value from an absolute chronon on.</summary>
+    public readonly record struct ExportControllerChange(ulong AbsoluteChronons, int Value);
 
     /// <summary>
     /// What the file carries besides the notes: the piece's title, the time signatures
@@ -174,7 +184,19 @@ public static class MidiExporter
 
             // Before the notes, so that at one tick the controller moves first and the note
             // begins at its level: events of the same tick keep the order they are added in.
-            if (message == AftertouchMessage.ModWheel)
+            // A voice's mod wheel lane moves its wheel in place of its notes (D281 fourteenth
+            // amendment); nothing of it is written after the track's last note ends.
+            bool laneMovesTheWheel = voice?.ModWheelLane is { Count: > 0 };
+            if (laneMovesTheWheel)
+                foreach (var change in voice!.ModWheelLane!)
+                {
+                    long tick = ChrononToTick(change.AbsoluteChronons);
+                    if (tick > lastTick) break;
+                    collection.AddEvent(
+                        new ControlChangeEvent(tick, Math.Clamp(channel, 1, 16), MidiController.Modulation, Math.Clamp(change.Value, 0, 127)),
+                        track);
+                }
+            if (message == AftertouchMessage.ModWheel && !laneMovesTheWheel)
                 WriteChannelLevels(collection, track, notesByChannel[channel], MidiController.Modulation,
                     voice!.Aftertouch.ModWheelValueOf);
             else if (message == AftertouchMessage.Expression)
@@ -208,6 +230,7 @@ public static class MidiExporter
         var measures = composition.Measures;
         var master = composition.GetFoundationChannel();
         var pieceKeys = master == null ? new List<ExportKey>() : KeysOn(measures, master.ChannelIndex);
+        composition.FitModWheelCurvesToMeasures();
         var voices = composition.ChannelMetadata.Values
             .Where(c => c.IsSurface)
             .OrderBy(c => c.ScoreOrder ?? c.ChannelIndex)
@@ -215,7 +238,12 @@ public static class MidiExporter
             .Select(c => new ExportVoice(c.ChannelIndex, c.Name ?? string.Empty, KeysOn(measures, c.ChannelIndex))
             {
                 Aftertouch = c.Aftertouch,
-                Expression = c.Expression
+                Expression = c.Expression,
+                ModWheelLane = c.ModWheelCurve == null
+                    ? null
+                    : Zylafaun.Services.Midi.ModWheelCurveSampler.Changes(composition, c.ModWheelCurve, composition.TotalDuration)
+                        .Select(change => new ExportControllerChange(change.AtChronons, change.Value))
+                        .ToList()
             })
             .ToList();
         return new ExportLayout(composition.Title ?? string.Empty, MetersOf(measures), pieceKeys, voices);

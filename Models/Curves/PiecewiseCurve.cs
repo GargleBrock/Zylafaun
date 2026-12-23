@@ -90,6 +90,17 @@ namespace Zylafaun.Models.Curves
         public IReadOnlyList<MeteredAnchor> Anchors => _anchors;
         public IReadOnlyList<SegmentDef> Segments => _segments;
 
+        /// <summary>
+        /// A separate curve with the same domain, control points, segments, range scale and
+        /// title. Its time ruler is left unset: the composition that takes it attaches its own.
+        /// </summary>
+        public PiecewiseCurve Copy() => new(_domain, _anchors, _segments)
+        {
+            Continuity = Continuity,
+            Title = Title,
+            RangeScale = _rangeScale
+        };
+
         public void SetDomain(MeasureSpanEx domain)
         {
             _domain = domain;

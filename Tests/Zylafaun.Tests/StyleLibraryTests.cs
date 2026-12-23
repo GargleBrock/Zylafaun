@@ -149,7 +149,9 @@ public sealed class StyleLibraryTests : IDisposable
         Assert.False(holder.HasSettings);
         Assert.True(library.Entry(StyleLibrary.Palestrina)!.HasSettings);
         Assert.False(library.Entry(StyleLibrary.Byrd)!.HasSettings);
-        Assert.False(library.Entry(StyleLibrary.Lassus)!.HasSettings);
+        // Lassus has values of his own, begun as copies of Palestrina's (C155 tenth amendment).
+        Assert.True(library.Entry(StyleLibrary.Lassus)!.HasSettings);
+        Assert.Equal(StyleLibrary.Palestrina, library.Entry(StyleLibrary.Lassus)!.StartsFrom);
         Assert.Equal(StyleLibrary.Palestrina, library.Entry(StyleSettingsPresets.RomanSchool)!.SameSettingsAs);
 
         // Which style's settings each entry reads.
@@ -158,7 +160,7 @@ public sealed class StyleLibraryTests : IDisposable
         Assert.Equal(StyleSettingsPresets.Josquin, library.SettingsOwnerOf(StyleSettingsPresets.Josquin));
         Assert.Null(library.SettingsOwnerOf(StyleLibrary.Byrd));
         Assert.Null(library.SettingsOwnerOf("no such style"));
-        Assert.Empty(library.ValuesOf(StyleLibrary.Lassus));
+        Assert.Empty(library.ValuesOf(StyleLibrary.Byrd));
     }
 
     [Fact]

@@ -193,9 +193,14 @@ namespace Zylafaun.Tests
             var pcs = notes!.Select(n => ((n.MidiPitch % 12) + 12) % 12).ToHashSet();
             Assert.Equal(new HashSet<int> { 9, 11, 1 }, pcs);   // A, B, Db — nothing else
 
-            var flatHead = Assert.Single(notes, n => ((n.MidiPitch % 12) + 12) % 12 == 1);
-            Assert.Equal(1, flatHead.LetterStep);               // the letter D
-            Assert.Equal(GrandStaffChordControl.SpelledAccidental.Flat, flatHead.Accidental);
+            // D101 second amendment (2026-12-22): the name is read on the selected root's own
+            // row, so the row on A is spelled as chord degrees (D205) and the tone is the third
+            // above A: the letter C with a sharp. Until then the name was read on another row
+            // and this head kept the flat-default letter D with a flat. What is pinned is
+            // unchanged: the head carries its own tone's letter, never the doubled A's.
+            var thirdHead = Assert.Single(notes, n => ((n.MidiPitch % 12) + 12) % 12 == 1);
+            Assert.Equal(0, thirdHead.LetterStep);              // the letter C
+            Assert.Equal(GrandStaffChordControl.SpelledAccidental.Sharp, thirdHead.Accidental);
 
             // The studio's own builder obeys D163 on the same analysis: only
             // sounding pitch classes, the interpolated members left out.

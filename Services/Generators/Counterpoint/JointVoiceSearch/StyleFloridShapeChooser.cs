@@ -94,6 +94,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // florid at all (RealizationMannerPolicy.StyleAssignedSpecies).
                 ["Roman school"] = new(SingleNote: 45, TwoNotes: 30, FourNotes: 10, SuspensionAttack: 15),
 
+                // Lassus (C155 tenth amendment): a copy of Palestrina's row until his
+                // own is measured. Without a row the style would not be written florid.
+                [StyleSettingsPresets.Lassus] = new(SingleNote: 45, TwoNotes: 30, FourNotes: 10, SuspensionAttack: 15),
+
                 // The hardened seventeenth-century imitation of that surface:
                 // the same devices, more schematic — fewer of the fastest value,
                 // more of the plain division.

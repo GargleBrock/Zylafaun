@@ -69,7 +69,7 @@ public class FourNoteNamesStepByStepTests
             timeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(60), _ => false), captureAnnotations: false,
             voiceStaves: voices.Select((v, i) => new CounterpointAgentApplication.VoiceStaff(v, staves[i]!.Value)).ToList());
         if (!outcome.Success) return null;
-        return Places(offers.Select(o => CounterpointAgentApplication.EventsIn(score, o.Channel, span).OrderBy(e => e.StartChronons).ToList()).ToList());
+        return Places(offers.Select(o => CounterpointAgentApplication.EventsIn(score, o.Channel, span).Where(e => e.Pitch > 0).OrderBy(e => e.StartChronons).ToList()).ToList());
     }
 
     /// <summary>The crotchets at which four note names lie step by step, three of the pitches
@@ -77,7 +77,7 @@ public class FourNoteNamesStepByStepTests
     /// or more voices strike.</summary>
     private static (int All, int Bad) Places(List<List<VoiceEvent>> voices)
     {
-        long end = voices.Max(v => v[^1].StartChronons + v[^1].LengthChronons);
+        long end = voices.Where(v => v.Count > 0).Max(v => v[^1].StartChronons + v[^1].LengthChronons);
         int all = 0, bad = 0;
         for (long x = 0; x < end; x += Q)
         {

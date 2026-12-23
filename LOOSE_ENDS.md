@@ -386,9 +386,9 @@ what matters to ISSUES.md/memory and delete the row.
    came as written; he then took the keys of the second and third sections away, as a trial, and
    markers stayed in the piano roll ("That was the only problem, I think"): the key marker of the
    third section, a fault mended the same morning in the Sketch tab (row 0jx) and not in the copy he
-   had; the blue section starts stay by D551. The 4/4 he read at each section was the piano
-   roll's one readout at the top, right of "+", which follows the playhead (his answer 2026-12-21);
-   no time signature is written at the sections.
+   had; the blue section starts stay by D551. He also saw a 4/4 just right of each blue section
+   start; on 2026-12-22, after several trials, he found it gone ("They're gone"). Its cause was
+   not found.
    STILL WAITING: (31), (11), (12), the Ctrl+Z of (13), and (15). Remove this row when he has
    confirmed them.
 
@@ -629,7 +629,7 @@ what matters to ISSUES.md/memory and delete the row.
    the heading "Diatonic Modality · Polyphony", under it eleven styles from "Early organum"
    to "Gombert–Willaert", then "Late Renaissance polyphony" with three lines set in under
    it: "Palestrina · Roman school", and in grey "Byrd · English school (no values yet)"
-   and "Lassus · Franco-Flemish school (no values yet)"; then "Roman school (reads
+   and "Lassus · Franco-Flemish school (no values yet)" (since 2026-12-22 Lassus has values and can be chosen, row 0las1); then "Roman school (reads
    Palestrina's values)"; then the heading "Diatonic Modality · Monophony" with "no style
    defined yet" in grey. A click on a style shows its values at the right; the grey lines
    and "Late Renaissance polyphony" itself cannot be chosen. (3) THE RIGHT SIDE, the tab
@@ -977,7 +977,7 @@ what matters to ISSUES.md/memory and delete the row.
    from this tree: (1) Counterpoint Agent Studio, second bar "Idiom/Style": pick "Late
    Renaissance polyphony" in the Style list, at the right of the row above the wheel. The
    new list "Substyle", at its right, shows "Palestrina"; click it: "Byrd" and "Lassus"
-   are grey and cannot be picked. (2) Click "Style Library", the button under the wheel
+   are grey and cannot be picked (since 2026-12-22 Lassus can be, row 0las1). (2) Click "Style Library", the button under the wheel
    at the right: the window opens on Palestrina. (3) THE REOPENING: press the minus
    button at the Style Library's top right corner (the window goes away; its label stands
    in the lane at the right of the piano roll). Click "Style Library" in the Studio again:
@@ -1455,7 +1455,7 @@ what matters to ISSUES.md/memory and delete the row.
    list after the Style box. (2) Pick the idiom "Diatonic Modality" and turn the wheel to
    about 1575; click the Style box: the list's entry "Late Renaissance polyphony" carries
    the mark ▸; a click on it opens a second list at its right holding Palestrina, and Byrd
-   and Lassus in grey; a click on Byrd does nothing; a click on Palestrina closes both
+   and Lassus in grey (since 2026-12-22 Lassus can be picked, row 0las1); a click on Byrd does nothing; a click on Palestrina closes both
    lists and the Style box reads "Palestrina". (3) The bar below reads "Configure Style:
    Palestrina Refinement"; the button "Style Library", under the wheel at the right, opens
    the Style Library on Palestrina. (4) The agent "Friday the 13th, #1", loaded, shows
@@ -1585,6 +1585,28 @@ what matters to ISSUES.md/memory and delete the row.
    7 named). The folder `Returning notes 2026-12-19` holds two of the same pieces.
    HIS TO SAY: whether the second rule shall hold before a note longer than a half note too
    (checks 230 and 232 to 237 are such places). Remove this row at his word.
+
+0las1. **Lassus can be picked as a style and is composed from his own values, some of them now
+   fitted to his music** (built 2026-12-22, night, branch wip/lassus, ruling C155 tenth
+   amendment and its first amendment; he has begun to listen, no verdict yet; needs a copy
+   built from this tree, but the pieces of check 1 open in any copy). To check: (1) LISTEN: eight
+   pieces, a Palestrina and a Lassus in each of four modes, in
+   E:\ZylaphonX\ZyComps\Lassus beside Palestrina 2026-12-22, with Guide.txt. (2) Counterpoint
+   Agent Studio (menu "Asset Creation", "Counterpoint Agents"), second bar "Idiom/Style": turn
+   the wheel to about 1575, click the Style box at the right above the wheel, then "Late
+   Renaissance polyphony": in the second list Lassus is no longer grey; click it, and the Style
+   box reads "Lassus". Byrd stays grey. (3) The button "Style Library", under the wheel at the
+   right, opens the library on Lassus; the note over the values says that some are fitted to
+   Lassus's music, provisionally. (4) The same agent and seed audited in Palestrina and in
+   Lassus give two different pieces, and in the Lassus piece the voices repeat notes more. (5)
+   Save the agent in Lassus and load it: the Style box reads "Lassus". Remove this row at his word.
+
+0las2. **His listening finding: parallel descending chords in a Lassus piece** (reported by him
+   2026-12-23, just after midnight; RECORDED ONLY, at his word "Don't do anything with it";
+   not looked at, not verified). The piece: "Aeolian seed 1, Lassus.zycomp" in
+   E:\ZylaphonX\ZyComps\Lassus beside Palestrina 2026-12-22 (check 4 of row 0las1), measure 17,
+   beats 2 to 3. His words: "Parallel descending chords Obscured by voice crossings GBD to
+   FAC". Take it up only at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
@@ -2418,6 +2440,38 @@ what matters to ISSUES.md/memory and delete the row.
    division's 3/4 and its block loses "4/4". (9) Ctrl+Z in the sketch — the drawer closes,
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
+
+0nv19. **The root shows the mode; the Cantus shows the order the voices were composed in and
+   the voices' preferences; each voice shows its range and its place** (D508 tenth amendment,
+   2026-12-22; his "Yes, build it with that placement and then run it."). Audition, Navigator
+   tab in the right-hand window, on "Aeolian seed 7, what the nodes hold" in
+   "E:\ZylaphonX\ZyComps\What the nodes hold 2026-12-22", checks 1 to 5 of its Guide.txt:
+   right-click each node and point at Contents — (1) the root: "Mode: Aeolian, final A";
+   (2) the Cantus: Soprano and Bass together, then Alto and Tenor together; (3) the same
+   list: three groups of preferences, for the top voice, the inner voices and the bottom
+   voice; (4) the Alto: Range G3 to G4, an inner voice just above the Tenor, composed by the
+   preferences for the inner voices; (5) the Bass: Range F2 to F3, the bottom voice. Then his
+   word on whether the placement is clear to him. Remove this row at his word.
+
+0nv18. **A voice's phrase also says when its entry was written with some planned notes not
+   at their planned pitch, and how many of its close's planned notes were written at their
+   planned pitch** (D508 eighth amendment, 2026-12-22; his "Yes, implement that and then
+   run it."). Audition, Navigator tab in the right-hand window, on "Aeolian seed 5, not all
+   as planned" in "E:\ZylaphonX\ZyComps\Entries and closes not as planned 2026-12-22",
+   checks 1 to 6 of its Guide.txt: click Section 5, then point at Contents on each voice's
+   teal phrase — (1) the Tenor's entry at bar 27 says some of its planned notes were not
+   written at their planned pitch; (2) the Soprano's close says 1 of its 2 planned notes
+   was written at its planned pitch; (3) the Bass's, Basizans planned, none written; (4) the
+   Alto's, both lines plain; click Section 13 — (5) the Soprano's entry at bar 87 given up
+   and its Cantizans none written; (6) the Bass's, "Part in the close: Basizans" plain.
+   Checks 3 and 5 are row 0nv17's. Remove this row at his word.
+
+0nv17. **A voice's phrase says whether its planned entry was given up, and whether none of
+   its planned notes of the close was written** (D508 seventh amendment, 2026-12-22; his
+   "It needs to do that. Implement that."). Its audition is now checks 3 and 5 of row
+   0nv18's piece. The piece made for it first was composed before the eighth amendment and
+   no longer showed its close lines; its folder was deleted at his word, 2026-12-22. A
+   piece composed before these builds says nothing of either. Remove this row at his word.
 
 0nv16. **A note chosen in the piano roll or the Notation lights its path to the root in
    the Navigator** (D509 first amendment, 2026-12-22; his "let's try that and see how it
@@ -3960,8 +4014,8 @@ what matters to ISSUES.md/memory and delete the row.
    aftertouch shape after** (built 2026-12-22, branch wip/midi-io, ruling D281 fourteenth
    amendment; his "velocity sets inital loudness only / Changes in loudness after the initial
    value set by velocity should be controlled by it's aftertouch values"). Not tried by him.
-   The tone half (the mod wheel from a lane for the voice, his "go with 3D") is NOT built: its
-   saved form is a design question put to him. AUDITION, with Kontakt and the choir open:
+   The tone half (the mod wheel from a lane for the voice) is row 0mi7. AUDITION, with Kontakt
+   and the choir open:
    (1) open "Dorian seed 3, mod wheel" in `E:\ZylaphonX\ZyComps\Mod wheel 2026-12-19`,
    right-click a tenor note, Channel Properties: Aftertouch message lists Key pressure, Mod
    wheel, Expression; (2) pick Expression, set the Expression slider to 100, OK, Play: loud
@@ -3969,6 +4023,20 @@ what matters to ISSUES.md/memory and delete the row.
    lane, Ctrl+click inside a long tenor note to add a circle, drag it up, Play: that note
    swells. MY CONSTRUCTIONS, his to change: the fourteenth amendment's choices (a) to (c).
    Remove this row at his word.
+
+0mi7. **A voice's mod wheel lane: a line drawn under the piano roll, sent as the voice's mod
+   wheel** (built 2026-12-22, branch wip/midi-io, ruling D281 fourteenth amendment, the tone
+   half; his "Yes, go with 3D." and "5a."). Not tried by him. AUDITION, with Kontakt and the
+   choir open: (1) open "Dorian seed 3, mod wheel" in `E:\ZylaphonX\ZyComps\Mod wheel
+   2026-12-19`, right-click a tenor note, Channel Properties: the last row is Mod wheel lane,
+   unchecked; check it, OK: a lane whose footer reads "Mod wheel –" and the tenors' name stands
+   under the piano roll, a flat line at 64; (2) Ctrl+click the line halfway through the piece
+   and drag that point to the top (the readout says 127), Play: the tenors' tone brightens
+   toward the middle and darkens after, while their loudness follows their notes; (3) Ctrl+Z
+   puts the line back; (4) draw it again, save, close and open the piece again: the lane is
+   there as drawn; (5) Channel Properties, uncheck Mod wheel lane, OK: a box asks; "Keep it"
+   leaves the lane, "Remove" takes it away. MY CONSTRUCTIONS, his to change: the fourteenth
+   amendment's tone-half choices (a) to (f). Remove this row at his word.
 0he. **MIDI import: the window "Voices from the MIDI file" lists every voice, for the user to
    name it and give it its instrument and the key the instrument is in** (built 2026-10-26,
    branch wip/midi-io; first as "Voice names from the MIDI file" for the unnamed staves, ruling
@@ -12029,6 +12097,21 @@ which arrived at the eighteenth merge and are unrelated.)*
    their own sketch. The old machine-file sketch (A B A′) never reappears.
 
 ## 3. Other tracked loose ends
+
+- **The Chord at the cursor window reads in context and names the inversion: awaits his
+  audition** (2026-12-22 evening, `wip/counterpoint-agent-studio`, ruling D598 second
+  amendment). Audition: open `E:\ZylaphonX\ZyComps\Audit 2026-12-21\263 was 262, three
+  strikers rule on.zycomp`, turn on the chord button in the piano roll's toolbar, put the
+  cursor on measure 14 beat 4: expected "Minor Sixth", the D5 gray, "D5 passing tone" under
+  the staff; measure 15 beat 1: "Major Triad, root position". Provisional, his to change:
+  the idiom is taken from the key marker (a church mode reads in context); a suspension is
+  counted and named; one reading is shown. ALSO TO AUDITION, his rule of the same night
+  (D101 second amendment): the order of the notes chooses the reading. In an empty piece
+  with no key marker, with the chord button on: B3 D4 F4 A4 reads "Half Diminished
+  Seventh, root position" with B marked as the root; D4 F4 A4 B4 reads "Minor Thirteenth,
+  root position" with D marked; C4 E4 G4 A4 reads "Major Thirteenth, root position".
+  Still open from D101's first amendment: the root-position column is spelled by chord
+  degree. Remove this row at his word on the audition.
 
 - **Float outside the audio path awaits opportunistic conversion to double** (2026-10-22,
   master, ruling D391 and its first amendment). Thirty-one files still use `float` where

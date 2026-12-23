@@ -22,9 +22,13 @@ Every style that has values, under its idiom and kind.
 - **Late Renaissance polyphony** holds three styles, listed under it:
   **Palestrina** (Roman school), **Byrd** (English school) and **Lassus**
   (Franco-Flemish school). Palestrina's values are the ones fitted to his
-  music. Byrd and Lassus are grey and cannot be chosen: they have no values
-  yet. Late Renaissance polyphony itself has no values; in the Counterpoint
-  Agent Studio, picking it gives Palestrina's.
+  music. Byrd is grey and cannot be chosen: it has no values yet. Late
+  Renaissance polyphony itself has no values.
+- **Lassus** has a set of values of its own. Some are fitted to Lassus's music,
+  provisionally, from thirty movements of six Masses; they are listed below,
+  under "The values fitted to Lassus". Every other value is the one in force in
+  Palestrina, your changes there included, until you change it in Lassus. A
+  value you change in Lassus is changed in Lassus alone.
 - **Roman school** reads Palestrina's values. A change made under either name
   is one and the same change.
 - **Diatonic Modality · Monophony** has no style yet. The chant styles will be
@@ -158,10 +162,35 @@ The file holds only the values you changed. Every other value is read from the
 program, so when a style is fitted again to its music, the new values reach
 every value you left alone, and your own changes stay.
 
+## The values fitted to Lassus
+
+These differ from Palestrina's as the program ships them. All but the last are
+in the writing technique "By length pitch together", so they act in agents that
+write by that technique; the last acts in both techniques. They are provisional:
+six Masses show Lassus's main habits, not his habits in each mode.
+
+- **Move prices by voice:** the same note again is preferred more in every
+  voice; the larger leap is preferred more in the lowest voice and less in the
+  inner voices. Every mode is shifted by the same amount.
+- **Weak crotchet move prices, Same:** a note may be repeated on the second or
+  the fourth crotchet of the bar. Palestrina's value forbids it.
+- **Passing only share, Passing crotchet preference, Held under passing crotchet
+  preference:** fewer passing crotchets.
+- **Suspender only share, Suspender only minim share, Held suspension
+  preference:** fewer suspensions.
+- **Note length weights by place:** fewer crotchets and more minims on the first
+  and the third crotchet of the bar.
+- **Third in lowest voice price:** the root of a triad is in the lowest voice
+  more often.
+
+Lassus writes complete triads far more often than the program does. No value
+brings the program to that rate.
+
 ## Not yet in this window
 
 - Limits on a value. A share is meant to lie between 0 and 1 and a rule weight
   between 0 and 100; the window does not check this.
 - Adding a style, or adding a rule to a style's rule weight settings.
-- The chant styles, and Byrd's and Lassus's values.
+- The chant styles, Byrd's values, and the rest of the values fitted to
+  Lassus's music.
 - Mixing Palestrina, Byrd and Lassus with the three-point control.

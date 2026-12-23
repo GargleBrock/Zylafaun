@@ -165,7 +165,7 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      SelectionChanged="IndexList_SelectionChanged"
                      help:HelpCard.Title="Styles"
-                     help:HelpCard.Text="The styles the library holds, each under its idiom and its kind: monophony (one line) or polyphony (several independent voices).&#10;&#10;Click a style: the Parameters tab at the right shows its values.&#10;&#10;**Late Renaissance polyphony** holds three styles, shown under it: Palestrina, Byrd and Lassus. Byrd and Lassus are grey: they have no values yet.&#10;&#10;**Roman school** reads Palestrina's values: a change made under either name is one and the same change.&#10;&#10;A number in brackets after a name says how many of that style's values you have changed." />
+                     help:HelpCard.Text="The styles the library holds, each under its idiom and its kind: monophony (one line) or polyphony (several independent voices).&#10;&#10;Click a style: the Parameters tab at the right shows its values.&#10;&#10;**Late Renaissance polyphony** holds three styles, shown under it: Palestrina, Byrd and Lassus. Byrd is grey: it has no values yet. Lassus's values are Palestrina's, except those already fitted, provisionally, to his own music.&#10;&#10;**Roman school** reads Palestrina's values: a change made under either name is one and the same change.&#10;&#10;A number in brackets after a name says how many of that style's values you have changed." />
         </DockPanel>
 
         <TabControl Grid.Column="2">

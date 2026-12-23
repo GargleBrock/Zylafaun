@@ -61,17 +61,22 @@ namespace Zylafaun.Services.Styles
     /// style in its own right). <paramref name="HoldsStyles"/> marks an entry that
     /// only holds other styles and has no settings of its own.
     /// <paramref name="HasSettings"/> is false for such an entry and for a style
-    /// that has none yet (Byrd, Lassus). <paramref name="SameSettingsAs"/> names
+    /// that has none yet (Byrd). <paramref name="SameSettingsAs"/> names
     /// the style whose one set of settings this entry reads (Roman school reads
-    /// Palestrina's).
+    /// Palestrina's). <paramref name="StartsFrom"/> names the style whose values
+    /// this one's began as copies of (Lassus from Palestrina's; C155 tenth
+    /// amendment): a value still the same as shipped in both follows that style,
+    /// his change of it there included, until it is given a value of its own.
     /// </summary>
     public sealed record StyleLibraryEntry(
         string Name, string Idiom, StyleVoiceKind Kind,
         string? HeldBy = null, bool HoldsStyles = false, bool HasSettings = true,
-        string? School = null, string? SameSettingsAs = null);
+        string? School = null, string? SameSettingsAs = null, string? StartsFrom = null);
 
     /// <summary>One value of a style as the library holds it: the value shipped
-    /// with the program and the value in force (his, where he changed it).</summary>
+    /// with the program and the value in force (his, where he changed it). For a
+    /// value that follows another style (<see cref="StyleLibraryEntry.StartsFrom"/>)
+    /// the first of the two is the value in force in that style.</summary>
     public sealed record StyleLibraryValue(
         string Path, StyleValueKind Kind, object Shipped, object Current, IReadOnlyList<string>? Choices)
     {
@@ -101,7 +106,7 @@ namespace Zylafaun.Services.Styles
         public const string DiatonicModality = "Diatonic Modality";
         public const string Palestrina = "Palestrina";
         public const string Byrd = "Byrd";
-        public const string Lassus = "Lassus";
+        public const string Lassus = StyleSettingsPresets.Lassus;
 
         /// <summary>The first name of the path of a value that belongs to the
         /// writing technique ByLengthPitchTogether (C154), and the name that
@@ -124,8 +129,8 @@ namespace Zylafaun.Services.Styles
                 = new Dictionary<string, IReadOnlyDictionary<string, object>>(StringComparer.Ordinal);
             public ConcurrentDictionary<StyleSettingsPreset, StyleSettingsPreset> Presets { get; }
                 = new(ReferenceEqualityComparer.Instance);
-            public ConcurrentDictionary<string, ByLengthPitchTogetherWritingSettings> Technique { get; }
-                = new(StringComparer.Ordinal);
+            public ConcurrentDictionary<(string Style, string Mode), ByLengthPitchTogetherWritingSettings> Technique { get; }
+                = new();
         }
 
         private readonly object _gate = new();
@@ -165,11 +170,13 @@ namespace Zylafaun.Services.Styles
                 {
                     // D546 and C155 second amendment: the entry holds Palestrina,
                     // Byrd and Lassus; the settings fitted to Palestrina are the
-                    // style Palestrina's. Byrd and Lassus have none yet.
+                    // style Palestrina's. Lassus has settings of his own, begun as
+                    // copies of Palestrina's and fitted to him in part (tenth
+                    // amendment). Byrd has none yet.
                     entries.Add(new(label, DiatonicModality, StyleVoiceKind.Polyphony, HoldsStyles: true, HasSettings: false));
                     entries.Add(new(Palestrina, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Roman school"));
                     entries.Add(new(Byrd, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, HasSettings: false, School: "English school"));
-                    entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, HasSettings: false, School: "Franco-Flemish school"));
+                    entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Franco-Flemish school", StartsFrom: Palestrina));
                 }
                 else if (label == StyleSettingsPresets.RomanSchool)
                 {
@@ -252,9 +259,9 @@ namespace Zylafaun.Services.Styles
                 var values = StyleValueTree.Flatten(Filled(ShippedPresetOf(owner)), "", NotAStyleValue)
                     .Select(WithItsChoices).ToList();
                 // The writing technique's settings were fitted to Palestrina and
-                // are his style's; today every style written by that technique
-                // reads them.
-                if (owner == Palestrina) values.AddRange(ShippedTechniqueValues());
+                // are his style's; every style written by that technique reads
+                // them, but Lassus, who has a table of his own.
+                if (owner is Palestrina or Lassus) values.AddRange(ShippedTechniqueValues(owner));
                 return _shipped[owner] = values;
             }
         }
@@ -266,16 +273,17 @@ namespace Zylafaun.Services.Styles
             _ => value,
         };
 
-        /// <summary>The technique's values: one value for all modes where the eight
-        /// fitted modes agree, and a value a mode where they differ.</summary>
-        private static IEnumerable<StyleValue> ShippedTechniqueValues()
+        /// <summary>The technique's values in the table of <paramref name="owner"/>: one
+        /// value for all modes where the fitted modes agree, and a value a mode where
+        /// they differ.</summary>
+        private static IEnumerable<StyleValue> ShippedTechniqueValues(string owner)
         {
             var modes = ByLengthPitchTogetherWritingSettings.FittedModes;
             var byMode = modes.ToDictionary(
                 m => m,
-                m => StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(m)).ToDictionary(v => v.Path, StringComparer.Ordinal),
+                m => StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(m, owner)).ToDictionary(v => v.Path, StringComparer.Ordinal),
                 StringComparer.Ordinal);
-            foreach (var value in StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(modes[0])))
+            foreach (var value in StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(modes[0], owner)))
             {
                 bool alike = modes.All(m => byMode[m].TryGetValue(value.Path, out var other) && Equals(other.Value, value.Value));
                 if (alike)
@@ -295,6 +303,35 @@ namespace Zylafaun.Services.Styles
         private static bool IsTechniquePath(string path) =>
             path.StartsWith(TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal);
 
+        private static readonly IReadOnlyDictionary<string, object> NoChanges =
+            new Dictionary<string, object>(StringComparer.Ordinal);
+
+        /// <summary>His changes of the style that <paramref name="owner"/> started from,
+        /// at the values <paramref name="owner"/> still holds as that style ships them
+        /// (C155 tenth amendment). Empty for a style that started from no other.</summary>
+        private IReadOnlyDictionary<string, object> FollowedBy(Snapshot snapshot, string owner)
+        {
+            if (snapshot.Changes.Count == 0 || Entry(owner)?.StartsFrom is not { } from
+                || !snapshot.Changes.TryGetValue(from, out var theirChanges)) return NoChanges;
+            var own = ShippedValues(owner).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
+            var theirs = ShippedValues(from).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
+            return theirChanges
+                .Where(c => own.TryGetValue(c.Key, out var mine) && theirs.TryGetValue(c.Key, out var their) && Equals(mine, their))
+                .ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+        }
+
+        /// <summary>Every change in force in the style <paramref name="owner"/>: those it
+        /// follows, and over them his changes of the style itself.</summary>
+        private IReadOnlyDictionary<string, object> ChangesInForce(Snapshot snapshot, string owner)
+        {
+            var followed = FollowedBy(snapshot, owner);
+            if (!snapshot.Changes.TryGetValue(owner, out var own)) return followed;
+            if (followed.Count == 0) return own;
+            var all = followed.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+            foreach (var (path, value) in own) all[path] = value;
+            return all;
+        }
+
         /// <summary>
         /// Every value of the style of that name, each with the value shipped and
         /// the value in force. Empty for a name the library does not hold and for a
@@ -304,10 +341,16 @@ namespace Zylafaun.Services.Styles
         {
             string? owner = SettingsOwnerOf(styleName);
             if (owner is null) return Array.Empty<StyleLibraryValue>();
-            _snapshot.Changes.TryGetValue(owner, out var changes);
+            var snapshot = _snapshot;
+            snapshot.Changes.TryGetValue(owner, out var changes);
+            var followed = FollowedBy(snapshot, owner);
             return ShippedValues(owner)
-                .Select(v => new StyleLibraryValue(v.Path, v.Kind, v.Value,
-                    changes is not null && changes.TryGetValue(v.Path, out var his) ? his : v.Value, v.Choices))
+                .Select(v =>
+                {
+                    object start = followed.TryGetValue(v.Path, out var theirs) ? theirs : v.Value;
+                    return new StyleLibraryValue(v.Path, v.Kind, start,
+                        changes is not null && changes.TryGetValue(v.Path, out var his) ? his : start, v.Choices);
+                })
                 .ToList();
         }
 
@@ -341,7 +384,8 @@ namespace Zylafaun.Services.Styles
                 var own = changes.TryGetValue(owner, out var held)
                     ? held.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal)
                     : new Dictionary<string, object>(StringComparer.Ordinal);
-                if (Equals(read, shipped)) own.Remove(path);
+                object start = FollowedBy(_snapshot, owner).TryGetValue(path, out var followed) ? followed : shipped;
+                if (Equals(read, start)) own.Remove(path);
                 else own[path] = read;
                 if (own.Count == 0) changes.Remove(owner);
                 else changes[owner] = own;
@@ -380,7 +424,7 @@ namespace Zylafaun.Services.Styles
                 {
                     var (mode, rest) = SplitTechniquePath(path);
                     StyleValueTree.With(ByLengthPitchTogetherWritingSettings.ShippedFor(
-                        mode == AllModes ? ByLengthPitchTogetherWritingSettings.FittedModes[0] : mode), rest, read);
+                        mode == AllModes ? ByLengthPitchTogetherWritingSettings.FittedModes[0] : mode, owner), rest, read);
                 }
                 else
                 {
@@ -444,7 +488,7 @@ namespace Zylafaun.Services.Styles
         /// </summary>
         public StyleSettingsPreset Effective(StyleSettingsPreset shipped) => EffectiveIn(_snapshot, shipped);
 
-        private static StyleSettingsPreset EffectiveIn(Snapshot snapshot, StyleSettingsPreset shipped)
+        private StyleSettingsPreset EffectiveIn(Snapshot snapshot, StyleSettingsPreset shipped)
         {
             if (snapshot.Changes.Count == 0) return shipped;
             return snapshot.Presets.GetOrAdd(shipped, preset =>
@@ -453,8 +497,8 @@ namespace Zylafaun.Services.Styles
                     || preset.StyleLabel == StyleSettingsPresets.RomanSchool
                         ? Palestrina
                         : preset.StyleLabel;
-                if (!snapshot.Changes.TryGetValue(owner, out var changes)) return preset;
-                var own = changes.Where(c => !IsTechniquePath(c.Key)).OrderBy(c => c.Key, StringComparer.Ordinal).ToList();
+                var own = ChangesInForce(snapshot, owner)
+                    .Where(c => !IsTechniquePath(c.Key)).OrderBy(c => c.Key, StringComparer.Ordinal).ToList();
                 if (own.Count == 0) return preset;
                 object data = Filled(preset);
                 foreach (var (path, value) in own) data = StyleValueTree.With(data, path, value);
@@ -467,21 +511,23 @@ namespace Zylafaun.Services.Styles
         /// a mode: the shipped settings themselves where he changed none of them;
         /// otherwise a copy that holds his values, those for all modes and those
         /// for this mode. Read by <see cref="ByLengthPitchTogetherWritingSettings.For"/>.
+        /// <paramref name="owner"/> is the style whose table <paramref name="shipped"/>
+        /// stands in: Palestrina, or Lassus.
         /// </summary>
-        public ByLengthPitchTogetherWritingSettings Effective(string modeName, ByLengthPitchTogetherWritingSettings shipped)
+        public ByLengthPitchTogetherWritingSettings Effective(
+            string modeName, ByLengthPitchTogetherWritingSettings shipped, string owner = Palestrina)
         {
             var snapshot = _snapshot;
             if (snapshot.Changes.Count == 0) return shipped;
-            return snapshot.Technique.GetOrAdd(modeName, mode =>
+            return snapshot.Technique.GetOrAdd((owner, modeName), key =>
             {
-                if (!snapshot.Changes.TryGetValue(Palestrina, out var changes)) return shipped;
                 object data = shipped;
                 bool any = false;
-                foreach (var (path, value) in changes.OrderBy(c => c.Key, StringComparer.Ordinal))
+                foreach (var (path, value) in ChangesInForce(snapshot, key.Style).OrderBy(c => c.Key, StringComparer.Ordinal))
                 {
                     if (!IsTechniquePath(path)) continue;
                     var (named, rest) = SplitTechniquePath(path);
-                    if (named != AllModes && named != mode) continue;
+                    if (named != AllModes && named != key.Mode) continue;
                     data = StyleValueTree.With(data, rest, value);
                     any = true;
                 }
@@ -568,7 +614,9 @@ namespace Zylafaun.Services.Styles
                 object? value = node is JsonValue v ? PlainValue(v) : null;
                 if (known && value is not null && Read(name!, path, value, out object read, out object shipped) is null)
                 {
-                    if (!Equals(read, shipped)) own[path] = read;
+                    // A value of his in a style that follows another is kept even where it is
+                    // the shipped one: there it can differ from the value that is followed.
+                    if (!Equals(read, shipped) || entry!.StartsFrom is not null) own[path] = read;
                     continue;
                 }
                 unread[path] = node?.DeepClone();

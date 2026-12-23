@@ -133,9 +133,25 @@ Nothing about this edits anything. It moves a surface to a place and highlights 
 
 **Contents** is the first entry on every node's menu. Point at it and its list shows
 what the node holds: its name and role, the voice it belongs to, how many levels above
-the root it stands, and the number of branches that grow from it. On a section of the
-Cantus it also shows that section's place in the plan and how many phrases were made from
-it; on a voice's phrase, which section it was made from. It changes nothing.
+the root it stands, and the number of branches that grow from it. On a composed piece:
+
+- The **root** also shows the piece's mode and its final.
+- The **Cantus** shows the order the voices were composed in, the preferences for the top
+  voice, the inner voices and the bottom voice, and the plan. A note length at 3 has three
+  times its usual weight in those voices, one at 0.5 half. A move is the interval from one
+  note to the next: the lowest price is the most preferred.
+- A **section** of the Cantus shows its place in the plan and how many phrases were made
+  from it.
+- A **voice** shows its range, its place among the voices, and which of the Cantus's
+  preferences it was composed by. A planned note of a close can lie outside the range.
+- A **phrase** of a voice shows which section it was made from, whether the voice was to
+  enter with the subject there, and its part in the close. Where the entry was given up,
+  or some of its planned notes are not at their planned pitch, the line says so; where not
+  all of the close's planned notes were written at their planned pitch, its line says how
+  many were.
+
+None of this changes anything.
+
 On a composition's own generative tree, composed or opened from its file, the
 Generate/Regenerate entries are not offered, since no generator stands behind it. On a
 Byzantine chant's tree neither they nor the Delete entries are offered: change the chant

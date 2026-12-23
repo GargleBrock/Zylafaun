@@ -27,6 +27,11 @@
          A menu that must differ carries its own explicit style; none does today. The
          code-built DarkContextMenu draws the same look from its own template. -->
 
+    <!-- The dark scroll bar, for a list longer than the screen (D554). -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ScrollBarStyles.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
     <SolidColorBrush x:Key="MenuPlateBrush" Color="#FF000000"/>
 
     <!-- The menu bar. -->
@@ -93,6 +98,9 @@
                     <ScrollViewer CanContentScroll="True"
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+                        </ScrollViewer.Resources>
                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
                     </ScrollViewer>
                 </Border>
@@ -132,6 +140,9 @@
                     <ScrollViewer CanContentScroll="True"
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+                        </ScrollViewer.Resources>
                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
                     </ScrollViewer>
                 </Border>
@@ -205,6 +216,9 @@
                         <ScrollViewer CanContentScroll="True"
                                       VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer.Resources>
+                                <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}"/>
+                            </ScrollViewer.Resources>
                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
                         </ScrollViewer>
                     </Border>

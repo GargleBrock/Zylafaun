@@ -430,7 +430,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// the named mode; null where no line names it.</summary>
         public Cadences.LastCloseProcedureLine? LastCloseLineFor(string? modeName)
         {
-            foreach (var line in LastCloseProcedures ?? PalestrinaLastCloseProcedures.ByMode)
+            foreach (var line in LastCloseProcedures ?? PalestrinaValueReads.Of(PalestrinaLastCloseProcedures.ByMode, "last-close procedures"))
                 if (string.Equals(line.Mode, modeName, System.StringComparison.Ordinal)) return line;
             return null;
         }
@@ -445,13 +445,13 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// no name.</summary>
         public Cadences.LastBassWays LastBassWaysFor(string? modeName) => modeName switch
         {
-            "Dorian" => LastBassWaysDorian ?? PalestrinaLastBassWays.Dorian,
-            "Phrygian" => LastBassWaysPhrygian ?? PalestrinaLastBassWays.Phrygian,
-            "Lydian" => LastBassWaysLydian ?? PalestrinaLastBassWays.Lydian,
-            "Mixolydian" => LastBassWaysMixolydian ?? PalestrinaLastBassWays.Mixolydian,
-            "Aeolian" => LastBassWaysAeolian ?? PalestrinaLastBassWays.Aeolian,
-            "Ionian" => LastBassWaysIonian ?? PalestrinaLastBassWays.Ionian,
-            _ => PalestrinaLastBassWays.AllModes,
+            "Dorian" => LastBassWaysDorian ?? PalestrinaValueReads.Of(PalestrinaLastBassWays.Dorian, "last-bass ways"),
+            "Phrygian" => LastBassWaysPhrygian ?? PalestrinaValueReads.Of(PalestrinaLastBassWays.Phrygian, "last-bass ways"),
+            "Lydian" => LastBassWaysLydian ?? PalestrinaValueReads.Of(PalestrinaLastBassWays.Lydian, "last-bass ways"),
+            "Mixolydian" => LastBassWaysMixolydian ?? PalestrinaValueReads.Of(PalestrinaLastBassWays.Mixolydian, "last-bass ways"),
+            "Aeolian" => LastBassWaysAeolian ?? PalestrinaValueReads.Of(PalestrinaLastBassWays.Aeolian, "last-bass ways"),
+            "Ionian" => LastBassWaysIonian ?? PalestrinaValueReads.Of(PalestrinaLastBassWays.Ionian, "last-bass ways"),
+            _ => PalestrinaValueReads.Of(PalestrinaLastBassWays.AllModes, "last-bass ways of all modes"),
         };
 
         /// <summary>C143: his share for the named mode; the share over all six modes
@@ -1313,21 +1313,30 @@ namespace Zylafaun.Services.Generators.Counterpoint
 
     /// <summary>The measured Palestrina corner's profile instances (C25.1),
     /// shared by Late Renaissance polyphony and Roman school the same way both share
-    /// Baseline R — one object each, never forked.</summary>
+    /// Baseline R — one object each, never forked. Each reading is told to
+    /// <see cref="PalestrinaValueReads"/> (C155 tenth amendment).</summary>
     public static class PalestrinaCorpusProfiles
     {
-        public static MelodicProfile Melodic { get; } = new();
-        public static RhythmProfile Rhythm { get; } = new();
-        public static CadenceProfile Cadence { get; } = new();
-        public static SonorityProfile Sonority { get; } = new();
-        public static TextureProfile Texture { get; } = new();
-        public static ImitationProfile Imitation { get; } = new(
+        private static readonly MelodicProfile _melodic = new();
+        private static readonly RhythmProfile _rhythm = new();
+        private static readonly CadenceProfile _cadence = new();
+        private static readonly SonorityProfile _sonority = new();
+        private static readonly TextureProfile _texture = new();
+        private static readonly ImitationProfile _imitation = new(
             EntryLagWeights: new[] { 133, 110, 91, 107, 82, 78 });
+        private static readonly RunProfile _run =
+            RunProfile.AtSmoothness(RunProfile.SmoothnessDefault);
+
+        public static MelodicProfile Melodic => PalestrinaValueReads.Of(_melodic, "melodic profile");
+        public static RhythmProfile Rhythm => PalestrinaValueReads.Of(_rhythm, "rhythm profile");
+        public static CadenceProfile Cadence => PalestrinaValueReads.Of(_cadence, "cadence profile");
+        public static SonorityProfile Sonority => PalestrinaValueReads.Of(_sonority, "sonority profile");
+        public static TextureProfile Texture => PalestrinaValueReads.Of(_texture, "texture profile");
+        public static ImitationProfile Imitation => PalestrinaValueReads.Of(_imitation, "imitation profile");
 
         /// <summary>The default profile: the master control at its default
         /// position, halfway between the calibrations (C85.2b, first
         /// amendment).</summary>
-        public static RunProfile Run { get; } =
-            RunProfile.AtSmoothness(RunProfile.SmoothnessDefault);
+        public static RunProfile Run => PalestrinaValueReads.Of(_run, "run profile");
     }
 }

@@ -174,7 +174,9 @@ column described below — so the root can be read directly off the sounding not
 that lowest note is marked; a root doubled in a higher octave stays black like the
 rest. Any two or more
 different pitches are analyzed: the name above the staff is the interval's name for two
-pitch classes (Octave included) and the chord's name for three or more, and the line under
+pitch classes (Octave included) and the chord's name for three or more, followed by its
+inversion (root position, first inversion, second inversion and so on, by which chord
+degree is the lowest sounding note), and the line under
 the staff gives the analyzer's total tension and the strength of the root it selected, for
 every interval and chord (the octave alone shows tension without a root strength — its
 root is the lower tone by rule, so no root contest is run). The noteheads in the
@@ -189,6 +191,18 @@ drawn whole on the staff its lowest note falls on: a stack that begins on the ba
 finishes there on ledger lines, middle C's included, rather than crossing to the treble
 staff. Drag the cursor and the window follows it. The window is moved by dragging it from
 any point on it, and closed by double-clicking it, which also turns this button off.
+
+Where a chord could have two roots, the order of its notes decides. Notes that sound,
+from the lowest up, in the order of a stack of thirds (B, D, F, A) are named as that
+chord on its lowest note: Half Diminished Seventh on B. The same notes in any other order
+(D, F, A, B) are named on the root of their strongest interval: Minor Thirteenth on D.
+
+Under a key marker with a church mode (Dorian, Aeolian and the others) the chord is read
+in context. A passing tone, neighbor tone, cambiata, escape tone or anticipation is drawn
+gray and takes no part in the root or the name; its kind is written under the staff, as
+in "D5 passing tone". A suspension is named there too and stays in the chord. Where a
+channel sounds two notes at once the notes are read alone, and the line under the staff
+says so. Under any other key marker, or none, the notes are read alone as before.
 
 The button keeps its state between runs: it opens the way it was last left, so closing
 the application with the window open brings the window back at the next launch. Only

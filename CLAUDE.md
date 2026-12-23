@@ -163,6 +163,7 @@ to its thread" at the end of this section.
 | `E:\ZylaphonX\Branches\Zylafaun-harmonic-flow` | `wip/harmonic-flow` | the Harmonic Flow Analysis window — `Views\Dialogs\HarmonicCogencyWindow.xaml`, `Services\Analysis\Cogency\` and the corpus battery behind it (since 2026-11-19; until then on the counterpoint thread, which keeps the Counterpoint Agent Studio) |
 | `E:\ZylaphonX\Branches\Zylafaun-blackboard` | `wip/blackboard` | the blackboard and its inference engine: the coordinator, the Shared Attribute Store, recognition by declared symbols, the sheaf tree built through the blackboard (since 2026-11-20; its first rulings, D534 and D535, were recorded on the Composition Initialization thread) |
 | `E:\ZylaphonX\Branches\Zylafaun-byzantine` | `wip/byzantine-chant-studio` | the Byzantine chant generator and the Byzantine side of the monophony studio — `Services\Generators\ByzantineChant\`; its formula library is private and lives outside every tree, in `E:\ZylaphonX\Corpora\Byzantine` (since 2026-12-14) |
+| `E:\ZylaphonX\Branches\Zylafaun-lassus` | `wip/lassus` | the style of Orlando di Lassus for the counterpoint generator: his own values in the style library, and measuring his scores beside Palestrina's; the scores and measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial` (since 2026-12-22) |
 
 Since 2026-07-31 the main folder `E:\ZylaphonX\Zylafaun` is the TRUNK: checked out
 on `master`, it receives the periodic merges and hosts no thread. No session commits

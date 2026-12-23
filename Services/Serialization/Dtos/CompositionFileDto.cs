@@ -368,6 +368,10 @@ public sealed class ChannelMetadataDto
     /// <summary>The Expression, controller 11, sent to the channel's instrument, 1 to 127
     /// (D281 thirteenth amendment); absent when it is 127, and from files written before it.</summary>
     public int? Expression { get; set; }
+
+    /// <summary>The voice's mod wheel curve, drawn in its mod wheel lane (D281 fourteenth
+    /// amendment); absent when the voice has none.</summary>
+    public Zylafaun.Models.Curves.CurveDto? ModWheelCurve { get; set; }
 }
 
 /// <summary>
@@ -896,11 +900,23 @@ public sealed class DeepStructureNodeDto
     /// </summary>
     public List<DeepStructureNodeDto> Children { get; set; } = [];
 
-    /// <summary>D508 fourth amendment: the plan recorded on a composed piece's root; null elsewhere.</summary>
+    /// <summary>D508 fourth amendment, D597: the plan recorded on a composed piece's Cantus; null elsewhere.</summary>
     public List<Zylafaun.Models.PlanSectionRecord>? PlanSections { get; set; }
 
     /// <summary>D508 fourth amendment: what governed a voice's notes in a phrase; null elsewhere.</summary>
     public Zylafaun.Models.VoicePhraseRecord? PhraseRecord { get; set; }
+
+    /// <summary>D508 tenth amendment: the mode, on a composed piece's root; null elsewhere.</summary>
+    public Zylafaun.Models.PieceModeRecord? PieceMode { get; set; }
+
+    /// <summary>D508 tenth amendment: the voices' three sets of preferences, on the Cantus; null elsewhere.</summary>
+    public List<Zylafaun.Models.VoicePreferencesRecord>? VoicePreferences { get; set; }
+
+    /// <summary>D508 tenth amendment: the order the voices were composed in, on the Cantus, as branch numbers; null elsewhere.</summary>
+    public List<List<int>>? VoicesInTheOrderComposed { get; set; }
+
+    /// <summary>D508 tenth amendment: a voice's range and its place among the voices, on its own node; null elsewhere.</summary>
+    public Zylafaun.Models.VoiceRangeAndPlaceRecord? VoiceRangeAndPlace { get; set; }
 }
 
 /// <summary>

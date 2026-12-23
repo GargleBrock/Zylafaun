@@ -2647,6 +2647,11 @@ namespace Zylafaun.Services.Composing
                         workingCf, recordedImitation, recordedCadences, slotOfVoice,
                         givenStatesSubjectFirst: !composedCantus
                             || Generators.Counterpoint.Imitation.ImitationPlanner.ProbeChantIsAnEntry);
+                    // D508 tenth amendment: what the voices share on the Cantus, each voice's
+                    // range and place on its own node.
+                    GenerationRecordWriter.RecordVoices(jointTree, slotOfVoice,
+                        success.Voices.Select(v => v.Slot.Window).ToList(),
+                        success.Diagnostics.Voices, ByLengthPitchTogetherWriting.InForce);
                 }
 
                 var diag = success.Diagnostics;

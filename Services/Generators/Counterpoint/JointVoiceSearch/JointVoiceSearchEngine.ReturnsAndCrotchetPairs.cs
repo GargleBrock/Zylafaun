@@ -27,9 +27,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// <summary>The refusal's name where the note goes back to a pitch another voice holds, or
         /// is the held note under such a return already written; null where it is neither.</summary>
         private string? ReturnToAHeldPitchRefusal(PhaseState st, int local, int col, int pitch, long length, bool planned)
-            => _returnToAHeldPitchRefused && !planned
-                && (ReturnsToAHeldPitch(st, local, col, pitch) || HeldUnderAReturn(st, local, col, pitch, length))
+            => _returnToAHeldPitchRefused
+                && (planned
+                    // Second amendment: under a GIVEN voice's return a note a plan fixes is refused too.
+                    ? !ProbePlannedNoteHeldUnderAGivenReturnAllowed && HeldUnderAReturn(st, local, col, pitch, length, givenVoicesOnly: true)
+                    : ReturnsToAHeldPitch(st, local, col, pitch) || HeldUnderAReturn(st, local, col, pitch, length, givenVoicesOnly: false))
                 ? "return-to-a-held-pitch" : null;
+
+        /// <summary>MEASUREMENT SWITCH, normally false: a note a plan fixes may hold the pitch a
+        /// given voice steps down from and back to, as before C192's second amendment.</summary>
+        internal static bool ProbePlannedNoteHeldUnderAGivenReturnAllowed;
 
         /// <summary>Whether a voice's note at the column is a crotchet on the bar's second or
         /// fourth beat.</summary>
@@ -66,8 +73,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
         /// <summary>The same from the held note's side: a voice already written, or a given voice
         /// (first amendment), steps down from <paramref name="pitch"/> and back to it while this
-        /// note sounds.</summary>
-        private bool HeldUnderAReturn(PhaseState st, int local, int col, int pitch, long length)
+        /// note sounds. Second amendment (2026-12-22): where the note is one a plan fixes, only a
+        /// GIVEN voice's return is read (<paramref name="givenVoicesOnly"/>): the given voice cannot
+        /// give way and a plan can, so the planned note is refused as any other is. Found when
+        /// ruling C198 changed one piece of ReturnsAndCrotchetPairsTests: the cadence plan's F4
+        /// stood for a minim on the very pitch of the melody's F, E, F.</summary>
+        private bool HeldUnderAReturn(PhaseState st, int local, int col, int pitch, long length, bool givenVoicesOnly)
         {
             long end = _columns[col].Start + length;
             var others = RentOthers();
@@ -79,6 +90,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     SoundingOthers(st, local, u, others);
                     foreach (var o in others)
                     {
+                        if (givenVoicesOnly && o.IsFree) continue;
                         if (!o.AttacksHere || o.Prev != pitch || o.Next != pitch || pitch - o.Pitch is not (1 or 2)) continue;
                         int voice = o.FreeSlotOrFixed;
                         if (o.IsFree

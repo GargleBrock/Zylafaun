@@ -613,7 +613,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         // The style that stood picked stays picked while it is in the list. Otherwise
         // BLANK (not the mainline entry) so the Style list opens unselected — the
         // user actively chooses a style (user, 2026-07-08).
-        SelectStyle(prior is not null && labels.Contains(prior) ? priorShown ?? prior : null);
+        SelectStyle(prior is not null && labels.Contains(CategoryHolding(priorShown) ?? prior) ? priorShown ?? prior : null);
     }
 
     // ── The Style list's styles and style categories (C155 ninth amendment) ──
@@ -642,11 +642,13 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     internal string? StyleShown => StyleCombo.PickedEntry as string;
 
     /// <summary>The name under which the agent is composed and saved: the style picked
-    /// in the list itself, or, for a style of a category, the category's name (Late
-    /// Renaissance polyphony for Palestrina: the name the composing code, the style
-    /// presets and his saved agents hold). Null while nothing is picked.</summary>
+    /// in the list itself; for a style of a category that has a preset of its own, its
+    /// own name (Lassus; C155 tenth amendment); for Palestrina the category's name (Late
+    /// Renaissance polyphony: the name the composing code, the style presets and his
+    /// saved agents hold). Null while nothing is picked.</summary>
     internal string? StyleLabel =>
-        StyleCombo.SelectedItem as string ?? CategoryHolding(StyleShown);
+        StyleCombo.SelectedItem as string
+        ?? (StyleSettingsPresets.ShippedFor(StyleShown) is not null ? StyleShown : CategoryHolding(StyleShown));
 
     /// <summary>
     /// Picks a style by code, as a click in the list would: <paramref name="label"/> is

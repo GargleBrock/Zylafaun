@@ -230,6 +230,22 @@ namespace Zylafaun.Models
         private int _expression = FullExpression;
 
         /// <summary>
+        /// The voice's mod wheel curve, or null when it has none (D281 fourteenth amendment, his
+        /// "go with 3D" and "5a."): a curve drawn in a lane of its own under the piano roll,
+        /// sent over MIDI out as the mod wheel, controller 1, and written in an exported MIDI
+        /// file. Heights 0 to 1 are wheel values 0 to 127. Held by the voice's own channel and
+        /// saved with its other settings, so it cannot come loose from its voice. While the
+        /// voice has one, its notes do not move the mod wheel. Set through
+        /// <see cref="Composition.SetChannelModWheelCurve"/>.
+        /// </summary>
+        public Curves.PiecewiseCurve? ModWheelCurve
+        {
+            get => _modWheelCurve;
+            set => SetProperty(ref _modWheelCurve, value);
+        }
+        private Curves.PiecewiseCurve? _modWheelCurve;
+
+        /// <summary>
         /// The staff this channel's notes are drawn on, one for its whole length (D414 sixth
         /// amendment: a channel holds one staff type and accepts every idiom that uses it). Only
         /// the five-line staff exists so far; a file saved before D414 opens on it.

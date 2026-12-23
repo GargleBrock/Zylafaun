@@ -103,6 +103,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public const string LateRenaissancePolyphony = "Late Renaissance polyphony";
         public const string RomanSchool = "Roman school";
 
+        /// <summary>Lassus (C155 tenth amendment, 2026-12-22): a style of the category
+        /// Late Renaissance polyphony, with a preset of its own. It is no label of the
+        /// wheel: it is reached through its category, and an agent written in it is saved
+        /// under this name.</summary>
+        public const string Lassus = "Lassus";
+
         /// <summary>
         /// The preset for a style label, or null when the label carries none
         /// (Plainchant, Ars subtilior, the post-Palestrina labels, unknown).
@@ -141,7 +147,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
                     _ => ByLabel[Josquin],
                 };
             }
-            return ByLabel.TryGetValue(styleLabel, out var preset) ? preset : null;
+            if (!ByLabel.TryGetValue(styleLabel, out var preset)) return null;
+            return styleLabel is LateRenaissancePolyphony or RomanSchool
+                ? PalestrinaValueReads.Of(preset, "style preset") : preset;
         }
 
         // ── Baseline M — "medieval florid" (source doc §2, judge medieval).
@@ -463,6 +471,23 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 RunProfile: PalestrinaCorpusProfiles.Run,
                 RefusedDevices: PalestrinaRefusedDevices));
 
+            // Lassus (C155 tenth amendment, 2026-12-22): every value stated, in objects
+            // of his own (LassusProfiles): copies of Palestrina's, with the values
+            // fitted to Lassus so far. A value measured on Lassus replaces its copy
+            // there or here; Palestrina's stands.
+            Add(new StyleSettingsPreset(Lassus,
+                GrammarParser.Id, IntervalTables.Renaissance.Id,
+                new Dictionary<string, double>(PalestrinaBag, StringComparer.Ordinal),
+                FreeVoicesAbove: 2, FreeVoicesBelow: 1,
+                MelodicProfile: LassusProfiles.Melodic,
+                RhythmProfile: LassusProfiles.Rhythm,
+                CadenceProfile: LassusProfiles.Cadence,
+                SonorityProfile: LassusProfiles.Sonority,
+                TextureProfile: LassusProfiles.Texture,
+                ImitationProfile: LassusProfiles.Imitation,
+                RunProfile: LassusProfiles.Run,
+                RefusedDevices: new HashSet<string>(PalestrinaRefusedDevices, StringComparer.Ordinal)));
+
             return presets;
         }
 
@@ -498,9 +523,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// amendment): Baseline R with the three rules of the weak minim.</summary>
         public static IReadOnlyDictionary<string, double> ReferencePalestrinaBag => PalestrinaBag;
 
-        /// <summary>Every label that carries a preset (umbrella excluded — it
-        /// resolves to a generation rather than carrying its own).</summary>
+        /// <summary>Every label of the wheel that carries a preset (umbrella excluded — it
+        /// resolves to a generation rather than carrying its own; Lassus excluded — it is
+        /// reached through its category, not a label of the wheel).</summary>
         public static IReadOnlyCollection<string> PresetLabels { get; } =
-            new List<string>(ByLabel.Keys);
+            new List<string>(System.Linq.Enumerable.Where(ByLabel.Keys, label => label != Lassus));
     }
 }

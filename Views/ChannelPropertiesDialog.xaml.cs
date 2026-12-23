@@ -10,8 +10,10 @@ namespace Zylafaun.Views
     /// <summary>
     /// One channel's properties: its number in the channel's colour, its name (editable), the
     /// Monophonic setting, the MIDI message its aftertouch is sent as (D281 tenth and
-    /// fourteenth amendments), and its Expression (D281 thirteenth amendment). Nothing is written until OK or the green check; Cancel and the red X close
-    /// without writing (his orders 2026-10-26 and 2026-10-27).
+    /// fourteenth amendments), its Expression (D281 thirteenth amendment), and whether the voice
+    /// has a mod wheel lane of its own (D281 fourteenth amendment, his "5a."). Nothing is written
+    /// until OK or the green check; Cancel and the red X close without writing (his orders
+    /// 2026-10-26 and 2026-10-27).
     /// </summary>
     public partial class ChannelPropertiesDialog : DialogLiteWindow
     {
@@ -25,6 +27,7 @@ namespace Zylafaun.Views
             _channelIndex = channelIndex;
             _metadata = metadata;
             _composition = composition;
+            ConfirmRemoval = AskBeforeRemoving;
             Populate();
         }
 
@@ -44,6 +47,9 @@ namespace Zylafaun.Views
             ShowHighestModWheelValue();
             ExpressionSlider.Value = _metadata?.Expression ?? ChannelMetadata.FullExpression;
             ShowExpression();
+            ModWheelLaneCheck.IsChecked = _metadata?.ModWheelCurve != null;
+            // A new lane spans the piece's bars, so it needs the composition as well as the channel.
+            ModWheelLaneCheck.IsEnabled = _metadata != null && _composition != null;
 
             ChannelNumberRun.Text = _channelIndex.ToString();
             var numberBrush = new SolidColorBrush(NoteChannelColors.FillColor(_channelIndex));
@@ -136,7 +142,43 @@ namespace Zylafaun.Views
             int expression = ShownExpression;
             if (_composition == null || !_composition.SetChannelExpression(_channelIndex, expression))
                 _metadata.Expression = expression;
+
+            ApplyModWheelLane();
         }
+
+        /// <summary>
+        /// Makes the voice's mod wheel lane, flat at <see cref="Composition.NewModWheelLaneValue"/>,
+        /// or removes it after asking, since its curve is his work (D281 fourteenth amendment).
+        /// </summary>
+        private void ApplyModWheelLane()
+        {
+            if (_metadata == null || _composition == null) return;
+            bool wanted = ModWheelLaneCheck.IsChecked == true;
+            bool present = _metadata.ModWheelCurve != null;
+            if (wanted && !present)
+            {
+                var curve = _composition.NewModWheelCurve();
+                if (!_composition.SetChannelModWheelCurve(_channelIndex, curve))
+                    _metadata.ModWheelCurve = curve;
+            }
+            else if (!wanted && present)
+            {
+                string voice = string.IsNullOrWhiteSpace(_metadata.Name) ? $"channel {_channelIndex}" : _metadata.Name!;
+                if (!ConfirmRemoval($"Remove the mod wheel lane of {voice}, and the curve drawn in it?"))
+                    return;
+                if (!_composition.SetChannelModWheelCurve(_channelIndex, null))
+                    _metadata.ModWheelCurve = null;
+            }
+        }
+
+        /// <summary>
+        /// Asked before a lane and its curve are removed; true removes them. Replaceable so a test
+        /// can answer without a box on screen.
+        /// </summary>
+        internal System.Func<string, bool> ConfirmRemoval { get; set; }
+
+        private bool AskBeforeRemoving(string message) => MessageBoxLite.ShowConfirmOverride(
+            message, "Mod wheel lane", this, "Remove", "Keep it", MessageBoxLiteMode.DeletionWarning);
 
         protected override void Accept()
         {

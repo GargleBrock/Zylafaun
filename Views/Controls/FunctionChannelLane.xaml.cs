@@ -123,6 +123,12 @@ namespace Zylafaun.Views.Controls
         public bool RecordsUndo { get; set; } = true;
 
         /// <summary>
+        /// Whether the lane's readout shows the curve's height as a MIDI value, 0 to 127, in
+        /// place of a percentage: true for a voice's mod wheel lane (D281 fourteenth amendment).
+        /// </summary>
+        public bool ShowsMidiValue { get; set; }
+
+        /// <summary>
         /// Raised when a gesture on the curve has ended (a drag released, an anchor added
         /// or deleted, a span's kind changed) — the moment the piano roll records it for
         /// undo. A host keeping the curve elsewhere copies it out here (D450).
@@ -907,11 +913,16 @@ namespace Zylafaun.Views.Controls
                     yNorm = Math.Clamp(Curve.Evaluate(centerPos), 0, 1);
                 }
 
-                // Format: tempo curves display BPM, others display percentage
+                // Format: tempo curves display BPM, a mod wheel lane its MIDI value, others
+                // display percentage
                 if (IsTempoCurve())
                 {
                     double bpm = Models.Composition.TempoBpmFromCurveY(yNorm);
                     ValueDisplay.Text = $"{bpm:F0} BPM";
+                }
+                else if (ShowsMidiValue)
+                {
+                    ValueDisplay.Text = Zylafaun.Services.Midi.ModWheelCurveSampler.ValueOf(yNorm).ToString();
                 }
                 else
                 {

@@ -151,7 +151,7 @@ namespace Zylafaun.Views.Dialogs
         {
             double indent = entry.HeldBy is null ? 14 : 30;
             // The entry that holds other styles, and a style with no values yet, are
-            // shown and cannot be chosen (D546: Byrd and Lassus show but cannot be picked).
+            // shown and cannot be chosen (D546: Byrd shows but cannot be picked).
             if (entry.HoldsStyles)
                 return new ListBoxItem
                 {
@@ -279,7 +279,9 @@ namespace Zylafaun.Views.Dialogs
                     entry.SameSettingsAs is { } owner
                         ? $"{entry.Name} reads {owner}'s values: a change made here is a change of {owner}'s."
                     : entry.Name == StyleLibrary.Palestrina
-                        ? "Roman school reads these values too. The last group, the writing technique's, is read by every style written by that technique."
+                        ? "Roman school reads these values too. The last group, the writing technique's, is read by every style written by that technique except Lassus."
+                    : entry.StartsFrom is { } start
+                        ? $"Some values here are fitted to {entry.Name}'s music, provisionally. Every other value is the one in force in {start}, your changes there included, until you change it here. A change made here is {entry.Name}'s alone."
                         : "";
             }
             StyleNoteText.Visibility = StyleNoteText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -1066,7 +1068,8 @@ namespace Zylafaun.Views.Dialogs
                 + (changed == 1 ? "The 1 value you changed" : $"The {changed} values you changed")
                 + " in this style will take the shipped values again. Other styles are not touched.";
             if (owner == StyleLibrary.Palestrina)
-                message += "\n\nRoman school reads the same values, so it is restored with it.";
+                message += "\n\nRoman school reads the same values, so it is restored with it. Lassus follows Palestrina "
+                    + "in every value that is not fitted to Lassus and that you have not changed in Lassus, so those are restored too.";
             if (_typed.Count > 0)
                 message += $"\n\nThe {_typed.Count} value(s) typed here and not applied are given up too.";
             if (!MessageBoxLite.ShowConfirmOverride(message, "Restore Defaults", this, "Restore Defaults")) return;

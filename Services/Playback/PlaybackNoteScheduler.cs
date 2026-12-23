@@ -109,6 +109,23 @@ namespace Zylafaun.Services.Playback
             }
         }
 
+        /// <summary>
+        /// A voice's mod wheel lane as playback sends it (D281 fourteenth amendment): the
+        /// sounding channel it goes out on, and the wheel's value at every
+        /// <paramref name="StepTicks"/> from the start of the piece, read from the curve on the
+        /// UI thread when playback starts.
+        /// </summary>
+        internal sealed record ModWheelLane(int Channel, long StepTicks, int[] Values)
+        {
+            /// <summary>The value at <paramref name="ticks"/>; past the end, the last one.</summary>
+            public int ValueAt(long ticks)
+            {
+                if (Values.Length == 0) return 0;
+                long i = Math.Max(0, ticks) / Math.Max(1, StepTicks);
+                return Values[(int)Math.Min(i, Values.Length - 1)];
+            }
+        }
+
         /// <summary>A note currently sounding.</summary>
         private sealed class ActiveNote
         {
@@ -172,7 +189,8 @@ namespace Zylafaun.Services.Playback
         /// </summary>
         private void SendChannelLevel(in NoteEvent n, int level, int[] sentModWheel, int[] sentExpression)
         {
-            if (n.Aftertouch.Message == AftertouchMessage.ModWheel)
+            // A channel whose wheel a voice's mod wheel lane moves is not moved by its notes.
+            if (n.Aftertouch.Message == AftertouchMessage.ModWheel && !WheelFromALane(n.MidiOutChannel))
                 SendModWheel(sentModWheel, n.MidiOutChannel, n.Aftertouch.ModWheelValueOf(level));
             else if (n.Aftertouch.Message == AftertouchMessage.Expression)
                 SendExpressionLevel(sentExpression, n.MidiOutChannel, ChannelAftertouch.InProportion(level, n.Expression));
@@ -362,6 +380,41 @@ namespace Zylafaun.Services.Playback
         private bool[]? _clickAccents;
         private Action<bool>? _clickSink;
 
+        // The voices' mod wheel lanes (D281 fourteenth amendment), one per sounding channel.
+        private ModWheelLane[] _modWheelLanes = Array.Empty<ModWheelLane>();
+        private readonly bool[] _wheelFromLane = new bool[Midi.MidiChannelRouting.SoundingChannelCount];
+
+        /// <summary>
+        /// Gives this run the voices' mod wheel lanes, sent to the destinations outside the
+        /// program as the mod wheel. Where two lanes go out on one channel, the first is kept.
+        /// The notes of a channel a lane moves do not move its wheel. Call before
+        /// <see cref="Start"/>.
+        /// </summary>
+        public void SetModWheelLanes(IEnumerable<ModWheelLane> lanes)
+        {
+            if (_thread != null || lanes == null) return;
+            var kept = new List<ModWheelLane>();
+            foreach (var lane in lanes)
+            {
+                if (lane == null || lane.Values.Length == 0) continue;
+                int ch = Math.Clamp(lane.Channel, 0, Midi.MidiChannelRouting.SoundingChannelCount - 1);
+                if (_wheelFromLane[ch]) continue;
+                _wheelFromLane[ch] = true;
+                kept.Add(lane with { Channel = ch });
+            }
+            _modWheelLanes = kept.ToArray();
+        }
+
+        private bool WheelFromALane(int channel)
+            => _wheelFromLane[Math.Clamp(channel, 0, Midi.MidiChannelRouting.SoundingChannelCount - 1)];
+
+        /// <summary>Moves each lane's wheel to where its curve stands at <paramref name="ticks"/>.</summary>
+        private void SendModWheelLanes(int[] sentModWheel, long ticks)
+        {
+            foreach (var lane in _modWheelLanes)
+                SendModWheel(sentModWheel, lane.Channel, lane.ValueAt(ticks));
+        }
+
         /// <summary>
         /// Gives this run a metronome click. Call before <see cref="Start"/>.
         /// <paramref name="ticksSorted"/> are the click positions in ascending order,
@@ -443,7 +496,12 @@ namespace Zylafaun.Services.Playback
             Array.Fill(sentExpression, -1);
             try
             {
-                if (_externalSinks.Length > 0) SendExpressions(sentExpression);
+                if (_externalSinks.Length > 0)
+                {
+                    SendExpressions(sentExpression);
+                    // The lanes' wheels stand where their curves do before any note sounds.
+                    SendModWheelLanes(sentModWheel, (long)_startTicks);
+                }
                 int nextOn = _startNoteIndex;
                 double ticks = _startTicks;
 
@@ -491,6 +549,11 @@ namespace Zylafaun.Services.Playback
                                 foreach (var sink in _externalSinks) { try { sink.NoteOff(n.MidiOutChannel, n.Pitch); } catch { } }
                         }
                     }
+
+                    // The lanes' wheels move before the notes that start now, so a note
+                    // begins at the wheel's value at its start.
+                    if (_externalSinks.Length > 0 && _modWheelLanes.Length > 0)
+                        SendModWheelLanes(sentModWheel, cur);
 
                     while (nextOn < _notes.Length && _notes[nextOn].Start <= cur)
                     {

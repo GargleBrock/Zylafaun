@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Xunit;
+using Zylafaun.Models;
+using Zylafaun.Services.Composing;
+using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
+using Zylafaun.Services.Serialization;
+using Zylafaun.Services.Styles;
+
+namespace Zylafaun.Tests;
+
+/// <summary>
+/// Scratch probe, run by hand (LASSUS_FIT_OUT set), 2026-12-22, for the fit of Lassus's trusted
+/// traits. It composes seeds 1.. in every mode (ruling C152) on the app's own path and writes
+/// each finished piece as text, one folder a mode, one line a note: voice|start|length|pitch,
+/// start and length in crotchets. The measuring tool that measured Lassus's Masses then reads
+/// those folders, so the pieces and the Masses are measured by one method.
+///   LASSUS_FIT_OUT      the folder of the set
+///   LASSUS_FIT_STYLE    the style of the agent (default Lassus)
+///   LASSUS_FIT_SET      path=value;path=value, changes of that style through the Style Library
+///   LASSUS_FIT_SETFILE  the same, one a line, from a file (read before LASSUS_FIT_SET)
+///   LASSUS_FIT_LIBRARY  a Style Library file whose Palestrina changes are put in force first
+///   LASSUS_FIT_MODES    modes separated by ; (default all twelve)
+///   LASSUS_FIT_SEEDS    seeds a mode (default 16); LASSUS_FIT_SECONDS a piece (default 60)
+///   LASSUS_FIT_SCORES   a folder: each piece also saved there as a composition
+///   LASSUS_FIT_TECHNIQUE  ByLengthPitchTogether (default) or ByRhythmFigureFirst
+///   LASSUS_FIT_AGENT    a stored agent whose settings are used (default: a new agent's)
+///   LASSUS_FIT_LIST     a file for the style's values, path | kind | shipped | current
+/// </summary>
+public class LassusFitProbe
+{
+    private static string Env(string name) => Environment.GetEnvironmentVariable(name) ?? "";
+
+    [Fact]
+    public void Compose()
+    {
+        string outPath = Env("LASSUS_FIT_OUT");
+        if (outPath.Length == 0) return; // by-hand probe: suite self-skip
+        string style = Env("LASSUS_FIT_STYLE") is { Length: > 0 } s ? s : StyleLibrary.Lassus;
+        int seeds = int.TryParse(Env("LASSUS_FIT_SEEDS"), out int n) && n > 0 ? n : 16;
+        double seconds = double.TryParse(Env("LASSUS_FIT_SECONDS"), NumberStyles.Float, CultureInfo.InvariantCulture, out double sec) ? sec : 60;
+        string[] modes = Env("LASSUS_FIT_MODES") is { Length: > 0 } m ? m.Split(';')
+            : ByLengthPitchTogetherWritingSettings.FittedModes.ToArray();
+        var technique = Env("LASSUS_FIT_TECHNIQUE") == "ByRhythmFigureFirst"
+            ? WritingTechnique.ByRhythmFigureFirst : WritingTechnique.ByLengthPitchTogether;
+        Directory.CreateDirectory(outPath);
+
+        var library = StyleLibrary.Current;
+        var planBefore = CounterpointPlanSettings.Current;
+        try
+        {
+            if (Env("LASSUS_FIT_LIBRARY") is { Length: > 0 } libraryFile)
+            {
+                using var file = JsonDocument.Parse(File.ReadAllText(libraryFile));
+                foreach (var entry in file.RootElement.GetProperty("Styles").EnumerateArray())
+                    if (entry.GetProperty("Style").GetString() == StyleLibrary.Palestrina)
+                        foreach (var v in entry.GetProperty("ChangedValues").EnumerateObject())
+                            Change(StyleLibrary.Palestrina, v.Name, v.Value.ToString());
+            }
+            var pairs = new List<string>();
+            if (Env("LASSUS_FIT_SETFILE") is { Length: > 0 } setFile) pairs.AddRange(File.ReadAllLines(setFile));
+            pairs.AddRange(Env("LASSUS_FIT_SET").Split(';'));
+            foreach (string pair in pairs.Where(p => p.Trim().Length > 0 && !p.StartsWith('#')))
+            {
+                string[] kv = pair.Split('=', 2);
+                Change(style == StyleLibrary.Lassus ? StyleLibrary.Lassus : StyleLibrary.Palestrina, kv[0].Trim(), kv[1].Trim());
+            }
+            if (Env("LASSUS_FIT_LIST") is { Length: > 0 } list)
+                File.WriteAllLines(list, library.ValuesOf(style == StyleLibrary.Lassus ? StyleLibrary.Lassus : StyleLibrary.Palestrina)
+                    .Select(v => string.Create(CultureInfo.InvariantCulture, $"{v.Path} | {v.Kind} | {v.Shipped} | {v.Current}")));
+
+            var agent = CounterpointStyleAgentDefinition.CreateNew("Lassus fit agent",
+                new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: 2, FreeVoicesBelow: 1) })
+            with
+            {
+                RealizationManner = "StyleApproximation",
+                DissonanceMethodId = StyleSettingsPresets.For(style)!.DissonanceMethodId,
+                StyleLabel = style,
+                StyleYear = 1575,
+                UsesStylePresets = true,
+                PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = technique },
+            };
+            if (Env("LASSUS_FIT_AGENT") is { Length: > 0 } storedName)
+                agent = agent with { PlanSettings = CounterpointAgentLibrary.Instance.All.First(a => a.Name == storedName).PlanSettings! with { WritingTechnique = technique } };
+
+            var lines = new string[seeds * modes.Length];
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            // One pool over every mode and seed, the pieces handed out one at a time.
+            Parallel.ForEach(Partitioner.Create(Enumerable.Range(0, lines.Length), EnumerablePartitionerOptions.NoBuffering),
+                new ParallelOptions { MaxDegreeOfParallelism = 30 }, i =>
+            {
+                string mode = modes[i / seeds];
+                long seed = i % seeds + 1;
+                bool plagal = mode.StartsWith("Hypo", StringComparison.Ordinal);
+                string bare = plagal ? char.ToUpperInvariant(mode[4]) + mode[5..] : mode;
+                var ambitus = plagal ? ModeAmbitus.Plagal : ModeAmbitus.Authentic;
+                PolyphonyModeSignature signature = bare switch
+                {
+                    "Dorian" => new(1, 0, PolyphonyMode.Dorian, ambitus),
+                    "Phrygian" => new(2, 0, PolyphonyMode.Phrygian, ambitus),
+                    "Lydian" => new(3, 0, PolyphonyMode.Lydian, ambitus),
+                    "Mixolydian" => new(4, 0, PolyphonyMode.Mixolydian, ambitus),
+                    "Aeolian" => new(5, 0, PolyphonyMode.Aeolian, ambitus),
+                    "Ionian" => new(0, 0, PolyphonyMode.Ionian, ambitus),
+                    _ => throw new InvalidOperationException($"'{mode}' is not one of the twelve modes."),
+                };
+                var own = System.Diagnostics.Stopwatch.StartNew();
+                try
+                {
+                    var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                        agent, seed, Mode: signature, Commissioner: new GregorianCantusFirmusCommissioner(),
+                        TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(seconds), _ => false), CaptureAnnotations: false));
+                    if (!result.Success || result.Piece is not { } piece)
+                    {
+                        lines[i] = $"{mode} seed {seed}: NOT written in {own.Elapsed.TotalSeconds:0.0} s; {result.Message.Split('\n')[0]}";
+                        return;
+                    }
+                    double crotchet = ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0;
+                    var text = new StringBuilder();
+                    var voices = piece.Voices.Select(v => (v.Name, Events: (IReadOnlyList<VoiceEvent>)v.Events)).ToList();
+                    if (piece.CantusFirmus.Count > 0) voices.Insert(0, ("Cantus voice", piece.CantusFirmus));
+                    foreach (var (name, events) in voices)
+                        foreach (var e in events.OrderBy(e => e.StartChronons))
+                            text.AppendLine(string.Create(CultureInfo.InvariantCulture,
+                                $"{name}|{e.StartChronons / crotchet:0.######}|{e.LengthChronons / crotchet:0.######}|{e.Pitch}"));
+                    string folder = Path.Combine(outPath, mode);
+                    Directory.CreateDirectory(folder);
+                    File.WriteAllText(Path.Combine(folder, $"seed {seed:000}.txt"), text.ToString());
+                    // LASSUS_FIT_SCORES: the piece also saved as a composition, named by its style, mode and seed.
+                    if (Env("LASSUS_FIT_SCORES") is { Length: > 0 } scores && result.Assembled is { } assembled)
+                    {
+                        string title = $"{mode} seed {seed}, {(style == StyleLibrary.Lassus ? "Lassus" : "Palestrina")}";
+                        var score = assembled.Composition;
+                        score.GenerativeTree = piece.StructureTree;
+                        score.Title = title;
+                        if (score.Definition is { } definition) score.RestoreDefinition(definition with { Title = title });
+                        Directory.CreateDirectory(scores);
+                        CompositionFileService.Save(score, Path.Combine(scores, title + ".zycomp"), storeDerivedAnnotations: true, storeGenerativeTree: true);
+                    }
+                    lines[i] = $"{mode} seed {seed}: written in {own.Elapsed.TotalSeconds:0.0} s";
+                }
+                catch (Exception ex)
+                {
+                    lines[i] = $"{mode} seed {seed}: FAULT {ex.GetType().Name} {ex.Message}";
+                }
+            });
+            int written = lines.Count(l => l.Contains(": written", StringComparison.Ordinal));
+            File.WriteAllLines(Path.Combine(outPath, "report.txt"),
+                lines.Prepend($"{style}, {technique}: {written} of {lines.Length} written in {clock.Elapsed:mm\\:ss}"));
+        }
+        finally
+        {
+            library.RestoreDefaults(StyleLibrary.Lassus);
+            library.RestoreDefaults(StyleLibrary.Palestrina);
+            CounterpointPlanSettings.Current = planBefore;
+        }
+
+        void Change(string owner, string path, string value)
+        {
+            if (library.Change(owner, path, value) is string refusal)
+                throw new InvalidOperationException($"LASSUS_FIT: '{path}={value}' for {owner}: {refusal}");
+        }
+    }
+}

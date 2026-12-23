@@ -1746,6 +1746,101 @@ namespace Zylafaun.Models
             return true;
         }
 
+        /// <summary>The mod wheel value a new mod wheel lane stands at, flat, until it is drawn.</summary>
+        public const int NewModWheelLaneValue = 64;
+
+        /// <summary>
+        /// Raised with the channel's index when a voice is given a mod wheel curve or has it
+        /// taken away (D281 fourteenth amendment), so the piano roll shows or removes its lane.
+        /// </summary>
+        public event EventHandler<int>? ModWheelCurveChanged;
+
+        /// <summary>
+        /// Gives a voice its mod wheel curve, or takes it away with null (D281 fourteenth
+        /// amendment, his "go with 3D" and "5a."): the curve is held by the voice's own channel
+        /// and saved with its other settings. Its edits count as edits of the composition.
+        /// False when the channel does not exist.
+        /// </summary>
+        public bool SetChannelModWheelCurve(int channelIndex, PiecewiseCurve? curve)
+        {
+            if (!_channelMetadata.TryGetValue(channelIndex, out var metadata)) return false;
+            if (ReferenceEquals(metadata.ModWheelCurve, curve)) return true;
+
+            if (metadata.ModWheelCurve is { } old) old.Changed -= OnModWheelCurveEdited;
+            metadata.ModWheelCurve = curve;
+            AdoptModWheelCurve(metadata);
+            UpdateModifiedTime();
+            ModWheelCurveChanged?.Invoke(this, channelIndex);
+            return true;
+        }
+
+        /// <summary>
+        /// A flat mod wheel curve at <paramref name="value"/> (0 to 127) from the start of the
+        /// piece's first bar to the end of its last, joined by a straight line.
+        /// </summary>
+        public PiecewiseCurve NewModWheelCurve(int value = NewModWheelLaneValue)
+        {
+            var (start, end) = ModWheelCurveSpan();
+            double y = Math.Clamp(value, 0, 127) / 127.0;
+            return new PiecewiseCurve(new MeasureSpanEx(start, end),
+                new[] { new MeteredAnchor(start, y), new MeteredAnchor(end, y) },
+                new[] { new SegmentDef(CurveSegmentKind.Linear, new LinearParams()) });
+        }
+
+        /// <summary>The start of the first bar and the end of the last.</summary>
+        private (StartPositionEx Start, StartPositionEx End) ModWheelCurveSpan()
+        {
+            var first = Measures.FirstOrDefault();
+            var last = Measures.LastOrDefault() ?? first;
+            return (StartPositionEx.Create(first?.MeasureNumber ?? 1, 1, 0, 1),
+                StartPositionEx.Create((last?.MeasureNumber ?? 1) + 1, 1, 0, 1));
+        }
+
+        /// <summary>
+        /// Makes every voice's mod wheel curve reach the end of the piece's last bar when bars
+        /// were added after it was drawn: a control point is added at the new end, at the value
+        /// the curve ended on, joined by a straight line, so what was drawn is unchanged. This is
+        /// the program fitting the lane to the piece, not an edit: it leaves a saved piece saved.
+        /// A curve that reaches past the end is left as it is.
+        /// </summary>
+        public void FitModWheelCurvesToMeasures()
+        {
+            foreach (var metadata in _channelMetadata.Values)
+                if (metadata.ModWheelCurve is { } curve) FitToMeasures(curve);
+        }
+
+        private void FitToMeasures(PiecewiseCurve curve)
+        {
+            if (Measures.Count == 0) return;
+            var (_, end) = ModWheelCurveSpan();
+            if (PositionComparer.Compare(curve.Domain.End, end) >= 0) return;
+
+            curve.Changed -= OnModWheelCurveEdited;
+            try
+            {
+                double lastY = curve.Anchors[^1].Y;
+                curve.SetDomain(new MeasureSpanEx(curve.Domain.Start, end));
+                int added = curve.InsertAnchor(end, lastY);
+                curve.SetSegmentKindAfterAnchor(added - 1, CurveSegmentKind.Linear, new LinearParams());
+            }
+            finally { curve.Changed += OnModWheelCurveEdited; }
+        }
+
+        /// <summary>
+        /// Takes a channel's mod wheel curve into this composition: its time ruler, its fit to
+        /// the bars, and its edits counting as edits of the composition.
+        /// </summary>
+        private void AdoptModWheelCurve(ChannelMetadata metadata)
+        {
+            if (metadata.ModWheelCurve is not { } curve) return;
+            AttachTimeRuler(curve);
+            FitToMeasures(curve);
+            curve.Changed -= OnModWheelCurveEdited;
+            curve.Changed += OnModWheelCurveEdited;
+        }
+
+        private void OnModWheelCurveEdited(object? sender, EventArgs e) => UpdateModifiedTime();
+
         /// <summary>
         /// Gets all channels sorted by hierarchy level (foundation → surface)
         /// </summary>
@@ -2278,6 +2373,8 @@ namespace Zylafaun.Models
                 meta.Instrument = ch.Instrument;
                 meta.Aftertouch = ch.Aftertouch ?? ChannelAftertouch.Default;
                 meta.Expression = ch.Expression ?? global::Zylafaun.Models.ChannelMetadata.FullExpression;
+                meta.ModWheelCurve = ch.ModWheelCurve;
+                AdoptModWheelCurve(meta);
                 meta.StaffType = ch.StaffType ?? Theory.FiveLineStaff.Instance;
                 meta.Parameters = new Dictionary<string, object>(ch.Parameters);
 
@@ -3165,6 +3262,7 @@ namespace Zylafaun.Models
                 copy.Instrument = src.Instrument;
                 copy.Aftertouch = src.Aftertouch;
                 copy.Expression = src.Expression;
+                copy.ModWheelCurve = src.ModWheelCurve?.Copy();
                 copy.StaffType = src.StaffType;
 
                 // Parameters are a flexible bag; copy values into a new dictionary.
@@ -3202,6 +3300,8 @@ namespace Zylafaun.Models
                 copy.Instrument = src.Instrument;
                 copy.Aftertouch = src.Aftertouch;
                 copy.Expression = src.Expression;
+                copy.ModWheelCurve = src.ModWheelCurve?.Copy();
+                AdoptModWheelCurve(copy);
                 copy.StaffType = src.StaffType;
                 copy.Parameters = new Dictionary<string, object>(src.Parameters);
 

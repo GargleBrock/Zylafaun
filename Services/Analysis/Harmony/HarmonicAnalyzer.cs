@@ -88,7 +88,26 @@ namespace Zylafaun.Services.Analysis.Harmony
         public static bool ReadsTonally(string keyMode)
             => SelectedHindemithContext == HindemithContext.Tonal && !IsModal(keyMode);
 
-        private static bool IsModal(string keyMode)
+        /// <summary>D101 second amendment (2026-12-22), his rule: "If reading the notes from the
+        /// lowest to the highest, they occur in this sequence, B, D, F, A then it is a Half
+        /// Diminished Seventh on B. If ... they occur in any other sequence then it is a 'Minor
+        /// Thirteenth' on D." Under the Hindemith method, a chord of three or more note names
+        /// whose sounding note names, lowest to highest, come in the order of its stacked-thirds
+        /// row is read as that stack: root and name are the stacked-thirds reading's. In any
+        /// other order root and name are both read on the Hindemith root. So root and name
+        /// always come from one row (D101 first amendment, "They must not mix"). MEASUREMENT
+        /// SWITCH, normally true; false gives the reading before the amendment, in which the
+        /// root was the Hindemith method's and the name stayed with the arbitrated row.</summary>
+        public static bool NoteOrderChoosesTheReading = true;
+
+        /// <summary>True on a thread that is analyzing a voicing whose order means nothing
+        /// (the corpus classing's note names laid out within one octave): the note-order
+        /// rule is not applied there, and the analysis is as before the amendment.</summary>
+        [ThreadStatic] internal static bool NoteOrderRuleSuspendedOnThisThread;
+
+        /// <summary>True when <paramref name="keyMode"/> (a key marker's mode name; null when
+        /// no marker governs) names a church mode.</summary>
+        internal static bool IsModal(string? keyMode)
             => Enum.TryParse(keyMode, ignoreCase: true, out Symbol mode)
                && mode is Symbol.Ionian or Symbol.Dorian or Symbol.Phrygian or Symbol.Lydian
                    or Symbol.Mixolydian or Symbol.Aeolian or Symbol.Locrian or Symbol.PhrygianDominant;
@@ -423,6 +442,17 @@ namespace Zylafaun.Services.Analysis.Harmony
             ApplyRootMethodPreference();   // D101: the selected root follows the profile's root method
             ResolveSelectedRootRow();      // D164: the selected root's ROW, for every display consumer
 
+            // D101 second amendment: the order of the sounding notes chooses between the
+            // stacked-thirds reading and the Hindemith reading, and the spelling, the code, the
+            // name and the added tones below are all read from the chosen root's row.
+            _resonanceRootIdx = -1;
+            ReadAsItsStackByNoteOrder = false;
+            if (NoteOrderChoosesTheReading && !NoteOrderRuleSuspendedOnThisThread && PCSCardinality >= 3
+                && SelectedRootMethod != RootMethodPreference.FewestForeignTones && SelectedRootRowIdx >= 0)
+            {
+                ChooseTheReadingByNoteOrder();
+            }
+
             // D205 (2026-08-20): the identification now governs the SPELLING.
             // Every seated tone above the root takes the letter its chord degree
             // requires, with the accidental equal temperament needs under that
@@ -522,7 +552,9 @@ namespace Zylafaun.Services.Analysis.Harmony
             {
                 return;
             }
-            int rootMidi = MidiNotes[ChordRootIdx];
+            // D101 second amendment: where the note order gave the chord to its stacked-thirds
+            // root, the Resonance still reads the Hindemith root, so no tension value changes.
+            int rootMidi = MidiNotes[_resonanceRootIdx >= 0 ? _resonanceRootIdx : ChordRootIdx];
             for (int i = 0; i < MidiNotesSans8ves.Length; i++)
             {
                 int reduced = ((MidiNotesSans8ves[i] - rootMidi) % 12 + 12) % 12;
@@ -531,6 +563,81 @@ namespace Zylafaun.Services.Analysis.Harmony
                     Resonance += Intervals.GetRootResonance(reduced);
                 }
             }
+        }
+
+        /// <summary>The Hindemith root's index in MidiNotes, kept for the Resonance when the
+        /// note-order rule moved the selected root to the stacked-thirds root; -1 otherwise.</summary>
+        private int _resonanceRootIdx = -1;
+
+        /// <summary>True when the note-order rule read this chord as its stacked-thirds stack
+        /// although the Hindemith method names another root.</summary>
+        public bool ReadAsItsStackByNoteOrder;
+
+        /// <summary>D101 second amendment. Under the Hindemith method: where the Hindemith root
+        /// is not the stacked-thirds root and the sounding note names come in the stack's own
+        /// order, the selected root becomes the stacked-thirds root. Under either method the
+        /// naming row then becomes the selected root's row.</summary>
+        private void ChooseTheReadingByNoteOrder()
+        {
+            ReadAsItsStackByNoteOrder = false;
+            int stackRow = RectifiedChordIdx_Stckd3rds;
+            if (SelectedRootMethod == RootMethodPreference.Hindemith
+                && stackRow >= 0 && stackRow < PCSCardinality && stackRow != SelectedRootRowIdx
+                && SoundsInStackOrder(stackRow))
+            {
+                _resonanceRootIdx = ChordRootIdx;
+                ChordRootIdx = RectifiedChords[stackRow, 0].m_MidiNotes_Idx;
+                ActiveAnalyticAlgorithm = HarmonicAnalysisAlgorithm.Stacked3rds;
+                SelectedRootRowIdx = stackRow;
+                ReadAsItsStackByNoteOrder = true;
+            }
+            RectifiedChordIdx = SelectedRootRowIdx;
+        }
+
+        /// <summary>His three readings of 2026-12-22, all confirmed: the spacing does not
+        /// matter (B2 D4 F4 A5 is the order B, D, F, A); a note name sounding in several octaves
+        /// counts once, at its lowest sounding place; a degree the chord lacks does not break
+        /// the order (B, F, A). The session's choice: a tone the stack cannot seat (an added
+        /// tone) is left out of the comparison.</summary>
+        private bool SoundsInStackOrder(int row)
+        {
+            var added = new HashSet<int>();
+            foreach (ChordPitch u in RectifiedChordMetaData[row].unseatedTones)
+                added.Add(((u.Midi % 12) + 12) % 12);
+
+            // The stack's own order: the row's sounding tones by degree. One correction to the
+            // row: it seats a tone a minor sixth above the root in the FIFTH's place (E, C, D:
+            // the C). That tone is the stack's augmented fifth only in an augmented chord, with
+            // the major third sounding; otherwise it is the thirteenth and comes after the
+            // other degrees (E, D, C), which is what makes E, C, D no stack on E (his finding
+            // on check 263: "That should be a ninth chord").
+            int top = RectifiedChordMetaData[row].top;
+            int rootPc = ((RectifiedChords[row, 0].Midi % 12) + 12) % 12;
+            ChordPitch third = top >= THIRD ? RectifiedChords[row, THIRD] : null;
+            bool majorThirdSounds = third != null && third.ToneName != ToneName.X && !third.m_isInterpolated
+                && (((third.Midi % 12) - rootPc) % 12 + 12) % 12 == 4;
+            var byDegree = new List<(double Degree, int Pc)>();
+            for (int slot = 0; slot <= top; slot++)
+            {
+                ChordPitch cP = RectifiedChords[row, slot];
+                if (cP == null || cP.ToneName == ToneName.X || cP.m_isInterpolated) continue;
+                int pc = ((cP.Midi % 12) + 12) % 12;
+                bool sixthInTheFifthsPlace = slot == FIFTH && ((pc - rootPc) % 12 + 12) % 12 == 8 && !majorThirdSounds;
+                byDegree.Add((sixthInTheFifthsPlace ? THIRTEENTH - 0.5 : slot, pc));
+            }
+            byDegree.Sort((a, b) => a.Degree.CompareTo(b.Degree));
+            var stack = new List<int>();
+            foreach (var (_, pc) in byDegree) stack.Add(pc);
+
+            int[] ascending = (int[])MidiNotes.Clone();
+            Array.Sort(ascending);
+            var sounding = new List<int>();
+            foreach (int m in ascending)
+            {
+                int pc = ((m % 12) + 12) % 12;
+                if (!added.Contains(pc) && !sounding.Contains(pc)) sounding.Add(pc);
+            }
+            return sounding.SequenceEqual(stack);
         }
 
         private void Build3rdsStackOnRoots()
@@ -680,6 +787,7 @@ namespace Zylafaun.Services.Analysis.Harmony
             RectifiedChordIdx = row;
             ChordRootIdx = RectifiedChords[row, 0].m_MidiNotes_Idx;
             SelectedRootRowIdx = row;
+            _resonanceRootIdx = -1;   // the Resonance below reads the leading tone
             if (PCSCardinality >= 3)
             {
                 if (ForceEnharmonicThirds) ForceToneName3rds(row);

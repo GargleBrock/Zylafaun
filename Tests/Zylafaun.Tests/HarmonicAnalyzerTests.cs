@@ -340,9 +340,20 @@ namespace Zylafaun.Tests
         public void CollisionChord_NamesAndShowsAddedTone()
         {
             UseDefaultProfile();
-            var an = HarmonicAnalysisService.Analyze(new[] { 60, 64, 67, 68, 69 }, AMinor());
+            // D101 second amendment (2026-12-22): the stack on A is read where the notes sound in
+            // its order, A lowest (A3 C4 E4 G4, with the Ab4 the stack cannot seat left out of
+            // the comparison).
+            var an = HarmonicAnalysisService.Analyze(new[] { 57, 60, 64, 67, 68 }, AMinor());
             Assert.Equal("Minor Seventh + Ab", an.ChordName);
             Assert.EndsWith("Ab", an.ChordRootPositionString());
+
+            // The same note names with C lowest (C4 E4 G4 Ab4 A4, this test's chord until the
+            // amendment) are not in the stack's order: root and name are read on the Hindemith
+            // root C, and the added tone is still named.
+            var onC = HarmonicAnalysisService.Analyze(new[] { 60, 64, 67, 68, 69 }, AMinor());
+            Assert.Equal(0, onC.RootMidiValue % 12);
+            Assert.Equal("Major Thirteenth + Ab", onC.ChordName);
+            Assert.EndsWith("Ab", onC.ChordRootPositionString());
         }
 
         // D23 tie-break: two SAME-letter tones contending for one slot seat the one

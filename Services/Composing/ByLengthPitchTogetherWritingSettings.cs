@@ -393,6 +393,11 @@ namespace Zylafaun.Services.Composing
         /// library: it names the table, it is not read as a setting.</summary>
         internal string FittedMode { get; init; } = "";
 
+        /// <summary>The style whose table these values stand in (C155 tenth amendment):
+        /// Palestrina, or Lassus. Not a value of the style library, as
+        /// <see cref="FittedMode"/> is none.</summary>
+        internal string FittedStyle { get; init; } = Styles.StyleLibrary.Palestrina;
+
         // ── The rules between two voices ─────────────────────────────────────────────
 
         /// <summary>Only a voice's first note in a section's first bar is the section's
@@ -510,6 +515,26 @@ namespace Zylafaun.Services.Composing
         private static readonly (GivenNoteRhythm Shape, int Weight)[] BeforeLastNotHeld =
             Array.FindAll(BarsNotHeld, x => x.Shape != GivenNoteRhythm.FourNotes);
 
+        /// <summary>The bar rhythms of the style <paramref name="style"/> (C155 tenth
+        /// amendment): Lassus's own table, or Palestrina's.</summary>
+        internal static Func<bool, bool, bool, IReadOnlyList<(GivenNoteRhythm Shape, int Weight)>> BarRhythmsOf(string style)
+            => style == Styles.StyleLibrary.Lassus ? LassusBarRhythms
+                : PalestrinaValueReads.Of<Func<bool, bool, bool, IReadOnlyList<(GivenNoteRhythm Shape, int Weight)>>>(BarRhythms, "bar rhythms");
+
+        // Lassus's bar rhythms: copies of Palestrina's until Lassus's own are measured.
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] LassusBarsNotHeld = BarsNotHeld.ToArray();
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] LassusBarsHeld = BarsHeld.ToArray();
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] LassusLastBarNotHeld = LastBarNotHeld.ToArray();
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] LassusLastBarHeld = LastBarHeld.ToArray();
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] LassusBeforeLastNotHeld =
+            Array.FindAll(LassusBarsNotHeld, x => x.Shape != GivenNoteRhythm.FourNotes);
+
+        private static IReadOnlyList<(GivenNoteRhythm Shape, int Weight)> LassusBarRhythms(
+            bool heldIn, bool sectionLast, bool sectionBeforeLast)
+            => sectionLast ? (heldIn ? LassusLastBarHeld : LassusLastBarNotHeld)
+                : heldIn ? LassusBarsHeld
+                : sectionBeforeLast ? LassusBeforeLastNotHeld : LassusBarsNotHeld;
+
         // ── The settings mode by mode ────────────────────────────────────────────────
 
         /// <summary>The values common to every mode (the defaults above).</summary>
@@ -524,12 +549,16 @@ namespace Zylafaun.Services.Composing
         /// values IN FORCE, the shipped values with the values he changed in the style
         /// library put in their places; where he changed none they are the shipped
         /// settings themselves (<see cref="ShippedFor"/>).</para>
+        /// <para>C155 tenth amendment (2026-12-22): <paramref name="style"/> is the style the
+        /// agent writes in. Lassus reads a table of his own; every other style written by
+        /// this technique reads Palestrina's.</para>
         /// </summary>
-        public static ByLengthPitchTogetherWritingSettings For(PolyphonyMode mode, ModeAmbitus ambitus)
+        public static ByLengthPitchTogetherWritingSettings For(PolyphonyMode mode, ModeAmbitus ambitus, string? style = null)
         {
             string name = ModeName(mode, ambitus);
             if (!ByMode.ContainsKey(name)) name = "Dorian";
-            return Styles.StyleLibrary.Current.Effective(name, ByMode[name]);
+            string owner = style == Styles.StyleLibrary.Lassus ? Styles.StyleLibrary.Lassus : Styles.StyleLibrary.Palestrina;
+            return Styles.StyleLibrary.Current.Effective(name, ShippedFor(name, owner), owner);
         }
 
         /// <summary>The same for one of the chant idiom's four modes.</summary>
@@ -537,8 +566,11 @@ namespace Zylafaun.Services.Composing
             => For(PolyphonyModeSignature.Of(mode), ambitus);
 
         /// <summary>The settings of one of the <see cref="FittedModes"/> as the program
-        /// ships them, whatever he changed in the style library: the library's defaults.</summary>
-        public static ByLengthPitchTogetherWritingSettings ShippedFor(string modeName) => ByMode[modeName];
+        /// ships them, whatever he changed in the style library: the library's defaults.
+        /// Lassus's where <paramref name="style"/> is Lassus, otherwise Palestrina's.</summary>
+        public static ByLengthPitchTogetherWritingSettings ShippedFor(string modeName, string? style = null)
+            => style == Styles.StyleLibrary.Lassus ? LassusByMode[modeName]
+                : PalestrinaValueReads.Of(ByMode[modeName], "writing technique's settings");
 
         /// <summary>The mode's name as the mode symbols spell it (D477 first amendment): the
         /// authentic mode by its bare name, its plagal mode under the Hypo- prefix.</summary>
@@ -569,6 +601,77 @@ namespace Zylafaun.Services.Composing
 
         private static readonly IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings> ByMode
             = WithStandIns(Named(TheFitted()));
+
+        /// <summary>Lassus's table (C155 tenth amendment, 2026-12-22): each mode's values are
+        /// Palestrina's, those of <see cref="FittedToLassus"/> excepted.</summary>
+        private static readonly IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings> LassusByMode
+            = ByMode.ToDictionary(m => m.Key, m => FittedToLassus(m.Value), StringComparer.Ordinal);
+
+        /// <summary>
+        /// PROVISIONAL (C155 tenth amendment, first amendment, 2026-12-22).
+        /// One mode's values for Lassus: Palestrina's values of the mode, with the values
+        /// below fitted to 30 movements of six of Lassus's Masses. Six
+        /// Masses do not show his habits mode by mode, so Palestrina's table of each mode is
+        /// kept and shifted by the same amount in every mode.
+        ///
+        /// The test was the range from Lassus's lowest Mass to his highest, on pieces the
+        /// app's own path composed (144 pieces, 12 seeds in each of the twelve modes, 6 of
+        /// the 12 not used in the fitting). In brackets: the program's pieces with
+        /// Palestrina's values → with these; then Lassus's middle Mass and his range.
+        ///   repeated notes, % of moves          (12.6 → 23.1;  23.5, 15.5 to 30.7)
+        ///   steps, % of moves                   (59.4 → 48.5;  50.1, 40.6 to 56.4)
+        ///   fourths; fifths, % of moves         (7.7 → 8.1;  8.0, 7.0 to 9.8) (5.9 → 6.5;  5.5, 5.0 to 8.4)
+        ///   dissonances per 100 notes           (30.3 → 18.8;  20.3, 4.2 to 24.4)
+        ///   passing dissonances per 100 notes   (5.9 → 3.3;  3.3, 0.4 to 3.7)
+        ///   suspensions per 100 notes           (3.2 → 2.6;  2.6, 0.1 to 3.1)
+        ///   weak crotchets that repeat a note, %  (0 → 47;  37, 10 to 59; Palestrina 0.4 to 9)
+        /// NOT REACHED by any value tried: complete triads (49% of the time; Lassus 71 to 91).
+        /// The measurements: "Lassus measured beside Palestrina.md", in the research folder.
+        /// </summary>
+        private static ByLengthPitchTogetherWritingSettings FittedToLassus(ByLengthPitchTogetherWritingSettings palestrinas)
+        {
+            double[][] move = palestrinas.MovePricesByVoice;
+            return palestrinas with
+            {
+                FittedStyle = Styles.StyleLibrary.Lassus,
+
+                // He repeats a note twice as often as Palestrina does, most of all in the
+                // inner voices, and his lowest voice leaps by a fourth and a fifth.
+                // The four prices: the same note, a step, a third, a larger leap.
+                MovePricesByVoice = Voices(
+                    new[] { move[0][0] - 25, move[0][1], move[0][2], move[0][3] },
+                    new[] { move[1][0] - 70, move[1][1], move[1][2], move[1][3] + 60 },
+                    new[] { move[2][0] - 70, move[2][1], move[2][2], move[2][3] - 70 }),
+
+                // He repeats a note on the weak crotchet, which Palestrina all but never does
+                // (Palestrina's price of 1,000,000 forbids it).
+                WeakCrotchetMovePrices = (-220, palestrinas.WeakCrotchetMovePrices.Leap),
+
+                // He writes fewer passing crotchets.
+                PassingOnlyShare = 0.15,
+                PassingCrotchetPreference = 150,
+                HeldUnderPassingCrotchetPreference = 150,
+
+                // He writes fewer suspensions.
+                SuspenderOnlyShare = 0,
+                SuspenderOnlyMinimShare = 0,
+                HeldSuspensionPreference = Math.Round(0.4 * palestrinas.HeldSuspensionPreference),
+
+                // With the notes repeated on weak crotchets the crotchets grew too many and
+                // the minims too few; these four weights bring both back into his range.
+                NoteLengthWeightsByPlace = new[]
+                {
+                    WithWeights(palestrinas.NoteLengthWeightsByPlace[0], crotchet: 9, minim: 43),
+                    palestrinas.NoteLengthWeightsByPlace[1],
+                    WithWeights(palestrinas.NoteLengthWeightsByPlace[2], crotchet: 11, minim: 52),
+                    palestrinas.NoteLengthWeightsByPlace[3],
+                },
+            };
+
+            static IReadOnlyList<(int Crotchets, double Weight)> WithWeights(
+                IReadOnlyList<(int Crotchets, double Weight)> place, double crotchet, double minim)
+                => place.Select(l => l.Crotchets switch { 1 => (1, crotchet), 2 => (2, minim), _ => l }).ToArray();
+        }
 
         /// <summary>Each mode's values told the mode they are fitted for.</summary>
         private static Dictionary<string, ByLengthPitchTogetherWritingSettings> Named(

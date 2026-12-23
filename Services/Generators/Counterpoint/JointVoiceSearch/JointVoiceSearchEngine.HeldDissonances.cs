@@ -186,7 +186,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             long length = end - _columns[holderCol].Start;
             return HeldDissonanceRefusal(st, local, holderCol, pitch, length, planned)
                 // Ruling C192: another voice goes back to the pitch while it is held on.
-                ?? (_returnToAHeldPitchRefused && !planned && HeldUnderAReturn(st, local, holderCol, pitch, length) ? "return-to-a-held-pitch" : null)
+                ?? (_returnToAHeldPitchRefused && (planned ? !ProbePlannedNoteHeldUnderAGivenReturnAllowed && HeldUnderAReturn(st, local, holderCol, pitch, length, givenVoicesOnly: true) : HeldUnderAReturn(st, local, holderCol, pitch, length, givenVoicesOnly: false)) ? "return-to-a-held-pitch" : null)
                 // Ruling C193: four pitches step by step while it is held on.
                 ?? (!planned && FourCloseHeldOn(st, local, holderCol, pitch, length) ? "four-pitches-step-by-step" : null);
         }

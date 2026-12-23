@@ -76,6 +76,41 @@ namespace Zylafaun.Services.Analysis.Harmony
             catch { return string.Empty; }
         }
 
+        private static readonly string[] InversionNames =
+        {
+            "root position", "first inversion", "second inversion", "third inversion",
+            "fourth inversion", "fifth inversion", "sixth inversion",
+        };
+
+        /// <summary>
+        /// The inversion of a chord of three or more pitch classes, read from the selected
+        /// root's row: which chord degree the LOWEST sounding note is. The root lowest reads
+        /// "root position", the third "first inversion", the fifth "second inversion", the
+        /// seventh "third inversion", and so on by degree (his order 2026-12-22: "show the
+        /// chord name and inversion name"). Empty for an interval or an octave, and where the
+        /// lowest note is a tone the stack could not seat (an added tone).
+        /// </summary>
+        public static string InversionName(HarmonicAnalyzer an)
+        {
+            try
+            {
+                if (an.PCSCardinality < 3 || an.SelectedRootRowIdx < 0 || an.MidiNotes == null || an.MidiNotes.Length == 0)
+                    return string.Empty;
+                int lowest = an.MidiNotes[0];
+                foreach (int m in an.MidiNotes) if (m < lowest) lowest = m;
+                int lowestPc = ((lowest % 12) + 12) % 12;
+                int row = an.SelectedRootRowIdx, top = an.RectifiedChordMetaData[row].top;
+                for (int slot = 0; slot <= top && slot < InversionNames.Length; slot++)
+                {
+                    ChordPitch cP = an.RectifiedChords[row, slot];
+                    if (cP == null || cP.ToneName == ToneName.X || cP.m_isInterpolated) continue;
+                    if (((cP.Midi % 12) + 12) % 12 == lowestPc) return InversionNames[slot];
+                }
+                return string.Empty;
+            }
+            catch { return string.Empty; }
+        }
+
         /// <summary>Per-note root-assertion rankings: "C4_1.0   E4_3.0   G4_2.0".</summary>
         public static string Rankings(HarmonicAnalyzer an)
         {

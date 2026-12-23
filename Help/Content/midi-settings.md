@@ -67,7 +67,9 @@ as polyphonic key pressure, as mod wheel movements or as Expression
 (controller 11) movements, whichever is chosen for the voice: right-click one
 of its notes in the piano roll, click **Channel Properties**, and choose under
 **Aftertouch message**. In the same window, **Expression** sets how loudly the
-voice's instrument plays; it is sent when playback starts. Each staff goes out on the port and MIDI channel its MIDI number
+voice's instrument plays; it is sent when playback starts. A voice whose
+**Mod wheel lane** is checked there sends that lane's line as its mod wheel.
+Each staff goes out on the port and MIDI channel its MIDI number
 gives it, as listed above. No program changes are sent — set the receiving
 synth's patches on the synth itself.
 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using Zylafaun.Models;
+using Zylafaun.Services.Analysis.Context;
 using Zylafaun.Services.Analysis.Harmony;
 using Zylafaun.Views.Controls;
 
@@ -167,14 +168,33 @@ namespace Zylafaun.Views.Dialogs
             var next = NextPartSlice(notes, cursorChronon, parts);
             Zylafaun.Models.KeySignature? signature = Services.Editing.KeyInForce.OfAllStaves(composition, cursorChronon);
 
+            // D598 and its second amendment: under a key marker with a church mode the chord
+            // is read IN CONTEXT. The incidental dissonances (passing tone, neighbor tone,
+            // cambiata, escape tone, anticipation) are set aside before the root and the name
+            // are read. Under any other marker, or none, the notes are read alone as before.
+            Services.Analysis.Context.SonorityInContext? inContext = null;
+            string notInContext = string.Empty;
+            if (HarmonicAnalyzer.IsModal(signature?.Mode) && slice.Length >= 2)
+            {
+                var piece = PieceInContextOf(composition!, notes);
+                if (piece.ReadInContext) inContext = piece.At(cursorChronon);
+                else notInContext = piece.NotInContextReason;
+            }
+            var contextKinds = inContext is null
+                ? Array.Empty<(int, int, Services.Analysis.Context.NoteInContextKind)>()
+                : inContext.Notes.Select(n => (n.MidiNoteNum, n.ChannelIndex, n.Kind)).ToArray();
+
             if (_hasShownAnything && slice.SequenceEqual(_shownSlice) && signature == _shownKeySignature
-                && next.SequenceEqual(_shownNext))
+                && next.SequenceEqual(_shownNext) && contextKinds.SequenceEqual(_shownContextKinds)
+                && notInContext == _shownNotInContext)
                 return;
 
             bool keyChanged = !_hasShownAnything || signature != _shownKeySignature;
             _shownSlice = slice;
             _shownNext = next;
             _shownKeySignature = signature;
+            _shownContextKinds = contextKinds;
+            _shownNotInContext = notInContext;
             _hasShownAnything = true;
 
             if (keyChanged)
@@ -186,10 +206,57 @@ namespace Zylafaun.Views.Dialogs
                         : "No key marker in force â key-free best guess (flat-default spelling, stamped sharps honored, chromatic analysis).");
             }
 
+            if (inContext is not null)
+            {
+                // The notes set aside stay on the staff, gray, and take no part in the root
+                // or the name; their kinds, and a sounding suspension (kept), are said in words.
+                var setAside = inContext.SetAsidePitches;
+                var gray = new HashSet<int>(setAside.Select(x => x.Pitch));
+                var words = setAside.Select(x => (x.Pitch, x.Kind.Words()))
+                    .Concat(inContext.SuspendedPitches.Select(p => (p, Services.Analysis.Context.NoteInContextKind.Suspension.Words())))
+                    .ToList();
+                Display(slice, signature, TritoneResolutionResult.NoTritone,
+                    analysisSlice: gray.Count > 0 ? slice.Where(x => !gray.Contains(x.Pitch)).ToArray() : null,
+                    grayPitches: gray, pitchWords: words);
+                return;
+            }
+
             // D370 first amendment: a modal key reads non-tonal — no look-ahead.
             Display(slice, signature, HarmonicAnalyzer.ReadsTonally(signature?.Mode)
                 ? TritoneResolution.Classify(parts, next)
-                : TritoneResolutionResult.NoTritone);
+                : TritoneResolutionResult.NoTritone,
+                contextNote: notInContext.Length > 0 ? "Notes alone: " + notInContext : string.Empty);
+        }
+
+        // The piece as the grammar read it, kept until the notes change. The cursor asks on
+        // every move and on every frame of playback; the grammar reads the whole piece.
+        private Services.Analysis.Context.PieceInContext? _pieceInContext;
+        private Zylafaun.Models.Composition? _pieceInContextOf;
+        private long _pieceInContextNotes;
+        private (int, int, Services.Analysis.Context.NoteInContextKind)[] _shownContextKinds
+            = Array.Empty<(int, int, Services.Analysis.Context.NoteInContextKind)>();
+        private string _shownNotInContext = string.Empty;
+
+        private Services.Analysis.Context.PieceInContext PieceInContextOf(
+            Zylafaun.Models.Composition composition, List<PitchedNote> notes)
+        {
+            long stamp = notes.Count;
+            foreach (var n in notes)
+                stamp = unchecked(stamp * 1000003 + n.Pitch + 131 * n.Channel + (long)n.Start * 31 + (long)n.End * 17);
+            if (_pieceInContext is not null && ReferenceEquals(_pieceInContextOf, composition) && stamp == _pieceInContextNotes)
+                return _pieceInContext;
+
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var channels = notes.Select(n => n.Channel).Distinct().OrderBy(c => c).ToList();
+            _pieceInContext = Services.Analysis.Context.PieceInContext.Read(composition, channels);
+            _pieceInContextOf = composition;
+            _pieceInContextNotes = stamp;
+            Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent(
+                "CursorChord",
+                _pieceInContext.ReadInContext
+                    ? $"Read in context: {notes.Count} notes, {_pieceInContext.SetAsideNotes.Count} set aside, {clock.ElapsedMilliseconds} ms."
+                    : $"Read from the notes alone: {_pieceInContext.NotInContextReason}");
+            return _pieceInContext;
         }
 
         /// <summary>
@@ -381,7 +448,9 @@ namespace Zylafaun.Views.Dialogs
             Zylafaun.Models.KeySignature? signature,
             TritoneResolutionResult resolution,
             (int Pitch, int Channel, bool SharpStamped)[]? analysisSlice = null,
-            ISet<int>? grayPitches = null)
+            ISet<int>? grayPitches = null,
+            IReadOnlyList<(int Pitch, string Words)>? pitchWords = null,
+            string contextNote = "")
         {
             // D381 second amendment: the staff draws `slice`; the analysis reads
             // `analysisSlice` (the same notes unless a chord edit says otherwise), and
@@ -450,7 +519,10 @@ namespace Zylafaun.Views.Dialogs
                     // ISS-240: in tonal mode a resolved diminished chord roots on its
                     // leading tone — applied before the name and root position are read.
                     analyzer.ApplyTonalResolution(resolution);
-                    ChordNameText.Text = analyzer.ChordName ?? string.Empty;
+                    // His order 2026-12-22: the chord's name and its inversion's name.
+                    string inversion = HarmonicAnalysisReadouts.InversionName(analyzer);
+                    ChordNameText.Text = (analyzer.ChordName ?? string.Empty)
+                        + (inversion.Length > 0 ? ", " + inversion : string.Empty);
                     // D100 (2026-08-04): only SOUNDING tones, one head per pitch
                     // class, the root registered at or below the lowest sounding
                     // note, each head in its holding channel's color.
@@ -518,6 +590,22 @@ namespace Zylafaun.Views.Dialogs
                     spelled[i] = spelled[i] with { NoteColor = System.Windows.Media.Colors.Gray };
                 }
             }
+
+            // D598 second amendment: the kinds read in context, in words under the values line
+            // ("D5 passing tone"), or why the piece was read from the notes alone. The line
+            // takes no room while it is empty.
+            string contextLine = contextNote;
+            if (pitchWords != null && pitchWords.Count > 0)
+            {
+                var named = spelled ?? HarmonicAnalysisToGrandStaff.BuildFlatSpelledChord(displayPitches, sharpStamped.Contains);
+                var said = new List<string>();
+                foreach (var (pitch, words) in pitchWords)
+                    foreach (var n in named)
+                        if (n.MidiPitch == pitch) { said.Add(SingleNoteName(n) + " " + words); break; }
+                contextLine = string.Join("    ", said);
+            }
+            ContextText.Text = contextLine;
+            ContextText.Visibility = contextLine.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
             if (spelled != null && spelled.Count > 0)
             {
