@@ -19,9 +19,10 @@ picked in that drawer's Style list.
 
 Every style that has values, under its idiom and kind.
 
-- **Late Renaissance polyphony** holds three styles, listed under it:
-  **Palestrina** (Roman school), **Byrd** (English school) and **Lassus**
-  (Franco-Flemish school). Palestrina's values are the ones fitted to his
+- **Late Renaissance polyphony** holds four styles, listed under it:
+  **Palestrina** (Roman school), **Byrd** (English school), **Lassus**
+  (Franco-Flemish school) and **Gesualdo** (Neapolitan school). Palestrina's
+  values are the ones fitted to his
   music. Byrd is grey and cannot be chosen: it has no values yet. Late
   Renaissance polyphony itself has no values.
 - **Lassus** has a set of values of its own. Some are fitted to Lassus's music,
@@ -29,6 +30,11 @@ Every style that has values, under its idiom and kind.
   under "The values fitted to Lassus". Every other value is the one in force in
   Palestrina, your changes there included, until you change it in Lassus. A
   value you change in Lassus is changed in Lassus alone.
+- **Gesualdo** has a set of values of its own. Some are fitted to Gesualdo's
+  music, provisionally, from 108 of his five-voice madrigals; they are listed
+  below, under "The values fitted to Gesualdo". Every other value is the one in
+  force in Lassus, your changes there included, until you change it in Gesualdo.
+  Of his chromatic writing the program has the chromatic turn at a full stop.
 - **Roman school** reads Palestrina's values. A change made under either name
   is one and the same change.
 - **Diatonic Modality · Monophony** has no style yet. The chant styles will be
@@ -89,12 +95,13 @@ The categories:
   grammar, from 0 to 100.
 - **Melodic profile**, **Rhythm profile**, **Cadence profile**, **Sonority
   profile**, **Texture profile**, **Imitation profile**, **Voice range
-  profile**, **Form profile**, **Run profile**: Palestrina and Lassus. These are
-  the figures measured in their music and the prices and shares fitted to them.
-  Each of the two styles has its own values. Where a value of Lassus has not been
-  measured in his music yet, it holds Palestrina's figure.
+  profile**, **Form profile**, **Run profile**: Palestrina, Lassus and Gesualdo.
+  These are the figures measured in their music and the prices and shares fitted
+  to them. Each of the three styles has its own values. Where a value of Lassus
+  has not been measured in his music yet, it holds Palestrina's figure; where a
+  value of Gesualdo has not, it holds Lassus's.
 - **Florid profile**: Aquitanian polyphony and Notre Dame polyphony only.
-- **Writing technique: By length pitch together**: Palestrina and Lassus. The values
+- **Writing technique: By length pitch together**: Palestrina, Lassus and Gesualdo. The values
   of that writing technique. Where a value differs from mode to mode it is
   shown as eight boxes, one for each mode, each with the mode's name at its
   left.
@@ -221,6 +228,37 @@ In both techniques:
 - **Supplementum share:** about four pieces of ten go on after the last cadence. One
   voice keeps the final and the others move to the fourth degree and back.
 
+## The values fitted to Gesualdo
+
+These differ from Lassus's as the program ships them. They are provisional: they
+were fitted to his five-voice madrigals, and the program writes four voices.
+
+In the writing technique:
+
+- **Section length aimed at**, **Shortest section**, **Longest section**: 6, 5
+  and 9 measures. His voices sing shorter runs between rests.
+- **Full stop at section end share**: 0.8. Every voice holds one triad for two
+  measures, all rest for one measure, and the next section begins.
+- **Chromatic turn at full stop share**: 0.6. At that share of the full stops
+  the voices sing two triads of one measure each in place of the one held: the
+  triad the cadence arrives on, then the major triad a major third below it
+  (A major, then F major). One voice falls a chromatic semitone.
+- **Move prices by voice**: a third is cheaper in every voice, a larger leap
+  cheaper in the top voice, a repeated note a little dearer.
+- **Seam rest rate**: 0.6. **Voice crossing price**: 300. **Minor triad
+  price**: 500.
+- **Inflected return refused**: no.
+
+In both techniques:
+
+- **Cadence profile**: fewer full cadences, fewer ornamented resolutions, the
+  lowest voice leaping into about half of the cadences, and the major third in
+  every last sonority.
+- **Sonority profile**: the third in the lowest voice at Palestrina's price;
+  the other form of a note straight after it is not refused.
+- **Imitation profile**: the opening in two pairs at 0.15.
+- **Rule weight settings**: the cross relation at 25.
+
 ## Not yet in this window
 
 - Limits on a value. A share is meant to lie between 0 and 1 and a rule weight
@@ -229,3 +267,4 @@ In both techniques:
 - The chant styles, Byrd's values, and the rest of the values fitted to
   Lassus's music.
 - Mixing Palestrina, Byrd and Lassus with the three-point control.
+- Gesualdo's chromatic steps inside a phrase, his quick notes, and five voices.

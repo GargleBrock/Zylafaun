@@ -1218,6 +1218,62 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// piece of two voices reads the weights for three.</summary>
         public WeightsByVoices RestBeforeEntryWeights { get; init; } = PalestrinasRestsBeforeEntries;
 
+        /// <summary>Ruling C203 (2026-12-24): the notes of a subject every voice of the point
+        /// states; 0 = as many as the agent's own setting says. Consumer: ImitationPlanner.</summary>
+        public int SubjectNotes { get; init; }
+
+        /// <summary>Ruling C203: the voices generated before a voice that is to state the
+        /// subject keep clear of its notes: no second, seventh, tritone or fourth against any of
+        /// them while it sounds, but for a crotchet that passes by step inside the subject's
+        /// note and a note held over the bar line, which the pair rules judge as a suspension;
+        /// no fifths or octaves in parallel with its steps. The planner judges every note
+        /// of a statement against the other statements in the same way, and carries the subject
+        /// to another pitch on a scale with one form of a note the mode has in two. False: such
+        /// notes are only made less likely against most of its notes. Consumers:
+        /// JointVoiceSearchEngine and ImitationPlanner.</summary>
+        public bool SubjectNotesKeptClear { get; init; }
+
+        /// <summary>Ruling C203: a voice that enters late in a section states its subject on
+        /// through the section's cadence and into the next; the cadence is made by the
+        /// others. False: a statement must end before the cadence, and where it has no room
+        /// the voice enters without the subject. Under the technique By length pitch
+        /// together. Consumer: MultiVoiceComposer and ImitationPlanner.</summary>
+        public bool StatementsRunPastTheCadence { get; init; }
+
+        /// <summary>Ruling C203: the subject's rhythm and the distance between the entries are
+        /// drawn among those that leave room for a second statement before the section's
+        /// cadence, where there are any. Consumer: ImitationPlanner.</summary>
+        public bool RoomForASecondStatement { get; init; }
+
+        /// <summary>Ruling C203: the share of the sections that take no subject of their own:
+        /// their voices state the subject of the section before. 0 = every section its own.
+        /// Consumer: ImitationPlanner.</summary>
+        public double SubjectCarriedOnShare { get; init; }
+
+        /// <summary>Ruling C203: the share of the points of imitation inside a piece whose
+        /// voices enter at the middle of a bar, each after a rest, the subject's first note a
+        /// minim. 0 = an entry begins with its bar, but for the voice that enters over the
+        /// cadence before. Consumer: ImitationPlanner.</summary>
+        public double PointEntersAtBarMiddleShare { get; init; }
+
+        /// <summary>Ruling C203: weights of the distances of half a semibreve, of one and a half
+        /// and so on to five and a half, beside <see cref="EntryLagWeights"/> (the whole ones);
+        /// all 0 = entries stand whole semibreves apart. Read where
+        /// <see cref="PointEntersAtBarMiddleShare"/> is above 0. Consumer:
+        /// SubjectImitationDesign.</summary>
+        public IReadOnlyList<int> EntryHalfLagWeights { get; init; } = new[] { 0, 0, 0, 0, 0, 0 };
+
+        /// <summary>Ruling C203: the weight of an answer at any other interval than the unison
+        /// or octave, the fourth and the fifth (a second, a third, a sixth, a seventh), beside
+        /// the three weights above; 0 = none is planned. Read where
+        /// <see cref="PointEntersAtBarMiddleShare"/> is above 0. Consumer: ImitationPlanner.</summary>
+        public int EntryOtherIntervalWeight { get; init; }
+
+        /// <summary>Ruling C203: the share of the answers whose first note alone is made longer
+        /// or shorter than the subject's. 0 = every answer in the subject's rhythm. Read where
+        /// <see cref="PointEntersAtBarMiddleShare"/> is above 0. Consumer: ImitationPlanner.</summary>
+        public double AnswerFirstNoteChangedShare { get; init; }
+
         private static readonly int[] PalestrinasEntryLags = { 2826, 2330, 2195, 2053, 1301, 1256 };
         private static readonly SubjectHeadRhythmWeights PalestrinasHeadRhythms = new();
         private static readonly WeightsByVoices PalestrinasVoicesStating = new(
@@ -1262,7 +1318,16 @@ namespace Zylafaun.Services.Generators.Counterpoint
         int FourSemibreves = 169,
         int TwoMinimsSemibreveMinim = 138,
         int ThreeSemibrevesMinim = 81,
-        int TwoMinimsTwoSemibreves = 4);
+        int TwoMinimsTwoSemibreves = 4,
+        // Ruling C203: the rhythms with a dotted minim or crotchets, and those that begin at
+        // the middle of a bar; not counted for Palestrina, whose style draws none.
+        int DottedMinimCrotchetTwoMinims = 0,
+        int DottedMinimThreeCrotchets = 0,
+        int MinimDottedMinimCrotchetMinim = 0,
+        int ThreeMinimsSemibreve = 0,
+        int MinimSemibreveTwoMinims = 0,
+        int MinimTwoCrotchetsMinim = 0,
+        int TwoMinimsTwoCrotchets = 0);
 
     /// <summary>Ruling C202 (2026-12-24): how a piece composed from its own plan is laid out
     /// under the technique Rhythm figures: the lengths of its points of imitation, how one runs

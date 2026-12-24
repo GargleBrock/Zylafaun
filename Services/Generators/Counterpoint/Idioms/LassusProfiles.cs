@@ -90,10 +90,44 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public static TextureProfile Texture { get; } = PalestrinaCorpusProfiles.Texture with { };
         public static ImitationProfile Imitation { get; } = PalestrinaCorpusProfiles.Imitation with
         {
-            EntryLagWeights = PalestrinaCorpusProfiles.Imitation.EntryLagWeights.ToArray(),
-            HeadRhythmWeights = PalestrinaCorpusProfiles.Imitation.HeadRhythmWeights with { },
-            VoicesStatingWeights = PalestrinaCorpusProfiles.Imitation.VoicesStatingWeights.Copy(),
-            RestBeforeEntryWeights = PalestrinaCorpusProfiles.Imitation.RestBeforeEntryWeights.Copy(),
+            // Ruling C203 (2026-12-24): counted in 53 of his movements (the clean encodings; 787
+            // entries in 252 points of imitation), by the rules Palestrina's figures were counted
+            // by: a phrase of five notes or more after a rest, its first four intervals those of
+            // another voice's phrase begun at most eight breves before. The distances, the
+            // intervals and the rhythms: his pieces of four, five and six voices together. The
+            // voices stating and the rests: by the number of voices.
+            EntryLagWeights = new[] { 65, 64, 66, 31, 22, 20 },
+            EntryHalfLagWeights = new[] { 42, 19, 21, 19, 15, 10 },
+            EntryOctaveWeight = 195,
+            EntryFourthWeight = 65,
+            EntryFifthWeight = 112,
+            EntryOtherIntervalWeight = 122,
+            AnswerFirstNoteChangedShare = 0.2,
+            HeadRhythmWeights = new SubjectHeadRhythmWeights(
+                SemibreveThreeMinims: 19, FourMinims: 28, SemibreveTwoMinimsSemibreve: 4, TwoSemibrevesTwoMinims: 1,
+                FourSemibreves: 0, TwoMinimsSemibreveMinim: 1, ThreeSemibrevesMinim: 0, TwoMinimsTwoSemibreves: 0,
+                DottedMinimCrotchetTwoMinims: 16, DottedMinimThreeCrotchets: 16, MinimDottedMinimCrotchetMinim: 10,
+                ThreeMinimsSemibreve: 9, MinimSemibreveTwoMinims: 7, MinimTwoCrotchetsMinim: 6, TwoMinimsTwoCrotchets: 5),
+            VoicesStatingWeights = new WeightsByVoices(
+                ThreeVoices: new[] { 10, 8 },
+                FourVoices: new[] { 20, 6, 7 },
+                FiveVoices: new[] { 79, 29, 17, 8 },
+                SixVoices: new[] { 34, 11, 5, 0, 0 }),
+            RestBeforeEntryWeights = new WeightsByVoices(
+                ThreeVoices: new[] { 37, 2, 4, 3, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+                FourVoices: new[] { 59, 22, 11, 11, 3, 3, 1, 1, 0, 3, 1, 1, 1, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0 },
+                FiveVoices: new[] { 179, 44, 54, 31, 29, 10, 11, 6, 9, 8, 5, 4, 2, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 6 },
+                SixVoices: new[] { 48, 9, 17, 5, 16, 3, 3, 7, 3, 2, 3, 2, 1, 1, 1, 0, 0, 0, 0, 1, 2, 0, 0, 0 }),
+            // How the statements are planned and kept (C203). 41% of his four-voice phrases begin in
+            // imitation; the program's before, without the paired opening, 4 to 5 in 100, now 39.
+            SubjectNotes = 5,
+            SubjectNotesKeptClear = true,
+            StatementsRunPastTheCadence = true,
+            RoomForASecondStatement = true,
+            // His points have 3.6 entries; a section with its own subject has room for two.
+            SubjectCarriedOnShare = 0.2,
+            // 64% of his phrases begin at the middle of a bar; the program's before 22%, now 62%.
+            PointEntersAtBarMiddleShare = 0.75,
             // C201: the opening in two pairs, 0.39 of the four-voice works Pfisterer counted.
             PairedOpeningShare = 0.4,
         };

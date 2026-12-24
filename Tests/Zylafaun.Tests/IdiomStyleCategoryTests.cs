@@ -71,7 +71,7 @@ public class IdiomStyleCategoryTests
                 // that can be selected; its styles: Palestrina and Lassus, and Byrd greyed.
                 Assert.Null(StyleItem(editor, Category));
                 var category = CategoryEntry(editor);
-                Assert.Equal(new[] { "Palestrina", "Byrd", "Lassus" }, category.Entries.Select(e => e.ToString()));
+                Assert.Equal(new[] { "Palestrina", "Byrd", "Lassus", "Gesualdo" }, category.Entries.Select(e => e.ToString()));
                 Assert.IsType<string>(category.Entries[0]);
                 Assert.IsType<DropListGreyedEntry>(category.Entries[1]);
                 Assert.IsType<string>(category.Entries[2]);

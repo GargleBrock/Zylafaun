@@ -141,7 +141,7 @@ public sealed class StyleLibraryTests : IDisposable
             StyleSettingsPresets.PresetLabels,
             library.Index.Where(e => e.HeldBy is null).Select(e => e.Name));
         Assert.Equal(
-            new[] { StyleLibrary.Palestrina, StyleLibrary.Byrd, StyleLibrary.Lassus },
+            new[] { StyleLibrary.Palestrina, StyleLibrary.Byrd, StyleLibrary.Lassus, StyleLibrary.Gesualdo },
             library.Index.Where(e => e.HeldBy == Late).Select(e => e.Name));
 
         var holder = library.Entry(Late)!;
@@ -152,6 +152,9 @@ public sealed class StyleLibraryTests : IDisposable
         // Lassus has values of his own, begun as copies of Palestrina's (C155 tenth amendment).
         Assert.True(library.Entry(StyleLibrary.Lassus)!.HasSettings);
         Assert.Equal(StyleLibrary.Palestrina, library.Entry(StyleLibrary.Lassus)!.StartsFrom);
+        // Gesualdo has values of his own, begun as copies of Lassus's (ruling C204).
+        Assert.True(library.Entry(StyleLibrary.Gesualdo)!.HasSettings);
+        Assert.Equal(StyleLibrary.Lassus, library.Entry(StyleLibrary.Gesualdo)!.StartsFrom);
         Assert.Equal(StyleLibrary.Palestrina, library.Entry(StyleSettingsPresets.RomanSchool)!.SameSettingsAs);
 
         // Which style's settings each entry reads.

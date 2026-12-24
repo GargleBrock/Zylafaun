@@ -45,6 +45,9 @@ agent whose style is Palestrina is saved under the category's name, Late
 Renaissance polyphony, and is composed with Palestrina's values. An agent whose
 style is Lassus is saved under the name Lassus and is composed with Lassus's
 values: Palestrina's, except those already fitted, provisionally, to Lassus's music.
+Gesualdo is a fourth style of the category: an agent whose style is Gesualdo is
+saved under the name Gesualdo and is composed with Gesualdo's values, which are
+Lassus's except those fitted, provisionally, to Gesualdo's music.
 
 The **Style Library** button, under the wheel at the right, opens the Style
 Library window on the style shown in the Style box. That window lists the

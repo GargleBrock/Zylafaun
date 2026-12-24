@@ -33,6 +33,9 @@ public class HelpCardGlossaryLinkTests
             var blocks = ((StackPanel)card.FindName("BodyPanel")).Children.OfType<TextBlock>().ToList();
             var link = Assert.Single(blocks.SelectMany(b => b.Inlines.OfType<Hyperlink>()));
             Assert.Equal("suspension", link.Tag);
+            // D567 third amendment: blue, with no line under it.
+            Assert.Same(InformationCard.LinkBrush, link.Foreground);
+            Assert.True(link.TextDecorations == null || link.TextDecorations.Count == 0, "no line under a Glossary word");
             Assert.Equal("A suspension and a bold word, then a held note.", Words(blocks[1]));
             Assert.Equal("A word with no entry; an unpaired ** stays.", Words(blocks[2]));
             Assert.Contains(blocks[1].Inlines.OfType<Run>(), r => r.Text == "bold" && r.FontWeight == FontWeights.Bold);

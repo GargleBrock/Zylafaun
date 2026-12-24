@@ -33,7 +33,7 @@ namespace Zylafaun.Services.Styles
                     "SectionLengthAimedAtMeasures", "ShortestSectionMeasures", "LongestSectionMeasures",
                     "StrictCadenceTest", "CadenceDegreeDrawnByMode", "CloseSingThroughShare", "CloseOpensAtBarMiddle",
                     "SuspensionFiguresPlanned", "ClosePlannedAtALineEndingShare", "ClosePlannedAtALineEndingSuspendedShare",
-                    "FullStopAtSectionEndShare",
+                    "FullStopAtSectionEndShare", "ChromaticTurnAtFullStopShare",
                 }),
                 ("Entries at a full cadence", new[]
                 {
@@ -314,12 +314,14 @@ namespace Zylafaun.Services.Styles
             {
                 ("The entries of a point", new[]
                 {
-                    "EntryLagWeights", "EntryOctaveWeight", "EntryFourthWeight", "EntryFifthWeight",
+                    "EntryLagWeights", "EntryHalfLagWeights", "EntryOctaveWeight", "EntryFourthWeight", "EntryFifthWeight",
+                    "EntryOtherIntervalWeight", "AnswerFirstNoteChangedShare", "PointEntersAtBarMiddleShare",
                     "VoicesStatingWeights", "RestBeforeEntryWeights",
+                    "RoomForASecondStatement", "StatementsRunPastTheCadence", "SubjectNotesKeptClear",
                 }),
                 ("The subject", new[]
                 {
-                    "HeadRhythmWeights",
+                    "HeadRhythmWeights", "SubjectNotes", "SubjectCarriedOnShare",
                 }),
                 ("The opening", new[]
                 {

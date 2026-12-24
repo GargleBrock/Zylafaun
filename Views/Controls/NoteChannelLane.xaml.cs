@@ -3402,7 +3402,11 @@ namespace Zylafaun.Views.Controls
             {
                 double dx = Math.Abs(pos.X - _dragStart.X);
                 double dy = Math.Abs(pos.Y - _dragStart.Y);
-                if (dx < 2 && dy < 2) return;
+                // A press becomes a drag only past Windows' own drag distance (4 units; 2 until
+                // 2026-12-24, less than half a pitch row at the smallest row height, so a click
+                // whose pointer slipped a little turned into a drag that went nowhere).
+                if (dx < SystemParameters.MinimumHorizontalDragDistance
+                    && dy < SystemParameters.MinimumVerticalDragDistance) return;
                 _pendingDrag = false;
                 _isDragging = true;
                 // Note already playing from mouse-down; no extra NoteOn needed here
@@ -3568,9 +3572,7 @@ namespace Zylafaun.Views.Controls
                 // any one of them selects the chord and the whole stack highlights.
                 if (sender is Rectangle r && r.Tag is ZyNote or ZyChord && r.Tag is ChannelEvent n)
                 {
-                    // D548: a plain click on the note of a selected rest-and-note pair fuses them.
-                    if (!(n is ZyNote clicked && Keyboard.Modifiers == ModifierKeys.None && TryFuseRestIntoNote(clicked)))
-                        SelectByClick(r, n, skipPreview: true);
+                    ReleaseAsClick(r, n);
                 }
                 _pendingDrag = false;
                 _chordDragRects.Clear();
@@ -3705,6 +3707,7 @@ namespace Zylafaun.Views.Controls
                 }
 
                 bool timeChanged = false;
+                ChannelEvent? movedEvent = _dragEvent;   // what stands for the pressed event after the move
                 if (wantsTime && _dragEvent != null)
                 {
                     if (_groupDragOrigins.Count > 0)
@@ -3725,6 +3728,7 @@ namespace Zylafaun.Views.Controls
                         // the invariant holds at the destination too: no metric event
                         // longer than the measure holding it.
                         var moved = CollapseTiedChainToHead(draggedNote);
+                        movedEvent = moved;
                         ulong newAbs = (ulong)((long)moved.AbsoluteStartTime + deltaChronons);
                         _pendingResplit = moved;
                         CommitTimeMove(new List<(ChannelEvent evt, ulong newAbs)> { (moved, newAbs) }, deltaChronons);
@@ -3737,6 +3741,7 @@ namespace Zylafaun.Views.Controls
                         // collapsed onto its first segment, moved, and cut at whatever bar
                         // lines it now crosses, tied again.
                         var moved = CollapseTiedChordChain(draggedChordInTime);
+                        movedEvent = moved;
                         ulong newAbs = (ulong)((long)moved.AbsoluteStartTime + deltaChronons);
                         _pendingChordResplit = moved;
                         CommitTimeMove(new List<(ChannelEvent evt, ulong newAbs)> { (moved, newAbs) }, deltaChronons);
@@ -3761,22 +3766,20 @@ namespace Zylafaun.Views.Controls
                 {
                     if (pitchChanged || timeChanged)
                     {
-                        bool wasSelected = _selectedEvents.Remove(_dragEvent);
-                        // D452 third amendment: a moved note is let go of
-                        // unselected; when that removes the last selected event, the window clears.
-                        if (wasSelected && _selectedEvents.Count == 0) ShowNoEventInDialog();
-                        var dvm = GetPianoRollViewModel();
-                        bool dWs = dvm != null && dvm.IsInputMode && dvm.InputWorkspace != null;
-                        _dragRect.Fill = dWs ? AssetModeFillBrush : GetChannelFill(_dragEvent.Channel);
-                        _dragRect.Stroke = dWs ? AssetModeStrokeBrush : GetChannelStroke(_dragEvent.Channel);
-                        _dragRect.StrokeThickness = 1;
+                        // D452 fifth amendment: what was moved stays selected — a group whole, a
+                        // note or a chord alone — so the keypad and an open Event Data window
+                        // have it. (Until 2026-12-24 the pressed event was let go of unselected,
+                        // and the keypad went on holding whatever had been selected before.)
+                        bool alone = _groupDragOrigins.Count == 0 && movedEvent != null;
+                        if (alone) SetSoleSelection(movedEvent!);
                         // Re-render so tied notes / moved notes reflect the changes
                         RenderContent();
+                        if (alone) UpdateModelessEventDialog(movedEvent!);
                     }
                     else
                     {
-                        _selectedEvents.Add(_dragEvent);
-                        if (_dragRect != null) PaintSelectedNote(_dragRect);   // D111 first amendment
+                        // The drag came back to where it began: a click whose pointer slipped.
+                        EndDragWhereItBegan(asClick: true);
                     }
                 }
             }
@@ -3894,6 +3897,33 @@ namespace Zylafaun.Views.Controls
         }
 
         /// <summary>
+        /// The release of a press on a note or a chord that moved nothing: the click it is.
+        /// D548: a plain click on the note of a selected rest-and-note pair fuses the two.
+        /// </summary>
+        private void ReleaseAsClick(Rectangle rect, ChannelEvent pressed)
+        {
+            if (pressed is ZyNote clicked && Keyboard.Modifiers == ModifierKeys.None && TryFuseRestIntoNote(clicked))
+                return;
+            SelectByClick(rect, pressed, skipPreview: true);
+        }
+
+        /// <summary>
+        /// Ends a drag that changed neither pitch nor time. His report 2026-12-24 ("Decompose on
+        /// the keypad has stopped working"): the release used to add the pressed note to the
+        /// lane's selection and paint it white without telling the view-model, so the note
+        /// looked selected while the keypad held nothing, or the note selected before it, and
+        /// changed that one. The release now selects as a click does. A group dragged and
+        /// brought back stays selected whole.
+        /// </summary>
+        private void EndDragWhereItBegan(bool asClick)
+        {
+            if (_dragEvent == null || _dragRect == null || _groupDragOrigins.Count > 0) return;
+            RevertDragVisuals();
+            if (asClick) ReleaseAsClick(_dragRect, _dragEvent);
+            else SelectEvent(_dragRect, _dragEvent, additive: false, skipPreview: true);
+        }
+
+        /// <summary>
         /// Ends a refused drag release: preview note off, the pressed note left
         /// selected and highlighted, drag state cleared. The refusal paths call
         /// this and return, skipping the commit tail.
@@ -3901,11 +3931,7 @@ namespace Zylafaun.Views.Controls
         private void FinishDragRelease(bool pitchChanged, bool timeChanged)
         {
             EndPreviewPitch();
-            if (_dragEvent != null && _dragRect != null && !pitchChanged && !timeChanged)
-            {
-                _selectedEvents.Add(_dragEvent);
-                PaintSelectedNote(_dragRect);   // D111 first amendment
-            }
+            if (!pitchChanged && !timeChanged) EndDragWhereItBegan(asClick: false);
             _dragRect = null; _dragEvent = null;
             _groupDragOrigins.Clear();
             _chordDragRects.Clear();
@@ -7250,12 +7276,10 @@ namespace Zylafaun.Views.Controls
             // puts it back as it stood.
             ResplitPendingChain();
 
-            // The release let go of the pressed note alone. A group still selected but for
-            // that one note has not been touched since: the menu was closed by Esc. A press
-            // elsewhere has already run by now and made its own selection, which stands.
+            // What the drag moved is still selected (D452 fifth amendment) when the menu was
+            // closed by Esc. A press elsewhere has already run by now and made its own
+            // selection, which stands.
             var selectedNow = _selectedEvents.ToList();
-            bool groupUntouched = moves.Count > 1
-                && moves.Count(m => _selectedEvents.Contains(m.evt)) == moves.Count - 1;
 
             var edit = _activeEdit;
             _activeEdit = null;
@@ -7268,14 +7292,6 @@ namespace Zylafaun.Views.Controls
             {
                 foreach (var was in selectedNow)
                     if (FindSameEvent(was.Channel, was) is { } standing) _selectedEvents.Add(standing);
-            }
-            if (groupUntouched)
-            {
-                foreach (var (evt, _) in moves)
-                {
-                    var standing = putBack ? FindSameEvent(evt.Channel, evt) : evt;
-                    if (standing != null) _selectedEvents.Add(standing);
-                }
             }
             if (putBack && GetPianoRollViewModel() is { } vm)
                 vm.StatusText = "The move was not made: every note stands where it was, at its own pitch.";
@@ -10029,6 +10045,14 @@ namespace Zylafaun.Views.Controls
         /// </summary>
         private void SetSelectionAndRender(ChannelEvent target)
         {
+            SetSoleSelection(target);
+            RenderNotes();
+            UpdateModelessEventDialog(target);
+        }
+
+        /// <summary>Makes the event the sole selection, here and in the view-model; the caller draws the lane again.</summary>
+        private void SetSoleSelection(ChannelEvent target)
+        {
             ExitChordEdit();   // D381
             _selectedRects.Clear();
             _selectedEvents.Clear();
@@ -10044,9 +10068,6 @@ namespace Zylafaun.Views.Controls
                 if (vm.Composition != null)
                     vm.Composition.CurrentSelection = target;
             }
-
-            RenderNotes();
-            UpdateModelessEventDialog(target);
         }
 
         private void ClearSelection()

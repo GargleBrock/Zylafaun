@@ -32,13 +32,16 @@ namespace Zylafaun.Tests;
 ///   LASSUS_FIT_SEEDS    seeds a mode (default 16); LASSUS_FIT_SECONDS a piece (default 60)
 ///   LASSUS_FIT_SCORES   a folder: each piece also saved there as a composition
 ///   LASSUS_FIT_TITLE    words added to the title and the file name of each such composition
+///   LASSUS_FIT_VOICES   voices above and below the tenor (default 2,1: a piece of four)
 ///   LASSUS_FIT_TECHNIQUE  ByLengthPitchTogether (default) or ByRhythmFigureFirst
 ///   LASSUS_FIT_AGENT    a stored agent whose settings are used (default: a new agent's)
 ///   LASSUS_FIT_TRACE    a folder for the search's decisions, one file a piece, one line a decision
 ///   LASSUS_FIT_TRIADS   name=value;name=value, other costs of the look ahead for complete triads
 ///   LASSUS_FIT_ENTRIES  a file: what each piece's planned entries came to, one line a piece
+///   LASSUS_FIT_PLANNED  1: beside each piece a file of its planned entries of imitation
 ///   LASSUS_FIT_IMITATION  name=value;name=value, other values of the imitation planner (test only)
 ///   LASSUS_FIT_LIST     a file for the style's values, path | kind | shipped | current
+///   LASSUS_FIT_ABOVE, LASSUS_FIT_BELOW   the free voices above and below the chant voice (else LASSUS_FIT_VOICES)
 /// </summary>
 public class LassusFitProbe
 {
@@ -76,10 +79,10 @@ public class LassusFitProbe
             foreach (string pair in pairs.Where(p => p.Trim().Length > 0 && !p.StartsWith('#')))
             {
                 string[] kv = pair.Split('=', 2);
-                Change(style == StyleLibrary.Lassus ? StyleLibrary.Lassus : StyleLibrary.Palestrina, kv[0].Trim(), kv[1].Trim());
+                Change(OwnerOf(style), kv[0].Trim(), kv[1].Trim());
             }
             if (Env("LASSUS_FIT_LIST") is { Length: > 0 } list)
-                File.WriteAllLines(list, library.ValuesOf(style == StyleLibrary.Lassus ? StyleLibrary.Lassus : StyleLibrary.Palestrina)
+                File.WriteAllLines(list, library.ValuesOf(OwnerOf(style))
                     .Select(v => string.Create(CultureInfo.InvariantCulture, $"{v.Path} | {v.Kind} | {v.Shipped} | {v.Current}")));
 
             if (Env("LASSUS_FIT_TRIADS") is { Length: > 0 } costs)
@@ -91,14 +94,15 @@ public class LassusFitProbe
                 JointVoiceSearchEngine.ProbeCompleteTriadCosts = given;
             }
 
+            int[] free = Env("LASSUS_FIT_VOICES") is { Length: > 0 } voices ? voices.Split(',').Select(int.Parse).ToArray() : new[] { 2, 1 };
             var agent = CounterpointStyleAgentDefinition.CreateNew("Lassus fit agent",
-                new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: 2, FreeVoicesBelow: 1) })
+                new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: int.TryParse(Env("LASSUS_FIT_ABOVE"), out int above) ? above : free[0], FreeVoicesBelow: int.TryParse(Env("LASSUS_FIT_BELOW"), out int below) ? below : free[1]) })
             with
             {
                 RealizationManner = "StyleApproximation",
                 DissonanceMethodId = StyleSettingsPresets.For(style)!.DissonanceMethodId,
                 StyleLabel = style,
-                StyleYear = 1575,
+                StyleYear = style == StyleLibrary.Gesualdo ? 1595 : 1575,
                 UsesStylePresets = true,
                 PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = technique },
             };
@@ -142,6 +146,24 @@ public class LassusFitProbe
                 // C201: what became of the opening in two pairs, on the piece's line of the report.
                 var openingTold = new List<string>();
                 MultiVoiceComposer.ProbePairedOpeningTold = openingTold.Add;
+                // LASSUS_FIT_PLANNED: each planned entry of the finished piece, one line each:
+                // point|voice|start in crotchets|rest before in minims|the planned notes.
+                var planned = new StringBuilder();
+                if (Env("LASSUS_FIT_PLANNED").Length > 0)
+                    MultiVoiceComposer.ProbeImitationRecorded = (points, line, slotOf) =>
+                    {
+                        double quarter = ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0;
+                        planned.AppendLine(string.Create(CultureInfo.InvariantCulture, $"line|{string.Join(' ', line.Select(e => (e.StartChronons / quarter).ToString("0.##", CultureInfo.InvariantCulture) + ":" + e.Pitch))}"));
+                        foreach (var point in points ?? Array.Empty<Services.Generators.Counterpoint.Imitation.ImitationPlanEntry>())
+                            foreach (var entry in point.Entries)
+                                planned.AppendLine(string.Create(CultureInfo.InvariantCulture,
+                                    $"{point.Phrase + 1}|{slotOf.FirstOrDefault(v => v.Value == entry.Slot).Key}|{line[entry.EntryGivenIndex].StartChronons / quarter:0.##}|{entry.RestMinims}|{string.Join(' ', entry.Pins.OrderBy(p => p.GivenIndex).ThenBy(p => p.AttackOrdinal).Select(p => (line[p.GivenIndex].StartChronons / quarter).ToString("0.##", CultureInfo.InvariantCulture) + "+" + (entry.Shapes.Any(s => s.GivenIndex == p.GivenIndex && s.Shape == GivenNoteRhythm.RestThenNote) ? 1 : p.AttackOrdinal) + ":" + p.Pitch))}"));
+                    };
+                if (Env("LASSUS_FIT_PLANNED").Length > 0) JointVoiceSearchEngine.ProbeEntryLost = why => planned.AppendLine("lost|" + why);
+                if (int.TryParse(Env("LASSUS_FIT_TRIES"), out int tries)) JointVoiceSearchEngine.ProbeEntryPinFailureLimit = tries;
+                string turnsTold = ""; var turnGivenUp = new List<string>();
+                JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = why => turnGivenUp.Add(why);
+                MultiVoiceComposer.ProbeChromaticTurns = t => turnsTold = $" | turns: {t.Turned} of {t.FullStops} full stops (not drawn {t.NotDrawn}, chant elsewhere {t.ChantNotOnTheArrivalTone}, no major third {t.NoMajorThird}, a voice free {t.AVoiceIsFree}, too far {t.SecondTriadTooFar}; lowest falls {t.LowestVoiceFalls})";
                 // LASSUS_FIT_TRACE: every decision of the search, one line each.
                 StringBuilder? trace = Env("LASSUS_FIT_TRACE").Length > 0 ? new StringBuilder() : null;
                 if (trace is not null)
@@ -172,10 +194,11 @@ public class LassusFitProbe
                     string folder = Path.Combine(outPath, mode);
                     Directory.CreateDirectory(folder);
                     File.WriteAllText(Path.Combine(folder, $"seed {seed:000}.txt"), text.ToString());
+                    if (planned.Length > 0) File.WriteAllText(Path.Combine(folder, $"planned {seed:000}.txt"), planned.ToString());
                     // LASSUS_FIT_SCORES: the piece also saved as a composition, named by its style, mode and seed.
                     if (Env("LASSUS_FIT_SCORES") is { Length: > 0 } scores && result.Assembled is { } assembled)
                     {
-                        string title = $"{mode} seed {seed}, {(style == StyleLibrary.Lassus ? "Lassus" : "Palestrina")}{(Env("LASSUS_FIT_TITLE") is { Length: > 0 } words ? ", " + words : "")}";
+                        string title = $"{mode} seed {seed}, {OwnerOf(style)}{(Env("LASSUS_FIT_TITLE") is { Length: > 0 } words ? ", " + words : "")}";
                         var score = assembled.Composition;
                         score.GenerativeTree = piece.StructureTree;
                         score.Title = title;
@@ -192,7 +215,13 @@ public class LassusFitProbe
                 finally
                 {
                     if (openingTold.Count > 0) lines[i] += " | opening: " + string.Join("; ", openingTold);
+                    lines[i] += turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
+                    JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = null;
                     MultiVoiceComposer.ProbePairedOpeningTold = null;
+                    MultiVoiceComposer.ProbeImitationRecorded = null;
+                    JointVoiceSearchEngine.ProbeEntryLost = null;
+                    JointVoiceSearchEngine.ProbeEntryPinFailureLimit = 0;
+                    MultiVoiceComposer.ProbeChromaticTurns = null;
                     JointVoiceSearchEngine.ProbeDecisionTrace = null;
                     if (trace is not null)
                     {
@@ -209,6 +238,7 @@ public class LassusFitProbe
         finally
         {
             JointVoiceSearchEngine.ProbeCompleteTriadCosts = null;
+            library.RestoreDefaults(StyleLibrary.Gesualdo);
             library.RestoreDefaults(StyleLibrary.Lassus);
             library.RestoreDefaults(StyleLibrary.Palestrina);
             CounterpointPlanSettings.Current = planBefore;
@@ -232,6 +262,9 @@ public class LassusFitProbe
             Walk(root);
             return $"{mode} seed {seed}|{phrases}|{none}|{dropped}|{partly}|{whole}|{string.Join(' ', first)}";
         }
+
+        // The style whose values a piece in that style reads: Lassus and Gesualdo their own, any other Palestrina's.
+        static string OwnerOf(string style) => style is StyleLibrary.Lassus or StyleLibrary.Gesualdo ? style : StyleLibrary.Palestrina;
 
         void Change(string owner, string path, string value)
         {

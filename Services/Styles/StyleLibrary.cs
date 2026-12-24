@@ -107,6 +107,7 @@ namespace Zylafaun.Services.Styles
         public const string Palestrina = "Palestrina";
         public const string Byrd = "Byrd";
         public const string Lassus = StyleSettingsPresets.Lassus;
+        public const string Gesualdo = StyleSettingsPresets.Gesualdo;
 
         /// <summary>The first name of the path of a value that belongs to the
         /// writing technique ByLengthPitchTogether (C154), and the name that
@@ -177,6 +178,9 @@ namespace Zylafaun.Services.Styles
                     entries.Add(new(Palestrina, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Roman school"));
                     entries.Add(new(Byrd, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, HasSettings: false, School: "English school"));
                     entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Franco-Flemish school", StartsFrom: Palestrina));
+                    // Gesualdo (ruling C204, 2026-12-24): settings of his own, begun as
+                    // copies of Lassus's, the nearer of the two by measurement.
+                    entries.Add(new(Gesualdo, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Neapolitan school", StartsFrom: Lassus));
                 }
                 else if (label == StyleSettingsPresets.RomanSchool)
                 {
@@ -260,8 +264,8 @@ namespace Zylafaun.Services.Styles
                     .Select(WithItsChoices).ToList();
                 // The writing technique's settings were fitted to Palestrina and
                 // are his style's; every style written by that technique reads
-                // them, but Lassus, who has a table of his own.
-                if (owner is Palestrina or Lassus) values.AddRange(ShippedTechniqueValues(owner));
+                // them, but Lassus and Gesualdo, who have tables of their own.
+                if (owner is Palestrina or Lassus or Gesualdo) values.AddRange(ShippedTechniqueValues(owner));
                 return _shipped[owner] = values;
             }
         }
@@ -311,8 +315,11 @@ namespace Zylafaun.Services.Styles
         /// (C155 tenth amendment). Empty for a style that started from no other.</summary>
         private IReadOnlyDictionary<string, object> FollowedBy(Snapshot snapshot, string owner)
         {
-            if (snapshot.Changes.Count == 0 || Entry(owner)?.StartsFrom is not { } from
-                || !snapshot.Changes.TryGetValue(from, out var theirChanges)) return NoChanges;
+            if (snapshot.Changes.Count == 0 || Entry(owner)?.StartsFrom is not { } from) return NoChanges;
+            // The changes in force there, those it follows itself included (C204: Gesualdo
+            // starts from Lassus, who starts from Palestrina).
+            var theirChanges = ChangesInForce(snapshot, from);
+            if (theirChanges.Count == 0) return NoChanges;
             var own = ShippedValues(owner).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
             var theirs = ShippedValues(from).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
             return theirChanges

@@ -1,0 +1,334 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+using Xunit.Abstractions;
+using Zylafaun.Models;
+using Zylafaun.Models.Resources.Melodies;
+using Zylafaun.Services.Composing;
+using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
+using Zylafaun.Services.Styles;
+
+namespace Zylafaun.Tests;
+
+/// <summary>
+/// Ruling C204 (2026-12-24): Gesualdo is a style with values of his own, begun as copies of Lassus's;
+/// some are fitted to his five-voice madrigals, provisionally. An agent whose style is Gesualdo is
+/// composed from Gesualdo's values and from none that are Palestrina's alone; given Lassus's values it
+/// composes Lassus's piece.
+/// </summary>
+public class GesualdoStyleTests
+{
+    private readonly ITestOutputHelper _output;
+    public GesualdoStyleTests(ITestOutputHelper output) => _output = output;
+
+    private static readonly long Crotchet = (long)(ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4);
+
+    // ── The values ───────────────────────────────────────────────────────────────
+
+    /// <summary>The values fitted to Gesualdo (provisional, 2026-12-24): the only ones in which he
+    /// differs from Lassus as shipped. A value fitted later joins this list.</summary>
+    private static IReadOnlyDictionary<string, double> FittedToGesualdo()
+    {
+        const string all = "ByLengthPitchTogether/AllModes/";
+        var fitted = new Dictionary<string, double>(StringComparer.Ordinal)
+        {
+            [all + "SectionLengthAimedAtMeasures"] = 6,
+            [all + "ShortestSectionMeasures"] = 5,
+            [all + "LongestSectionMeasures"] = 9,
+            [all + "FullStopAtSectionEndShare"] = 0.8,
+            [all + "ChromaticTurnAtFullStopShare"] = 0.6,
+            [all + "SeamRestRate"] = 0.6,
+            [all + "VoiceCrossingPrice"] = 300,
+            [all + "MinorTriadPrice"] = 500,
+            [all + "InflectedReturnRefused"] = 0,
+            ["SonorityProfile/ThirdInLowestVoicePrice"] = PalestrinaCorpusProfiles.Sonority.ThirdInLowestVoicePrice,
+            ["SonorityProfile/OtherFormStraightAfterRefused"] = 0,
+            ["SonorityProfile/LastSonorityUnplannedMajorThirdRefused"] = 0,
+            ["SonorityProfile/LastSonorityUnplannedMajorThirdPrice"] = 0,
+            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.42,
+            ["CadenceProfile/FullCadenceShareOnOtherDegrees"] = 0.45,
+            ["CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare"] = 0.4,
+            ["CadenceProfile/QuaversAtTheResolutionShare"] = 0.1,
+            ["CadenceProfile/LastSonorityMajorThirdDorian"] = 1,
+            ["CadenceProfile/LastSonorityMajorThirdLydian"] = 1,
+            ["CadenceProfile/LastSonorityMajorThirdMixolydian"] = 1,
+            ["CadenceProfile/LastSonorityMajorThirdAeolian"] = 1,
+            ["CadenceProfile/LastSonorityMajorThirdIonian"] = 1,
+            ["ImitationProfile/PairedOpeningShare"] = 0.15,
+            ["RuleWeightSettings/cross-relation"] = 25,
+        };
+        // By mode: Lassus's value of the mode, shifted alike in every mode.
+        foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
+        {
+            var lassuss = ByLengthPitchTogetherWritingSettings.ShippedFor(mode, StyleLibrary.Lassus);
+            foreach (var (voice, move, shift) in new[] { (1, 1, 15), (2, 1, 15), (3, 1, 15), (1, 3, -40), (1, 4, -40), (2, 3, -40), (3, 3, -40) })
+                fitted[$"ByLengthPitchTogether/{mode}/MovePricesByVoice/{voice}/{move}"] = lassuss.MovePricesByVoice[voice - 1][move - 1] + shift;
+        }
+        return fitted;
+    }
+
+    [Fact]
+    public void GesualdoHoldsEveryValueLassusHolds_InObjectsOfHisOwn_AndDiffersInTheFittedOnesOnly()
+    {
+        var library = new StyleLibrary();
+        var lassuss = library.ValuesOf(StyleLibrary.Lassus);
+        var his = library.ValuesOf(StyleLibrary.Gesualdo);
+        Assert.Equal(lassuss.Select(v => (v.Path, v.Kind)), his.Select(v => (v.Path, v.Kind)));
+        var differing = lassuss.Zip(his).Where(p => !Equals(p.First.Shipped, p.Second.Shipped))
+            .OrderBy(p => p.Second.Path, StringComparer.Ordinal).Select(p => (p.Second.Path, Convert.ToDouble(p.Second.Shipped))).ToList();
+        foreach (var (path, value) in differing) _output.WriteLine($"{path} = {value}");
+        Assert.Equal(FittedToGesualdo().OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => (v.Key, v.Value)), differing);
+        Assert.All(his, v => Assert.False(v.Changed));
+        Assert.Equal(StyleLibrary.Gesualdo, library.SettingsOwnerOf(StyleLibrary.Gesualdo));
+
+        var gesualdo = StyleSettingsPresets.ShippedFor(StyleLibrary.Gesualdo)!;
+        var lassus = StyleSettingsPresets.ShippedFor(StyleLibrary.Lassus)!;
+        Assert.NotSame(lassus.RuleWeightSettings, gesualdo.RuleWeightSettings);
+        Assert.NotSame(lassus.RefusedDevices, gesualdo.RefusedDevices);
+        Assert.NotSame(lassus.MelodicProfile, gesualdo.MelodicProfile);
+        Assert.NotSame(lassus.RhythmProfile, gesualdo.RhythmProfile);
+        Assert.NotSame(lassus.CadenceProfile, gesualdo.CadenceProfile);
+        Assert.NotSame(lassus.SonorityProfile, gesualdo.SonorityProfile);
+        Assert.NotSame(lassus.TextureProfile, gesualdo.TextureProfile);
+        Assert.NotSame(lassus.ImitationProfile, gesualdo.ImitationProfile);
+        Assert.NotSame(lassus.RunProfile, gesualdo.RunProfile);
+        Assert.NotSame(lassus.VoiceRangeProfile, gesualdo.VoiceRangeProfile);
+        Assert.NotSame(lassus.FormProfile, gesualdo.FormProfile);
+        Assert.NotSame(lassus.CadenceProfile!.LastCloseProcedures, gesualdo.CadenceProfile!.LastCloseProcedures);
+        Assert.NotSame(lassus.CadenceProfile.LastBassWaysDorian, gesualdo.CadenceProfile.LastBassWaysDorian);
+        Assert.NotSame(lassus.ImitationProfile!.EntryLagWeights, gesualdo.ImitationProfile!.EntryLagWeights);
+        Assert.NotSame(lassus.ImitationProfile.EntryHalfLagWeights, gesualdo.ImitationProfile.EntryHalfLagWeights);
+        Assert.NotSame(lassus.VoiceRangeProfile!.RangesByMode, gesualdo.VoiceRangeProfile!.RangesByMode);
+        Assert.NotSame(lassus.FormProfile!.PointLengthWeights, gesualdo.FormProfile!.PointLengthWeights);
+        foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
+            Assert.NotSame(ByLengthPitchTogetherWritingSettings.ShippedFor(mode, StyleLibrary.Lassus),
+                ByLengthPitchTogetherWritingSettings.ShippedFor(mode, StyleLibrary.Gesualdo));
+        // Written florid, as Lassus is; no label of the wheel; his own cadence degrees.
+        Assert.Equal(StyleFloridShapeChooser.ByStyle[StyleLibrary.Lassus], StyleFloridShapeChooser.ByStyle[StyleLibrary.Gesualdo]);
+        Assert.DoesNotContain(StyleLibrary.Gesualdo, StyleSettingsPresets.PresetLabels);
+        Assert.Same(CadenceDegreeDraw.Gesualdo, CadenceDegreeDraw.DegreesFor("Phrygian", StyleLibrary.Gesualdo));
+        Assert.Equal(100.0, CadenceDegreeDraw.Gesualdo.Sum(), 6);
+    }
+
+    /// <summary>Gesualdo starts from Lassus, who starts from Palestrina: a value all three ship alike
+    /// follows a change of Palestrina's through Lassus, and a change of Lassus's; his own change is his
+    /// alone.</summary>
+    [Fact]
+    public void AnUnchangedValueFollowsLassus_AndThroughHimPalestrina()
+    {
+        const string peak = "MelodicProfile/PeakRetouchPrice", triad = "ByLengthPitchTogether/AllModes/IncompleteTriadPrice";
+        var library = new StyleLibrary();
+        double PeakOf(string label) => library.Effective(StyleSettingsPresets.ShippedFor(label)!).MelodicProfile!.PeakRetouchPrice;
+        double TriadOf(string style) => library.Effective("Dorian", ByLengthPitchTogetherWritingSettings.ShippedFor("Dorian", style), style).IncompleteTriadPrice;
+
+        Assert.Null(library.Change(StyleLibrary.Palestrina, peak, 45));
+        Assert.Null(library.Change(StyleLibrary.Palestrina, triad, 700));
+        Assert.Equal((45.0, 45.0), (PeakOf(StyleLibrary.Lassus), PeakOf(StyleLibrary.Gesualdo)));
+        Assert.Equal((700.0, 700.0), (TriadOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Gesualdo)));
+        Assert.Equal(0, library.ChangedCount(StyleLibrary.Gesualdo));
+
+        // Lassus's own change is followed in place of Palestrina's.
+        Assert.Null(library.Change(StyleLibrary.Lassus, triad, 1200));
+        Assert.Equal((700.0, 1200.0, 1200.0), (TriadOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Gesualdo)));
+
+        // His own change is his alone.
+        Assert.Null(library.Change(StyleLibrary.Gesualdo, triad, 300));
+        Assert.Equal((700.0, 1200.0, 300.0), (TriadOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Gesualdo)));
+        Assert.Equal(1, library.RestoreDefaults(StyleLibrary.Gesualdo));
+        Assert.Equal(1200.0, TriadOf(StyleLibrary.Gesualdo));
+
+        // A value fitted to Gesualdo follows no change of Lassus's or Palestrina's.
+        const string stops = "ByLengthPitchTogether/AllModes/FullStopAtSectionEndShare";
+        Assert.Null(library.Change(StyleLibrary.Palestrina, stops, 0.3));
+        Assert.Null(library.Change(StyleLibrary.Lassus, stops, 0.2));
+        Assert.Equal(0.8, library.ValuesOf(StyleLibrary.Gesualdo).Single(v => v.Path == stops).Current);
+    }
+
+    // ── The piece ────────────────────────────────────────────────────────────────
+
+    private static CounterpointStyleAgentDefinition Agent(string style, WritingTechnique technique) =>
+        CounterpointStyleAgentDefinition.CreateNew(
+            "Gesualdo style test agent",
+            new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: 2, FreeVoicesBelow: 1) })
+        with
+        {
+            RealizationManner = "StyleApproximation",
+            DissonanceMethodId = StyleSettingsPresets.For(style)!.DissonanceMethodId,
+            StyleLabel = style,
+            StyleYear = 1600,
+            UsesStylePresets = true,
+            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = technique },
+        };
+
+    /// <summary>A melody in D Dorian, two phrases with a bar's rest between them (lengths in crotchets).</summary>
+    private static MelodyAsset Melody()
+    {
+        (int Pitch, int Crotchets)[] notes =
+        {
+            (62, 2), (65, 2), (67, 2), (69, 2), (69, 1), (67, 1), (65, 2), (64, 2), (65, 1), (67, 1),
+            (69, 2), (67, 2), (65, 2), (64, 2), (62, 4), (-1, 4),
+            (69, 2), (72, 2), (71, 2), (69, 2), (67, 2), (65, 2), (64, 2), (65, 2), (67, 2), (65, 2), (64, 4), (62, 4),
+        };
+        var events = new List<VoiceEvent>();
+        long at = 0;
+        foreach (var (pitch, crotchets) in notes)
+        {
+            if (pitch >= 0) events.Add(new VoiceEvent(at, crotchets * Crotchet, pitch));
+            at += crotchets * Crotchet;
+        }
+        return CounterpointAgentApplication.MelodyAssetOf(events, (ulong)at,
+            CounterpointAgentApplication.ModeSignatureOf(PolyphonyMode.Dorian, ModeAmbitus.Authentic, 2), "Gesualdo test melody");
+    }
+
+    /// <summary>The piece an agent in <paramref name="style"/> writes, note by note as text (or why
+    /// none was written), and the names of Palestrina's own values read while it was written.</summary>
+    private static (string Piece, bool Written, List<string> PalestrinasRead) Compose(string style, WritingTechnique technique, long seed)
+    {
+        var agent = Agent(style, technique);
+        var read = new HashSet<string>(StringComparer.Ordinal);
+        PalestrinaValueReads.Probe = name => { lock (read) read.Add(name); };
+        try
+        {
+            var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                agent, seed, GivenMelody: Melody(), Commissioner: new GregorianCantusFirmusCommissioner(),
+                TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(120), _ => false), CaptureAnnotations: false));
+            string piece = result is { Success: true, Piece: { } p }
+                ? string.Join("\n", p.Voices.Select(v => v.Name + ": " + Notes(v.Events)).Append("Cantus: " + Notes(p.CantusFirmus)))
+                : "not written: " + result.Message;
+            return (piece, result.Success, read.OrderBy(n => n, StringComparer.Ordinal).ToList());
+        }
+        finally
+        {
+            PalestrinaValueReads.Probe = null;
+        }
+
+        static string Notes(IEnumerable<VoiceEvent> events) =>
+            string.Join(" ", events.Select(e => $"{e.Pitch}@{e.StartChronons / (double)Crotchet:0.##}+{e.LengthChronons / (double)Crotchet:0.##}"));
+    }
+
+    /// <summary>THE GUARD. The values fitted to Gesualdo are set back to Lassus's, so that under the
+    /// technique that reads only values of the library the two pieces must be the same note for note:
+    /// a value of Gesualdo's that does not reach the composing code, or reaches it by another way than
+    /// Lassus's, shows as a difference. Under both techniques a Gesualdo piece reads no value that is
+    /// Palestrina's alone. (Under By length pitch together his cadence degrees are a table of his own
+    /// in the code, so the pieces differ there.)</summary>
+    [Theory]
+    [InlineData(WritingTechnique.ByRhythmFigureFirst, new long[] { 1, 4 }, true)]
+    [InlineData(WritingTechnique.ByLengthPitchTogether, new long[] { 1, 3 }, false)]
+    public void GivenLassussValues_AGesualdoPieceIsLassuss_AndReadsNoValueThatIsPalestrinasAlone(
+        WritingTechnique technique, long[] seeds, bool sameNotes)
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        try
+        {
+            var inForce = StyleLibrary.Current.ValuesOf(StyleLibrary.Lassus).ToDictionary(v => v.Path, v => v.Current);
+            foreach (string path in FittedToGesualdo().Keys)
+                Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, path, inForce[path]));
+            foreach (long seed in seeds)
+            {
+                var lassus = Compose(StyleLibrary.Lassus, technique, seed);
+                var gesualdo = Compose(StyleLibrary.Gesualdo, technique, seed);
+                Assert.True(lassus.Written, lassus.Piece);
+                Assert.True(gesualdo.Written, gesualdo.Piece);
+                if (sameNotes) Assert.Equal(lassus.Piece, gesualdo.Piece);
+                Assert.Empty(gesualdo.PalestrinasRead);
+                _output.WriteLine($"{technique}, seed {seed}: Gesualdo read " + string.Join(", ", gesualdo.PalestrinasRead));
+            }
+        }
+        finally
+        {
+            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
+            CounterpointPlanSettings.Current = planBefore;
+        }
+    }
+
+    /// <summary>Ruling C204 first amendment: THE CHROMATIC TURN. A Gesualdo piece in D Dorian (seed 3: five
+    /// full stops) has it planned at some of its full stops, and sung: a measure of a major triad, then a
+    /// measure of the major triad a major third below it, one voice falling a semitone from the first
+    /// triad's major third. With the value at 0 none is planned, and a Lassus piece plans none.</summary>
+    [Fact]
+    public void AGesualdoPieceTurnsChromaticallyAtSomeFullStops_AndNotWhereTheValueIsZero()
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        const string share = "ByLengthPitchTogether/AllModes/ChromaticTurnAtFullStopShare";
+        (int Turned, bool Written, List<(int Tone, double At)> Falls) Compose(string style)
+        {
+            int turned = -1;
+            MultiVoiceComposer.ProbeChromaticTurns = t => turned = t.Turned;
+            try
+            {
+                var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                    Agent(style, WritingTechnique.ByLengthPitchTogether), 3, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
+                    Commissioner: new GregorianCantusFirmusCommissioner(),
+                    TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
+                var falls = new List<(int, double)>();
+                if (result is { Success: true, Piece: { } piece })
+                    foreach (var voice in piece.Voices)
+                    {
+                        var notes = voice.Events.OrderBy(e => e.StartChronons).ToList();
+                        // A semibreve falling a semitone to a semibreve, the pair beginning on a measure's start.
+                        for (int i = 0; i + 1 < notes.Count; i++)
+                            if (notes[i].LengthChronons == 4 * Crotchet && notes[i + 1].LengthChronons == 4 * Crotchet
+                                && notes[i + 1].StartChronons == notes[i].StartChronons + 4 * Crotchet
+                                && notes[i + 1].Pitch == notes[i].Pitch - 1 && notes[i].Pitch % 12 is 1 or 6 or 8 or 3)
+                                falls.Add((notes[i].Pitch, notes[i].StartChronons / (double)Crotchet));
+                    }
+                return (turned, result.Success, falls);
+            }
+            finally
+            {
+                MultiVoiceComposer.ProbeChromaticTurns = null;
+            }
+        }
+        try
+        {
+            var gesualdo = Compose(StyleLibrary.Gesualdo);
+            Assert.True(gesualdo.Written);
+            Assert.True(gesualdo.Turned > 0, "no chromatic turn was planned");
+            Assert.NotEmpty(gesualdo.Falls);
+            _output.WriteLine($"{gesualdo.Turned} turn(s) planned; a sharpened note falls a chromatic semitone at crotchet "
+                + string.Join(", ", gesualdo.Falls.Select(f => $"{f.At:0} (from {f.Tone})")));
+
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, share, 0.0));
+            var without = Compose(StyleLibrary.Gesualdo);
+            Assert.True(without.Written);
+            Assert.Equal(-1, without.Turned);   // the planner is not called
+            Assert.Empty(without.Falls);
+
+            var lassus = Compose(StyleLibrary.Lassus);
+            Assert.Equal(-1, lassus.Turned);
+            Assert.Empty(lassus.Falls);
+        }
+        finally
+        {
+            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
+            CounterpointPlanSettings.Current = planBefore;
+        }
+    }
+
+    /// <summary>With the values fitted to him a Gesualdo piece is his own, and still reads nothing that
+    /// is Palestrina's alone.</summary>
+    [Theory]
+    [InlineData(WritingTechnique.ByLengthPitchTogether)]
+    [InlineData(WritingTechnique.ByRhythmFigureFirst)]
+    public void WithHisFittedValues_AGesualdoPieceDiffersFromLassuss(WritingTechnique technique)
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        try
+        {
+            const long seed = 1;
+            var lassus = Compose(StyleLibrary.Lassus, technique, seed);
+            var gesualdo = Compose(StyleLibrary.Gesualdo, technique, seed);
+            Assert.True(lassus.Written, lassus.Piece);
+            Assert.True(gesualdo.Written, gesualdo.Piece);
+            Assert.NotEqual(lassus.Piece, gesualdo.Piece);
+            Assert.Empty(gesualdo.PalestrinasRead);
+        }
+        finally
+        {
+            CounterpointPlanSettings.Current = planBefore;
+        }
+    }
+}

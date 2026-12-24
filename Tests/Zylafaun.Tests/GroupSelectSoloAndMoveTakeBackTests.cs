@@ -159,7 +159,6 @@ namespace Zylafaun.Tests
                 Assert.True((bool)Call(lane, "CommitPitchMove", pressed.MidiNoteNum + 2)!);
                 Assert.NotEqual(before, Reading(c));
                 Set(lane, "_editAwaitingMenu", true);
-                Selection(lane).Remove(pressed);   // the release lets go of the pressed note
 
                 // The menu is closed without a choice.
                 IList<(ChannelEvent evt, ulong newAbs)> moves =
@@ -222,7 +221,6 @@ namespace Zylafaun.Tests
                 var begin = typeof(NoteChannelLane).GetMethod("BeginEdit", Priv, null, new[] { typeof(string), typeof(int) }, null)!;
                 Set(lane, "_activeEdit", begin.Invoke(lane, new object[] { "Move 4 events", 1 }));
                 Set(lane, "_editAwaitingMenu", true);
-                Selection(lane).Remove(pressed);
 
                 IList<(ChannelEvent evt, ulong newAbs)> moves =
                     group.Select(e => (evt: e, newAbs: e.AbsoluteStartTime + W)).ToList();

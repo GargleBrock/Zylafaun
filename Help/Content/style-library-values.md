@@ -1326,37 +1326,82 @@ The share of phrase entries (a voice beginning a phrase) that take part in a poi
 ### Entry lag weights
 `ImitationProfile/EntryLagWeights`
 
-How long after the voice before it each voice enters with the subject: a weight for each distance of 1 to 6 semibreves, 1 first. Only the proportions matter. One distance is drawn for each subject, among those at which the subject sounds well against itself. Counted in 26,497 of Palestrina's entries; half of them come within 3 semibreves. A larger last weight: the voices enter further apart.
+How long after the voice before it each voice enters with the subject: a weight for each distance of 1 to 6 semibreves, 1 first. Only the proportions matter. One distance is drawn for each subject, among those at which the subject sounds well against itself. Counted in 26,497 of Palestrina's entries; half of them come within 3 semibreves. Lassus's own are counted in 787 of his entries. A larger last weight: the voices enter further apart.
+
+### Entry half lag weights
+`ImitationProfile/EntryHalfLagWeights`
+
+The same for the distances between: a weight for half a semibreve, then for one and a half, and so on to five and a half. They stand beside the weights of the whole distances; only the proportions matter. All 0, as shipped for Palestrina: the entries stand whole semibreves apart. Lassus: 126 of his 394 entries within six semibreves stand at such a distance. Read only where "Point enters at bar middle share" is above 0.
 
 ### Entry octave weight
 `ImitationProfile/EntryOctaveWeight`
 
-How often a subject is answered at the same pitch or an octave away. A weight beside those of the fourth and the fifth; only the proportions matter. The interval is drawn once for each subject, among those at which it sounds well against itself. 373, from Palestrina's entries (37.3% of them).
+How often a subject is answered at the same pitch or an octave away. A weight beside those of the fourth and the fifth; only the proportions matter. The interval is drawn once for each subject, among those at which it sounds well against itself. 373, from Palestrina's entries (37.3% of them). Lassus: 39%.
 
 ### Entry fourth weight
 `ImitationProfile/EntryFourthWeight`
 
-How often a subject is answered a fourth away. A weight beside those of the octave and the fifth; only the proportions matter. 247, from Palestrina's entries (24.7% of them).
+How often a subject is answered a fourth away. A weight beside those of the octave and the fifth; only the proportions matter. 247, from Palestrina's entries (24.7% of them). Lassus: 13%.
 
 ### Entry fifth weight
 `ImitationProfile/EntryFifthWeight`
 
-How often a subject is answered a fifth away. A weight beside those of the octave and the fourth; only the proportions matter. 237, from Palestrina's entries (23.7% of them).
+How often a subject is answered a fifth away. A weight beside those of the octave and the fourth; only the proportions matter. 237, from Palestrina's entries (23.7% of them). Lassus: 23%.
+
+### Entry other interval weight
+`ImitationProfile/EntryOtherIntervalWeight`
+
+How often a subject is answered at any other interval: a second, a third, a sixth or a seventh away. A weight beside those of the octave, the fourth and the fifth; only the proportions matter. 0, as shipped for Palestrina: never. Lassus: 25% of his entries. Read only where "Point enters at bar middle share" is above 0.
+
+### Answer first note changed share
+`ImitationProfile/AnswerFirstNoteChangedShare`
+
+The share of the answers whose first note alone has another length than the subject's: a semibreve for the subject's minim, or a minim for its semibreve. The rest of the answer keeps the subject's rhythm. 0, as shipped for Palestrina: every answer has the subject's rhythm. 0.2 as shipped for Lassus. Read only where "Point enters at bar middle share" is above 0.
+
+### Point enters at bar middle share
+`ImitationProfile/PointEntersAtBarMiddleShare`
+
+The share of the points of imitation inside a piece whose first voice enters at the middle of a measure, after a rest, with a minim. The other voices follow at the distances drawn for the subject, on the measure's start or at its middle. 0, as shipped for Palestrina: the entries begin with the measure. 0.75 as shipped for Lassus: 64% of his phrases begin at the middle of a measure, and at this value about as many of the program's do. Above 0, each statement is given to a voice that can sing the whole subject there. Not read where a given melody is heard with the voices.
+
+### Room for a second statement
+`ImitationProfile/RoomForASecondStatement`
+
+No, as shipped for Palestrina: a subject's rhythm and the distance between its entries are drawn so that one statement has room before the section's cadence. Yes, as shipped for Lassus: they are drawn so that two have room, wherever that can be done. More phrases then begin in imitation.
+
+### Statements run past the cadence
+`ImitationProfile/StatementsRunPastTheCadence`
+
+No, as shipped for Palestrina: a voice states the subject only where the statement ends before the section's cadence. Yes, as shipped for Lassus: a voice that enters late sings its statement on through the cadence into the next section, and the other voices make the cadence. Read with the writing technique By length pitch together only.
+
+### Subject notes kept clear
+`ImitationProfile/SubjectNotesKeptClear`
+
+No, as shipped for Palestrina: the voices written first are only made less likely to disagree with a subject that another voice is still to sing, and where they do disagree that voice enters with other notes. Yes, as shipped for Lassus: they leave its notes free. They sing no second, seventh, fourth or tritone against a note of the subject, except a passing crotchet or a suspension, and no parallel fifths or octaves with it. Most of the planned statements are then heard whole. With No in Lassus, about 3 of 100 phrases begin in imitation; with Yes, about 41, as in his own music.
 
 ### Head rhythm weights
 `ImitationProfile/HeadRhythmWeights`
 
-The rhythm of a subject's first four notes: a weight for each of the eight rhythms the program can write, named by its note values in order. Only the proportions matter; 0: that rhythm is never used. Counted in 7,330 of Palestrina's points of imitation; these eight are 31% of his. The others hold quarter notes, dotted notes or a semibreve that begins at a bar's middle, and the program does not write them yet.
+The rhythm of a subject's first four notes: a weight for each of the fifteen rhythms the program can write, named by its note values in order. Only the proportions matter; 0: that rhythm is never used. The first eight are counted in 7,330 of Palestrina's points of imitation and are 31% of his. The other seven have a dotted minim or crotchets, or begin at the middle of a measure; they are counted for Lassus and are 0 as shipped for Palestrina. Where a given melody is heard, or a voice sings the subject before it, those seven are replaced by four minims.
+
+### Subject notes
+`ImitationProfile/SubjectNotes`
+
+How many notes of a subject every voice of the point sings alike. 0, as shipped for Palestrina: as many as the agent's own setting says. 5 as shipped for Lassus. More notes: a longer likeness between the voices, but fewer places where a voice can sing them all.
+
+### Subject carried on share
+`ImitationProfile/SubjectCarriedOnShare`
+
+The share of the sections that have no subject of their own: their voices go on with the subject of the section before. 0, as shipped for Palestrina: every section has its own. 0.2 as shipped for Lassus, whose points have 3 to 4 entries, more than one section has room for. Not read where a given melody is heard with the voices.
 
 ### Voices stating weights
 `ImitationProfile/VoicesStatingWeights`
 
-How many voices take the subject in one point of imitation: for pieces of three, four, five and six voices, the weight of two voices first, then of three, and so on; the last is for every voice. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina; for four voices: two of them 47.5%, three 25.2%, all four 27.3%.
+How many voices take the subject in one point of imitation: for pieces of three, four, five and six voices, the weight of two voices first, then of three, and so on; the last is for every voice. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina; for four voices: two of them 47.5%, three 25.2%, all four 27.3%. Lassus's own, for four voices: two of them 61%, three 18%, all four 21%.
 
 ### Rest before entry weights
 `ImitationProfile/RestBeforeEntryWeights`
 
-How long a voice rests before it enters with the subject: for pieces of three, four, five and six voices, a weight for each rest of 1 to 24 minims, 1 first; the last is for 24 or more. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina's entries inside a movement; for four voices, 40% of the rests last a minim or less. Larger weights further on: longer rests.
+How long a voice rests before it enters with the subject: for pieces of three, four, five and six voices, a weight for each rest of 1 to 24 minims, 1 first; the last is for 24 or more. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina's entries inside a movement; for four voices, 40% of the rests last a minim or less, and half of Lassus's. Larger weights further on: longer rests.
 
 ### Rhythm preservation share
 `ImitationProfile/RhythmPreservationShare`
@@ -1939,6 +1984,11 @@ Read only where "Close planned at a line ending share" is above 0. The share of 
 `ByLengthPitchTogether/FullStopAtSectionEndShare`
 
 An experiment of 2026-12-12, off as shipped. 0: every section runs into the next. Above 0 (1 = wherever it can be done): at that share of the section ends inside the piece there is a full stop. Every voice comes to one chord, holds it for two measures, and all end together; every voice rests for one measure; the next section begins with one voice, and the others enter after it. The cadence before the chord is a full cadence, and the chord is the major triad on its arrival note where the voices can reach it. Only after a section of five measures or more that closes on the mode's final, its fifth or its fourth, where the next section has six measures or more, and never at two section ends in a row. Palestrina: in 100 semibreves of his Masses every voice holds one chord a breve or longer and all end together 0.33 times (in a Kyrie 0.98: Kyrie, Christe, Kyrie); the value 0.03 gives about that many, the value 0.1 about a Kyrie's.
+
+### Chromatic turn at full stop share
+`ByLengthPitchTogether/ChromaticTurnAtFullStopShare`
+
+Gesualdo's; 0 for Palestrina and Lassus. Read only where "Full stop at section end share" is above 0. The share of the full stops that are given the chromatic turn. At such a full stop the voices sing two triads, each one measure long, in place of one held for two: the triad the cadence arrives on, then the major triad a major third below it (A major, then F major). The two triads have one note in common. The voice on the first triad's major third falls a chromatic semitone (C sharp to C), the voice on its fifth rises a semitone, and the lowest voice falls to the second triad's root. A full stop can take the turn only where the given melody's note is the note the cadence arrives on, and where that note is G, D, A, E or B.
 
 ### Leading entry rests through the cadence share
 `ByLengthPitchTogether/LeadingEntryRestsThroughTheCadenceShare`

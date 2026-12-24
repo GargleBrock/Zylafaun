@@ -555,21 +555,12 @@ public partial class HelpCardWindow : Window
                 FontSize = 12,
                 Margin = new Thickness(indented ? 14 : 0, gapPending ? 6 : 0, 0, 0),
             };
-            GlossaryLinkedText.Append(block.Inlines, indented ? raw.TrimStart(' ') : raw, linked, GlossaryLinkBrush,
+            // Blue, with no line under it, as on an information card (D567 third amendment).
+            GlossaryLinkedText.Append(block.Inlines, indented ? raw.TrimStart(' ') : raw, linked, InformationCard.LinkBrush,
                 slug => GlossaryWindow.ShowLinkedEntry(slug, this));
             into.Children.Add(block);
             gapPending = false;
         }
-    }
-
-    /// <summary>A dark teal: the help pages' link teal is too pale on the card's light gray.</summary>
-    private static readonly Brush GlossaryLinkBrush = FrozenBrush(Color.FromRgb(0x00, 0x46, 0x55));
-
-    private static Brush FrozenBrush(Color color)
-    {
-        var brush = new SolidColorBrush(color);
-        brush.Freeze();
-        return brush;
     }
 
     private void SetEditing(bool editing)

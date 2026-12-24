@@ -45,6 +45,8 @@ namespace Zylafaun.Tests
                 Assert.Contains("Byrd · English school (no values yet)", shown);
                 Assert.Contains("Lassus · Franco-Flemish school", shown);
                 Assert.Contains(StyleLibrary.Lassus, choosable);
+                Assert.Contains("Gesualdo · Neapolitan school", shown);
+                Assert.Contains(StyleLibrary.Gesualdo, choosable);
                 Assert.Contains("Roman school (reads Palestrina's values)", shown);
 
                 // The window opens on the first style; the entry that holds the three shows Palestrina.
@@ -53,7 +55,7 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.Equal(StyleLibrary.Palestrina, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
                 Assert.Equal("Palestrina · Roman school", window.StyleNameText.Text);
-                Assert.StartsWith("Diatonic Modality · Polyphony · 1432 values, all as shipped", window.StyleKeyText.Text);
+                Assert.StartsWith("Diatonic Modality · Polyphony · 1454 values, all as shipped", window.StyleKeyText.Text);
             });
         }
 

@@ -163,11 +163,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
     /// <para><paramref name="StepApproach"/> (ruling C181, 2026-12-11): the minim before a
     /// cadence's sharpened note, planned by <see cref="SharpenedNoteApproachPlanner"/>; the
     /// voices generated before it are judged against it, and against the sharpened note
-    /// after it, for the half bar each sounds only.</para></summary>
+    /// after it, for the half bar each sounds only.</para>
+    /// <para><paramref name="ChromaticTurn"/> (ruling C204 first amendment, 2026-12-24): a tone
+    /// of the second triad of a chromatic turn (<see cref="ChromaticTurnPlanner"/>); the voice
+    /// may come to it by the chromatic semitone, which the search refuses everywhere else.</para></summary>
     public readonly record struct PlannedPitch(
         int GivenIndex, int AttackOrdinal, int Pitch,
         int SourceGiven = -1, bool StatementTone = false, bool ClosingTone = false,
-        IReadOnlyList<int>? Fallbacks = null, bool StepApproach = false);
+        IReadOnlyList<int>? Fallbacks = null, bool StepApproach = false, bool ChromaticTurn = false);
 
     /// <summary>One free voice's part of a phrase's cadence plan.
     /// <para><paramref name="Binding"/> (ruling C150, 2026-11-21): the search does

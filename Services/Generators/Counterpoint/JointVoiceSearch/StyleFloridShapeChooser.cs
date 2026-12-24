@@ -98,6 +98,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // own is measured. Without a row the style would not be written florid.
                 [StyleSettingsPresets.Lassus] = new(SingleNote: 45, TwoNotes: 30, FourNotes: 10, SuspensionAttack: 15),
 
+                // Gesualdo (ruling C204): a copy of Lassus's row until his own is measured.
+                [StyleSettingsPresets.Gesualdo] = new(SingleNote: 45, TwoNotes: 30, FourNotes: 10, SuspensionAttack: 15),
+
                 // The hardened seventeenth-century imitation of that surface:
                 // the same devices, more schematic — fewer of the fastest value,
                 // more of the plain division.

@@ -1680,6 +1680,40 @@ what matters to ISSUES.md/memory and delete the row.
    rows read "After 1 semibreve", "After 2 semibreves" and so on. His to say: whether the names of the
    values and of the categories suit him. Remove this row at his word.
 
+0las9. **Lassus's imitation** (built 2026-12-24, branch wip/lassus, ruling C203; not committed when
+   written; the pieces open in any copy). To check: (1) LISTEN: four pieces in
+   E:\ZylaphonX\ZyComps\Lassus imitation 2026-12-24, checks 24 to 27 of its Guide.txt, which names the
+   measures where one voice takes up another's music: whether that is heard, and whether the other
+   voices leave room for it. (2) Style Library, Lassus, Imitation profile (needs a copy built from this
+   tree): the new values stand under "The entries of a point" and "The subject", each with its card; in
+   Palestrina they are off or 0. NOT DONE, his word needed: the same for Palestrina's imitation (3%
+   of the phrases against 71); five and more voices. Remove this row at his word.
+
+0ges1. **Gesualdo can be picked as a style and is composed from values of his own, some fitted to his
+   madrigals; his chromatic writing is not in it yet** (built 2026-12-24, branch wip/gesualdo, ruling
+   C204; not committed when written; the pieces open in any copy, the Style Library entry needs a copy
+   built from this tree). To check: (1) LISTEN: eight pieces, four pairs, in
+   `E:\ZylaphonX\ZyComps\Gesualdo first values 2026-12-24`, with `Guide.txt` beside them (checks 1 to 8:
+   odd numbers Gesualdo's values, even numbers the same mode and seed with Lassus's). In the Gesualdo
+   pieces every voice holds one triad for two measures, all rest for one measure, and the next section
+   begins; the guide names the measures. (2) Style Library: under "Late Renaissance polyphony" stands
+   "Gesualdo · Neapolitan school"; chosen, its heading reads "1454 values, all as shipped". (3) In
+   file 3, measures 25 and 26, the held triad is B, F sharp, D sharp: the score writes D sharp, not
+   E flat. His to say: whether the full stops suit the style and are not too many (file 7 has six);
+   whether "Neapolitan school" is the word he wants beside the name; whether Gesualdo belongs under
+   Late Renaissance polyphony. Remove this row at his word.
+
+0ges2. **Gesualdo's chromatic turn at a full stop** (built 2026-12-24, midday, branch wip/gesualdo, ruling
+   C204 first amendment; not committed when written; the pieces open in any copy). To check: LISTEN:
+   four pieces in `E:\ZylaphonX\ZyComps\Gesualdo chromatic turn 2026-12-24`, with `Guide.txt` beside
+   them (checks 9 to 12). At the measures the guide names the voices sing two triads of one measure
+   each, the second a major third below the first (A major, then F major; in file 10, measures 98-99,
+   B major, then G major), one voice falling a chromatic semitone; the measure after is silent. The
+   guide also names a plain full stop in each piece to compare. His to say: whether the turn sounds
+   right as Gesualdo's; whether it comes too often (file 11 has five); whether the lowest voice
+   should fall to the new root or hold (file 12, measures 73-74, holds); whether a section should
+   end on the second triad or the turn stand elsewhere. Remove this row at his word.
+
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
    Style Library, rest the pointer on the name of a value, click the pencil in the card, change a
@@ -1719,8 +1753,14 @@ what matters to ISSUES.md/memory and delete the row.
    the Glossary. The cards of the Counterpoint Agent Studio, the Apply agent dialog and the
    Annotations tab have links; the cards of every other window get theirs when the window is
    next worked on. Checks 181 to 183 in `E:\ZylaphonX\ZyComps\All counterpoint audits
-   2026-12-06.txt`. Open for him: whether the Glossary is to get entries for the authentic
-   cadence of modal polyphony and the evaded cadence. Remove this row at his word.
+   2026-12-06.txt`. 2026-12-24, D567 second amendment, at his order: the cadence box's text
+   has the help card's look (light gray plate, black heavier words, Glossary words blue with
+   no line under them); "Authentic cadence" is a Glossary entry and the whole name links to
+   it; the word "cadence" by itself is no link. AWAITS HIS EYE: check 270 in
+   `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`. Third amendment, his "yes." the same
+   morning: a help card's Glossary words are blue with no line under them too (check 270 g).
+   Open for him: whether the Glossary is to get an entry for the evaded cadence. Remove this
+   row at his word.
 
 0hfl1. **How a Late Renaissance polyphony piece ends, what its lowest voice carries, and which B it
    sings** (built 2026-11-19, branch wip/harmonic-flow, rulings C142 to C145; no control:
@@ -5492,6 +5532,17 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr103. **The keypad acts on the note drawn white, after a click, a drag or a box** (built
+   2026-12-24, branch wip/piano-roll, D452 fifth amendment and the record under D439).
+   AUDITION, any piece, the keypad open on its Notes page, its bottom list on Decompose:
+   (1) click a half note and press the eighth key: four eighths; Ctrl+Z; (2) drag a half
+   note up two rows: it stays white and the half key is lit; press the quarter key: two
+   quarters at the new pitch; Ctrl+Z twice; (3) draw a box round one half note: the half key
+   is lit; press the quarter key: two quarters; Ctrl+Z; (4) click a note, then another one,
+   letting the mouse slip a little: only the second is white; a length key changes that one;
+   (5) box three half notes, drag them up a row: all three stay white; the quarter key
+   splits all three.
 
 0pr102. **The Navigator's highlight follows the notes by changing colours only, so the roll
    scrolls evenly** (built 2026-12-23, branch wip/piano-roll, D509 second amendment).

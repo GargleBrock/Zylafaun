@@ -1229,17 +1229,18 @@ namespace Zylafaun.Views
                 : LacksTheRisingStep(cadence) ? ", no voice rising by step" : "");
 
         /// <summary>The cadence's name, linked to the Glossary entry that tells of it in the sense
-        /// meant here. The Glossary's "authentic" is the mode and the tonal cadence, and it has no
-        /// evaded one, so in those names the word "cadence" alone is linked.</summary>
+        /// meant here. The word "cadence" by itself is not linked (D567 second amendment, his
+        /// words: "a very common term, and we really don't need that linked here"); the whole
+        /// name is, where the Glossary has an entry for it.</summary>
         private static string LinkedCadenceName(NoteCadenceRecord cadence, string name)
         {
+            if (!cadence.Evaded && cadence.Kind == NoteCadenceKind.LowestFromTheFifth)
+                return $"[{name}](glossary:authentic-cadence)";
             if (!cadence.Evaded && cadence.Kind == NoteCadenceKind.LowestStepsDownASemitone)
                 return $"[{name}](glossary:phrygian-phrygian-dominant-phrygian-close)";
             if (!cadence.Evaded && cadence.Kind == NoteCadenceKind.LowestFromTheFourth)
                 return $"[{name}](glossary:plagal)";
-            return name.Replace("cadence", "[cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn)")
-                .Replace("Cadence of", "[Cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) of")
-                .Replace("clausula vera", "[clausula vera](glossary:clausula-clausula-vera)");
+            return name.Replace("clausula vera", "[clausula vera](glossary:clausula-clausula-vera)");
         }
 
         /// <summary>The cadence in a few lines, as its box in the piano roll names it (C50 eighth

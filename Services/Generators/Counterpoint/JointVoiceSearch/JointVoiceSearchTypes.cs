@@ -310,7 +310,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         // is written a table of completable notes is made for it (CompletableNoteTable), and
         // a voice is offered only the notes that leave the fewest crotchets where a voice of
         // the phase could have no note. False = neither — byte-identical.
-        bool OuterVoicesFoundTogether = false);
+        bool OuterVoicesFoundTogether = false,
+        // Ruling C203: the voices generated first keep clear of every note of a subject another
+        // voice is to state (ImitationProfile.SubjectNotesKeptClear). False = as before.
+        bool SubjectNotesKeptClear = false);
 
     /// <summary>Ruling C123: one free voice's music as it stood at a dead end —
     /// its notes (the partial emission's, what the user saw) and the rhythm

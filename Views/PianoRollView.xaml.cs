@@ -3297,6 +3297,10 @@ namespace Zylafaun.Views
                 // in the Notation) is lit in the lane drawing it, as a note is (D298).
                 ApplyExternalRestSelection(VM?.SelectedRest);
             }
+            else if (e.PropertyName == nameof(PianoRollViewModel.SelectedEvents))
+            {
+                KeepKeypadOnTheSelection();
+            }
         }
 
         private void ApplyExternalRestSelection(ChannelEvent? rest)

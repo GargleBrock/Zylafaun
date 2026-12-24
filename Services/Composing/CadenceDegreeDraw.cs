@@ -37,6 +37,7 @@ namespace Zylafaun.Services.Composing
         {
             if (style == Styles.StyleLibrary.Lassus)
                 return LassusDegrees.TryGetValue(fittedMode, out var his) ? his : Lassus;
+            if (style == Styles.StyleLibrary.Gesualdo) return Gesualdo;
             Generators.Counterpoint.PalestrinaValueReads.Note("cadence degrees drawn by mode");
             string family = fittedMode.StartsWith("Hypo", StringComparison.Ordinal) && fittedMode.Length > 4
                 ? char.ToUpperInvariant(fittedMode[4]) + fittedMode[5..]
@@ -94,6 +95,14 @@ namespace Zylafaun.Services.Composing
             ["Aeolian"] = LassusOnA, ["Hypoaeolian"] = LassusOnA,
             ["Ionian"] = LassusOnC, ["Hypoionian"] = LassusOnC,
         };
+
+        // Gesualdo's, every mode alike, PROVISIONAL (ruling C204, 2026-12-24): the suspension
+        // cadences of 108 five-voice madrigals (lengths doubled, Lassus's tool TechMeasure): on
+        // the final 27%, the fifth 14, the fourth 14, and on other degrees 45 (Lassus's five-voice
+        // Masses 28, Palestrina's 12). The 45 are spread over the second, third, sixth and
+        // seventh as Lassus's all-modes table spreads its own: the split was not counted, and
+        // neither Sabaino and Mangani nor Knowles gives his cadence degrees mode by mode.
+        public static readonly double[] Gesualdo = { 27.0, 13.0, 9.5, 14.0, 14.0, 9.5, 13.0 };
 
         /// <summary>The tones a cadence may stand on where the melody has
         /// <paramref name="note"/>: the note itself; the mode's tone a third below it, where

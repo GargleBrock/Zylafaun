@@ -1415,6 +1415,15 @@ namespace Zylafaun.Services.Composing
                     var cantusRole = composedCantus && paraphraseSlotIndex >= 0
                         ? new Generators.Counterpoint.Imitation.CantusVoiceRole(paraphraseSlotIndex)
                         : null;
+                    // Ruling C203: under By length pitch together every section is a point of its own;
+                    // where the style's late statements run on through its cadence, the voices
+                    // stating there leave the cadence to the others, as inside a point (C109).
+                    var ownLayout = pointLayout is null && composedCantus && ByLengthPitchTogetherWriting.InForce is not null
+                        && imitationProfile?.StatementsRunPastTheCadence == true
+                        ? new Generators.Counterpoint.Imitation.ImitationPointLayout(
+                            Enumerable.Range(0, phraseTuples.Count).ToList(), Array.Empty<int>(),
+                            Array.Empty<Generators.Counterpoint.Imitation.SubjectImitationDesign?>())
+                        : null;
                     var imitationPlans = realization is not null
                         ? Generators.Counterpoint.Imitation.ImitationPlanner.Plan(
                             workingCf, phraseTuples, freeSlots, mode,
@@ -1425,7 +1434,8 @@ namespace Zylafaun.Services.Composing
                             // must avoid the previous cadence plan's roles.
                             cadencePlans: cadencePlans,
                             pointLayout: pointLayout, cantusSideFree: cantusSideFree,
-                            style: imitationProfile)
+                            style: imitationProfile,
+                            statementsRunPastTheCadence: ownLayout is not null)
                         : null;
                     // Ruling C169 first amendment (2026-12-05, his "the use of blocks should be
                     // at the discretion of the user"): where he chose a chordal block at a phrase
@@ -1441,12 +1451,12 @@ namespace Zylafaun.Services.Composing
                     // voices free to make it — the voices stating the subject
                     // or resting before an entry there lose their roles.
                     IReadOnlyList<IReadOnlyCollection<int>>? singingThrough = null;
-                    if (pointLayout is not null && cadencePlans is { Count: > 0 }
+                    if ((pointLayout ?? ownLayout) is { } releaseLayout && cadencePlans is { Count: > 0 }
                         && imitationPlans is { Count: > 0 })
                     {
                         cadencePlans = Generators.Counterpoint.Imitation.InteriorCadenceRelease
                             .Release(cadencePlans, imitationPlans, workingCf, phraseTuples,
-                                pointLayout, freeSlots.Count, out var released, out singingThrough);
+                                releaseLayout, freeSlots.Count, out var released, out singingThrough);
                         if (attempt == 0 && released.InteriorCadences + released.PointEndsCrossed > 0)
                             TraceLogger.LogInspectorEvent("FreeFabric",
                                 $"C109 cadences inside points: {released.InteriorCadences} — "
@@ -1464,7 +1474,7 @@ namespace Zylafaun.Services.Composing
                         {
                             var probeSettings = Generators.Counterpoint.CounterpointPlanSettings.Current;
                             var probeRole = cantusRole;
-                            var probeLayout = pointLayout;
+                            var probeLayout = releaseLayout;
                             var probeSlots = freeSlots.ToList();
                             bool probeSounds = !composedCantus;
                             ProbeCadenceMoveContext(new CadenceMoveProbeContext(
@@ -1492,7 +1502,7 @@ namespace Zylafaun.Services.Composing
                         {
                             closesRetuned = true;
                             var retunedCf = RetuneDissonantCloses(workingCf, phraseTuples, freeSlots, mode,
-                                drawSeed, !composedCantus, imitationPlans, pointLayout, cadenceProfile,
+                                drawSeed, !composedCantus, imitationPlans, releaseLayout, cadenceProfile,
                                 out int retunedCount, out int unresolvedCount);
                             ProbeClosesRetuned?.Invoke(retunedCount, unresolvedCount);
                             if (retunedCf is not null)
@@ -2158,6 +2168,27 @@ namespace Zylafaun.Services.Composing
                                 + $" {f.NoCadencePlan} with no cadence plan; after {f.OneVoiceBeginsAlone} of them one voice begins the next section alone ({f.VoicesHeldBackAfter} voice(s) held back a bar or two).");
                         }
                     }
+                    // Ruling C204 first amendment (Gesualdo's; 0 in every other style): the
+                    // chromatic turn at the style's share of the full stops. After the full
+                    // stops' pass, whose one planned tone a voice it reads.
+                    if (realization is not null && ByLengthPitchTogetherWriting.FullStopsPlanned
+                        && ByLengthPitchTogetherWriting.ChromaticTurnAtFullStopShare > 0)
+                    {
+                        var turns = Generators.Counterpoint.Cadences.ChromaticTurnPlanner.Plan(
+                            cadencePlansForSearch, workingCf, phraseTuples, freeSlots, ByLengthPitchTogetherWriting.ChromaticTurnAtFullStopShare,
+                            imitationPlansForSearch, seamPlansForSearch, drawSeed);
+                        cadencePlansForSearch = turns.Plans;
+                        if (attempt == 0)
+                        {
+                            ProbeChromaticTurns?.Invoke(turns.Tally);
+                            var t = turns.Tally;
+                            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                $"Chromatic turns: {t.Turned} of {t.FullStops} full stop(s) given the turn (the arrival's triad a measure, then the major triad a major third below it; in {t.LowestVoiceFalls} the lowest voice falls to its root);"
+                                + $" not given: {t.NotDrawn} not drawn at the style's share, {t.ChantNotOnTheArrivalTone} where the chant's note is not the arrival tone, {t.NoMajorThird} with no voice planned on the major third,"
+                                + $" {t.AVoiceIsFree} where a voice sings with no planned tone, {t.SecondTriadTooFar} whose second triad would stand on A flat or further,"
+                                + $" {t.NoVoiceForTheSecondRoot} where no voice would come to the second triad's root.");
+                        }
+                    }
                     // C201: nothing is planned over the opening.
                     if (opening is { } standing)
                     {
@@ -2223,7 +2254,9 @@ namespace Zylafaun.Services.Composing
                         // Ruling C160 (an experiment on a switch): under Note by note the two
                         // outer voices found together, with the table of completable notes.
                         OuterVoicesFoundTogether: ByLengthPitchTogetherWriting.InForce is not null
-                            && (textureProfile?.OuterVoicesFoundTogetherUnderNoteByNote ?? false));
+                            && (textureProfile?.OuterVoicesFoundTogetherUnderNoteByNote ?? false),
+                        // Ruling C203: the notes of a subject still to be stated kept clear of.
+                        SubjectNotesKeptClear: imitationProfile?.SubjectNotesKeptClear ?? false);
                     ProbeRequestBuilt?.Invoke(request);
                     var outcome = engine.Solve(request);
                     // Ruling C175 (2026-12-06): the bar before a voice's rest is fixed as one
@@ -2865,6 +2898,7 @@ namespace Zylafaun.Services.Composing
                         workingCf, recordedImitation, recordedCadences, slotOfVoice,
                         givenStatesSubjectFirst: !composedCantus
                             || Generators.Counterpoint.Imitation.ImitationPlanner.ProbeChantIsAnEntry);
+                    ProbeImitationRecorded?.Invoke(recordedImitation, workingCf, slotOfVoice);
                     // D508 tenth amendment: what the voices share on the Cantus; D597 first
                     // amendment: each voice's range and place there too, in the voice's record.
                     GenerationRecordWriter.RecordVoices(jointTree, slotOfVoice,
@@ -3432,6 +3466,10 @@ namespace Zylafaun.Services.Composing
         /// <summary>Test tap (ruling C201), normally null: the opening in two pairs a piece was
         /// given, null where it was to have one and none could be written or continued.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Imitation.PairedOpening.Written?>? ProbePairedOpening;
+        /// <summary>Test tap, normally null: the points of imitation as the finished piece's search was given
+        /// them, the line their entries are placed on, and each voice's number.</summary>
+        [ThreadStatic] internal static Action<IReadOnlyList<Generators.Counterpoint.Imitation.ImitationPlanEntry>?,
+            IReadOnlyList<VoiceEvent>, IReadOnlyDictionary<string, int>>? ProbeImitationRecorded;
         /// <summary>Test tap (ruling C201), normally null: the same in words, each duo tried among them.</summary>
         [ThreadStatic] internal static Action<string>? ProbePairedOpeningTold;
 
@@ -3571,6 +3609,8 @@ namespace Zylafaun.Services.Composing
         /// <summary>Test tap (ruling C182): what the full-stop pass made of the plans of a
         /// piece's first attempt. Per thread.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.FullStopPlanner.Tally>? ProbeFullStops;
+        /// <summary>Test hook, per thread; null in the app: told the chromatic turns planned (ruling C204 first amendment).</summary>
+        [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.ChromaticTurnPlanner.Tally>? ProbeChromaticTurns;
         /// <summary>Test tap (ruling C188): what the cadence-formula pass made of the plans of
         /// a piece's first attempt. Per thread.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.CadenceFormulaPlanner.Tally>? ProbeCadenceFormulas;

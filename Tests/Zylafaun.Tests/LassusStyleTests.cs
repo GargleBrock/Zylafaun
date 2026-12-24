@@ -82,7 +82,47 @@ public class LassusStyleTests
             ["CadenceProfile/SupplementumShare"] = 0.45,
             // C201: the opening in two pairs.
             ["ImitationProfile/PairedOpeningShare"] = 0.4,
+            // C203: the entries of his points of imitation, and how they are kept.
+            [all + "LeadingEntryRestsThroughTheCadenceShare"] = 1,
+            [all + "LeadingEntryBeginsAtBarMiddleShare"] = 1,
+            ["ImitationProfile/EntryOctaveWeight"] = 195,
+            ["ImitationProfile/EntryFourthWeight"] = 65,
+            ["ImitationProfile/EntryFifthWeight"] = 112,
+            ["ImitationProfile/EntryOtherIntervalWeight"] = 122,
+            ["ImitationProfile/AnswerFirstNoteChangedShare"] = 0.2,
+            ["ImitationProfile/PointEntersAtBarMiddleShare"] = 0.75,
+            ["ImitationProfile/SubjectNotes"] = 5,
+            ["ImitationProfile/SubjectCarriedOnShare"] = 0.2,
+            ["ImitationProfile/SubjectNotesKeptClear"] = 1,
+            ["ImitationProfile/StatementsRunPastTheCadence"] = 1,
+            ["ImitationProfile/RoomForASecondStatement"] = 1,
         };
+        // The tables of C203: every figure is counted in his music, and one that is the same
+        // as Palestrina's is no difference.
+        var before = new StyleLibrary().ValuesOf(StyleLibrary.Palestrina).ToDictionary(v => v.Path, v => Convert.ToDouble(v.Shipped is string ? 0 : v.Shipped));
+        void Table(string path, params int[] figures)
+        {
+            for (int i = 0; i < figures.Length; i++)
+                if (before[$"ImitationProfile/{path}/{i + 1}"] != figures[i]) fitted[$"ImitationProfile/{path}/{i + 1}"] = figures[i];
+        }
+        Table("EntryLagWeights", 65, 64, 66, 31, 22, 20);
+        Table("EntryHalfLagWeights", 42, 19, 21, 19, 15, 10);
+        Table("VoicesStatingWeights/ThreeVoices", 10, 8);
+        Table("VoicesStatingWeights/FourVoices", 20, 6, 7);
+        Table("VoicesStatingWeights/FiveVoices", 79, 29, 17, 8);
+        Table("VoicesStatingWeights/SixVoices", 34, 11, 5, 0, 0);
+        Table("RestBeforeEntryWeights/ThreeVoices", 37, 2, 4, 3, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        Table("RestBeforeEntryWeights/FourVoices", 59, 22, 11, 11, 3, 3, 1, 1, 0, 3, 1, 1, 1, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0);
+        Table("RestBeforeEntryWeights/FiveVoices", 179, 44, 54, 31, 29, 10, 11, 6, 9, 8, 5, 4, 2, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 6);
+        Table("RestBeforeEntryWeights/SixVoices", 48, 9, 17, 5, 16, 3, 3, 7, 3, 2, 3, 2, 1, 1, 1, 0, 0, 0, 0, 1, 2, 0, 0, 0);
+        foreach (var (rhythm, weight) in new[]
+        {
+            ("SemibreveThreeMinims", 19), ("FourMinims", 28), ("SemibreveTwoMinimsSemibreve", 4), ("TwoSemibrevesTwoMinims", 1),
+            ("FourSemibreves", 0), ("TwoMinimsSemibreveMinim", 1), ("ThreeSemibrevesMinim", 0), ("TwoMinimsTwoSemibreves", 0),
+            ("DottedMinimCrotchetTwoMinims", 16), ("DottedMinimThreeCrotchets", 16), ("MinimDottedMinimCrotchetMinim", 10),
+            ("ThreeMinimsSemibreve", 9), ("MinimSemibreveTwoMinims", 7), ("MinimTwoCrotchetsMinim", 6), ("TwoMinimsTwoCrotchets", 5),
+        })
+            if (before["ImitationProfile/HeadRhythmWeights/" + rhythm] != weight) fitted["ImitationProfile/HeadRhythmWeights/" + rhythm] = weight;
         // By mode: Palestrina's value of the mode, shifted alike in every mode.
         foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
         {

@@ -113,6 +113,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// under this name.</summary>
         public const string Lassus = "Lassus";
 
+        /// <summary>Gesualdo (ruling C204, 2026-12-24): a style of the category Late
+        /// Renaissance polyphony, with a preset of its own, begun as a copy of Lassus's.
+        /// Like Lassus it is no label of the wheel.</summary>
+        public const string Gesualdo = "Gesualdo";
+
         /// <summary>
         /// The preset for a style label, or null when the label carries none
         /// (Plainchant, Ars subtilior, the post-Palestrina labels, unknown).
@@ -498,6 +503,29 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 RunProfile: LassusProfiles.Run,
                 RefusedDevices: new HashSet<string>(PalestrinaRefusedDevices, StringComparer.Ordinal)));
 
+            // Gesualdo (ruling C204, 2026-12-24): every value stated, in objects of his
+            // own (GesualdoProfiles): copies of Lassus's, with the values fitted to
+            // Gesualdo's five-voice madrigals so far. The bag is Palestrina's with one
+            // row of his own: a cross relation costs him far less (1.5 in 100 crotchets
+            // of his music against Lassus's 0.3 and Palestrina's 0.1).
+            Add(new StyleSettingsPreset(Gesualdo,
+                GrammarParser.Id, IntervalTables.Renaissance.Id,
+                new Dictionary<string, double>(PalestrinaBag, StringComparer.Ordinal)
+                {
+                    [ModalRuleKeys.CrossRelation] = 25,
+                },
+                FreeVoicesAbove: 2, FreeVoicesBelow: 1,
+                MelodicProfile: GesualdoProfiles.Melodic,
+                RhythmProfile: GesualdoProfiles.Rhythm,
+                CadenceProfile: GesualdoProfiles.Cadence,
+                SonorityProfile: GesualdoProfiles.Sonority,
+                TextureProfile: GesualdoProfiles.Texture,
+                ImitationProfile: GesualdoProfiles.Imitation,
+                VoiceRangeProfile: GesualdoProfiles.VoiceRanges,
+                FormProfile: GesualdoProfiles.Form,
+                RunProfile: GesualdoProfiles.Run,
+                RefusedDevices: new HashSet<string>(PalestrinaRefusedDevices, StringComparer.Ordinal)));
+
             return presets;
         }
 
@@ -534,9 +562,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public static IReadOnlyDictionary<string, double> ReferencePalestrinaBag => PalestrinaBag;
 
         /// <summary>Every label of the wheel that carries a preset (umbrella excluded — it
-        /// resolves to a generation rather than carrying its own; Lassus excluded — it is
-        /// reached through its category, not a label of the wheel).</summary>
+        /// resolves to a generation rather than carrying its own; Lassus and Gesualdo
+        /// excluded — they are reached through their category, not labels of the wheel).</summary>
         public static IReadOnlyCollection<string> PresetLabels { get; } =
-            new List<string>(System.Linq.Enumerable.Where(ByLabel.Keys, label => label != Lassus));
+            new List<string>(System.Linq.Enumerable.Where(ByLabel.Keys, label => label != Lassus && label != Gesualdo));
     }
 }

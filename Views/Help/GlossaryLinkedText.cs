@@ -11,7 +11,7 @@ namespace Zylafaun.Views.Help;
 /// <summary>
 /// One line of text with its markings drawn (D567 first amendment, his order 2026-12-15: "add
 /// Glossary links to the help cards and cadence box"): <c>**words**</c> bold, and
-/// <c>[words](glossary:file-name)</c>, written as in a help page, underlined and opening that
+/// <c>[words](glossary:file-name)</c>, written as in a help page, coloured (no line under it: D567 second and third amendments) and opening that
 /// entry in the one Glossary window. An entry is linked at its first appearance only, and a link
 /// to an entry that does not exist is drawn as plain words.
 /// </summary>
@@ -27,7 +27,7 @@ internal static class GlossaryLinkedText
 
     /// <summary>Adds the line to <paramref name="inlines"/>. <paramref name="linked"/> holds the
     /// entries already linked in the same card or box; a click calls <paramref name="open"/> with
-    /// the entry's file name.</summary>
+    /// the entry's file name. The link is told by its colour alone.</summary>
     public static void Append(InlineCollection inlines, string line, ISet<string> linked, Brush linkBrush, Action<string> open)
     {
         int pos = 0;
@@ -47,6 +47,7 @@ internal static class GlossaryLinkedText
                 continue;
             }
             var link = new Hyperlink(new Run(words)) { Foreground = linkBrush, Tag = slug };
+            link.TextDecorations = null;
             link.Click += (_, e) => { open(slug); e.Handled = true; };
             inlines.Add(link);
         }

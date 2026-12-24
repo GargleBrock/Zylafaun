@@ -117,27 +117,20 @@ namespace Zylafaun.Views.Controls
             var lines = new StackPanel();
             var linked = new HashSet<string>();
             foreach (string line in EventPropertiesDialog.CadenceLines(cadence))
-            {
-                var text = new TextBlock { FontSize = lines.Children.Count == 0 ? 15 : 13, Foreground = Brushes.White };
-                GlossaryLinkedText.Append(text.Inlines, line, linked, Brushes.White, slug => OpenGlossaryBeside(lines, slug));
-                lines.Children.Add(text);
-            }
+                lines.Children.Add(InformationCard.Line(line, title: lines.Children.Count == 0, linked,
+                    slug => OpenGlossaryBeside(lines, slug)));
+            // The help card's look (D567 second amendment), the box's colour a thin line round it.
+            // The plate stands 4 above the box, its left edge on the box's.
             _cadenceName = new Popup
             {
-                Child = new Border
-                {
-                    Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E)),
-                    BorderBrush = new SolidColorBrush(CadenceColor(cadence.Cadence)),
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(8, 5, 8, 6),
-                    Child = lines,
-                },
+                Child = InformationCard.Frame(lines, CadenceColor(cadence.Cadence)),
                 PlacementTarget = _plotCanvas,
                 PlacementRectangle = CadenceBoxPlace(cadence),
                 Placement = PlacementMode.Top,
-                VerticalOffset = -4,
+                VerticalOffset = InformationCard.ShadowRoom - 4,
+                HorizontalOffset = -InformationCard.ShadowRoom,
                 StaysOpen = false,
-                AllowsTransparency = false,
+                AllowsTransparency = true,
             };
             _cadenceName.IsOpen = true;
             return _cadenceName;

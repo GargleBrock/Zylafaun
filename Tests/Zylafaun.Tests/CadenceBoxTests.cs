@@ -89,13 +89,52 @@ public class CadenceBoxTests
             var lines = ((StackPanel)((Border)popup.Child).Child).Children.OfType<TextBlock>().ToList();
             Assert.Equal(new[] { "Stepwise cadence (clausula vera) on A, measure 2", "Inside the piece, at the end of a phrase", "A is the mode's final" },
                 lines.Select(Words));
-            // Each Glossary word is underlined, and white as the rest of the text is.
+            // D567 second amendment: the word "cadence" by itself is no link. A Glossary word is
+            // blue with no line under it; the other words are black on the help card's light
+            // gray, a step heavier than a help card's.
             var links = lines.SelectMany(t => t.Inlines.OfType<Hyperlink>()).ToList();
-            Assert.Equal(new[] { "cadence", "clausula vera", "phrase", "final" }, links.Select(l => ((Run)l.Inlines.FirstInline).Text));
-            Assert.All(links, l => Assert.Equal(Colors.White, ((SolidColorBrush)l.Foreground).Color));
-            Assert.All(lines, t => Assert.Equal(Colors.White, ((SolidColorBrush)t.Foreground).Color));
+            Assert.Equal(new[] { "clausula vera", "phrase", "final" }, links.Select(l => ((Run)l.Inlines.FirstInline).Text));
+            Assert.All(links, l =>
+            {
+                Assert.Same(InformationCard.LinkBrush, l.Foreground);
+                Assert.True(l.TextDecorations == null || l.TextDecorations.Count == 0, "no line under a Glossary word");
+            });
+            Assert.All(lines, t => Assert.Equal(Colors.Black, ((SolidColorBrush)t.Foreground).Color));
+            Assert.Equal(FontWeights.Bold, lines[0].FontWeight);
+            Assert.All(lines.Skip(1), t => Assert.Equal(FontWeights.SemiBold, t.FontWeight));
+            var plate = (Border)popup.Child;
+            Assert.Equal(Color.FromRgb(0xC0, 0xC0, 0xC0), ((SolidColorBrush)plate.Background).Color);
+            Assert.Equal(new CornerRadius(8), plate.CornerRadius);
+            popup.IsOpen = false;
+
+            // The whole name "Authentic cadence" opens the entry that tells of it.
+            popup = lane.ShowCadenceName((CompositionCadence)boxes[0].Tag);
+            var name = ((StackPanel)((Border)popup.Child).Child).Children.OfType<TextBlock>().First();
+            var whole = Assert.Single(name.Inlines.OfType<Hyperlink>());
+            Assert.Equal("Authentic cadence", ((Run)whole.Inlines.FirstInline).Text);
+            Assert.Equal("authentic-cadence", (string)whole.Tag);
+            WritePicture((Border)popup.Child, popup);
             popup.IsOpen = false;
         });
+    }
+
+    /// <summary>The cadence's text as a picture, on the roll's dark ground: CADENCE_TEXT_PICTURE.</summary>
+    private static void WritePicture(Border plate, System.Windows.Controls.Primitives.Popup popup)
+    {
+        string picture = Environment.GetEnvironmentVariable("CADENCE_TEXT_PICTURE") ?? "";
+        if (picture.Length == 0) return;
+        popup.IsOpen = false;
+        popup.Child = null;
+        var ground = new Border { Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E)), Child = plate };
+        ground.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        ground.Arrange(new Rect(ground.DesiredSize));
+        ground.UpdateLayout();
+        var bmp = new RenderTargetBitmap((int)Math.Ceiling(ground.ActualWidth * 2.25), (int)Math.Ceiling(ground.ActualHeight * 2.25), 216, 216, PixelFormats.Pbgra32);
+        bmp.Render(ground);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(bmp));
+        using var o = File.Create(picture);
+        png.Save(o);
     }
 
     /// <summary>C50 eighth amendment: the suspension is told in the measure it stands in, by its

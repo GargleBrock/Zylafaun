@@ -27,7 +27,7 @@ the Sketch.
 **5.** Pick a [style](glossary:style-period-school) in the **Style** list. An idiom is installed only
 with its style. Free Chromaticism is its own one style, picked for you. An entry marked ▸ is a style category: click
 it, and a second list opens beside it with the category's styles. Late
-Renaissance polyphony is one; pick [Palestrina](glossary:palestrina) or Lassus in its list. The style
+Renaissance polyphony is one; pick [Palestrina](glossary:palestrina), Lassus or Gesualdo in its list. The style
 picked is shown in the Style box. A greyed style cannot be picked yet.
 
 **6.** Drag the **Weight** slider to set the idiom's weight, from 0 to 1. The

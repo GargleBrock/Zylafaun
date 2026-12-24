@@ -98,6 +98,25 @@ public class AlteredNoteSpellingTests
             names[0].Where((_, i) => i % 2 == 0));
     }
 
+    /// <summary>Ruling C204: B, F sharp, D sharp, B held and followed by a rest (the full stop of a
+    /// Gesualdo piece in the mode on E, measures 25 and 26). The third of the triad is D sharp, not
+    /// E flat; an E flat that is no third over a sounding note stays a flat.</summary>
+    [Fact]
+    public void AMajorThirdOverASoundingNote_IsASharp()
+    {
+        var phrygian = new ModeContext(64, ImmutableArray.Create(0, 2, 4, 5, 7, 9, 11));
+        var names = WrittenNames(phrygian,
+            Line((0, W, 71)),
+            Line((0, W, 63)),
+            Line((0, W, 54)),
+            Line((0, W, 47)));
+        Assert.Equal(new[] { (1, 1) }, names[1]);   // D sharp
+        Assert.Equal(new[] { (3, 1) }, names[2]);   // F sharp
+        // E flat over G and C: a flat, as before.
+        var flat = WrittenNames(Dorian, Line((0, W, 63)), Line((0, W, 55)), Line((0, W, 48)));
+        Assert.Equal(new[] { (2, -1) }, flat[0]);
+    }
+
     [Fact]
     public void ANoteSpelledByHand_IsLeftAlone()
     {

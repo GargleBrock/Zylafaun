@@ -348,6 +348,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         // The lower pitch class of each chromatic (re-inflection) pair the
         // piece can sound (ruling C16/C18.4) — built in BuildGrid.
         private HashSet<int> _chromaticPairLows = new();
+        /// <summary>Ruling C204 first amendment: the planned tones of the chromatic turns
+        /// (free slot, given note, pitch); null where the plans hold none.</summary>
+        private HashSet<(int Slot, int Given, int Pitch)>? _chromaticTurnTones;
         // ── The cadence plans (rulings C19/C20) ──
         // A pinned tone per (free slot, column) where a plan prescribes one;
         // which phrases carry a plan; which (voice, phrase) plans have been
@@ -414,6 +417,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// many refused arrivals ([DESIGNER] safety valve — prev-dependent
         /// refusals are normally resolved by backtracking well before it).</summary>
         private const int PinFailureLimit = 8;
+        /// <summary>The same for a planned tone of a point of imitation: 0 = <see cref="PinFailureLimit"/>. Per thread.</summary>
+        [ThreadStatic] internal static int ProbeEntryPinFailureLimit;
+        /// <summary>Test tap, normally null: each entry of imitation given up, with the reason. Per thread.</summary>
+        [ThreadStatic] internal static Action<string>? ProbeEntryLost;
         /// <summary>Ruling C150 (2026-11-21): the count of refused arrivals at which a
         /// BINDING plan's tone is given up (<c>CadenceVoicePlan.Binding</c>: the voice
         /// taking the major third of the piece's last sonority under the procedure
@@ -581,6 +588,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// <summary>The count of refused arrivals at which this voice's planned tone in
         /// this phrase is given up: the usual limit, the binding one (C150) or the yielding
         /// one (C188).</summary>
+        /// <summary>Ruling C204 first amendment: how many times the second tone of a chromatic
+        /// turn is refused before the voice sings its first tone again in its place.</summary>
+        private const int ChromaticTurnToneFailureLimit = 2;
+        /// <summary>Test hook, per thread; null in the app: told what refused a chromatic
+        /// turn's tone each time one is given up.</summary>
+        [ThreadStatic] internal static Action<string>? ProbeChromaticTurnToneGivenUp;
         private int PinFailureLimitOf(int slot, int phrase)
             => _planYielding[slot][phrase] && !_planBinding[slot][phrase] ? YieldingPinFailureLimit
             : _planBinding[slot][phrase]
@@ -920,6 +933,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// <summary>C74 weak-position price per overlapped clash with a
         /// not-yet-built voice's planned tone ([DESIGNER], unmeasured).</summary>
         private const double FuturePinClashPrice = 25.0;
+        /// <summary>Ruling C203: the price of a note from which the voice's next note, the
+        /// subject's, would be refused; above every other price, so that it comes last.</summary>
+        private const double NoteBeforeTheSubjectPrice = 1000.0;
         /// <summary>C74 relief order (his 2h: judge if possible, else
         /// cheapest). The 2026-08-28 A/B sweep JUDGED it: nearest-the-death
         /// beat cheapest on every axis (realized tones 316 vs 296, abandoned
@@ -2748,6 +2764,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 _imitPinsByGiven[v] = new List<(int, int)>?[cf.Count];
             }
             _movingApproach = new Dictionary<int, MovingApproach>?[voiceCount];
+            _chromaticTurnTones = null;
             if (_req.CadencePlans is { Count: > 0 } planList)
                 foreach (var entry in planList)
                     foreach (var vp in entry.Voices)
@@ -2761,6 +2778,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                             _planYielding[vp.Slot][entry.Phrase] = true;
                         foreach (var pin in vp.Pins)
                         {
+                            if (pin.ChromaticTurn) (_chromaticTurnTones ??= new()).Add((vp.Slot, pin.GivenIndex, pin.Pitch));
                             // C146 first amendment: an approach pin that moves before it
                             // gives up (only the piece's last close plans one).
                             // C181: and the approach to a cadence's sharpened note.
@@ -2838,6 +2856,24 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                                 // C109: a tone in a later phrase of its point
                                 // is abandoned under that phrase.
                                 int pinPhrase = Math.Max(point.Phrase, _phraseOfGiven[pin.GivenIndex]);
+                                // C203: the subject's bars have a prescribed rhythm, so each
+                                // note's own time is known.
+                                if (_req.SubjectNotesKeptClear)
+                                {
+                                    var shape = entry.Shapes.Where(sh => sh.GivenIndex == pin.GivenIndex)
+                                        .Select(sh => (GivenNoteRhythm?)sh.Shape).FirstOrDefault();
+                                    long half = (spanEnd - spanStart) / 2;
+                                    if (shape == GivenNoteRhythm.TwoNotes)
+                                        (spanStart, spanEnd) = pin.AttackOrdinal == 1 ? (spanStart + half, spanEnd) : (spanStart, spanEnd - half);
+                                    else if (shape == GivenNoteRhythm.RestThenNote) spanStart += half;
+                                    else if (shape is { } barShape && barShape != GivenNoteRhythm.SingleNote
+                                        && Imitation.ImitationPlanner.QuartersOf(barShape) is { } places && pin.AttackOrdinal >= 0 && pin.AttackOrdinal < places.Length)
+                                    {
+                                        long bar = spanStart, quarter = (spanEnd - spanStart) / 4;
+                                        spanStart = bar + places[pin.AttackOrdinal].At * quarter;
+                                        spanEnd = spanStart + places[pin.AttackOrdinal].Length * quarter;
+                                    }
+                                }
                                 pinLists[entry.Slot].Add(
                                     (spanStart, spanEnd, pin.Pitch, pin.AttackOrdinal == 0, pinPhrase));
                             }
@@ -5803,6 +5839,53 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             return false;
         }
 
+        /// <summary>Ruling C203: whether a note leads onto the subject's note that follows it
+        /// in the same voice: the line's own rules allow the step or leap, the note sounds no
+        /// second, seventh, tritone or fourth with a note standing now (it would owe a
+        /// resolution, and the next note is chosen already), and the move makes no fifths,
+        /// octaves or unisons in a row with another voice's.</summary>
+        private bool LeadsOntoTheSubject(PhaseState st, int slot, int col, int nextCol, int pitch, int subject, in LineNoteFacts onward, List<Other> others)
+        {
+            if (LineRefusalRules.RefusesMelodicInterval(onward, subject)
+                || LineRefusalRules.RefusesSharpenedToneLeap(onward, subject)
+                || LineRefusalRules.RefusesTwoLeapsOneWay(onward, subject)
+                || LineRefusalRules.RefusesHighNoteLaw(onward, subject)
+                || LineRefusalRules.RefusesChromaticStep(onward, subject)) return false;
+            foreach (var o in others)
+            {
+                if (!o.Judge) continue;
+                int apart = Math.Abs(pitch - o.Pitch) % 12;
+                if (apart is 1 or 2 or 5 or 6 or 10 or 11) return false;
+                if (apart is 0 or 7 && subject != pitch && o.IsFree && o.Next is int theirNext && theirNext != o.Pitch
+                    && NextStartOf(o.FreeSlotOrFixed, col) == nextCol
+                    && Math.Sign(subject - pitch) == Math.Sign(theirNext - o.Pitch)
+                    && Math.Abs(subject - theirNext) % 12 == apart) return false;
+            }
+            // What stands against the note when it ends, where another voice moved under it.
+            for (int v = 0; v < _req.FreeSlots.Count; v++)
+                if (v != slot && SoundingStartOf(v, nextCol - 1) is int at && at > col && StandingPitch(st, v, at) is int standing
+                    && Math.Abs(pitch - standing) % 12 is 1 or 2 or 5 or 6 or 10 or 11) return false;
+            return true;
+        }
+
+        /// <summary>For the test tap <see cref="ProbeEntryLost"/>: the pair rules that refuse a pitch, each with the voice (its rank from the top) it is judged against.</summary>
+        private string PairRulesRefusing(PhaseState st, int local, int col, int pitch, List<Other> others)
+        {
+            int low = pitch;
+            foreach (var o in others) if (o.Judge) low = Math.Min(low, o.Pitch);
+            var found = new List<string>();
+            foreach (var o in others)
+            {
+                if (!o.Judge) continue;
+                var ctx = PairContextJudged(st, local, col, pitch, o);
+                bool full = o.Pitch == low || pitch == low || !o.AttacksHere;
+                foreach (var c in _lowestParser.AnalyzeCharges(in ctx, full ? TreatmentAnalysisScope.Full : TreatmentAnalysisScope.ExitTreatment))
+                    if (c.BasePenalty >= DissonanceRefusalRules.ViolationClassThreshold || _req.Weights.Refused?.Contains(c.RuleId) == true)
+                        found.Add($"{c.RuleId}~{o.RegisterRank}~{ctx.PrevFreePitch}/{ctx.PrevCfPitch}~{c.Detail}~{(PrevStartOf(st.Voices[local], col) is not (>= 0 and int own) ? 'x' : _imitationPinnedPitch[st.Voices[local]][own] is not null ? 'i' : _pinnedPitch[st.Voices[local]][own] is not null ? 'c' : 'f')}");
+            }
+            return string.Join(" ; ", found);
+        }
+
         private bool PassesCategoricalGate(PhaseState st, int local, int col, int pitch, List<Other> others)
             => PassesCategoricalGate(st, local, col, pitch, others, out _);
 
@@ -7109,6 +7192,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         skippedAbandoned += lostTones;
                         losses.Add($"{_req.FreeSlots[entry.Slot].Name}/phrase {lostPhrase + 1}"
                             + $" {lostTones} tone(s) {_entryAbandonWhy[entry.Slot][lostPhrase] ?? "unrecorded"}");
+                        ProbeEntryLost?.Invoke(losses[^1]);
                         continue;
                     }
                     foreach (var b in entry.BreathTones)
@@ -9188,6 +9272,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             if (_chantPassingRule && !u.IsFree && _req.FixedVoices[u.FreeSlotOrFixed].UserNotes
                 && prevOnset >= 0 && !ContiguousWithPrev(slot, col))
                 prevReference = null;
+            // C203: so against every voice, where the subject's notes are kept clear: an entry
+            // after a rest was refused for a note the voice had left before the rest.
+            if (_req.SubjectNotesKeptClear && prevOnset >= 0 && !ContiguousWithPrev(slot, col))
+                prevReference = null;
             if (_chantPassingRule && !u.IsFree && u.AttacksHere && prevOnset >= 0 && col > 0
                 && _req.FixedVoices[u.FreeSlotOrFixed].UserNotes
                 && line.PrevPitch is int heldPitch && prevReference is int lastUnderIt
@@ -11223,7 +11311,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 && !(NextStartOf(slot, col) is int memoNextTone && memoNextTone < _columns.Length
                      && _pinnedPitch[slot][memoNextTone] is not null && PlanZoneAt(slot, memoNextTone) is int memoZone
                      && memoZone < _phraseCount && (_planYielding[slot][memoZone] || _formulaPhrase?[memoZone] == true))
-                && !NearOwnRequiredTone(slot, col);
+                && !NearOwnRequiredTone(slot, col)
+                // Ruling C203: nor one followed by the voice's own note of a subject.
+                && !(_req.SubjectNotesKeptClear && NextStartOf(slot, col) is int memoSubject && memoSubject < _columns.Length
+                     && _imitationPinnedPitch[slot][memoSubject] is not null);
             (int Onset, int Prev, int PrevPrev, int Positions, int Figures) memoKey = default;
             if (memoUsable)
             {
@@ -11507,6 +11598,25 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     };
                     break;
                 }
+
+            // Ruling C203: and where the voice's next note is the subject's, the pitch of
+            // which is chosen already: a candidate that does not lead onto it comes last. It
+            // is not refused, so the note before a subject never leaves the search without one.
+            int? subjectNoteNext = null;
+            if (_req.SubjectNotesKeptClear && plannedNextTone is null && !pinActive && !imitationPin && !requiredHere
+                && nextAttack < _columns.Length && candEnd == _columns[nextAttack].Start
+                && ImitationPinActive(slot, nextAttack, out int subjectTone))
+            {
+                subjectNoteNext = subjectTone;
+                factsOfNextNote = lineFacts with
+                {
+                    PitchBeforePrevious = lineFacts.ContiguousWithPrevious ? ownPrev : null,
+                    ContiguousWithPrevious = true,
+                    PreviousValueClass = MelodicValueClasses.ClassOf(SlotLength(slot, col)),
+                    PreviousOnMinimGrid = MetricClassOf(slot, col) is AttackMetricClass.StrongMinim or AttackMetricClass.WeakMinim,
+                    IsClosingAttack = false,
+                };
+            }
 
             // Ruling C105: a planned suspension figure's requirement here, where
             // the partner's pitch it reads is already written.
@@ -12012,14 +12122,19 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // mode scale. Within the limit the pin bypasses this refusal
                 // as before; beyond it the refusal stands, the pin fails, and
                 // the phrase's plan falls to the standing abandonment valve.
-                if (LineRefusalRules.RefusesCadenceLeap(lineFacts, pitch,
+                // Ruling C203: a subject's first note in the last bar of the cadence before it
+                // is not that cadence's closing note, which the voice has sung already.
+                if (!(imitationPin && _req.SubjectNotesKeptClear) && LineRefusalRules.RefusesCadenceLeap(lineFacts, pitch,
                         pinActive || requiredHere ? _req.FillLeapLimitInterval : null))
                 { Count("cadence-leap"); detail?.Add(new RefusedPitch(pitch, "cadence-leap")); continue; }
                 // Ruling C16/C18.4 (2026-08-03): a direct melodic step between
                 // a collection tone and its re-inflection (B against B-flat;
                 // C against the cadential C#) is the chromatic semitone —
                 // absent from the style's melody, REFUSED in every species.
-                if (LineRefusalRules.RefusesChromaticStep(lineFacts, pitch))
+                // Ruling C204 first amendment: but the planned tone of a chromatic turn
+                // (Gesualdo's; no other style plans one).
+                if (LineRefusalRules.RefusesChromaticStep(lineFacts, pitch)
+                    && !(pinActive && _chromaticTurnTones is { } turnTones && turnTones.Contains((slot, _columns[col].GivenIndex, pitch))))
                 { Count("chromatic-step"); detail?.Add(new RefusedPitch(pitch, "chromatic-step")); continue; }
                 if (!PassesCategoricalGate(st, local, col, pitch, others, out var pairRefuser))
                 {
@@ -12228,9 +12343,41 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                                 && _entryAbandoned[fv][sp.Phrase]) continue;
                             var clash = FuturePinClashOf(pitch, sp.Pitch, sp.Strong, clashLicensable,
                                 lowerToneInLowestVoice: pitch < sp.Pitch ? bottomSlot : _registerRank[fv] == lowestRank);
+                            if (_req.SubjectNotesKeptClear && clash != FuturePinClash.None)
+                            {
+                                // C203: refused against every note of the subject while it sounds, the
+                                // fourth with the rest: the pair test asks a resolution of it wherever
+                                // it stands, and the subject's next note is already chosen. A quarter
+                                // note or shorter entered by step, begun and ended inside the subject's
+                                // note, is a passing note and only made less likely.
+                                bool passing = candStart > sp.Start && candEnd < sp.End
+                                    && ownPrev is int cameBy && Math.Abs(pitch - cameBy) <= 2
+                                    && candEnd - candStart <= (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
+                                clash = passing ? FuturePinClash.Priced : FuturePinClash.Refused;
+                            }
                             if (clash == FuturePinClash.None) continue;
                             if (clash == FuturePinClash.Refused) { hardPinClash = true; pinOwner = fv; break; }
                             weakPinClashes++;
+                        }
+                        // C203: nor may the candidate move in fifths or octaves with a step of the
+                        // subject's from one of its notes to the next.
+                        if (!hardPinClash && _req.SubjectNotesKeptClear && ownPrev is int leftNote && leftNote != pitch
+                            && lineFacts.ContiguousWithPrevious)
+                        {
+                            int from = int.MinValue, to = int.MinValue;
+                            for (int s = 0; s < spans.Length; s++)
+                            {
+                                var sp = spans[s];
+                                if (sp.Start > candStart) break;
+                                if (sp.Phrase >= 0 && sp.Phrase < _phraseCount && _entryAbandoned[fv][sp.Phrase]) continue;
+                                if (sp.End == candStart) from = sp.Pitch;
+                                else if (sp.Start == candStart) to = sp.Pitch;
+                            }
+                            if (from != int.MinValue && to != int.MinValue && to != from
+                                && Math.Sign(pitch - leftNote) == Math.Sign(to - from)
+                                && Math.Abs(leftNote - from) % 12 is int apart && apart is 0 or 7
+                                && Math.Abs(pitch - to) % 12 == apart)
+                            { hardPinClash = true; pinOwner = fv; }
                         }
                         // C74 first amendment: the cadence plans' pins govern
                         // the same way — an abandoned PLAN (not entry) is the
@@ -12378,6 +12525,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
                 double rank = Jitter(slot, col, pitch) * 1e-6;
                 if (weakPinClashes > 0) rank += weakPinClashes * FuturePinClashPrice;
+                if (subjectNoteNext is int subjectNext
+                    && !LeadsOntoTheSubject(st, slot, col, nextAttack, pitch, subjectNext, factsOfNextNote with { PreviousPitch = pitch }, others))
+                    rank += NoteBeforeTheSubjectPrice;
                 var probe = ProbeCandidateScored;
                 var parts = probe is null ? null : new List<(double Amount, string Rules)>();
                 if (parts is not null && weakPinClashes > 0)
@@ -13501,7 +13651,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // close's own zone, the phrase's cadence plan and the voice's other closes
                 // standing.
                 int planZone = PlanZoneAt(slot, col);
-                int failureLimit = PinFailureLimitOf(slot, planZone);
+                // Ruling C204 first amendment: the second tone of a chromatic turn is given up
+                // after two refusals, for the voice's first tone sung again; the turn is an
+                // addition to the full stop and must never keep a piece from being finished.
+                bool turnTone = _chromaticTurnTones is { } turnPins && turnPins.Contains((slot, colInfo.GivenIndex, pinnedTone));
+                int failureLimit = turnTone ? ChromaticTurnToneFailureLimit : PinFailureLimitOf(slot, planZone);
                 if (fails >= failureLimit && MovingApproachAt(slot, colInfo.GivenIndex) is { } moving
                     && moving.GivenUp < moving.Tones.Length
                     && pinnedTone == moving.Tones[moving.GivenUp])
@@ -13510,6 +13664,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     _pinFailures.Remove(key);
                     bool leftFree = moving.GivenUp >= moving.Tones.Length;
                     // C181: the approach to a cadence's sharpened note, counted apart.
+                    if (turnTone)
+                    {
+                        Count("chromatic-turn-tone-given-up");
+                        ProbeChromaticTurnToneGivenUp?.Invoke(
+                            detail is null ? "?" : string.Join(", ", detail.Where(d => d.Pitch == pinnedTone).Select(d => d.Reason).Distinct().OrderBy(r => r)));
+                        return Enumerate(st, local, col, out obligationBlocked, out offered, own, refusalDetail);
+                    }
                     Count(moving.Sharpened
                         ? (leftFree ? "sharpened-note-approach-left-free" : "sharpened-note-approach-next-tone")
                         : (leftFree ? "last-close-approach-left-free" : "last-close-approach-next-tone"));
@@ -13618,7 +13779,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 var key = (slot, col);
                 int fails = _entryPinFailures.TryGetValue(key, out int f) ? f + 1 : 1;
                 _entryPinFailures[key] = fails;
-                if (fails >= PinFailureLimit)
+                if (fails >= (ProbeEntryPinFailureLimit > 0 ? ProbeEntryPinFailureLimit : PinFailureLimit))
                 {
                     _entryAbandoned[slot][colInfo.Phrase] = true;
                     Count("imitation-entry-abandoned");
@@ -13631,6 +13792,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         if (detail![r].Pitch == imitationTone)
                         { lastRefusal = detail[r].Reason; break; }
                     _entryAbandonWhy[slot][colInfo.Phrase] = $"own-pin[{lastRefusal}]";
+                    if (ProbeEntryLost is not null)
+                    {
+                        long probeCrotchet = (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
+                        ProbeEntryLost($"AT {(ownPrev is int ownWas ? ownWas - imitationTone : 99)} {(PrevStartOf(slot, col) is not (>= 0 and int ownAt) ? 'x' : _imitationPinnedPitch[slot][ownAt] is not null ? 'i' : _pinnedPitch[slot][ownAt] is not null ? 'c' : 'f')} {(colInfo.IsPhraseLast ? "last" : colInfo.IsPhrasePenultimate ? "penult" : "in")} {(col > 0 && _columns[col - 1].IsPhraseLast ? "afterlast" : "-")} {(ContiguousWithPrev(slot, col) ? "on" : "rest")}|{_registerRank[slot]}|{colInfo.Start / probeCrotchet}|{imitationTone}|{lastRefusal}|" + string.Join(' ', others.Select(o =>
+                        {
+                            int at = o.IsFree ? SoundingStartOf(o.FreeSlotOrFixed, col) : -1;
+                            return $"{o.RegisterRank}:{o.Pitch}:{(at < 0 ? -1 : (colInfo.Start - _columns[at].Start) / probeCrotchet)}:{(at < 0 ? 'x' : _pinnedPitch[o.FreeSlotOrFixed][at] is not null ? 'c' : _imitationPinnedPitch[o.FreeSlotOrFixed][at] is not null ? 'i' : 'f')}{(o.IsFree && _committed[o.FreeSlotOrFixed] is not null ? 'C' : 'n')}";
+                        })) + (lastRefusal == "pair-categorical" ? "|" + PairRulesRefusing(st, local, col, imitationTone, others) : ""));
+                    }
                     int entryTones = 0;
                     for (int u = 0; u < _columns.Length; u++)
                         if (_columns[u].Phrase == colInfo.Phrase

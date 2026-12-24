@@ -1144,6 +1144,10 @@ namespace Zylafaun.Services.Composing
         /// then.</summary>
         internal static bool FullStopsPlanned => _inForce is { FullStopAtSectionEndShare: > 0 };
 
+        /// <summary>Ruling C204 first amendment: the share of the full stops given the
+        /// chromatic turn under the technique in force on this thread; 0 where none is.</summary>
+        internal static double ChromaticTurnAtFullStopShare => _inForce?.ChromaticTurnAtFullStopShare ?? 0;
+
         private sealed class Scope : IDisposable
         {
             private bool _done;

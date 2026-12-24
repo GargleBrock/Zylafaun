@@ -279,7 +279,7 @@ namespace Zylafaun.Views.Dialogs
                     entry.SameSettingsAs is { } owner
                         ? $"{entry.Name} reads {owner}'s values: a change made here is a change of {owner}'s."
                     : entry.Name == StyleLibrary.Palestrina
-                        ? "Roman school reads these values too. The last group, the writing technique's, is read by every style written by that technique except Lassus."
+                        ? "Roman school reads these values too. The last group, the writing technique's, is read by every style written by that technique except Lassus and Gesualdo."
                     : entry.StartsFrom is { } start
                         ? $"Some values here are fitted to {entry.Name}'s music, provisionally. Every other value is the one in force in {start}, your changes there included, until you change it here. A change made here is {entry.Name}'s alone."
                         : "";
@@ -1098,7 +1098,7 @@ namespace Zylafaun.Views.Dialogs
                 + " in this style will take the shipped values again. Other styles are not touched.";
             if (owner == StyleLibrary.Palestrina)
                 message += "\n\nRoman school reads the same values, so it is restored with it. Lassus follows Palestrina "
-                    + "in every value that is not fitted to Lassus and that you have not changed in Lassus, so those are restored too.";
+                    + "in every value that is not fitted to Lassus and that you have not changed in Lassus, so those are restored too. Gesualdo follows Lassus in the same way.";
             if (_typed.Count > 0)
                 message += $"\n\nThe {_typed.Count} value(s) typed here and not applied are given up too.";
             if (!MessageBoxLite.ShowConfirmOverride(message, "Restore Defaults", this, "Restore Defaults")) return;

@@ -20,6 +20,11 @@ namespace Zylafaun.Services.Composing
     /// below A is a G sharp where the collection holds one flat, too.</item>
     /// <item>The lowered third and seventh are flats (E flat, B flat), unless the voice rises
     /// from the note by a half step: then it is the raised note below its goal.</item>
+    /// <item>Ruling C204 (2026-12-24, the Gesualdo thread): a black key that stands a major
+    /// third over another note sounding as it is struck is a sharp (the D sharp of B, D sharp,
+    /// F sharp; the A sharp of F sharp, A sharp, C sharp). Palestrina and Lassus write no such
+    /// sonority with a flat in it (B with E flat, F sharp with B flat), so their pieces are
+    /// spelled as before; a cadence on B in the mode on E made one in a Gesualdo piece.</item>
     /// </list>
     /// <para>Counted in Palestrina's 1,318 written scores (669,400 notes; 399,916 with no
     /// signature, 269,484 with one flat): C sharp, F sharp, G sharp, B flat and E flat are the
@@ -48,6 +53,16 @@ namespace Zylafaun.Services.Composing
             int tonic = CollectionTonic(mode);
             if (tonic < 0) return 0;
 
+            // Ruling C204 (2026-12-24): every note of these channels with its span, to tell a
+            // note that stands a major third over another sounding note (the D sharp of B,
+            // D sharp, F sharp), which is the raised note whatever its place in the scale.
+            var sounding = channels.Distinct()
+                .SelectMany(c => score.Measures.Select(m => m.GetChannelBar(c)).Where(b => b is not null)
+                    .SelectMany(b => b!.Events.OfType<ZyNote>()))
+                .Where(n => n.MetricChronons is not null)
+                .Select(n => (Start: n.AbsoluteStartTime, End: n.AbsoluteStartTime + n.MetricChronons!.Value, Pitch: n.MidiNoteNum))
+                .ToList();
+
             int count = 0;
             foreach (int channel in channels.Distinct())
             {
@@ -62,7 +77,12 @@ namespace Zylafaun.Services.Composing
                     var note = notes[i];
                     if (note.AbsoluteStartTime < from || note.AbsoluteStartTime >= until) continue;
                     if (note.IsSpellingManual || mode.IsInMode(note.MidiNoteNum)) continue;
-                    note.Accidental = AccidentalOf(note.MidiNoteNum, NextTone(notes, i), tonic);
+                    bool thirdOverASoundingNote = sounding.Any(o =>
+                        o.Start <= note.AbsoluteStartTime && note.AbsoluteStartTime < o.End
+                        && Mod12(note.MidiNoteNum - o.Pitch) == 4);
+                    note.Accidental = !MajorSteps.Contains(Mod12(note.MidiNoteNum)) && thirdOverASoundingNote
+                        ? Accidental.Sharp
+                        : AccidentalOf(note.MidiNoteNum, NextTone(notes, i), tonic);
                     NotePitchSpeller.SpellWhereItStands(note);
                     count++;
                 }

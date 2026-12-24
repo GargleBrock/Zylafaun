@@ -22,6 +22,43 @@ namespace Zylafaun.Views
         }
 
         /// <summary>
+        /// Keeps the event the keypad acts on the one the lanes show selected (his report
+        /// 2026-12-24: "Decompose on the keypad has stopped working"). A box drawn round one
+        /// note, and an undo or a closed menu that selects one again, put it in the lane's
+        /// selection without naming it to the view-model: it was drawn white, and the keypad
+        /// held nothing, or the event selected before it. Run on every change of the lanes'
+        /// selection: one event selected alone is named; an event no longer shown selected in a
+        /// lane that draws its channel is let go of. A group, and one note of a chord selected
+        /// by itself, are left as they are.
+        /// </summary>
+        private void KeepKeypadOnTheSelection()
+        {
+            var vm = VM;
+            if (vm == null || _applyingExternalSelection || DeepHost == null || vm.SelectedChordTone != null) return;
+            var lanes = NoteLanes().ToList();
+            var selected = lanes.SelectMany(l => l.SelectedEvents).Distinct().Take(2).ToList();
+            ChannelEvent? held = (ChannelEvent?)vm.SelectedNote ?? (ChannelEvent?)vm.SelectedChord ?? vm.SelectedRest;
+            ChannelEvent? shown;
+            if (selected.Count == 1) shown = selected[0];
+            else if (selected.Count == 0 && held != null && lanes.Any(l => l.ChannelIndices?.Contains(held.Channel) == true)) shown = null;
+            else return;
+            if (ReferenceEquals(held, shown)) return;
+
+            _applyingExternalSelection = true;   // the lanes already show it
+            try
+            {
+                vm.SelectedNote = shown as ZyNote;
+                vm.SelectedChord = shown as ZyChord;
+                vm.SelectedRest = shown;   // D433: kept only when it is a rest or an artifact
+                if (vm.Composition != null) vm.Composition.CurrentSelection = shown;
+            }
+            finally
+            {
+                _applyingExternalSelection = false;
+            }
+        }
+
+        /// <summary>
         /// Selects the events in the lanes drawing their channels, added to the selection or in
         /// its place. One event added alone that stands in a tuplet brings its whole tuplet, as
         /// a Shift+click on it does in the roll (D460). The view-model's single-selection fields

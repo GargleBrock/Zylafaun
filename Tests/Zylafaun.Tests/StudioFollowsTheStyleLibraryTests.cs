@@ -116,7 +116,7 @@ namespace Zylafaun.Tests
                     var category = Assert.Single(studio.StyleCombo.Items.OfType<Zylafaun.Views.Controls.DropListSubmenu>(),
                         c => c.Label == Late);
                     Assert.DoesNotContain(Late, studio.StyleCombo.Items.OfType<string>());
-                    Assert.Equal(new[] { StyleLibrary.Palestrina, StyleLibrary.Byrd, StyleLibrary.Lassus },
+                    Assert.Equal(new[] { StyleLibrary.Palestrina, StyleLibrary.Byrd, StyleLibrary.Lassus, StyleLibrary.Gesualdo },
                         category.Entries.Select(e => e.ToString()).ToArray());
                     Assert.IsType<string>(category.Entries[0]);
                     Assert.IsType<Zylafaun.Views.Controls.DropListGreyedEntry>(category.Entries[1]);
