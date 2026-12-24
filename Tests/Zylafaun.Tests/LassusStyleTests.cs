@@ -71,11 +71,17 @@ public class LassusStyleTests
             ["CadenceProfile/SuspensionCadencesOnOtherDegrees"] = 1,
             ["CadenceProfile/SuspensionAtThePhrygianClose"] = 1,
             ["CadenceProfile/RisingVoiceClosesInItsOwnRange"] = 1,
-            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.85,
+            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.7,
+            ["CadenceProfile/FullCadenceShareOnOtherDegrees"] = 0.75,
             ["CadenceProfile/EvasionRate"] = 0.5,
             ["CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare"] = 0.25,
-            ["CadenceProfile/QuaversAtTheResolutionShare"] = 0.65,
+            ["CadenceProfile/QuaversAtTheResolutionShare"] = 0.55,
             ["CadenceProfile/ClosingRepetitionShare"] = 0.4,
+            // Its first amendment: from Pfisterer's study.
+            ["CadenceProfile/InnerVoiceStepsDownUnderTheSuspensionShare"] = 0.9,
+            ["CadenceProfile/SupplementumShare"] = 0.45,
+            // C201: the opening in two pairs.
+            ["ImitationProfile/PairedOpeningShare"] = 0.4,
         };
         // By mode: Palestrina's value of the mode, shifted alike in every mode.
         foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)

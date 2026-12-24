@@ -139,6 +139,9 @@ public class LassusFitProbe
                     _ => throw new InvalidOperationException($"'{mode}' is not one of the twelve modes."),
                 };
                 var own = System.Diagnostics.Stopwatch.StartNew();
+                // C201: what became of the opening in two pairs, on the piece's line of the report.
+                var openingTold = new List<string>();
+                MultiVoiceComposer.ProbePairedOpeningTold = openingTold.Add;
                 // LASSUS_FIT_TRACE: every decision of the search, one line each.
                 StringBuilder? trace = Env("LASSUS_FIT_TRACE").Length > 0 ? new StringBuilder() : null;
                 if (trace is not null)
@@ -188,6 +191,8 @@ public class LassusFitProbe
                 }
                 finally
                 {
+                    if (openingTold.Count > 0) lines[i] += " | opening: " + string.Join("; ", openingTold);
+                    MultiVoiceComposer.ProbePairedOpeningTold = null;
                     JointVoiceSearchEngine.ProbeDecisionTrace = null;
                     if (trace is not null)
                     {

@@ -492,7 +492,7 @@ The share of cadential suspensions whose resolution is ornamented with the lower
 ### Quavers at the resolution share
 `CadenceProfile/QuaversAtTheResolutionShare`
 
-The share of the suspension cadences at which the voice leaves the dissonance after a quarter note, touches the resolution and the note below it in eighth notes, and then strikes the resolution in its own place. Written into the finished piece, and only where the other voices stand still under it and agree with the resolution. 0, as shipped for Palestrina: never. 0.65 as shipped for Lassus. Lassus's four-voice Masses and motets have it at 21 of 91 suspension cadences, Palestrina's four-voice Masses at 6 of 220; the program's Lassus pieces at about a quarter.
+The share of the suspension cadences at which the voice leaves the dissonance after a quarter note, touches the resolution and the note below it in eighth notes, and then strikes the resolution in its own place. Written into the finished piece, and only where the other voices stand still under it and agree with the resolution. 0, as shipped for Palestrina: never. 0.55 as shipped for Lassus. Lassus's four-voice Masses and motets have it at 21 of 91 suspension cadences, Palestrina's four-voice Masses at 6 of 220; the program's Lassus pieces at about a third.
 
 ### Bassizans share
 `CadenceProfile/BassizansShare`
@@ -753,6 +753,16 @@ The same share for the sections closing on any degree other than the final and t
 `CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare`
 
 An experiment, 0 as shipped. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the lowest voice comes to its closing note by a whole-tone step from above, the held note a seventh over it and resolving to a sixth, in place of leaping from the fifth above or the fourth below. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the lowest voice steps only where neither leap fits its range. Measured: at Palestrina's full cadences the lowest voice sounding is the voice that steps down at 64 in 100 (60 to 73 by mode) and leaps at 36; in the program's pieces at 0 it steps at 9 in 100.
+
+### Inner voice steps down under the suspension share
+`CadenceProfile/InnerVoiceStepsDownUnderTheSuspensionShare`
+
+Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which a voice between the lowest and the highest steps down a whole tone onto the goal note. It strikes the note above the goal together with the dissonance and holds it for the measure. The lowest such voice is taken first. At half of these places it comes down from the fourth above the goal in two half notes before the step. The voice beside it takes the third over the goal note at four places of five. Only where the lowest voice comes from the fifth; not at the piece's last cadence. Where such a note cannot be sung, the voice is written freely there. 0, as shipped for Palestrina: never planned. 0.9 as shipped for Lassus. Measured: at 56 of 100 suspension cadences of Lassus's four-voice Masses and motets some voice steps down so, the tenor under the soprano at 32; in the program's Lassus pieces at 50, the tenor under the soprano at 35 (at 0: 26 and 5).
+
+### Supplementum share
+`CadenceProfile/SupplementumShare`
+
+The share of the pieces that go on after the last cadence. The highest voice that ended on the final keeps it to the end, and the others move under or around it, a new chord every measure for one to three measures: to the fourth degree and back, to the fourth degree twice, or to the sixth degree and the fourth. The lowest voice then rises a fifth or falls a fourth to the final, and the last chord, two measures long, has the major third. The word is Joachim Burmeister's. Where no voice but the lowest ends on the final, the piece ends as composed. Only for a piece composed from its own plan, not over a span of a score. 0, as shipped for Palestrina: never. 0.45 as shipped for Lassus: 8 of 17 four-voice motets and songs of Lassus go on so.
 
 ### Closing repetition share
 `CadenceProfile/ClosingRepetitionShare`
@@ -1268,6 +1278,11 @@ The share of successive entries in a point whose head keeps the rhythm of the en
 
 The share of movements that open with a point of imitation: 24 of 37 in the sample, 0.65, measured. Kept as a measured figure. The program does not read it while composing, so changing it changes nothing in the music written.
 
+### Paired opening share
+`ImitationProfile/PairedOpeningShare`
+
+The share of the pieces that open in paired imitation. The two upper voices begin alone, one a fifth or a fourth from the other, with the same subject, and come to a cadence after seven to nine measures. Where that cadence arrives the two lower voices enter and sing the same music an octave lower, while the upper voices go on. The opening takes the place of the first section. 0, as shipped for Palestrina: never. 0.4 as shipped for Lassus: about four in ten of his four-voice works open so (Andreas Pfisterer's count). Read with the writing technique By length pitch together only, in a new piece for four voices without a given melody that is heard. Where no such opening can be written, the piece opens as it otherwise would.
+
 ## Run profile
 `RunProfile`
 
@@ -1768,7 +1783,7 @@ An experiment of 2026-12-11, off as shipped. 0: a voice may sing a note shortly 
 ### Cadence degree drawn by mode
 `ByLengthPitchTogether/CadenceDegreeDrawnByMode`
 
-An experiment, no as shipped. No: a section's cadence stands on the melody's own note at the section's end, which is the mode's final, fifth or third. Yes: the sections end where they did, and each cadence inside the piece stands on a note drawn among those whose chord holds the melody's note there: that note, the note a third below it, or the note a fifth below it. The draw is fitted to the piece so that the degrees its cadences stand on come as near as the melody allows to Palestrina's shares for the piece's mode (for instance in Mixolydian, the fourth degree at about a quarter of the cadences and the third at none). The piece's last cadence stays on the melody's last note.
+An experiment, no as shipped. No: a section's cadence stands on the melody's own note at the section's end, which is the mode's final, fifth or third. Yes: the sections end where they did, and each cadence inside the piece stands on a note drawn among those whose chord holds the melody's note there: that note, the note a third below it, or the note a fifth below it. The draw is fitted to the piece so that the degrees its cadences stand on come as near as the melody allows to Palestrina's shares for the piece's mode (for instance in Mixolydian, the fourth degree at about a quarter of the cadences and the third at none). For Lassus, where it is yes as shipped, the shares are Lassus's own for each mode, from Andreas Pfisterer's count of the Glorias. The piece's last cadence stays on the melody's last note.
 
 ### Opening is first note only
 `ByLengthPitchTogether/OpeningIsFirstNoteOnly`

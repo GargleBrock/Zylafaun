@@ -117,6 +117,20 @@ public class ClosingRepetitionTests
     }
 
     [Fact]
+    public void UnderBTheQuaverIsA_AlsoWhereTheScaleHoldsBFlatToo()
+    {
+        // A cadence on C in a mode that holds B flat beside B; then one on D, whose resolution is C.
+        int[] bothForms = { 0, 2, 4, 5, 7, 9, 10, 11 };
+        var onC = new[] { Line((69, 2), (72, 4), (71, 2), (72, 4)), Line((65, 4), (62, 4), (60, 4)) };
+        var (made, written) = ResolutionQuavers.Write(onC, new List<IReadOnlyList<VoiceEvent>>(), bothForms, 1, 7, Semibreve);
+        Assert.Equal(1, written);
+        Assert.Equal("69@0+2 72@2+3 71@5+0.5 69@5.5+0.5 71@6+2 72@8+4", Told(made[0]));
+        var onD = new[] { Line((72, 2), (74, 4), (72, 2), (74, 4)), Line((65, 4), (64, 4), (62, 4)) };
+        Assert.Equal("72@0+2 74@2+3 72@5+0.5 71@5.5+0.5 72@6+2 74@8+4",
+            Told(ResolutionQuavers.Write(onD, new List<IReadOnlyList<VoiceEvent>>(), bothForms, 1, 7, Semibreve).Voices[0]));
+    }
+
+    [Fact]
     public void WhereTheOtherVoiceMovesUnderTheDissonance_OrAgreesWithIt_NothingIsWritten()
     {
         // The lower voice moves on the crotchet between the dissonance and the resolution.

@@ -1649,8 +1649,28 @@ what matters to ISSUES.md/memory and delete the row.
    Palestrina at 0. (3) Style Library, Lassus, the cadence values: "Quavers at the resolution share"
    0.65 and "Closing repetition share" 0.4; in Palestrina 0. NOT DONE, his word needed: imitation (5% of
    the phrases against Lassus's 41; the program's Palestrina pieces 3% against 71: the work of the
-   imitation planner, which belongs to the counterpoint thread); five and more voices; Pfisterer's study,
-   which needs a sign-in at academia.edu. Remove this row at his word.
+   imitation planner, which belongs to the counterpoint thread); five and more voices.
+   (Pfisterer's study is read: row 0las5; "Quavers at the resolution share" stands at 0.55 since then.)
+   Remove this row at his word.
+
+0las5. **Lassus's cadences and endings after Pfisterer's study** (built 2026-12-23, evening, branch
+   wip/lassus, ruling C200, first amendment; not committed when written; needs a copy built from this
+   tree, but the pieces open in any copy). To check: (1) LISTEN: four pieces in
+   E:\ZylaphonX\ZyComps\Lassus cadences and endings 2026-12-23, checks 16 to 19 of its Guide.txt, which
+   names the measures where the tenor steps down under the top voice's held note, and the ending after
+   the last cadence. (2) Style Library, Lassus, the cadence values: "Inner voice steps down under the
+   suspension share" 0.9 and "Supplementum share" 0.45; in Palestrina both 0. NOT DONE, his word
+   needed: the other techniques the ruling names under NOT BUILT (the opening in paired imitation is
+   built: row 0las6). Remove this row at his word.
+
+0las6. **Lassus's openings in two pairs** (built 2026-12-23, late evening, branch wip/lassus, ruling
+   C201; the pieces open in any copy). To check: (1) LISTEN: four pieces in
+   E:\ZylaphonX\ZyComps\Lassus paired openings 2026-12-23, checks 20 to 23 of its Guide.txt, which names
+   the measures where each pair enters and closes: whether the upper voices fit well over the lower
+   pair, and whether the piece goes on naturally afterwards. (2) Style Library, Lassus, Imitation
+   profile: "Paired opening share" 0.4; in Palestrina 0. For the counterpoint thread: the composer
+   (`MultiVoiceComposer`) has a new parameter and one block for it; the engine and the imitation
+   planner are as they were. Remove this row at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the

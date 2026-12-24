@@ -75,6 +75,10 @@ public static class ResolutionQuavers
     {
         if (mode.Count == 0) return pitch - 2;
         if (!mode.Contains(Mod12(pitch))) return mode.Contains(Mod12(pitch - 2)) ? pitch - 2 : null;
+        // A scale that holds a degree in both its forms, B flat and B: under the upper form stands
+        // the next degree (A), not the lower form of the same one. Three semitones in a row with
+        // nothing under them occur only there.
+        if (mode.Contains(Mod12(pitch - 1)) && mode.Contains(Mod12(pitch - 2)) && !mode.Contains(Mod12(pitch - 3))) return pitch - 2;
         return mode.Contains(Mod12(pitch - 1)) ? pitch - 1 : mode.Contains(Mod12(pitch - 2)) ? pitch - 2 : null;
     }
 

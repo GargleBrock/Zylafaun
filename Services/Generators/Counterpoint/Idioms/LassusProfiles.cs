@@ -43,19 +43,27 @@ namespace Zylafaun.Services.Generators.Counterpoint
             SuspensionCadencesOnOtherDegrees = true,
             SuspensionAtThePhrygianClose = true,
             RisingVoiceClosesInItsOwnRange = true,
-            // On the final 46% of them; at 1.0 the program's stood there 60%, now 55%.
-            FullCadenceShareOnTheFinal = 0.85,
+            // On the final 46% of them; at 1.0 the program's stood there 60%, at 0.85 55%, now,
+            // with the degrees drawn by mode and an inner voice stepping down, 45%. The two
+            // shares keep their number near his: 5.8 in 100 semibreves.
+            FullCadenceShareOnTheFinal = 0.7,
+            FullCadenceShareOnOtherDegrees = 0.75,
             // Two of three of his cadences are evaded (67%; the program's before 78, now 62).
             EvasionRate = 0.5,
             // The lowest voice falls a fifth or rises a fourth at 65% of them (Palestrina's
             // 28); at 0 the program's did so at 85%, now at 68%.
             LowestVoiceStepsDownUnderTheSuspensionShare = 0.25,
             // At 29% of them the dissonance lasts a crotchet, nearly always with two quavers
-            // before the resolution (Palestrina 4.5%). At 1.0 the program reached 42%, now
-            // 24%: the other voices do not always stand still for it.
-            QuaversAtTheResolutionShare = 0.65,
+            // before the resolution (Palestrina 4.5%). At 0.65 the program reached 24%, and 36%
+            // once an inner voice held its note under the suspension.
+            QuaversAtTheResolutionShare = 0.55,
             // 8 of his 21 four-voice motets and songs repeat a passage in their second half.
             ClosingRepetitionShare = 0.4,
+
+            // C200 first amendment (2026-12-23), from Pfisterer's study.
+            InnerVoiceStepsDownUnderTheSuspensionShare = 0.9,
+            // 8 of his 17 four-voice motets and songs go on after the last cadence.
+            SupplementumShare = 0.45,
         };
         public static SonorityProfile Sonority { get; } = PalestrinaCorpusProfiles.Sonority with
         {
@@ -78,6 +86,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public static ImitationProfile Imitation { get; } = PalestrinaCorpusProfiles.Imitation with
         {
             EntryLagWeights = PalestrinaCorpusProfiles.Imitation.EntryLagWeights?.ToArray(),
+            // C201: the opening in two pairs, 0.39 of the four-voice works Pfisterer counted.
+            PairedOpeningShare = 0.4,
         };
         public static RunProfile Run { get; } = PalestrinaCorpusProfiles.Run with { };
     }

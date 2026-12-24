@@ -395,7 +395,8 @@ namespace Zylafaun.Views.Controls
         private static void OnContentOffsetChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not VelocityAftertouchLane lane) return;
-            double viewport = Math.Max(1.0, lane.GetViewportWidth());
+            double viewport = lane.GetViewportWidth();
+            if (viewport <= 0) return; // nothing is visible; the lane is drawn when the window is made wider
             double newStart = (double)e.NewValue;
             if (!double.IsNaN(lane._drawnBandStartPx)
                 && newStart >= lane._drawnBandStartPx
@@ -1935,10 +1936,12 @@ namespace Zylafaun.Views.Controls
         // The lane's ActualWidth equals the full scrolled content width, so ask the
         // parent ScrollViewer for the visible viewport instead. Falling back to
         // FrameBorder/ActualWidth and finally 400 keeps tests/design-time usable.
+        // Inside a scroller the visible width is the scroller's, also when that is 0; see
+        // FunctionChannelLane.GetViewportWidth.
         private double GetViewportWidth()
         {
             var scrollViewer = this.FindParent<ScrollViewer>();
-            if (scrollViewer != null && scrollViewer.ViewportWidth > 0 && !double.IsInfinity(scrollViewer.ViewportWidth))
+            if (scrollViewer != null && !double.IsInfinity(scrollViewer.ViewportWidth))
                 return scrollViewer.ViewportWidth;
 
             double width = FrameBorder?.ActualWidth ?? ActualWidth;

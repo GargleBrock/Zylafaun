@@ -419,7 +419,23 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // before the resolution is struck in its own place. Lassus's four-voice Masses and
         // motets: 21 of 91 suspension cadences; Palestrina's four-voice Masses: 6 of 220.
         // 0 = never. Consumer: MultiVoiceComposer (ResolutionQuavers).
-        double QuaversAtTheResolutionShare = 0.0)
+        double QuaversAtTheResolutionShare = 0.0,
+        // ── Ruling C200 first amendment (2026-12-23), from Pfisterer's study of Lassus ──
+        // The share of the full cadences inside the piece at which, the lowest voice coming
+        // from the fifth above the goal, a voice between it and the rising voice steps down
+        // onto the goal from the tone above it, which it strikes with the dissonance; the
+        // fourth voice then takes the goal's third at most of them. Lassus: at 56 of 100
+        // suspension cadences some voice steps down so, the tenor under the soprano at 32;
+        // Palestrina: at 81, mostly the lowest voice sounding. Read where the frame is
+        // silent. 0 = never planned (it comes about only by the search's own choice).
+        // Consumer: CadencePlanner.Plan.
+        double InnerVoiceStepsDownUnderTheSuspensionShare = 0.0,
+        // The share of the pieces that go on after the last cadence: one voice keeps the
+        // final and the others move through sonorities that hold it, the lowest voice rising
+        // a fifth to the final at the very end. Lassus: 8 of 17 four-voice motets and songs.
+        // 0 = never. Only for a piece composed from its own plan, not over a span of a
+        // score. Consumer: MultiVoiceComposer (Supplementum).
+        double SupplementumShare = 0.0)
     {
         /// <summary>C156 eleventh and twelfth amendments: the experiments as the planner
         /// and the chant's lengthening read them (a method, so that the Style Library,
@@ -434,6 +450,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 FullCadenceShareOnTheFifth: FullCadenceShareOnTheFifth,
                 FullCadenceShareOnOtherDegrees: FullCadenceShareOnOtherDegrees,
                 LowestVoiceStepsDownUnderTheSuspensionShare: LowestVoiceStepsDownUnderTheSuspensionShare,
+                InnerVoiceStepsDownUnderTheSuspensionShare: InnerVoiceStepsDownUnderTheSuspensionShare,
                 CadenceFormulaShare: CadenceFormulaShare,
                 CadenceFormulaThirdRaisedShare: CadenceFormulaThirdRaisedShare,
                 CadenceFormulaLibraries: FormulaLibraries ?? Cadences.PalestrinaCadenceFormulas.Libraries);
@@ -1099,7 +1116,14 @@ namespace Zylafaun.Services.Generators.Counterpoint
         double RhythmPreservationShare = 0.673, // [CORPUS] no consumer yet
         // Corpus §9: 24/37 movements open with a point of imitation. No
         // consumer yet (form-level).
-        double OpensImitativelyShare = 0.65);   // [CORPUS] no consumer yet
+        double OpensImitativelyShare = 0.65,   // [CORPUS] no consumer yet
+        // Ruling C201 (2026-12-23): the share of the four-voice pieces that open in two
+        // pairs: a duo of the upper voices to a cadence, taken up whole by the lower voices
+        // an octave lower while the upper ones go on. Lassus: 18 of 34 four-voice Offertories,
+        // 27 or 28 of 71 works counted by Pfisterer. 0 = never. Under the technique By length
+        // pitch together, only for a piece composed from its own plan, not over a span of a
+        // score. Consumer: MultiVoiceComposer (PairedOpening).
+        double PairedOpeningShare = 0.0);
 
     /// <summary>Quick-motion numbers a style owns: runs of short notes — their
     /// rate, lengths, contours, arrivals, placement, voice-to-voice passing and

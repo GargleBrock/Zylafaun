@@ -167,7 +167,8 @@ every value you left alone, and your own changes stay.
 These differ from Palestrina's as the program ships them. The first group is in
 the writing technique "By length pitch together" and acts in agents that write by
 that technique; the second group acts in both techniques. They are provisional:
-they were fitted to all of Lassus's pieces together, not mode by mode.
+they were fitted to all of Lassus's pieces together, not mode by mode. Only the
+degrees of the cadences have a table for each mode.
 
 In the writing technique:
 
@@ -191,7 +192,7 @@ In the writing technique:
 - **Seam rest rate:** the voices rest less often, so that all of them sound
   together for longer.
 - **Cadence degree drawn by mode:** yes. A cadence inside the piece may stand on
-  the fifth, the fourth or another degree, at Lassus's own shares.
+  the fifth, the fourth or another degree, at Lassus's own shares for the mode.
 
 In both techniques:
 
@@ -201,13 +202,21 @@ In both techniques:
   parallel triads by step where a crossing hides it.
 - **Suspension cadences on other degrees, Suspension at the Phrygian close, Rising
   voice closes in its own range:** yes. More of the cadences have a suspension.
-- **Full cadence share on the final, Evasion rate, Lowest voice steps down under
-  the suspension share:** how often a cadence is full on the final, how often it
-  is evaded, and how often the lowest voice comes to it by step.
+- **Full cadence share on the final, Full cadence share on other degrees, Evasion
+  rate, Lowest voice steps down under the suspension share:** how often a cadence
+  is full on the final and on other degrees, how often it is evaded, and how often
+  the lowest voice comes to it by step.
+- **Inner voice steps down under the suspension share:** at about half of the
+  suspension cadences a voice steps down onto the goal note, mostly the tenor under
+  the soprano's suspension.
 - **Quavers at the resolution share:** two eighth notes before the resolution at
-  about a quarter of the suspension cadences.
+  about a third of the suspension cadences.
 - **Closing repetition share:** the closing passage is sung again in about three
   pieces of ten.
+- **Paired opening share:** about four pieces of ten open in two pairs. The two upper
+  voices sing a duo to a cadence, and the two lower voices repeat it an octave lower.
+- **Supplementum share:** about four pieces of ten go on after the last cadence. One
+  voice keeps the final and the others move to the fourth degree and back.
 
 ## Not yet in this window
 

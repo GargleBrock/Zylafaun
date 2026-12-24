@@ -17413,6 +17413,58 @@ LIMITATIONS: one table of cadence degrees for all modes. The quarter-note look a
 TESTS: new `ClosingRepetitionTests`, `CompleteTriadsAheadTableTests`; `LassusStyleTests` and `ByLengthPitchTogetherWritingTests` extended. Whole suite 7,896 tests in nine parts: 7,895 passed, and `PianoRollKeyboardAlignmentTests`, a matter of timing under load, passed when run alone. After that only comments and help text were changed; the help and style tests were run again on that build.
 LISTENING: LOOSE_ENDS.md row 0las4, checks 12 to 15.
 
+**C200, first amendment (2026-12-23, later the same day). PFISTERER'S STUDY READ, AND THREE THINGS FROM IT BUILT: THE CADENCES ON THE DEGREES OF EACH MODE, THE FALLING STEP UNDER THE SUSPENSION IN AN INNER VOICE, AND THE SUPPLEMENTUM AFTER THE LAST CADENCE. VALUES OF THE STYLE LIBRARY; 0 FOR PALESTRINA.** Under his standing order "concern here is not just the parallel triads, but all of Lassus' techniques". He put the study in his Downloads folder at 16:21 ("Orlando di Lasso in der Musikgeschichte is in downloads"; the file is Pfisterer, `Studien zur Kompositionstechnik bei Orlando di Lasso`, 2008, the one C200 names as not obtained). Notes with page and example: `pfisterer_A`, `_B` and `_C` beside the other notes, outside git; pages 97 to 352 read.
+WHAT IS BUILT. (1) `CadenceDegreeDraw`: a table of Lassus's own for each of the twelve named modes, from Pfisterer's Table 3.6 (p. 110), in place of the one table for all modes, which stays for a mode without a name. Aeolian and Ionian stand for both of their forms. (2) `InnerVoiceStepsDownUnderTheSuspensionShare` 0.9: at a suspension cadence whose lowest voice does not step down, an inner voice, the lower one first, strikes the note above the final of the cadence under the held note and steps down to it, half of the time coming from the fourth above. `CadencePlanning.PlanInnerStep`; planned as a part that yields where it cannot be sung. (3) `SupplementumShare` 0.45, new file `Supplementum.cs`: after the last cadence the piece goes on for a few measures; the highest voice that ended on the final keeps it, the others pass through the chords that hold it (the fourth, the sixth, the final), and the last chord has a major third. In three voices the third may be missing. Not over a span of a score. (4) Fitted again beside them: `FullCadenceShareOnTheFinal` 0.7 (was 0.85), `FullCadenceShareOnOtherDegrees` 0.75 (new for Lassus), `QuaversAtTheResolutionShare` 0.55 (was 0.65).
+MEASURED as in C200, the two rows about the end of the piece in his 21 four-voice pieces of the MIDI folder. Lassus / the program under C200 / now (72 pieces with the values as they stand, 69 finished; the 144 pieces composed just before the last fitting give nearly the same):
+
+| | Lassus | C200 | now |
+|---|---:|---:|---:|
+| Suspension cadences per 100 measures | 5.9 | 4.9 | 5.9 |
+| Tenor steps down under the soprano's suspension, % of them | 32 | 5 | 36 |
+| No voice steps down, % | 44 | 74 | 52 |
+| The falling voice comes down three steps or more, % | 27.5 | 3.5 | 6 |
+| On the final / fifth / fourth / another degree, % | 46 / 26 / 10 / 18 | 55 / 15 / 20 / 11 | 46 / 17 / 16 / 21 |
+| Evaded, % | 67 | 62 | 57 |
+| Ornamented resolution, % | 33 | 24 | 34 |
+| Rising voice moves a semitone, % | 93 | 83 | 94 |
+| Major triads, % of the time of triads | 69 | 56 | 61 |
+| A voice keeps the final a measure or more at the end, % of the pieces | 43 | 6 | 41 |
+| The last chord has its third, % | 86 | 72 | 83 |
+| Complete triad at the arrival of the cadence, % | 37 | 41 | 22 |
+| Top two voices crossed, % of their time | 2.3 | 4.7 | 7.3 |
+
+LOST. Complete triads at the arrival of a cadence (22 to 28% against 41 before), because the falling step ends on the final and doubles it; with a falling step Lassus too mostly has final and third without the fifth. The top two voices cross more often (6 to 7% against 4.7). Cadences are evaded somewhat less often than his. COMPOSING TAKES ABOUT HALF AGAIN AS LONG (a mean of 12.4 s against 8.5 s, all processors busy). 141 of 144 pieces finished within two minutes, 144 before: seed 2 of Dorian, Mixolydian and Hypomixolydian are not finished. By the technique "By rhythm figure first" 47 of 48.
+A FAULT OF C200 FOUND AND MENDED: in the modes whose scale holds B flat beside B, the lower of the two eighth notes at a cadence on C was B flat (B, B flat, B) instead of A. `ResolutionQuavers.Below` now takes the next degree. It stood in 11 of the ornaments of the 144 pieces measured under C200, in none of the four pieces of checks 12 to 15.
+WITH HIS OWN CHANGES OF THE STYLE LIBRARY IN FORCE and the program as he runs it (built without optimizing), 11 of 16 pieces (four modes, four seeds) are finished within a minute, and 11 of 16 were before this work, partly other seeds. The same program built with optimizing finishes 14 of 16 and composes most pieces in about half the time or less.
+PALESTRINA UNCHANGED: 48 of 48 pieces note for note as before.
+TRIED AND TAKEN OUT: a value that planned the missing note of the triad at the arrival, and a planned fifth there (it could mostly not be sung, no gain); a higher rate of evasion (no effect); a firmer hold on the inner parts (more pieces unfinished).
+NOT BUILT, though Pfisterer describes it. The opening in paired imitation: 18 of Lassus's 34 four-voice Offertories (p. 301); of the program's pieces nearly all begin with all voices together (142 of 144), of Lassus's 26 four-voice pieces measured 16. It needs the shared imitation planner. The chains of falling and rising fifths as planned passages, the pendulum between two or three chords, the sequence of chords, the double cadence, the consonant fourth, the long approach to a cadence, the closing section over a kept subject, and the supplementum as good as always after a Phrygian cadence (the share is one for all modes).
+TESTS: new `LassusCadenceTests` (14); `LassusStyleTests` and `StyleLibraryWindowTests` (946 values) brought up to date. Whole suite: 7,979 tests in nine parts, all passed the first time.
+
+**C201 (2026-12-23, late evening). THE OPENING IN PAIRED IMITATION, FOR LASSUS. A VALUE OF THE STYLE LIBRARY, `ImitationProfile.PairedOpeningShare`: 0.4 FOR LASSUS, 0 FOR PALESTRINA, WHOSE PIECES STAY NOTE FOR NOTE AS THEY WERE.** Lassus thread; built in `wip/lassus`. HIS WORDS: "yes, build the paired openings next", answering the question whether to build them "changing the shared imitation planner but keeping Palestrina's pieces as they are".
+WHAT IT IS (Pfisterer, p. 276, "paarige Imitation"; note 27 of `pfisterer_C`). The two upper voices sing a duo in close imitation, the second mostly a fifth from the first, and close it with a cadence. Into that cadence the two lower voices enter and repeat the duo an octave lower. The upper voices rest or add to it. After the repetition the course is free. 18 of the 34 four-voice Offertories open so (p. 301), about four in ten of all the four-voice works he counts; in the MIDI folder 4 of 21, by the book motets seed 10 and seed 4 of the measured set.
+WHAT IS BUILT. New file `Services/Generators/Counterpoint/Imitation/PairedOpening.cs`, called once from `MultiVoiceComposer` before the piece's attempts. (1) Many duos are planned on the first section's own first tones: seven to nine measures with the cadence, the head in one of the rhythms Lassus's 36 one-voice openings have, a fifth or a fourth between the voices, one or two measures between the entries, a suspension cadence between the two. (2) The search that writes every piece writes the duo, two voices in the range the upper and the lower pair have in common. A written duo is taken only if both voices have the head, the cadence stands as planned, and no dissonance is struck by both together; of up to four the liveliest comes first (notes a measure, whole notes, tones struck again, the longest stay on one tone, against Lassus's two models). (3) The copy an octave lower is laid from the arrival of the duo's cadence, and a second small search writes the upper pair on over it, the lower pair standing there as given voices. Four ways of going on are tried in a drawn order: neither upper voice rests, one, the other, or both, for two measures. An ending whose chord has its third twice is taken only where there is no other. (4) The whole opening then stands as music already composed (the mechanism of C123 and C124), in the place of the plan's first section; the rest of the plan moves as it is, and the piece's own search begins after it. Where no opening can be written, or three increments of the seed do not get the piece on from it, the piece opens as it otherwise would. NEITHER THE ENGINE NOR `ImitationPlanning.cs` IS CHANGED, though the question to him had named the shared planner; only `MultiVoiceComposer` is touched.
+WHEN: the technique "By length pitch together", four voices, a composed cantus that is not heard as a given melody, a whole new piece of more than one section. Not over a span of a score, not with a drone, not after a change by hand.
+MEASURED, 72 pieces (six seeds in each of twelve modes), Lassus / before / now:
+
+| | Lassus | before | now |
+|---|---:|---:|---:|
+| Pieces that open in two pairs | 4 of 21 | 0 of 69 | 24 of 69 |
+| Phrases that begin in imitation, % | 41.5 | 6.4 | 12.0 |
+| Two voices or more silent, % of the time | 9.8 | 3.2 | 5.4 |
+| Of the passages for fewer voices, a high group sings, % | 63 | 28 | 39 |
+| A two-voice passage that comes again, % of the time | 12.4 | 9.2 | 12.9 |
+| All voices sounding, % of the time | 76.0 | 74.9 | 72.7 |
+
+Every one of the 24 pieces drawn to open so did, and all 24 were finished. 69 of 72 finished, as before, the same three unfinished (seed 2 of Dorian, Mixolydian and Hypomixolydian). A piece is composed in 10 s on average (12 to 15 s before). The cadences, chords and crossings stand as they were. With his own changes of the Style Library 7 of 8 pieces drawn to open so kept the opening; Mixolydian seed 5 gave it up.
+PALESTRINA UNCHANGED: 48 of 48 pieces note for note as before.
+TRIED AND TAKEN OUT: the first build laid the duo and its copy as kept music of different lengths and let the piece's own search write the upper pair over it. The two outer voices are written together there, before the lower pair is laid, so nothing judged the upper voices against the notes under them: 14 clashes in 100 half-note beats against 1.6 elsewhere, and a third of the openings given up. That needed a change of the engine (`KeptMusic.ByVoice`), which is out again.
+FOUND ON THE WAY: a quarter note off the beat is left by step, or the search drops the whole head; every head planned with a leap after it was lost. And a mode that holds B flat beside B has no seven steps to carry a subject along on: the subject is carried on the one form or the other.
+NOT BUILT: the two entries half a measure apart (5 of Lassus's 14 openings with one voice alone; the entries here begin on a measure); short duos without imitation; the tenor's second entry; paired openings inside the piece and in five voices.
+TESTS: new `PairedOpeningTests` (8); `LassusStyleTests` and `StyleLibraryWindowTests` (947 values) brought up to date. Whole suite: 7,987 tests in nine parts, all passed the first time.
+
+LISTENING: LOOSE_ENDS.md row 0las5, checks 16 to 19.
+
 ---
 
 **D344 (2026-10-08). When the piano roll is not on screen, its accessory windows and

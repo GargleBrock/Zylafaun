@@ -31,12 +31,12 @@ namespace Zylafaun.Services.Composing
     {
         /// <summary>His shares (the final, 2, 3, 4, 5, 6, 7) for one of the technique's
         /// fitted modes ("Dorian", "Hypodorian" and so on); any other name reads the
-        /// shares of all his movements together. Lassus has a table of his own (ruling
-        /// C200).</summary>
+        /// shares of all his movements together. Lassus has tables of his own, one for each
+        /// of the eight modes (ruling C200 and its first amendment).</summary>
         public static double[] DegreesFor(string fittedMode, string? style = null)
         {
             if (style == Styles.StyleLibrary.Lassus)
-                return fittedMode is "Phrygian" or "Hypophrygian" ? LassusPhrygian : Lassus;
+                return LassusDegrees.TryGetValue(fittedMode, out var his) ? his : Lassus;
             Generators.Counterpoint.PalestrinaValueReads.Note("cadence degrees drawn by mode");
             string family = fittedMode.StartsWith("Hypo", StringComparison.Ordinal) && fittedMode.Length > 4
                 ? char.ToUpperInvariant(fittedMode[4]) + fittedMode[5..]
@@ -63,12 +63,37 @@ namespace Zylafaun.Services.Composing
         public static readonly double[] Ionian = { 42.0, 6.5, 8.2, 2.2, 30.3, 10.8, 0.0 };
         public static readonly double[] AllModes = { 38.0, 5.6, 6.6, 16.6, 24.8, 4.3, 4.0 };
 
-        // Lassus's, ruling C200 (2026-12-23): his suspension cadences inside a piece, 26 four-voice
-        // pieces, 119 cadences, all modes together: too few for a table of each mode. On the final
-        // 48%, the fifth 26, the fourth 9. In the Phrygian modes the fifth bears no such cadence,
-        // and its share is the fourth's, where Palestrina too has most of his there. Provisional.
+        // Lassus's, for a mode no table names, ruling C200 (2026-12-23): his suspension cadences
+        // inside a piece, 26 four-voice pieces, 119 cadences, all modes together. On the final 48%,
+        // the fifth 26, the fourth 9.
         public static readonly double[] Lassus = { 48.0, 5.0, 3.5, 9.0, 26.0, 3.5, 5.0 };
-        public static readonly double[] LassusPhrygian = { 48.0, 5.0, 3.5, 35.0, 0.0, 3.5, 5.0 };
+
+        // Lassus's by mode, ruling C200 first amendment (2026-12-23): Andreas Pfisterer, Studien zur
+        // Kompositionstechnik bei Orlando di Lasso (2008), Table 3.6, p. 110: the inner cadences of
+        // the Glorias of his Masses, those that stand at a break of the text, of every kind, in
+        // percent of each mode's. His modes by number and final; in brackets how many Glorias:
+        // Dorian I on G (6), Hypodorian II on G (11), Phrygian and Hypophrygian III on E (4), Lydian V
+        // on F (3), Hypolydian VI on F (5), Mixolydian VII on G (4), Hypomixolydian VIII on G (8),
+        // Aeolian and Hypoaeolian I on A (2). The mode on C stands in one Mass only (VI on C), so
+        // Ionian and Hypoionian take the mean of that Mass and the eight on F, which he mostly
+        // writes with B flat. By these the Phrygian piece closes on the fourth, the sixth and the
+        // third, and on the final once in nine; the mode on A closes on the fourth more than on
+        // the fifth, as Palestrina's does.
+        private static readonly double[] LassusOnA = { 38, 0, 19, 21, 11, 6, 4 };
+        private static readonly double[] LassusOnE = { 11, 3, 21, 33, 1, 24, 7 };
+        private static readonly double[] LassusOnC = { 44, 8, 3, 7, 36, 3, 0 };
+        public static readonly IReadOnlyDictionary<string, double[]> LassusDegrees = new Dictionary<string, double[]>
+        {
+            ["Dorian"] = new double[] { 28, 8, 19, 3, 38, 0, 5 },
+            ["Hypodorian"] = new double[] { 29, 6, 20, 5, 30, 0, 11 },
+            ["Phrygian"] = LassusOnE, ["Hypophrygian"] = LassusOnE,
+            ["Lydian"] = new double[] { 44, 3, 3, 4, 41, 4, 0 },
+            ["Hypolydian"] = new double[] { 42, 11, 3, 9, 32, 3, 0 },
+            ["Mixolydian"] = new double[] { 32, 11, 0, 16, 33, 4, 3 },
+            ["Hypomixolydian"] = new double[] { 41, 9, 0, 30, 17, 2, 4 },
+            ["Aeolian"] = LassusOnA, ["Hypoaeolian"] = LassusOnA,
+            ["Ionian"] = LassusOnC, ["Hypoionian"] = LassusOnC,
+        };
 
         /// <summary>The tones a cadence may stand on where the melody has
         /// <paramref name="note"/>: the note itself; the mode's tone a third below it, where

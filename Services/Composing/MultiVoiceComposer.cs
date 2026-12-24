@@ -150,6 +150,9 @@ namespace Zylafaun.Services.Composing
             // last sonorities that hold a major third in the piece's mode. Null =
             // no profile; every caller and style without one composes as before.
             CadenceProfile? cadenceProfile = null,
+            // Ruling C201 (2026-12-23): the style's imitation profile, read for the share of
+            // pieces that open in two pairs. Null, or a share of 0 = none.
+            ImitationProfile? imitationProfile = null,
             // Ruling C156 fourth amendment (2026-11-25): the style's texture profile,
             // whose switch "Chordal blocks planned" turns the experimental chordal
             // blocks on. Null, or the switch off = no blocks; composes as before.
@@ -1133,6 +1136,73 @@ namespace Zylafaun.Services.Composing
                             .ToList();
                     }
                 }
+                // Ruling C201 (2026-12-23): the opening in two pairs, at the style's share
+                // (Lassus's; 0 in every other style). The upper pair's duo is written first, its
+                // copy an octave lower follows for the lower pair, the upper pair is written on
+                // over the copy, and all of it stands as music already composed; the opening
+                // takes the place of the plan's first section.
+                // Only a whole piece composed at one go from its own plan, as C200's additions.
+                Generators.Counterpoint.Imitation.PairedOpening.Written? opening = null;
+                var beforeTheOpening = (Line: cfEvents, Phrases: phraseTuples, Spans: cfPhraseSpans, Total: freeFabricTotal);
+                if (realization is not null && imitationProfile is { PairedOpeningShare: > 0 } openings
+                    && ByLengthPitchTogetherWriting.InForce is not null && composedCantus && soundingChant is null && drone is null
+                    && standingMaterial is not { Count: > 0 } && continueAfterChange is null && freeFabricTotal is not null
+                    && pointLayout is null && plannedRunIntents is null && freeSlots.Count == 4 && phraseTuples.Count > 1
+                    && Generators.Counterpoint.Imitation.PairedOpening.DrawnFor(baseSeed, openings.PairedOpeningShare))
+                {
+                    long firstSectionEnds = (long)phraseTuples[1].Start;
+                    var firstSection = cfEvents.Where(e => e.StartChronons < firstSectionEnds).ToList();
+                    int tones = Math.Min(firstSection.Count - 1,
+                        Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SubjectToneCount);
+                    int duosAsked = 0, goingOnAsked = 0;
+                    Generators.Counterpoint.Imitation.PairedOpening.ProbeTold = ProbePairedOpeningTold;
+                    opening = firstSection.Count < 4 ? null : Generators.Counterpoint.Imitation.PairedOpening.Write(
+                        firstSection.Take(tones).Select(e => e.Pitch).ToList(), firstSection[^1].Pitch, freeSlots, mode,
+                        baseSeed,
+                        task =>
+                        {
+                            bool duo = task.Entries is not null;
+                            if (duo) duosAsked++; else goingOnAsked++;
+                            var standingVoices = new List<FixedVoiceSpec> { new("Cantus", task.Line, JudgePairwise: true, Sounding: false) };
+                            standingVoices.AddRange(task.Standing.Select((events, i) => new FixedVoiceSpec($"Lower pair {i + 1}", events, JudgePairwise: true)));
+                            var outcome = new JointVoiceSearchEngine(policy, new EngineLimits(MaxSteps: 60_000L, MaxPlacementsPerPhrase: 200),
+                                timeGovernor: timeGovernor).Solve(new JointVoiceSearchRequest(
+                                    standingVoices, task.Voices, new List<(ulong Start, ulong End)> { task.Span }, mode, weights, baseSeed,
+                                    CadencePlans: task.Cadences, ImitationPlans: task.Entries is null ? null : new[] { task.Entries },
+                                    MelodicProfile: melodicProfile,
+                                    // Neither close is a close of the piece: what the style asks of the last sonority is not asked here.
+                                    SonorityProfile: sonorityProfile is null ? null : sonorityProfile with
+                                    { LastSonorityOtherTonesRefused = false, LastSonorityUnplannedMajorThirdRefused = false },
+                                    FigureVocabulary: figureVocabulary,
+                                    CantusSideFree: cantusSideFree,
+                                    SeedIncrement: task.Writing,
+                                    Kept: task.Kept,
+                                    ParallelPerfectRefusedOutright: sonorityProfile?.ParallelFifthsAndOctavesRefusedUnderNoteByNote ?? false));
+                            ProbePairedOpeningTold?.Invoke(outcome is JointVoiceSearchDeadEnd lost
+                                ? $"{(duo ? $"duo {duosAsked}" : $"going on {goingOnAsked}")} lost at {lost.VoiceName}, onset {lost.OnsetIndex + 1} ({lost.Cause}{(duo ? "" : "; " + lost.HotSpot?.Describe())})"
+                                : duo ? $"duo {duosAsked} written" : $"going on {goingOnAsked} written");
+                            return outcome as JointVoiceSearchSuccess;
+                        });
+                    if (opening is { } laid)
+                    {
+                        var (line, spans) = Generators.Counterpoint.Imitation.PairedOpening.InPlaceOfTheFirstSection(cfEvents, phraseTuples, laid);
+                        freeFabricTotal = (ulong)((long)freeFabricTotal.Value + (long)spans[1].Start - firstSectionEnds);
+                        cfEvents = line;
+                        phraseTuples = spans;
+                        cfPhraseSpans = spans.Select(p => new FreeVoicePhrasePlanner.PhraseBoundary(p.Start, p.End)).ToList();
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"Opening in two pairs: {freeSlots[laid.Upper[0]].Name} begins and {freeSlots[laid.Upper[1]].Name} answers "
+                            + $"{laid.EntryBars} bar(s) later, {Math.Abs(laid.Interval)} semitones {(laid.Interval < 0 ? "lower" : "higher")}; their duo closes at bar {laid.DuoBars}, "
+                            + $"where {freeSlots[laid.Lower[0]].Name} and {freeSlots[laid.Lower[1]].Name} take it up an octave lower, to bar {laid.Bars} "
+                            + $"({duosAsked} duo(s) and {goingOnAsked} way(s) of going on over the lower pair tried; the plan's first section had {firstSectionEnds / checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE)} bars).");
+                    }
+                    else
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"The piece was to open in two pairs, and none could be written ({duosAsked} duo(s) and {goingOnAsked} way(s) of going on over the lower pair tried); it opens as planned.");
+                    ProbePairedOpening?.Invoke(opening);
+                    ProbePairedOpeningTold?.Invoke(opening is { } o
+                        ? $"laid: duo {o.DuoBars} bars, entries {o.EntryBars} apart, interval {o.Interval}, close {o.CloseTone}, leader {freeSlots[o.Upper[0]].Name}" : $"none laid; subject {string.Join(" ", firstSection.Take(tones).Select(e => e.Pitch))}, close {firstSection[^1].Pitch}, ranges {string.Join(" ", freeSlots.Select(f => f.Window.Lowest + "-" + f.Window.Highest))}");
+                }
                 IReadOnlyList<VoiceEvent> workingCf = cfEvents;
                 bool closesRetuned = false;
                 var cantusModifications = new List<string>();
@@ -1266,6 +1336,8 @@ namespace Zylafaun.Services.Composing
                             lastSonorityMajorThirdShare: lastSonorityMajorThirdShare, lastBassWays: lastBassWays,
                                 lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, fullStopPhrases: FullStopsOf(workingCf, phraseTuples))
                         : null;
+                    // C201: the opening's cadence stands already, in the first section's place.
+                    if (opening is not null && cadencePlans is not null) cadencePlans = opening.Cadences(cadencePlans);
                     // Ruling C139 third amendment: cadence suspensions not staged
                     // because the melody's notes before the close are shorter than
                     // a semibreve — a figure that does not fit, reported (C140).
@@ -1350,6 +1422,8 @@ namespace Zylafaun.Services.Composing
                     // the sounding melody opens in long even notes, the block takes the place of
                     // the point of imitation there; the point is taken out before every plan that
                     // reads the points is drawn.
+                    // C201: and so do its entries.
+                    if (opening is not null && imitationPlans is not null) imitationPlans = opening.Points(imitationPlans);
                     var blockOpenings = realization is not null ? ChosenBlockOpenings(workingCf, phraseTuples) : null;
                     if (imitationPlans is { Count: > 0 } && blockOpenings is { Count: > 0 })
                         imitationPlans = imitationPlans.Where(pt => blockOpenings.All(o => o.Phrase != pt.Phrase)).ToList();
@@ -1484,10 +1558,14 @@ namespace Zylafaun.Services.Composing
                             // the voice stepping down under the held tone, that voice is one
                             // of the two that make the cadence and keeps its part too.
                             bool steppingLowestKept = (cadenceProfile?.LowestVoiceStepsDownUnderTheSuspensionShare ?? 0) > 0;
+                            // C200 first amendment (Lassus's): the inner voice planned to step down
+                            // and the voice on the third beside it keep theirs too.
+                            bool innerStepKept = (cadenceProfile?.InnerVoiceStepsDownUnderTheSuspensionShare ?? 0) > 0;
                             var kernel = entry.Voices
                                 .Where(v => v.Role == Generators.Counterpoint.Cadences.CadenceRole.Cantizans
                                     || v.Role == Generators.Counterpoint.Cadences.CadenceRole.Basizans
-                                    || (steppingLowestKept && v.Role == Generators.Counterpoint.Cadences.CadenceRole.StepClose))
+                                    || (steppingLowestKept && v.Role == Generators.Counterpoint.Cadences.CadenceRole.StepClose)
+                                    || (innerStepKept && v.Yielding))
                                 .Select(v => v.Slot).ToHashSet();
                             var freed = new HashSet<int>(throughLists[q]);
                             for (int s = 0; s < freeSlots.Count; s++)
@@ -1625,6 +1703,7 @@ namespace Zylafaun.Services.Composing
                     // so a bridge always carries the pitch its voice actually
                     // closes on (same seed → the identical draws; only the
                     // bridge material changes).
+                    if (opening is not null) seamPlans = opening.Seams(seamPlans);
                     if (seamPlans is { Count: > 0 } && cadencePlans is not null)
                     {
                         cadencePlans = Generators.Counterpoint.Cadences.CadencePlanner
@@ -1639,6 +1718,7 @@ namespace Zylafaun.Services.Composing
                     // tritone at the closes inside the piece that complete, at the
                     // style's share; the seams are planned again so that a bridge
                     // carries the tone its voice now closes on.
+                    if (opening is not null) seamPlans = opening.Seams(seamPlans);
                     double leadingNoteTritoneShare = ProbeLeadingNoteTritoneShare
                         ?? cadenceProfile?.LeadingNoteTritoneShare ?? 0.0;
                     if (realization is not null && cadencePlans is { Count: > 0 } && leadingNoteTritoneShare > 0)
@@ -1875,6 +1955,9 @@ namespace Zylafaun.Services.Composing
                     // Ruling C151: the music kept before the failing phrase.
                     if (keptMusic is null && incrementKept is not null && !seedIncrementsSpent)
                         keptMusic = incrementKept;
+                    // C201: the opening stands, whatever is written again after it (the music an
+                    // increment keeps holds it too).
+                    keptMusic ??= opening?.Kept;
                     long writeUntilChronons = writeUntilGiven >= 0 ? workingCf[writeUntilGiven].StartChronons : long.MaxValue;
                     recordedCadences = cadencePlans; recordedImitation = imitationPlans;
                     // Ruling C179 (2026-12-07, an experiment on its own switch, the technique's
@@ -2064,6 +2147,15 @@ namespace Zylafaun.Services.Composing
                                 + $" {f.TonesTakenAway} other planned tone(s) in that place taken away, {f.VoicesResting} voice(s) left resting through it,"
                                 + $" {f.NoCadencePlan} with no cadence plan; after {f.OneVoiceBeginsAlone} of them one voice begins the next section alone ({f.VoicesHeldBackAfter} voice(s) held back a bar or two).");
                         }
+                    }
+                    // C201: nothing is planned over the opening.
+                    if (opening is { } standing)
+                    {
+                        cadencePlansForSearch = standing.CadencesToWrite(cadencePlansForSearch);
+                        imitationPlansForSearch = standing.PointsToWrite(imitationPlansForSearch);
+                        suspensionFigures = suspensionFigures?.Where(f => f.GivenIndex >= standing.Bars).ToList();
+                        chordalBlocks = chordalBlocks?.Where(b => b.FirstGivenIndex >= standing.Bars).ToList();
+                        recordedCadences = recordedCadences is null ? null : standing.Cadences(recordedCadences);
                     }
                     var request = new JointVoiceSearchRequest(
                         fixedVoices, freeSlots, phraseTuples,
@@ -2430,6 +2522,21 @@ namespace Zylafaun.Services.Composing
                         && dead.Cause != DeadEndCause.TimeAllotmentDeclined)
                     {
                         int labouredIn = dead.HotSpot?.Phrase ?? dead.PhraseIndex;
+                        // C201: the piece cannot go on from its opening: it opens as it otherwise
+                        // would, from its plan as first cut.
+                        if (opening is not null && labouredIn <= 1 && seedIncrements >= PairedOpeningIncrements)
+                        {
+                            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                $"The opening in two pairs could not be continued ({dead.VoiceName}, {dead.Cause}); the piece opens as planned.");
+                            opening = null;
+                            ProbePairedOpening?.Invoke(null);
+                            ProbePairedOpeningTold?.Invoke($"given up: {dead.VoiceName}, onset {dead.OnsetIndex + 1}, {dead.Cause}; {dead.HotSpot?.Describe()}");
+                            (cfEvents, phraseTuples, cfPhraseSpans, freeFabricTotal) = beforeTheOpening;
+                            workingCf = cfEvents;
+                            incrementKept = null; keptBeforePhrase = -1; seedIncrements = 0;
+                            attempt = -1;
+                            continue;
+                        }
                         if (seedIncrements < incrementLimit)
                         {
                             int keepBefore = Math.Clamp(labouredIn - ProbeSeedIncrementBackPhrases, 0, phraseTuples.Count - 1);
@@ -2653,6 +2760,39 @@ namespace Zylafaun.Services.Composing
                     else
                         TraceLogger.LogInspectorEvent("CounterpointAgents",
                             "The closing passage was to be sung again, and no place in the last twelve bars lets it begin without a fault; the piece ends as composed.");
+                }
+
+                // Ruling C200 first amendment (2026-12-23): the extension after the last cadence, at
+                // the style's share (Lassus's; 0 in every other style), under the same conditions
+                // as the closing passage sung again, and after it.
+                if (cadenceProfile is { SupplementumShare: > 0 } afterTheClose
+                    && freeFabricTotal is ulong cadenceEnd && soundingChant is null && continueAfterChange is null
+                    && success.WrittenUntilGivenIndex < 0 && drone is null
+                    && (spanChronons is null || ByLengthPitchTogetherWriting.InForce is not null)
+                    && Generators.Counterpoint.Form.Supplementum.DrawnFor(baseSeed, afterTheClose.SupplementumShare))
+                {
+                    long bar = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
+                    var extended = Generators.Counterpoint.Form.Supplementum.Write(
+                        success.Voices.Select(v => v.Events).ToList(),
+                        success.Voices.Select(v => (v.Slot.Window.Lowest, v.Slot.Window.Highest)).ToList(),
+                        mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray(), bar, baseSeed);
+                    if (extended is not null && (ulong)extended.End > cadenceEnd)
+                    {
+                        // The plan's last phrase lasts to the new end, and its line keeps its last note.
+                        ulong pieceEnds = (ulong)extended.End;
+                        phraseTuples = phraseTuples.Select((p, i) => (p.Start, End: i == phraseTuples.Count - 1 ? pieceEnds : p.End)).ToList();
+                        cfPhraseSpans = phraseTuples.Select(p => new FreeVoicePhrasePlanner.PhraseBoundary(p.Start, p.End)).ToList();
+                        freeFabricTotal = pieceEnds;
+                        workingCf = workingCf.Select((e, i) => i == workingCf.Count - 1
+                            ? e with { LengthChronons = extended.End - e.StartChronons } : e).ToList();
+                        success = success with { Voices = success.Voices.Select((v, i) => v with { Events = extended.Voices[i] }).ToList() };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"Supplementum: after the last cadence {success.Voices[extended.Holder].Slot.Name} keeps the final and the lowest voice "
+                            + $"stands on the degrees {extended.Degrees}; the piece ends at bar {(extended.End + bar - 1) / bar}.");
+                    }
+                    else
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            "The piece was to go on after its last cadence with one voice keeping the final, and no extension fits its last sonority; it ends as composed.");
                 }
 
                 var jointVoices = new List<ComposedVoice>();
@@ -3279,6 +3419,12 @@ namespace Zylafaun.Services.Composing
         /// leading entries given a rest through a full cadence.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.EntryAfterCadencePlanner.Tally>? ProbeEntryRests;
 
+        /// <summary>Test tap (ruling C201), normally null: the opening in two pairs a piece was
+        /// given, null where it was to have one and none could be written or continued.</summary>
+        [ThreadStatic] internal static Action<Generators.Counterpoint.Imitation.PairedOpening.Written?>? ProbePairedOpening;
+        /// <summary>Test tap (ruling C201), normally null: the same in words, each duo tried among them.</summary>
+        [ThreadStatic] internal static Action<string>? ProbePairedOpeningTold;
+
         /// <summary>Test tap (ruling C184), normally null: the first attempt's account of the
         /// rests of one voice that stood too close together.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Texture.RestJoiningPlanner.Tally>? ProbeRestsJoined;
@@ -3384,6 +3530,9 @@ namespace Zylafaun.Services.Composing
         /// older relief from its first state. [DESIGNER] 8, measured: of 49 pieces the increments
         /// finished in his four modes, one needed more than five.</summary>
         internal const int SeedIncrementLimit = 8;
+        /// <summary>Ruling C201: the increments of the seed after an opening in two pairs that the
+        /// next section cannot be written after, before the piece opens as planned instead.</summary>
+        internal const int PairedOpeningIncrements = 3;
         /// <summary>Ruling C151: the manner of the seed's increments. NotesThenPlans is the
         /// ruling's (measured best: 274 of 288 pieces finished against 250 before it).</summary>
         internal enum SeedIncrementManner

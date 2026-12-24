@@ -177,12 +177,34 @@ namespace Zylafaun.Views.Controls
             Loaded += (_, __) =>
             {
                 if (!IsOnScreen) return;
-                HookCanvasInput(); UpdateHeaderLabel(); Redraw(); HookWindowKeys();
+                HookCanvasInput(); HookViewportWidth(); UpdateHeaderLabel(); Redraw(); HookWindowKeys();
             };
-            Unloaded += (_, __) => { UnsubscribeCurveEvents(); UnhookWindowKeys(); };
+            Unloaded += (_, __) => { UnhookViewportWidth(); UnsubscribeCurveEvents(); UnhookWindowKeys(); };
             SizeChanged += (_, __) => { if (!_isDragging) ScheduleRedraw(); };
             PreviewMouseWheel += FunctionChannelLane_PreviewMouseWheel; // E+Wheel per-lane vertical scaling
             Focusable = true;
+        }
+
+        // The lane's own size does not change with the window, so the bar's width and the
+        // drawn stretch follow the scroller's visible width, as in VelocityAftertouchLane.
+        private ScrollViewer? _viewportScroller;
+
+        private void HookViewportWidth()
+        {
+            UnhookViewportWidth();
+            _viewportScroller = this.FindParent<ScrollViewer>();
+            if (_viewportScroller != null) _viewportScroller.ScrollChanged += OnViewportScrollChanged;
+        }
+
+        private void UnhookViewportWidth()
+        {
+            if (_viewportScroller != null) _viewportScroller.ScrollChanged -= OnViewportScrollChanged;
+            _viewportScroller = null;
+        }
+
+        private void OnViewportScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (e.ViewportWidthChange != 0) ScheduleRedraw();
         }
 
         private void FunctionChannelLane_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
@@ -314,7 +336,8 @@ namespace Zylafaun.Views.Controls
         private static void OnContentOffsetChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not FunctionChannelLane lane) return;
-            double viewport = Math.Max(1.0, lane.GetViewportWidth());
+            double viewport = lane.GetViewportWidth();
+            if (viewport <= 0) return; // nothing is visible; the lane is drawn when the window is made wider
             double newStart = (double)e.NewValue;
             if (!double.IsNaN(lane._drawnBandStartPx)
                 && newStart >= lane._drawnBandStartPx
@@ -2062,10 +2085,14 @@ namespace Zylafaun.Views.Controls
 			return Math.Clamp(1.0 - (canvasY / Math.Max(1, h)), 0, 1);
 		}
 
+		// Inside a scroller the visible width is the scroller's, also when that is 0 (the roll
+		// made no wider than its keys). The lane's own width must not stand in for it there: the
+		// drawing is as wide as the visible width at least, and the frame adds 2 pixels, so the
+		// lane grew at every layout and was drawn again without end (his report 2026-12-23).
 		private double GetViewportWidth()
 		{
 			var scrollViewer = this.FindParent<ScrollViewer>();
-			if (scrollViewer != null && scrollViewer.ViewportWidth > 0 && !double.IsInfinity(scrollViewer.ViewportWidth))
+			if (scrollViewer != null && !double.IsInfinity(scrollViewer.ViewportWidth))
 			{
 				return scrollViewer.ViewportWidth;
 			}

@@ -111,6 +111,7 @@ namespace Zylafaun.Services.Styles
                     "FullCadenceShareOnTheFinal", "FullCadenceShareOnTheFifth", "FullCadenceShareOnOtherDegrees",
                     "RisingVoiceClosesInItsOwnRange", "LowestVoiceHoldsUnderTheSuspension",
                     "LowestVoiceStepsDownUnderTheSuspensionShare",
+                    "InnerVoiceStepsDownUnderTheSuspensionShare",
                 }),
                 ("Cadence formulas", new[]
                 {
@@ -129,7 +130,7 @@ namespace Zylafaun.Services.Styles
                     "LastSonorityMajorThirdLydian", "LastSonorityMajorThirdMixolydian", "LastSonorityMajorThirdAeolian",
                     "LastSonorityMajorThirdIonian", "LastCloseProcedures", "LastBassWaysDorian",
                     "LastBassWaysPhrygian", "LastBassWaysLydian", "LastBassWaysMixolydian", "LastBassWaysAeolian",
-                    "LastBassWaysIonian", "ClosingRepetitionShare",
+                    "LastBassWaysIonian", "ClosingRepetitionShare", "SupplementumShare",
                 }),
             },
             ["SonorityProfile"] = new[]

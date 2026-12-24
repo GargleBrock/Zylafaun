@@ -279,6 +279,8 @@ namespace Zylafaun.Services.Composing
                     sonorityProfile: _followsOtherMusic ? stylePreset?.SonorityProfile?.WithoutTheOpeningRules() : stylePreset?.SonorityProfile,
                     // C143: how the piece ends, from the style's cadence profile.
                     cadenceProfile: stylePreset?.CadenceProfile,
+                    // C201: the share of pieces that open in two pairs.
+                    imitationProfile: stylePreset?.ImitationProfile,
                     // C156 fourth amendment: the switch and values of the chordal blocks.
                     textureProfile: stylePreset?.TextureProfile,
                     realization: realization,
