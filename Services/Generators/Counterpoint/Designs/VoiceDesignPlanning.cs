@@ -84,7 +84,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Designs
         // numbers); the uniform draw around PeakFractionCenter is the first
         // build's, kept for the comparison run.
         bool UniformPeakDraw = false,
+        // Ruling C202: the style's three rows (MelodicProfile); null = Palestrina's.
         IReadOnlyList<double>? PeakPositionShares = null,
+        IReadOnlyList<double>? HighestPhraseFirstShares = null,
+        IReadOnlyList<double>? HighestPhraseLastShares = null,
         // Ruling C121 first amendment (2026-11-07): the soprano's shape plan
         // decides which phrases reach its drawn ceiling. The strength of its
         // goals (0 = the rule is off); the share of pieces in which ONE phrase
@@ -106,26 +109,6 @@ namespace Zylafaun.Services.Generators.Counterpoint.Designs
 
     public static class VoiceDesignPlanner
     {
-        /// <summary>The corpus's row for the top voice's peak position: the
-        /// share of phrases whose peak falls in each tenth of the phrase's
-        /// elapsed time (PALESTRINA_ANALYSIS.md §4, outer-top, 9,121 phrases of
-        /// four notes or more; median 0.29). The default draw.</summary>
-        public static readonly IReadOnlyList<double> CorpusTopVoicePeakShares =
-            new[] { 27.4, 11.3, 12.8, 9.9, 9.2, 9.0, 7.7, 5.7, 3.4, 3.6 };
-
-        /// <summary>The corpus's place of the top voice's HIGHEST phrase in the
-        /// movement's phrase sequence, at its FIRST touch: the share of movements
-        /// whose highest phrase falls in each tenth of the sequence (index /
-        /// (phrases − 1); PALESTRINA_ANALYSIS.md §25b, 1,244 movements with two
-        /// phrases or more; median 0.17, the first phrase 40.5%).</summary>
-        public static readonly IReadOnlyList<double> CorpusHighestPhraseFirstShares =
-            new[] { 43.7, 7.3, 8.7, 6.4, 3.5, 9.0, 4.7, 2.2, 2.7, 11.8 };
-
-        /// <summary>The same at the highest note's LAST touch (§25b; median 1.00,
-        /// the last phrase 51.4%).</summary>
-        public static readonly IReadOnlyList<double> CorpusHighestPhraseLastShares =
-            new[] { 7.1, 1.4, 3.1, 3.3, 2.1, 6.5, 7.1, 6.4, 8.4, 54.7 };
-
         /// <summary>How far short of the planned peak a note still counts as
         /// reaching it (semitones); the engine's peak-window price reads it.</summary>
         public const int PeakTolerance = 2;
@@ -199,7 +182,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Designs
                     double r1 = Hash(c.Facts.Seed, v.Slot, p, 1);
                     double frac = c.Options.UniformPeakDraw
                         ? Math.Clamp(c.Options.PeakFractionCenter + (r1 - 0.5) * 0.3, 0.05, 0.9)
-                        : DrawFromShares(c.Options.PeakPositionShares ?? CorpusTopVoicePeakShares, r1);
+                        : DrawFromShares(c.Options.PeakPositionShares ?? PalestrinaCorpusProfiles.Melodic.PeakPositionShares, r1);
                     int peak = v.WindowLow + (int)Math.Round(
                         (v.WindowHigh - v.WindowLow) * (0.6 + 0.25 * Hash(c.Facts.Seed, v.Slot, p, 2)));
                     // A pinned tone AFTER the peak window bounds the peak from
@@ -244,17 +227,17 @@ namespace Zylafaun.Services.Generators.Counterpoint.Designs
             if (top is null) yield break;
             int n = c.Facts.PhraseCount;
             int PhraseAt(double fraction) => Math.Clamp((int)Math.Round(fraction * (n - 1)), 0, n - 1);
-            int first = PhraseAt(DrawFromShares(CorpusHighestPhraseFirstShares, Hash(c.Facts.Seed, top.Slot, -1, 5)));
+            int first = PhraseAt(DrawFromShares(c.Options.HighestPhraseFirstShares ?? PalestrinaCorpusProfiles.Melodic.HighestPhraseFirstShares, Hash(c.Facts.Seed, top.Slot, -1, 5)));
             var reaching = new HashSet<int> { first };
             if (n > 1 && Hash(c.Facts.Seed, top.Slot, -1, 6) >= c.Options.TopCeilingOnceShare)
             {
-                int last = PhraseAt(DrawFromShares(CorpusHighestPhraseLastShares, Hash(c.Facts.Seed, top.Slot, -1, 7)));
+                int last = PhraseAt(DrawFromShares(c.Options.HighestPhraseLastShares ?? PalestrinaCorpusProfiles.Melodic.HighestPhraseLastShares, Hash(c.Facts.Seed, top.Slot, -1, 7)));
                 if (last == first) last = first + 1 < n ? first + 1 : first - 1;
                 reaching.Add(last);
             }
             for (int p = 0; p < n; p++)
             {
-                double frac = DrawFromShares(c.Options.PeakPositionShares ?? CorpusTopVoicePeakShares,
+                double frac = DrawFromShares(c.Options.PeakPositionShares ?? PalestrinaCorpusProfiles.Melodic.PeakPositionShares,
                     Hash(c.Facts.Seed, top.Slot, p, 1));
                 bool reach = reaching.Contains(p);
                 int peak = reach ? top.WindowHigh : top.WindowHigh - c.Options.TopBelowCeiling;

@@ -84,7 +84,81 @@ namespace Zylafaun.Views.Dialogs
         {
             InitializeComponent();
             SourceInitialized += (_, _) => Zylafaun.Views.BorderlessWindowCorners.KeepSquareWithoutBorder(this);
+            Plate.SizeChanged += (_, _) => { if (_holdsSize) HoldGreatestSize(); };
+            _cursorRests.Tick += (_, _) => FitChordAgain();
+            Closed += (_, _) => _cursorRests.Stop();
         }
+
+        #region The size while the cursor moves
+
+        // D250 third amendment (2026-12-23). A window that changes size makes the thread that
+        // draws the program wait until the graphics side has the new size: measured, one whole
+        // frame (about 16.6 ms) each time, and the piano roll scrolls on that same thread. Since
+        // the readings in context were added (D598 second and fourth amendments) the window
+        // changed size at most chord changes. So while the cursor moves the window only grows,
+        // and keeps the greatest size the piece has needed; when the cursor has rested for a
+        // second it fits the chord shown again.
+
+        /// <summary>Normally true; false fits the window to every chord as it is shown, as
+        /// before D250's third amendment. A switch in the code, not on screen.</summary>
+        public static bool HoldsSizeWhileTheCursorMoves = true;
+
+        // Calls nearer together than this are a moving cursor (a frame of playback, a drag);
+        // a click on one note is a single call, and the window fits its chord at once.
+        private const long MovingCallsMs = 150;
+        private readonly System.Windows.Threading.DispatcherTimer _cursorRests =
+            new() { Interval = System.TimeSpan.FromMilliseconds(200) };
+        private const long RestedMs = 1000;
+        private long _lastCursorCallMs = long.MinValue / 2;
+        private bool _holdsSize;
+        private double _greatestWidth, _greatestHeight;
+        private WeakReference<Zylafaun.Models.Composition>? _greatestSizeOf;
+
+        /// <summary>Told of every call for the chord at the cursor, before anything is drawn.</summary>
+        private void CursorAsked(Zylafaun.Models.Composition? composition)
+        {
+            if (!HoldsSizeWhileTheCursorMoves) return;
+            if (composition != null
+                && !(_greatestSizeOf != null && _greatestSizeOf.TryGetTarget(out var last) && ReferenceEquals(last, composition)))
+            {
+                _greatestSizeOf = new WeakReference<Zylafaun.Models.Composition>(composition);
+                LetGoOfSize();
+                _greatestWidth = _greatestHeight = 0;
+                _lastCursorCallMs = long.MinValue / 2;   // the first call of a piece is not a move
+            }
+
+            long now = Environment.TickCount64;
+            bool moving = now - _lastCursorCallMs < MovingCallsMs;
+            _lastCursorCallMs = now;
+            if (!moving || _holdsSize) return;
+            _holdsSize = true;
+            HoldGreatestSize();
+            _cursorRests.Start();
+        }
+
+        private void HoldGreatestSize()
+        {
+            _greatestWidth = Math.Max(_greatestWidth, Plate.ActualWidth);
+            _greatestHeight = Math.Max(_greatestHeight, Plate.ActualHeight);
+            Plate.MinWidth = _greatestWidth;
+            Plate.MinHeight = _greatestHeight;
+        }
+
+        private void FitChordAgain()
+        {
+            // The timer runs on while the cursor moves; it acts once the cursor has rested.
+            if (Environment.TickCount64 - _lastCursorCallMs >= RestedMs) LetGoOfSize();
+        }
+
+        private void LetGoOfSize()
+        {
+            _cursorRests.Stop();
+            _holdsSize = false;
+            Plate.MinWidth = 0;
+            Plate.MinHeight = 0;
+        }
+
+        #endregion
 
         // The window is an ordinary one, not a see-through ("layered") one (2026-12-08). It
         // was see-through with nothing in it to see through, and a see-through window is
@@ -161,6 +235,7 @@ namespace Zylafaun.Views.Dialogs
         /// </summary>
         public void ShowChordAt(Zylafaun.Models.Composition? composition, ulong cursorChronon)
         {
+            CursorAsked(composition);
             var notes = _notes;
             GatherPitchedNotes(composition, notes);
             var slice = SoundingSlice(notes, cursorChronon);
@@ -285,6 +360,7 @@ namespace Zylafaun.Views.Dialogs
             Zylafaun.Models.ZyChord chord, Zylafaun.Models.Composition? composition,
             Zylafaun.Models.KeySignature? signature, bool analyzeAllNotes)
         {
+            LetGoOfSize();   // the window is placed beside the chord by its own size (D381)
             var chordSlice = chord.Notes
                 .GroupBy(n => n.MidiNoteNum)
                 .Select(g => (Pitch: g.Key, Channel: chord.Channel,

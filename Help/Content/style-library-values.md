@@ -449,6 +449,21 @@ The strength of the top voice's peak plan (no plan when the given line is the to
 
 The share of pieces in which only one phrase of the top voice is planned to reach the top of its range; in the others two phrases do. Read only when the top voice ceiling strength is above 0. Being fitted by measurement, not taken from the corpus directly (Palestrina's top voice touches its highest note only once in 27% of movements). Larger: fewer phrases reach the top.
 
+### Peak position shares
+`MelodicProfile/PeakPositionShares`
+
+Where in a phrase the top voice's highest note is planned: a weight for each tenth of the phrase, the first tenth first. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. Measured in 9,121 of Palestrina's phrases: the first tenth most often, half of them before 0.29.
+
+### Highest phrase first shares
+`MelodicProfile/HighestPhraseFirstShares`
+
+Which phrase of the piece is the first to reach the top of the top voice's range: a weight for each tenth of the phrases, the beginning of the piece first. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. Measured in 1,244 of Palestrina's movements: the first phrase in 40.5% of them.
+
+### Highest phrase last shares
+`MelodicProfile/HighestPhraseLastShares`
+
+Which phrase of the piece is the last to reach the top of the top voice's range: a weight for each tenth of the phrases, the beginning of the piece first. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. Measured in the same movements: the last phrase in 51.4% of them.
+
 ### Bass floor retouch price
 `MelodicProfile/BassFloorRetouchPrice`
 
@@ -513,6 +528,26 @@ Where a free bottom voice takes part in a suspension cadence, the share in which
 `CadenceProfile/EvasionRate`
 
 The share of prepared cadences that do not complete (evaded cadences). A share from 0 to 1. The planner of the joins between phrases draws, at each join but the one before the last phrase, whether the cadence there is evaded, at this share; the kind of evasion is then drawn among four measured kinds. Measured in Palestrina's music: 63% (16,727 evaded against 9,806 completed; the old sample gave 58%). Larger: more evaded cadences.
+
+### Evaded by the rising voice weight
+`CadenceProfile/EvadedByTheRisingVoiceWeight`
+
+How often an evaded cadence is evaded in this way: the voice that should rise by step to the closing tone goes to another note. A weight beside the three other ways; only the proportions matter. 5,125, counted in Palestrina's 1,319 movements. 0: never in this way.
+
+### Evaded by the lower voice resting weight
+`CadenceProfile/EvadedByTheLowerVoiceRestingWeight`
+
+How often an evaded cadence is evaded in this way: the voice that should step down to the closing tone rests. A weight beside the three other ways; only the proportions matter. 3,867, counted in Palestrina's 1,319 movements. 0: never in this way.
+
+### Evaded by the lower voice stepping up weight
+`CadenceProfile/EvadedByTheLowerVoiceSteppingUpWeight`
+
+How often an evaded cadence is evaded in this way: the voice that should step down to the closing tone steps up. A weight beside the three other ways; only the proportions matter. 2,442, counted in Palestrina's 1,319 movements. 0: never in this way.
+
+### Evaded by striking again weight
+`CadenceProfile/EvadedByStrikingAgainWeight`
+
+How often an evaded cadence is evaded in this way: the closing tone is struck again at once, as the first note of the next entry. A weight beside the three other ways; only the proportions matter. 1,168, counted in Palestrina's 1,319 movements. 0: never in this way.
 
 ### Degree final share
 `CadenceProfile/DegreeFinalShare`
@@ -689,6 +724,11 @@ For each mode, how many of Palestrina's four-voice movements whose last sonority
 
 The share of the closes inside the piece, among those that qualify, at which the cadence is planned with the leading note's tritone. A share from 0 to 1; 0 means never. A close qualifies when all of this holds: the chant sounds and steps down a tone onto its last note of the phrase; a voice above the chant rises a semitone onto the closing tone (the leading note); that leading note can be struck on the weak minim and last a minim (the chant's note before its last is a semibreve from the bar's start or a minim from the bar's middle, or the cadence's suspension is staged); the close is not evaded; it is not the piece's last close. At such a close every written voice below the chant is silent through the chant's last two notes of the phrase, so the chant is the lowest voice and steps down a tone; one voice above the chant, other than the voice with the leading note, holds the fourth degree above the closing tone through the chant's note before its last and then goes down to the third of the close (four times in five) or up to its fifth. While the leading note sounds, it stands a tritone from that held fourth degree, with the chant's note the lowest: a diminished triad with its third lowest, for a minim. The two notes of the tritone show "Dissonance treatment: tritone of the cadence" on the Annotations tab of their Event Properties window. Measured in Palestrina's four-voice movements: the leading note stands a tritone from another voice just before the arrival in 25.1% of the suspension cadences (1.9 a movement), and in 81.9% of those the lowest sounding voice is the one that steps down to the closing tone. The shipped value is fitted, not Palestrina's share: the closes that qualify are far fewer than his suspension cadences, and at 1 the program's diminished triads still stand below his count. The second writing technique plans no closes of this kind, so the value changes nothing there. Larger: more such closes. Shipped: 1.
 
+### Tritone partner closes on the third share
+`CadenceProfile/TritonePartnerClosesOnTheThirdShare`
+
+At a cadence planned with the leading note's tritone: the share at which the voice that holds the tritone goes down to the third above the closing tone. At the others it goes up to the fifth. A share from 0 to 1. Read only where "Leading note tritone share" plans such a cadence. 0.805, measured in Palestrina's four-voice movements.
+
 ### Chant lengthened for the suspension
 `CadenceProfile/ChantLengthenedForTheSuspension`
 
@@ -758,6 +798,36 @@ An experiment, 0 as shipped. Where the given melody is not sung as written (a co
 `CadenceProfile/InnerVoiceStepsDownUnderTheSuspensionShare`
 
 Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which a voice between the lowest and the highest steps down a whole tone onto the goal note. It strikes the note above the goal together with the dissonance and holds it for the measure. The lowest such voice is taken first. At half of these places it comes down from the fourth above the goal in two half notes before the step. The voice beside it takes the third over the goal note at four places of five. Only where the lowest voice comes from the fifth; not at the piece's last cadence. Where such a note cannot be sung, the voice is written freely there. 0, as shipped for Palestrina: never planned. 0.9 as shipped for Lassus. Measured: at 56 of 100 suspension cadences of Lassus's four-voice Masses and motets some voice steps down so, the tenor under the soprano at 32; in the program's Lassus pieces at 50, the tenor under the soprano at 35 (at 0: 26 and 5).
+
+### Higher inner voice steps down share
+`CadenceProfile/HigherInnerVoiceStepsDownShare`
+
+Read only where "Inner voice steps down under the suspension share" is above 0. Where the lowest inner voice cannot step down to the closing tone: the share at which a higher inner voice does so in its place. A share from 0 to 1. 0.25, set from Lassus's 119 suspension cadences for four voices.
+
+### Inner step comes down from the fourth share
+`CadenceProfile/InnerStepComesDownFromTheFourthShare`
+
+Read only where "Inner voice steps down under the suspension share" is above 0. The share of those cadences at which the inner voice comes down to its step from the fourth above the closing tone, in two half notes. A share from 0 to 1. 0.5, chosen by the program's builder; the finished pieces keep about one in three of them.
+
+### Third beside the inner step share
+`CadenceProfile/ThirdBesideTheInnerStepShare`
+
+Read only where "Inner voice steps down under the suspension share" is above 0. The share of those cadences at which the voice beside the stepping one closes on the third above the closing tone. A share from 0 to 1. 0.8, set so that the third sounds there as often as in Lassus (70 of 100).
+
+### Inner voice closes on the goal weight
+`CadenceProfile/InnerVoiceClosesOnTheGoalWeight`
+
+Where the given melody is not sung as written: the note an inner voice is planned to close on at a cadence. This is the weight of the closing tone itself, in any octave, beside the weights of its fifth and its third; only the proportions matter. 21.8, from 48,958 arrivals of Palestrina's inner voices.
+
+### Inner voice closes on the fifth weight
+`CadenceProfile/InnerVoiceClosesOnTheFifthWeight`
+
+Where the given melody is not sung as written: the note an inner voice is planned to close on at a cadence. This is the weight of the fifth above the closing tone; only the proportions matter. 17.7, from the same arrivals of Palestrina's inner voices.
+
+### Inner voice closes on the third weight
+`CadenceProfile/InnerVoiceClosesOnTheThirdWeight`
+
+Where the given melody is not sung as written: the note an inner voice is planned to close on at a cadence. This is the weight of the third above the closing tone; only the proportions matter. 14, from the same arrivals of Palestrina's inner voices.
 
 ### Supplementum share
 `CadenceProfile/SupplementumShare`
@@ -1110,7 +1180,7 @@ Read where four or more voices sound. Yes: the voices do not all leave their not
 ## Texture profile
 `TextureProfile`
 
-Figures of Palestrina's texture, measured in his 1,319 movements (chordal blocks, full and reduced scoring, the thin opening), and the experimental chordal blocks: a switch, "Chordal blocks planned", and two values of their own. With the switch at yes, the block planner reads the strict block share and the block's median length. Nothing else in this group is read while composing yet.
+Figures of Palestrina's texture, measured in his 1,319 movements (chordal blocks, full and reduced scoring, the thin opening), the rests of a voice at the joins between phrases, and the experimental chordal blocks: a switch, "Chordal blocks planned", and two values of their own. With the switch at yes, the block planner reads the strict block share and the block's median length.
 
 ### Strict block time share
 `TextureProfile/StrictBlockTimeShare`
@@ -1130,12 +1200,17 @@ The median length of a strict chordal block, in crotchets: 11, about two and thr
 ### Full ensemble time share
 `TextureProfile/FullEnsembleTimeShare`
 
-The share of time in which every voice of the movement is active, a voice counting as active if it sounds anywhere within one bar either side (so a short rest does not count as leaving). Palestrina 0.808, measured in his 1,319 movements (the old sample gave 0.729). Counted moment by moment instead, all four voices of his four-voice movements sound at once 49% of the time. Kept as a measured figure. The program does not read it while composing, so changing it changes nothing in the music written.
+The share of time in which every voice of the movement is active, a voice counting as active if it sounds anywhere within one bar either side (so a short rest does not count as leaving). Palestrina 0.808, measured in his 1,319 movements. Under the writing technique Rhythm figures, one voice is planned to rest at the remaining share of the joins between phrases: at 0.808, about one join in five. Smaller: more such rests. The technique By length pitch together has its own value for this, "Seam rest rate".
 
 ### Subset rotation share
 `TextureProfile/SubsetRotationShare`
 
-Of consecutive reduced sections (stretches of two bars or more in which one or more voices rest), the share whose set of sounding voices differs from the section before, so that the resting voice rotates. Palestrina 0.838, measured in his 1,319 movements (the old sample gave 0.73). Kept as a measured figure. The program does not read it while composing, so changing it changes nothing in the music written.
+When a voice is planned to rest at a join between phrases: the share at which it is another voice than the one that rested the time before. A share from 0 to 1. Palestrina 0.838, measured in his 1,319 movements as the share of consecutive reduced sections with different voices. Smaller: the same voice rests more often twice in a row.
+
+### Rest into the next phrase given notes
+`TextureProfile/RestIntoTheNextPhraseGivenNotes`
+
+How far a voice's planned rest at a join between phrases runs into the next phrase, in notes of the given melody (or of the piece's plan). A whole number, 1 or more. Read by the writing technique Rhythm figures; By length pitch together has its own value for this, "Seam rest extension given notes". 3 as shipped, close to the median length of Palestrina's reduced sections. Larger: longer rests.
 
 ### Opening first triad quarters
 `TextureProfile/OpeningFirstTriadQuarters`
@@ -1241,7 +1316,7 @@ Type the number, then press Apply at the bottom right of the tab.
 ## Imitation profile
 `ImitationProfile`
 
-Figures of Palestrina's imitation: how many phrase entries belong to points of imitation, the time and the interval between entries, the head's rhythm, and imitative openings. Measured; nothing reads them while composing at present.
+How the points of imitation are planned: how soon each voice enters, at which interval, how many voices take the subject, how long a voice rests before it enters, and the rhythm of the subject's first notes. Three measured figures are kept here and are not read yet.
 
 ### Imitative entry share
 `ImitationProfile/ImitativeEntryShare`
@@ -1251,22 +1326,37 @@ The share of phrase entries (a voice beginning a phrase) that take part in a poi
 ### Entry lag weights
 `ImitationProfile/EntryLagWeights`
 
-How far apart successive entries of a point come, as weights over six lags: 1 to 6 given notes, each a semibreve. They are Palestrina's counts of entries at each lag: 133, 110, 91, 107, 82 and 78, measured; only their proportions matter. Kept as a measured figure. The program does not read it while composing, so changing it changes nothing in the music written.
+How long after the voice before it each voice enters with the subject: a weight for each distance of 1 to 6 semibreves, 1 first. Only the proportions matter. One distance is drawn for each subject, among those at which the subject sounds well against itself. Counted in 26,497 of Palestrina's entries; half of them come within 3 semibreves. A larger last weight: the voices enter further apart.
 
-### Entry octave share
-`ImitationProfile/EntryOctaveShare`
+### Entry octave weight
+`ImitationProfile/EntryOctaveWeight`
 
-The share of entries in a point that come at the unison or an octave from the entry before: 0.404 in Palestrina, measured. Kept as a measured figure. The program does not read it while composing, so changing it changes nothing in the music written.
+How often a subject is answered at the same pitch or an octave away. A weight beside those of the fourth and the fifth; only the proportions matter. The interval is drawn once for each subject, among those at which it sounds well against itself. 373, from Palestrina's entries (37.3% of them).
 
-### Entry fourth share
-`ImitationProfile/EntryFourthShare`
+### Entry fourth weight
+`ImitationProfile/EntryFourthWeight`
 
-The share of entries in a point that come a fourth above (or a fifth below) the entry before, octaves aside: 0.245 in Palestrina, measured. Kept as a measured figure. The program does not read it while composing, so changing it changes nothing in the music written.
+How often a subject is answered a fourth away. A weight beside those of the octave and the fifth; only the proportions matter. 247, from Palestrina's entries (24.7% of them).
 
-### Entry fifth share
-`ImitationProfile/EntryFifthShare`
+### Entry fifth weight
+`ImitationProfile/EntryFifthWeight`
 
-The share of entries in a point that come a fifth above (or a fourth below) the entry before, octaves aside: 0.213 in Palestrina, measured. Kept as a measured figure. The program does not read it while composing, so changing it changes nothing in the music written.
+How often a subject is answered a fifth away. A weight beside those of the octave and the fourth; only the proportions matter. 237, from Palestrina's entries (23.7% of them).
+
+### Head rhythm weights
+`ImitationProfile/HeadRhythmWeights`
+
+The rhythm of a subject's first four notes: a weight for each of the eight rhythms the program can write, named by its note values in order. Only the proportions matter; 0: that rhythm is never used. Counted in 7,330 of Palestrina's points of imitation; these eight are 31% of his. The others hold quarter notes, dotted notes or a semibreve that begins at a bar's middle, and the program does not write them yet.
+
+### Voices stating weights
+`ImitationProfile/VoicesStatingWeights`
+
+How many voices take the subject in one point of imitation: for pieces of three, four, five and six voices, the weight of two voices first, then of three, and so on; the last is for every voice. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina; for four voices: two of them 47.5%, three 25.2%, all four 27.3%.
+
+### Rest before entry weights
+`ImitationProfile/RestBeforeEntryWeights`
+
+How long a voice rests before it enters with the subject: for pieces of three, four, five and six voices, a weight for each rest of 1 to 24 minims, 1 first; the last is for 24 or more. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina's entries inside a movement; for four voices, 40% of the rests last a minim or less. Larger weights further on: longer rests.
 
 ### Rhythm preservation share
 `ImitationProfile/RhythmPreservationShare`
@@ -1282,6 +1372,101 @@ The share of movements that open with a point of imitation: 24 of 37 in the samp
 `ImitationProfile/PairedOpeningShare`
 
 The share of the pieces that open in paired imitation. The two upper voices begin alone, one a fifth or a fourth from the other, with the same subject, and come to a cadence after seven to nine measures. Where that cadence arrives the two lower voices enter and sing the same music an octave lower, while the upper voices go on. The opening takes the place of the first section. 0, as shipped for Palestrina: never. 0.4 as shipped for Lassus: about four in ten of his four-voice works open so (Andreas Pfisterer's count). Read with the writing technique By length pitch together only, in a new piece for four voices without a given melody that is heard. Where no such opening can be written, the piece opens as it otherwise would.
+
+## Voice range profile
+`VoiceRangeProfile`
+
+The ranges of the voices. For each new piece the program draws the tenor's lowest note against the mode's final, then the other voices' lowest notes against the tenor's, then each voice's span. The figures are measured in Palestrina's 1,319 movements.
+
+### Lowest note
+`VoiceRangeProfile/LowestNote`
+
+The lowest note any voice may be given, as a MIDI note number. 40 (E2): no movement of Palestrina's goes lower. A range drawn below it is drawn again.
+
+### Highest note
+`VoiceRangeProfile/HighestNote`
+
+The highest note any voice may be given, as a MIDI note number. 79 (G5): one of Palestrina's 1,319 movements goes higher. A range drawn above it is drawn again.
+
+### Tenor median lowest note
+`VoiceRangeProfile/TenorMedianLowestNote`
+
+The usual lowest note of the tenor, as a MIDI note number: 53 (F3), the median of Palestrina's tenors. It helps to choose the octave a given melody is sung in. In a new piece without a sung melody it changes nothing; there "Tenor lowest note octave from" sets the tenor's octave.
+
+### Tenor lowest note octave from
+`VoiceRangeProfile/TenorLowestNoteOctaveFrom`
+
+The tenor's lowest note always lies in the octave that begins at this MIDI note. 48 (C3): so in 488 of Palestrina's 493 four-voice movements with a mode named. Larger: the whole piece lies higher.
+
+### Ranges by mode
+`VoiceRangeProfile/RangesByMode`
+
+For each mode, each voice's lowest and highest note in semitones from the mode's final: the median in Palestrina's movements, the lowest note at the 10th percentile (one movement in ten goes lower), and the highest at the 90th (one in ten goes higher). A plagal mode reads the line of its authentic mode. The tenor's figures give the tenor its range in a new piece. The other voices' figures choose the octave a given melody is sung in.
+
+### Tenor lowest note at 90th
+`VoiceRangeProfile/RangesByMode/TenorLowestNoteAt90th`
+
+The tenor's lowest note, in semitones from the mode's final, at the 90th percentile of Palestrina's movements in the mode (in one movement in ten it lies higher). The program draws the tenor's lowest note between the 10th and this one.
+
+### Lowest note against the tenors
+`VoiceRangeProfile/LowestNoteAgainstTheTenors`
+
+Each voice's lowest note against the tenor's lowest note, in semitones (below 0: lower than the tenor's). Nine figures a voice, from the smallest to the largest; the program draws one between the first and the last. They stand at the 10th, 20th and so on to the 90th percentile of Palestrina's movements.
+
+### Spans
+`VoiceRangeProfile/Spans`
+
+The distance from a voice's lowest note to its highest, in semitones (12 is an octave). Nine figures a voice, from the smallest to the largest; the program draws one between the first and the last. They stand at the 10th, 20th and so on to the 90th percentile of Palestrina's movements. Larger: the voice has a wider range.
+
+### Middle against the tenors half semitones
+`VoiceRangeProfile/MiddleAgainstTheTenorsHalfSemitones`
+
+Read where a given melody is the tenor. The middle of each voice's range against the middle of the tenor's, in half semitones (24 is an octave; below 0: lower than the tenor). Nine figures a voice, from the smallest to the largest; the program draws one between the first and the last. Measured in 329 of Palestrina's four-voice movements.
+
+## Form profile
+`FormProfile`
+
+How a new piece without a given melody is laid out by the writing technique Rhythm figures: how long its points of imitation are, how one leads into the next, which subjects come back, and the runs handed from voice to voice. The technique By length pitch together takes its sections from the melody and does not read these values.
+
+### Point length weights
+`FormProfile/PointLengthWeights`
+
+The length of a point of imitation, from its beginning to its cadence. Each line has two numbers: a length in semibreves, and its weight. Only the proportions of the weights matter. From 3,024 distances between structural cadences in Palestrina's four-voice movements: the median is 7 semibreves. Larger weights on the longer lengths: longer points. A point always holds its subject and at least one semibreve after it.
+
+### Elision rate
+`FormProfile/ElisionRate`
+
+The share of the joins between points at which the first voice of the next point enters while the cadence before it still sounds. At the others a breath stands between the two. A share from 0 to 1. 0.72, measured in Palestrina's movements.
+
+### Repeat rate by tercile
+`FormProfile/RepeatRateByTercile`
+
+The share of the points that take a subject already heard, in the first, the second and the last third of the piece. Shares from 0 to 1. Palestrina: 0.02, 0.109 and 0.225, measured. Larger: subjects come back more often. Once every subject of the piece has been heard, each further point takes one of them up again.
+
+### Repeat recent window
+`FormProfile/RepeatRecentWindow`
+
+When a subject comes back, it is one of this many most recent ones. A whole number, 1 or more. 2, chosen by the program's builder: in Palestrina's movements the subjects that return are mostly recent ones, and the opening's subject came back in 1 movement of 37.
+
+### Handed chains per 100 semibreves
+`FormProfile/HandedChainsPer100Semibreves`
+
+How many runs handed from one voice to the next are planned in 100 semibreves of music. 0: none. 2.02, measured in Palestrina's movements.
+
+### Chain segment weights
+`FormProfile/ChainSegmentWeights`
+
+How many times in turn a handed run is taken up. Each line has two numbers: the number of parts the run has, one voice after another, and its weight. Only the proportions of the weights matter. Counted in Palestrina: 2 parts in 82% of them.
+
+### First point run rate scale
+`FormProfile/FirstPointRunRateScale`
+
+In the piece's first point of imitation the number of handed runs is multiplied by this. 0.81, measured at the beginnings of Palestrina's movements. 1: as many as elsewhere.
+
+### Last point run rate scale
+`FormProfile/LastPointRunRateScale`
+
+In the piece's last point of imitation the number of handed runs is multiplied by this. 0.77, measured at the ends of Palestrina's movements. 1: as many as elsewhere.
 
 ## Run profile
 `RunProfile`
@@ -1449,6 +1634,21 @@ Yes: before the plan is cut, every note of the given melody is lengthened by the
 `ByLengthPitchTogether/RepeatedMelodyNotesJoined`
 
 Yes: each run of repeated notes in the given melody with no rest between is read as one longer note before the plan and the subjects are cut from it, so a subject (a section's first notes) does not count a repeated note twice, and a closing note counts its whole length. No: repeated notes stay separate notes.
+
+### Section length aimed at measures
+`ByLengthPitchTogether/SectionLengthAimedAtMeasures`
+
+The length, in measures, that each section of the piece aims at. The melody is cut into sections; of the notes a section may end on, the one nearest to this length is tried first. A whole number. 7 as shipped. Larger: fewer and longer sections.
+
+### Shortest section measures
+`ByLengthPitchTogether/ShortestSectionMeasures`
+
+The shortest length of a section, in measures. No section ends sooner, or where less than this is left of the melody. A whole number. 4 as shipped.
+
+### Longest section measures
+`ByLengthPitchTogether/LongestSectionMeasures`
+
+The longest length of a section, in measures. A section runs on beyond it only where the melody has no note it could end on. A whole number. 12 as shipped.
 
 ### Strict cadence test
 `ByLengthPitchTogether/StrictCadenceTest`

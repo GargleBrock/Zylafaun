@@ -47,13 +47,25 @@ public class LeadingNoteTritoneCadenceTests
             SpeciesLevel.Florid, new StyleFloridShapeChooser((string?)null)),
     };
 
-    private static IReadOnlyList<CadencePlanEntry> Plans(double share, long seed = 12345)
+    private static IReadOnlyList<CadencePlanEntry> Plans(double share, long seed = 12345, CadenceProfile? style = null)
     {
         var cf = Cantus();
         var slots = Slots();
         var plans = CadencePlanner.Plan(cf, TwoPhrases(), slots, DDorian(), CadencePlannerOptions.PracticeDefault, seed);
         return CadencePlanner.PlanLeadingNoteTritones(plans, cf, slots, DDorian(), share, seed,
-            cantusSounds: true, phraseCount: 2);
+            cantusSounds: true, phraseCount: 2, style: style);
+    }
+
+    /// <summary>Ruling C202: the partner goes to the third of the close at the style's share, else to
+    /// its fifth.</summary>
+    [Theory]
+    [InlineData(1.0, 65)]
+    [InlineData(0.0, 69)]
+    public void ThePartnerClosesOnTheThirdAtTheStylesShare(double share, int closing)
+    {
+        for (long seed = 1; seed <= 20; seed++)
+            Assert.Equal(closing, Plans(1.0, seed, new CadenceProfile(TritonePartnerClosesOnTheThirdShare: share))
+                .Single(p => p.Phrase == 0).Voices.Single(v => v.LeadingNoteTritonePartner).Pins[1].Pitch);
     }
 
     [Fact]

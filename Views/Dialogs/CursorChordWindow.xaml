@@ -17,7 +17,8 @@
         window is dragged from any point on it and closed by double-clicking it
         (both handled in the code-behind).
     -->
-    <Border BorderThickness="1"
+    <Border x:Name="Plate"
+            BorderThickness="1"
             BorderBrush="{StaticResource ZyPassiveOutline}"
             Background="#FF9C9C9C">
         <!-- The whole display at two-thirds of its first size (ruling D59, 2026-07-31):

@@ -263,65 +263,54 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
 
     /// <summary>Ruling C71 (2026-08-28): a soggetto's RHYTHM is part of its
     /// identity, as essential as its pitches. Each subject draws ONE head
-    /// rhythm from the corpus-measured table below, keyed by the subject's own
+    /// rhythm from the style's weights, keyed by the subject's own
     /// interval sequence — so the same soggetto leading several points carries
     /// the same rhythm everywhere, and every entry of a point states it (the
     /// corpus preserves the head's rhythm between paired entries 70.3% of the
     /// time; stating it always is the [DESIGNER] simplification).</summary>
     public static class SubjectHeadRhythms
     {
-        // [CORPUS] The realizable four-tone head rhythms of the 7,330
-        // Palestrina points (Tools\PalestrinaCorpus\Results\
-        // subject_head_shapes.csv, HeadDurs, first four durations; measured
-        // 2026-08-28). A pattern is admitted when every duration is a minim
-        // (2 quarters) or a semibreve (4) AND every semibreve begins on a
-        // semibreve boundary — what the prescribed shapes (SingleNote /
-        // TwoNotes on semibreve given notes) can carry. 2,291 of 7,330 heads
-        // (31.3%) are realizable; the excluded majority carries crotchets,
-        // dotted values (3+1, 6+2), or a semibreve entered mid-note (the
-        // syncope, 2,2,2,4 at 6.9% the largest) and awaits richer prescribed
-        // shapes — a named limit of this build, not a finding about the
-        // style. Weights are the measured counts. Knob candidate: the table
-        // itself, per style, when a second style corner is measured.
-        private static readonly (int[] Pattern, int Weight)[] Table =
+        // The rhythms a subject's head may have are what the prescribed bar rhythms
+        // (SingleNote / TwoNotes on semibreve given notes) can carry: minims (2 quarters)
+        // and semibreves (4), every semibreve on a semibreve boundary. How often each is
+        // drawn is the STYLE's (ruling C202: ImitationProfile.HeadRhythmWeights, where the
+        // counts of Palestrina's 7,330 points stand). The order is the draw's order.
+        internal static IReadOnlyList<(int[] Pattern, int Weight)> Entries(ImitationProfile style)
         {
-            (new[] { 4, 2, 2, 2 }, 907), // the pre-C71 fixed layout, still the most common
-            (new[] { 2, 2, 2, 2 }, 562),
-            (new[] { 4, 2, 2, 4 }, 254),
-            (new[] { 4, 4, 2, 2 }, 176),
-            (new[] { 4, 4, 4, 4 }, 169),
-            (new[] { 2, 2, 4, 2 }, 138),
-            (new[] { 4, 4, 4, 2 }, 81),
-            (new[] { 2, 2, 4, 4 }, 4),
-        };
-
-        /// <summary>The pattern table, for the C72 joint draw
-        /// (<see cref="SubjectImitationDesign"/>).</summary>
-        internal static IReadOnlyList<(int[] Pattern, int Weight)> Entries => Table;
-
-        private static readonly int TotalWeight;
-        static SubjectHeadRhythms()
-        {
-            foreach (var (_, w) in Table) TotalWeight += w;
+            var w = style.HeadRhythmWeights;
+            return new[]
+            {
+                (new[] { 4, 2, 2, 2 }, Math.Max(0, w.SemibreveThreeMinims)),
+                (new[] { 2, 2, 2, 2 }, Math.Max(0, w.FourMinims)),
+                (new[] { 4, 2, 2, 4 }, Math.Max(0, w.SemibreveTwoMinimsSemibreve)),
+                (new[] { 4, 4, 2, 2 }, Math.Max(0, w.TwoSemibrevesTwoMinims)),
+                (new[] { 4, 4, 4, 4 }, Math.Max(0, w.FourSemibreves)),
+                (new[] { 2, 2, 4, 2 }, Math.Max(0, w.TwoMinimsSemibreveMinim)),
+                (new[] { 4, 4, 4, 2 }, Math.Max(0, w.ThreeSemibrevesMinim)),
+                (new[] { 2, 2, 4, 4 }, Math.Max(0, w.TwoMinimsTwoSemibreves)),
+            };
         }
 
         /// <summary>The subject's drawn head rhythm, in corpus quarters
         /// (minim 2, semibreve 4), deterministic in (seed, the subject's
         /// interval sequence). Tones beyond the pattern's four take minims —
         /// the old "then halves" continuation.</summary>
-        public static int[] Draw(long seed, IReadOnlyList<int> subject)
+        public static int[] Draw(long seed, IReadOnlyList<int> subject, ImitationProfile? style = null)
         {
             ulong h = unchecked((ulong)seed);
             for (int i = 1; i < subject.Count; i++)
                 h = Mix(h ^ (ulong)(uint)(subject[i] - subject[i - 1] + 128));
             h = Mix(h);
-            long pick = (long)(h % (ulong)TotalWeight);
-            foreach (var (p, w) in Table)
+            var table = Entries(style ?? PalestrinaCorpusProfiles.Imitation);
+            long total = table.Sum(e => (long)e.Weight);
+            if (total <= 0) return table[0].Pattern;
+            long pick = (long)(h % (ulong)total);
+            foreach (var (p, w) in table)
             {
                 pick -= w;
                 if (pick < 0) return p;
             }
-            return Table[0].Pattern;
+            return table[0].Pattern;
         }
 
         internal static ulong Mix(ulong z)
@@ -351,20 +340,21 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     public sealed record SubjectImitationDesign(
         int[] HeadRhythm, int LagGivenNotes, int EntryIntervalSemitones)
     {
-        // [CORPUS] Entry lags on the semibreve grid (PALESTRINA_STYLE_
-        // PARAMETERIZATION_PLAN.md §Imitation, 26,497 imitative entries over
-        // 7,330 points): 1 sb ×2,826, 2 ×2,330, 3 ×2,195 (the median),
-        // 4 ×2,053, 5 ×1,301, 6 ×1,256.
-        private static readonly (int Lag, int Weight)[] Lags =
-        { (1, 2826), (2, 2330), (3, 2195), (4, 2053), (5, 1301), (6, 1256) };
+        // Ruling C202: the weights are the STYLE's (ImitationProfile). The entry lags stand
+        // on the semibreve grid, 1 semibreve and up; the interval classes are the
+        // unison/octave, the fourth and the fifth, one semitone representative each (the
+        // other intervals of the corpus, 14.3% of Palestrina's entries, are excluded — a named
+        // limit). BuildEntry realizes the class on the voice's own side of the texture,
+        // octave-adjusted to its window.
+        private static (int Lag, int Weight)[] LagsOf(ImitationProfile style) =>
+            style.EntryLagWeights.Select((w, i) => (i + 1, Math.Max(0, w))).ToArray();
 
-        // [CORPUS] Entry interval classes (same table): unison/octave 37.3%,
-        // fourth-class 24.7%, fifth-class 23.7%. The unmodeled remainder
-        // ("other", 14.3%) is excluded — a named limit. One semitone
-        // representative per class; BuildEntry realizes the class on the
-        // voice's own side of the texture, octave-adjusted to its window.
-        private static readonly (int Semitones, int Weight)[] Intervals =
-        { (0, 373), (5, 247), (7, 237) };
+        private static (int Semitones, int Weight)[] IntervalsOf(ImitationProfile style) => new[]
+        {
+            (0, Math.Max(0, style.EntryOctaveWeight)),
+            (5, Math.Max(0, style.EntryFourthWeight)),
+            (7, Math.Max(0, style.EntryFifthWeight)),
+        };
 
         private static readonly int[] Consonant = { 0, 3, 4, 7, 8, 9 };
 
@@ -380,8 +370,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// the identity was always per piece.</param>
         public static SubjectImitationDesign Draw(
             long seed, IReadOnlyList<int> subject, int[] scale,
-            int roomGivenNotes = int.MaxValue)
+            int roomGivenNotes = int.MaxValue, ImitationProfile? style = null)
         {
+            style ??= PalestrinaCorpusProfiles.Imitation;
+            var heads = SubjectHeadRhythms.Entries(style);
+            var lags = LagsOf(style);
+            var intervals = IntervalsOf(style);
             // The C71 hash key — the subject's own intervals — under this
             // draw's own salt, so the joint draw EXTENDS the identity draw
             // rather than coining a second identity.
@@ -411,16 +405,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             foreach (var fits in rungs)
             {
                 long total = 0;
-                foreach (var (p, pw) in SubjectHeadRhythms.Entries)
-                    foreach (var (lag, lw) in Lags)
-                        foreach (var (iv, iw) in Intervals)
+                foreach (var (p, pw) in heads)
+                    foreach (var (lag, lw) in lags)
+                        foreach (var (iv, iw) in intervals)
                             if (fits(p, lag, iv))
                                 total += (long)pw * lw * iw;
                 if (total == 0) continue;
                 long pick = (long)(h % (ulong)total);
-                foreach (var (p, pw) in SubjectHeadRhythms.Entries)
-                    foreach (var (lag, lw) in Lags)
-                        foreach (var (iv, iw) in Intervals)
+                foreach (var (p, pw) in heads)
+                    foreach (var (lag, lw) in lags)
+                        foreach (var (iv, iw) in intervals)
                         {
                             if (!fits(p, lag, iv)) continue;
                             pick -= (long)pw * lw * iw;
@@ -428,7 +422,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         }
             }
             return new SubjectImitationDesign(
-                SubjectHeadRhythms.Entries[0].Pattern, 2, 0); // unreachable
+                heads[0].Pattern, 2, 0); // only where every weight of one kind is 0
         }
 
         /// <summary>How many given notes a statement of
@@ -576,28 +570,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// follower waited).</summary>
     public static class EntryRests
     {
-        // [CORPUS] Rests before the corpus's NON-OPENING IMITATIVE entries
-        // (Tools\PalestrinaCorpus\Results\positional_entries.csv in the
-        // Palestrina tree: the analyzer's table 4 rows with Imitative = True,
-        // MovementOpening = False), by the movement's voice count, counted in
-        // MINIMS rounded UP — index 0 = a rest of up to one minim (the
-        // crotchet rests with them), index 23 = twenty-four minims or more.
-        // The voice count is the movement's number of PARTS (the Rank column
-        // of notes.csv), recounted 2026-11-03 under C109: the first tables
-        // counted distinct part NAMES, so a five- or six-part movement whose
-        // two tenor parts share the name "tenor" stood among the four-voice
-        // ones. Four parts, n = 8,605 (a minim or less 40%, a semibreve 7%,
-        // a semibreve and a half 12%); three 912; five 6,953; six 4,500. No
-        // movement of the corpus has two parts: a two-voice texture draws
-        // from the three-part table.
-        private static readonly int[] ThreeVoices =
-            { 522, 85, 103, 38, 68, 22, 37, 6, 11, 9, 2, 3, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-        private static readonly int[] FourVoices =
-            { 3403, 621, 1074, 385, 865, 264, 571, 211, 361, 140, 223, 93, 132, 51, 72, 30, 26, 15, 11, 14, 7, 8, 6, 22 };
-        private static readonly int[] FiveVoices =
-            { 2194, 490, 771, 329, 625, 299, 523, 280, 404, 166, 252, 130, 158, 59, 80, 32, 42, 29, 10, 17, 6, 11, 5, 41 };
-        private static readonly int[] SixVoices =
-            { 1382, 283, 433, 157, 358, 141, 355, 125, 268, 102, 208, 98, 192, 64, 129, 38, 51, 23, 21, 12, 6, 8, 13, 33 };
+        // Ruling C202: the weights are the STYLE's (ImitationProfile.RestBeforeEntryWeights,
+        // where Palestrina's counts and their source stand), by the piece's voice count:
+        // index 0 = a rest of up to one minim, index 23 = twenty-four minims or more.
 
         /// <summary>The rest in MINIMS (1 or more) before one entry, for a
         /// voice whose entry stands <paramref name="delayGivenNotes"/> after its
@@ -605,13 +580,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// on fitting the delay — the rest cannot begin before the point's
         /// first given note, whose earlier notes the previous point's cadence
         /// owns. Deterministic in (seed, phrase, slot).</summary>
-        public static int Draw(long seed, int phrase, int slot, int delayGivenNotes, int voiceCount)
+        public static int Draw(long seed, int phrase, int slot, int delayGivenNotes, int voiceCount, ImitationProfile? style = null)
         {
             if (delayGivenNotes <= 0) return 0;
-            int[] table = voiceCount <= 3 ? ThreeVoices
-                : voiceCount == 4 ? FourVoices
-                : voiceCount == 5 ? FiveVoices
-                : SixVoices;
+            int[] table = (style ?? PalestrinaCorpusProfiles.Imitation).RestBeforeEntryWeights.For(voiceCount);
             int top = Math.Min(2 * delayGivenNotes, table.Length);
             long total = 0;
             for (int r = 0; r < top; r++) total += table[r];
@@ -640,34 +612,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// entries share a moment with another.</summary>
     public static class EntryCounts
     {
-        // [CORPUS] Distinct voices stating one point's subject
-        // (Tools\PalestrinaCorpus\Results\imitation_entries.csv in the
-        // Palestrina tree — the analyzer's §9 clusters, 4-interval fuzzy head
-        // match, 8-bar window — joined to the movement's voice count from
-        // positional_entries.csv), points where at least two voices state
-        // it; index 0 = two voices. A point the detector splits, or an entry
-        // whose head it misses, counts short: a named limit. Recounted
-        // 2026-11-03 under C109 by PARTS (the Rank column), not part names —
-        // two tenor parts named "tenor" had counted as one voice, and five-
-        // and six-part movements as four-part ones. Four parts, 2,666
-        // points: two voices 47.5%, three 25.2%, all four 27.3% (the first
-        // table read 52 / 25 / 23).
-        private static readonly int[] ThreeVoices = { 94, 188 };
-        private static readonly int[] FourVoices = { 1267, 671, 728 };
-        private static readonly int[] FiveVoices = { 1037, 530, 373, 345 };
-        private static readonly int[] SixVoices = { 754, 289, 156, 127, 103 };
+        // Ruling C202: the weights are the STYLE's (ImitationProfile.VoicesStatingWeights,
+        // where Palestrina's counts and their source stand), by the piece's voice count;
+        // index 0 = two voices.
 
         /// <summary>How many voices state the subject in one point (2 or
         /// more, at most <paramref name="available"/>), drawn from the corpus
         /// for <paramref name="voiceCount"/> voices. Deterministic in (seed,
         /// phrase).</summary>
-        public static int Draw(long seed, int phrase, int voiceCount, int available)
+        public static int Draw(long seed, int phrase, int voiceCount, int available, ImitationProfile? style = null)
         {
             if (available <= 2) return available;
-            int[] table = voiceCount <= 3 ? ThreeVoices
-                : voiceCount == 4 ? FourVoices
-                : voiceCount == 5 ? FiveVoices
-                : SixVoices;
+            int[] table = (style ?? PalestrinaCorpusProfiles.Imitation).VoicesStatingWeights.For(voiceCount);
             int top = Math.Min(available - 1, table.Length);   // index top-1 = top+1 voices
             long total = 0;
             for (int i = 0; i < top; i++) total += table[i];
@@ -696,6 +652,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// gap and widen — medians 2, 4, 4 semibreves.</summary>
     public static class EntryGaps
     {
+        // Ruling C202: NOT a style value. The table is Palestrina's and is read only with
+        // FormPlannerOptions.CorpusPointSpans, off as shipped and on no screen; its 238
+        // figures would stand in the Style Library doing nothing. If that option is ever put
+        // in force the table must first become the style's: LassusStyleTests then fails and
+        // names "distances between entries by voices".
         // [CORPUS] The gap before entry k + 1 (index 0 = one semibreve … 6 =
         // seven), whole semibreves rounded, from imitation_entries.csv's §9
         // clusters with voices counted as PARTS (the Rank column), by the
@@ -746,6 +707,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// no gap passes. Deterministic in (seed, point, k).</summary>
         public static int Draw(long seed, int point, int voiceCount, int voicesStating, int k, Func<int, bool>? fits = null)
         {
+            PalestrinaValueReads.Note("distances between entries by voices");
             var byCount = voiceCount <= 3 ? ThreeParts
                 : voiceCount == 4 ? FourParts
                 : voiceCount == 5 ? FiveParts
@@ -844,12 +806,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             CantusVoiceRole? cantusVoice = null,
             IReadOnlyList<CadencePlanEntry>? cadencePlans = null,
             ImitationPointLayout? pointLayout = null,
-            bool cantusSideFree = false)
+            bool cantusSideFree = false,
+            // Ruling C202: the style's figures (null = Palestrina's).
+            ImitationProfile? style = null)
         {
             if (cf is null) throw new ArgumentNullException(nameof(cf));
             if (phrases is null) throw new ArgumentNullException(nameof(phrases));
             if (freeSlots is null) throw new ArgumentNullException(nameof(freeSlots));
             if (!options.PlanImitation || cf.Count == 0) return Array.Empty<ImitationPlanEntry>();
+            style ??= PalestrinaCorpusProfiles.Imitation;
             // Probe (2026-11-14): the sounding melody is itself one entry of each point.
             if (ProbeChantIsAnEntry) cantusSounds = true;
 
@@ -981,7 +946,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             var designOf = new Dictionary<string, SubjectImitationDesign>();
             foreach (var (sig, room) in roomOf)
                 designOf[sig] = SubjectImitationDesign.Draw(
-                    seed, subjectRepOf[sig], scale, room);
+                    seed, subjectRepOf[sig], scale, room, style);
 
             var plans = new List<ImitationPlanEntry>();
             // C109: statements a point's last entries carry past its close
@@ -1162,7 +1127,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // statement is one of them.
                 int voicesStating = options.CorpusEntryCount
                     ? Math.Max(1, EntryCounts.Draw(seed, p, freeSlots.Count + (cantusSounds ? 1 : 0),
-                          pointOrder.Count + (cantusSounds ? 1 : 0)) - (cantusSounds ? 1 : 0))
+                          pointOrder.Count + (cantusSounds ? 1 : 0), style) - (cantusSounds ? 1 : 0))
                     : pointOrder.Count;
                 // C109: the form drew the number with the point's length.
                 if (layoutPoint >= 0 && layoutPoint < pointLayout!.VoicesStating.Count
@@ -1432,7 +1397,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         {
                             int room = entry.EntryGivenIndex - restFloor;
                             int restMinims = EntryRests.Draw(seed, p, slot, room,
-                                freeSlots.Count + (cantusSounds ? 1 : 0));
+                                freeSlots.Count + (cantusSounds ? 1 : 0), style);
                             // C177 second amendment (an experiment, 0 as shipped): an odd
                             // rest ends at the middle of the entry's bar.
                             var atMiddle = options.EntryRestsOfWholeBars && restMinims % 2 == 1

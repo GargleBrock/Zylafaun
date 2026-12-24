@@ -55,14 +55,14 @@ public static class PhraseOpeningsInLongEvenNotes
     /// </summary>
     public static IReadOnlyList<PhraseOpeningInLongEvenNotes> Find(
         IReadOnlyList<VoiceEvent> heard, IReadOnlyList<VoiceEvent> struck, IReadOnlyList<long> soundingAttacks,
-        ModeContext mode, bool strictCadenceTest, double fullStopShare = 0)
+        ModeContext mode, bool strictCadenceTest, double fullStopShare = 0, ChantLedPlanBuilder.SectionLengths? lengths = null)
     {
         var found = new List<PhraseOpeningInLongEvenNotes>();
         if (heard.Count == 0 || struck.Count == 0) return found;
-        var free = ChantLedPlanBuilder.BuildFree(heard, mode, strictCadenceTest);
+        var free = ChantLedPlanBuilder.BuildFree(heard, mode, strictCadenceTest, lengths: lengths);
         // C182: the plan as the technique cuts it, its full stops too; a section after a full
         // stop begins a bar later than the melody's and is not offered.
-        var plan = ChantLedPlanBuilder.BuildBars(heard, mode, strictCadenceTest, fullStopShare: fullStopShare);
+        var plan = ChantLedPlanBuilder.BuildBars(heard, mode, strictCadenceTest, fullStopShare: fullStopShare, lengths: lengths);
         var notes = struck.OrderBy(e => e.StartChronons).ToList();
         var attacks = soundingAttacks.Distinct().OrderBy(t => t).ToList();
 

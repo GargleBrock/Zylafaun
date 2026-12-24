@@ -1672,6 +1672,14 @@ what matters to ISSUES.md/memory and delete the row.
    (`MultiVoiceComposer`) has a new parameter and one block for it; the engine and the imitation
    planner are as they were. Remove this row at his word.
 
+0las8. **The new values of the Style Library** (built 2026-12-24, branch wip/lassus, ruling C202; needs
+   a copy built from this tree). Nothing sounds different; this is only for the window. To check:
+   (1) Style Library, Palestrina or Lassus: two new bars stand in the list, "Voice range profile" and
+   "Form profile". Open "Form profile", then "The points of imitation"; rest the pointer on "Elision
+   rate": the card says what it does. (2) Open "Imitation profile", then "The entries of a point": the
+   rows read "After 1 semibreve", "After 2 semibreves" and so on. His to say: whether the names of the
+   values and of the categories suit him. Remove this row at his word.
+
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
    Style Library, rest the pointer on the name of a value, click the pencil in the card, change a
@@ -5484,6 +5492,35 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr102. **The Navigator's highlight follows the notes by changing colours only, so the roll
+   scrolls evenly** (built 2026-12-23, branch wip/piano-roll, D509 second amendment).
+   AUDITION, on "269 both readings side by side (the piece of 263)", the Navigator showing its
+   tree and the tree button on (top row of the piano roll, right of Beat Lines, a small
+   square with a picture of a tree): (1) press Play and watch the roll scroll: is it even?
+   (2) in the Navigator the yellow note and the amber path to the root move with the music
+   as before; (3) stop, and click notes in different voices: each lights its note and path,
+   and the other voices fade as before. If the scrolling is still jerky: in the Inspector's
+   PlaybackPerf lines, "follow=" gives how often the tree was lit and the longest time.
+
+0pr101. **The Chord at the Cursor window keeps its size while the cursor moves, so the roll
+   scrolls evenly** (built 2026-12-23, branch wip/piano-roll, D250 third amendment).
+   AUDITION, with the chord window open, on "269 both readings side by side (the piece of
+   263)": (1) press Play and watch the roll scroll for a minute: is it even again? (2) the
+   chord window grows a few times at first, then stays one size while the piece plays;
+   (3) stop: after a second the window fits its chord again; (4) click single notes with the
+   piece stopped: the window fits each chord at once. If the scrolling is still jerky: the
+   Inspector's PlaybackPerf lines that begin FRAMES say what held it.
+
+0pr100. **The single notes heard while working sound through the outputs Play uses** (built
+   2026-12-23, branch wip/piano-roll, D585 second amendment). AUDITION, with Kontakt and the
+   choir open and a piece of several voices: (1) click a note: the choir sings it, and the
+   program's own voices are silent; (2) drag a note up two rows and back: each pitch is sung
+   as it is reached, and stops when you let go; (3) press the Right arrow a few times: each
+   note is sung; (4) Ctrl+click an empty spot: the new note is sung briefly; (5) in the
+   Harmonic Flow Analysis window, turn the speaker on and hold the pointer over a chord: the
+   choir sings it, and stops when the pointer leaves; (6) close Kontakt, wait five seconds,
+   click a note: the program's own voice, if the piece was saved with Soundfont on.
 
 0pr99. **Dragging the cursor sounds through the outputs Play uses, Kontakt among them** (built
    2026-12-23, branch wip/piano-roll, D585 first amendment). AUDITION, with Kontakt and the
@@ -12214,26 +12251,17 @@ which arrived at the eighteenth merge and are unrelated.)*
 
 ## 3. Other tracked loose ends
 
-- **The Chord at the cursor window reads in context and names the inversion: awaits his
-  audition** (2026-12-22 evening, `wip/counterpoint-agent-studio`, ruling D598 second
-  amendment). Audition: open `E:\ZylaphonX\ZyComps\Audit 2026-12-21\263 was 262, three
-  strikers rule on.zycomp`, turn on the chord button in the piano roll's toolbar, put the
-  cursor on measure 14 beat 4: expected "Minor Sixth", the D5 gray, "D5 passing tone" under
-  the staff; measure 15 beat 1: "Major Triad, root position". Provisional, his to change:
-  the idiom is taken from the key marker (a church mode reads in context). DECIDED
-  2026-12-23 (D598 third amendment), ALSO TO AUDITION: a suspended note is left out until
-  it resolves. Same file, measure 21 beat 2: expected "Minor Sixth", the E4 gray, "E4
-  suspension" under the staff; beats 1 and 3 of that measure: nothing gray (check 268 in
-  that folder's Guide.txt). DECIDED 2026-12-23 (D598 fourth amendment), ALSO TO AUDITION:
-  both readings side by side. Same place: under the staff "In context: Minor Sixth, Root
-  F" on the left and "Notes alone: Minor Thirteenth, root position, Root A" on the right
-  (check 269). ALSO TO AUDITION, his rule of the same night
-  (D101 second amendment): the order of the notes chooses the reading. In an empty piece
-  with no key marker, with the chord button on: B3 D4 F4 A4 reads "Half Diminished
-  Seventh, root position" with B marked as the root; D4 F4 A4 B4 reads "Minor Thirteenth,
-  root position" with D marked; C4 E4 G4 A4 reads "Major Thirteenth, root position".
-  Still open from D101's first amendment: the root-position column is spelled by chord
-  degree. Remove this row at his word on the audition.
+- **The Chord at the cursor window read in context: audited and passed; three points
+  are still his** (`wip/counterpoint-agent-studio`, rulings D598 with its four amendments
+  and D101 second amendment). HIS AUDIT 2026-12-23, checks 266 to 269 of
+  `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`: "266 passes." (the reading in
+  context and the inversion's name), "267 is verified." (the order of the notes chooses
+  the reading), "268 and 269 pass." (a suspended note left out until it resolves; both
+  readings side by side). Nothing of it awaits an audition. STILL HIS, not asked: (1) how
+  the program knows a piece's idiom (today the key marker decides: a church mode reads in
+  context); (2) whether the Root Trace of the Harmonic Flow Analysis window, which keeps a
+  suspended note, follows the third amendment; (3) from D101's first amendment, not
+  mended: the root-position column is spelled by chord degree.
 
 - **Float outside the audio path awaits opportunistic conversion to double** (2026-10-22,
   master, ruling D391 and its first amendment). Thirty-one files still use `float` where

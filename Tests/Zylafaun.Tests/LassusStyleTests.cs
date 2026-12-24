@@ -119,6 +119,8 @@ public class LassusStyleTests
         Assert.NotSame(palestrina.TextureProfile, lassus.TextureProfile);
         Assert.NotSame(palestrina.ImitationProfile, lassus.ImitationProfile);
         Assert.NotSame(palestrina.RunProfile, lassus.RunProfile);
+        Assert.NotSame(palestrina.VoiceRangeProfile, lassus.VoiceRangeProfile);
+        Assert.NotSame(palestrina.FormProfile, lassus.FormProfile);
         // The tables Palestrina's cadence profile leaves unstated are stated.
         Assert.NotNull(lassus.CadenceProfile!.LastCloseProcedures);
         Assert.NotNull(lassus.CadenceProfile.LastBassWaysDorian);

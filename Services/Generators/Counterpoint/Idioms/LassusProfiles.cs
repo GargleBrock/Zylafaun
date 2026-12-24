@@ -25,7 +25,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
     /// values fitted to Lassus so far.</summary>
     public static class LassusProfiles
     {
-        public static MelodicProfile Melodic { get; } = PalestrinaCorpusProfiles.Melodic with { };
+        public static MelodicProfile Melodic { get; } = PalestrinaCorpusProfiles.Melodic with
+        {
+            PeakPositionShares = PalestrinaCorpusProfiles.Melodic.PeakPositionShares.ToArray(),
+            HighestPhraseFirstShares = PalestrinaCorpusProfiles.Melodic.HighestPhraseFirstShares.ToArray(),
+            HighestPhraseLastShares = PalestrinaCorpusProfiles.Melodic.HighestPhraseLastShares.ToArray(),
+        };
         public static RhythmProfile Rhythm { get; } = PalestrinaCorpusProfiles.Rhythm with { };
         public static CadenceProfile Cadence { get; } = PalestrinaCorpusProfiles.Cadence with
         {
@@ -85,9 +90,27 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public static TextureProfile Texture { get; } = PalestrinaCorpusProfiles.Texture with { };
         public static ImitationProfile Imitation { get; } = PalestrinaCorpusProfiles.Imitation with
         {
-            EntryLagWeights = PalestrinaCorpusProfiles.Imitation.EntryLagWeights?.ToArray(),
+            EntryLagWeights = PalestrinaCorpusProfiles.Imitation.EntryLagWeights.ToArray(),
+            HeadRhythmWeights = PalestrinaCorpusProfiles.Imitation.HeadRhythmWeights with { },
+            VoicesStatingWeights = PalestrinaCorpusProfiles.Imitation.VoicesStatingWeights.Copy(),
+            RestBeforeEntryWeights = PalestrinaCorpusProfiles.Imitation.RestBeforeEntryWeights.Copy(),
             // C201: the opening in two pairs, 0.39 of the four-voice works Pfisterer counted.
             PairedOpeningShare = 0.4,
+        };
+        /// <summary>C202: Palestrina's, in objects of his own. In the measured four-voice pieces
+        /// his ranges showed no steady difference from Palestrina's.</summary>
+        public static VoiceRangeProfile VoiceRanges { get; } = PalestrinaCorpusProfiles.VoiceRanges with
+        {
+            RangesByMode = PalestrinaCorpusProfiles.VoiceRanges.RangesByMode.Select(line => line.Copy()).ToArray(),
+            LowestNoteAgainstTheTenors = PalestrinaCorpusProfiles.VoiceRanges.LowestNoteAgainstTheTenors.Copy(),
+            Spans = PalestrinaCorpusProfiles.VoiceRanges.Spans.Copy(),
+            MiddleAgainstTheTenorsHalfSemitones = PalestrinaCorpusProfiles.VoiceRanges.MiddleAgainstTheTenorsHalfSemitones.Copy(),
+        };
+        public static FormProfile Form { get; } = PalestrinaCorpusProfiles.Form with
+        {
+            PointLengthWeights = PalestrinaCorpusProfiles.Form.PointLengthWeights.ToArray(),
+            RepeatRateByTercile = PalestrinaCorpusProfiles.Form.RepeatRateByTercile.ToArray(),
+            ChainSegmentWeights = PalestrinaCorpusProfiles.Form.ChainSegmentWeights.ToArray(),
         };
         public static RunProfile Run { get; } = PalestrinaCorpusProfiles.Run with { };
     }

@@ -77,7 +77,7 @@ namespace Zylafaun.Views
         private List<ZyNote>? _scrubJoinedNotes;
         // D585 first amendment: what sounds those notes, on the outputs playback uses; made
         // and discarded with them.
-        private Services.Playback.CursorDragSound? _scrubSound;
+        private Services.Playback.AuditionSound? _scrubSound;
         private int? _lastSelectedScrubChannel;
         private string? _statusBeforeScrub;
         private const double HandleWidth = 12;
@@ -4880,7 +4880,7 @@ namespace Zylafaun.Views
                     return;
                 }
                 _scrubJoinedNotes = CursorDragAudition.JoinTiedNotes(sourceNotes);
-                _scrubSound = NewScrubSound(_scrubJoinedNotes);
+                _scrubSound = NewAuditionSound();
             }
 
             // The steps name each note by its own channel; the staff's sounding channel
@@ -4892,7 +4892,7 @@ namespace Zylafaun.Views
             {
                 if (step.IsAttack)
                 {
-                    _scrubSound?.Strike(step);
+                    _scrubSound?.Strike(step.Channel, step.Pitch, step.Velocity, step.Start);
 
                     if (step.Channel == displayChannel && VM != null)
                     {
@@ -4902,7 +4902,7 @@ namespace Zylafaun.Views
                 }
                 else
                 {
-                    _scrubSound?.Release(step);
+                    _scrubSound?.Release(step.Channel, step.Pitch, step.Start);
 
                     if (step.Channel == displayChannel && VM != null)
                     {
@@ -4922,21 +4922,12 @@ namespace Zylafaun.Views
         }
 
         /// <summary>
-        /// What sounds one drag of the cursor: the outputs playback would use now, sent what
-        /// playback sends them (D585 first amendment).
+        /// What sounds one drag of the cursor or one voicing: the outputs playback would use
+        /// now, sent what playback sends them (D585 first and second amendments).
         /// </summary>
-        private Services.Playback.CursorDragSound NewScrubSound(List<ZyNote> joinedNotes)
-        {
-            var sinks = SinksInEffect();
-            if (SfPlayer is { } player && sinks.Contains(player)) player.Start();
-
-            var piece = IsWorkspaceTimelineActive ? null : _composition;
-            if (!sinks.Contains(Services.Midi.MidiOutputService.Instance))
-                return new Services.Playback.CursorDragSound(sinks, joinedNotes, piece);
-            return new Services.Playback.CursorDragSound(sinks, joinedNotes, piece,
-                Services.Midi.OutOfRangeNotePassing.ForOpenPorts(),
-                piece == null ? null : Services.Midi.ModWheelCurveSampler.LanesForPlayback(piece, unchecked((long)piece.TotalDuration)));
-        }
+        private Services.Playback.AuditionSound NewAuditionSound()
+            => Services.Playback.AuditionSound.OnOutputsInEffect(
+                _composition, IsWorkspaceTimelineActive ? null : _composition, SfPlayer);
 
         /// <summary>Ends whatever the cursor's drag has sounding.</summary>
         private void EndScrubSound()
@@ -4947,26 +4938,6 @@ namespace Zylafaun.Views
 
         /// <summary>The outputs the drag under way sounds on; null between drags. For tests.</summary>
         internal IReadOnlyCollection<Services.Playback.IPlaybackNoteSink>? CursorDragSinks => _scrubSound?.Sinks;
-
-        /// <summary>
-        /// The destinations the roll's music sounds through now, for playback and for the
-        /// cursor's drag alike, from the composition's two output toggles (ruling D281). Asset
-        /// mode with no composition is the soundfont engine alone. Both toggles off is his
-        /// "neither": no destination, silence. While Kontakt is open and playable, its pair
-        /// stands in place of the composition's (D281 eleventh amendment).
-        /// </summary>
-        private List<Services.Playback.IPlaybackNoteSink> SinksInEffect()
-        {
-            var sinks = new List<Services.Playback.IPlaybackNoteSink>(2);
-            var (soundfontOn, midiOn) = Services.Playback.PlaybackOutputs.InEffect(_composition);
-            if (soundfontOn && SfPlayer != null) sinks.Add(SfPlayer);
-            if (midiOn && Services.Midi.MidiOutputService.Instance.IsOpen)
-                sinks.Add(Services.Midi.MidiOutputService.Instance);
-            else if (midiOn)
-                Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent(
-                    "MidiOut", "MIDI Out is on but no output device is open — pick one in Settings > Audio/MIDI");
-            return sinks;
-        }
 
         private List<int> ResolveActiveDisplayChannels()
 
@@ -6165,49 +6136,51 @@ namespace Zylafaun.Views
         //    ends. A separate held set from the playhead scrub's, so the two can
         //    never silence each other's notes. ──
 
-        private readonly HashSet<(int Channel, int Pitch)> _voicingHeldNotes = new();
+        private readonly Dictionary<(int SoundingChannel, int Pitch), int> _voicingHeldNotes = new();
+        private Services.Playback.AuditionSound? _voicingSound;
 
         /// <summary>Sounds the composition's notes sounding at <paramref name="chronon"/>
         /// (every surface channel), replacing whatever voicing this path already
-        /// holds. No-op without an initialized player or a composition.</summary>
+        /// holds, on the outputs playback uses (D585 second amendment). No-op without a
+        /// composition.</summary>
         internal void AuditionVoicingAt(ulong chronon)
         {
-            var player = SfPlayer;
-            if (player?.IsInitialized != true || _composition == null) return;
-            player.Start();
+            if (_composition == null) return;
 
             // Each note on its staff's sounding channel (D281 fourth amendment), so two
             // staves holding the same pitch are two notes here, as they are in playback;
             // two staves on one MIDI number (ninth amendment) holding it are one.
             var soundingChannels = Services.Midi.StaffMidiNumbers.SoundingChannels(_composition);
-            var wanted = new Dictionary<(int Channel, int Pitch), int>();
+            var wanted = new Dictionary<(int SoundingChannel, int Pitch), ZyNote>();
             foreach (var note in _composition.Measures.SelectMany(m => m.GetAllEvents()).SoundingNotes())
             {
                 if (!note.MetricChronons.HasValue || note.MetricChronons.Value == 0) continue;
                 if (note.AbsoluteStartTime > chronon
                     || chronon >= note.AbsoluteStartTime + note.MetricChronons.Value) continue;
                 if (!soundingChannels.TryGetValue(note.Channel, out int soundingChannel)) continue;
-                wanted[(soundingChannel, note.MidiNoteNum)] =
-                    System.Math.Clamp(note.Velocity, 1, 127);
+                wanted[(soundingChannel, note.MidiNoteNum)] = note;
             }
 
-            foreach (var held in _voicingHeldNotes.ToList())
-                if (!wanted.ContainsKey(held))
+            // The voice each held note was struck for is kept, so the release names it. A
+            // voicing has one note to a key, so its notes need no start of their own.
+            var sound = _voicingSound ??= NewAuditionSound();
+            foreach (var (key, voice) in _voicingHeldNotes.ToList())
+                if (!wanted.ContainsKey(key))
                 {
-                    player.NoteOff(held.Channel, held.Pitch);
-                    _voicingHeldNotes.Remove(held);
+                    sound.Release(voice, key.Pitch, 0);
+                    _voicingHeldNotes.Remove(key);
                 }
-            foreach (var ((channel, pitch), velocity) in wanted)
-                if (_voicingHeldNotes.Add((channel, pitch)))
-                    player.NoteOn(channel, pitch, velocity);
+            sound.MoveWheelsTo((long)chronon);
+            foreach (var (key, note) in wanted)
+                if (_voicingHeldNotes.TryAdd(key, note.Channel))
+                    sound.Strike(note.Channel, key.Pitch, note.Velocity, 0);
         }
 
         /// <summary>Silences every note the voicing audition holds.</summary>
         internal void EndVoicingAudition()
         {
-            var player = SfPlayer;
-            foreach (var (channel, pitch) in _voicingHeldNotes)
-                try { player?.NoteOff(channel, pitch); } catch { }
+            _voicingSound?.Silence();
+            _voicingSound = null;
             _voicingHeldNotes.Clear();
         }
 
@@ -6354,7 +6327,7 @@ namespace Zylafaun.Views
             double[]? tempoMap = BuildTempoMapSnapshot(out double stepTicks);
 
             // With no destination the clock still runs, silently.
-            var sinks = SinksInEffect();
+            var sinks = Services.Playback.PlaybackOutputs.SinksInEffect(_composition, SfPlayer);
 
             // MIDI recording (D315): during a take begun with "Music off" on the keypad's
             // MIDI page, the composition stays silent and the take runs against the

@@ -226,7 +226,9 @@ public class PalestrinaCorpusChannelTests
     [Fact]
     public void ImitationProfile_LagWeights_AreTheCorpusCounts()
     {
-        var lags = PalestrinaCorpusProfiles.Imitation.EntryLagWeights!;
-        Assert.Equal(new[] { 133, 110, 91, 107, 82, 78 }, lags);
+        var lags = PalestrinaCorpusProfiles.Imitation.EntryLagWeights;
+        // Ruling C202: the counts the planner composes from (26,497 entries), in place of the
+        // old 37-movement sample that nothing read.
+        Assert.Equal(new[] { 2826, 2330, 2195, 2053, 1301, 1256 }, lags);
     }
 }

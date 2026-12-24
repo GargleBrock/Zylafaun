@@ -53,7 +53,7 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.Equal(StyleLibrary.Palestrina, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
                 Assert.Equal("Palestrina · Roman school", window.StyleNameText.Text);
-                Assert.StartsWith("Diatonic Modality · Polyphony · 947 values, all as shipped", window.StyleKeyText.Text);
+                Assert.StartsWith("Diatonic Modality · Polyphony · 1432 values, all as shipped", window.StyleKeyText.Text);
             });
         }
 
@@ -356,7 +356,7 @@ namespace Zylafaun.Tests
                 window.OpenGroup("CadenceProfile");
                 Pump();
                 Assert.Equal(
-                    new[] { "Kinds of cadence", "Degrees and spacing", "Full cadences inside a piece", "Cadence formulas", "Suspension cadences", "The piece's last cadence" },
+                    new[] { "Kinds of cadence", "How a cadence is evaded", "The inner voices at a cadence", "Degrees and spacing", "Full cadences inside a piece", "Cadence formulas", "Suspension cadences", "The piece's last cadence" },
                     window.SectionsShown("CadenceProfile"));
                 Assert.Empty(window.OpenSections);
                 // The values' boxes are there, under their closed sections.

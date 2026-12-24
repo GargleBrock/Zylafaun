@@ -41,6 +41,25 @@ namespace Zylafaun.Services.Composing
         /// one of those degrees.</summary>
         public bool StrictCadenceTest { get; init; } = true;
 
+        /// <summary>Ruling C202 (2026-12-24): the length, in whole measures, a section of the
+        /// plan aims at: of the melody's notes a section may end on, the one nearest to it is
+        /// tried first. It stood in the plan's code before (7).</summary>
+        public int SectionLengthAimedAtMeasures { get; init; } = 7;
+
+        /// <summary>Ruling C202: the shortest length of a section, in whole measures; a section
+        /// is also not ended where less than this is left of the melody (4 before, in the
+        /// code).</summary>
+        public int ShortestSectionMeasures { get; init; } = 4;
+
+        /// <summary>Ruling C202: the longest length of a section, in whole measures (12 before,
+        /// in the code). A section goes beyond it only where the melody has no note a section
+        /// can end on.</summary>
+        public int LongestSectionMeasures { get; init; } = 12;
+
+        /// <summary>The three lengths together, as the plan reads them.</summary>
+        internal ChantLedPlanBuilder.SectionLengths SectionLengths =>
+            new(SectionLengthAimedAtMeasures, ShortestSectionMeasures, LongestSectionMeasures);
+
         /// <summary>A voice whose entry in a section is delayed rests until it enters
         /// (ENTRY_REST; the agent's SingThroughEntryDelay off). Ruling C177 (2026-12-06):
         /// false as shipped (it was true): the voice sings through its delay and rests

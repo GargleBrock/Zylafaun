@@ -124,8 +124,8 @@ public class VoiceRangeLimitTests
             {
                 var (low, high) = MultiVoiceComposer.DrawTenorCompass(name, final, new Random(seed),
                     MultiVoiceComposer.PartWindowKind.DrawnLowestThenSpan);
-                Assert.True(low >= MultiVoiceComposer.TenorLowestNoteOctaveFrom
-                    && low < MultiVoiceComposer.TenorLowestNoteOctaveFrom + 12,
+                Assert.True(low >= PalestrinaCorpusProfiles.VoiceRanges.TenorLowestNoteOctaveFrom
+                    && low < PalestrinaCorpusProfiles.VoiceRanges.TenorLowestNoteOctaveFrom + 12,
                     $"{name}, seed {seed}: the tenor's lowest note {low}");
                 Assert.InRange(high - low, 10, 16);
             }
@@ -142,7 +142,7 @@ public class VoiceRangeLimitTests
             MultiVoiceComposer.ProbePartRangesAsBefore = true;
             var lows = Enumerable.Range(0, 300).Select(seed => MultiVoiceComposer.DrawTenorCompass(
                 "Ionian", final, new Random(seed), MultiVoiceComposer.PartWindowKind.DrawnLowestThenSpan).Low).ToList();
-            Assert.Contains(lows, low => low < MultiVoiceComposer.TenorLowestNoteOctaveFrom);
+            Assert.Contains(lows, low => low < PalestrinaCorpusProfiles.VoiceRanges.TenorLowestNoteOctaveFrom);
         }
         finally { MultiVoiceComposer.ProbePartRangesAsBefore = false; }
     }
@@ -151,7 +151,7 @@ public class VoiceRangeLimitTests
     public void ARangeInsidePalestrinasNotesIsKeptAsFirstDrawn()
     {
         int calls = 0;
-        var kept = MultiVoiceComposer.WithinCorpusLimits(() => { calls++; return new Ambitus(41, 55); }, Dorian);
+        var kept = MultiVoiceComposer.WithinTheStylesLimits(() => { calls++; return new Ambitus(41, 55); }, Dorian);
         Assert.Equal(new Ambitus(41, 55), kept);
         Assert.Equal(1, calls);
     }
@@ -160,7 +160,7 @@ public class VoiceRangeLimitTests
     public void ARangeReachingOutsideIsDrawnAgain()
     {
         var draws = new Queue<Ambitus>(new[] { new Ambitus(36, 50), new Ambitus(70, 84), new Ambitus(43, 57) });
-        var kept = MultiVoiceComposer.WithinCorpusLimits(() => draws.Dequeue(), Dorian);
+        var kept = MultiVoiceComposer.WithinTheStylesLimits(() => draws.Dequeue(), Dorian);
         Assert.Equal(new Ambitus(43, 57), kept);
         Assert.Empty(draws);
     }
@@ -172,9 +172,9 @@ public class VoiceRangeLimitTests
     [InlineData(72, 88)]
     public void WhereEveryDrawReachesOutside_TheRangeIsMovedInside_KeepingItsWidth(int low, int high)
     {
-        var moved = MultiVoiceComposer.WithinCorpusLimits(() => new Ambitus(low, high), Dorian);
-        Assert.True(moved.Lowest >= MultiVoiceComposer.CorpusLowestMidi, $"lowest {moved.Lowest}");
-        Assert.True(moved.Highest <= MultiVoiceComposer.CorpusHighestMidi, $"highest {moved.Highest}");
+        var moved = MultiVoiceComposer.WithinTheStylesLimits(() => new Ambitus(low, high), Dorian);
+        Assert.True(moved.Lowest >= PalestrinaCorpusProfiles.VoiceRanges.LowestNote, $"lowest {moved.Lowest}");
+        Assert.True(moved.Highest <= PalestrinaCorpusProfiles.VoiceRanges.HighestNote, $"highest {moved.Highest}");
         Assert.True(Dorian.IsInMode(moved.Lowest) && Dorian.IsInMode(moved.Highest));
         Assert.InRange((moved.Highest - moved.Lowest) - (high - low), -2, 2);
     }
@@ -186,7 +186,7 @@ public class VoiceRangeLimitTests
         {
             MultiVoiceComposer.ProbePartRangesAsBefore = true;
             int calls = 0;
-            var kept = MultiVoiceComposer.WithinCorpusLimits(() => { calls++; return new Ambitus(36, 50); }, Dorian);
+            var kept = MultiVoiceComposer.WithinTheStylesLimits(() => { calls++; return new Ambitus(36, 50); }, Dorian);
             Assert.Equal(new Ambitus(36, 50), kept);
             Assert.Equal(1, calls);
         }

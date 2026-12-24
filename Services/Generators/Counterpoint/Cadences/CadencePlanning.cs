@@ -338,17 +338,6 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
     public sealed record ThirdApproachShares(
         double FromTheSecond, double FromTheFourth, double FromTheFifth, double Itself);
 
-    /// <summary>Ruling C183 (2026-12-12): the lowest and the highest note of
-    /// Palestrina's music, as MIDI note numbers (the corpus's 1,319 movements as
-    /// written: none goes under E2, and one of them above G5). No range drawn for a
-    /// voice and no tone a cadence plan fixes with the frame silent lies outside
-    /// them.</summary>
-    public static class PalestrinaCompass
-    {
-        public const int LowestMidi = 40;
-        public const int HighestMidi = 79;
-    }
-
     /// <summary>The larger divisions of the given chant (ruling C139 first
     /// amendment, 2026-11-17): a group of phrases closed by a long rest in the
     /// chant. Told from the chant's own notes, like its phrases (C126 step 3),
@@ -429,7 +418,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             LastCloseProcedure lastCloseProcedure = LastCloseProcedure.LowestVoiceFirst,
             ThirdVoiceShares? lastThirdVoice = null,
             CadenceExperiments? experiments = null,
-            IReadOnlySet<int>? fullStopPhrases = null)
+            IReadOnlySet<int>? fullStopPhrases = null,
+            // Ruling C202: the style's shares of the closing tones, and the lowest note of the
+            // style's music (VoiceRangeProfile.LowestNote); null = Palestrina's.
+            CadenceProfile? style = null, int? lowestNoteOfTheStyle = null)
         {
             if (cf is null) throw new ArgumentNullException(nameof(cf));
             if (phrases is null) throw new ArgumentNullException(nameof(phrases));
@@ -437,6 +429,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             if (!options.PlanCadences || cf.Count == 0 || freeSlots.Count == 0)
                 return Array.Empty<CadencePlanEntry>();
 
+            style ??= PalestrinaCorpusProfiles.Cadence;
+            int lowestNote = lowestNoteOfTheStyle ?? PalestrinaCorpusProfiles.VoiceRanges.LowestNote;
             int phraseCount = Math.Max(1, phrases.Count);
 
             // Phrase membership and the last three given notes of each phrase
@@ -585,7 +579,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 var (bassPlan, bassApproach) = !bassSpec.Above
                     ? PlanBass(bassSpec, bottomSlot, t, chantPenult, penult, last,
                         bassSpec.Species == SpeciesLevel.Florid, cantusSounds,
-                        mode, pieceEnd ? bassWays : null, bassWayDraw,
+                        mode, pieceEnd ? bassWays : null, bassWayDraw, lowestNote,
                         approachOnlyByAWay: thirdFirst && pieceEnd,
                         stepDownFromAbove: lowestStepsDown)
                     : (null, null);
@@ -706,7 +700,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                     foreach (int slot in order)
                     {
                         var spec = freeSlots[slot];
-                        var asked = PlanCompletingVoice(spec, slot, t, last, spec.Species == SpeciesLevel.Florid,
+                        var asked = PlanCompletingVoice(style, spec, slot, t, last, spec.Species == SpeciesLevel.Florid,
                             mode, closeDraw, closesTaken, pieceEndThird: 1,
                             thirdFromTheFourthAt: plagal ? penult : -1,
                             lowestApproach: bassApproach,
@@ -753,9 +747,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         .Concat(inner.Where(i => i < rising).OrderByDescending(i => i)).ToList();
                     for (int i = 0; i < places.Count && innerStep is null; i++)
                     {
-                        if (i > 0 && LineEndingClosePlanner.Roll(seed, p, i, 0x187) >= HigherVoiceStepsDownShare) break;
+                        if (i > 0 && LineEndingClosePlanner.Roll(seed, p, i, 0x187) >= style.HigherInnerVoiceStepsDownShare) break;
                         int slot = byCenter[places[i]];
-                        bool descends = LineEndingClosePlanner.Roll(seed, p, 10 + i, 0x187) < StepComesDownFromTheFourthShare;
+                        bool descends = LineEndingClosePlanner.Roll(seed, p, 10 + i, 0x187) < style.InnerStepComesDownFromTheFourthShare;
                         innerStep = PlanInnerStep(freeSlots[slot], slot, t, mode, descends ? antepenult : -1, penult, last,
                             bassApproach!.Value, closesTaken);
                         // Where its range holds the goal only on the lowest voice's own closing
@@ -780,7 +774,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                     {
                         foreach (var pin in innerStep.Pins)
                             if (pin.ClosingTone) closesTaken.Add(pin.Pitch);
-                        thirdBesideIt = LineEndingClosePlanner.Roll(seed, p, 20, 0x187) < ThirdBesideTheInnerStepShare;
+                        thirdBesideIt = LineEndingClosePlanner.Roll(seed, p, 20, 0x187) < style.ThirdBesideTheInnerStepShare;
                     }
                 }
                 foreach (int slot in byCenter)
@@ -818,7 +812,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                                 closeInItsOwnRange: ownRange ? RisingVoiceClose(spec, t) : null)
                             : cantusSounds
                                 ? PlanAltizans(spec, slot, t, penult, last, florid)
-                                : PlanCompletingVoice(spec, slot, t, last, florid, mode, closeDraw, closesTaken,
+                                : PlanCompletingVoice(style, spec, slot, t, last, florid, mode, closeDraw, closesTaken,
                                     pieceEndThird: !(pieceEndRule && p == phraseCount - 1) ? 0
                                         : thirdPlan is not null ? 2   // C150: the third is another voice's
                                         : pieceEndHoldsThird && !pieceEndThirdPlaced ? 1 : 2,
@@ -896,7 +890,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// above — and a way that does not fit gives place to the others.</summary>
         private static (CadenceVoicePlan? Plan, int? Approach) PlanBass(
             FreeVoiceSlotSpec spec, int slot, int t, int chantPenult, int penult, int last,
-            bool florid, bool cantusSounds, ModeContext mode, LastBassWays? ways, Random? wayDraw,
+            bool florid, bool cantusSounds, ModeContext mode, LastBassWays? ways, Random? wayDraw, int lowestNote,
             bool approachOnlyByAWay = false, bool stepDownFromAbove = false)
         {
             int close = t - 12;
@@ -944,7 +938,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             int fifthAbove = close + 7;
             int fourthBelow = close - 5;
             if (ways is not null && wayDraw is not null
-                && LastBassWay(spec, close, chantPenult, cantusSounds, mode, ways, wayDraw) is { } chosen)
+                && LastBassWay(spec, close, chantPenult, cantusSounds, mode, ways, wayDraw, lowestNote) is { } chosen)
             {
                 approach = chosen.Approach;
                 role = chosen.Role;
@@ -1023,7 +1017,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// share. Null = none fits.</summary>
         private static (int Approach, CadenceRole Role)? LastBassWay(
             FreeVoiceSlotSpec spec, int close, int chantPenult, bool cantusSounds,
-            ModeContext mode, LastBassWays ways, Random draw)
+            ModeContext mode, LastBassWays ways, Random draw, int lowestNote)
         {
             double wayRoll = draw.NextDouble();
             double directionRoll = draw.NextDouble();
@@ -1065,11 +1059,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             // (its range from F2 to D3 up, closing on D3) lost the rising fifth from
             // G2 that is his commonest plagal close (77%).
             // Ruling C183: an approach from below may lie under the voice's range, as
-            // above, but never under the lowest note of Palestrina's music (three pieces
+            // above, but never under the lowest note of the style's music (Palestrina: three pieces
             // of 94 came to the last close from D2).
             bool Fits(int a) =>
                 (a > close ? a <= spec.Window.Highest : close >= spec.Window.Lowest)
-                && (cantusSounds || ProbeCadenceTonesOutsideTheRange || a >= PalestrinaCompass.LowestMidi)
+                && (cantusSounds || ProbeCadenceTonesOutsideTheRange || a >= lowestNote)
                 && (!cantusSounds
                     || (a < chantPenult && ConsonantWithChant(a, chantPenult)
                         && ((a - chantPenult) % 12 + 12) % 12 != 0));
@@ -1330,18 +1324,6 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             return null;
         }
 
-        // C200 first amendment, read off Lassus's 119 suspension cadences of four voices.
-        /// <summary>Where the lowest inner voice cannot step down onto the goal, the share at which a
-        /// higher one does (his soprano and alto make the two parts at 1 cadence in 100).</summary>
-        private const double HigherVoiceStepsDownShare = 0.25;
-        /// <summary>[DESIGNER] The share of the inner steps that come down from the fourth above the
-        /// goal, two minims before the step (at 27 of 100 of his the falling voice comes down
-        /// three steps or more). The search keeps about one in three of them.</summary>
-        private const double StepComesDownFromTheFourthShare = 0.5;
-        /// <summary>The share at which the voice beside the inner step closes on the goal's third
-        /// (at 70 of 100 of his the third sounds there; the program without it: 47).</summary>
-        private const double ThirdBesideTheInnerStepShare = 0.8;
-
         /// <summary>C200 first amendment: a voice between the lowest and the highest that comes to
         /// the closing tone from the tone above it, which it strikes with the dissonance and holds
         /// for the bar, in the octave of its range nearest the range's middle: the tone above
@@ -1376,14 +1358,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             return new CadenceVoicePlan(slot, CadenceRole.StepClose, CadenceDevice.None, shapes, pins, Yielding: true);
         }
 
-        /// <summary>Palestrina's internal voices at a cadence arrival
-        /// (PALESTRINA_ANALYSIS.md §24a, 48,958 voice-arrivals): the final in
-        /// some octave (unison 5.6 + octave above 11.5 + octave below 4.7), the
-        /// fifth 17.7, a third (major 8.3 + minor 5.7), in percent of the
-        /// arrivals. The voices that ARE the reference, sound another pitch,
-        /// or rest are left out (ruling C97).</summary>
-        private static readonly (int Semitones, double Weight)[] CompletingCloseShares =
-            { (0, 21.8), (7, 17.7), (-1, 14.0) };   // −1 = the mode's own third
+        /// <summary>The closing tones an internal voice's close is drawn among (ruling C97),
+        /// with the style's weights (ruling C202: CadenceProfile.InnerVoiceClosesOn…Weight,
+        /// where Palestrina's stand with their source): the final in some octave, its fifth,
+        /// and −1 = the mode's own third.</summary>
+        private static (int Semitones, double Weight)[] CompletingCloseShares(CadenceProfile style) => new[]
+        {
+            (0, Math.Max(0, style.InnerVoiceClosesOnTheGoalWeight)),
+            (7, Math.Max(0, style.InnerVoiceClosesOnTheFifthWeight)),
+            (-1, Math.Max(0, style.InnerVoiceClosesOnTheThirdWeight)),
+        };
 
         /// <summary>The completing voice where the chant does not sound
         /// (ruling C97, 2026-10-30): its closing tone is drawn from
@@ -1394,7 +1378,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// with no such pitch in the window gives way to the next class drawn;
         /// none at all leaves the voice unplanned, as before.</summary>
         private static CadenceVoicePlan? PlanCompletingVoice(
-            FreeVoiceSlotSpec spec, int slot, int t, int last, bool florid,
+            CadenceProfile style, FreeVoiceSlotSpec spec, int slot, int t, int last, bool florid,
             ModeContext mode, Random draw, HashSet<int> taken, int pieceEndThird = 0,
             int thirdFromTheFourthAt = -1, int? lowestApproach = null,
             int thirdApproachAt = -1, ThirdApproachShares? thirdApproach = null, Random? approachDraw = null,
@@ -1408,7 +1392,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             bool raisedThird = pieceEndThird != 0;
             int third = raisedThird || mode.IsInMode(t + 4) ? 4 : 3;
             // The classes in a drawn order: weighted, without replacement.
-            var pool = CompletingCloseShares
+            var pool = CompletingCloseShares(style)
                 .Select(c => (Semitones: c.Semitones < 0 ? third : c.Semitones, c.Weight)).ToList();
             var order = new List<int>(pool.Count);
             while (pool.Count > 0)
@@ -1691,13 +1675,6 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
 
         // ── The leading note's tritone at a close inside the piece (C156 8th amendment) ──
 
-        /// <summary>The share of the partner's closes that go to the third above the
-        /// closing tone; the rest go to the fifth. Palestrina's four-voice movements: the
-        /// partner goes down a semitone in 38.9% and down a tone in 15.3% of the cadences
-        /// that hold the leading note's tritone (to the third), and up a tone in 13.1%
-        /// (to the fifth); 54.2 / (54.2 + 13.1).</summary>
-        public const double PartnerClosesOnTheThirdShare = 0.805;
-
         /// <summary>Test switch, null in production: told, for every close
         /// <see cref="PlanLeadingNoteTritones"/> reads, "PLANNED" or why the close does
         /// not take the leading note's tritone.</summary>
@@ -1737,16 +1714,20 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             bool cantusSounds,
             int phraseCount,
             IReadOnlyCollection<int>? evadedPhrases = null,
-            IReadOnlyList<IReadOnlyCollection<int>>? busySlotsByPhrase = null)
+            IReadOnlyList<IReadOnlyCollection<int>>? busySlotsByPhrase = null,
+            CadenceProfile? style = null)
         {
             if (plans is null) throw new ArgumentNullException(nameof(plans));
             if (share <= 0 || !cantusSounds || plans.Count == 0) return plans;
+            // Ruling C202: the style's share; null = Palestrina's.
+            double partnerOnTheThirdShare = (style ?? PalestrinaCorpusProfiles.Cadence).TritonePartnerClosesOnTheThirdShare;
             List<CadencePlanEntry>? changed = null;
             for (int i = 0; i < plans.Count; i++)
             {
                 int q = plans[i].Phrase;
                 var busy = busySlotsByPhrase is not null && q >= 0 && q < busySlotsByPhrase.Count ? busySlotsByPhrase[q] : null;
-                var rewritten = WithLeadingNoteTritone(plans[i], cf, freeSlots, mode, share, seed, phraseCount, evadedPhrases, busy);
+                var rewritten = WithLeadingNoteTritone(plans[i], cf, freeSlots, mode, share,
+                    partnerOnTheThirdShare, seed, phraseCount, evadedPhrases, busy);
                 if (rewritten is null) continue;
                 changed ??= plans.ToList();
                 changed[i] = rewritten;
@@ -1756,7 +1737,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
 
         private static CadencePlanEntry? WithLeadingNoteTritone(
             CadencePlanEntry entry, IReadOnlyList<VoiceEvent> cf, IReadOnlyList<FreeVoiceSlotSpec> freeSlots,
-            ModeContext mode, double share, long seed, int phraseCount, IReadOnlyCollection<int>? evadedPhrases,
+            ModeContext mode, double share, double partnerOnTheThirdShare, long seed, int phraseCount, IReadOnlyCollection<int>? evadedPhrases,
             IReadOnlyCollection<int>? busySlots)
         {
             CadencePlanEntry? No(string why) { ProbeLeadingNoteTritoneTrace?.Invoke(why); return null; }
@@ -1819,7 +1800,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             var partnerSpec = freeSlots[partnerSlot];
             int third = partner - (mode.IsInMode(t + 4) ? 1 : 2), fifth = partner + 2;
             bool Holds(int tone) => tone >= partnerSpec.Window.Lowest && tone <= partnerSpec.Window.Highest;
-            int partnerClose = closeDraw < PartnerClosesOnTheThirdShare
+            int partnerClose = closeDraw < partnerOnTheThirdShare
                 ? (Holds(third) ? third : fifth)
                 : (Holds(fifth) ? fifth : third);
             if (!Holds(partnerClose)) return No("the partner's close lies outside its range");

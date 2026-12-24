@@ -103,27 +103,19 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
         // never evades (§2.8; structural — the last boundary precedes it, so
         // the final cadence is simply never drawn on).
         CadenceProfile? Cadence = null,
-        // §2.7's kind mix, as measured counts (normalized at draw time).
-        // Ruling C156 second amendment (2026-11-25): refitted from the old
-        // 37-movement sample's 195 / 171 / 92 / 60 to the 1,319-movement
-        // corpus's counts (deflected 5,125, the lower voice rests 3,867, steps
-        // up 2,442, restruck 1,168; the fifth kind, the lower voice leaps,
-        // 3,867, is not built).
-        int DeflectedWeight = 5125,
-        int RestsAtResolutionWeight = 3867,
-        int StepsUpWeight = 2442,
-        int RestruckWeight = 1168,
-        // §8.3: full ensemble 80.8% of the time (a voice active if it sounds
-        // within one bar either side) — so roughly one seam region in five
-        // carries a planned resting voice. C156 second amendment: refitted
-        // from the old sample's 72.9% (0.27 = 1 - 0.729) to 1 - 0.808.
+        // The mix of the four built kinds of evasion is the style's too (ruling C202:
+        // CadenceProfile.EvadedBy…Weight).
+        // The share of the seams at which a voice rests, and the share of those rests that go
+        // to another voice than the one before. Ruling C202: the style's (TextureProfile: a
+        // resting voice at the share of time in which not every voice is active, his
+        // 1 - 0.808; SubsetRotationShare, his 0.838), handed in by the composer through
+        // <see cref="Of"/>; the defaults are Palestrina's.
         double RestRate = 0.192,
-        // §8.3: 83.8% of consecutive reduced sections use different subsets
-        // (C156 second amendment: refitted from the old sample's 73%).
         double RestRotationRate = 0.838,
         // How far into the next phrase the resting voice stays out, in
         // given notes past the phrase's first (reduced sections median 12
-        // quarters ≈ 3 semibreves). [DESIGNER] within the measured band.
+        // quarters ≈ 3 semibreves). [DESIGNER] within the measured band. C202: the style's
+        // (TextureProfile.RestIntoTheNextPhraseGivenNotes).
         int RestExtensionGivenNotes = 3,
         // Bridges per seam. Ruling C107 (2026-11-03): EVERY voice with a
         // planned close carries across (int.MaxValue), save the seam's planned
@@ -148,6 +140,20 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
         bool FullStops = false)
     {
         public static SeamPlannerOptions PracticeDefault { get; } = new();
+
+        /// <summary>Ruling C202: the options with a style's figures; a profile the style does
+        /// not state is Palestrina's.</summary>
+        public static SeamPlannerOptions Of(TextureProfile? texture, CadenceProfile? cadence)
+        {
+            texture ??= PalestrinaCorpusProfiles.Texture;
+            return PracticeDefault with
+            {
+                Cadence = cadence,
+                RestRate = Math.Round(1 - texture.FullEnsembleTimeShare, 9),
+                RestRotationRate = texture.SubsetRotationShare,
+                RestExtensionGivenNotes = texture.RestIntoTheNextPhraseGivenNotes,
+            };
+        }
     }
 
     /// <summary>Builds the per-boundary seam plans (deterministic).</summary>
@@ -349,10 +355,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
                     && Draw(seed, b, salt: 5) < (options.Cadence ?? PalestrinaCorpusProfiles.Cadence).EvasionRate)
                 {
                     var planEntry = cadencePlans.FirstOrDefault(e => e.Phrase == b);
-                    int wDef = Math.Max(0, options.DeflectedWeight);
-                    int wRest = Math.Max(0, options.RestsAtResolutionWeight);
-                    int wStep = Math.Max(0, options.StepsUpWeight);
-                    int wRestk = Math.Max(0, options.RestruckWeight);
+                    var kinds = options.Cadence ?? PalestrinaCorpusProfiles.Cadence;
+                    int wDef = Math.Max(0, kinds.EvadedByTheRisingVoiceWeight);
+                    int wRest = Math.Max(0, kinds.EvadedByTheLowerVoiceRestingWeight);
+                    int wStep = Math.Max(0, kinds.EvadedByTheLowerVoiceSteppingUpWeight);
+                    int wRestk = Math.Max(0, kinds.EvadedByStrikingAgainWeight);
                     double sum = wDef + wRest + wStep + wRestk;
                     if (planEntry is not null && sum > 0)
                     {

@@ -77,6 +77,20 @@ namespace Zylafaun.Services.Midi
         {
             if (composition == null) throw new ArgumentNullException(nameof(composition));
             var lanes = new List<Playback.PlaybackNoteScheduler.ModWheelLane>();
+            foreach (var (channel, curve) in CurvesByChannel(composition))
+                lanes.Add(new Playback.PlaybackNoteScheduler.ModWheelLane(channel, (long)StepChronons,
+                    Values(composition, curve, (ulong)Math.Max(0, endChronons))));
+            return lanes;
+        }
+
+        /// <summary>
+        /// The mod wheel curve of each voice that has one and a MIDI number, in score order,
+        /// with the sounding channel it goes out on, fitted to the bars
+        /// (<see cref="Composition.FitModWheelCurvesToMeasures"/>).
+        /// </summary>
+        internal static List<(int Channel, IPiecewiseMeteredCurve Curve)> CurvesByChannel(Composition composition)
+        {
+            var curves = new List<(int Channel, IPiecewiseMeteredCurve Curve)>();
             composition.FitModWheelCurvesToMeasures();
             var soundingChannels = StaffMidiNumbers.SoundingChannels(composition);
             var voices = new List<ChannelMetadata>();
@@ -89,11 +103,21 @@ namespace Zylafaun.Services.Midi
             });
             foreach (var voice in voices)
             {
-                if (!soundingChannels.TryGetValue(voice.ChannelIndex, out int channel)) continue;
-                var values = Values(composition, voice.ModWheelCurve!, (ulong)Math.Max(0, endChronons));
-                lanes.Add(new Playback.PlaybackNoteScheduler.ModWheelLane(channel, (long)StepChronons, values));
+                if (soundingChannels.TryGetValue(voice.ChannelIndex, out int channel))
+                    curves.Add((channel, voice.ModWheelCurve!));
             }
-            return lanes;
+            return curves;
+        }
+
+        /// <summary>The curve's mod wheel value at one place; null where the curve cannot be read.</summary>
+        internal static int? ValueAt(Composition composition, IPiecewiseMeteredCurve curve, ulong chronon)
+        {
+            try
+            {
+                int measureHint = 0;
+                return ValueOf(curve.Evaluate(StartPositionExHelpers.FromTicks(composition, chronon, ref measureHint)));
+            }
+            catch { return null; }
         }
     }
 }

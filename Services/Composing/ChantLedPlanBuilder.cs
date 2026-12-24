@@ -33,6 +33,15 @@ public static class ChantLedPlanBuilder
     /// <summary>Test switch, per thread; false in the app.</summary>
     [ThreadStatic] internal static bool ProbeSubjectKeepsMelodyLength;
 
+    /// <summary>Ruling C202 (2026-12-24): the lengths, in whole measures, a section of the plan
+    /// is cut to: the length aimed at, the shortest and the longest. A cut that would leave
+    /// less than the shortest before the melody's end is not made. The writing technique hands
+    /// over its own values; the defaults are the figures that stood in the code before.</summary>
+    public readonly record struct SectionLengths(int AimedAtMeasures, int ShortestMeasures, int LongestMeasures)
+    {
+        public SectionLengths() : this(7, 4, 12) { }
+    }
+
     /// <summary>Test switch, per thread; false in the app (the test program's
     /// SILENT_FRAME_FRAME_PITCH=final): in <see cref="BuildFree"/> the frame's notes after
     /// the subject all stand on the mode's final.</summary>
@@ -57,21 +66,22 @@ public static class ChantLedPlanBuilder
     public static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildFree(
         IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int subjectTones = 4,
-        IReadOnlyList<double>? cadenceDegreeShares = null)
+        IReadOnlyList<double>? cadenceDegreeShares = null, SectionLengths? lengths = null)
     {
+        var sections = lengths ?? new SectionLengths();
         if (cadenceDegreeShares is not { Count: 7 })
-            return BuildFreeCuts(melody, mode, strict, subjectTones, null, null);
+            return BuildFreeCuts(melody, mode, strict, subjectTones, null, null, sections);
         // Ruling C180 fourth amendment (an experiment, off as shipped): the cuts as they
         // stand, then each cadence's tone drawn among the tones whose chord holds the
         // melody's note at the cut (CadenceDegreeDraw). The piece's last cadence, and a cut
         // that found no usable cadence note, are left as they are.
         var cutNotes = new List<int>();
-        BuildFreeCuts(melody, mode, strict, subjectTones, cutNotes, null);
+        BuildFreeCuts(melody, mode, strict, subjectTones, cutNotes, null, sections);
         long drawSeed = 17;
         foreach (var e in melody.OrderBy(e => e.StartChronons))
             drawSeed = unchecked(drawSeed * 31 + e.Pitch + e.StartChronons / ((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4));
         var drawn = CadenceDegreeDraw.Draw(cutNotes, mode, cadenceDegreeShares, drawSeed);
-        return BuildFreeCuts(melody, mode, strict, subjectTones, null, drawn);
+        return BuildFreeCuts(melody, mode, strict, subjectTones, null, drawn, sections);
     }
 
     /// <summary>Ruling C194 (2026-12-20), per thread; null in every other case: the moment from
@@ -88,9 +98,12 @@ public static class ChantLedPlanBuilder
     private static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildFreeCuts(
         IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int subjectTones,
-        List<int>? cutNotes, IReadOnlyList<int>? drawnCloses)
+        List<int>? cutNotes, IReadOnlyList<int>? drawnCloses, SectionLengths lengths)
     {
         long w = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE, half = w / 2;
+        // Ruling C202: the lengths a section is cut to are the technique's values.
+        long aimedAt = lengths.AimedAtMeasures * w;
+        long shortest = Math.Max(1, lengths.ShortestMeasures) * w, longest = Math.Max(lengths.ShortestMeasures, lengths.LongestMeasures) * w;
         var notes = melody.OrderBy(e => e.StartChronons).ToList();
         long End(int i) => notes[i].StartChronons + notes[i].LengthChronons;
         int Pc(int p) => ((p % 12) + 12) % 12;
@@ -140,16 +153,16 @@ public static class ChantLedPlanBuilder
             }
             int tones = Math.Min(subjectTones, partEnd - first);
             // The last note a section may close on: the melody's own last note when what
-            // would be left after a cut is under four bars.
+            // would be left after a cut is under the shortest length (four bars).
             int? chosen = null, fallback = null, shortFallback = null;
             bool chosenPasses = false;
             foreach (int j in Enumerable.Range(first + tones, Math.Max(0, partEnd - first - tones))
-                         .OrderBy(j => Math.Abs(End(j) - s - 7 * w)))
+                         .OrderBy(j => Math.Abs(End(j) - s - aimedAt)))
             {
                 long length = End(j) - s;
                 bool isLast = j == partEnd - 1;
-                if (!isLast && End(partEnd - 1) - End(j) < 4 * w) continue;
-                if (!isLast && (length < 4 * w || length > 12 * w)) continue;
+                if (!isLast && End(partEnd - 1) - End(j) < shortest) continue;
+                if (!isLast && (length < shortest || length > longest)) continue;
                 // Ruling C154 second amendment (2026-12-12, a correction): the melody's last
                 // note, more than 12 bars on, is no cut while a note of 4 to 12 bars on can be
                 // one. It was a candidate at any distance, and it nearly always passes the
@@ -158,7 +171,7 @@ public static class ChantLedPlanBuilder
                 // ran to the melody's end (measured: 10 of 93 pieces held one section of 40 to
                 // 109 bars, with no cadence, no entry and no rest in it). The notes of 4 to
                 // 12 bars on stand before it in this order, so they have all been seen here.
-                if (isLast && length > 12 * w && !ProbeSectionMayRunToTheMelodysEnd
+                if (isLast && length > longest && !ProbeSectionMayRunToTheMelodysEnd
                     && (fallback is not null || shortFallback is not null)) continue;
                 if (notes[j].LengthChronons < half)
                 {
@@ -239,10 +252,10 @@ public static class ChantLedPlanBuilder
     public static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildBars(
         IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int subjectTones = 4,
-        IReadOnlyList<double>? cadenceDegreeShares = null, double fullStopShare = 0)
+        IReadOnlyList<double>? cadenceDegreeShares = null, double fullStopShare = 0, SectionLengths? lengths = null)
     {
         long w = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE;
-        var free = BuildFree(melody, mode, strict, subjectTones, cadenceDegreeShares);
+        var free = BuildFree(melody, mode, strict, subjectTones, cadenceDegreeShares, lengths);
         long melodyEnd = melody.Max(e => e.StartChronons + e.LengthChronons);
         long totalBars = (melodyEnd + w - 1) / w;
         var frameNotes = free.Events.OrderBy(e => e.StartChronons).ToList();

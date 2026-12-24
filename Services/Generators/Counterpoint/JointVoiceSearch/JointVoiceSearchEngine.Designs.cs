@@ -119,6 +119,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         OwnStrength: ProbeDesignStrength, PairStrength: ProbeDesignStrength,
                         PairShare: ProbePairShare, Interval: ProbePairInterval,
                         UniformPeakDraw: ProbeUniformPeakDraw,
+                        PeakPositionShares: _req.MelodicProfile?.PeakPositionShares,
+                        HighestPhraseFirstShares: _req.MelodicProfile?.HighestPhraseFirstShares,
+                        HighestPhraseLastShares: _req.MelodicProfile?.HighestPhraseLastShares,
                         TopCeilingStrength: topCeiling, TopCeilingOnceShare: topOnce));
                 ProbeDesignsPlanned?.Invoke(new DesignProbeReport(goals, _req.FreeSlots, pins, _req.Phrases));
             }

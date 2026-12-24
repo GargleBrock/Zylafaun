@@ -160,8 +160,41 @@ namespace Zylafaun.Views.Controls
                 workspaceSurface ? null : Composition, channel);
             return Math.Max(0, sounding);
         }
+
+        // The pitch of the note a press or a drag has sounding, and what sounds it, on the
+        // outputs playback uses (D585 second amendment); made at the press, discarded at the end.
         private int? _previewPitch;
-        private int _previewChannel;
+        private Services.Playback.AuditionSound? _previewSound;
+
+        private Services.Playback.AuditionSound NewPreviewSound()
+        {
+            var vm = GetPianoRollViewModel();
+            bool workspaceSurface = vm?.IsAssetMode == true || vm?.IsInputMode == true;
+            return Services.Playback.AuditionSound.OnOutputsInEffect(
+                vm?.Composition ?? Composition, workspaceSurface ? null : Composition, PreviewPlayer,
+                unnumberedStaffSoundsOn: 0);
+        }
+
+        /// <summary>Sounds the pressed or dragged event at <paramref name="pitch"/>, in place of what the press had sounding.</summary>
+        private void SoundPreviewPitch(ChannelEvent pressed, int pitch, int velocity)
+        {
+            _previewPitch = pitch;
+            try
+            {
+                _previewSound ??= NewPreviewSound();
+                _previewSound.Silence();
+                _previewSound.Strike(pressed.Channel, pitch, velocity, unchecked((long)pressed.AbsoluteStartTime));
+            }
+            catch { }
+        }
+
+        /// <summary>Ends the note a press or a drag has sounding; does nothing when there is none.</summary>
+        private void EndPreviewPitch()
+        {
+            _previewPitch = null;
+            try { _previewSound?.Silence(); } catch { }
+            _previewSound = null;
+        }
 
         /// <summary>
         /// The velocity a note actually sounds at (D104: velocity is note data) —
@@ -282,6 +315,7 @@ namespace Zylafaun.Views.Controls
         // runs out or the next preview begins (several when a selection is transposed).
         private DispatcherTimer? _previewOffTimer;
         private readonly List<(int Channel, int Pitch)> _timedPreviewNotes = new();
+        private Services.Playback.AuditionSound? _timedPreviewSound;
 
         /// <summary>The notes the timed preview holds sounding now; read by tests.</summary>
         internal IReadOnlyList<(int Channel, int Pitch)> TimedPreviewNotes => _timedPreviewNotes;
@@ -2777,12 +2811,10 @@ namespace Zylafaun.Views.Controls
             rect.Stroke = HighlightBrush; rect.StrokeThickness = 2;
             // Play note immediately on click so the user hears what they grabbed. For a
             // chord that is the notehead pressed, at that tone's own velocity.
-            _previewChannel = PreviewSoundingChannel(dragged.Channel);
-            _previewPitch = _dragInitialPitch;
             int grabbedVelocity = note != null
                 ? EffectiveVelocity(note)
                 : ChordToneVelocity(chord!, _dragInitialPitch);
-            try { PreviewPlayer?.Start(); PreviewPlayer?.NoteOn(_previewChannel, _dragInitialPitch, Math.Clamp(grabbedVelocity, 1, 127)); } catch { }
+            SoundPreviewPitch(dragged, _dragInitialPitch, grabbedVelocity);
             Focus();
             e.Handled = true;
         }
@@ -3107,9 +3139,7 @@ namespace Zylafaun.Views.Controls
             _toneOrigPitch = sel.Tone.MidiNoteNum;
 
             // The grabbed tone sounds, at its own velocity, like any grabbed note.
-            _previewChannel = PreviewSoundingChannel(sel.Chord.Channel);
-            _previewPitch = sel.Tone.MidiNoteNum;
-            try { PreviewPlayer?.Start(); PreviewPlayer?.NoteOn(_previewChannel, sel.Tone.MidiNoteNum, Math.Clamp(sel.Tone.EffectiveVelocity, 1, 127)); } catch { }
+            SoundPreviewPitch(sel.Chord, sel.Tone.MidiNoteNum, sel.Tone.EffectiveVelocity);
             Focus();
         }
 
@@ -3141,9 +3171,7 @@ namespace Zylafaun.Views.Controls
             if (_previewPitch.HasValue && candidate != _previewPitch.Value
                 && _selectedChordTone is { } sel)
             {
-                try { PreviewPlayer?.NoteOff(_previewChannel, _previewPitch.Value); } catch { }
-                _previewPitch = candidate;
-                try { PreviewPlayer?.Start(); PreviewPlayer?.NoteOn(_previewChannel, candidate, Math.Clamp(sel.Tone.EffectiveVelocity, 1, 127)); } catch { }
+                SoundPreviewPitch(sel.Chord, candidate, sel.Tone.EffectiveVelocity);
             }
         }
 
@@ -3165,11 +3193,7 @@ namespace Zylafaun.Views.Controls
             {
                 try { rect.ReleaseMouseCapture(); } catch { }
             }
-            if (_previewPitch.HasValue)
-            {
-                try { PreviewPlayer?.NoteOff(_previewChannel, _previewPitch.Value); } catch { }
-                _previewPitch = null;
-            }
+            EndPreviewPitch();
 
             if (rect == null || !moved || _selectedChordTone is not { } sel) return;
 
@@ -3495,12 +3519,10 @@ namespace Zylafaun.Views.Controls
             int newMidi = VisiblePitchMax - indexFromTop;
             if (_previewPitch.HasValue && newMidi != _previewPitch.Value)
             {
-                try { PreviewPlayer?.NoteOff(_previewChannel, _previewPitch.Value); } catch { }
-                _previewPitch = newMidi;
                 int velocity = note != null
                     ? EffectiveVelocity(note)
                     : ChordToneVelocity(chord!, _dragInitialPitch);
-                try { PreviewPlayer?.Start(); PreviewPlayer?.NoteOn(_previewChannel, newMidi, Math.Clamp(velocity, 1, 127)); } catch { }
+                SoundPreviewPitch((ChannelEvent?)note ?? chord!, newMidi, velocity);
             }
 
             // Keep the hover pitch label live during the move (user report
@@ -3541,7 +3563,7 @@ namespace Zylafaun.Views.Controls
             if (_pendingDrag)
             {
                 // Note was playing from mouse-down; stop it
-                if (_previewPitch.HasValue) { try { PreviewPlayer?.NoteOff(_previewChannel, _previewPitch.Value); } catch { } _previewPitch = null; }
+                EndPreviewPitch();
                 // ISS-159: a chord's noteheads are tagged with the chord, so a click on
                 // any one of them selects the chord and the whole stack highlights.
                 if (sender is Rectangle r && r.Tag is ZyNote or ZyChord && r.Tag is ChannelEvent n)
@@ -3640,11 +3662,7 @@ namespace Zylafaun.Views.Controls
                     }
                     if (!transferred) RevertDragVisuals();
                     if (!_editAwaitingMenu) CommitActiveEdit();
-                    if (_previewPitch.HasValue)
-                    {
-                        try { PreviewPlayer?.NoteOff(_previewChannel, _previewPitch.Value); } catch { }
-                        _previewPitch = null;
-                    }
+                    EndPreviewPitch();
                     ClearSelection();
                     RenderContent();
                     _dragRect = null; _dragEvent = null;
@@ -3738,7 +3756,7 @@ namespace Zylafaun.Views.Controls
                 // the menu's own handlers record it.
                 if (!_editAwaitingMenu) CommitActiveEdit();
 
-                if (_previewPitch.HasValue) { try { PreviewPlayer?.NoteOff(_previewChannel, _previewPitch.Value); } catch { } _previewPitch = null; }
+                EndPreviewPitch();
                 if (_dragEvent != null)
                 {
                     if (pitchChanged || timeChanged)
@@ -3835,11 +3853,7 @@ namespace Zylafaun.Views.Controls
             _chordDragRects.Clear();
 
             // The preview note a mouse-down started.
-            if (_previewPitch.HasValue)
-            {
-                try { PreviewPlayer?.NoteOff(_previewChannel, _previewPitch.Value); } catch { }
-                _previewPitch = null;
-            }
+            EndPreviewPitch();
 
             // A recording opened for the gesture records nothing.
             AbandonActiveEdit();
@@ -3886,11 +3900,7 @@ namespace Zylafaun.Views.Controls
         /// </summary>
         private void FinishDragRelease(bool pitchChanged, bool timeChanged)
         {
-            if (_previewPitch.HasValue)
-            {
-                try { PreviewPlayer?.NoteOff(_previewChannel, _previewPitch.Value); } catch { }
-                _previewPitch = null;
-            }
+            EndPreviewPitch();
             if (_dragEvent != null && _dragRect != null && !pitchChanged && !timeChanged)
             {
                 _selectedEvents.Add(_dragEvent);
@@ -11154,12 +11164,11 @@ namespace Zylafaun.Views.Controls
                 // Preview the pitch.
                 try
                 {
-                    int previewChannel = PreviewSoundingChannel(targetChannel);
-                    PreviewPlayer?.Start(); PreviewPlayer?.NoteOn(previewChannel, midiPitch, 80);
-                    Task.Delay(200).ContinueWith(_ =>
-                    {
-                        try { PreviewPlayer?.NoteOff(previewChannel, midiPitch); } catch { }
-                    });
+                    var sound = NewPreviewSound();
+                    sound.Strike(targetChannel, midiPitch, 80, unchecked((long)quantizedChronons));
+                    var off = new DispatcherTimer { Interval = System.TimeSpan.FromMilliseconds(200) };
+                    off.Tick += (_, _) => { off.Stop(); sound.Silence(); };
+                    off.Start();
                 }
                 catch { }
                 return note;
@@ -11236,13 +11245,18 @@ namespace Zylafaun.Views.Controls
             // Stop any prior timed preview
             StopTimedPreview();
 
-            // Play the notes (ensure audio output is active so they sound immediately)
+            // Play the notes, on the outputs playback uses
             foreach (var note in notes)
             {
                 int channel = PreviewSoundingChannel(note.Channel);
                 int pitch = note.MidiNoteNum;
                 int velocity = Math.Clamp(EffectiveVelocity(note), 1, 127);
-                try { PreviewPlayer?.Start(); PreviewPlayer?.NoteOn(channel, pitch, velocity); } catch { }
+                try
+                {
+                    _timedPreviewSound ??= NewPreviewSound();
+                    _timedPreviewSound.Strike(note.Channel, pitch, velocity, unchecked((long)note.AbsoluteStartTime));
+                }
+                catch { }
                 _timedPreviewNotes.Add((channel, pitch));
             }
             if (_timedPreviewNotes.Count == 0) return;
@@ -11266,10 +11280,8 @@ namespace Zylafaun.Views.Controls
                 _previewOffTimer.Tick -= PreviewOffTimer_Tick;
                 _previewOffTimer = null;
             }
-            foreach (var (channel, pitch) in _timedPreviewNotes)
-            {
-                try { PreviewPlayer?.NoteOff(channel, pitch); } catch { }
-            }
+            try { _timedPreviewSound?.Silence(); } catch { }
+            _timedPreviewSound = null;
             _timedPreviewNotes.Clear();
         }
 

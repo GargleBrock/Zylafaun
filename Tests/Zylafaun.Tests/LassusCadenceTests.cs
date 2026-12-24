@@ -56,7 +56,7 @@ public class LassusCadenceTests
 
     /// <summary>Two phrases of four bars, both closing on D; between them the lowest voice falls
     /// from A to D.</summary>
-    private static IReadOnlyList<CadencePlanEntry> Plan(double share, long seed = 1, FreeVoiceSlotSpec[]? voices = null)
+    private static IReadOnlyList<CadencePlanEntry> Plan(double share, long seed = 1, FreeVoiceSlotSpec[]? voices = null, CadenceProfile? style = null)
     {
         var line = new List<VoiceEvent>();
         var phrases = new List<(ulong, ulong)>();
@@ -69,7 +69,7 @@ public class LassusCadenceTests
         return CadencePlanner.Plan(line, phrases, voices ?? FourVoices,
             new ModeContext(62, ImmutableArray.Create(0, 2, 4, 5, 7, 9, 11), AllowFicta: true),
             CadencePlannerOptions.PracticeDefault, seed: seed, cantusSounds: false,
-            experiments: new CadenceExperiments(InnerVoiceStepsDownUnderTheSuspensionShare: share));
+            experiments: new CadenceExperiments(InnerVoiceStepsDownUnderTheSuspensionShare: share), style: style);
     }
 
     private static string Text(IEnumerable<CadencePlanEntry> plans) => string.Join(" | ", plans.Select(c => $"{c.Phrase} {c.Grade} "
@@ -113,6 +113,51 @@ public class LassusCadenceTests
         }
         Assert.InRange(from, 70, 130);
         Assert.InRange(thirds, 150, 195);
+    }
+
+    /// <summary>Ruling C202: the shares of the step's own form are values of the style.</summary>
+    [Fact]
+    public void TheStepsDescentAndTheThirdBesideIt_ComeAtTheStylesShares()
+    {
+        for (long seed = 1; seed <= 40; seed++)
+        {
+            var always = Plan(1, seed, style: new CadenceProfile(InnerStepComesDownFromTheFourthShare: 1, ThirdBesideTheInnerStepShare: 1)).Single(c => c.Phrase == 0);
+            Assert.Equal(4, always.Voices.Single(v => v.Slot == 2).Pins.Count);
+            Assert.Equal(5, always.Voices.Single(v => v.Slot == 1).Pins.Single(p => p.ClosingTone).Pitch % 12);
+            var never = Plan(1, seed, style: new CadenceProfile(InnerStepComesDownFromTheFourthShare: 0)).Single(c => c.Phrase == 0);
+            Assert.Equal(2, never.Voices.Single(v => v.Slot == 2).Pins.Count);
+        }
+    }
+
+    /// <summary>Ruling C202: where the tenor cannot take the step, the alto takes it at the style's share.</summary>
+    [Fact]
+    public void AHigherVoiceTakesTheStep_AtTheStylesShare()
+    {
+        var voices = FourVoices.ToArray();
+        voices[2] = Voice("Tenor", true, 0, 63, 66);   // holds no D the step can come down to
+        bool AltoSteps(double share, long seed) => Plan(1, seed, voices, new CadenceProfile(HigherInnerVoiceStepsDownShare: share))
+            .Single(c => c.Phrase == 0).Voices.Any(v => v.Slot == 1 && v.Role == CadenceRole.StepClose);
+        for (long seed = 1; seed <= 40; seed++)
+        {
+            Assert.True(AltoSteps(1, seed));
+            Assert.False(AltoSteps(0, seed));
+        }
+    }
+
+    /// <summary>Ruling C202: the tone an inner voice closes on is drawn at the style's weights.</summary>
+    [Theory]
+    [InlineData(1, 0, 0, 2)]
+    [InlineData(0, 1, 0, 9)]
+    [InlineData(0, 0, 1, 5)]
+    public void AnInnerVoiceClosesOnTheToneTheStyleWeighs(double goal, double fifth, double third, int pitchClass)
+    {
+        var style = new CadenceProfile(InnerVoiceClosesOnTheGoalWeight: goal, InnerVoiceClosesOnTheFifthWeight: fifth, InnerVoiceClosesOnTheThirdWeight: third);
+        for (long seed = 1; seed <= 20; seed++)
+        {
+            var closes = Plan(0, seed, style: style).Single(c => c.Phrase == 0).Voices.Where(v => v.Slot is 1 or 2)
+                .SelectMany(v => v.Pins).Where(p => p.ClosingTone).Select(p => p.Pitch % 12).ToList();
+            Assert.Contains(pitchClass, closes);
+        }
     }
 
     [Fact]

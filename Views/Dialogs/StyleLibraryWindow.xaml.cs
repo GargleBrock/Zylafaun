@@ -606,6 +606,14 @@ namespace Zylafaun.Views.Dialogs
 
         private static readonly string[] VoicePlaces = { "Top voice", "Inner voices", "Bottom voice" };
 
+        private static readonly string[] Percentiles =
+            { "10th percentile", "20th percentile", "30th percentile", "40th percentile", "Median",
+              "60th percentile", "70th percentile", "80th percentile", "90th percentile" };
+
+        private static string[] Tenths(string ofWhat) =>
+            new[] { "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Last" }
+                .Select(n => $"{n} tenth {ofWhat}").ToArray();
+
         /// <summary>
         /// What the numbered members of a list stand for, where the code's comments
         /// say so: the list's name, then the names of its members, level by level.
@@ -635,10 +643,31 @@ namespace Zylafaun.Views.Dialogs
             {
                 new[]
                 {
-                    "Lag of 1 given note", "Lag of 2 given notes", "Lag of 3 given notes",
-                    "Lag of 4 given notes", "Lag of 5 given notes", "Lag of 6 given notes",
+                    "After 1 semibreve", "After 2 semibreves", "After 3 semibreves",
+                    "After 4 semibreves", "After 5 semibreves", "After 6 semibreves",
                 },
             },
+            // Ruling C202: the tables that came from the planners' code.
+            ["VoicesStatingWeights"] = new[]
+            {
+                Array.Empty<string>(),   // the number of voices of the piece, in words already
+                new[] { "Two voices take the subject", "Three voices take the subject", "Four voices take the subject",
+                    "Five voices take the subject", "Six voices take the subject" },
+            },
+            ["RestBeforeEntryWeights"] = new[]
+            {
+                Array.Empty<string>(),
+                Enumerable.Range(1, 24).Select(k => k == 1 ? "A rest of 1 minim" : k == 24 ? "A rest of 24 minims or more" : $"A rest of {k} minims").ToArray(),
+            },
+            ["PeakPositionShares"] = new[] { Tenths("of the phrase") },
+            ["HighestPhraseFirstShares"] = new[] { Tenths("of the phrases") },
+            ["HighestPhraseLastShares"] = new[] { Tenths("of the phrases") },
+            ["LowestNoteAgainstTheTenors"] = new[] { Array.Empty<string>(), Percentiles },
+            ["Spans"] = new[] { Array.Empty<string>(), Percentiles },
+            ["MiddleAgainstTheTenorsHalfSemitones"] = new[] { Array.Empty<string>(), Percentiles },
+            ["RepeatRateByTercile"] = new[] { new[] { "First third of the piece", "Second third of the piece", "Last third of the piece" } },
+            ["PointLengthWeights"] = new[] { Enumerable.Range(1, 60).Select(k => $"Line {k}").ToArray() },
+            ["ChainSegmentWeights"] = new[] { Enumerable.Range(1, 12).Select(k => $"Line {k}").ToArray() },
             ["LengthShares"] = new[]
             {
                 new[]

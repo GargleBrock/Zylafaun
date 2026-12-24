@@ -363,6 +363,7 @@ namespace Zylafaun.Views
                 ClearLabelVisuals();
                 sceneModel.Children.Clear();
                 ClearTranslucentLayer();
+                ForgetDrawnShapes();
                 _nodeByModel.Clear();
                 _nodeCenter.Clear();
                 _nodeWidth.Clear();
@@ -655,8 +656,10 @@ namespace Zylafaun.Views
         /// Selects a node by direct reference. Required for playback-driven highlighting
         /// because reprise word leaves share their originator's WordNode.Id, so
         /// <see cref="SelectNodeById(string)"/> would always resolve to the originator.
+        /// The tree is not drawn again where its colours are all that changes
+        /// (<see cref="LightSelection"/>): the piano roll scrolls on this thread.
         /// </summary>
-        public void SelectNode(DeepStructureNode node) => SelectNode(node, moveCamera: true);
+        public void SelectNode(DeepStructureNode node) => SelectNode(node, moveCamera: true, followsTheNotes: true);
 
         /// <summary>
         /// As <see cref="SelectNode(DeepStructureNode)"/>, but a caller that is
@@ -670,7 +673,9 @@ namespace Zylafaun.Views
         /// constantly for something he did not ask to look at.
         /// </para>
         /// </summary>
-        public void SelectNode(DeepStructureNode node, bool moveCamera)
+        public void SelectNode(DeepStructureNode node, bool moveCamera) => SelectNode(node, moveCamera, followsTheNotes: false);
+
+        private void SelectNode(DeepStructureNode node, bool moveCamera, bool followsTheNotes)
         {
             if (node == null) return;
 
@@ -689,8 +694,10 @@ namespace Zylafaun.Views
             // must re-render, both so a LOD-culled node gains geometry (and a
             // center for the square-up below, which no-ops without one) and
             // so a sub-pixel word is widened to a visible size by the
-            // MinSelectedNodePixels clamp.
-            RenderScene(recalculateScale: false);
+            // MinSelectedNodePixels clamp. Following the notes, LightSelection does
+            // both without drawing the rest again, or draws the tree again itself.
+            if (followsTheNotes) LightSelection();
+            else RenderScene(recalculateScale: false);
 
             // Playback-driven selection. Square the view up if it is angled, but do
             // NOT pan here — horizontal follow during playback is driven CONTINUOUSLY
@@ -746,8 +753,8 @@ namespace Zylafaun.Views
             // D509 first amendment: the path from the leaf to the root is lit with it.
             bool pathWasLit = ReferenceEquals(PathLitFrom, leaf);
             _pathLitFrom = leaf;
-            if (!ReferenceEquals(leaf, _selectedNode)) SelectNode(leaf, moveCamera: false);
-            else if (!pathWasLit) RenderScene(recalculateScale: false);
+            if (!ReferenceEquals(leaf, _selectedNode)) SelectNode(leaf, moveCamera: false, followsTheNotes: true);
+            else if (!pathWasLit) LightSelection();
             return true;
         }
 
@@ -1146,6 +1153,7 @@ namespace Zylafaun.Views
                 ClearLabelVisuals();
                 sceneModel.Children.Clear();
                 ClearTranslucentLayer();
+                ForgetDrawnShapes();
                 txtNodeCount.Text = "Nodes:0";
 
                 txtStatus.Text = "Regenerating deep structure...";
@@ -1304,6 +1312,7 @@ namespace Zylafaun.Views
             // horizontal extent on its next frame rather than walking it every frame.
             _trackBoundsValid = false;
             ClearLabelVisuals();
+            ForgetDrawnShapes();
 
             sceneModel.Children.Clear();
             ClearTranslucentLayer();
@@ -1420,6 +1429,8 @@ namespace Zylafaun.Views
                 sceneModel.Children.Add(model);
             }
             PlaceTranslucentGeometry(transparentModels);
+            _drawnRoot = _rootNode;
+            FullDrawings++;
 
             _currentOpaqueModels = null;
             _currentTransparentModels = null;
@@ -1760,35 +1771,15 @@ namespace Zylafaun.Views
             // at all. Widen the selected box to a minimum apparent size (and
             // let the label gate below see the widened projection). Slight
             // overlap of neighbors is acceptable for a selection marker.
-            if (isSelected && projected > 0 && projected < MinSelectedNodePixels)
+            double ownWidth = width, ownProjected = projected;
+            bool widened = isSelected && projected > 0 && projected < MinSelectedNodePixels;
+            if (widened)
             {
                 width *= MinSelectedNodePixels / projected;
                 projected = MinSelectedNodePixels;
             }
 
-            int? selectedBranch = _selectedNode?.BranchIndex;
-            bool isDifferentTree = selectedBranch.HasValue && node.BranchIndex != selectedBranch.Value;
-            Color boxColor = RestingBoxColor(node, isSelected);
-
-            // A HOLE / artifact (a deleted slot) renders as a translucent "ghost" box so
-            // the slot reads as a visible gap rather than a normal solid node — you see a
-            // hole where the node was. Selection keeps a yellow tint; otherwise a dim warm
-            // grey. Drawn translucent so it routes into the transparent-model pass below.
-            if (node.IsHole)
-            {
-                const byte holeAlpha = 64;
-                boxColor = isSelected
-                    ? Color.FromArgb(holeAlpha, 255, 255, 0)
-                    : Color.FromArgb(holeAlpha, 130, 120, 110);
-            }
-
-            // Outside an Alt+click isolated branch (D492): partly transparent, so it
-            // routes into the transparent-model pass below, and kept from the hit tests.
-            bool fadedByIsolation = IsFadedByIsolation(node);
-            if (fadedByIsolation)
-            {
-                boxColor = IsolationFadedBoxColor(isSelected);
-            }
+            Color boxColor = DrawnBoxColor(node, isSelected);
 
             double boxH;
             if (rowHeights != null && rowHeights.TryGetValue(renderDepth, out double minH))
@@ -1831,67 +1822,49 @@ namespace Zylafaun.Views
                 box = CreateBox(x, y, z, width, boxH, boxD, boxColor);
             }
 
-            // Add to appropriate list based on transparency
-            if (_currentOpaqueModels != null && _currentTransparentModels != null)
-            {
-                if (boxColor.A < 255)
-                {
-                    _currentTransparentModels.Add(box);
-                }
-                else
-                {
-                    _currentOpaqueModels.Add(box);
-                }
-            }
-            else
-            {
-                // Fallback: add directly to scene (shouldn't happen)
-                sceneModel.Children.Add(box);
-            }
-
+            var drawn = AddDrawnShape(box, boxColor, node, child: null);
             _nodeByModel[box] = node;
             _nodeCenter[node] = new Point3D(x, y, z);
             _nodeWidth[node] = width;
+            drawn.Center = new Point3D(x, y, z);
+            drawn.Width = ownWidth;
+            drawn.Projected = ownProjected;
+            drawn.WorldPerPixel = UnitsPerPixelAt(drawn.Center).ux;
+            drawn.BoxHeight = boxH;
+            drawn.IsSphere = asSurfaceSphere;
+            drawn.Widened = widened;
+            drawn.KeptOnlyBySelection = ownProjected < NodePixelThreshold && !keepAsMinWidthLeaf;
 
             // Always attempt labels when uniform row font sizes exist — the Viewbox
             // will scale the text to fit inside small nodes.
             if (includeLabels && projected >= NodePixelThreshold && !asSurfaceSphere)
             {
-                // Show labels for focused tree OR when transparency slider is at zero (no transparency applied).
-                // Never label a HOLE: it is an empty placeholder, not a named node, and the
-                // slot could hold any of several components — showing the deleted node's old
-                // name would be misleading (and is what made deleted nodes look like they
-                // "reappeared" on re-render).
-                bool showLabel = (!FadesBesideSelectedBranch(node) || _transparencyLevel == 0.0) && !node.IsHole;
+                // The label is worked out whether or not it shows now: a change of selection alone
+                // may show it later (LightSelection).
+                drawn.MayHaveLabel = true;
 
-                if (showLabel)
+                // Determine label text: use Name if available, otherwise use hierarchical path
+                if (node == _rootNode && _composition != null)
                 {
-                    // Determine label text: use Name if available, otherwise use hierarchical path
-                    string labelText;
-                    if (node == _rootNode && _composition != null)
-                    {
-                        // Root node always shows "Composition: [title]"
-                        labelText = $"Composition: {_composition.Title}";
-                    }
-                    else if (!string.IsNullOrWhiteSpace(node.Name))
-                    {
-                        labelText = node.Name;
-                    }
-                    else
-                    {
-                        // Fall back to hierarchical path if no name
-                        labelText = hierarchicalPath;
-                    }
-
-                    double? uniformFontSize = null;
-                    if (rowFontSizes != null && rowFontSizes.TryGetValue(renderDepth, out double fs))
-                    {
-                        uniformFontSize = fs;
-                    }
-
-                    double frontFaceZ = z + (boxD / 2) + 0.01; // Slight offset to prevent z-fighting with box face
-                    AddTextLabelAtLeftEnd(x, y, frontFaceZ, labelText, width, node, boxH, uniformFontSize);
+                    // Root node always shows "Composition: [title]"
+                    drawn.LabelText = $"Composition: {_composition.Title}";
                 }
+                else if (!string.IsNullOrWhiteSpace(node.Name))
+                {
+                    drawn.LabelText = node.Name;
+                }
+                else
+                {
+                    // Fall back to hierarchical path if no name
+                    drawn.LabelText = hierarchicalPath;
+                }
+
+                if (rowFontSizes != null && rowFontSizes.TryGetValue(renderDepth, out double fs))
+                {
+                    drawn.LabelFontSize = fs;
+                }
+
+                if (ShowsLabel(node)) AddLabelOf(drawn);
             }
 
             double nodeLeft = x - (width / 2);
@@ -1962,37 +1935,7 @@ namespace Zylafaun.Views
                 double childLeft = childScaledAbsStart - scaledRootHalf;
                 double childX = childLeft + (childWidth / 2);
 
-                Color baseEdgeColor = isChildLateralTransform ? Colors.Orange : Color.FromRgb(160, 160, 160);
-                Color edgeColor = baseEdgeColor;
-                if (isDifferentTree)
-                {
-                    // Calculate alpha based on transparency slider
-                    byte alpha = (byte)(255 * (1.0 - _transparencyLevel * 0.9)); // Max 90% transparency
-
-                    // Match box transparency
-                    if (isChildLateralTransform)
-                    {
-                        // Orange edges - use semi-transparent version
-                        edgeColor = Color.FromArgb(alpha, 255, 165, 0);
-                    }
-                    else
-                    {
-                        // Gray edges - use semi-transparent lighter gray
-                        edgeColor = Color.FromArgb(alpha, 200, 200, 200);
-                    }
-                }
-                // D509 first amendment: a line of the path from a chosen note's node to the root.
-                if (IsLitPathLine(node, child))
-                {
-                    edgeColor = PathToRootColor;
-                }
-                if (fadedByIsolation)
-                {
-                    // The connector leaving an isolated-out node fades with it (D492);
-                    // inside the isolated branch every parent is shown, so its
-                    // connectors are drawn as they are.
-                    edgeColor = WithIsolationFade(baseEdgeColor);
-                }
+                Color edgeColor = DrawnRodColor(node, child);
 
                 double edgeStartX, edgeStartY, edgeStartZ;
                 double edgeEndX, edgeEndY, edgeEndZ;
@@ -2026,23 +1969,7 @@ namespace Zylafaun.Views
                 if (projected >= EdgePixelThreshold && childProjected >= EdgePixelThreshold)
                 {
                     var edge = CreateEdge(edgeStartX, edgeStartY, edgeStartZ, edgeEndX, edgeEndY, edgeEndZ, edgeThicknessWorld, edgeColor);
-
-                    // Add edge to appropriate list based on transparency
-                    if (_currentOpaqueModels != null && _currentTransparentModels != null)
-                    {
-                        if (edgeColor.A < 255)
-                        {
-                            _currentTransparentModels.Add(edge);
-                        }
-                        else
-                        {
-                            _currentOpaqueModels.Add(edge);
-                        }
-                    }
-                    else
-                    {
-                        sceneModel.Children.Add(edge);
-                    }
+                    AddDrawnShape(edge, edgeColor, node, child);
                 }
 
                 if (!childIsSphere)
@@ -2216,7 +2143,7 @@ namespace Zylafaun.Views
             };
 
             viewport2D.Visual = container;
-            viewport.Children.Add(viewport2D);
+            PlaceLabelVisual(viewport2D, node);
             _labelVisuals.Add(viewport2D);
             _labelToNodeMap[viewport2D] = node;
             _labelContainerByNode[node] = container;
@@ -2376,45 +2303,50 @@ namespace Zylafaun.Views
             // The label of an isolated-out node fades with its box (D492).
             container.Opacity = IsFadedByIsolation(node) ? IsolationFadeOpacity : 1.0;
 
+            Color plate;
             if (isSelected)
             {
-                container.Background = new SolidColorBrush(Colors.Yellow);
+                plate = Colors.Yellow;
             }
             else if (isStaleWord)
             {
-                container.Background = new SolidColorBrush(Color.FromRgb(255, 232, 170));
+                plate = Color.FromRgb(255, 232, 170);
             }
             else if (IsOnLitPath(node))
             {
                 // D509 first amendment: a node between the chosen note's node and the root.
-                container.Background = new SolidColorBrush(PathToRootColor);
+                plate = PathToRootColor;
             }
             else if (IsMadeWithSelection(node))
             {
                 // D597: the phrase made from the selected section of the Cantus, or the
                 // section the selected phrase was made from.
-                container.Background = new SolidColorBrush(MadeWithSelectionColor);
+                plate = MadeWithSelectionColor;
             }
             else if (ReferenceEquals(node, _repriseEchoSourceNode))
             {
                 // This node is the source of the currently-selected repeat. Glow it
                 // lime green for a contrafactum repeat (same pitches, re-realized
                 // rhythm), blue for a literal repeat. Yellow selection wins above.
-                container.Background = _repriseEchoSourceIsContrafactum
-                    ? new SolidColorBrush(Color.FromRgb(0xBD, 0xF2, 0x7A))  // lime
-                    : new SolidColorBrush(Color.FromRgb(0x7E, 0xB6, 0xFF)); // blue
+                plate = _repriseEchoSourceIsContrafactum
+                    ? Color.FromRgb(0xBD, 0xF2, 0x7A)  // lime
+                    : Color.FromRgb(0x7E, 0xB6, 0xFF); // blue
             }
             else if (_secondarySourceNodes.Contains(node))
             {
                 // Light blue: marks the originator node whose material is being
                 // replayed by the currently-highlighted reprise leaf. Yellow
                 // selection always wins (handled by the branch above).
-                container.Background = new SolidColorBrush(Color.FromRgb(173, 216, 230)); // LightBlue
+                plate = Color.FromRgb(173, 216, 230); // LightBlue
             }
             else
             {
-                container.Background = _cantusLine.Contains(node) ? new SolidColorBrush(CantusPlateColor) : Brushes.White;
+                plate = _cantusLine.Contains(node) ? CantusPlateColor : Colors.White;
             }
+
+            // A colour set again, though the same, has the label's picture drawn again.
+            if ((container.Background as SolidColorBrush)?.Color != plate)
+                container.Background = new SolidColorBrush(plate);
         }
 
         private void UpdateLabelSelectionHighlighting()

@@ -298,6 +298,24 @@ public class SeamPlannerTests
         }
     }
 
+    /// <summary>Ruling C202: the ways a cadence is evaded are drawn at the style's weights.</summary>
+    [Theory]
+    [InlineData(1, 0, 0, 0, EvasionKind.Deflected)]
+    [InlineData(0, 1, 0, 0, EvasionKind.RestsAtResolution)]
+    [InlineData(0, 0, 1, 0, EvasionKind.StepsUp)]
+    [InlineData(0, 0, 0, 1, EvasionKind.Restruck)]
+    public void TheKindOfEvasionIsTheOneTheStyleWeighs(int rising, int resting, int steppingUp, int strikingAgain, EvasionKind kind)
+    {
+        var (cf, phrases) = TwoPhrases();
+        var slots = new List<FreeVoiceSlotSpec> { FloridAbove(), FloridBelow() };
+        // A full close is never evaded (C139), so the close of the example is a weakened one.
+        var cadences = new[] { HandPlan() with { Grade = CadenceGrade.Weakened } };
+        var options = SeamPlannerOptions.Of(null, new CadenceProfile(EvasionRate: 1.0, EvadedByTheRisingVoiceWeight: rising,
+            EvadedByTheLowerVoiceRestingWeight: resting, EvadedByTheLowerVoiceSteppingUpWeight: steppingUp, EvadedByStrikingAgainWeight: strikingAgain));
+        for (long seed = 1; seed <= 10; seed++)
+            Assert.Equal(kind, SeamPlanner.Plan(cf, phrases, slots, cadences, null, options, seed).Single().Evasion?.Kind);
+    }
+
     // ── The engine's realization ─────────────────────────────────────────────
 
     private static JointVoiceSearchSuccess Solve(

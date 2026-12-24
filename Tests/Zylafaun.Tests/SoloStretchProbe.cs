@@ -277,11 +277,14 @@ public partial class SoloStretchProbe
                     ?? Zylafaun.Services.Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault)
                     with
                     {
-                        PointLengthWeights = new (int, int)[]
+                        Form = Zylafaun.Services.Generators.Counterpoint.PalestrinaCorpusProfiles.Form with
                         {
-                            (1, 20), (2, 28), (3, 28), (4, 28), (5, 18), (6, 14), (7, 12),
-                            (8, 10), (9, 8), (10, 6), (11, 4), (12, 6), (13, 4), (14, 4),
-                            (15, 3), (16, 3), (20, 2), (28, 1), (34, 1),
+                            PointLengthWeights = new (int, int)[]
+                            {
+                                (1, 20), (2, 28), (3, 28), (4, 28), (5, 18), (6, 14), (7, 12),
+                                (8, 10), (9, 8), (10, 6), (11, 4), (12, 6), (13, 4), (14, 4),
+                                (15, 3), (16, 3), (20, 2), (28, 1), (34, 1),
+                            },
                         },
                     };
             failures.Add($"(cadence-distance table: {(Environment.GetEnvironmentVariable("SOLO_PROBE_TABLE") == "old" ? "the old half-scale one" : "C112, the corpus's structural spacing")})");

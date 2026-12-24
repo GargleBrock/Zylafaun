@@ -123,7 +123,7 @@ namespace Zylafaun.Services.Composing
             try
             {
                 return PhraseOpeningsInLongEvenNotes.Find(heard, reading.Struck, reading.StruckAt, context,
-                    reading.Settings.StrictCadenceTest, reading.Settings.FullStopAtSectionEndShare);
+                    reading.Settings.StrictCadenceTest, reading.Settings.FullStopAtSectionEndShare, reading.Settings.SectionLengths);
             }
             finally { ChantLedPlanBuilder.SecondPartFrom = secondPartBefore; }
         }
@@ -1013,7 +1013,7 @@ namespace Zylafaun.Services.Composing
                     subjectTones: Math.Clamp(Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SubjectToneCount, 2, 6),
                     cadenceDegreeShares: settings.CadenceDegreeDrawnByMode
                         ? CadenceDegreeDraw.DegreesFor(settings.FittedMode, settings.FittedStyle) : null,
-                    fullStopShare: settings.FullStopAtSectionEndShare);
+                    fullStopShare: settings.FullStopAtSectionEndShare, lengths: settings.SectionLengths);
                 MultiVoiceComposer.ProbeScaffoldReplace = _ => (even.Events, even.Phrases);
                 // Ruling C194 second part: over a span of a score each section's subject is stated in the
                 // melody's own note lengths (in quarter notes; 0 where a length is no whole number of them).

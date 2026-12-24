@@ -320,7 +320,7 @@ public partial class SoloStretchProbe
         sb.AppendLine("## The moves applied in order, under each reach");
         sb.AppendLine();
         var drawn = all.SelectMany(r => r.DrawnStretches).ToList();
-        var table = FormPlannerOptions.PracticeDefault.PointLengthWeights;
+        var table = Zylafaun.Services.Generators.Counterpoint.PalestrinaCorpusProfiles.Form.PointLengthWeights;
         int tableTotal = table.Sum(t => t.Weight);
         sb.AppendLine("Stretch lengths are those of every stretch of the points of several cadences. "
             + "The form's table of distances between cadences (C112: Palestrina's structural cadences, four-part movements; tenth percentile 3, median 7, ninetieth 19 semibreves) is shown for reference; "

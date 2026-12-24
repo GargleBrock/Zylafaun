@@ -113,7 +113,7 @@ public class FormPlannerTests
         // fillers, never touching the subject or the close.
         var (cf, vocab) = Source();
         var options = FormPlannerOptions.PracticeDefault with
-            { HandedChainsPer100Semibreves = 10_000 };
+            { Form = PalestrinaCorpusProfiles.Form with { HandedChainsPer100Semibreves = 10_000 } };
         var a = FormPlanner.Plan(7, cf, vocab, DDorian(), options, seed: 4242);
         var b = FormPlanner.Plan(7, cf, vocab, DDorian(), options, seed: 4242);
         Assert.NotNull(a);
@@ -143,7 +143,7 @@ public class FormPlannerTests
     {
         var (cf, vocab) = Source();
         var plan = FormPlanner.Plan(7, cf, vocab, DDorian(),
-            FormPlannerOptions.PracticeDefault with { HandedChainsPer100Semibreves = 0 },
+            FormPlannerOptions.PracticeDefault with { Form = PalestrinaCorpusProfiles.Form with { HandedChainsPer100Semibreves = 0 } },
             seed: 4242);
         Assert.All(plan!.Points, p => Assert.Null(p.PlannedRunChains));
     }
@@ -284,7 +284,7 @@ public class FormPlannerTests
         // elision draw is turned off — every boundary keeps its C46 breath.
         var (cf, vocab) = Source();
         var plan = FormPlanner.Plan(4, cf, vocab, DDorian(),
-            FormPlannerOptions.PracticeDefault with { ElisionRate = 0.0 },
+            FormPlannerOptions.PracticeDefault with { Form = PalestrinaCorpusProfiles.Form with { ElisionRate = 0.0 } },
             seed: 12345)!;
         var (scaffold, spans) = FormPlanScaffoldEmitter.Emit(plan, DDorian());
 

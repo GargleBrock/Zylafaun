@@ -25,24 +25,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
     // ─────────────────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// The form draw's values — data with practice defaults (the C20.6
-    /// playground philosophy), every number traceable to a measured table.
+    /// The form draw's options. Ruling C202 (2026-12-24): the figures — the points' lengths,
+    /// the elisions, the subjects that come back, the runs handed from voice to voice — are the
+    /// STYLE's (<see cref="FormProfile"/>, where each stands with its source); what remains
+    /// here are the design switches.
     /// </summary>
-    /// <param name="PointLengthWeights">Weighted table of the distances
-    /// between consecutive cadences, in semibreves — a one-cadence point's
-    /// length, and under C109 each stretch's. [CORPUS] Ruling C112
-    /// (2026-11-04): Palestrina's distances between consecutive STRUCTURAL
-    /// cadences (unevaded suspension cadences, `cadences.csv`), the four-part
-    /// movements by the Rank column, 3,024 distances: one row per whole
-    /// semibreve to 30 (x.5 rounds up), then three tail bins at their mean
-    /// length (31–40, 41–54, 56–75); 10th percentile 3, median 7, 90th 19, max
-    /// 75 (every movement, 8,530 distances: 3 / 8 / 22 / 75, the analysis's
-    /// "cadential rhythm" line in crotchets, 12 / 32 / 88 / 300). The table
-    /// it replaces (p10 1, median 4, p90 12, max 34; "[DESIGNER] fitted to
-    /// §2.9") stood at about half this spacing — the crotchet figures taken at
-    /// half their value somewhere between the analysis and the fit — so the
-    /// cadences drawn came about twice as often as his. Script:
-    /// `obj\corpus-cadence-table.ps1` in the counterpoint tree.</param>
+    /// <param name="Form">The style's figures; null = Palestrina's.</param>
     /// <param name="Cadence">Ruling C156 (2026-11-25): the style's cadence
     /// profile, whose seven cadence-degree shares (<see
     /// cref="CadenceProfile.DegreeShares"/>) each point's close is drawn among.
@@ -60,20 +48,6 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
     /// sixth less likely.</remarks>
     /// <param name="LastPointOnFinalRate">C37.1 / §2.8: the last suspension
     /// cadence is on the final in 28 of 37 movements.</param>
-    /// <param name="RepeatRateByTercile">§9.1 subject census: the share of
-    /// points restating an already-heard subject, by third of the form —
-    /// 2.0%, 10.9%, 22.5%.</param>
-    /// <param name="RepeatRecentWindow">A drawn repeat echoes one of this
-    /// many most-recent distinct subjects ([DESIGNER]: the census showed the
-    /// end's repeats echo nearby material and the opening returns in 1/37 —
-    /// a small window realizes both).</param>
-    /// <param name="ElisionRate">Ruling C72 (2026-08-28, his "Follow the
-    /// practice. 72% of the time, is what we want"): the drawn share of point
-    /// boundaries that ELIDE — no breath, the next point's first entry
-    /// sounding against the closing semibreve. [CORPUS] §13.6: an entry
-    /// sounds within one breve of the cadence 72.0% of the time (within one
-    /// semibreve 53.4%; a general pause 0.8%). The finer four-band structure
-    /// is not modeled — a boundary either elides or keeps the C46 breath.</param>
     /// <param name="ElisionCloseClearanceSemitones">Ruling C87 (2026-09-04, his
     /// choice among the ISS-220 C-B corridor responses): a drawn elision is
     /// REVOKED — the boundary keeps the C46 breath — when the two closes it
@@ -85,28 +59,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
     /// elided C-B pair exhausting the whole search. [DESIGNER] default 2 (a
     /// whole tone); 0 turns the revocation off.</param>
     public sealed record FormPlannerOptions(
-        IReadOnlyList<(int Semibreves, int Weight)> PointLengthWeights,
-        double ElisionRate = 0.72,
+        FormProfile? Form = null,
         int ElisionCloseClearanceSemitones = 2,
         CadenceProfile? Cadence = null,
         double LastPointOnFinalRate = 28.0 / 37.0,
-        IReadOnlyList<double>? RepeatRateByTercile = null,
-        int RepeatRecentWindow = 2,
-        // Ruling C89 (2026-09-05): the planned run chains — quick motion
-        // handed voice to voice, drawn onto the plan beside the closes. The
-        // rate is the corpus's handed-chain frequency (CHAIN_LENGTHS.md §1:
-        // 2.02 handed chains per 100 semibreves of music); 0 turns the
-        // planner's chains off entirely (the background ladder still runs).
-        double HandedChainsPer100Semibreves = 2.02,   // [CORPUS]
-        // C89: segment-count weights, the measured decay (CHAIN_LENGTHS.md
-        // §2: 1,979 / 319 / 72 / 29 / 21 chains at 2/3/4/5/6+ segments —
-        // roughly a factor of five per added segment).
-        IReadOnlyList<(int Segments, int Weight)>? ChainSegmentWeights = null,
-        // C89: the form's edges carry fewer runs (RUN_CONTEXT.md §3: run
-        // starts at 0.81 of the expected share in a movement's first decile,
-        // 0.77 in its last) — applied to the first and last POINT.
-        double FirstPointRunRateScale = 0.81,         // [CORPUS]
-        double LastPointRunRateScale = 0.77,          // [CORPUS]
+        // Ruling C202: the style's imitation figures, read here only with CorpusPointSpans;
+        // null = Palestrina's.
+        ImitationProfile? Imitation = null,
         // Ruling C109 (2026-11-03): a point of imitation draws how many voices
         // state its subject (Imitation.EntryCounts), takes the length its
         // entries need (C110: their corpus gaps, then the last one's
@@ -139,28 +98,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         // stored in agent files; nothing without CorpusPointSpans.
         bool ClearInnerCadencesOfSubject = true)
     {
-        public IReadOnlyList<(int Segments, int Weight)> ChainSegmentTable =>
-            ChainSegmentWeights ?? DefaultChainSegmentWeights;
-
-        private static readonly (int, int)[] DefaultChainSegmentWeights =
-            { (2, 1979), (3, 319), (4, 72), (5, 29), (6, 21) };
-
-        public IReadOnlyList<double> RepeatRates =>
-            RepeatRateByTercile ?? DefaultRepeatRates;
-
-        private static readonly double[] DefaultRepeatRates = { 0.020, 0.109, 0.225 };
-
-        public static FormPlannerOptions PracticeDefault { get; } = new(
-            // C112: the measured counts, four-part movements (see the
-            // parameter's remarks).
-            PointLengthWeights: new (int, int)[]
-            {
-                (1, 140), (2, 152), (3, 216), (4, 308), (5, 263), (6, 323), (7, 256),
-                (8, 210), (9, 140), (10, 131), (11, 93), (12, 107), (13, 80), (14, 74),
-                (15, 61), (16, 55), (17, 41), (18, 52), (19, 31), (20, 31), (21, 19),
-                (22, 30), (23, 32), (24, 23), (25, 13), (26, 20), (27, 8), (28, 19),
-                (29, 6), (30, 10), (34, 57), (47, 17), (62, 6),
-            });
+        public static FormPlannerOptions PracticeDefault { get; } = new();
     }
 
     /// <summary>
@@ -202,6 +140,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         {
             if (pointCount <= 0)
                 throw new ArgumentException("A form needs at least one point.", nameof(pointCount));
+            var form = options.Form ?? PalestrinaCorpusProfiles.Form;
 
             long w = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
             var soggetti = vocabulary.Figures
@@ -222,11 +161,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                 int tercile = Math.Min(2, 3 * i / pointCount);
                 bool repeat = recent.Count > 0
                     && (unused.Count == 0
-                        || Draw(seed, i, 1) < options.RepeatRates[tercile]);
+                        || Draw(seed, i, 1) < form.RepeatRateByTercile[tercile]);
                 MelodicFigure soggetto;
                 if (repeat)
                 {
-                    int reach = Math.Min(options.RepeatRecentWindow, recent.Count);
+                    int reach = Math.Clamp(form.RepeatRecentWindow, 1, recent.Count);
                     soggetto = recent[recent.Count - 1 - (int)(Draw(seed, i, 2) * reach)];
                 }
                 else
@@ -236,7 +175,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                 if (!repeat) recent.Add(soggetto);
 
                 // 2. The length: the corpus table, floored at soggetto + close.
-                int semibreves = WeightedLength(options.PointLengthWeights, Draw(seed, i, 3));
+                int semibreves = WeightedLength(form.PointLengthWeights, Draw(seed, i, 3));
                 long soggettoDur = soggetto.CanonicalDurations.Sum();
                 int floor = (int)((soggettoDur + w - 1) / w) + 1;
                 if (semibreves < floor) semibreves = floor;
@@ -252,7 +191,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                 List<int>? entryGaps = null;
                 if (options.CorpusPointSpans && voiceCount >= 3)
                 {
-                    voicesStating = Imitation.EntryCounts.Draw(seed, i, voiceCount, voiceCount);
+                    voicesStating = Imitation.EntryCounts.Draw(seed, i, voiceCount, voiceCount, options.Imitation);
                     int firstSpan = semibreves;
                     // C110: the point's length follows from its entries — the
                     // corpus's gaps before them, then the last one's
@@ -265,7 +204,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                         mode, scale, subjectToneCount);
                     if (subject.Count >= 2 && scale.Length >= 5)
                     {
-                        design = Imitation.SubjectImitationDesign.Draw(seed, subject, scale);
+                        design = Imitation.SubjectImitationDesign.Draw(seed, subject, scale, style: options.Imitation);
                         // The given notes the entries need: the last follower
                         // at (voices − 1) lags, its statement, and the
                         // three-note cadence zone it may not reach into. The
@@ -278,7 +217,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                         // the step 4 draw, read here; a C87 revocation later
                         // leaves a late statement to the planner's own
                         // fitting.)
-                        bool elidesAfter = i < pointCount - 1 && Draw(seed, i, 6) < options.ElisionRate;
+                        bool elidesAfter = i < pointCount - 1 && Draw(seed, i, 6) < form.ElisionRate;
                         // C110: each follower's own gap from the corpus,
                         // among the gaps where the subject sounds well
                         // against itself under its drawn rhythm and interval.
@@ -303,7 +242,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                     total = Math.Max(total, firstSpan);
                     spanLengths = ProbeOneStretchPerPoint
                         ? new List<int> { total }
-                        : DrawSpanLengths(total, firstSpan, options, seed, i);
+                        : DrawSpanLengths(total, firstSpan, form, seed, i);
                     semibreves = total;
                 }
 
@@ -328,7 +267,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                 // 4. The boundary after this point (ruling C72): elide at the
                 //    corpus rate; the rest keep the C46 breath. The last
                 //    point has no boundary after it.
-                bool elides = !lastPoint && Draw(seed, i, 6) < options.ElisionRate;
+                bool elides = !lastPoint && Draw(seed, i, 6) < form.ElisionRate;
 
                 // 5. The planned run chains (ruling C89): drawn onto the
                 //    point beside its close. The point's interior filler
@@ -346,16 +285,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                 long closeLength = w + remaining % w;
                 int fillers = (int)((remaining - closeLength) / w);
                 IReadOnlyList<PlannedRunChain>? chains = null;
-                if (options.HandedChainsPer100Semibreves > 0 && fillers >= 2)
+                if (form.HandedChainsPer100Semibreves > 0 && fillers >= 2)
                 {
-                    double rateScale = i == 0 ? options.FirstPointRunRateScale
-                        : lastPoint ? options.LastPointRunRateScale : 1.0;
+                    double rateScale = i == 0 ? form.FirstPointRunRateScale
+                        : lastPoint ? form.LastPointRunRateScale : 1.0;
                     double p = Math.Min(1.0,
-                        options.HandedChainsPer100Semibreves / 100.0 * semibreves * rateScale);
+                        form.HandedChainsPer100Semibreves / 100.0 * semibreves * rateScale);
                     if (ChainDraw(seed, i, 0) < p)
                     {
                         int segs = WeightedSegments(
-                            options.ChainSegmentTable, ChainDraw(seed, i, 1));
+                            form.ChainSegmentWeights, ChainDraw(seed, i, 1));
                         if (segs > fillers) segs = fillers;
                         int start = (int)(ChainDraw(seed, i, 2) * (fillers - segs + 1));
                         chains = new[] { new PlannedRunChain(start, segs) };
@@ -554,7 +493,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         /// semibreves; the last takes what remains, and a remainder under two
         /// joins the stretch before it.</summary>
         private static List<int> DrawSpanLengths(
-            int total, int first, FormPlannerOptions options, long seed, int point)
+            int total, int first, FormProfile form, long seed, int point)
         {
             var lengths = new List<int> { Math.Min(first, total) };
             int used = lengths[0], salt = 1;
@@ -562,7 +501,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
             {
                 int left = total - used;
                 int next = Math.Max(MinSpanSemibreves,
-                    WeightedLength(options.PointLengthWeights, SpanDraw(seed, point, Math.Min(31, salt++))));
+                    WeightedLength(form.PointLengthWeights, SpanDraw(seed, point, Math.Min(31, salt++))));
                 if (left - next < MinSpanSemibreves)
                 {
                     if (left >= MinSpanSemibreves) lengths.Add(left);

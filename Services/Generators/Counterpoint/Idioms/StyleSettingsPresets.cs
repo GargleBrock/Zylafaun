@@ -64,6 +64,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         SonorityProfile? SonorityProfile = null,
         TextureProfile? TextureProfile = null,
         ImitationProfile? ImitationProfile = null,
+        // Ruling C202 (2026-12-24): the ranges of the voices, and the layout of a piece
+        // composed from its own plan. Null = Palestrina's (what every style read before).
+        VoiceRangeProfile? VoiceRangeProfile = null,
+        FormProfile? FormProfile = null,
         // C85 Phase 1a/2a: the quick-motion run profile. Null = the style
         // states nothing and the run ladder stays off.
         RunProfile? RunProfile = null,
@@ -457,6 +461,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 SonorityProfile: PalestrinaCorpusProfiles.Sonority,
                 TextureProfile: PalestrinaCorpusProfiles.Texture,
                 ImitationProfile: PalestrinaCorpusProfiles.Imitation,
+                VoiceRangeProfile: PalestrinaCorpusProfiles.VoiceRanges,
+                FormProfile: PalestrinaCorpusProfiles.Form,
                 RunProfile: PalestrinaCorpusProfiles.Run,
                 RefusedDevices: PalestrinaRefusedDevices));
             Add(new StyleSettingsPreset(RomanSchool,
@@ -468,6 +474,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 SonorityProfile: PalestrinaCorpusProfiles.Sonority,
                 TextureProfile: PalestrinaCorpusProfiles.Texture,
                 ImitationProfile: PalestrinaCorpusProfiles.Imitation,
+                VoiceRangeProfile: PalestrinaCorpusProfiles.VoiceRanges,
+                FormProfile: PalestrinaCorpusProfiles.Form,
                 RunProfile: PalestrinaCorpusProfiles.Run,
                 RefusedDevices: PalestrinaRefusedDevices));
 
@@ -485,6 +493,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 SonorityProfile: LassusProfiles.Sonority,
                 TextureProfile: LassusProfiles.Texture,
                 ImitationProfile: LassusProfiles.Imitation,
+                VoiceRangeProfile: LassusProfiles.VoiceRanges,
+                FormProfile: LassusProfiles.Form,
                 RunProfile: LassusProfiles.Run,
                 RefusedDevices: new HashSet<string>(PalestrinaRefusedDevices, StringComparer.Ordinal)));
 

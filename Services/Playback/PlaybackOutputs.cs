@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Zylafaun.Models;
+using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 using Zylafaun.Services.Midi;
 
 namespace Zylafaun.Services.Playback
@@ -31,6 +33,25 @@ namespace Zylafaun.Services.Playback
             return KontaktPresence.IsReady && !ChosenByHand.TryGetValue(composition, out _)
                 ? ThroughKontakt
                 : new(composition.SoundfontOutputEnabled, composition.MidiOutputEnabled);
+        }
+
+        /// <summary>
+        /// The destinations music sounds through now, for playback and for the single notes
+        /// sounded outside it alike (D585 first and second amendments), so the two cannot
+        /// differ. Both outputs off is his "neither": no destination, silence. MIDI Out on
+        /// with no device open has nowhere to go, and the Inspector log says so.
+        /// </summary>
+        public static List<IPlaybackNoteSink> SinksInEffect(Composition? composition, SoundfontPlayer? soundfont)
+        {
+            var sinks = new List<IPlaybackNoteSink>(2);
+            var (soundfontOn, midiOn) = InEffect(composition);
+            if (soundfontOn && soundfont != null) sinks.Add(soundfont);
+            if (midiOn && MidiOutputService.Instance.IsOpen)
+                sinks.Add(MidiOutputService.Instance);
+            else if (midiOn)
+                TraceLogger.LogInspectorEvent(
+                    "MidiOut", "MIDI Out is on but no output device is open — pick one in Settings > Audio/MIDI");
+            return sinks;
         }
 
         /// <summary>

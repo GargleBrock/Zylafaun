@@ -30,6 +30,7 @@ namespace Zylafaun.Services.Styles
                 }),
                 ("Sections and their cadences", new[]
                 {
+                    "SectionLengthAimedAtMeasures", "ShortestSectionMeasures", "LongestSectionMeasures",
                     "StrictCadenceTest", "CadenceDegreeDrawnByMode", "CloseSingThroughShare", "CloseOpensAtBarMiddle",
                     "SuspensionFiguresPlanned", "ClosePlannedAtALineEndingShare", "ClosePlannedAtALineEndingSuspendedShare",
                     "FullStopAtSectionEndShare",
@@ -99,7 +100,18 @@ namespace Zylafaun.Services.Styles
                 ("Kinds of cadence", new[]
                 {
                     "OrnamentedResolutionShare", "QuaversAtTheResolutionShare", "BassizansShare", "BassStepsUpShare", "BassFromRestShare",
-                    "EvasionRate", "LeadingNoteTritoneShare",
+                    "EvasionRate", "LeadingNoteTritoneShare", "TritonePartnerClosesOnTheThirdShare",
+                }),
+                ("How a cadence is evaded", new[]
+                {
+                    "EvadedByTheRisingVoiceWeight", "EvadedByTheLowerVoiceRestingWeight",
+                    "EvadedByTheLowerVoiceSteppingUpWeight", "EvadedByStrikingAgainWeight",
+                }),
+                ("The inner voices at a cadence", new[]
+                {
+                    "InnerVoiceClosesOnTheGoalWeight", "InnerVoiceClosesOnTheFifthWeight", "InnerVoiceClosesOnTheThirdWeight",
+                    "InnerVoiceStepsDownUnderTheSuspensionShare", "HigherInnerVoiceStepsDownShare",
+                    "InnerStepComesDownFromTheFourthShare", "ThirdBesideTheInnerStepShare",
                 }),
                 ("Degrees and spacing", new[]
                 {
@@ -111,7 +123,6 @@ namespace Zylafaun.Services.Styles
                     "FullCadenceShareOnTheFinal", "FullCadenceShareOnTheFifth", "FullCadenceShareOnOtherDegrees",
                     "RisingVoiceClosesInItsOwnRange", "LowestVoiceHoldsUnderTheSuspension",
                     "LowestVoiceStepsDownUnderTheSuspensionShare",
-                    "InnerVoiceStepsDownUnderTheSuspensionShare",
                 }),
                 ("Cadence formulas", new[]
                 {
@@ -267,6 +278,7 @@ namespace Zylafaun.Services.Styles
                 {
                     "PeakUniqueShare", "PeakMedianPosition", "PeakLeftByStepShare", "PeakDepartureStepPreference",
                     "PeakRetouchPrice", "TopVoiceCeilingStrength", "TopVoiceCeilingOnceShare", "TopCeilingRetouchPrice",
+                    "PeakPositionShares", "HighestPhraseFirstShares", "HighestPhraseLastShares",
                 }),
                 ("Steps, skips and leaps", new[]
                 {
@@ -282,8 +294,11 @@ namespace Zylafaun.Services.Styles
             {
                 ("The texture as measured", new[]
                 {
-                    "StrictBlockTimeShare", "TolerantBlockTimeShare", "BlockMedianQuarters", "FullEnsembleTimeShare",
-                    "SubsetRotationShare", "OpeningFirstTriadQuarters",
+                    "StrictBlockTimeShare", "TolerantBlockTimeShare", "BlockMedianQuarters", "OpeningFirstTriadQuarters",
+                }),
+                ("Rests at the joins between phrases", new[]
+                {
+                    "FullEnsembleTimeShare", "SubsetRotationShare", "RestIntoTheNextPhraseGivenNotes",
                 }),
                 ("Chordal blocks", new[]
                 {
@@ -293,6 +308,60 @@ namespace Zylafaun.Services.Styles
                 {
                     "WrittenVoicesHoldThroughChantNotes", "ChantSoundsUnderNoteByNote",
                     "OuterVoicesFoundTogetherUnderNoteByNote", "WrittenVoicesLengthenedByUnderNoteByNote",
+                }),
+            },
+            ["ImitationProfile"] = new[]
+            {
+                ("The entries of a point", new[]
+                {
+                    "EntryLagWeights", "EntryOctaveWeight", "EntryFourthWeight", "EntryFifthWeight",
+                    "VoicesStatingWeights", "RestBeforeEntryWeights",
+                }),
+                ("The subject", new[]
+                {
+                    "HeadRhythmWeights",
+                }),
+                ("The opening", new[]
+                {
+                    "PairedOpeningShare",
+                }),
+                ("Measured, not read yet", new[]
+                {
+                    "ImitativeEntryShare", "RhythmPreservationShare", "OpensImitativelyShare",
+                }),
+            },
+            ["VoiceRangeProfile"] = new[]
+            {
+                ("The lowest and the highest note of the style", new[]
+                {
+                    "LowestNote", "HighestNote",
+                }),
+                ("The tenor's place", new[]
+                {
+                    "TenorMedianLowestNote", "TenorLowestNoteOctaveFrom",
+                }),
+                ("Each voice against the final of the mode", new[]
+                {
+                    "RangesByMode",
+                }),
+                ("Each voice against the tenor", new[]
+                {
+                    "LowestNoteAgainstTheTenors", "MiddleAgainstTheTenorsHalfSemitones",
+                }),
+                ("From a voice's lowest note to its highest", new[]
+                {
+                    "Spans",
+                }),
+            },
+            ["FormProfile"] = new[]
+            {
+                ("The points of imitation", new[]
+                {
+                    "PointLengthWeights", "ElisionRate", "RepeatRateByTercile", "RepeatRecentWindow",
+                }),
+                ("Runs handed from voice to voice", new[]
+                {
+                    "HandedChainsPer100Semibreves", "ChainSegmentWeights", "FirstPointRunRateScale", "LastPointRunRateScale",
                 }),
             },
         };

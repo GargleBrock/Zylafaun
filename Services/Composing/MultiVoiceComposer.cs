@@ -152,7 +152,13 @@ namespace Zylafaun.Services.Composing
             CadenceProfile? cadenceProfile = null,
             // Ruling C201 (2026-12-23): the style's imitation profile, read for the share of
             // pieces that open in two pairs. Null, or a share of 0 = none.
+            // Ruling C202: and for the figures its points of imitation are planned from.
             ImitationProfile? imitationProfile = null,
+            // Ruling C202 (2026-12-24): the ranges of the voices in the style, and how a piece
+            // composed from its own plan is laid out. Null = Palestrina's, which every style
+            // without a profile of its own reads, as before the ruling.
+            VoiceRangeProfile? voiceRangeProfile = null,
+            FormProfile? formProfile = null,
             // Ruling C156 fourth amendment (2026-11-25): the style's texture profile,
             // whose switch "Chordal blocks planned" turns the experimental chordal
             // blocks on. Null, or the switch off = no blocks; composes as before.
@@ -283,6 +289,7 @@ namespace Zylafaun.Services.Composing
             // experiments (the suspension at the Phrygian close; suspension cadences on
             // other degrees), both off as shipped; null = no profile, nothing changes.
             var cadenceExperiments = cadenceProfile?.ExperimentSwitches();
+            var ranges = voiceRangeProfile ?? PalestrinaCorpusProfiles.VoiceRanges;
 
             var cfEvents = ReadCfEvents(cfAsset);
             if (displaced)
@@ -339,7 +346,7 @@ namespace Zylafaun.Services.Composing
                             .Any(s => realization.SpeciesFor(false, s) == SpeciesLevel.Florid);
                     if (anyFlorid)
                     {
-                        int shift = CantusFirmusOctaveShift(cfEvents, mode, aboveCount, belowCount, out string why);
+                        int shift = CantusFirmusOctaveShift(cfEvents, mode, aboveCount, belowCount, out string why, ranges);
                         if (shift != 0)
                         {
                             cfEvents = cfEvents.Select(e => e with { Pitch = e.Pitch + shift }).ToList();
@@ -511,7 +518,9 @@ namespace Zylafaun.Services.Composing
                         ?? (cadenceProfile is { } endings
                             ? Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault
                                 with { LastPointOnFinalRate = endings.LastPointOnFinalRate, Cadence = endings }
-                            : Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault);
+                            : Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault)
+                        // Ruling C202: the points' lengths and the rest of the layout, the style's.
+                        with { Form = formProfile, Imitation = imitationProfile };
                     int subjectTones = Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SubjectToneCount;
                     Generators.Counterpoint.Form.FormPlan? PlanPoints(int count) =>
                         Generators.Counterpoint.Form.FormPlanner.Plan(
@@ -702,11 +711,11 @@ namespace Zylafaun.Services.Composing
                 if (PartWindows != PartWindowKind.Standing && composedCantus)
                 {
                     string partMode = CorpusModeName(mode);
-                    int partFinal = PartFinal(mode);
+                    int partFinal = PartFinal(mode, ranges);
                     var partDraw = IsDrawn(PartWindows)
                         ? new Random(unchecked((int)(baseSeed ^ (baseSeed >> 32)) ^ 0x2C62))
                         : null;
-                    var drawnTenor = partDraw is null ? default : DrawTenorCompass(partMode, partFinal, partDraw, PartWindows);
+                    var drawnTenor = partDraw is null ? default : DrawTenorCompass(partMode, partFinal, partDraw, PartWindows, ranges);
                     // C62 eighth amendment: each drawn window's edges on
                     // pitches of the mode, the tenor's before the others are
                     // drawn against its lowest note.
@@ -738,10 +747,10 @@ namespace Zylafaun.Services.Composing
                         Ambitus DrawOne()
                         {
                             var drawn = partDraw is null
-                                ? PartWindow(partMode, position, partFinal, PartWindows)
-                                : soundingChantIsTenor && MiddleAgainstTenorHalfSemitones.ContainsKey(position)
-                                    ? MiddlePlacedWindow(position, drawnTenor, partDraw)
-                                : DrawnPartWindow(position, drawnTenor, partDraw, PartWindows);
+                                ? PartWindow(partMode, position, partFinal, PartWindows, ranges)
+                                : soundingChantIsTenor && FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position) is not null
+                                    ? MiddlePlacedWindow(position, drawnTenor, partDraw, ranges)
+                                : DrawnPartWindow(position, drawnTenor, partDraw, PartWindows, ranges);
                             if (partDraw is not null && PartWindowEdgesOnMode && position != PartPosition.Tenor)
                             {
                                 var (low, high) = EdgesOnMode((drawn.Lowest, drawn.Highest), mode, partDraw);
@@ -749,10 +758,10 @@ namespace Zylafaun.Services.Composing
                             }
                             return drawn;
                         }
-                        // C183: no drawn range reaches under Palestrina's lowest note or
-                        // above his highest.
+                        // C183: no drawn range reaches under the lowest note of the style's
+                        // music or above its highest.
                         var window = partDraw is null || position == PartPosition.Tenor
-                            ? DrawOne() : WithinCorpusLimits(DrawOne, mode);
+                            ? DrawOne() : WithinTheStylesLimits(DrawOne, mode, ranges);
                         freeSlots[s] = freeSlots[s] with { Window = window };
                     }
                     if (partDraw is not null)
@@ -801,11 +810,11 @@ namespace Zylafaun.Services.Composing
                 else if (PartWindows != PartWindowKind.Standing && chantAsGiven && !ProbeGivenChantPartWindowsOff)
                 {
                     string partMode = CorpusModeName(mode);
-                    int partFinal = PartFinal(mode);
+                    int partFinal = PartFinal(mode, ranges);
                     var partDraw = IsDrawn(PartWindows)
                         ? new Random(unchecked((int)(baseSeed ^ (baseSeed >> 32)) ^ 0x2C62))
                         : null;
-                    var drawnTenor = partDraw is null ? default : DrawTenorCompass(partMode, partFinal, partDraw, PartWindows);
+                    var drawnTenor = partDraw is null ? default : DrawTenorCompass(partMode, partFinal, partDraw, PartWindows, ranges);
                     if (partDraw is not null && PartWindowEdgesOnMode)
                         drawnTenor = EdgesOnMode(drawnTenor, mode, partDraw);
                     var places = new List<(bool Above, int StackIndex)> { (true, 0) };
@@ -824,14 +833,14 @@ namespace Zylafaun.Services.Composing
                         Ambitus DrawOne()
                         {
                             var drawn = partDraw is null
-                                ? PartWindow(partMode, position, partFinal, PartWindows)
+                                ? PartWindow(partMode, position, partFinal, PartWindows, ranges)
                                 : chantIsTenor && ProbeGivenChantPlacement == "edges"
-                                    ? DrawnPartWindow(position, drawnTenor, partDraw, PartWindowKind.Drawn)
+                                    ? DrawnPartWindow(position, drawnTenor, partDraw, PartWindowKind.Drawn, ranges)
                                 // C120 second amendment: each part's range centred against
                                 // the chant's, at Palestrina's distances from his tenor.
-                                : chantIsTenor && ProbeGivenChantPlacement != "lowest" && MiddleAgainstTenorHalfSemitones.ContainsKey(position)
-                                    ? MiddlePlacedWindow(position, drawnTenor, partDraw)
-                                : DrawnPartWindow(position, drawnTenor, partDraw, PartWindows);
+                                : chantIsTenor && ProbeGivenChantPlacement != "lowest" && FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position) is not null
+                                    ? MiddlePlacedWindow(position, drawnTenor, partDraw, ranges)
+                                : DrawnPartWindow(position, drawnTenor, partDraw, PartWindows, ranges);
                             if (partDraw is not null && PartWindowEdgesOnMode && position != PartPosition.Tenor)
                             {
                                 var (low, high) = EdgesOnMode((drawn.Lowest, drawn.Highest), mode, partDraw);
@@ -839,10 +848,10 @@ namespace Zylafaun.Services.Composing
                             }
                             return drawn;
                         }
-                        // C183: no drawn range reaches under Palestrina's lowest note or
-                        // above his highest.
+                        // C183: no drawn range reaches under the lowest note of the style's
+                        // music or above its highest.
                         var window = partDraw is null || position == PartPosition.Tenor
-                            ? DrawOne() : WithinCorpusLimits(DrawOne, mode);
+                            ? DrawOne() : WithinTheStylesLimits(DrawOne, mode, ranges);
                         freeSlots[s] = freeSlots[s] with { Window = window };
                     }
                     // Ruling C120 (2026-11-06): with each voice in its part's
@@ -1109,11 +1118,11 @@ namespace Zylafaun.Services.Composing
                             var cad = Generators.Counterpoint.Cadences.CadencePlanner.Plan(
                                 c, ph, fitSlots, mode, fitSettings.Cadence, baseSeed, cantusSounds: fitSounds,
                                 lastSonorityMajorThirdShare: lastSonorityMajorThirdShare, lastBassWays: lastBassWays,
-                                lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, fullStopPhrases: FullStopsOf(c, ph));
+                                lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, style: cadenceProfile, lowestNoteOfTheStyle: ranges.LowestNote, fullStopPhrases: FullStopsOf(c, ph));
                             var imi = Generators.Counterpoint.Imitation.ImitationPlanner.Plan(
                                 c, ph, fitSlots, mode, fitSettings.Imitation, baseSeed,
                                 cantusSounds: fitSounds, cantusVoice: fitRole,
-                                cadencePlans: cad, pointLayout: fitLayout, cantusSideFree: cantusSideFree);
+                                cadencePlans: cad, pointLayout: fitLayout, cantusSideFree: cantusSideFree, style: imitationProfile);
                             var rel = Generators.Counterpoint.Imitation.InteriorCadenceRelease.Release(
                                 cad, imi, c, ph, fitLayout, fitSlots.Count, out _, out _);
                             return (rel, imi);
@@ -1334,7 +1343,7 @@ namespace Zylafaun.Services.Composing
                             Generators.Counterpoint.CounterpointPlanSettings.Current.Cadence,
                             drawSeed, cantusSounds: !composedCantus,
                             lastSonorityMajorThirdShare: lastSonorityMajorThirdShare, lastBassWays: lastBassWays,
-                                lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, fullStopPhrases: FullStopsOf(workingCf, phraseTuples))
+                                lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, style: cadenceProfile, lowestNoteOfTheStyle: ranges.LowestNote, fullStopPhrases: FullStopsOf(workingCf, phraseTuples))
                         : null;
                     // C201: the opening's cadence stands already, in the first section's place.
                     if (opening is not null && cadencePlans is not null) cadencePlans = opening.Cadences(cadencePlans);
@@ -1372,7 +1381,7 @@ namespace Zylafaun.Services.Composing
                                 cadenceOptions with { SuspensionsAtFullGrades = false },
                                 drawSeed, cantusSounds: !composedCantus,
                                 lastSonorityMajorThirdShare: lastSonorityMajorThirdShare, lastBassWays: lastBassWays,
-                                lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, fullStopPhrases: FullStopsOf(workingCf, phraseTuples));
+                                lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, style: cadenceProfile, lowestNoteOfTheStyle: ranges.LowestNote, fullStopPhrases: FullStopsOf(workingCf, phraseTuples));
                             cadencePlans = Generators.Counterpoint.Cadences.CadencePlanner
                                 .FitSuspensionsToSoundingVoices(cadencePlans, plainPlans, workingCf,
                                     standingNotes, out int suspensionsKept, out int suspensionsDropped);
@@ -1415,7 +1424,8 @@ namespace Zylafaun.Services.Composing
                             // C72: at an elided boundary the eliding voice
                             // must avoid the previous cadence plan's roles.
                             cadencePlans: cadencePlans,
-                            pointLayout: pointLayout, cantusSideFree: cantusSideFree)
+                            pointLayout: pointLayout, cantusSideFree: cantusSideFree,
+                            style: imitationProfile)
                         : null;
                     // Ruling C169 first amendment (2026-12-05, his "the use of blocks should be
                     // at the discretion of the user"): where he chose a chordal block at a phrase
@@ -1464,11 +1474,11 @@ namespace Zylafaun.Services.Composing
                                     var cad = Generators.Counterpoint.Cadences.CadencePlanner.Plan(
                                         c, ph, probeSlots, mode, probeSettings.Cadence, drawSeed, cantusSounds: probeSounds,
                                         lastSonorityMajorThirdShare: lastSonorityMajorThirdShare, lastBassWays: lastBassWays,
-                                lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, fullStopPhrases: FullStopsOf(c, ph));
+                                lastCloseProcedure: lastCloseProcedure, lastThirdVoice: lastThirdVoice, experiments: cadenceExperiments, style: cadenceProfile, lowestNoteOfTheStyle: ranges.LowestNote, fullStopPhrases: FullStopsOf(c, ph));
                                     var imi = Generators.Counterpoint.Imitation.ImitationPlanner.Plan(
                                         c, ph, probeSlots, mode, probeSettings.Imitation, drawSeed,
                                         cantusSounds: probeSounds, cantusVoice: probeRole,
-                                        cadencePlans: cad, pointLayout: probeLayout, cantusSideFree: cantusSideFree);
+                                        cadencePlans: cad, pointLayout: probeLayout, cantusSideFree: cantusSideFree, style: imitationProfile);
                                     var rel = Generators.Counterpoint.Imitation.InteriorCadenceRelease.Release(
                                         cad, imi, c, ph, probeLayout, probeSlots.Count, out _, out _);
                                     return (rel, imi);
@@ -1689,8 +1699,8 @@ namespace Zylafaun.Services.Composing
                     // over the options (unchanged under the first technique).
                     var seamOptions = ByLengthPitchTogetherWriting.SeamOptionsOver(
                         ProbeSeamOptions
-                            // Ruling C156: the evasion share is the style's.
-                            ?? Generators.Counterpoint.Texture.SeamPlannerOptions.PracticeDefault with { Cadence = cadenceProfile });
+                            // Rulings C156 and C202: the evasions and the rests are the style's.
+                            ?? Generators.Counterpoint.Texture.SeamPlannerOptions.Of(textureProfile, cadenceProfile));
                     var seamPlans = realization is not null && !seamPlansDropped
                         ? Generators.Counterpoint.Texture.SeamPlanner.Plan(
                             workingCf, phraseTuples, freeSlots,
@@ -1727,7 +1737,7 @@ namespace Zylafaun.Services.Composing
                         var withTritones = Generators.Counterpoint.Cadences.CadencePlanner.PlanLeadingNoteTritones(
                             cadencePlans, workingCf, freeSlots, mode, leadingNoteTritoneShare, drawSeed,
                             cantusSounds: !composedCantus, phraseCount: phraseTuples.Count, evadedPhrases: evaded,
-                            busySlotsByPhrase: singingThroughWithASubject);
+                            busySlotsByPhrase: singingThroughWithASubject, style: cadenceProfile);
                         if (!ReferenceEquals(withTritones, cadencePlans))
                         {
                             cadencePlans = withTritones;
@@ -4062,95 +4072,49 @@ namespace Zylafaun.Services.Composing
         /// <summary>The corpus's voice positions (PALESTRINA_ANALYSIS.md §21).</summary>
         internal enum PartPosition { OuterTop, InternalAbove, Tenor, InternalBelow, OuterBottom }
 
-        /// <summary>PALESTRINA_ANALYSIS.md §21d: each position's lowest and
-        /// highest note against the final, by mode, in semitones — the
-        /// medians, then the lowest note's 10th percentile and the highest
-        /// note's 90th. "Internal below the tenor" rests on 10 to 54
-        /// movements per mode.</summary>
-        private static readonly Dictionary<(string Mode, PartPosition Position), (int Low, int High, int LowP10, int HighP90)>
-            FinalRelativeCompass = new()
-            {
-                [("Dorian", PartPosition.OuterTop)] = (10, 24, 5, 29),
-                [("Dorian", PartPosition.InternalAbove)] = (3, 17, -2, 22),
-                [("Dorian", PartPosition.Tenor)] = (0, 14, -2, 19),
-                [("Dorian", PartPosition.InternalBelow)] = (-7, 7, -9, 7),
-                [("Dorian", PartPosition.OuterBottom)] = (-7, 7, -9, 14),
-                [("Mixolydian", PartPosition.OuterTop)] = (12, 24, 5, 31),
-                [("Mixolydian", PartPosition.InternalAbove)] = (4, 17, 0, 24),
-                [("Mixolydian", PartPosition.Tenor)] = (0, 14, -2, 21),
-                [("Mixolydian", PartPosition.InternalBelow)] = (-4, 9, -7, 14),
-                [("Mixolydian", PartPosition.OuterBottom)] = (-7, 7, -8, 14),
-                [("Aeolian", PartPosition.OuterTop)] = (10, 22, 3, 29),
-                [("Aeolian", PartPosition.InternalAbove)] = (3, 15, -2, 24),
-                [("Aeolian", PartPosition.Tenor)] = (0, 12, -9, 19),
-                [("Aeolian", PartPosition.InternalBelow)] = (3, 16, -5, 19),
-                [("Aeolian", PartPosition.OuterBottom)] = (-4, 10, -9, 15),
-                [("Lydian", PartPosition.OuterTop)] = (12, 26, 7, 33),
-                [("Lydian", PartPosition.InternalAbove)] = (7, 19, 0, 26),
-                [("Lydian", PartPosition.Tenor)] = (0, 16, 0, 21),
-                [("Lydian", PartPosition.InternalBelow)] = (-6, 9, -7, 16),
-                [("Lydian", PartPosition.OuterBottom)] = (-7, 9, -8, 16),
-                [("Phrygian", PartPosition.OuterTop)] = (10, 20, 7, 22),
-                [("Phrygian", PartPosition.InternalAbove)] = (3, 15, -2, 17),
-                [("Phrygian", PartPosition.Tenor)] = (-2, 12, -4, 13),
-                [("Phrygian", PartPosition.InternalBelow)] = (5, 20, -9, 20),
-                [("Phrygian", PartPosition.OuterBottom)] = (-7, 5, -9, 8),
-                [("Ionian", PartPosition.OuterTop)] = (16, 31, 7, 31),
-                [("Ionian", PartPosition.InternalAbove)] = (7, 24, 5, 28),
-                [("Ionian", PartPosition.Tenor)] = (5, 21, -5, 21),
-                [("Ionian", PartPosition.InternalBelow)] = (0, 14, 0, 14),
-                [("Ionian", PartPosition.OuterBottom)] = (0, 12, -3, 14),
-            };
+        // Ruling C202 (2026-12-24): the ranges are the STYLE's (VoiceRangeProfile, where
+        // Palestrina's figures stand with their sources). The two tables below are his and
+        // are read by test switches only (PartWindowKind.Drawn, DrawnEdgesSeparately).
 
-        /// <summary>PALESTRINA_ANALYSIS.md §21d, the tenor's row by mode: its
-        /// lowest note against the final at the 10th, 50th and 90th percentile
-        /// of the movements, then its highest note's.</summary>
-        private static readonly Dictionary<string, (int LowP10, int LowMed, int LowP90, int HighP10, int HighMed, int HighP90)>
-            TenorAgainstFinal = new()
-            {
-                ["Dorian"] = (-2, 0, 7, 10, 14, 19),
-                ["Mixolydian"] = (-2, 0, 5, 9, 14, 21),
-                ["Aeolian"] = (-9, 0, 7, 5, 12, 19),
-                ["Lydian"] = (0, 0, 7, 12, 16, 21),
-                ["Phrygian"] = (-4, -2, 1, 8, 12, 13),
-                ["Ionian"] = (-5, 5, 7, 9, 21, 21),
-            };
-
-        /// <summary>PALESTRINA_ANALYSIS.md §21a: each position's lowest note
-        /// against the tenor's lowest, and its highest against the tenor's
-        /// highest, at the 10th, 20th … 90th percentile of the movements,
-        /// pooled over the modes.</summary>
-        private static readonly Dictionary<PartPosition, (int[] Low, int[] High)>
-            AgainstTenorDeciles = new()
-            {
-                [PartPosition.OuterTop] = (
-                    new[] { 7, 9, 10, 11, 12, 12, 12, 12, 14 },
-                    new[] { 7, 8, 10, 10, 10, 10, 10, 12, 12 }),
-                [PartPosition.InternalAbove] = (
-                    new[] { 0, 0, 2, 2, 3, 5, 5, 7, 9 },
-                    new[] { 0, 0, 2, 3, 3, 4, 5, 5, 8 }),
-                [PartPosition.InternalBelow] = (
-                    new[] { -8, -7, -7, -7, -6, -5, -4, -2, -2 },
-                    new[] { -7, -7, -7, -7, -5, -5, -5, -4, -3 }),
-                [PartPosition.OuterBottom] = (
-                    new[] { -9, -7, -7, -7, -7, -7, -6, -5, -5 },
-                    new[] { -9, -7, -7, -7, -7, -6, -5, -5, -4 }),
-            };
-
-        /// <summary>Each position's span (highest note − lowest) over a
-        /// movement at the 10th, 20th … 90th percentile, pooled over the
-        /// modes, from the corpus's per-voice table
-        /// (Tools/PalestrinaCorpus/Results/ambitus.csv; the tenor = the
-        /// voices the source names Tenor, 1,950; the internal voices on
-        /// either side of it share one row, 1,868).</summary>
-        private static readonly Dictionary<PartPosition, int[]> SpanDeciles = new()
+        /// <summary>§21d: his tenor's highest note against the final at the 10th percentile,
+        /// by mode. Read by a test switch only.</summary>
+        private static readonly Dictionary<string, int> ProbeTenorHighestAt10th = new()
         {
-            [PartPosition.OuterTop] = new[] { 10, 12, 12, 12, 12, 14, 14, 14, 15 },
-            [PartPosition.InternalAbove] = new[] { 10, 12, 12, 13, 14, 14, 15, 16, 17 },
-            [PartPosition.Tenor] = new[] { 10, 12, 13, 14, 14, 14, 15, 16, 16 },
-            [PartPosition.InternalBelow] = new[] { 10, 12, 12, 13, 14, 14, 15, 16, 17 },
-            [PartPosition.OuterBottom] = new[] { 12, 12, 14, 14, 14, 15, 15, 16, 17 },
+            ["Dorian"] = 10, ["Mixolydian"] = 9, ["Aeolian"] = 5, ["Lydian"] = 12, ["Phrygian"] = 8, ["Ionian"] = 9,
         };
+
+        /// <summary>§21a: each position's highest note against the tenor's highest, at the
+        /// 10th, 20th … 90th percentile. Read by a test switch only.</summary>
+        private static readonly Dictionary<PartPosition, int[]> ProbeHighestAgainstTenorDeciles = new()
+        {
+            [PartPosition.OuterTop] = new[] { 7, 8, 10, 10, 10, 10, 10, 12, 12 },
+            [PartPosition.InternalAbove] = new[] { 0, 0, 2, 3, 3, 4, 5, 5, 8 },
+            [PartPosition.InternalBelow] = new[] { -7, -7, -7, -7, -5, -5, -5, -4, -3 },
+            [PartPosition.OuterBottom] = new[] { -9, -7, -7, -7, -7, -6, -5, -5, -4 },
+        };
+
+        /// <summary>One part's nine figures in a style's table; null where the table holds
+        /// none for it.</summary>
+        private static IReadOnlyList<int>? FiguresOf(FiguresByPart table, PartPosition position) => position switch
+        {
+            PartPosition.OuterTop => table.HighestVoice,
+            PartPosition.InternalAbove => table.InnerVoiceAboveTheTenor,
+            PartPosition.Tenor => table.Tenor,
+            PartPosition.InternalBelow => table.InnerVoiceBelowTheTenor,
+            _ => table.LowestVoice,
+        };
+
+        /// <summary>One part's range in the named mode; null where the style's table holds no
+        /// line for the mode.</summary>
+        private static PartRange? RangeOf(VoiceRangeProfile ranges, string corpusMode, PartPosition position) =>
+            ranges.RangesOf(corpusMode) is not { } line ? null : position switch
+            {
+                PartPosition.OuterTop => line.HighestVoice,
+                PartPosition.InternalAbove => line.InnerVoiceAboveTheTenor,
+                PartPosition.Tenor => line.Tenor,
+                PartPosition.InternalBelow => line.InnerVoiceBelowTheTenor,
+                _ => line.LowestVoice,
+            };
 
         /// <summary>Each voice's corpus position from its place in the
         /// texture (RULINGS C62 seventh amendment), the voices given as their
@@ -4193,70 +4157,63 @@ namespace Zylafaun.Services.Composing
         /// linear through the median. Drawn (C62 fourth amendment (a)): one
         /// rank shared by the lowest and highest note. DrawnEdgesSeparately:
         /// a rank for each. DrawnLowestThenSpan: the lowest note's rank, then
-        /// the span from <see cref="SpanDeciles"/>.</summary>
+        /// the span from the style's spans. Null <paramref name="style"/> = Palestrina's.</summary>
         internal static (int Low, int High) DrawTenorCompass(
-            string corpusMode, int final, Random draw, PartWindowKind kind = PartWindowKind.Drawn)
+            string corpusMode, int final, Random draw, PartWindowKind kind = PartWindowKind.Drawn, VoiceRangeProfile? style = null)
         {
-            var t = TenorAgainstFinal[corpusMode];
+            var ranges = style ?? PalestrinaCorpusProfiles.VoiceRanges;
+            var line = ranges.RangesOf(corpusMode) ?? throw new KeyNotFoundException($"The style's ranges hold no line for {corpusMode}.");
+            var t = line.Tenor;
             double lowRank = draw.NextDouble();
-            int low = final + ThroughMedian(t.LowP10, t.LowMed, t.LowP90, lowRank);
+            int low = final + ThroughMedian(t.LowestNoteAt10th, t.LowestNote, line.TenorLowestNoteAt90th, lowRank);
             // Ruling C183 (2026-12-12): the final stood in one octave for the mode, so
             // a lowest note drawn far from the median came out where his tenor never
             // sings (Ionian down to G2, Aeolian up to E4). His table states the lowest
             // note against the final in whichever octave of it lies nearest, so the
             // drawn note is moved by whole octaves into the octave his tenor's lowest
-            // note keeps, and the compass with it.
+            // note keeps (C3 to B3), and the compass with it.
             int octaves = 0;
             if (!ProbePartRangesAsBefore)
             {
-                while (low + octaves < TenorLowestNoteOctaveFrom) octaves += 12;
-                while (low + octaves >= TenorLowestNoteOctaveFrom + 12) octaves -= 12;
+                while (low + octaves < ranges.TenorLowestNoteOctaveFrom) octaves += 12;
+                while (low + octaves >= ranges.TenorLowestNoteOctaveFrom + 12) octaves -= 12;
             }
             low += octaves;
             int high = kind switch
             {
-                PartWindowKind.DrawnLowestThenSpan => low + BetweenDeciles(SpanDeciles[PartPosition.Tenor], draw.NextDouble()),
-                PartWindowKind.DrawnEdgesSeparately => final + octaves + ThroughMedian(t.HighP10, t.HighMed, t.HighP90, draw.NextDouble()),
-                _ => final + octaves + ThroughMedian(t.HighP10, t.HighMed, t.HighP90, lowRank),
+                PartWindowKind.DrawnLowestThenSpan => low + BetweenDeciles(ranges.Spans.Tenor!, draw.NextDouble()),
+                PartWindowKind.DrawnEdgesSeparately => final + octaves + ThroughMedian(ProbeTenorHighestAt10th[corpusMode], t.HighestNote, t.HighestNoteAt90th, draw.NextDouble()),
+                _ => final + octaves + ThroughMedian(ProbeTenorHighestAt10th[corpusMode], t.HighestNote, t.HighestNoteAt90th, lowRank),
             };
             return (Math.Min(low, high), Math.Max(low, high));
         }
-
-        /// <summary>Ruling C183: the lowest and the highest note of Palestrina's music
-        /// (the 1,319 movements of the corpus as written: none goes under E2, one of
-        /// them above G5). No drawn range of a voice reaches outside them.</summary>
-        internal const int CorpusLowestMidi = Generators.Counterpoint.Cadences.PalestrinaCompass.LowestMidi,
-            CorpusHighestMidi = Generators.Counterpoint.Cadences.PalestrinaCompass.HighestMidi;
-
-        /// <summary>Ruling C183: the octave his tenor's lowest note keeps, C3 to B3 (the
-        /// voice second from the bottom of his 499 four-voice movements: its lowest
-        /// note lies from 48 to 60 in 488 of the 493 with a mode named).</summary>
-        internal const int TenorLowestNoteOctaveFrom = 48;
 
         /// <summary>Test switch (ruling C183): true = the voices' ranges are drawn as before
         /// the ruling, the tenor's lowest note against the final in the mode's one octave and
         /// no range held inside Palestrina's lowest and highest note. Per thread.</summary>
         [ThreadStatic] internal static bool ProbePartRangesAsBefore;
 
-        /// <summary>Ruling C183: one voice's range drawn for a piece, held inside
-        /// Palestrina's lowest and highest note. A range that reaches outside them is
+        /// <summary>Ruling C183: one voice's range drawn for a piece, held inside the
+        /// lowest and the highest note of the style's music (Palestrina: E2 and G5). A range that reaches outside them is
         /// drawn again from the same stream (the first draw is the one made before the
         /// ruling, so a range that lay inside is unchanged); where twenty-four draws all
         /// reach outside (the tenor's own range, or a given melody's, lies too far to one
         /// side), the last range drawn is moved, keeping its width, by the fewest
         /// semitones that bring it inside, its edges onto pitches of the mode.</summary>
-        internal static Ambitus WithinCorpusLimits(Func<Ambitus> drawOne, ModeContext mode)
+        internal static Ambitus WithinTheStylesLimits(Func<Ambitus> drawOne, ModeContext mode, VoiceRangeProfile? style = null)
         {
+            var ranges = style ?? PalestrinaCorpusProfiles.VoiceRanges;
+            int lowest = ranges.LowestNote, highest = ranges.HighestNote;
             var window = drawOne();
             if (ProbePartRangesAsBefore) return window;
-            static bool Inside(Ambitus w) => w.Lowest >= CorpusLowestMidi && w.Highest <= CorpusHighestMidi;
+            bool Inside(Ambitus w) => w.Lowest >= lowest && w.Highest <= highest;
             for (int again = 0; again < 24 && !Inside(window); again++) window = drawOne();
             if (Inside(window)) return window;
-            int move = window.Lowest < CorpusLowestMidi
-                ? CorpusLowestMidi - window.Lowest : CorpusHighestMidi - window.Highest;
+            int move = window.Lowest < lowest
+                ? lowest - window.Lowest : highest - window.Highest;
             int low = OntoMode(window.Lowest + move, move > 0), high = OntoMode(window.Highest + move, move > 0);
-            if (low < CorpusLowestMidi) low = OntoMode(CorpusLowestMidi, true);
-            if (high > CorpusHighestMidi) high = OntoMode(CorpusHighestMidi, false);
+            if (low < lowest) low = OntoMode(lowest, true);
+            if (high > highest) high = OntoMode(highest, false);
             return high > low ? new Ambitus(low, high) : window;
 
             int OntoMode(int pitch, bool upward)
@@ -4274,19 +4231,19 @@ namespace Zylafaun.Services.Composing
         /// amendment (b)): its highest note shares that rank, against the
         /// tenor's highest. DrawnEdgesSeparately: the highest note draws a
         /// rank of its own. DrawnLowestThenSpan: the highest note is the
-        /// lowest plus a span drawn from <see cref="SpanDeciles"/>.</summary>
+        /// lowest plus a span drawn from the style's spans.</summary>
         internal static Ambitus DrawnPartWindow(
-            PartPosition position, (int Low, int High) tenor, Random draw, PartWindowKind kind = PartWindowKind.Drawn)
+            PartPosition position, (int Low, int High) tenor, Random draw, PartWindowKind kind = PartWindowKind.Drawn, VoiceRangeProfile? style = null)
         {
             if (position == PartPosition.Tenor) return new Ambitus(tenor.Low, tenor.High);
-            var d = AgainstTenorDeciles[position];
+            var ranges = style ?? PalestrinaCorpusProfiles.VoiceRanges;
             double lowRank = draw.NextDouble();
-            int low = tenor.Low + BetweenDeciles(d.Low, lowRank);
+            int low = tenor.Low + BetweenDeciles(FiguresOf(ranges.LowestNoteAgainstTheTenors, position)!, lowRank);
             int high = kind switch
             {
-                PartWindowKind.DrawnLowestThenSpan => low + BetweenDeciles(SpanDeciles[position], draw.NextDouble()),
-                PartWindowKind.DrawnEdgesSeparately => tenor.High + BetweenDeciles(d.High, draw.NextDouble()),
-                _ => tenor.High + BetweenDeciles(d.High, lowRank),
+                PartWindowKind.DrawnLowestThenSpan => low + BetweenDeciles(FiguresOf(ranges.Spans, position)!, draw.NextDouble()),
+                PartWindowKind.DrawnEdgesSeparately => tenor.High + BetweenDeciles(ProbeHighestAgainstTenorDeciles[position], draw.NextDouble()),
+                _ => tenor.High + BetweenDeciles(ProbeHighestAgainstTenorDeciles[position], lowRank),
             };
             return new Ambitus(Math.Min(low, high), Math.Max(low, high));
         }
@@ -4331,15 +4288,12 @@ namespace Zylafaun.Services.Composing
                 ? p10 + (median - p10) * (rank / 0.5)
                 : median + (p90 - median) * ((rank - 0.5) / 0.5), MidpointRounding.AwayFromZero);
 
-        private static int BetweenDeciles(int[] deciles, double rank)
+        private static int BetweenDeciles(IReadOnlyList<int> deciles, double rank)
         {
-            double x = rank * (deciles.Length - 1);
-            int i = Math.Min((int)x, deciles.Length - 2);
+            double x = rank * (deciles.Count - 1);
+            int i = Math.Min((int)x, deciles.Count - 2);
             return (int)Math.Round(deciles[i] + (deciles[i + 1] - deciles[i]) * (x - i), MidpointRounding.AwayFromZero);
         }
-
-        /// <summary>The corpus's tenor's median lowest note, F3 (§21a).</summary>
-        private const int CorpusTenorMedianLowestMidi = 53;
 
         /// <summary>The mode named as the corpus names it, from the final and
         /// the signature (the analysis tool's <c>CorpusModel.Mode</c>; F with
@@ -4409,7 +4363,7 @@ namespace Zylafaun.Services.Composing
         /// <summary>Probe (the measurement behind C120's second amendment): how each
         /// other part's window is placed against the given chant where the chant is
         /// the tenor. Null = production since that amendment, the window's MIDDLE
-        /// against the chant's middle (<see cref="MiddleAgainstTenorHalfSemitones"/>),
+        /// against the chant's middle (the style's MiddleAgainstTheTenorsHalfSemitones),
         /// the span from the part's spans (a part the table lacks, a voice inside
         /// below the tenor, keeps <see cref="PartWindows"/>' draw); "lowest" = the
         /// placement before it (<see cref="PartWindows"/>: the lowest note against
@@ -4418,24 +4372,12 @@ namespace Zylafaun.Services.Composing
         /// at one drawn rank (§21a's deciles).</summary>
         internal static string? ProbeGivenChantPlacement;
 
-        /// <summary>The middle of each part's range (lowest + highest, halved) against
-        /// the tenor's, in HALF semitones, at the 10th … 90th percentile: the 329
-        /// four-voice movements with one voice each named cant, calto, tenor and bass
-        /// (the Palestrina thread's ambitus.csv, read 2026-11-06 by the counterpoint
-        /// thread). No four-voice movement has a voice inside below the tenor.</summary>
-        private static readonly Dictionary<PartPosition, int[]> MiddleAgainstTenorHalfSemitones = new()
-        {
-            [PartPosition.OuterTop] = new[] { 15, 17, 18, 19, 20, 21, 22, 22, 24 },
-            [PartPosition.InternalAbove] = new[] { 3, 3, 5, 5, 6, 7, 8, 10, 10 },
-            [PartPosition.OuterBottom] = new[] { -16, -14, -14, -13, -12, -12, -11, -10, -9 },
-        };
-
         /// <summary>The "middle" placement (<see cref="ProbeGivenChantPlacement"/>).</summary>
-        private static Ambitus MiddlePlacedWindow(PartPosition position, (int Low, int High) tenor, Random draw)
+        private static Ambitus MiddlePlacedWindow(PartPosition position, (int Low, int High) tenor, Random draw, VoiceRangeProfile ranges)
         {
             double middle = (tenor.Low + tenor.High) / 2.0
-                + BetweenDeciles(MiddleAgainstTenorHalfSemitones[position], draw.NextDouble()) / 2.0;
-            int span = BetweenDeciles(SpanDeciles[position], draw.NextDouble());
+                + BetweenDeciles(FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position)!, draw.NextDouble()) / 2.0;
+            int span = BetweenDeciles(FiguresOf(ranges.Spans, position)!, draw.NextDouble());
             int low = (int)Math.Round(middle - span / 2.0, MidpointRounding.AwayFromZero);
             return new Ambitus(low, low + span);
         }
@@ -4452,29 +4394,30 @@ namespace Zylafaun.Services.Composing
         /// Zero where the mode has no §21d row. <paramref name="why"/> is the
         /// Inspector line.</summary>
         internal static int CantusFirmusOctaveShift(IReadOnlyList<VoiceEvent> chant, ModeContext mode,
-            int aboveCount, int belowCount, out string why)
+            int aboveCount, int belowCount, out string why, VoiceRangeProfile? style = null)
         {
+            var ranges = style ?? PalestrinaCorpusProfiles.VoiceRanges;
             int lo = chant.Min(e => e.Pitch), hi = chant.Max(e => e.Pitch);
             var places = new List<(bool Above, int StackIndex)> { (true, 0) };
             for (int s = 1; s <= aboveCount; s++) places.Add((true, s));
             for (int s = 1; s <= belowCount; s++) places.Add((false, s));
             var position = PartPositionsByPlace(places)[0];
             string partMode = CorpusModeName(mode);
-            if (!FinalRelativeCompass.TryGetValue((partMode, position), out var compass))
+            if (RangeOf(ranges, partMode, position) is not { } compass)
             {
                 why = $"C119 cantus firmus octave: no corpus compass for {partMode} {position}; "
                     + $"the chant stays at {Name(lo)}–{Name(hi)}.";
                 return 0;
             }
-            int partFinal = PartFinal(mode);
-            int targetLo = partFinal + compass.Low, targetHi = partFinal + compass.High;
+            int partFinal = PartFinal(mode, ranges);
+            int targetLo = partFinal + compass.LowestNote, targetHi = partFinal + compass.HighestNote;
             // The envelope: the part's lowest note at its 10th percentile, its
             // highest at its 90th — where the part goes at all. It breaks the ties
             // the median compass leaves (a plagal chant an octave around its final
             // overhangs an authentic compass equally in either octave; measured on
             // seed 2, A3–A4 against D3–E4, where the first build's tie-break chose
             // A2–A3 and stood the bass window on D2).
-            int envLo = partFinal + compass.LowP10, envHi = partFinal + compass.HighP90;
+            int envLo = partFinal + compass.LowestNoteAt10th, envHi = partFinal + compass.HighestNoteAt90th;
             int best = 0, bestOutside = int.MaxValue, bestEnvelope = int.MaxValue;
             double bestCentre = double.MaxValue;
             for (int k = -36; k <= 36; k += 12)
@@ -4520,14 +4463,15 @@ namespace Zylafaun.Services.Composing
             return openings.Count > 0 ? openings : null;
         }
 
-        internal static int PartFinal(ModeContext mode)
+        internal static int PartFinal(ModeContext mode, VoiceRangeProfile? style = null)
         {
-            int tenorLow = FinalRelativeCompass[(CorpusModeName(mode), PartPosition.Tenor)].Low;
+            var ranges = style ?? PalestrinaCorpusProfiles.VoiceRanges;
+            int tenorLow = RangeOf(ranges, CorpusModeName(mode), PartPosition.Tenor)!.LowestNote;
             int finalPc = ((mode.Finalis % 12) + 12) % 12;
             int best = finalPc, bestDistance = int.MaxValue;
             for (int f = finalPc; f < 128; f += 12)
             {
-                int distance = Math.Abs(f + tenorLow - CorpusTenorMedianLowestMidi);
+                int distance = Math.Abs(f + tenorLow - ranges.TenorMedianLowestNote);
                 if (distance < bestDistance) { best = f; bestDistance = distance; }
             }
             return best;
@@ -4535,15 +4479,19 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>One position's §21d row, for the probe's report.</summary>
         internal static (int Low, int High, int LowP10, int HighP90) FinalRelativeCompassOf(
-            string corpusMode, PartPosition position) => FinalRelativeCompass[(corpusMode, position)];
+            string corpusMode, PartPosition position)
+        {
+            var c = RangeOf(PalestrinaCorpusProfiles.VoiceRanges, corpusMode, position)!;
+            return (c.LowestNote, c.HighestNote, c.LowestNoteAt10th, c.HighestNoteAt90th);
+        }
 
         /// <summary>One part's window against the placed final.</summary>
-        internal static Ambitus PartWindow(string corpusMode, PartPosition position, int final, PartWindowKind kind)
+        internal static Ambitus PartWindow(string corpusMode, PartPosition position, int final, PartWindowKind kind, VoiceRangeProfile? style = null)
         {
-            var c = FinalRelativeCompass[(corpusMode, position)];
+            var c = RangeOf(style ?? PalestrinaCorpusProfiles.VoiceRanges, corpusMode, position)!;
             return kind == PartWindowKind.Envelope
-                ? new Ambitus(final + c.LowP10, final + c.HighP90)
-                : new Ambitus(final + c.Low, final + c.High);
+                ? new Ambitus(final + c.LowestNoteAt10th, final + c.HighestNoteAt90th)
+                : new Ambitus(final + c.LowestNote, final + c.HighestNote);
         }
 
         /// <summary>

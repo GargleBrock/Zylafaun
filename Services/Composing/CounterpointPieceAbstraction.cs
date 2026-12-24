@@ -280,7 +280,11 @@ namespace Zylafaun.Services.Composing
                     // C143: how the piece ends, from the style's cadence profile.
                     cadenceProfile: stylePreset?.CadenceProfile,
                     // C201: the share of pieces that open in two pairs.
+                    // C202: and the figures the points of imitation are planned from.
                     imitationProfile: stylePreset?.ImitationProfile,
+                    // C202: the ranges of the voices, and the piece's layout.
+                    voiceRangeProfile: stylePreset?.VoiceRangeProfile,
+                    formProfile: stylePreset?.FormProfile,
                     // C156 fourth amendment: the switch and values of the chordal blocks.
                     textureProfile: stylePreset?.TextureProfile,
                     realization: realization,

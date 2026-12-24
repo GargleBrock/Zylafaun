@@ -73,8 +73,9 @@ a piece".
 
 A section's bar says how many values it holds and how many you changed. The
 categories with sections are Rule weight settings, Melodic profile, Cadence
-profile, Sonority profile, Texture profile, Run profile and the writing
-technique. The small categories show their values directly.
+profile, Sonority profile, Texture profile, Imitation profile, Voice range
+profile, Form profile, Run profile and the writing technique. The small
+categories show their values directly.
 
 **The category in view.** Just above the scrolling list, under the style's
 name, one line in the highlight colour names the category of the values now at
@@ -87,11 +88,13 @@ The categories:
 - **Rule weight settings**: one number for each rule of the style's dissonance
   grammar, from 0 to 100.
 - **Melodic profile**, **Rhythm profile**, **Cadence profile**, **Sonority
-  profile**, **Texture profile**, **Imitation profile**, **Run profile**:
-  Palestrina only. These are the figures measured in his music and the prices
-  and shares fitted to them.
+  profile**, **Texture profile**, **Imitation profile**, **Voice range
+  profile**, **Form profile**, **Run profile**: Palestrina and Lassus. These are
+  the figures measured in their music and the prices and shares fitted to them.
+  Each of the two styles has its own values. Where a value of Lassus has not been
+  measured in his music yet, it holds Palestrina's figure.
 - **Florid profile**: Aquitanian polyphony and Notre Dame polyphony only.
-- **Writing technique: By length pitch together**: Palestrina only. The values
+- **Writing technique: By length pitch together**: Palestrina and Lassus. The values
   of that writing technique. Where a value differs from mode to mode it is
   shown as eight boxes, one for each mode, each with the mode's name at its
   left.
