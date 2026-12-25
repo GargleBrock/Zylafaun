@@ -1165,7 +1165,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // Unless the request asks for the C10-3 windowed negotiation, which
             // constructs the two outer voices together instead.
             JointVoiceSearchDeadEnd? failure = null;
-            bool outersBuilt = true;
+            bool outersBuilt = true, allBuilt = false;
             // C27 2a: the windowed negotiation (deployed by nothing since the
             // C10-12 amendment) predates figure decisions — an outer voice
             // whose figures are search state falls back to the linear
@@ -1196,6 +1196,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // Ruling C160 (an experiment on a switch): the same under the request's
                 // OuterVoicesFoundTogether, where the two outer voices write note by note.
                 outersBuilt = false;
+            }
+            else if (_movable is not null && outer.Count > 0 && _limits.MaxOuterBuildAttempts > 1)
+            {
+                // Ruling C203 first amendment: the voices go through the piece together, a few bars at a time.
+                var groups = outer.Select(v => new List<int> { v }).ToList();
+                if (inner.Count > 0) groups.Add(inner);
+                var (dead, standing) = RunGroupsGoingBack(groups, ref phaseIndex);
+                if (dead is null) allBuilt = true;
+                else if (dead.Cause is DeadEndCause.StepBudgetExhausted or DeadEndCause.TimeAllotmentDeclined) return Fail(dead, standing!);
+                else { failure = dead; outersBuilt = false; }
             }
             else
             foreach (int v in outer)
@@ -1247,7 +1257,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // Attempts 2…: interleaved outer rebuilds (C9-31) and the inner
             // phase, with automatic outer revision on inner failure (C9-30).
             bool relievedRetry = false;
-            for (int attempt = 1; ; attempt++)
+            for (int attempt = 1; !allBuilt; attempt++)
             {
                 if (!outersBuilt)
                 {
@@ -1283,6 +1293,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         foreach (var perPhrase in _entryAbandonWhy)
                             Array.Clear(perPhrase, 0, perPhrase.Length);
                     }
+                    StatementsAsPlanned();
                     relievedRetry = false;
                     _pinFailures.Clear(); _parallelOnlyWayArrivals.Clear(); _lineCloseGateFailures.Clear(); _requiredToneFailures.Clear();
                     _entryPinFailures.Clear();
@@ -1346,6 +1357,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         Array.Clear(perPhrase, 0, perPhrase.Length);
                     foreach (var perPhrase in _entryAbandonWhy)
                         Array.Clear(perPhrase, 0, perPhrase.Length);
+                    StatementsAsPlanned();
                     _pinFailures.Clear(); _parallelOnlyWayArrivals.Clear(); _lineCloseGateFailures.Clear(); _requiredToneFailures.Clear();
                     _entryPinFailures.Clear();
                     _jitterSalt = attempt + 1;
@@ -1386,6 +1398,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 }
             // Ruling C188 eleventh amendment: notes struck at a cadence's arrival that could be held over
             // it are held, in the finished music. What a continuation keeps is the music before this.
+            _req = _req with { ImitationPlans = PlansAsSung() };
             var keptBeforeHolding = _formulaPhrase is not null ? TryKeptVoices(EmitVoices()) : null;
             HoldNotesOverArrivals();
             var solved = EmitVoices();
@@ -1449,7 +1462,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // names the given note it stopped at when a stretch bound it.
             return new JointVoiceSearchSuccess(solved, BuildDiagnostics(),
                 KeptVoices: keptBeforeHolding ?? TryKeptVoices(solved),
-                WrittenUntilGivenIndex: _stopColumn < _columns.Length ? _req.WriteUntilGivenIndex : -1);
+                WrittenUntilGivenIndex: _stopColumn < _columns.Length ? _req.WriteUntilGivenIndex : -1,
+                ImitationPlans: _movable is null || _movable.All(m => m.At == 0) ? null : _req.ImitationPlans);
         }
 
         /// <summary>Test tap's memory (2026-12-14): the last report of the holding length for
@@ -1553,6 +1567,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             try
             {
                 if (_req is null || _columns is null || _committed is null) return null;
+                _req = _req with { ImitationPlans = PlansAsSung() };
                 return EmitVoices();
             }
             catch (Exception ex)
@@ -1909,9 +1924,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // delay; C107: the drawn rest just before it), and the Form B
             // leader's pre-statement tone groups in the phrase breath.
             _entryAbandoned = new bool[voiceCount][];
-            for (int v = 0; v < voiceCount; v++) _entryAbandoned[v] = new bool[_phraseCount];
+            int entryKeys = LayEntryKeys(voiceCount);   // C203 first amendment
+            for (int v = 0; v < voiceCount; v++) _entryAbandoned[v] = new bool[entryKeys];
             _entryAbandonWhy = new string?[voiceCount][];
-            for (int v = 0; v < voiceCount; v++) _entryAbandonWhy[v] = new string?[_phraseCount];
+            for (int v = 0; v < voiceCount; v++) _entryAbandonWhy[v] = new string?[entryKeys];
             _entryPinFailures.Clear();
             var removedGiven = new HashSet<int>?[voiceCount];
             var breathGroups = new List<IReadOnlyList<Imitation.BreathTone>>?[voiceCount];
@@ -2011,7 +2027,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         if (h < 0 || h >= cf.Count || s < 0 || s >= voiceCount) continue;
                         if (_req.FreeSlots[s].Species != SpeciesLevel.Florid) continue;
                         if (removedGiven[s]?.Contains(h) == true) continue;
-                        if (prescriptions[s]?.ContainsKey(h) == true) continue;
+                        // C203 first amendment: before a statement whose rest reaches back into
+                        // the cadence, the arrival's one note is left at its bar's middle.
+                        if (prescriptions[s]?.TryGetValue(h, out var held) == true
+                            && !(entry.RestReachesBeforeThePoint && held is GivenNoteRhythm.SingleNote or GivenNoteRhythm.TwoNotes)) continue;
                         (prescriptions[s] ??= new())[h] = GivenNoteRhythm.SingleNote;
                         var ends = _voiceGivenEnd[s] ??= Enumerable.Repeat(long.MaxValue, cf.Count).ToArray();
                         ends[h] = givenSpans[h].Start + givenSpans[h].Length / 2;
@@ -2855,7 +2874,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                                 long spanStart = spanEnd - _givenLengthChronons[pin.GivenIndex];
                                 // C109: a tone in a later phrase of its point
                                 // is abandoned under that phrase.
-                                int pinPhrase = Math.Max(point.Phrase, _phraseOfGiven[pin.GivenIndex]);
+                                // (C203 first amendment: under its statement's own number.)
+                                int pinPhrase = _req.SubjectNotesKeptClear ? _entryKeyOfGiven[entry.Slot][pin.GivenIndex]
+                                    : Math.Max(point.Phrase, _phraseOfGiven[pin.GivenIndex]);
                                 // C203: the subject's bars have a prescribed rhythm, so each
                                 // note's own time is known.
                                 if (_req.SubjectNotesKeptClear)
@@ -2863,7 +2884,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                                     var shape = entry.Shapes.Where(sh => sh.GivenIndex == pin.GivenIndex)
                                         .Select(sh => (GivenNoteRhythm?)sh.Shape).FirstOrDefault();
                                     long half = (spanEnd - spanStart) / 2;
-                                    if (shape == GivenNoteRhythm.TwoNotes)
+                                    // C205: a note held over the bar line, and one after it.
+                                    if (shape is { } holding && Imitation.ImitationPlanner.HoldsANote(holding))
+                                    {
+                                        if (Imitation.ImitationPlanner.TimeOf(pin,
+                                                bar => entry.Shapes.Where(sh => sh.GivenIndex == bar).Select(sh => (GivenNoteRhythm?)sh.Shape).FirstOrDefault(),
+                                                bar => bar >= 0 && bar < cf.Count ? (_givenEnd[bar] - _givenLengthChronons[bar], _givenLengthChronons[bar]) : null)
+                                            is (var itsStart, var itsEnd)) (spanStart, spanEnd) = (itsStart, itsEnd);
+                                    }
+                                    else if (shape == GivenNoteRhythm.TwoNotes)
                                         (spanStart, spanEnd) = pin.AttackOrdinal == 1 ? (spanStart + half, spanEnd) : (spanStart, spanEnd - half);
                                     else if (shape == GivenNoteRhythm.RestThenNote) spanStart += half;
                                     else if (shape is { } barShape && barShape != GivenNoteRhythm.SingleNote
@@ -2988,6 +3017,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     _futureCadencePinSpans[v] = pinLists[v].OrderBy(x => x.Item1).ToArray();
                 ReadSharpenedCadenceTones(cf);
             }
+            // ── Ruling C203 first amendment: the statements that may stand on another pitch ──
+            PrepareMovableStatements();
 
             // ── Ruling C75: the dissonant-duration caps, resolved once ──
             _dissCapChronons = _req.SonorityProfile is SonorityProfile capProfile
@@ -3568,6 +3599,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             public bool NoteModeFigure;
             public int NoteCrotchets;
             public NoteMarks Note;
+            // Ruling C203 first amendment: at a statement's first note, the statement, and the
+            // pitch it was laid on before this note chose.
+            public MovableStatement? Statement;
+            public int StatementStoodAt;
         }
 
         /// <summary>What placing a note of a chosen length wrote beyond its pitch: the
@@ -3653,6 +3688,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         private (JointVoiceSearchDeadEnd? Dead, PhaseState State) RunPhase(
             int phaseIndex, List<int> phaseVoices, bool priorComposed)
         {
+            // Ruling C203 first amendment: the statements these voices are to sing, fitted to the
+            // voices that stand now.
+            FitStatementsOf(phaseVoices);
             int n = _columns.Length;
             var st = new PhaseState
             {
@@ -4119,7 +4157,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 int col = st.Frontier.Min();
                 // Phase solved: every voice past the end — or past the stop
                 // column of a C124 stretch, where the phase ends the same way.
-                if (col >= n || col >= _stopColumn) break;
+                if (col >= n || col >= _stopColumn || col >= _windowStop) break;
 
                 Decision decision;
                 int local;
@@ -4252,6 +4290,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     // The failed record is not in the trail (a placed one is
                     // added there; a resumed one was popped): back to the pool.
                     ReturnDecision(decision);
+                    // Ruling C203 first amendment: a statement's note was refused too often, or no
+                    // note was found here too often: the voices go back.
+                    if (_goesBack && (_stuckAtAStatement || st.EmptyArrivals[local][col] >= EmptyArrivalsBeforeGoingBack))
+                    {
+                        _stuckAtAStatement = false;
+                        return (BuildDeadEnd(st, deadVoice, deadOnset, DeadEndCause.SearchSpaceExhausted, priorComposed), st);
+                    }
                     Decision? resume = PopToResumable(st, backjumpDepth);
                     if (resume is null)
                     {
@@ -4409,6 +4454,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 _committedViolations[st.Voices[i]] = new List<RuleViolation>();
                 _committedPhraseCosts[st.Voices[i]] = new double[Math.Max(1, _phraseCount)];
             }
+            if (!_reportAtCommit) { _recorder?.Record(new PhaseCommittedTraceEvent(phaseIndex)); return; }
             ReportInReverse(st);
             foreach (var d in st.Trail)
             {
@@ -4547,6 +4593,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // fewer than five minims to sing between it and another rest of the voice.
                 if (!heldIn && shape == GivenNoteRhythm.RestThenNote && BarRhythmsAt(g) is not null && RestStandsNear(slot, g))
                 { Count("figure-rest-near-a-rest"); _admitWhy = "figure-rest-near-a-rest"; return false; }
+                // Ruling C203 first amendment: the voices rest before their statements of a subject.
+                if (!heldIn && shape == GivenNoteRhythm.RestThenNote && RestOfItsOwnWithheld(slot, g))
+                { Count("figure-rest-withheld"); _admitWhy = "figure-rest-withheld"; return false; }
                 if (mustHoldIn && !StartsLate(g, shape)) { Count("figure-tie-must-hold"); _admitWhy = "figure-tie-must-hold"; return false; }
                 if (mustStrike && StartsLate(g, shape)) { Count("figure-must-strike"); _admitWhy = "figure-must-strike"; return false; }
                 if (motionFigure >= 0)
@@ -4861,6 +4910,39 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             if (m.RanPast) _slotRunsPast[slot][col] = false;
         }
 
+        /// <summary>Ruling C205: whether every other voice that sounds at <paramref name="time"/>
+        /// begins a note there, as far as the voices are written, and at least two generated voices do
+        /// (a given melody's notes alone do not make it so: with two given melodies the voices were
+        /// left hardly a place to end a note). A voice not yet written so far is not counted, and
+        /// neither is one that rests.</summary>
+        private bool AllTheOthersStrikeAt(PhaseState st, int slot, long time)
+        {
+            int col = ColumnAt(time);
+            if (col <= 0) return false;
+            int striking = 0;
+            for (int f = 0; f < _req.FixedVoices.Count; f++)
+            {
+                if (!_req.FixedVoices[f].Sounding || _fixedPitch[f][col] is null) continue;
+                if (!_fixedAttacksHere[f][col]) return false;
+            }
+            for (int v = 0; v < _req.FreeSlots.Count; v++)
+            {
+                if (v == slot) continue;
+                int at = SoundingStartOf(v, col);
+                if (at < 0) continue;
+                int written = at == col ? SoundingStartOf(v, col - 1) : at;
+                int li = st.Voices.IndexOf(v);
+                bool known = written >= 0 && (li >= 0 ? st.Assignment[li][written] : _committed[v]?[written]) is not null;
+                if (at < col)
+                {
+                    if (known && _columns[at].Start + SlotLength(v, at) > time) return false;   // held through it
+                    continue;
+                }
+                if (known) striking++;
+            }
+            return striking >= 2;
+        }
+
         /// <summary>The candidates of one note-by-note decision: every pair of a length
         /// the probe's table allows at this place and a pitch the pitch enumeration
         /// passes under that length, the length carried above the pitch's eight bits.</summary>
@@ -4899,6 +4981,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 && _lastBarBeforeRest?[slot] is { } lastBars
                 && _columns[col].GivenIndex is >= 0 and int barHere && barHere + 1 < lastBars.Length && lastBars[barHere + 1])
                 beforeLast = broadening;
+            // Ruling C205: a length is weighted once more where the note would end at a moment
+            // when every other voice that sounds is known to strike.
+            double allStrikeFactor = ProbeAllStrikeLengthFactor > 0 ? ProbeAllStrikeLengthFactor : 1;
+            long crotchet = (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
             double Weighted(int crotchets, double tableWeight)
             {
                 if (keptCrotchets > 0) return 1.0;   // C171: the kept length stands whatever the tables say
@@ -4907,6 +4993,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     w *= crotchets switch { 1 => voiceFactors[0], 2 => voiceFactors[1], 3 => voiceFactors[2],
                         4 => voiceFactors[3], 6 => voiceFactors[4], 8 => voiceFactors[5], _ => 1.0 };
                 if (beforeLast is not null && placeHere + crotchets == 4) w *= beforeLast[crotchets - 1];
+                if (allStrikeFactor != 1 && AllTheOthersStrikeAt(st, slot, _columns[col].Start + crotchets * crotchet)) w *= allStrikeFactor;
                 return w;
             }
             // Ruling C192: no minim after two crotchets with which the bar begins after a minim,
@@ -5147,14 +5234,17 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             {
                 if (i >= _givenCount) return true;
                 if (_givenRemoved[slot][i]
-                    || (_figureForced[slot][i] && _figureOf[slot][i] == GivenNoteRhythm.RestThenNote)) return true;
+                    || (_figureForced[slot][i] && (_figureOf[slot][i] == GivenNoteRhythm.RestThenNote
+                        // C205: a statement's first note after a minim of rest, held over the bar line.
+                        || _figureOf[slot][i] == GivenNoteRhythm.SuspensionAttack && TieHolderInto(slot, i) < 0))) return true;
             }
             // Before it: two whole bars are four minims; a rest that ends at the middle of
             // the third bar back leaves five.
             for (int i = g - 1; i >= Math.Max(0, g - 3); i--)
             {
                 if (_givenRemoved[slot][i]) return i < g - 1;
-                if (i >= g - 2 && _figureOf[slot][i] == GivenNoteRhythm.RestThenNote && TieHolderInto(slot, i) < 0) return true;
+                if (i >= g - 2 && _figureOf[slot][i] is GivenNoteRhythm.RestThenNote or GivenNoteRhythm.SuspensionAttack
+                    && TieHolderInto(slot, i) < 0) return true;
             }
             return false;
         }
@@ -7190,7 +7280,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     {
                         int lostTones = entry.BreathTones.Count + entry.Pins.Count;
                         skippedAbandoned += lostTones;
-                        losses.Add($"{_req.FreeSlots[entry.Slot].Name}/phrase {lostPhrase + 1}"
+                        losses.Add($"{_req.FreeSlots[entry.Slot].Name}/phrase {(_req.SubjectNotesKeptClear ? point.Phrase : lostPhrase) + 1}"
                             + $" {lostTones} tone(s) {_entryAbandonWhy[entry.Slot][lostPhrase] ?? "unrecorded"}");
                         ProbeEntryLost?.Invoke(losses[^1]);
                         continue;
@@ -7424,6 +7514,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         private int? AbandonedPhraseOf(Imitation.ImitationPlanEntry point, Imitation.ImitationEntry entry)
         {
             if (entry.Slot < 0 || entry.Slot >= _entryAbandoned.Length) return null;
+            // C203 first amendment: a statement's own number, where it has one.
+            if (_req.SubjectNotesKeptClear)
+                return entry.EntryGivenIndex >= 0 && entry.EntryGivenIndex < _phraseOfGiven.Length
+                    && _entryKeyOfGiven[entry.Slot][entry.EntryGivenIndex] is int number && EntryGivenUp(entry.Slot, number) ? number : null;
             if (point.Phrase >= 0 && point.Phrase < _phraseCount
                 && _entryAbandoned[entry.Slot][point.Phrase])
                 return point.Phrase;
@@ -7872,6 +7966,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         [ThreadStatic] internal static double[][]? ProbeMovePriceByVoice;
         [ThreadStatic] internal static double ProbeCrossingLengthFactorLowest;
         [ThreadStatic] internal static double ProbeCrossingLengthFactorUpper;
+        /// <summary>Ruling C205: the factor on the weight of a length whose note would end where
+        /// every other sounding voice strikes; 0 and 1 = none. Per thread.</summary>
+        [ThreadStatic] internal static double ProbeAllStrikeLengthFactor;
         /// <summary>Probe (2026-11-19): see where it is read beside the suspender-only test. Per thread; false in production.</summary>
         [ThreadStatic] internal static bool ProbeSuspenderUpperOnly;
         /// <summary>Probe: the share of crotchets on the bar's middle judged as weak notes (a dissonant one must pass). Per thread.</summary>
@@ -9269,12 +9366,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // voice's note just before the entry, two notes that never sounded together;
             // against a chant that had moved on during the rest that pair was often a
             // dissonance, and every entry that did not "resolve" it was refused.
-            if (_chantPassingRule && !u.IsFree && _req.FixedVoices[u.FreeSlotOrFixed].UserNotes
-                && prevOnset >= 0 && !ContiguousWithPrev(slot, col))
-                prevReference = null;
-            // C203: so against every voice, where the subject's notes are kept clear: an entry
-            // after a rest was refused for a note the voice had left before the rest.
-            if (_req.SubjectNotesKeptClear && prevOnset >= 0 && !ContiguousWithPrev(slot, col))
+            // C203 found the same against every voice, and corrected it where the subject's
+            // notes are kept clear; by its first amendment it is so everywhere, in every style.
+            if (prevOnset >= 0 && !ContiguousWithPrev(slot, col))
                 prevReference = null;
             if (_chantPassingRule && !u.IsFree && u.AttacksHere && prevOnset >= 0 && col > 0
                 && _req.FixedVoices[u.FreeSlotOrFixed].UserNotes
@@ -9652,6 +9746,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // note while the attacker's previous note sounded.
                 if (ProbePrevReferenceAtNoteEnd) prevReference = holderPitch;
             }
+            // C203 first amendment: a voice's first note after a rest has no vertical before.
+            if (!ContiguousWithPrev(attackerSlot, col)) prevReference = null;
 
             // The suspension lookahead's reference (ISS-119): the held tone is
             // the KNOWN next reference where it still sounds at the attacker's
@@ -9983,7 +10079,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         {
             pitch = 0;
             if (_imitationPinnedPitch[slot][col] is not int p) return false;
-            if (_entryAbandoned[slot][_columns[col].Phrase]) return false;
+            if (_entryAbandoned[slot][EntryKeyAt(slot, col)]) return false;
             pitch = p;
             return true;
         }
@@ -10072,24 +10168,24 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// attempts are finite.</summary>
         private bool AbandonImitationEntriesInPhrase(JointVoiceSearchDeadEnd deadEnd, string site)
         {
-            int bestSlot = -1, bestPhrase = -1;
+            int bestSlot = -1, bestPhrase = -1, bestEntry = -1;
             long bestKey = long.MaxValue;
             for (int q = deadEnd.PhraseIndex; q <= deadEnd.PhraseIndex + 1; q++)
             {
                 if (q < 0 || q >= _phraseCount) continue;
                 for (int v = 0; v < _req.FreeSlots.Count; v++)
                 {
-                    if (_entryAbandoned[v][q]) continue;
-                    int pinned = 0;
+                    if (!_req.SubjectNotesKeptClear && _entryAbandoned[v][q]) continue;
+                    int pinned = 0, itsKey = q;
                     long firstPinStart = long.MaxValue;
                     for (int u = 0; u < _columns.Length; u++)
-                        if (_columns[u].Phrase == q && _imitationPinnedPitch[v][u] is not null)
+                        if (_columns[u].Phrase == q && _imitationPinnedPitch[v][u] is not null && !_entryAbandoned[v][EntryKeyAt(v, u)])
                         {
                             pinned++;
-                            if (_columns[u].Start < firstPinStart) firstPinStart = _columns[u].Start;
+                            if (_columns[u].Start < firstPinStart) { firstPinStart = _columns[u].Start; itsKey = EntryKeyAt(v, u); }
                         }
                     if (pinned == 0) continue;
-                    int cost = _plannedEntryTones[v][q] > 0 ? _plannedEntryTones[v][q] : pinned;
+                    int cost = !_req.SubjectNotesKeptClear && _plannedEntryTones[v][q] > 0 ? _plannedEntryTones[v][q] : pinned;
                     // One comparable key per order: cost, or distance to the
                     // death; phrase then slot break ties deterministically.
                     long key = ReliefOrder == ImitationReliefOrder.Cheapest
@@ -10097,12 +10193,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         : Math.Abs(firstPinStart - deadEnd.OnsetChronons);
                     if (key < bestKey
                         || (key == bestKey && (q < bestPhrase || (q == bestPhrase && v < bestSlot))))
-                    { bestKey = key; bestSlot = v; bestPhrase = q; }
+                    { bestKey = key; bestSlot = v; bestPhrase = q; bestEntry = itsKey; }
                 }
             }
             if (bestSlot < 0) return false;
-            _entryAbandoned[bestSlot][bestPhrase] = true;
-            _entryAbandonWhy[bestSlot][bestPhrase] =
+            _entryAbandoned[bestSlot][bestEntry] = true;
+            _entryAbandonWhy[bestSlot][bestEntry] =
                 $"relief[{deadEnd.Cause}, {(bestPhrase == deadEnd.PhraseIndex ? "own" : "successor")}]";
             Count("imitation-entry-abandoned");
             TraceLogger.LogInspectorEvent("CounterpointAgents",
@@ -11653,6 +11749,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             bool anyInWindowAfterObligation = false;
             int loopLow = pinActive ? pinnedTone : imitationPin ? imitationTone : windowLow;
             int loopHigh = pinActive ? pinnedTone : imitationPin ? imitationTone : window.Highest;
+            // Ruling C203 first amendment: at a statement's first note, each pitch it may stand on.
+            var statementHere = imitationPin ? StatementBeginningAt(slot, col) : null;
+            int statementStoodAt = statementHere?.At ?? 0;
+            if (statementHere is not null)
+            {
+                loopLow = statementHere.Pitches.Min(p => p[0]);
+                loopHigh = statementHere.Pitches.Max(p => p[0]);
+            }
             // C174: read once for the decision, at the first candidate that asks.
             int? closedUponInside = null;
             // Ruling C179: the zone of the close planned at a line ending that refused a
@@ -11666,6 +11770,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             var triadsAhead = ReadTriadsAhead(st, local, col, candEnd);   // ruling C199
             for (int pitch = loopLow; pitch <= loopHigh; pitch++)
             {
+                if (statementHere is not null)
+                {
+                    int onPitch = statementHere.BeginningOn(pitch);
+                    if (onPitch < 0) continue;
+                    PutOn(statementHere, onPitch);
+                    imitationTone = pitch;
+                }
                 if (requiredHere && !RequiredAllows(pitch)) continue;
                 if (!ObligationAllows(st, slot, col, pitch))
                 { detail?.Add(new RefusedPitch(pitch, ProbeHeldOverTheArrival is null ? "obligation-restricted" : $"obligation-restricted (this note {(BindingObligation(st, slot, col)?.StruckPitch is int owed ? owed - pitch : 0)} semitones below the note the voice must fall a step from; that note struck or held at crotchet place {(BindingObligation(st, slot, col) is { } bo ? CrotchetPlaceOf(bo.AfterCol) : -1)}, {(BindingObligation(st, slot, col) is { } bo2 ? col - bo2.AfterCol : 0)} columns before)")); continue; }
@@ -11969,7 +12080,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                             bool phraseInRange = mbPrevPhrase >= 0 && mbPrevPhrase < _phraseCount;
                             bool imitLive = mbPrevCol >= 0
                                 && _imitationPinnedPitch[slot][mbPrevCol] == floridPrev
-                                && (!phraseInRange || !_entryAbandoned[slot][mbPrevPhrase]);
+                                && (!phraseInRange || !_entryAbandoned[slot][EntryKeyAt(slot, mbPrevCol)]);
                             bool cadenceLive = mbPrevCol >= 0
                                 && _pinnedPitch[slot][mbPrevCol] == floridPrev
                                 && (!phraseInRange || !_planAbandoned[slot][PlanZoneAt(slot, mbPrevCol)]);
@@ -12031,8 +12142,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     // the rate to Palestrina's; a price only orders the notes that survive. A
                     // note a plan fixes is judged too: left out, the plans' own notes alone
                     // made twice as many of the rarer kinds as his movements hold.
+                    // C203 first amendment: not where both leaps are the subject's own: the
+                    // planner has decided for the subject, and a statement refused here at one
+                    // of its places is lost at them all.
                     if ((SecondLeapRefusedShare > 0 || SecondLeapToFifthOrOctaveRefusedShare > 0)
-                        && lineFacts.PitchBeforePrevious is int leaptFrom)
+                        && lineFacts.PitchBeforePrevious is int leaptFrom && !(imitationPin && NoteOfAStatement(slot, col) >= 2))
                     {
                         int firstLeap = floridPrev - leaptFrom, secondLeap = pitch - floridPrev;
                         if (Math.Abs(firstLeap) > 2 && Math.Abs(secondLeap) > 2 && (firstLeap > 0) == (secondLeap > 0))
@@ -12339,8 +12453,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                             var sp = spans[s];
                             if (sp.Start >= judgedUntil) break;
                             if (sp.End <= candStart) continue;
-                            if (sp.Phrase >= 0 && sp.Phrase < _phraseCount
-                                && _entryAbandoned[fv][sp.Phrase]) continue;
+                            if (EntryGivenUp(fv, sp.Phrase)) continue;
                             var clash = FuturePinClashOf(pitch, sp.Pitch, sp.Strong, clashLicensable,
                                 lowerToneInLowestVoice: pitch < sp.Pitch ? bottomSlot : _registerRank[fv] == lowestRank);
                             if (_req.SubjectNotesKeptClear && clash != FuturePinClash.None)
@@ -12369,7 +12482,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                             {
                                 var sp = spans[s];
                                 if (sp.Start > candStart) break;
-                                if (sp.Phrase >= 0 && sp.Phrase < _phraseCount && _entryAbandoned[fv][sp.Phrase]) continue;
+                                if (EntryGivenUp(fv, sp.Phrase)) continue;
                                 if (sp.End == candStart) from = sp.Pitch;
                                 else if (sp.Start == candStart) to = sp.Pitch;
                             }
@@ -13770,6 +13883,23 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 }
             }
 
+            if (statementHere is not null)
+            {
+                PutOn(statementHere, statementStoodAt);
+                imitationTone = statementHere.Now[0];
+                if (!MayStandAtAnyInterval(statementHere) && ranked.RemoveAll(r => !AnswersAtAPerfectInterval(statementHere, r.Pitch)) > 0)
+                    Count("statement-at-another-interval");
+                if (ranked.Count > 1)
+                {
+                    var inTurn = PitchesInTurn(statementHere, NotesBeside(st, statementHere));
+                    for (int i = 0; i < ranked.Count; i++)
+                    {
+                        double cost = inTurn.First(t => statementHere.Pitches[t.At][0] == ranked[i].Pitch).Cost;
+                        ranked[i] = (ranked[i].Pitch, cost);
+                    }
+                }
+            }
+
             // C20 fallback (engine 8): a refused subject tone abandons THIS
             // VOICE'S entry for this phrase only — the other entries and the
             // phrase's cadence plan stand. The removed opening slots stay
@@ -13779,9 +13909,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 var key = (slot, col);
                 int fails = _entryPinFailures.TryGetValue(key, out int f) ? f + 1 : 1;
                 _entryPinFailures[key] = fails;
-                if (fails >= (ProbeEntryPinFailureLimit > 0 ? ProbeEntryPinFailureLimit : PinFailureLimit))
+                bool refusedOften = fails >= (ProbeEntryPinFailureLimit > 0 ? ProbeEntryPinFailureLimit : PinFailureLimit)
+                    * (statementHere is null ? PitchesOfTheStatementAt(slot, col) : 1);
+                // Ruling C203 first amendment: the voices go back before a statement is given up.
+                if (refusedOften && _goesBack) _stuckAtAStatement = true;
+                else if (refusedOften)
                 {
-                    _entryAbandoned[slot][colInfo.Phrase] = true;
+                    int entryKey = EntryKeyAt(slot, col);
+                    _entryAbandoned[slot][entryKey] = true;
                     Count("imitation-entry-abandoned");
                     // Engine-abandonment diagnosis (2026-08-28): this valve
                     // fires only when the pinned tone itself is refused — name
@@ -13791,7 +13926,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     for (int r = (detail?.Count ?? 0) - 1; r >= 0; r--)
                         if (detail![r].Pitch == imitationTone)
                         { lastRefusal = detail[r].Reason; break; }
-                    _entryAbandonWhy[slot][colInfo.Phrase] = $"own-pin[{lastRefusal}]";
+                    _entryAbandonWhy[slot][entryKey] = $"own-pin[{lastRefusal}]";
                     if (ProbeEntryLost is not null)
                     {
                         long probeCrotchet = (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
@@ -14286,8 +14421,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 else probe($"strong move, {arrival}: {what}, a step stood later in the list");
             }
 
+            var statement = ImitationPinActive(slot, col, out _) && !PinActive(slot, col, out _) ? StatementBeginningAt(slot, col) : null;
+            int statementStood = statement?.At ?? 0;
             for (; tryIdx < decision.CandidateLimit; tryIdx++)
             {
+                if (statement?.BeginningOn(decision.Candidates[tryIdx].Pitch & 0xFF) is >= 0 and int onPitch)
+                    PutOn(statement, onPitch);
                 // ByLengthPitchTogether (test program only): the candidate carries its length
                 // above its pitch; the note's end is written before the tests, which
                 // read it, and taken back where a test refuses the note.
@@ -14564,6 +14703,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 decision.Note = noteMarks;
                 decision.CreatedObligations = created;
                 decision.CostDelta = costDelta;
+                decision.Statement = statement;
+                decision.StatementStoodAt = statementStood;
                 decision.Incurred = null;
                 if (created is not null)
                     foreach (var ob in created)
@@ -14585,6 +14726,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 return true;
             }
             ProbePlacement(int.MinValue); ProbeStrongMove(int.MinValue);
+            if (statement is not null) PutOn(statement, statementStood);
             return false;
         }
 
@@ -15266,6 +15408,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 return;
             }
 
+            if (d.Statement is { } moved) { PutOn(moved, d.StatementStoodAt); d.Statement = null; }
             st.Assignment[local][d.Onset] = null;
             st.Frontier[local] = d.Onset;
             st.PendingFigureGiven[local] = -1;

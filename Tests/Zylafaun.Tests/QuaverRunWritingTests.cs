@@ -1,0 +1,302 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+using Zylafaun.Models;
+using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Generators.Counterpoint.Cadences;
+using Zylafaun.Services.Generators.Counterpoint.Figures;
+using Zylafaun.Services.Generators.Counterpoint.NoteRoles;
+
+namespace Zylafaun.Tests;
+
+/// <summary>Ruling C204 fourth amendment (2026-12-25): runs of three and more quick notes written into a
+/// finished piece in Gesualdo's shapes, a shape passing from one voice to another.</summary>
+public class QuaverRunWritingTests
+{
+    private static readonly long Semibreve = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+    private static readonly long Minim = Semibreve / 2, Crotchet = Semibreve / 4, Quaver = Semibreve / 8;
+    private static readonly int[] Plain = { 0, 2, 4, 5, 7, 9, 11 };
+    private static readonly IReadOnlyList<VoiceEvent>[] None = Array.Empty<IReadOnlyList<VoiceEvent>>();
+    private const int Measures = 24;
+
+    private static readonly double[] OneAnswer = { 1, 0, 0, 0, 0, 0 };
+    private static readonly double[] AnyDelay = { 1, 1, 1, 1, 1, 1, 1, 1 };
+
+    private static QuaverRunShares Shares(double per100, double answered, double together, params string[] shapes)
+        => new(per100, answered, together, OneAnswer, AnyDelay, shapes.ToDictionary(s => s, _ => 1.0));
+
+    /// <summary>Four voices in minims through plain triads; each ends on a semibreve.</summary>
+    private static List<IReadOnlyList<VoiceEvent>> Voices(NoteRoleRecord role = default)
+    {
+        int[][] chords = { new[] { 72, 67, 64, 48 }, new[] { 72, 69, 65, 53 }, new[] { 74, 67, 59, 55 }, new[] { 76, 67, 60, 48 }, new[] { 76, 69, 60, 57 }, new[] { 74, 69, 62, 50 } };
+        var lines = Enumerable.Range(0, 4).Select(_ => new List<VoiceEvent>()).ToList();
+        for (int m = 0; m < 2 * Measures - 2; m++)
+            for (int v = 0; v < 4; v++) lines[v].Add(new VoiceEvent(m * Minim, Minim, chords[m % chords.Length][v], role));
+        for (int v = 0; v < 4; v++) lines[v].Add(new VoiceEvent((Measures - 1) * Semibreve, Semibreve, chords[0][v]));
+        return lines.Select(l => (IReadOnlyList<VoiceEvent>)l).ToList();
+    }
+
+    private static readonly QuickStretch[] Whole = { new(0, Measures * Semibreve, Quaver) };
+
+    private static (List<IReadOnlyList<VoiceEvent>> Voices, List<WrittenRun> Runs) Write(QuaverRunShares shares, long seed = 3,
+        List<IReadOnlyList<VoiceEvent>>? voices = null, QuickStretch[]? stretches = null)
+        => QuaverRunWriting.Write(voices ?? Voices(), None, Plain, shares, seed, stretches ?? Whole, 4 * Measures);
+
+    // ── The names of the shapes ──────────────────────────────────────────────────
+
+    [Fact]
+    public void AShapesName_GivesTheLengthsAndTheMoves()
+    {
+        var shape = RunShape.Read("1 quaver and 2 semiquavers: down a third, up");
+        Assert.Equal(new[] { 2, 1, 1 }, shape.Lengths);
+        Assert.Equal(new[] { -2, 1 }, shape.Moves);
+        shape = RunShape.Read("4 quavers: same, up a fourth, down an octave");
+        Assert.Equal(new[] { 2, 2, 2, 2 }, shape.Lengths);
+        Assert.Equal(new[] { 0, 3, -7 }, shape.Moves);
+    }
+
+    [Theory]
+    [InlineData("3 quavers")]
+    [InlineData("3 quavers: up")]                 // three notes have two moves
+    [InlineData("2 quavers: up")]                 // two notes are no run
+    [InlineData("3 quavers: up, sideways")]
+    [InlineData("3 quavers: up, up a tenth")]
+    [InlineData("3 crotchets: up, up")]
+    public void WordsThatAreNoShape_AreRefused(string name) => Assert.Throws<ArgumentException>(() => RunShape.Read(name));
+
+    [Fact]
+    public void EveryShapeOfGesualdos_IsRead_EndsOnACrotchetsPlaceOrBeginsOffOne_AndTheOtherStylesHoldItAtZero()
+    {
+        Assert.Equal(95, QuaverRunShapes.Gesualdos.Count);
+        Assert.All(QuaverRunShapes.Gesualdos, s => { Assert.True(s.Value > 0); Assert.InRange(RunShape.Read(s.Key).Lengths.Length, 3, 12); });
+        Assert.Equal(QuaverRunShapes.Gesualdos.Keys, QuaverRunShapes.NoneCounted.Keys);
+        Assert.All(QuaverRunShapes.NoneCounted.Values, w => Assert.Equal(0, w));
+    }
+
+    // ── What is written ──────────────────────────────────────────────────────────
+
+    [Fact]
+    public void ARunIsSungInItsShape_AndLeadsToALongerNoteOnACrotchetsPlace()
+    {
+        var (voices, runs) = Write(Shares(20, 0.5, 0.3, "3 quavers: down, down", "4 quavers: up, up, up", "3 quavers: down a third, up"));
+        Assert.True(runs.Count >= 6, $"{runs.Count} run(s)");
+        foreach (var run in runs)
+        {
+            var notes = voices[run.Voice].Where(e => e.StartChronons >= run.Start && e.StartChronons < run.End).ToList();
+            Assert.Equal(run.Shape.Lengths.Select(l => l * Quaver / 2), notes.Select(e => e.LengthChronons));
+            var degrees = notes.Select(e => 7 * (e.Pitch / 12) + Array.IndexOf(Plain, e.Pitch % 12)).ToList();
+            Assert.Equal(run.Shape.Moves, degrees.Zip(degrees.Skip(1), (a, b) => b - a));
+            Assert.Equal(0, run.End % Crotchet);
+            var next = Assert.Single(voices[run.Voice], e => e.StartChronons == run.End);
+            Assert.True(next.LengthChronons >= Crotchet);
+        }
+    }
+
+    [Fact]
+    public void AnAnsweredShape_IsSungByAnotherVoice_WithinEightCrotchets_AndNotOnlyTogether()
+    {
+        int answered = 0;
+        for (long seed = 1; seed <= 12; seed++)
+        {
+            var (_, runs) = Write(Shares(20, 1, 0.5, "3 quavers: down, down", "3 quavers: up, up", "4 quavers: down, down, down"), seed);
+            foreach (var shape in runs.GroupBy(r => r.Passing))
+            {
+                var sung = shape.OrderBy(r => r.Start).ToList();
+                Assert.Equal(2, sung.Count);
+                Assert.Single(sung.Select(r => r.Shape).Distinct());
+                Assert.NotEqual(sung[0].Voice, sung[1].Voice);
+                Assert.InRange(sung[1].Start - sung[0].Start, 1, 8 * Crotchet);
+                answered++;
+            }
+        }
+        Assert.True(answered >= 24, $"{answered} shape(s) answered");
+        // At an answered share of 0 every run is single, but for the first drawn: none is answered yet.
+        var (_, single) = Write(Shares(20, 0, 0.5, "3 quavers: down, down", "3 quavers: up, up"));
+        Assert.InRange(single.GroupBy(r => r.Passing).Count(g => g.Count() > 1), 0, 1);
+    }
+
+    /// <summary>The rules of the counterpoint, read from the finished lines by this test's own code: no
+    /// overlap, and no rest but a quaver's before a run that leads out of it; a quick note on a crotchet's place, or reached or left by leap, agrees with
+    /// every voice; no fifths or octaves in one direction.</summary>
+    [Fact]
+    public void TheRunsKeepTheRulesOfTheCounterpoint()
+    {
+        string[] shapes = QuaverRunShapes.Gesualdos.Keys.ToArray();
+        int quick = 0;
+        for (long seed = 1; seed <= 12; seed++)
+        {
+            var (voices, runs) = Write(Shares(20, 0.5, 0.4, shapes), seed);
+            for (int v = 0; v < 4; v++)
+            {
+                var line = voices[v];
+                Assert.Equal(Measures * Semibreve, line[^1].StartChronons + line[^1].LengthChronons);
+                for (int i = 0; i < line.Count; i++)
+                {
+                    var e = line[i];
+                    long rest = e.StartChronons - (i > 0 ? line[i - 1].StartChronons + line[i - 1].LengthChronons : 0);
+                    Assert.True(rest == 0 || (rest == Quaver && runs.Any(r => r.Voice == v && r.Start == e.StartChronons)));
+                    int? before = i > 0 && rest == 0 ? line[i - 1].Pitch : null, after = i + 1 < line.Count ? line[i + 1].Pitch : null;
+                    bool byStep = before is { } b && after is { } a && Math.Abs(b - e.Pitch) is 1 or 2 && Math.Abs(a - e.Pitch) is 1 or 2;
+                    var sounding = voices.Where((_, o) => o != v).SelectMany(o => o.Where(x => x.StartChronons <= e.StartChronons && x.StartChronons + x.LengthChronons > e.StartChronons)).ToList();
+                    int lowest = Math.Min(e.Pitch, sounding.Min(x => x.Pitch));
+                    if (e.LengthChronons < Crotchet)
+                    {
+                        quick++;
+                        foreach (var other in sounding.Where(x => Dissonant(e.Pitch, x.Pitch, lowest)))
+                            Assert.True(byStep && e.StartChronons % Crotchet != 0 && other.StartChronons < e.StartChronons,
+                                $"seed {seed}, voice {v}, crotchet {e.StartChronons / (double)Crotchet}: {e.Pitch} against {other.Pitch}");
+                    }
+                    if (before is not { } from || from == e.Pitch) continue;
+                    for (int o = 0; o < 4; o++)
+                    {
+                        if (o == v) continue;
+                        int at = voices[o].ToList().FindIndex(x => x.StartChronons == e.StartChronons);
+                        if (at < 1 || voices[o][at - 1].StartChronons + voices[o][at - 1].LengthChronons < e.StartChronons || (e.LengthChronons >= Crotchet && line[i - 1].LengthChronons >= Crotchet)) continue;
+                        int otherFrom = voices[o][at - 1].Pitch, otherTo = voices[o][at].Pitch;
+                        bool sameWay = Math.Sign(e.Pitch - from) == Math.Sign(otherTo - otherFrom);
+                        int apart = Math.Abs(e.Pitch - otherTo) % 12;
+                        Assert.False(sameWay && apart is 0 or 7 && Math.Abs(from - otherFrom) % 12 == apart, $"seed {seed}, voices {v} and {o}, crotchet {e.StartChronons / (double)Crotchet}");
+                    }
+                }
+            }
+        }
+        Assert.True(quick > 300, $"{quick} quick notes");
+
+        static bool Dissonant(int a, int b, int lowest)
+            => Math.Abs(a - b) % 12 is var d && (d is 1 or 2 or 6 or 10 or 11 || (d == 5 && Math.Min(a, b) == lowest));
+    }
+
+    /// <summary>His report of 2026-12-24 ("a number of figures in this pattern: G A G A G") and his word of
+    /// 2026-12-25 ("allowed about as often as Gesualdo uses it"): three shapes of the table hold four notes back
+    /// and forth between two pitches, and only inside a run of such a shape are they sung; no run makes the
+    /// figure together with the notes beside it.</summary>
+    [Fact]
+    public void FourNotesInARowThatGoBackAndForth_AreSungOnlyInsideARunWhoseShapeHoldsThem()
+    {
+        static bool HoldsIt(RunShape shape) => Enumerable.Range(0, Math.Max(0, shape.Moves.Length - 2))
+            .Any(i => shape.Moves[i] != 0 && shape.Moves[i] == -shape.Moves[i + 1] && shape.Moves[i] == shape.Moves[i + 2]);
+        Assert.Equal(new[]
+            {
+                "2 quavers and 4 semiquavers: up, up, up, down, up",
+                "4 quavers: up, down, up",
+                "4 semiquavers and 2 quavers: up, up, down, up, same",
+            },
+            QuaverRunShapes.Gesualdos.Keys.Where(name => HoldsIt(RunShape.Read(name))).OrderBy(name => name, StringComparer.Ordinal));
+
+        int sung = 0;
+        foreach (string[] shapes in new[]
+        {
+            new[] { "3 quavers: up, down", "3 quavers: down, up", "3 quavers: down a third, up a third" },
+            new[] { "4 quavers: up, down, up", "4 semiquavers and 2 quavers: up, up, down, up, same", "3 quavers: down, up" },
+        })
+            for (long seed = 1; seed <= 20; seed++)
+            {
+                var (voices, runs) = Write(Shares(20, 0.5, 0.3, shapes), seed);
+                Assert.NotEmpty(runs);
+                sung += runs.Count(r => HoldsIt(r.Shape));
+                for (int v = 0; v < voices.Count; v++)
+                    for (int i = 0; i + 3 < voices[v].Count; i++)
+                    {
+                        var four = voices[v].Skip(i).Take(4).ToList();
+                        if (four[0].Pitch == four[1].Pitch || four[0].Pitch != four[2].Pitch || four[1].Pitch != four[3].Pitch) continue;
+                        var touched = runs.Where(r => r.Voice == v && four.Any(e => e.StartChronons >= r.Start && e.StartChronons < r.End)).ToList();
+                        if (touched.Count == 0) continue;   // composed notes alone
+                        Assert.True(touched.Any(r => HoldsIt(r.Shape) && four.All(e => e.StartChronons >= r.Start && e.StartChronons < r.End)),
+                            $"seed {seed}, voice {v}, crotchet {four[0].StartChronons / (double)Crotchet}: {string.Join(" ", four.Select(e => e.Pitch))}");
+                    }
+            }
+        Assert.True(sung >= 10, $"{sung} run(s) of a shape that holds the figure");
+    }
+
+    /// <summary>His "yes, allow those as often as Gesualdo has them" (2026-12-25): with a weight above 0 a run may make
+    /// the figure together with the notes beside it, in some places and not in all; a run that holds the figure
+    /// already is not carried on with it.</summary>
+    [Fact]
+    public void WithAWeight_ARunMakesTheFigureWithTheNotesBesideIt_ButDoesNotCarryItOnFromItsOwn()
+    {
+        int beside = 0, all = 0, own = 0;
+        for (long seed = 1; seed <= 20; seed++)
+        {
+            var (voices, runs) = Write(Shares(20, 0.5, 0.3, "3 quavers: up, down", "3 quavers: down, up", "4 quavers: up, down, up") with { BackAndForthBesideRunWeight = 1 }, seed);
+            foreach (var run in runs)
+            {
+                var line = voices[run.Voice].ToList(); int first = line.FindIndex(e => e.StartChronons == run.Start), count = run.Shape.Lengths.Length;
+                bool Sung(int i) => i >= first && i < first + count;
+                bool made = false;
+                for (int i = Math.Max(0, first - 3); i < first + count && i + 3 < line.Count; i++)
+                {
+                    if (line[i].Pitch == line[i + 1].Pitch || line[i].Pitch != line[i + 2].Pitch || line[i + 1].Pitch != line[i + 3].Pitch) continue;
+                    int inTheRun = Enumerable.Range(i, 4).Count(Sung);
+                    if (inTheRun is > 0 and < 4) made = true;
+                    if (run.Shape.Moves.Length == 3) Assert.True(inTheRun != 3, $"seed {seed}: the figure is carried on by the note beside the run");
+                }
+                all++;
+                if (run.Shape.Moves.Length == 3) own++; else if (made) beside++;
+            }
+        }
+        Assert.InRange(beside, 10, all - 10);
+        Assert.True(own >= 10, $"{own} run(s) of the shape that holds the figure");
+    }
+
+    // ── What is left ─────────────────────────────────────────────────────────────
+
+    [Fact]
+    public void NotesOfACadenceOfADissonanceOrOfAnEntry_AreNotReplaced()
+    {
+        var shares = Shares(20, 0.5, 0.3, "3 quavers: down, down", "3 quavers: up, up", "3 quavers: down a third, up");
+        Assert.NotEmpty(Write(shares).Runs);
+        Assert.Empty(Write(shares, voices: Voices(CounterpointNoteRole.Make(cadence: (CadenceRole)0))).Runs);
+        Assert.Empty(Write(shares, voices: Voices(CounterpointNoteRole.Make(DissonanceRole.Suspension76))).Runs);
+    }
+
+    [Fact]
+    public void RunsStandOnlyInTheStretchesGiven_AndTheRestIsAsItWas()
+    {
+        var stretch = new QuickStretch(8 * Semibreve, 14 * Semibreve, Quaver);
+        var before = Voices();
+        var (voices, runs) = Write(Shares(20, 0.5, 0.3, "3 quavers: down, down", "3 quavers: up, up"), stretches: new[] { stretch });
+        Assert.NotEmpty(runs);
+        Assert.All(runs, r => Assert.True(r.Start >= stretch.Start && r.End <= stretch.End));
+        for (int v = 0; v < 4; v++)
+        {
+            Assert.Equal(before[v].Where(e => e.StartChronons < 7 * Semibreve + Minim), voices[v].Where(e => e.StartChronons < 7 * Semibreve + Minim));
+            Assert.Equal(before[v].Where(e => e.StartChronons > stretch.End), voices[v].Where(e => e.StartChronons > stretch.End));
+        }
+    }
+
+    [Fact]
+    public void WhereTheNoteValuesWillBeHalved_ARunIsWrittenInCrotchets()
+    {
+        var (voices, runs) = Write(Shares(20, 0.5, 0.3, QuaverRunShapes.Gesualdos.Keys.Where(s => !s.Contains("semiquaver")).ToArray()),
+            stretches: new[] { new QuickStretch(0, Measures * Semibreve, Crotchet) });
+        Assert.NotEmpty(runs);
+        foreach (var run in runs)
+            Assert.All(voices[run.Voice].Where(e => e.StartChronons >= run.Start && e.StartChronons < run.End), e => Assert.Equal(Crotchet, e.LengthChronons));
+    }
+
+    [Fact]
+    public void AtNoRuns_OrNoShapes_OrNoQuickStretch_NothingIsChanged()
+    {
+        var before = Voices();
+        foreach (var (shares, stretches) in new[]
+        {
+            (Shares(0, 0.5, 0.3, "3 quavers: down, down"), Whole),
+            (new QuaverRunShares(20, 0.5, 0.3, OneAnswer, AnyDelay, QuaverRunShapes.NoneCounted), Whole),
+            (Shares(20, 0.5, 0.3, "3 quavers: down, down"), Array.Empty<QuickStretch>()),
+        })
+        {
+            var (voices, runs) = Write(shares, stretches: stretches);
+            Assert.Empty(runs);
+            for (int v = 0; v < 4; v++) Assert.Equal(before[v], voices[v]);
+        }
+    }
+
+    [Fact]
+    public void TheSameSeedWritesTheSameRuns()
+    {
+        var shares = Shares(20, 0.5, 0.3, QuaverRunShapes.Gesualdos.Keys.ToArray());
+        Assert.Equal(Write(shares, 9).Voices.SelectMany(v => v), Write(shares, 9).Voices.SelectMany(v => v));
+        Assert.NotEqual(Write(shares, 9).Voices.SelectMany(v => v), Write(shares, 10).Voices.SelectMany(v => v));
+    }
+}

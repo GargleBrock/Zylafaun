@@ -234,6 +234,13 @@ namespace Zylafaun.Services.Composing
                 ulong start = toPage(section.Start), end = toPage(section.Start + section.Length);
                 section.Start = start;
                 section.Length = end - start;
+                // The Cantus's notes go back to the lengths they have on the page.
+                foreach (var note in section.SubjectPhrase?.Notes ?? new List<CantusNoteRecord>())
+                {
+                    ulong from = toPage(note.Start), to = toPage(note.Start + note.Length);
+                    note.Start = from;
+                    note.Length = to - from;
+                }
             }
             if (node.PhraseRecord is { EntryStart: ulong entry } record) record.EntryStart = toPage(entry);
         }
@@ -1055,6 +1062,7 @@ namespace Zylafaun.Services.Composing
             JointVoiceSearchEngine.ProbeNoteLengthFactorByVoice = settings.NoteLengthFactorsByVoice;
             JointVoiceSearchEngine.ProbeCrossingLengthFactorLowest = settings.LengthOverBarLineFactorLowest;
             JointVoiceSearchEngine.ProbeCrossingLengthFactorUpper = settings.LengthOverBarLineFactorUpper;
+            JointVoiceSearchEngine.ProbeAllStrikeLengthFactor = settings.LengthEndingWhereAllVoicesStrikeFactor;
             JointVoiceSearchEngine.ProbeFigureShapeStatementDiscount = settings.SubjectRhythmStatementDiscount;
 
             // Moves.
@@ -1162,6 +1170,19 @@ namespace Zylafaun.Services.Composing
         /// are written in a section sung at half the note values.</summary>
         internal static double SemiquaverShare => _inForce?.SemiquaverShare ?? 0;
 
+        /// <summary>Ruling C204 fourth amendment: the runs of quick notes written into the finished
+        /// piece under the technique in force on this thread; null where none are.</summary>
+        internal static Generators.Counterpoint.Figures.QuaverRunShares? QuaverRunShares
+            => _inForce is { QuaverRunsPerHundredCrotchets: > 0 } s
+                ? new(s.QuaverRunsPerHundredCrotchets, s.AnsweredRunShare, s.RunAnswersTogetherShare,
+                    s.RunAnswerCountWeights, s.RunAnswerDelayWeights, s.QuaverRunShapeWeights, s.BackAndForthBesideRunWeight)
+                : null;
+
+        /// <summary>Ruling C204 ninth amendment: the chromatic successions of triads written into the
+        /// finished piece under the technique in force on this thread; null where none are.</summary>
+        internal static Generators.Counterpoint.Figures.ChromaticShares? ChromaticShares
+            => _inForce is { ChromaticSuccessionsPerHundredCrotchets: > 0 } s ? new(s.ChromaticSuccessionsPerHundredCrotchets, s.ChromaticSuccessionWeights) : null;
+
         private sealed class Scope : IDisposable
         {
             private bool _done;
@@ -1183,6 +1204,7 @@ namespace Zylafaun.Services.Composing
                 JointVoiceSearchEngine.ProbeNoteLengthFactorByVoice = null;
                 JointVoiceSearchEngine.ProbeCrossingLengthFactorLowest = 0;
                 JointVoiceSearchEngine.ProbeCrossingLengthFactorUpper = 0;
+                JointVoiceSearchEngine.ProbeAllStrikeLengthFactor = 0;
                 JointVoiceSearchEngine.ProbeFigureShapeStatementDiscount = null;
                 JointVoiceSearchEngine.ProbeMovePrices = null;
                 JointVoiceSearchEngine.ProbeMovePriceByVoice = null;

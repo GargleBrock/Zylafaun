@@ -126,15 +126,20 @@ namespace Zylafaun.Views.Dialogs
             LoadToUi();
             WireDropBars();
             WireMidiTestKeyboard();
-            WireNoteRangeLists();
+            WireInstrumentRows();
         }
 
-        // ── The note range of the instrument on each MIDI number (D281 twelfth amendment) ──
-        // The ranges are kept in a file of their own beside the settings file. The lists work
-        // on a copy of them, which OK saves.
+        // ── The instrument on each MIDI number: its note range (D281 twelfth amendment) and
+        // how it is played: its aftertouch message, highest mod wheel value and mod wheel
+        // position (fifteenth and sixteenth amendments) ──
+        // Each is kept in a file of its own beside the settings file. The controls work on
+        // copies, which OK saves.
 
         private Services.Midi.MidiNoteRanges _noteRanges = new();
         private bool _noteRangesChanged;
+        private Services.Midi.MidiInstrumentSettings _instrumentSettings = new();
+        private bool _instrumentSettingsChanged;
+        private bool _showingInstrument;
 
         /// <summary>A MIDI note as the From and To lists show it, "C4 (60)".</summary>
         private sealed record NoteEntry(int Pitch)
@@ -144,13 +149,15 @@ namespace Zylafaun.Views.Dialogs
             public override string ToString() => $"{Name} ({Pitch})";
         }
 
-        private void WireNoteRangeLists()
+        private void WireInstrumentRows()
         {
             _noteRanges = Services.Midi.MidiNoteRanges.Load(Services.Midi.MidiNoteRanges.PathBeside(_store.SettingsPath));
+            _instrumentSettings = Services.Midi.MidiInstrumentSettings.Load(
+                Services.Midi.MidiInstrumentSettings.PathBeside(_store.SettingsPath));
 
             // Lists too long for the screen open on groups (D80 amendment 9): the numbers on
             // the three ports, the notes on the octaves.
-            NoteRangeNumberList.ItemsSource = Enumerable.Range(1, Services.Midi.StaffMidiNumbers.Highest)
+            InstrumentNumberList.ItemsSource = Enumerable.Range(1, Services.Midi.StaffMidiNumbers.Highest)
                 .Chunk(Services.Midi.MidiChannelRouting.ChannelsPerPort)
                 .Select(numbers => new Controls.DropListSubmenu($"{numbers[0]}–{numbers[^1]}", numbers.Cast<object>().ToList()))
                 .ToList();
@@ -159,23 +166,70 @@ namespace Zylafaun.Views.Dialogs
                 .ToList();
             LowestNoteList.ItemsSource = octaves;
             HighestNoteList.ItemsSource = octaves;
+            NumberAftertouchMessageList.ItemsSource = AftertouchMessageEntry.All;
 
-            NoteRangeNumberList.PickedEntry = Services.Midi.StaffMidiNumbers.Lowest;
-            ShowNoteRange();
+            InstrumentNumberList.PickedEntry = Services.Midi.StaffMidiNumbers.Lowest;
+            ShowInstrument();
 
-            NoteRangeNumberList.SubmenuEntryPicked += (_, __) => ShowNoteRange();
+            InstrumentNumberList.SubmenuEntryPicked += (_, __) => ShowInstrument();
             LowestNoteList.SubmenuEntryPicked += (_, __) => NoteRangePicked();
             HighestNoteList.SubmenuEntryPicked += (_, __) => NoteRangePicked();
+            NumberAftertouchMessageList.SelectionChanged += (_, __) => InstrumentSettingChanged();
+            NumberHighestModWheelValueSlider.ValueChanged += (_, __) => InstrumentSettingChanged();
+            NumberModWheelPositionCheck.Click += (_, __) => InstrumentSettingChanged();
+            NumberModWheelPositionSlider.ValueChanged += (_, __) => InstrumentSettingChanged();
         }
 
-        private int NoteRangeNumber => (int)NoteRangeNumberList.PickedEntry!;
+        private int InstrumentNumber => (int)InstrumentNumberList.PickedEntry!;
+
+        // The rows under MIDI number, for the number picked there.
+        private void ShowInstrument()
+        {
+            ShowNoteRange();
+            ShowInstrumentSetting();
+        }
+
+        private void ShowInstrumentSetting()
+        {
+            var setting = _instrumentSettings.Of(InstrumentNumber);
+            var aftertouch = setting.Aftertouch ?? Models.ChannelAftertouch.Default;
+            int position = setting.ModWheelPosition ?? Models.Composition.NewModWheelLaneValue;
+            _showingInstrument = true;
+            NumberAftertouchMessageList.SelectedItem = AftertouchMessageEntry.Of(aftertouch.Message);
+            NumberHighestModWheelValueSlider.Value = aftertouch.HighestModWheelValue;
+            NumberModWheelPositionCheck.IsChecked = setting.ModWheelPosition != null;
+            NumberModWheelPositionSlider.Value = position;
+            _showingInstrument = false;
+
+            // The notes move the wheel, up to the highest value, or it stands at the position.
+            bool notesMoveTheWheel = aftertouch.Message == Models.AftertouchMessage.ModWheel;
+            NumberHighestModWheelValueText.Text = aftertouch.HighestModWheelValue.ToString();
+            NumberHighestModWheelValueSlider.IsEnabled = notesMoveTheWheel;
+            NumberHighestModWheelValueText.Opacity = notesMoveTheWheel ? 1.0 : 0.4;
+            bool positionUsable = !notesMoveTheWheel && setting.ModWheelPosition != null;
+            NumberModWheelPositionText.Text = position.ToString();
+            NumberModWheelPositionCheck.IsEnabled = !notesMoveTheWheel;
+            NumberModWheelPositionSlider.IsEnabled = positionUsable;
+            NumberModWheelPositionText.Opacity = positionUsable ? 1.0 : 0.4;
+        }
+
+        private void InstrumentSettingChanged()
+        {
+            if (_showingInstrument || NumberAftertouchMessageList.SelectedItem is not AftertouchMessageEntry entry) return;
+            var aftertouch = new Models.ChannelAftertouch(entry.Message, (int)Math.Round(NumberHighestModWheelValueSlider.Value));
+            _instrumentSettings.Set(InstrumentNumber, new Services.Midi.MidiInstrumentSetting(
+                aftertouch == Models.ChannelAftertouch.Default ? null : aftertouch,
+                NumberModWheelPositionCheck.IsChecked == true ? (int)Math.Round(NumberModWheelPositionSlider.Value) : null));
+            _instrumentSettingsChanged = true;
+            ShowInstrumentSetting();
+        }
 
         // Every note is what a number with no range has.
         private static readonly Services.Midi.MidiNoteRange EveryNote = new(0, 127);
 
         private void ShowNoteRange()
         {
-            var range = _noteRanges.Of(NoteRangeNumber) ?? EveryNote;
+            var range = _noteRanges.Of(InstrumentNumber) ?? EveryNote;
             LowestNoteList.PickedEntry = new NoteEntry(range.Lowest);
             HighestNoteList.PickedEntry = new NoteEntry(range.Highest);
         }
@@ -184,15 +238,17 @@ namespace Zylafaun.Views.Dialogs
         {
             var range = Services.Midi.MidiNoteRange.Between(
                 ((NoteEntry)LowestNoteList.PickedEntry!).Pitch, ((NoteEntry)HighestNoteList.PickedEntry!).Pitch);
-            _noteRanges.Set(NoteRangeNumber, range == EveryNote ? null : range);
+            _noteRanges.Set(InstrumentNumber, range == EveryNote ? null : range);
             _noteRangesChanged = true;
             ShowNoteRange();
         }
 
-        private void SaveNoteRanges()
+        private void SaveInstrumentRows()
         {
             if (_noteRangesChanged)
                 _noteRanges.Save(Services.Midi.MidiNoteRanges.PathBeside(_store.SettingsPath));
+            if (_instrumentSettingsChanged)
+                _instrumentSettings.Save(Services.Midi.MidiInstrumentSettings.PathBeside(_store.SettingsPath));
         }
 
         // ── The MIDI device lists and the test keyboard (rulings D281 and D330) ──
@@ -610,11 +666,10 @@ namespace Zylafaun.Views.Dialogs
         {
             try
             {
-                var store = new SharedSettingsStore();
-                var settings = store.Load();
+                var settings = _store.Load();
                 settings.AudioMidiDialogOpenBar =
                     AudioBar.IsOpen ? "Audio" : MidiBar.IsOpen ? "MIDI" : "None";
-                store.Save(settings);
+                _store.Save(settings);
             }
             catch { }
         }
@@ -905,7 +960,7 @@ namespace Zylafaun.Views.Dialogs
             try
             {
                 _store.Save(_settings);
-                SaveNoteRanges();
+                SaveInstrumentRows();
                 Accept();
             }
             catch (Exception ex)

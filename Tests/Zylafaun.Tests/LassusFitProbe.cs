@@ -29,7 +29,7 @@ namespace Zylafaun.Tests;
 ///   LASSUS_FIT_SETFILE  the same, one a line, from a file (read before LASSUS_FIT_SET)
 ///   LASSUS_FIT_LIBRARY  a Style Library file whose Palestrina changes are put in force first
 ///   LASSUS_FIT_MODES    modes separated by ; (default all twelve)
-///   LASSUS_FIT_SEEDS    seeds a mode (default 16); LASSUS_FIT_SECONDS a piece (default 60)
+///   LASSUS_FIT_SEEDS    seeds a mode (default 16); LASSUS_FIT_FIRST_SEED the first (default 1); LASSUS_FIT_SECONDS a piece (default 60)
 ///   LASSUS_FIT_SCORES   a folder: each piece also saved there as a composition
 ///   LASSUS_FIT_TITLE    words added to the title and the file name of each such composition
 ///   LASSUS_FIT_VOICES   voices above and below the tenor (default 2,1: a piece of four)
@@ -40,7 +40,11 @@ namespace Zylafaun.Tests;
 ///   LASSUS_FIT_ENTRIES  a file: what each piece's planned entries came to, one line a piece
 ///   LASSUS_FIT_PLANNED  1: beside each piece a file of its planned entries of imitation
 ///   LASSUS_FIT_IMITATION  name=value;name=value, other values of the imitation planner (test only)
+///   LASSUS_FIT_TRIES, LASSUS_FIT_BUDGET   the search's patience with a statement's note, and its work a phrase
+///   LASSUS_FIT_AGAIN    four numbers: tries at a place, empty arrivals before the voices go back, bars at a time, bars ahead
+///   LASSUS_FIT_RESTTRIES, _RESTBARS, _ANYTRIES, _GOINGS, _NEAR, _OTHER, _OTHERSHARE, _OWNREST   the other numbers of the going back
 ///   LASSUS_FIT_LIST     a file for the style's values, path | kind | shipped | current
+///   LASSUS_FIT_BEFORE_QUAVERS  a folder: each piece as it stands before its quavers, for QuaverRunsProbe
 ///   LASSUS_FIT_ABOVE, LASSUS_FIT_BELOW   the free voices above and below the chant voice (else LASSUS_FIT_VOICES)
 /// </summary>
 public class LassusFitProbe
@@ -54,6 +58,7 @@ public class LassusFitProbe
         if (outPath.Length == 0) return; // by-hand probe: suite self-skip
         string style = Env("LASSUS_FIT_STYLE") is { Length: > 0 } s ? s : StyleLibrary.Lassus;
         int seeds = int.TryParse(Env("LASSUS_FIT_SEEDS"), out int n) && n > 0 ? n : 16;
+        long firstSeed = long.TryParse(Env("LASSUS_FIT_FIRST_SEED"), out long f) && f > 0 ? f : 1;
         double seconds = double.TryParse(Env("LASSUS_FIT_SECONDS"), NumberStyles.Float, CultureInfo.InvariantCulture, out double sec) ? sec : 60;
         string[] modes = Env("LASSUS_FIT_MODES") is { Length: > 0 } m ? m.Split(';')
             : ByLengthPitchTogetherWritingSettings.FittedModes.ToArray();
@@ -128,7 +133,7 @@ public class LassusFitProbe
                 new ParallelOptions { MaxDegreeOfParallelism = 30 }, i =>
             {
                 string mode = modes[i / seeds];
-                long seed = i % seeds + 1;
+                long seed = i % seeds + firstSeed;
                 bool plagal = mode.StartsWith("Hypo", StringComparison.Ordinal);
                 string bare = plagal ? char.ToUpperInvariant(mode[4]) + mode[5..] : mode;
                 var ambitus = plagal ? ModeAmbitus.Plagal : ModeAmbitus.Authentic;
@@ -157,13 +162,29 @@ public class LassusFitProbe
                         foreach (var point in points ?? Array.Empty<Services.Generators.Counterpoint.Imitation.ImitationPlanEntry>())
                             foreach (var entry in point.Entries)
                                 planned.AppendLine(string.Create(CultureInfo.InvariantCulture,
-                                    $"{point.Phrase + 1}|{slotOf.FirstOrDefault(v => v.Value == entry.Slot).Key}|{line[entry.EntryGivenIndex].StartChronons / quarter:0.##}|{entry.RestMinims}|{string.Join(' ', entry.Pins.OrderBy(p => p.GivenIndex).ThenBy(p => p.AttackOrdinal).Select(p => (line[p.GivenIndex].StartChronons / quarter).ToString("0.##", CultureInfo.InvariantCulture) + "+" + (entry.Shapes.Any(s => s.GivenIndex == p.GivenIndex && s.Shape == GivenNoteRhythm.RestThenNote) ? 1 : p.AttackOrdinal) + ":" + p.Pitch))}"));
+                                    $"{point.Phrase + 1}|{slotOf.FirstOrDefault(v => v.Value == entry.Slot).Key}|{line[entry.EntryGivenIndex].StartChronons / quarter:0.##}|{entry.RestMinims}|{string.Join(' ', entry.Pins.OrderBy(p => p.GivenIndex).ThenBy(p => p.AttackOrdinal).Select(p => (line[p.GivenIndex].StartChronons / quarter).ToString("0.##", CultureInfo.InvariantCulture) + "+" + (entry.Shapes.Any(s => s.GivenIndex == p.GivenIndex && s.Shape == GivenNoteRhythm.RestThenNote) ? 1 : p.AttackOrdinal) + ":" + p.Pitch))}|{string.Join(' ', entry.Pins.OrderBy(p => p.GivenIndex).ThenBy(p => p.AttackOrdinal).Select(p => PlaceOf(entry, p, line, quarter).ToString("0.##", CultureInfo.InvariantCulture) + ":" + p.Pitch))}"));
                     };
                 if (Env("LASSUS_FIT_PLANNED").Length > 0) JointVoiceSearchEngine.ProbeEntryLost = why => planned.AppendLine("lost|" + why);
                 if (int.TryParse(Env("LASSUS_FIT_TRIES"), out int tries)) JointVoiceSearchEngine.ProbeEntryPinFailureLimit = tries;
+                if (double.TryParse(Env("LASSUS_FIT_BUDGET"), NumberStyles.Float, CultureInfo.InvariantCulture, out double budget)) JointVoiceSearchEngine.ProbePhraseBudgetScale = budget;
+                if (Env("LASSUS_FIT_AGAIN").Split(',').Select(x => int.TryParse(x, out int n) ? n : -1).ToArray() is { Length: 4 } again)
+                    (JointVoiceSearchEngine.TriesAtAPlace, JointVoiceSearchEngine.EmptyArrivalsBeforeGoingBack, JointVoiceSearchEngine.BarsAtATime, JointVoiceSearchEngine.BarsAhead) = (again[0], again[1], again[2], again[3]);
+                if (int.TryParse(Env("LASSUS_FIT_RESTTRIES"), out int restTries)) JointVoiceSearchEngine.TriesBeforeARest = restTries;
+                if (int.TryParse(Env("LASSUS_FIT_GOINGS"), out int goings)) JointVoiceSearchEngine.GoingsBackBeforeFewerTries = goings;
+                if (int.TryParse(Env("LASSUS_FIT_RESTBARS"), out int restBars)) JointVoiceSearchEngine.MostBarsRested = restBars;
+                if (double.TryParse(Env("LASSUS_FIT_OWNREST"), NumberStyles.Float, CultureInfo.InvariantCulture, out double ownRest)) JointVoiceSearchEngine.OwnRestWithheldShare = ownRest;
+                if (int.TryParse(Env("LASSUS_FIT_ANYTRIES"), out int anyTries)) JointVoiceSearchEngine.TriesBeforeAnyInterval = anyTries;
+                if (double.TryParse(Env("LASSUS_FIT_NEAR"), NumberStyles.Float, CultureInfo.InvariantCulture, out double nearTries)) JointVoiceSearchEngine.NearTries = nearTries;
+                if (double.TryParse(Env("LASSUS_FIT_OTHER"), NumberStyles.Float, CultureInfo.InvariantCulture, out double otherInterval)) JointVoiceSearchEngine.OtherIntervalCost = otherInterval;
+                if (double.TryParse(Env("LASSUS_FIT_OTHERSHARE"), NumberStyles.Float, CultureInfo.InvariantCulture, out double otherShare)) JointVoiceSearchEngine.OtherIntervalShare = otherShare;
                 string turnsTold = "", quaversTold = "", halvedTold = ""; var turnGivenUp = new List<string>();
                 JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = why => turnGivenUp.Add(why);
                 MultiVoiceComposer.ProbeQuavers = q => quaversTold = $" | quavers in {q.QuickSections} of {q.Sections} sections: {q.One} single, {q.Two} of two, {q.Four} of four, {q.Repeated} repeated";
+                string runsTold = "";
+                MultiVoiceComposer.ProbeQuaverRuns = r => runsTold = $" | runs: {r.Count}, {r.GroupBy(x => x.Passing).Where(g => g.Count() > 1).Sum(g => g.Count())} in {r.GroupBy(x => x.Passing).Count(g => g.Count() > 1)} answered shapes";
+                if (Env("LASSUS_FIT_BEFORE_QUAVERS") is { Length: > 0 } before)
+                    MultiVoiceComposer.ProbeBeforeQuavers = (lines, also, pitches, sections, halved, pieceSeed) =>
+                        QuaverRunsProbe.Keep(Path.Combine(before, $"{mode} seed {seed:000}.json"), lines, also, pitches, sections, halved, pieceSeed);
                 MultiVoiceComposer.ProbeHalvedSections = h => halvedTold = $" | halved sections: {h}";
                 MultiVoiceComposer.ProbeChromaticTurns = t => turnsTold = $" | turns: {t.Turned} of {t.FullStops} full stops (not drawn {t.NotDrawn}, chant elsewhere {t.ChantNotOnTheArrivalTone}, no major third {t.NoMajorThird}, a voice free {t.AVoiceIsFree}, too far {t.SecondTriadTooFar}; lowest falls {t.LowestVoiceFalls})";
                 // LASSUS_FIT_TRACE: every decision of the search, one line each.
@@ -181,6 +202,7 @@ public class LassusFitProbe
                         TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(seconds), _ => false), CaptureAnnotations: false));
                     if (!result.Success || result.Piece is not { } piece)
                     {
+                        if (planned.Length > 0) File.WriteAllText(Path.Combine(outPath, $"failed {mode} {seed:000}.txt"), planned.ToString());
                         lines[i] = $"{mode} seed {seed}: NOT written in {own.Elapsed.TotalSeconds:0.0} s; {result.Message.Split('\n')[0]}";
                         return;
                     }
@@ -217,7 +239,7 @@ public class LassusFitProbe
                 finally
                 {
                     if (openingTold.Count > 0) lines[i] += " | opening: " + string.Join("; ", openingTold);
-                    lines[i] += quaversTold + halvedTold + turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
+                    lines[i] += runsTold + quaversTold + halvedTold + turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
                     JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = null;
                     MultiVoiceComposer.ProbePairedOpeningTold = null;
                     MultiVoiceComposer.ProbeImitationRecorded = null;
@@ -225,6 +247,8 @@ public class LassusFitProbe
                     JointVoiceSearchEngine.ProbeEntryPinFailureLimit = 0;
                     MultiVoiceComposer.ProbeChromaticTurns = null;
                     MultiVoiceComposer.ProbeQuavers = null;
+                    MultiVoiceComposer.ProbeQuaverRuns = null;
+                    MultiVoiceComposer.ProbeBeforeQuavers = null;
                     MultiVoiceComposer.ProbeHalvedSections = null;
                     JointVoiceSearchEngine.ProbeDecisionTrace = null;
                     if (trace is not null)
@@ -246,6 +270,26 @@ public class LassusFitProbe
             library.RestoreDefaults(StyleLibrary.Lassus);
             library.RestoreDefaults(StyleLibrary.Palestrina);
             CounterpointPlanSettings.Current = planBefore;
+        }
+
+        // The moment a planned note begins, in crotchets, by the rhythm its bar was given.
+        static double PlaceOf(Services.Generators.Counterpoint.Imitation.ImitationEntry entry,
+            Services.Generators.Counterpoint.Cadences.PlannedPitch pin, IReadOnlyList<VoiceEvent> line, double quarter)
+        {
+            double bar = line[pin.GivenIndex].StartChronons / quarter, length = line[pin.GivenIndex].LengthChronons / quarter;
+            foreach (var given in entry.Shapes)
+                if (given.GivenIndex == pin.GivenIndex)
+                {
+                    if (Services.Generators.Counterpoint.Imitation.ImitationPlanner.HoldsANote(given.Shape)
+                        && Services.Generators.Counterpoint.Imitation.ImitationPlanner.TimeOf(pin, bar => given.Shape, bar => (line[bar].StartChronons, line[bar].LengthChronons)) is (var start, _))
+                        return start / quarter;
+                    if (given.Shape == GivenNoteRhythm.RestThenNote) return bar + length / 2;
+                    if (given.Shape == GivenNoteRhythm.TwoNotes) return bar + pin.AttackOrdinal * length / 2;
+                    if (Services.Generators.Counterpoint.Imitation.ImitationPlanner.QuartersOf(given.Shape) is { } places
+                        && pin.AttackOrdinal >= 0 && pin.AttackOrdinal < places.Length)
+                        return bar + places[pin.AttackOrdinal].At * length / 4;
+                }
+            return bar + Math.Max(0, pin.AttackOrdinal) * length / 2;
         }
 
         static string EntriesOf(string mode, long seed, DeepStructureNode root)

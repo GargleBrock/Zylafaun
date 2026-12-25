@@ -115,7 +115,7 @@ namespace Zylafaun.Tests
             var dialog = new AudioSettingsDialog(new SharedSettingsStore(settingsPath));
             try
             {
-                var number = (DropList)dialog.FindName("NoteRangeNumberList");
+                var number = (DropList)dialog.FindName("InstrumentNumberList");
                 var lowest = (DropList)dialog.FindName("LowestNoteList");
                 var highest = (DropList)dialog.FindName("HighestNoteList");
                 (string?, string?, string?) Shown() => (number.PickedEntry?.ToString(), lowest.PickedEntry?.ToString(), highest.PickedEntry?.ToString());
@@ -133,7 +133,7 @@ namespace Zylafaun.Tests
                 Assert.Equal(("4", "C-1 (0)", "G9 (127)"), Shown());
 
                 Assert.Equal(new MidiNoteRange(48, 68), MidiNoteRanges.Load(rangesPath).Of(3));
-                typeof(AudioSettingsDialog).GetMethod("SaveNoteRanges", BindingFlags.Instance | BindingFlags.NonPublic)!
+                typeof(AudioSettingsDialog).GetMethod("SaveInstrumentRows", BindingFlags.Instance | BindingFlags.NonPublic)!
                     .Invoke(dialog, null);
                 var saved = MidiNoteRanges.Load(rangesPath);
                 Assert.Equal(new MidiNoteRange(48, 69), saved.Of(3));

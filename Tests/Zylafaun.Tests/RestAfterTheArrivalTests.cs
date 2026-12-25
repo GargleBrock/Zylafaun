@@ -9,6 +9,7 @@ using Zylafaun.Services.Generators.Counterpoint.Cadences;
 using Zylafaun.Services.Generators.Counterpoint.Imitation;
 using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
 using Zylafaun.Services.Generators.Counterpoint.Texture;
+using Zylafaun.Services.Styles;
 
 namespace Zylafaun.Tests;
 
@@ -213,9 +214,13 @@ public class RestAfterTheArrivalTests
     }
 
     [Fact]
-    public void TheSwitchIsOffAsShipped_InEveryMode()
+    public void TheShareAsShipped_InEveryMode_AndNoneForLassus()
     {
+        // C203 first amendment: 0.3 for Palestrina, the value the user had chosen himself.
         foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
-            Assert.Equal(0, ByLengthPitchTogetherWritingSettings.ShippedFor(mode).CadenceVoiceRestsAMinimAfterTheArrivalShare);
+        {
+            Assert.Equal(0.3, ByLengthPitchTogetherWritingSettings.ShippedFor(mode).CadenceVoiceRestsAMinimAfterTheArrivalShare);
+            Assert.Equal(0, ByLengthPitchTogetherWritingSettings.ShippedFor(mode, StyleLibrary.Lassus).CadenceVoiceRestsAMinimAfterTheArrivalShare);
+        }
     }
 }

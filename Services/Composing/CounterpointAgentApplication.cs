@@ -229,6 +229,21 @@ namespace Zylafaun.Services.Composing
         }
 
         /// <summary>
+        /// D583 eighth amendment (2026-12-25, his "yes, build that command"): the passage the
+        /// piece's generator was applied over, as its record on the tree's root holds it; for a
+        /// piece composed whole (the Studio's Audit), the whole piece. Null where the piece
+        /// holds no generator, or the stored passage no longer lies inside the score.
+        /// </summary>
+        public static ChrononSpan? StoredPassageOf(Composition? score)
+        {
+            if (score?.GenerativeTree?.Generator is not { Agent: not null } generator || score.Measures.Count == 0) return null;
+            ulong end = score.Measures[^1].EndTime;
+            if (generator.PassageLength is not > 0) return new ChrononSpan(0, end);
+            ulong start = generator.PassageStart ?? 0;
+            return start + generator.PassageLength.Value <= end ? new ChrononSpan(start, generator.PassageLength.Value) : null;
+        }
+
+        /// <summary>
         /// The span a marked span stands for (D480; the agent is applied over the EditSpan,
         /// C126): null, with the reason, until both its ends are marked.
         /// </summary>
@@ -430,6 +445,8 @@ namespace Zylafaun.Services.Composing
         {
             if (score is null) throw new ArgumentNullException(nameof(score));
             if (agent is null) throw new ArgumentNullException(nameof(agent));
+            // D583 seventh amendment: the passage is read under the style values the agent holds.
+            using var asStored = StoredStyleValues.Scope(agent);
             if (span.Duration == 0)
                 return new Preparation(null, "The span is empty.");
             // Ruling D560 (his "1", 2026-12-04): the staves he chose in the Apply box, one for
@@ -796,10 +813,15 @@ namespace Zylafaun.Services.Composing
             var mode = prepared.Mode;
             if (!result.Success || result.Piece is null)
                 return new Outcome(false, result.Message, result, Mode: mode);
+            using var asStored = StoredStyleValues.Scope(prepared.Request?.Agent);
             // D503: the score keeps the generative tree the piece was composed by (the
             // composer's own: the root, the given line's side, each voice a lateral branch).
             // Its times are counted from the span's start.
             score.GenerativeTree = result.Piece.StructureTree;
+            // D583 sixth amendment: the generator's record on the tree's root names the passage
+            // and its staves too, so the same generator can be applied over it again.
+            GenerationRecordWriter.RecordPassage(result.Piece.StructureTree, span,
+                prepared.VoiceStaves?.Select(s => s.Channel).ToList(), prepared.MelodyChannel);
             return WithTheModeOnEveryStaff(score, span, prepared, Write(score, span, prepared, result));
         }
 
@@ -840,6 +862,7 @@ namespace Zylafaun.Services.Composing
             if (result.Piece is null || result.Piece.Voices.All(v => v.Events.Count == 0))
                 return new Outcome(false, "The search kept no music before it stopped; nothing was written.",
                     result, Mode: prepared.Mode);
+            using var asStored = StoredStyleValues.Scope(prepared.Request?.Agent);
             return WithTheModeOnEveryStaff(score, span, prepared, Write(score, span, prepared, result));
         }
 

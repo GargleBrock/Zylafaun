@@ -86,9 +86,11 @@ namespace Zylafaun.Services.Playback
         /// an instrument that does (D281 twelfth amendment). Only the channel it has over MIDI
         /// out changes. A passed note takes the aftertouch setting and the Expression of the
         /// channel it goes to, when a voice of the piece sounds there: they fit the instrument
-        /// that sounds the note.
+        /// that sounds the note. When none does, it takes the aftertouch setting of that MIDI
+        /// number in <paramref name="instrumentSettings"/> (fifteenth amendment).
         /// </summary>
-        internal static void PassOutOfRangeNotes(NoteEvent[] notes, Midi.OutOfRangeNotePassing passing)
+        internal static void PassOutOfRangeNotes(NoteEvent[] notes, Midi.OutOfRangeNotePassing passing,
+            Midi.MidiInstrumentSettings? instrumentSettings = null)
         {
             var aftertouchOf = new Dictionary<int, ChannelAftertouch>();
             var expressionOf = new Dictionary<int, int>();
@@ -104,7 +106,7 @@ namespace Zylafaun.Services.Playback
                 int to = passing.ChannelFor(n.Channel, n.Pitch);
                 if (to == n.Channel) continue;
                 notes[i] = new NoteEvent(n.Pitch, n.Channel, n.Velocity, n.Start, n.End, n.Curve,
-                    aftertouchOf.GetValueOrDefault(to, n.Aftertouch), to,
+                    aftertouchOf.GetValueOrDefault(to) ?? instrumentSettings?.Of(to + 1).Aftertouch ?? n.Aftertouch, to,
                     expressionOf.GetValueOrDefault(to, n.Expression));
             }
         }
@@ -124,6 +126,24 @@ namespace Zylafaun.Services.Playback
                 long i = Math.Max(0, ticks) / Math.Max(1, StepTicks);
                 return Values[(int)Math.Min(i, Values.Length - 1)];
             }
+        }
+
+        /// <summary>
+        /// The mod wheels that stand at one position while the piece plays (D281 sixteenth
+        /// amendment): each channel <paramref name="notes"/> go to outside the program whose
+        /// MIDI number has a mod wheel position, as a lane of that one value. Not a channel
+        /// whose notes move the wheel themselves. Given after the voices' own lanes
+        /// (<see cref="SetModWheelLanes"/>), which come first on their channels.
+        /// </summary>
+        internal static List<ModWheelLane> ModWheelsAtRest(IReadOnlyCollection<NoteEvent> notes, Midi.MidiInstrumentSettings instrumentSettings)
+        {
+            var movedByNotes = notes.Where(n => n.Aftertouch.Message == AftertouchMessage.ModWheel)
+                .Select(n => n.MidiOutChannel).ToHashSet();
+            var lanes = new List<ModWheelLane>();
+            foreach (int channel in notes.Select(n => n.MidiOutChannel).Distinct())
+                if (!movedByNotes.Contains(channel) && instrumentSettings.Of(channel + 1).ModWheelPosition is { } position)
+                    lanes.Add(new ModWheelLane(channel, 1, new[] { position }));
+            return lanes;
         }
 
         /// <summary>A note currently sounding.</summary>

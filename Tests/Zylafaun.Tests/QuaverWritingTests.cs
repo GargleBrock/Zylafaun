@@ -89,6 +89,24 @@ public class QuaverWritingTests
         // A to D: a fifth, then a third. Admitted.
         var third = new[] { Note(0, Quaver, 57), Note(Quaver, Quaver, 62), Note(Crotchet, Minim, 60) };
         Assert.Equal(3, Written(Only(two: 1), line, third).Count);
+        // The other voice above: B to C over E to F, two fifths again. Missed until 2026-12-25.
+        var above = new[] { Note(0, Quaver, 71), Note(Quaver, Quaver, 72), Note(Crotchet, Minim, 76) };
+        Assert.Equal(line.Select(e => (e.StartChronons, e.LengthChronons, e.Pitch)), Written(Only(two: 1), line, above));
+    }
+
+    /// <summary>Ruling C204 fourth amendment: where runs are written, a group makes no run of its own, and
+    /// the notes of a run are left as they are.</summary>
+    [Fact]
+    public void BesideRuns_AGroupStaysUnderThreeQuickNotes_AndTheRunStays()
+    {
+        var line = new[] { Note(0, Crotchet, C4), Note(Crotchet, Crotchet, E4), Note(Minim, Minim, G4) };
+        IReadOnlyList<VoiceEvent> With(List<WrittenRun>? runs, params VoiceEvent[] notes)
+            => QuaverWriting.Write(new[] { notes }, System.Array.Empty<IReadOnlyList<VoiceEvent>>(), Plain, Only(two: 1), 7, Semibreve, runs: runs).Voices[0];
+        Assert.Equal(5, With(null, line).Count);                 // two crotchets, four quavers in a row
+        Assert.Equal(4, With(new List<WrittenRun>(), line).Count);   // one of them only
+        // A crotchet that belongs to a run (as in a section to be halved) is not divided.
+        var run = new WrittenRun(0, 0, Crotchet, RunShape.Read("3 quavers: up, up"), 0);
+        Assert.Equal(2, With(new List<WrittenRun> { run }, line[0], Note(Crotchet, Minim, E4)).Count);
     }
 
     [Fact]

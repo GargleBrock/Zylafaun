@@ -1686,8 +1686,30 @@ what matters to ISSUES.md/memory and delete the row.
    measures where one voice takes up another's music: whether that is heard, and whether the other
    voices leave room for it. (2) Style Library, Lassus, Imitation profile (needs a copy built from this
    tree): the new values stand under "The entries of a point" and "The subject", each with its card; in
-   Palestrina they are off or 0. NOT DONE, his word needed: the same for Palestrina's imitation (3%
-   of the phrases against 71); five and more voices. Remove this row at his word.
+   Palestrina they are his own figures since 2026-12-25 (row 0las10). NOT DONE, his word needed: five and
+   more voices. Remove this row at his word.
+
+0las10. **Palestrina's imitation** (built 2026-12-25, branch wip/lassus, ruling C203 first amendment; not
+   committed when written; the pieces open in any copy). To check: (1) LISTEN: five pieces in
+   E:\ZylaphonX\ZyComps\Palestrina imitation 2026-12-25, checks 28 to 32 of its Guide.txt: the same piece
+   before the change and after it, then three more, with the measures where one voice takes up another's
+   music; whether that is heard, and whether the pieces hold together better. (2) Style Library,
+   Palestrina, Imitation profile (needs a copy built from this tree): the new values "Statements after a
+   rest share" and "Statements moved to another pitch", each with its card. (3) Generate a piece in
+   Palestrina's style from the Counterpoint Agent Studio: it takes about twice as long as before unless
+   "Speeded-up code" is on (row 0spd1). NOT DONE, his word needed: the technique By rhythm figures, whose
+   pieces have about 15% of their phrases in imitation; pieces around a given melody. Remove this row at
+   his word.
+
+0las11. **Palestrina's voices moving apart** (built 2026-12-25, branch wip/lassus, ruling C205; not
+   committed when written; the pieces open in any copy). To check: (1) LISTEN: three pairs in
+   E:\ZylaphonX\ZyComps\Voices moving apart 2026-12-25, checks 33 to 38 of its Guide.txt: a piece from
+   before the change and one from after it, same mode and seed; whether each voice can be followed as a
+   line of its own, and whether the music still holds together. (2) Style Library, Palestrina (needs a
+   copy built from this tree): the new values "Head rhythm weights from bar middle" (Imitation profile)
+   and "Length ending where all voices strike factor" (By length pitch together), each with its card.
+   NOT DONE, his word needed: six cadence values of his own hold his pieces a little under Palestrina's
+   rate of imitation (C205, "Named to him"); the technique By rhythm figures. Remove this row at his word.
 
 0spd1. **The switch "Speeded-up code"** (built 2026-12-24, branch wip/lassus, ruling D600; needs a copy
    built from this tree). To check: (1) Inspector, the part "Program Speed" under "Annotations": click
@@ -1747,6 +1769,31 @@ what matters to ISSUES.md/memory and delete the row.
    whether the quick sections sound like his quick music or like the same music played faster;
    whether the change between quick and slow comes too often. Remove this row at his word.
 
+0ges5. **Gesualdo: runs of quick notes in his own shapes, answered by another voice** (built
+   2026-12-25, branch wip/gesualdo, ruling C204 fourth amendment; not committed when written; the
+   pieces open in any copy). To check: LISTEN: four pieces, checks 25 to 28, in
+   `E:\ZylaphonX\ZyComps\Gesualdo runs in his shapes 2026-12-25`, with `Guide.txt` beside them,
+   which names the measures where a shape passes from voice to voice. They are the pieces of
+   checks 21 to 24 with the runs written in. In the Style Library the six new values stand under
+   Gesualdo in the section "Runs of quick notes". His to say: whether he hears one voice answer
+   another; whether the runs sound like those in Gesualdo's own madrigals; whether there are too
+   many or too few. Since the same day the figure G A G A is allowed inside a run, in 6 of 100 (fifth
+   amendment): checks 29 to 31, in `E:\ZylaphonX\ZyComps\Gesualdo, G A G A as often as his 2026-12-25`
+   with their own `Guide.txt`, are the pieces of checks 25 to 27 with the runs written again and take
+   their place; check 28 stays. Checks 32 to 34, in `E:\ZylaphonX\ZyComps\Gesualdo, G A G A beside runs
+   too 2026-12-25` with their own `Guide.txt`: a run may also make the figure with the longer note
+   beside it, 9 of 100 runs (sixth amendment). How often the figure comes is SETTLED: "it's about
+   right", of check 33 (2026-12-25). The pieces were written before "Quando l'alba novella" was left out
+   of the analysis (seventh amendment) and were not written again: the shares they show are the same.
+   Remove this row at his word.
+0ges6. **Gesualdo: chromatic writing as in his Books V and VI** (built 2026-12-25, branch wip/gesualdo,
+   ruling C204 ninth amendment; not committed when written; the pieces open in any copy). To check:
+   LISTEN: four pieces, checks 35 to 38, in `E:\ZylaphonX\ZyComps\Gesualdo, chromatic as Books V and VI
+   2026-12-25`, with `Guide.txt` beside them, which names the measures and the triads. 35 is the piece of
+   check 33 and 36 that of check 32, written again; 36 takes the place of 32. In the Style Library the two
+   new values stand under Gesualdo in the section "Chromatic writing". His to say: whether the pieces now
+   have as much chromatic interest as the late madrigals. Remove this row at his word.
+
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
    Style Library, rest the pointer on the name of a value, click the pencil in the card, change a
@@ -1755,6 +1802,31 @@ what matters to ISSUES.md/memory and delete the row.
    cards of the style panel. Cards of 26 other windows and controls are not done: the list is
    `NotYetEditable` in `HelpCardsAreEditableTests`, struck as each window is worked on. Remove
    this row when he has confirmed the Style Library's.
+
+0ctp51. **A generated piece keeps its generator, and a piece composed whole takes its agent's
+   style** (built 2026-12-25, branch wip/counterpoint-agent-studio, D583 sixth amendment, at his
+   "A generated piece should store all the parameters necessary to reproduce the style it
+   generated so that the user can go back and apply the same generator over the same passage
+   with different seeds"). The root of the piece's tree holds the agent whole, its style, the
+   style's values standing changed from the program's, the seed, the melody, and (where the
+   agent was applied over a passage) the passage and its staves; saved with the piece; told in
+   the Navigator's contents box on the root. The Apply Counterpoint Agent box lists that agent
+   first, "as stored in this piece", with its seed. A piece composed whole in the Studio holds
+   the agent's style (Palestrina) as its one style. AWAITS HIS EYE: check 273 in
+   `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`, with its file. Three points were named
+   to him as not built; HIS WORD the same day (seventh amendment): "1. Stored values should be
+   used." BUILT: the piece's own agent composes with the style values the piece holds, every
+   one of them. "3. ... we need to temporarily store each tree, and then, when the user is
+   finished generating candidates we provide a list of the generated candidates for the user to
+   choose from." BUILT: the box's list "Candidates"; the one chosen stands in the score with
+   its tree. AWAITS HIS EYE AND EAR: check 274 in the same guide (file 273). "2. Implement 1
+   and 3, and then get back to me with an explanation of what exactly this means": EXPLAINED to
+   him (the box opens only from a span he marks by hand, and he picks the staves in it; the
+   piece knows both and could do it for him); his "yes, build that command, then run it":
+   BUILT (eighth amendment): "Generate this passage again", the last entry of the cursor
+   lane's right-click menu, marks the stored passage and opens the box with the piece's agent,
+   seed and staves chosen (check 274, step a). His copy was started on file 274 at 14:03 with
+   all of it. Remove this row at his word.
 
 0ctp43. **The Event Data window: double-click, the tab that stays, and the cadence in the
    annotations** (built 2026-12-15, branch wip/counterpoint-agent-studio, D460 third amendment,
@@ -1792,8 +1864,10 @@ what matters to ISSUES.md/memory and delete the row.
    it; the word "cadence" by itself is no link. AWAITS HIS EYE: check 270 in
    `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`. Third amendment, his "yes." the same
    morning: a help card's Glossary words are blue with no line under them too (check 270 g).
-   Open for him: whether the Glossary is to get an entry for the evaded cadence. Remove this
-   row at his word.
+   2026-12-25, fourth amendment, his "Yes, glossary entry for the evaded cadence": the
+   Glossary has the entry "Evaded cadence" and the whole name in a violet cadence box links
+   to it. AWAITS HIS EYE: check 271 in the same guide (the entry's wording is his to read).
+   Remove this row at his word.
 
 0hfl1. **How a Late Renaissance polyphony piece ends, what its lowest voice carries, and which B it
    sings** (built 2026-11-19, branch wip/harmonic-flow, rulings C142 to C145; no control:
@@ -2630,6 +2704,54 @@ what matters to ISSUES.md/memory and delete the row.
    0nv18's piece. The piece made for it first was composed before the eighth amendment and
    no longer showed its close lines; its folder was deleted at his word, 2026-12-22. A
    piece composed before these builds says nothing of either. Remove this row at his word.
+
+0nv27. **The blue notes on a section's face have a help card, and are called the soggetto**
+   (D508 fourteenth amendment, 2026-12-25; his "Hovering over the blue notes should open a
+   little explanatory window that explains it"). Audition, Navigator tab in the right-hand
+   window, on "Aeolian seed 3, phrases in notation" in "E:\ZylaphonX\ZyComps\Phrases in
+   notation 2026-12-25" (the same steps are in its Guide.txt): (16) double-click Section 3 and
+   rest the pointer on the blue notes — a card headed "Soggetto" opens; (17) click its blue word
+   — the Glossary shows the entry Soggetto; (18) rest the pointer on the black notes — no card;
+   (19) right-click Section 3, Contents — "soggetto from phrase 2 of the Cantus". His verdict
+   wanted on the card's words. Whether the rest of the program says soggetto too he has answered
+   (D601); the work is ISS-272. Remove this row at his word.
+
+0nv26. **The note that is sounding is marked on the section's face** (D508 thirteenth
+   amendment, 2026-12-25; his "yes, mark the note that is sounding"). Audition, Navigator tab
+   in the right-hand window, on "Aeolian seed 3, phrases in notation" in "E:\ZylaphonX\ZyComps\
+   Phrases in notation 2026-12-25" (the same steps are in its Guide.txt): (12) double-click
+   Section 1 and click its notes — the ground behind the note heard is teal, and moves from
+   note to note; (13) wait for the end — no note is marked; (14) double-click Section 3 and
+   click its notes — the fourth note is tied over two bar lines, and its three parts are
+   marked together; (15) click the notes again while they sound — sound and mark both go. His
+   verdict wanted on the teal and on whether the mark keeps time with the sound. Remove this
+   row at his word.
+
+0nv25. **A click on the notes a section shows plays that phrase** (D508 twelfth amendment,
+   2026-12-25; his "when I click on the representation of the score, have it play."). Audition,
+   Navigator tab in the right-hand window, on "Aeolian seed 3, phrases in notation" in
+   "E:\ZylaphonX\ZyComps\Phrases in notation 2026-12-25" (the same steps are in its Guide.txt):
+   (7) double-click Section 1, then click its notes — the six notes are heard; (8) double-click
+   Section 3 and click its notes — a longer phrase is heard; (9) click the notes again while it
+   sounds — it stops; (10) click them once more, then click empty space — it stops and the whole
+   tree is back; (11) play the piece, then double-click Section 1 and click its notes — the piece
+   stops and the phrase is heard. His verdict wanted on the tempo and on the voice it sounds
+   with. Heard by nobody yet: tested with silent outputs only. Remove this row at his word.
+
+0nv24. **A section brought forward shows, in notation, the phrase of the Cantus its subject
+   was taken from; its Contents say which phrase and which of its notes** (D508 eleventh
+   amendment, 2026-12-25; his "Yes, and it should display the phrase in notation on the
+   surface of the node when it is brought forward."). Audition, Navigator tab in the
+   right-hand window, on "Aeolian seed 3, phrases in notation" in "E:\ZylaphonX\ZyComps\Phrases
+   in notation 2026-12-25" (the same steps are in its Guide.txt): (1) double-click Section 1 —
+   it comes near, its name at the left, and beside it six notes on a staff, the first four
+   blue; (2) click empty space — the whole tree is back, no notes on it; (3) double-click
+   Section 3 — a long phrase, four blue notes past its middle; (4) right-click it, Contents —
+   "subject from phrase 2 of the Cantus, its notes 20 to 23"; (5) roll the wheel until the
+   section is farther away — once the wheel rests, the name stands alone; (6) double-click
+   Alto 3 — it comes near and shows its name only. His verdict wanted on the size of the
+   notes and on where a phrase ends (a rest of a crotchet or longer). Remove this row at his
+   word.
 
 0nv23. **The lines from a section to its outermost voices meet at a right angle** (D597
    fifth amendment, 2026-12-24; his "What I think we want to maintain is the angle ... At
@@ -5565,6 +5687,26 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr107. **The choir's aftertouch settings and mod wheel positions hold for every piece** (built
+   2026-12-25, branch wip/piano-roll, D281 fifteenth and sixteenth amendments). AUDITION, with Kontakt open and the choir
+   loaded: (1) open any piece, draw a rising shape on a long note in the Velocity /
+   Aftertouch lane and press Play: the voice grows louder and its tone stays; (2) give two
+   notes of one voice velocities of 40 and 110: the second is louder, in the same tone; (3)
+   right-click a note, Channel Properties: Aftertouch message reads Expression without having
+   been set there; (4) in the same window lower one voice's Expression to 60, OK, Play: only
+   that voice is softer, in this piece only; (5) Settings, Audio/MIDI, the MIDI bar: MIDI
+   number 1 shows Mod wheel position 15, numbers 2, 3 and 4 show 13; (6) move number 1's to
+   60, OK, Play: the sopranos' tone is brighter and stronger; put it back to 15, OK, Play.
+
+0pr106. **A length key turns every selected rest or artifact into a note** (built 2026-12-25,
+   branch wip/piano-roll, D439 seventh amendment). AUDITION, any piece; the list at the
+   bottom of the keypad says how the key works: (1) list on Overwrite, the keypad on its
+   Rests/Artifacts page: box four quarters of one voice, press the eighth rest: four eighth
+   rests, selected; (2) go to the Notes page and press the eighth: every one of the four
+   becomes an eighth note on the row its rest was drawn on; (3) Ctrl+Z once: the four rests
+   are back; (4) list on Resize: Shift+click two or three rests or artifacts, no note among
+   them, and press the quarter: each becomes a quarter note and what follows moves; Ctrl+Z.
 
 0pr105. **A rest key or an artifact key acts on every selected note** (built 2026-12-24, branch
    wip/piano-roll, D439 sixth amendment and the third record under D439). AUDITION, any piece
@@ -12368,11 +12510,23 @@ which arrived at the eighteenth merge and are unrelated.)*
   `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`: "266 passes." (the reading in
   context and the inversion's name), "267 is verified." (the order of the notes chooses
   the reading), "268 and 269 pass." (a suspended note left out until it resolves; both
-  readings side by side). Nothing of it awaits an audition. STILL HIS, not asked: (1) how
-  the program knows a piece's idiom (today the key marker decides: a church mode reads in
-  context); (2) whether the Root Trace of the Harmonic Flow Analysis window, which keeps a
-  suspended note, follows the third amendment; (3) from D101's first amendment, not
-  mended: the root-position column is spelled by chord degree.
+  readings side by side). 2026-12-25, D598 fifth amendment, his "Idiom/style is carried in
+  the sketch window": the window asks the style standing at the cursor (Diatonic Modal
+  styles in context, a style of another idiom the notes alone), and the key marker only
+  where no style is named. AWAITS HIS EYE: check 272 of the same guide. HIS WORD the same
+  day that the Root Trace of the Harmonic Flow Analysis window follows the suspension rule
+  ("Or at least I think so"): the session agrees, on the condition that the corpus-trained
+  tables the window is scored against are made again with the same reading; NOT BUILT,
+  awaits his word on that (asked 2026-12-25, 10:25). HIS WORD that afternoon: "Root Trace:
+  the window and the corpus tables together". BUILT (D598 sixth amendment): the Root Trace
+  leaves a suspended note out while its dissonance lasts, in the window and in the corpus
+  reading; the tables made again; on the switch `RootTrace.SuspendedNoteIsLeftOut`, which is
+  on. AWAITS HIS EYE: check 275 of the same guide, with its file. Not done: the corpus
+  reports in `Tools/PalestrinaCorpus/Results` still tell the old reading (the Palestrina
+  thread's runs). ANSWERED the same
+  day, row 0ctp51: a generated piece stores its agent's style and its generator. STILL HIS,
+  not asked: from D101's first amendment, not mended: the root-position column is spelled
+  by chord degree.
 
 - **Float outside the audio path awaits opportunistic conversion to double** (2026-10-22,
   master, ruling D391 and its first amendment). Thirty-one files still use `float` where

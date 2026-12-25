@@ -31,6 +31,17 @@ namespace Zylafaun.Models
             MetricLength duration,
             int velocity,
             int channel)
+            => PlaceNote(measures, channelCount, startChronons, midiPitch, duration.GetDurationInChronons(), velocity, channel);
+
+        /// <summary>The same with the length in chronons, for a length that may be no single written value.</summary>
+        public static ZyNote? PlaceNote(
+            IReadOnlyList<Measure> measures,
+            int channelCount,
+            ulong startChronons,
+            int midiPitch,
+            ulong durationChronons,
+            int velocity,
+            int channel)
         {
             if (measures == null) return null;
             if (channel < 0 || channel >= channelCount) return null;
@@ -39,7 +50,6 @@ namespace Zylafaun.Models
             if (measure == null) return null;
 
             ulong noteStartInMeasure = startChronons >= measure.StartTime ? startChronons - measure.StartTime : 0;
-            ulong durationChronons = duration.GetDurationInChronons();
 
             ulong newEnd = startChronons + durationChronons;
             ResolveOverlaps(measures, channel, startChronons, newEnd);

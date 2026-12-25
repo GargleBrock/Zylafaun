@@ -98,9 +98,10 @@ public class FourNoteNamesStepByStepTests
 
     private const string Value = nameof(SonorityProfile.FourNoteNamesStepByStepStruckByThreeVoicesRefused);
 
-    // The seeds at which the form with three voices striking arose without the rule, of 480 tried
-    // (2026-12-22): two. With the rule none in the 480, and the same 474 pieces written both ways.
-    private static readonly long[] Seeds = { 46, 294 };
+    // The seed at which the form with three voices striking arose without the rule, of 960 tried
+    // (2026-12-25, after ruling C205; 485 after ruling C203's first amendment). Until then 46 and
+    // 294, of 480; with the rule none in the 960.
+    private static readonly long[] Seeds = { 636 };
 
     [Fact]
     public void NoMoreThanTwoVoicesStrikeWhereFourNoteNamesLieStepByStep()

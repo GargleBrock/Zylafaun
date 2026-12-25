@@ -64,7 +64,8 @@ you press OK, and Cancel puts back the devices the dialog opened with.
 
 What goes out: note on/off with velocity, and aftertouch. Aftertouch goes out
 as polyphonic key pressure, as mod wheel movements or as Expression
-(controller 11) movements, whichever is chosen for the voice: right-click one
+(controller 11) movements, whichever is set for the voice's MIDI number (see
+Aftertouch below). To give one voice of a composition another: right-click one
 of its notes in the piano roll, click **Channel Properties**, and choose under
 **Aftertouch message**. In the same window, **Expression** sets how loudly the
 voice's instrument plays; it is sent when playback starts. A voice whose
@@ -101,6 +102,39 @@ the two sound together they are equally loud.
 The ranges are kept on this computer and hold for every composition. They
 change what is sent over MIDI out. The soundfont engine and an exported MIDI
 file keep every note with its own staff.
+
+## Aftertouch
+
+Instruments take aftertouch in different ways, and some ignore key pressure.
+Tell the program once how each instrument takes it, and every composition plays
+that way.
+
+1. Under **MIDI number**, pick the number the instrument listens on.
+2. Under **Aftertouch message**, pick the message it follows: **Key pressure**,
+   **Mod wheel** or **Expression**.
+3. With **Mod wheel**, set **Highest mod wheel value**. Lower it when the
+   instrument sings or plays too loudly.
+4. Do the same for each of the other instruments, then press OK. It is heard
+   from the next press of Play.
+
+These settings are kept on this computer. A voice with a message of its own,
+chosen in its **Channel Properties** window, keeps it, and it is saved with the
+composition.
+
+## Mod wheel position
+
+With some instruments the mod wheel sets the tone. This puts it in the same
+place at the start of every composition.
+
+1. Under **MIDI number**, pick the number the instrument listens on.
+2. Check the box beside **Mod wheel position** and move the slider.
+3. Do the same for each of the other instruments, then press OK. It is heard
+   from the next press of Play.
+
+A voice with a **Mod wheel lane** follows its lane instead (see
+[Function Lanes](function-lanes.md)). So that a note's velocity and aftertouch
+change the volume and leave the tone alone, set **Aftertouch message** to
+**Expression**.
 
 ## Playback outputs
 

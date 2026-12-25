@@ -54,6 +54,19 @@ public class LassusStyleTests
             [all + "NoteLengthWeightsByPlace/1/2/Weight"] = 43,
             [all + "NoteLengthWeightsByPlace/3/1/Weight"] = 11,
             [all + "NoteLengthWeightsByPlace/3/2/Weight"] = 52,
+            [all + "NoteLengthWeightsByPlace/1/3/Weight"] = 52,
+            [all + "NoteLengthWeightsByPlace/1/4/Weight"] = 166,
+            [all + "NoteLengthWeightsByPlace/3/3/Weight"] = 84,
+            [all + "NoteLengthWeightsByPlace/3/4/Weight"] = 120,
+            // Ruling C205 fitted these to Palestrina again; Lassus keeps what they were.
+            [all + "NoteLengthWeightsByPlace/1/5/Weight"] = 31,
+            [all + "NoteLengthWeightsByPlace/1/6/Weight"] = 142,
+            [all + "LengthOverBarLineFactorLowest"] = 0.4,
+            [all + "LengthOverBarLineFactorUpper"] = 2,
+            [all + "LengthEndingWhereAllVoicesStrikeFactor"] = 1,
+            [all + "LengthWithPassingNoteAheadPreference"] = 80,
+            [all + "MovePrices/Same"] = -130,
+            [all + "MovePrices/Leap"] = 60,
             [all + "CompleteTriadStrength"] = 3000,
             ["SonorityProfile/ThirdInLowestVoicePrice"] = 1500,
             // Ruling C200 (2026-12-23): the techniques the scholars name.
@@ -85,17 +98,15 @@ public class LassusStyleTests
             // C203: the entries of his points of imitation, and how they are kept.
             [all + "LeadingEntryRestsThroughTheCadenceShare"] = 1,
             [all + "LeadingEntryBeginsAtBarMiddleShare"] = 1,
+            [all + "CadenceVoiceRestsAMinimAfterTheArrivalShare"] = 0,
+            ["ImitationProfile/StatementsMovedToAnotherPitch"] = 0,
+            ["ImitationProfile/StatementsAfterARestShare"] = 0,
             ["ImitationProfile/EntryOctaveWeight"] = 195,
             ["ImitationProfile/EntryFourthWeight"] = 65,
             ["ImitationProfile/EntryFifthWeight"] = 112,
             ["ImitationProfile/EntryOtherIntervalWeight"] = 122,
             ["ImitationProfile/AnswerFirstNoteChangedShare"] = 0.2,
-            ["ImitationProfile/PointEntersAtBarMiddleShare"] = 0.75,
-            ["ImitationProfile/SubjectNotes"] = 5,
             ["ImitationProfile/SubjectCarriedOnShare"] = 0.2,
-            ["ImitationProfile/SubjectNotesKeptClear"] = 1,
-            ["ImitationProfile/StatementsRunPastTheCadence"] = 1,
-            ["ImitationProfile/RoomForASecondStatement"] = 1,
         };
         // The tables of C203: every figure is counted in his music, and one that is the same
         // as Palestrina's is no difference.
@@ -121,8 +132,14 @@ public class LassusStyleTests
             ("FourSemibreves", 0), ("TwoMinimsSemibreveMinim", 1), ("ThreeSemibrevesMinim", 0), ("TwoMinimsTwoSemibreves", 0),
             ("DottedMinimCrotchetTwoMinims", 16), ("DottedMinimThreeCrotchets", 16), ("MinimDottedMinimCrotchetMinim", 10),
             ("ThreeMinimsSemibreve", 9), ("MinimSemibreveTwoMinims", 7), ("MinimTwoCrotchetsMinim", 6), ("TwoMinimsTwoCrotchets", 5),
+            ("ThreeMinimsDottedMinim", 0), ("SemibreveMinimSemibreveMinim", 0), ("SemibreveTwoMinimsDottedMinim", 0),
+            ("SemibreveMinimDottedMinimCrotchet", 0), ("SemibreveMinimTwoSemibreves", 0), ("DottedSemibreveThreeMinims", 0),
         })
+        {
             if (before["ImitationProfile/HeadRhythmWeights/" + rhythm] != weight) fitted["ImitationProfile/HeadRhythmWeights/" + rhythm] = weight;
+            // No rhythms of their own for the subjects begun at the middle of a bar.
+            if (before["ImitationProfile/HeadRhythmWeightsFromBarMiddle/" + rhythm] != 0) fitted["ImitationProfile/HeadRhythmWeightsFromBarMiddle/" + rhythm] = 0;
+        }
         // By mode: Palestrina's value of the mode, shifted alike in every mode.
         foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
         {

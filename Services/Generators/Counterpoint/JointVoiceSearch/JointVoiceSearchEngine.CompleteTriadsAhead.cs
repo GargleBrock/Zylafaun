@@ -44,6 +44,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
             long crotchet = Crotchet;
             long start = _columns[0].Start, end = _givenEnd[_givenCount - 1];
+            // C203 first amendment: where the voices go a few bars at a time, those bars and two more.
+            if (_goesBack && _windowFrom < _columns.Length)
+            {
+                start = _columns[_firstColumnOfGiven[Math.Max(0, _columns[_windowFrom].GivenIndex)]].Start;
+                if (_windowStop < _columns.Length) end = Math.Min(end, _columns[_windowStop].Start + 8 * crotchet);
+            }
             if (end <= start || (end - start) / crotchet > 8192) return;
             int count = (int)((end - start + crotchet - 1) / crotchet);
 
@@ -143,7 +149,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (!(s.Phrase >= 0 && s.Phrase < _planAbandoned[slot].Length && _planAbandoned[slot][s.Phrase]))
                     tones.Add((s.Start, s.End, s.Pitch));
             foreach (var s in _futurePinSpans[slot])
-                if (!(s.Phrase >= 0 && s.Phrase < _phraseCount && _entryAbandoned[slot][s.Phrase]))
+                if (!EntryGivenUp(slot, s.Phrase))
                     tones.Add((s.Start, s.End, s.Pitch));
             return tones;
         }

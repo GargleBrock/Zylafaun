@@ -40,6 +40,8 @@ namespace Zylafaun.Services.Composing
         /// indexes count into it).</param>
         /// <param name="slotOfVoice">Each composed voice's name (as its branch
         /// is named) to its free-slot number in the plans.</param>
+        /// <param name="source">The Cantus the subjects were taken from; null leaves the
+        /// phrase each came from unrecorded.</param>
         public static void Record(
             DeepStructureNode root,
             IReadOnlyList<(ulong Start, ulong End)> phrases,
@@ -47,7 +49,8 @@ namespace Zylafaun.Services.Composing
             IReadOnlyList<ImitationPlanEntry>? imitation,
             IReadOnlyList<CadencePlanEntry>? cadences,
             IReadOnlyDictionary<string, int> slotOfVoice,
-            bool givenStatesSubjectFirst)
+            bool givenStatesSubjectFirst,
+            SubjectSourceLine? source = null)
         {
             if (root is null || phrases is null || phrases.Count == 0) return;
             ProbeCloseJudged?.Invoke(-1, 0);
@@ -84,6 +87,13 @@ namespace Zylafaun.Services.Composing
                     else
                         record.SubjectPitches.AddRange(tones.Select(p => p.Pitch));
                     if (record.SubjectPitches.Count > 0) firstStatementPitch[k] = record.SubjectPitches[0];
+                    record.SubjectPhrase = source?.PhraseOfTheSubject(k, point.FirstGivenIndex, record.SubjectPitches.Count);
+                }
+                else if (source?.Plan is not null)
+                {
+                    // The plan gives every section a subject; here no voice enters with it.
+                    record.SubjectPhrase = source.PhraseOfTheSubject(k, firstGivenIndex: -1, tonesStated: 0);
+                    record.NoVoiceEntersWithSubject = record.SubjectPhrase is not null;
                 }
                 var cadence = cadences?.FirstOrDefault(c => c.Phrase == k);
                 if (cadence is not null) record.ClosingTone = cadence.ClosingTone;
@@ -158,6 +168,89 @@ namespace Zylafaun.Services.Composing
         public static void RecordMode(DeepStructureNode? root, string mode, string final)
         {
             if (root is not null) root.PieceMode = new PieceModeRecord { Mode = mode, Final = final };
+        }
+
+        /// <summary>
+        /// D583 sixth amendment (2026-12-25, his "A generated piece should store all the
+        /// parameters necessary to reproduce the style it generated so that the user can go back
+        /// and apply the same generator over the same passage with different seeds"): on the ROOT,
+        /// beside the mode, the generator the piece was composed by. The agent whole; its style,
+        /// never a collection's name; every value of that style standing changed from the value
+        /// the program ships; the seed; the melody.
+        /// </summary>
+        /// <param name="melody">The melody the voices were composed on; null where none is known.</param>
+        /// <param name="commissioned">True where the generator commissioned it from the seed.</param>
+        public static void RecordGenerator(DeepStructureNode? root, CounterpointStyleAgentDefinition agent, long seed,
+            Models.Resources.Melodies.MelodyAsset? melody, bool commissioned)
+        {
+            if (root is null || agent is null) return;
+            string style = AgentStyleRule.StyleOf(agent) ?? string.Empty;
+            // An agent saved with no style still reads the writing technique's values, which
+            // are Palestrina's (ByLengthPitchTogetherWritingSettings.For).
+            string valuesOf = StoredStyleValues.StyleReadBy(agent);
+            var invariant = System.Globalization.CultureInfo.InvariantCulture;
+            string programFile = typeof(GenerationRecordWriter).Assembly.Location;
+            root.Generator = new GeneratorRecord
+            {
+                Kind = "Counterpoint agent",
+                AgentName = agent.Name ?? string.Empty,
+                Style = style,
+                Seed = seed,
+                Agent = CounterpointStyleAgentDto.FromDefinition(agent),
+                StyleValuesChanged = Styles.StyleLibrary.Current.ValuesChangedFromShipped(valuesOf)
+                    .Select(v => new StyleValueRecord { Path = v.Path, Value = Styles.StyleLibrary.TextOf(v.Value) }).ToList(),
+                StyleValueCount = Styles.StyleLibrary.Current.ValueCount(valuesOf),
+                // Seventh amendment: every value as it stood in force (inside a scope of stored
+                // values, those), so the style can be put in force again as it was.
+                StyleValues = Styles.StyleLibrary.Current.ValuesInForce(valuesOf)
+                    .ToDictionary(v => v.Path, v => Styles.StyleLibrary.TextOf(v.Value), StringComparer.Ordinal),
+                GivenMelody = melody?.ResourceNameId ?? string.Empty,
+                GivenMelodyCommissionedFromTheSeed = commissioned,
+                ProgramBuilt = programFile.Length > 0 && System.IO.File.Exists(programFile)
+                    ? System.IO.File.GetLastWriteTimeUtc(programFile).ToString("yyyy-MM-dd HH:mm", invariant) + " UTC" : string.Empty,
+                ComposedUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm", invariant) + " UTC",
+            };
+        }
+
+        /// <summary>
+        /// D583 sixth amendment: where the agent was applied over a passage of a score, the
+        /// passage in the score's time, the staves its voices were written on, and the staff of
+        /// the melody. Added to the root's generator record; nothing where the tree has none.
+        /// </summary>
+        public static void RecordPassage(DeepStructureNode? root, ChrononSpan span, IReadOnlyList<int>? stavesWritten, int? melodyStaff)
+        {
+            if (root?.Generator is not { } generator) return;
+            generator.PassageStart = span.Start;
+            generator.PassageLength = span.Duration;
+            generator.StavesWritten = stavesWritten?.ToList();
+            generator.MelodyStaff = melodyStaff;
+        }
+
+        /// <summary>
+        /// D583 sixth amendment, his "A generated piece should store its agent's style": a piece
+        /// the generator composed whole, which holds no style of its own, takes the agent's style
+        /// as its one style (D599: each of a composition's IDs holds one idiom and one style of
+        /// it), so the Sketch names it and whatever asks the score for its style is answered. A
+        /// piece that holds a style already is left as it is, and so is one whose agent names no
+        /// style, or a style of an idiom the generator does not know to install.
+        /// </summary>
+        /// <param name="pitchClasses">The mode's notes, as pitch classes: the idiom's collection.</param>
+        public static void GiveTheAgentsStyle(Composition? piece, CounterpointStyleAgentDefinition agent,
+            System.Collections.Immutable.ImmutableArray<int> pitchClasses)
+        {
+            if (piece is null || agent is null) return;
+            if (Models.Sketch.SketchStyles.Starting(piece.Idioms) is not null) return;
+            if (AgentStyleRule.StyleOf(agent) is not { } style) return;
+            if (Styles.StyleLibrary.Current.Entry(style)?.Idiom != Styles.StyleLibrary.DiatonicModality) return;
+            var record = piece.Idioms[0];
+            record.Name = style;
+            record.StyleName = style;
+            record.Idiom = Models.Pitch.IdiomDefaults.Create(
+                pitchClasses.IsDefaultOrEmpty ? System.Collections.Immutable.ImmutableArray.Create(0, 2, 4, 5, 7, 9, 11) : pitchClasses.Sort(),
+                Models.Pitch.IdiomOrigin.UserSpecified("Counterpoint agent"), Models.Pitch.Syntax.DiatonicModalTempered);
+            record.Weight = 1.0;
+            record.CreatedAt = DateTime.UtcNow;
+            piece.Idioms.RecalculateOrders();
         }
 
         /// <summary>

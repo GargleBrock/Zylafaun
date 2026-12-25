@@ -654,8 +654,9 @@ namespace Zylafaun.Views.Controls
         private static readonly Pen SelectedNotePen = new Pen(new SolidColorBrush(Color.FromRgb(0xE0, 0x22, 0xB0)), 1.5);
         private static readonly Brush OrderNumberBrush = new SolidColorBrush(Color.FromRgb(0x99, 0x99, 0x99));
 
-        // The sounding note during playback: its rectangle fills teal.
-        private static readonly Brush PlayingNoteBrush = new SolidColorBrush(Color.FromRgb(0x1D, 0xDD, 0xE0));
+        // The sounding note during playback: its rectangle fills teal. The phrase a section shows
+        // in the Navigator marks its sounding note with it too (D508 thirteenth amendment).
+        internal static readonly Brush PlayingNoteBrush = new SolidColorBrush(Color.FromRgb(0x1D, 0xDD, 0xE0));
 
         // Group-select drag box: magenta, like the selection it builds.
         private static readonly Pen BoxSelectPen = new Pen(new SolidColorBrush(Color.FromArgb(0xC0, 0xE0, 0x22, 0xB0)), 1.0);

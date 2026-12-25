@@ -118,10 +118,38 @@ public class CadenceBoxTests
         });
     }
 
-    /// <summary>The cadence's text as a picture, on the roll's dark ground: CADENCE_TEXT_PICTURE.</summary>
-    private static void WritePicture(Border plate, System.Windows.Controls.Primitives.Popup popup)
+    /// <summary>D567 fourth amendment (his "Yes, glossary entry for the evaded cadence",
+    /// 2026-12-25): the whole name "Evaded cadence" opens the entry that tells of it.</summary>
+    [Fact]
+    public void An_evaded_cadences_whole_name_opens_its_own_Glossary_entry()
     {
-        string picture = Environment.GetEnvironmentVariable("CADENCE_TEXT_PICTURE") ?? "";
+        var c = Piece();
+        foreach (var n in Notes(c).Where(n => n.AbsoluteStartTime == 2 * Q))
+            n.Annotation = Arrives(1, NoteCadenceKind.LowestGoesElsewhere, evaded: true);
+        string name = EventPropertiesDialog.CadenceLines(CompositionCadences.Read(c).First())[0];
+        Assert.Equal("[Evaded cadence](glossary:evaded-cadence), directed to D, measure 1", name);
+        Assert.NotNull(Zylafaun.Services.Help.GlossaryService.FindBySlug("evaded-cadence"));
+
+        TestApplication.RunOnApplicationThread(() =>
+        {
+            var lane = new AnnotationChannelLane { Composition = c, PixelsPerUnit = 40 };
+            lane.Measure(new Size(400, 62));
+            lane.Arrange(new Rect(0, 0, 400, 62));
+            lane.RenderContent();
+            var popup = lane.ShowCadenceName((CompositionCadence)Boxes(lane)[0].Tag);
+            var first = ((StackPanel)((Border)popup.Child).Child).Children.OfType<TextBlock>().First();
+            var whole = Assert.Single(first.Inlines.OfType<Hyperlink>());
+            Assert.Equal("Evaded cadence", ((Run)whole.Inlines.FirstInline).Text);
+            Assert.Equal("evaded-cadence", (string)whole.Tag);
+            WritePicture((Border)popup.Child, popup, "CADENCE_TEXT_PICTURE_EVADED");
+            popup.IsOpen = false;
+        });
+    }
+
+    /// <summary>The cadence's text as a picture, on the roll's dark ground: CADENCE_TEXT_PICTURE.</summary>
+    private static void WritePicture(Border plate, System.Windows.Controls.Primitives.Popup popup, string variable = "CADENCE_TEXT_PICTURE")
+    {
+        string picture = Environment.GetEnvironmentVariable(variable) ?? "";
         if (picture.Length == 0) return;
         popup.IsOpen = false;
         popup.Child = null;

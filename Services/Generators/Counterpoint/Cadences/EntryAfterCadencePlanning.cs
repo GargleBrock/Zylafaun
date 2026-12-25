@@ -97,7 +97,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             IReadOnlyList<Texture.ChordalBlockPlan>? chordalBlocks,
             IReadOnlyList<IReadOnlyCollection<int>?>? userRestGiven,
             double share, long seed, double barMiddleShare = 0, bool entriesBeforeTheArrivalRest = false,
-            double restAfterTheArrivalShare = 0)
+            double restAfterTheArrivalShare = 0,
+            Func<Imitation.ImitationEntry, int, int, Imitation.ImitationEntry?>? statementAt = null)
         {
             var rests = new List<CadencePlanEntry>();
             int fullCadences = 0, notDrawn = 0, planned = 0, twoBars = 0, noPoint = 0, inCadence = 0, heldOrResting = 0, noRoom = 0;
@@ -229,7 +230,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 // the bar before it), a free note before it.
                 bool headOnSecondMinim = atMiddle && (ProbeBarMiddleForms & 1) != 0 && noBreath
                     && (enters == last || enters == last - 1) && WholeBar(enters)
-                    && shapeAtEntry == GivenNoteRhythm.TwoNotes
+                    && shapeAtEntry is GivenNoteRhythm.TwoNotes or GivenNoteRhythm.TwoNotesTied
                     && pinsAtEntry.Count == 1 && pinsAtEntry[0].AttackOrdinal == 1;
                 // The entry in the bar after the arrival, its first tone a whole bar long.
                 bool wholeBarHead = atMiddle && (ProbeBarMiddleForms & 2) != 0 && noBreath && enters == last + 1 && WholeBar(enters)
@@ -239,7 +240,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 Imitation.ImitationEntry AtTheMiddle() => leader with
                 {
                     Shapes = leader.Shapes.Select(sh => sh.GivenIndex == enters
-                        ? sh with { Shape = GivenNoteRhythm.RestThenNote } : sh).ToList(),
+                        ? sh with { Shape = Imitation.ImitationPlanner.AfterAMinimOfRest(sh.Shape) } : sh).ToList(),
                     Pins = leader.Pins.Select(pin => pin.GivenIndex == enters
                         ? pin with { AttackOrdinal = 0 } : pin).ToList(),
                 };
@@ -293,6 +294,26 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             // C180 seventh amendment: a voice of the cadence sings the arrival's note, rests
             // a minim and begins again at the middle of the next bar. After the leading
             // entries' rests, so that it keeps clear of them.
+            var added = new List<Imitation.ImitationEntry>();
+            // The statement nearest in time that begins at a bar's middle, sung by this voice from
+            // this bar: null where a plan holds one of its bars, where the voice rests in one, or
+            // where another voice begins the subject at the same moment.
+            Imitation.ImitationEntry? StatementThere(int slot, int bar)
+            {
+                if (statementAt is null) return null;
+                var all = imitationPlans.SelectMany(pt => pt.Entries).Concat(added).ToList();
+                if (all.Any(e => e.EntryGivenIndex == bar && e.EntryAtBarMiddle)) return null;
+                foreach (var source in all.Where(e => e.EntryAtBarMiddle && e.Pins.Count > 0 && Math.Abs(e.EntryGivenIndex - bar) <= 16)
+                    .OrderBy(e => Math.Abs(e.EntryGivenIndex - bar)).ThenBy(e => e.EntryGivenIndex))
+                {
+                    int end = bar + source.Pins.Max(pin => pin.GivenIndex) - source.EntryGivenIndex;
+                    bool clear = end + 1 < n;
+                    for (int g = bar; g <= end && clear; g++)
+                        clear = !held[slot].Contains(g) && !removed[slot].Contains(g) && WholeBar(g) && Abuts(g);
+                    if (clear && statementAt(source, slot, bar) is { } statement) return statement;
+                }
+                return null;
+            }
             if (restAfterTheArrivalShare > 0)
                 foreach (var cadence in cadencePlans.OrderBy(e => e.Phrase))
                 {
@@ -325,6 +346,17 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         {
                             // No plan holds the next bar: a minim of rest, then a note of
                             // the search's choosing.
+                            // Ruling C203 first amendment: the voice begins again with the
+                            // subject, where it has the bars for it.
+                            if (StatementThere(slot, next) is { } statement)
+                            {
+                                foreach (var sh in statement.Shapes) held[slot].Add(sh.GivenIndex);
+                                foreach (var pin in statement.Pins) held[slot].Add(pin.GivenIndex);
+                                added.Add(statement);
+                                restAfterTheArrival++;
+                                restThenAnEntry++;
+                                continue;
+                            }
                             held[slot].Add(next);
                             rests.Add(new CadencePlanEntry(p, CadenceGrade.Weakened, cadence.ClosingTone,
                                 new[]
@@ -362,6 +394,20 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 : imitationPlans.Select(pt => pt.Entries.Any(e => moved.ContainsKey((pt, e)))
                     ? pt with { Entries = pt.Entries.Select(e => moved.TryGetValue((pt, e), out var m) ? m : e).ToList() }
                     : pt).ToList();
+            foreach (var statement in added)
+            {
+                points = (points ?? imitationPlans).ToList();
+                int p = phraseOf[statement.EntryGivenIndex];
+                int at = ((List<Imitation.ImitationPlanEntry>)points).FindIndex(pt => pt.Phrase == p);
+                if (at < 0)
+                {
+                    ((List<Imitation.ImitationPlanEntry>)points).Add(new Imitation.ImitationPlanEntry(p, Array.IndexOf(phraseOf, p), new[] { statement }));
+                    points = points.OrderBy(pt => pt.Phrase).ToList();
+                }
+                else
+                    ((List<Imitation.ImitationPlanEntry>)points)[at] = points[at] with
+                    { Entries = points[at].Entries.Append(statement).OrderBy(e => e.EntryGivenIndex).ToList() };
+            }
             return new Result(rests,
                 new Tally(fullCadences, notDrawn, planned, twoBars, noPoint, inCadence, heldOrResting, noRoom, atBarMiddle, afterTheArrivalsNote, beforeTheArrival,
                     cadenceVoices, restAfterTheArrival, restThenAnEntry),

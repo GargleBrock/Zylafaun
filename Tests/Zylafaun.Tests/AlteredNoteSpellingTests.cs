@@ -69,6 +69,53 @@ public class AlteredNoteSpellingTests
         Assert.Equal((letter, sign), names[0][0]);
     }
 
+    /// <summary>Ruling C204 ninth amendment (2026-12-25): C minor, then C major, and G minor, then G major, in
+    /// one voice. The lowered note rises a half step to the other form of the same note, and is a flat: a
+    /// major third above it sounds a note of the triad (G over E flat, D over B flat).</summary>
+    [Theory]
+    [InlineData(63, 64, 67, 60, 2)]   // E flat, E over C and G
+    [InlineData(70, 71, 74, 67, 6)]   // B flat, B over G and D
+    public void TheThirdOfAMinorTriadThatBecomesMajor_IsAFlat(int lowered, int natural, int fifth, int root, int letter)
+    {
+        var names = WrittenNames(Dorian, Line((0, W, fifth), (W, W, fifth)), Line((0, W, lowered), (W, W, natural)), Line((0, W, root), (W, W, root)));
+        Assert.Equal(new[] { (letter, -1), (letter, 0) }, names[1]);
+    }
+
+    /// <summary>Ruling C204 ninth amendment: in a mode that holds B flat beside B, the third of F sharp major is
+    /// an A sharp; the B flat between two A's over D and F sharp stays a B flat.</summary>
+    [Fact]
+    public void WhereTheModeHoldsBFlatBesideB_TheThirdOfFSharpMajorIsAnASharp()
+    {
+        var both = new ModeContext(62, ImmutableArray.Create(0, 2, 4, 5, 7, 9, 10, 11), true, ImmutableArray.Create(10));
+        var names = WrittenNames(both, Line((0, W, 73)), Line((0, W, 70)), Line((0, W, 66)), Line((0, W, 54)));
+        Assert.Equal(new[] { (5, 1) }, names[1]);
+        var neighbour = WrittenNames(both, Line((0, H, 69), (H, H, 70), (W, W, 69)), Line((0, 2 * W, 66)), Line((0, 2 * W, 62)), Line((0, 2 * W, 50)));
+        Assert.Equal(new[] { (5, 0), (6, -1), (5, 0) }, neighbour[0]);
+    }
+
+    /// <summary>The same amendment: B flat, D, F and E flat, G, B flat have a B flat in every mode, even where the
+    /// voice rises from it to B; the triad on B flat had an A sharp in the mode on E.</summary>
+    [Theory]
+    [InlineData(58, 65, 62)]   // B flat major
+    [InlineData(51, 67, 63)]   // E flat major
+    public void TheBFlatOfAFlatTriad_IsABFlat_InTheModeOnEToo(int bass, int upper, int inner)
+    {
+        foreach (var mode in new[] { new ModeContext(64, ImmutableArray.Create(0, 2, 4, 5, 7, 9, 11)), new ModeContext(64, ImmutableArray.Create(0, 2, 4, 5, 7, 9, 10, 11), true, ImmutableArray.Create(10)) })
+        {
+            var names = WrittenNames(mode, Line((0, W, 70), (W, W, 71)), Line((0, W, upper), (W, W, 67)), Line((0, W, inner), (W, W, 62)), Line((0, W, bass), (W, W, 55)));
+            Assert.Equal(new[] { (6, -1), (6, 0) }, names[0]);
+        }
+    }
+
+    /// <summary>The same amendment: a note held over a bar line into another triad has the name it was struck
+    /// with (the A flat of F minor, held into E major).</summary>
+    [Fact]
+    public void ANoteHeldIntoAnotherTriad_KeepsTheNameItWasStruckWith()
+    {
+        var names = WrittenNames(Dorian, Line((0, 2 * W, 68)), Line((0, W, 72), (W, W, 71)), Line((0, W, 65), (W, W, 64)));
+        Assert.Equal(new[] { (5, -1), (5, -1) }, names[0]);
+    }
+
     /// <summary>The rise is read past a repetition of the note, and not across a rest.</summary>
     [Fact]
     public void TheRiseIsReadPastARepetition_NotAcrossARest()

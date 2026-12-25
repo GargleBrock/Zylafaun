@@ -28,6 +28,64 @@ namespace Zylafaun.Models
     // start; pitches are MIDI numbers.
     // ─────────────────────────────────────────────────────────────────────────
 
+    /// <summary>
+    /// D583 sixth amendment (2026-12-25, his words: "A generated piece should store its agent's
+    /// style. A generated piece should store all the parameters necessary to reproduce the style
+    /// it generated so that the user can go back and apply the same generator over the same
+    /// passage with different seeds"): the generator a piece was composed by, held by the ROOT
+    /// of its tree beside the mode. The agent whole, as the agents' file writes it (so it stays
+    /// true after the stored agent is changed or deleted); the style; every value of the style
+    /// that stood changed from the value the program ships; the seed; and, where the agent was
+    /// applied over a passage of a score, the passage and its staves.
+    /// </summary>
+    public sealed class GeneratorRecord
+    {
+        /// <summary>The kind of generator: "Counterpoint agent".</summary>
+        public string Kind { get; set; } = string.Empty;
+        /// <summary>The agent's name when it composed the piece.</summary>
+        public string AgentName { get; set; } = string.Empty;
+        /// <summary>The style the agent writes in, never a collection's name: "Palestrina".
+        /// Empty where the agent was saved with none.</summary>
+        public string Style { get; set; } = string.Empty;
+        /// <summary>The seed the piece was composed from.</summary>
+        public long Seed { get; set; }
+        /// <summary>The agent itself, every setting of it.</summary>
+        public Zylafaun.Services.Generators.Counterpoint.CounterpointStyleAgentDto? Agent { get; set; }
+        /// <summary>The values of the style that stood changed from those the program ships when
+        /// the piece was composed (the user's changes in the Style Library, and those the style
+        /// follows from the style it began as a copy of), by the Style Library's own names.</summary>
+        public List<StyleValueRecord> StyleValuesChanged { get; set; } = new();
+        /// <summary>How many values the style holds in all, the changed ones among them.</summary>
+        public int StyleValueCount { get; set; }
+        /// <summary>D583 seventh amendment (2026-12-25, his "Stored values should be used"): EVERY
+        /// value of the style as it stood in force when the piece was composed, by the Style
+        /// Library's names, each as text; so the style can be put in force again as it was, whatever
+        /// the Style Library holds by then and whatever the program has come to ship. Null in a
+        /// piece generated on the morning of 2026-12-25, which holds the changed values only.</summary>
+        public Dictionary<string, string>? StyleValues { get; set; }
+        /// <summary>The melody the voices were composed on: its name, and whether the generator
+        /// commissioned it from the seed or it was given.</summary>
+        public string GivenMelody { get; set; } = string.Empty;
+        public bool GivenMelodyCommissionedFromTheSeed { get; set; }
+        /// <summary>The program that composed it, by its build time, and when.</summary>
+        public string ProgramBuilt { get; set; } = string.Empty;
+        public string ComposedUtc { get; set; } = string.Empty;
+        /// <summary>Where the agent was applied over a passage of a score: the passage's start and
+        /// length in the score's time, the staves the voices were written on and the staff of the
+        /// melody, by channel. Null for a piece composed whole (the Studio's Audit).</summary>
+        public ulong? PassageStart { get; set; }
+        public ulong? PassageLength { get; set; }
+        public List<int>? StavesWritten { get; set; }
+        public int? MelodyStaff { get; set; }
+    }
+
+    /// <summary>One value of a style by its name in the Style Library, and the value as text.</summary>
+    public sealed class StyleValueRecord
+    {
+        public string Path { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
+    }
+
     /// <summary>The mode a piece was composed in, held by the root of its tree.</summary>
     public sealed class PieceModeRecord
     {
@@ -118,10 +176,44 @@ namespace Zylafaun.Models
         /// <summary>Where the subject came from, in words the engine supplies (for
         /// example "the given melody's notes at the head of the section").</summary>
         public string SubjectSource { get; set; } = string.Empty;
+        /// <summary>D508 eleventh amendment (2026-12-25): the phrase of the Cantus the subject was
+        /// taken from; null where no subject was planned.</summary>
+        public SubjectPhraseRecord? SubjectPhrase { get; set; }
+        /// <summary>True where the section has a subject and no voice was planned to enter with
+        /// it: every voice is free there.</summary>
+        public bool NoVoiceEntersWithSubject { get; set; }
         /// <summary>The tone the section closes on.</summary>
         public int ClosingTone { get; set; }
         /// <summary>True where the given melody itself states the subject first.</summary>
         public bool GivenMelodyStatesSubjectFirst { get; set; }
+    }
+
+    /// <summary>
+    /// D508 eleventh amendment (2026-12-25, his "Yes, and it should display the phrase in notation
+    /// on the surface of the node when it is brought forward"): the phrase of the Cantus a
+    /// section's subject was taken from, with its notes, and which of them are the subject.
+    /// </summary>
+    public sealed class SubjectPhraseRecord
+    {
+        /// <summary>The phrase's number in the Cantus, from 1.</summary>
+        public int Phrase { get; set; }
+        /// <summary>The number of the phrase the subject ends in: <see cref="Phrase"/> itself,
+        /// or a later one where the subject runs on past the phrase's end.</summary>
+        public int LastPhrase { get; set; }
+        /// <summary>Every note of the phrase (of both, where there are two), in time order.</summary>
+        public List<CantusNoteRecord> Notes { get; set; } = new();
+        /// <summary>The number, among <see cref="Notes"/>, of the subject's first note, from 1.</summary>
+        public int SubjectFirstNote { get; set; }
+        /// <summary>How many notes the subject has.</summary>
+        public int SubjectNoteCount { get; set; }
+    }
+
+    /// <summary>One note of the Cantus, at its place in the Cantus as the composer read it.</summary>
+    public sealed class CantusNoteRecord
+    {
+        public ulong Start { get; set; }
+        public ulong Length { get; set; }
+        public int Pitch { get; set; }
     }
 
     /// <summary>What governed one voice's notes in one phrase.</summary>

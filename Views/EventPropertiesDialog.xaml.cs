@@ -1234,6 +1234,9 @@ namespace Zylafaun.Views
         /// name is, where the Glossary has an entry for it.</summary>
         private static string LinkedCadenceName(NoteCadenceRecord cadence, string name)
         {
+            // D567 fourth amendment: the evaded cadence has an entry of its own.
+            if (cadence.Evaded)
+                return $"[{name}](glossary:evaded-cadence)";
             if (!cadence.Evaded && cadence.Kind == NoteCadenceKind.LowestFromTheFifth)
                 return $"[{name}](glossary:authentic-cadence)";
             if (!cadence.Evaded && cadence.Kind == NoteCadenceKind.LowestStepsDownASemitone)

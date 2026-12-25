@@ -104,9 +104,25 @@ namespace Zylafaun.Services.Composing
             // Ruling C154 (2026-11-23): the agent's writing technique (C122). ByLengthPitchTogether
             // reads the melody in its own way, cuts the plan from it and composes under its
             // own settings (ByLengthPitchTogetherWriting); the first technique goes on below.
-            return ByLengthPitchTogetherWriting.IsAskedFor(request)
+            // D583 seventh amendment: the agent a piece holds composes with the style values the
+            // piece holds; any other agent with the Style Library's.
+            using var asStored = StoredStyleValues.Scope(request.Agent);
+
+            var result = ByLengthPitchTogetherWriting.IsAskedFor(request)
                 ? ByLengthPitchTogetherWriting.Deploy(board, request)
                 : DeployAsRequested(board, request);
+
+            // D583 sixth amendment (2026-12-25): the piece keeps its generator on its tree's
+            // root, the agent as the caller gave it (not as a writing technique reshaped it),
+            // and a piece composed whole takes the agent's style as its own.
+            if (result.Success && result.Piece is { } composed)
+            {
+                GenerationRecordWriter.RecordGenerator(composed.StructureTree, request.Agent, request.Seed,
+                    result.CantusFirmusUsed, result.CantusFirmusWasCommissioned);
+                GenerationRecordWriter.GiveTheAgentsStyle(result.Assembled?.Composition, request.Agent,
+                    request.ModeContextOrDefault.PitchClasses);
+            }
+            return result;
         }
 
         /// <summary>The deployment itself, the request taken as it stands (whichever

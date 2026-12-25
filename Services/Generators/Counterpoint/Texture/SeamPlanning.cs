@@ -137,7 +137,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
         // carries its closing tone across the silent bar, the cadence is never evaded, and
         // no voice is planned out of the next section's first bars (every voice has just
         // rested).
-        bool FullStops = false)
+        bool FullStops = false,
+        // Ruling C203 first amendment (2026-12-25): the share of the style's statements of a
+        // subject that the voice comes to from a rest (ImitationProfile.StatementsAfterARestShare).
+        // At that share of the joins before a section in which a subject is stated no voice is
+        // rested here: the voices rest before their statements, and a rest at the join as well
+        // only began another phrase without the subject.
+        double RestsStandBeforeStatementsShare = 0)
     {
         public static SeamPlannerOptions PracticeDefault { get; } = new();
 
@@ -290,7 +296,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
                         && Enumerable.Range(nextFirst, Math.Max(0, restEntry - nextFirst)).Any(stated.Contains)))
                     .ToList();
                 int rester = -1;
-                if (restCandidates.Count > 1 && !fullStop
+                bool restsStandBeforeStatements = options.RestsStandBeforeStatementsShare > 0
+                    && statedGiven.Values.Any(stated => stated.Any(g => g >= nextFirst && g <= lastOf[b + 1]))
+                    && Draw(seed, b, salt: 9) < options.RestsStandBeforeStatementsShare;
+                if (restCandidates.Count > 1 && !fullStop && !restsStandBeforeStatements
                     && Draw(seed, b, salt: 1) < options.RestRate)
                 {
                     // §8.3 weighting: the treble rests least. Weight 1 for

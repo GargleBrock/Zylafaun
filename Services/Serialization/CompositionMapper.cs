@@ -478,9 +478,10 @@ public static class CompositionMapper
             ? new VoiceInstrumentDto { Name = instrument.Name, KeyLetter = instrument.KeyLetter, KeyAlteration = instrument.KeyAlteration }
             : null,
         StaffType = ch.StaffType.Name,
-        // Nothing is written for a channel whose setting is the starting one.
-        AftertouchMessage = ch.Aftertouch == ChannelAftertouch.Default ? null : ChannelAftertouch.SavedNameOf(ch.Aftertouch.Message),
-        HighestModWheelValue = ch.Aftertouch == ChannelAftertouch.Default ? null : ch.Aftertouch.HighestModWheelValue,
+        // Nothing is written for a channel with no choice of its own: it has the setting of
+        // its MIDI number on the computer the piece is open on (D281 fifteenth amendment).
+        AftertouchMessage = ch.Aftertouch == null ? null : ChannelAftertouch.SavedNameOf(ch.Aftertouch.Message),
+        HighestModWheelValue = ch.Aftertouch?.HighestModWheelValue,
         Expression = ch.Expression == ChannelMetadata.FullExpression ? null : ch.Expression,
         ModWheelCurve = ch.ModWheelCurve == null ? null : CurveSerializer.ToDto(ch.ModWheelCurve)
     };
@@ -860,6 +861,7 @@ public static class CompositionMapper
             PlanSections = node.PlanSections,
             PhraseRecord = node.PhraseRecord,
             PieceMode = node.PieceMode,
+            Generator = node.Generator,
             VoicePreferences = node.VoicePreferences,
             VoicesInTheOrderComposed = node.VoicesInTheOrderComposed,
             Voices = node.Voices,
@@ -1871,6 +1873,7 @@ public static class CompositionMapper
         node.PlanSections = dto.PlanSections;
         node.PhraseRecord = dto.PhraseRecord;
         node.PieceMode = dto.PieceMode;
+        node.Generator = dto.Generator;
         node.VoicePreferences = dto.VoicePreferences;
         node.VoicesInTheOrderComposed = dto.VoicesInTheOrderComposed;
         node.Voices = dto.Voices;

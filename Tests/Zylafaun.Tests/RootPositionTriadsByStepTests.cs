@@ -88,7 +88,8 @@ public class RootPositionTriadsByStepTests
     public void NoWholeRootPositionTriadMovesByStepWithFourVoicesOrTwiceWithinTwoBars()
     {
         int solved = 0, solvedWithout = 0, all = 0, four = 0, near = 0, allWithout = 0, fourWithout = 0, nearWithout = 0;
-        for (long seed = 1; seed <= 24; seed++)
+        // Ruling C205: such a move arises without the rule at 7 of the seeds 1 to 200, first at 27 and 40.
+        for (long seed = 21; seed <= 44; seed++)
         {
             if (Solve(true, seed) is { } r) { solved++; var m = Moves(r); all += m.All; four += m.Four; near += m.Near; }
             if (Solve(false, seed) is { } q) { solvedWithout++; var m = Moves(q); allWithout += m.All; fourWithout += m.Four; nearWithout += m.Near; }

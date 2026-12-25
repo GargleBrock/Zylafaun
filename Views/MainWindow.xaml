@@ -41,8 +41,6 @@ Background="#FF1E1E1E">
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderBrush" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="help:HelpCard.Title" Value="Back to the Notation window"/>
-                <Setter Property="help:HelpCard.Text" Value="Turns this docking Notation back into the Notation window, the plain window with no tab that the piano roll's treble-clef button opens. The same score comes back, at the same scroll place; it is not drawn again.&#10;&#10;Floating, the window opens where this one stands, at its size; docked, it opens centred over the main window. The treble-clef button lights.&#10;&#10;Holding Ctrl while pressing this Notation's title bar or tab and dragging does the same, the window following the pointer. Nothing in the composition is changed."/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
@@ -73,14 +71,22 @@ Background="#FF1E1E1E">
                     </Setter.Value>
                 </Setter>
             </Style>
+            <!-- The button itself, its help card written on it, where the card's pencil finds the
+                 words to save an edit (his order 2026-12-19). -->
+            <DataTemplate x:Key="NotationReturnButton">
+                <Button Style="{StaticResource NotationReturnButtonStyle}"
+                        help:HelpCard.Title="Back to the Notation window"
+                        help:HelpCard.Text="Turns this docking Notation back into the Notation window, the plain window with no tab that the piano roll's treble-clef button opens. The same score comes back, at the same scroll place; it is not drawn again.&#10;&#10;Floating, the window opens where this one stands, at its size; docked, it opens centred over the main window. The treble-clef button lights.&#10;&#10;Holding Ctrl while pressing this Notation's title bar or tab and dragging does the same, the window following the pointer. Nothing in the composition is changed."/>
+            </DataTemplate>
 
             <!-- The button that turns the docking Blackboard back into the Blackboard window
                  (D482 first amendment): the Notation's button, the same glyph in the same
                  place, shown only while the title bar belongs to the Blackboard. -->
-            <Style x:Key="BlackboardReturnButtonStyle" TargetType="Button" BasedOn="{StaticResource NotationReturnButtonStyle}">
-                <Setter Property="help:HelpCard.Title" Value="Back to the Blackboard window"/>
-                <Setter Property="help:HelpCard.Text" Value="Turns this docking Blackboard back into the Blackboard window, the plain window with no tab that View ▸ Blackboard opens. The same Blackboard comes back, with everything it holds.&#10;&#10;Floating, the window opens where this one stands, at its size; docked, it opens where View ▸ Blackboard opens it.&#10;&#10;Holding Ctrl while pressing this Blackboard's title bar or tab and dragging does the same, the window following the pointer."/>
-            </Style>
+            <DataTemplate x:Key="BlackboardReturnButton">
+                <Button Style="{StaticResource NotationReturnButtonStyle}"
+                        help:HelpCard.Title="Back to the Blackboard window"
+                        help:HelpCard.Text="Turns this docking Blackboard back into the Blackboard window, the plain window with no tab that View ▸ Blackboard opens. The same Blackboard comes back, with everything it holds.&#10;&#10;Floating, the window opens where this one stands, at its size; docked, it opens where View ▸ Blackboard opens it.&#10;&#10;Holding Ctrl while pressing this Blackboard's title bar or tab and dragging does the same, the window following the pointer."/>
+            </DataTemplate>
 
             <!-- The floating docking windows' maximize and restore glyphs in the Windows
                  form (D416): a plain one-pixel rectangle, and two overlapped plain

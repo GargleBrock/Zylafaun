@@ -201,16 +201,18 @@ namespace Zylafaun.Models
         }
 
         /// <summary>
-        /// The MIDI message this channel's aftertouch is sent as over MIDI out and in an
-        /// exported MIDI file, and the highest mod wheel value (D281 tenth amendment). Never
-        /// null. Set through <see cref="Composition.SetChannelAftertouch"/>.
+        /// The MIDI message chosen for this channel's aftertouch in this piece, and the highest
+        /// mod wheel value (D281 tenth amendment); null until one is chosen. The channel then
+        /// has the setting of its MIDI number on this computer (fifteenth amendment): read the
+        /// setting in force from <see cref="Services.Midi.MidiInstrumentSettings.AftertouchInForce"/>.
+        /// Set through <see cref="Composition.SetChannelAftertouch"/>.
         /// </summary>
-        public ChannelAftertouch Aftertouch
+        public ChannelAftertouch? Aftertouch
         {
             get => _aftertouch;
-            set => SetProperty(ref _aftertouch, value ?? ChannelAftertouch.Default);
+            set => SetProperty(ref _aftertouch, value);
         }
-        private ChannelAftertouch _aftertouch = ChannelAftertouch.Default;
+        private ChannelAftertouch? _aftertouch;
 
         /// <summary>The highest value of MIDI's Expression, controller 11: full loudness.</summary>
         public const int FullExpression = 127;

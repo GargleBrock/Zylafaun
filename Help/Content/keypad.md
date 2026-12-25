@@ -292,8 +292,13 @@ them, as one Ctrl+Z step, and they stay selected:
 
 A dot key gives each its dots and keeps its own value, or takes the dots off when all of
 them already have that many; under Decompose it waits for the length key. Selected chords
-take the length too, except under Decompose. Selected rests and artifacts are left alone,
-except under Decompose, which splits them.
+take the length too, except under Decompose. Rests and artifacts selected with notes are left
+alone, except under Decompose, which splits them.
+
+With only rests and artifacts selected, a length key turns every one of them into a note of
+that length, on the row it is drawn on, and the new notes are selected. Under Overwrite and
+Decompose nothing moves: what is left of a longer rest stays, and a note longer than its rest
+stops where the next selected one begins. Under the other entries what follows moves.
 
 A rest or artifact key also acts on every selected note:
 

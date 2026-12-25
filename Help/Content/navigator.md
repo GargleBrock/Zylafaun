@@ -47,6 +47,21 @@ has no phrase there. If the Cantus sounds, its staff has phrases there too.
 1. **Click a section.** The phrase each voice made from it turns teal.
 2. **Click a phrase.** The section it was made from turns teal, and the other voices turn
    faint, so that this voice can be followed through the piece.
+3. **Double-click a section.** Its face shows, in notation, the phrase of the Cantus its
+   [soggetto](glossary:soggetto) was taken from. The notes of the soggetto are blue. Where
+   the soggetto runs on into the next phrase, both phrases are shown.
+4. **Rest the pointer on the blue notes** to read what they are.
+5. **Click the notes** on its face to hear that phrase. Click them again, or click anywhere
+   else in the Navigator, to stop it. The ground behind the note that is sounding is teal.
+6. **Click empty space** to go back to the whole tree.
+
+The phrase is played in the note values shown, at the piece's tempo where the section begins.
+It sounds with the voice of the piece whose notes lie nearest to it in pitch, on the sound
+outputs the piece is played on. If the piece is playing, it stops. While you are recording
+from a MIDI keyboard, the phrase is not played.
+
+A phrase of the Cantus ends at a rest of a crotchet or longer. A piece composed before 25
+December 2026 has no phrases recorded, and its sections show their names only.
 
 A staff that already stood in your score, and that the agent worked around, has a node of
 its own on the root beside the Cantus, since it was not made from the Cantus.
@@ -144,9 +159,10 @@ the root it stands, and the number of branches that grow from it. On a composed 
   voice's range. A note length at 3 has three times its usual weight in those voices, one
   at 0.5 half. A move is the interval from one note to the next: the lowest price is the
   most preferred.
-- A **section** of the Cantus shows where its subject comes from and the tone it closes on.
+- A **section** of the Cantus shows which phrase of the Cantus its soggetto comes from,
+  which of that phrase's notes the soggetto is, and the tone the section closes on.
 - A **phrase** of a voice shows which section it was made from, whether the voice was to
-  enter with the subject there, and its part in the close. Where the entry was given up,
+  enter with the soggetto there, and its part in the close. Where the entry was given up,
   or some of its planned notes are not at their planned pitch, the line says so; where not
   all of the close's planned notes were written at their planned pitch, its line says how
   many were.

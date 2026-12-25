@@ -59,7 +59,7 @@ public class StyleFigureValuesTests
     [InlineData(6)]
     public void TheVoicesEnterAtTheDistanceTheStyleWeighs(int semibreves)
     {
-        var only = Imitation with { EntryLagWeights = Enumerable.Range(1, 6).Select(k => k == semibreves ? 1 : 0).ToArray() };
+        var only = Imitation with { EntryLagWeights = Enumerable.Range(1, 6).Select(k => k == semibreves ? 1 : 0).ToArray(), EntryHalfLagWeights = new int[6] };
         Assert.All(Designs(only), d => Assert.Equal(semibreves, d.LagGivenNotes));
     }
 
@@ -76,7 +76,7 @@ public class StyleFigureValuesTests
     [Fact]
     public void TheSubjectsRhythmIsOneTheStyleWeighs()
     {
-        var only = Imitation with { HeadRhythmWeights = new SubjectHeadRhythmWeights(0, 0, 0, 1, 0, 0, 0, 0) };
+        var only = Imitation with { HeadRhythmWeights = SubjectHeadRhythmWeights.None with { TwoSemibrevesTwoMinims = 1 }, HeadRhythmWeightsFromBarMiddle = SubjectHeadRhythmWeights.None };
         Assert.All(Designs(only), d => Assert.Equal(new[] { 4, 4, 2, 2 }, d.HeadRhythm));
         Assert.All(Subjects, s => Assert.Equal(new[] { 4, 4, 2, 2 }, SubjectHeadRhythms.Draw(7, s, only)));
     }

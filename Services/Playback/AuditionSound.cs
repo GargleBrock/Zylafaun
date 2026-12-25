@@ -29,6 +29,7 @@ namespace Zylafaun.Services.Playback
         private readonly IExternalNoteSink[] _externalSinks;
         private readonly Composition? _piece;
         private readonly OutOfRangeNotePassing? _passing;
+        private readonly MidiInstrumentSettings _instrumentSettings;
         private readonly int _unnumberedStaffSoundsOn;
         private readonly IReadOnlyDictionary<int, int>? _soundingChannels;
         private readonly Dictionary<int, ChannelMetadata> _voiceOn = new();
@@ -41,12 +42,15 @@ namespace Zylafaun.Services.Playback
         /// <param name="piece">The composition whose staves the notes stand on, or null for an asset, which has no staves.</param>
         /// <param name="passing">Finds the instrument of a note outside its own one's range; null passes none.</param>
         /// <param name="unnumberedStaffSoundsOn">The sounding channel for a staff with no MIDI number; -1 sounds nothing.</param>
+        /// <param name="instrumentSettings">How the instrument on each MIDI number is played; null sets nothing.</param>
         public AuditionSound(
             IReadOnlyCollection<IPlaybackNoteSink> sinks,
             Composition? piece,
             OutOfRangeNotePassing? passing = null,
-            int unnumberedStaffSoundsOn = -1)
+            int unnumberedStaffSoundsOn = -1,
+            MidiInstrumentSettings? instrumentSettings = null)
         {
+            _instrumentSettings = instrumentSettings ?? new MidiInstrumentSettings();
             Sinks = sinks;
             _externalSinks = sinks.OfType<IExternalNoteSink>().ToArray();
             _engineSinks = sinks.Where(s => s is not IExternalNoteSink).ToArray();
@@ -76,9 +80,11 @@ namespace Zylafaun.Services.Playback
         {
             var sinks = PlaybackOutputs.SinksInEffect(open, player);
             if (player != null && sinks.Contains(player)) player.Start();
+            bool outside = sinks.Contains(MidiOutputService.Instance);
             return new AuditionSound(sinks, piece,
-                sinks.Contains(MidiOutputService.Instance) ? OutOfRangeNotePassing.ForOpenPorts() : null,
-                unnumberedStaffSoundsOn);
+                outside ? OutOfRangeNotePassing.ForOpenPorts() : null,
+                unnumberedStaffSoundsOn,
+                outside ? MidiInstrumentSettings.Load() : null);
         }
 
         /// <summary>The destinations this gesture sounds on.</summary>
@@ -98,10 +104,17 @@ namespace Zylafaun.Services.Playback
 
             int outside = _passing?.ChannelFor(own, pitch) ?? own;
             var voice = _piece?.GetChannelMetadata(channel);
+            var aftertouch = _instrumentSettings.AftertouchInForce(voice, own);
             // A passed note takes the settings of the instrument that sounds it, as in playback.
-            if (outside != own) voice = _voiceOn.GetValueOrDefault(outside) ?? voice;
+            if (outside != own)
+            {
+                var voiceThere = _voiceOn.GetValueOrDefault(outside);
+                if (voiceThere != null || _instrumentSettings.Of(outside + 1).Aftertouch != null)
+                    aftertouch = _instrumentSettings.AftertouchInForce(voiceThere, outside);
+                voice = voiceThere ?? voice;
+            }
             var n = new PlaybackNoteScheduler.NoteEvent(pitch, own, Math.Clamp(velocity, 1, 127), start, start,
-                aftertouch: voice?.Aftertouch, midiOutChannel: outside, expression: voice?.Expression);
+                aftertouch: aftertouch, midiOutChannel: outside, expression: voice?.Expression);
             if (!_held.TryAdd((channel, pitch, start), n)) return;
 
             foreach (var sink in _engineSinks) sink.NoteOn(n.Channel, n.Pitch, n.Velocity);
@@ -149,6 +162,8 @@ namespace Zylafaun.Services.Playback
             }
             else if (n.Aftertouch.Message == AftertouchMessage.ModWheel)
                 SendModWheel(channel, n.Aftertouch.ModWheelValueOf(level));
+            else if (_instrumentSettings.ModWheelPositionInForce(channel, n.Aftertouch) is { } position)
+                SendModWheel(channel, position);
         }
 
         private void MoveWheelTo(int channel, long chronon)

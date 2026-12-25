@@ -292,7 +292,7 @@ static class HarmonicCogency
         public static TrigramModel FromShipped()
         {
             var tri = new Dictionary<(string Mode, int A, int B), double[]>();
-            foreach (var (mode, a, b, w) in Zylafaun.Generated.Cogency.GeneratedCogencyTables.Trigram)
+            foreach (var (mode, a, b, w) in ShippedTables.Trigram)
                 tri[(mode, a, b)] = w;
             return new TrigramModel(tri);
         }
@@ -823,6 +823,25 @@ static class HarmonicCogency
     /// no timestamp (regeneration over an unchanged corpus is byte-identical).</summary>
     public static void RunTables(string[] args)
     {
+        // D598 sixth amendment: one file for each reading of a suspended note. The argument
+        // "suspension=counted" makes the tables of the reading that counts it (C82 as it stood
+        // until 2026-12-25); without it, the tables of the reading that leaves it out. The
+        // program scores against the file of the reading RootTrace.SuspendedNoteIsLeftOut names.
+        bool counted = args.Any(a => a == "suspension=counted");
+        args = args.Where(a => a != "suspension=counted").ToArray();
+        bool before = RootTrace.SuspendedNoteIsLeftOut;
+        RootTrace.SuspendedNoteIsLeftOut = !counted;
+        try { WriteTables(args, counted); }
+        finally { RootTrace.SuspendedNoteIsLeftOut = before; }
+    }
+
+    /// <summary>The class and file name of the generated tables of each reading.</summary>
+    internal const string TablesLeftOut = "GeneratedCogencyTables";
+    internal const string TablesCounted = "GeneratedCogencyTablesSuspensionCounted";
+
+    static void WriteTables(string[] args, bool counted)
+    {
+        string className = counted ? TablesCounted : TablesLeftOut;
         var an = RootTrace.Analyze(CorpusPaths.ResolveCorpusRoot(args));
         var movByFile = an.Loaded.ToDictionary(m => m.RelPath);
         var movRows = new Dictionary<string, List<Row>>();
@@ -844,10 +863,16 @@ static class HarmonicCogency
         sb.AppendLine("// measuring service (HarmonicCogencyService) scores against these, so any composition");
         sb.AppendLine("// is measured against the same expectation the battery measured on the corpus.");
         sb.AppendLine($"// Corpus: {an.Movements} movements, {movRows.Values.Sum(r => r.Count)} traced events.");
+        sb.AppendLine(counted
+            ? "// D598 sixth amendment: the reading that COUNTS a suspended note in the sonority (C82 until"
+            : "// D598 sixth amendment: the reading that LEAVES a suspended note OUT of the sonority while its");
+        sb.AppendLine(counted
+            ? "// 2026-12-25), made with the argument suspension=counted. Read where RootTrace.SuspendedNoteIsLeftOut is false."
+            : $"// dissonance lasts ({an.Reduced.SuspendedNotesLeftOut} notes). Read where RootTrace.SuspendedNoteIsLeftOut is true, as shipped.");
         sb.AppendLine();
         sb.AppendLine("namespace Zylafaun.Generated.Cogency");
         sb.AppendLine("{");
-        sb.AppendLine("    internal static class GeneratedCogencyTables");
+        sb.AppendLine($"    internal static class {className}");
         sb.AppendLine("    {");
         sb.AppendLine("        /// <summary>Per-mode trigram over degrees above the final, target-weighted by");
         sb.AppendLine("        /// C81 root authority: (mode, degree two back, degree one back) followed by the");
@@ -873,22 +898,35 @@ static class HarmonicCogency
         sb.AppendLine("    }");
         sb.AppendLine("}");
 
-        string outPath = Path.Combine(CorpusPaths.RepoRoot, "Generated", "Cogency", "GeneratedCogencyTables.cs");
+        string outPath = Path.Combine(CorpusPaths.RepoRoot, "Generated", "Cogency", className + ".cs");
         Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
         File.WriteAllText(outPath, sb.ToString());
         Console.WriteLine($"wrote {outPath} ({model.Entries().Count()} trigram contexts)");
     }
 
+    /// <summary>D598 sixth amendment: the shipped tables of the reading that is switched on
+    /// (<see cref="RootTrace.SuspendedNoteIsLeftOut"/>): a piece and Palestrina are always read
+    /// the same way.</summary>
+    internal static ((string Mode, int A, int B, double[] W)[] Trigram, double[][] WSounding, double[] PriorS) ShippedTables =>
+        RootTrace.SuspendedNoteIsLeftOut
+            ? (Zylafaun.Generated.Cogency.GeneratedCogencyTables.Trigram,
+               Zylafaun.Generated.Cogency.GeneratedCogencyTables.WSounding,
+               Zylafaun.Generated.Cogency.GeneratedCogencyTables.PriorS)
+            : (Zylafaun.Generated.Cogency.GeneratedCogencyTablesSuspensionCounted.Trigram,
+               Zylafaun.Generated.Cogency.GeneratedCogencyTablesSuspensionCounted.WSounding,
+               Zylafaun.Generated.Cogency.GeneratedCogencyTablesSuspensionCounted.PriorS);
+
     /// <summary>The shipped §14 numbers as the DistTable shape the per-event reweight
     /// consumes (only WFor's inputs are populated — see the generated file's remark).</summary>
     internal static RootTrace.DistTable ShippedDistTable()
     {
+        var shipped = ShippedTables;
         var t = new RootTrace.DistTable();
         for (int g = 0; g < 2; g++)
         {
             for (int c = 0; c < 4; c++)
-                t.WSounding[g][c] = Zylafaun.Generated.Cogency.GeneratedCogencyTables.WSounding[g][c];
-            t.PriorS[g] = Zylafaun.Generated.Cogency.GeneratedCogencyTables.PriorS[g];
+                t.WSounding[g][c] = shipped.WSounding[g][c];
+            t.PriorS[g] = shipped.PriorS[g];
         }
         return t;
     }

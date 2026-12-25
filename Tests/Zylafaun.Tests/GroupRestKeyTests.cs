@@ -122,6 +122,148 @@ namespace Zylafaun.Tests
             });
         }
 
+        // ── A length key on rests and artifacts alone (D439 seventh amendment) ──
+
+        /// <summary>
+        /// His order 2026-12-25, "yes, every one of them": each becomes a note of the key's length on
+        /// the row it is drawn on, the row of the note before it. The rests are halves at 1 and 4.
+        /// </summary>
+        [Theory]
+        [InlineData(RowStreamMode.Overwrite, "0:1:72 1:1:72 2:1:r 3:1:74 4:1:74 5:1:r 6:1:76")]
+        [InlineData(RowStreamMode.Decompose, "0:1:72 1:1:72 2:1:r 3:1:74 4:1:74 5:1:r 6:1:76")]
+        [InlineData(RowStreamMode.Resize, "0:1:72 1:1:72 2:1:74 3:1:74 4:1:76")]
+        [InlineData(RowStreamMode.ResizeAll, "0:1:72 1:1:72 2:1:74 3:1:74 4:1:76")]
+        [InlineData(RowStreamMode.Insert, "0:1:72 1:1:72 2:1:74 3:1:74 4:1:76")]
+        [InlineData(RowStreamMode.InsertAll, "0:1:72 1:1:72 2:1:74 3:1:74 4:1:76")]
+        public void A_length_key_turns_every_selected_rest_into_a_note(RowStreamMode entry, string expected)
+        {
+            Run(entry, () =>
+            {
+                var p = new Fixture(1, "0:1:72 3:1:74 6:1:76");
+                p.SelectEvents(p.Events(1).Where(e => e is ZyArtifact && e.MetricChronons == 2 * Q).Take(2).ToList());
+                PianoRollStreamModeSetting.TestOverride = RowStreamMode.Overwrite;
+                Assert.Equal(2, p.Lane.TryGiveSelectionRests(Half, artifact: false));
+                PianoRollStreamModeSetting.TestOverride = entry;
+                string before = p.Line(1);
+                Assert.Equal(2, LengthKey(p, entry, Quarter));
+                Assert.Equal(expected, Start(p, 1, expected.Split(' ').Length));
+                Assert.Equal(new[] { 72, 74 }, p.SelectedPitches());   // the new notes, so a second key acts on them
+                Assert.Equal(2, p.Selection().Count);
+                p.Covered();
+                UndoRedoManager.Instance.Undo();
+                Assert.Equal(before, p.Line(1));
+            });
+        }
+
+        [Fact]
+        public void Where_nothing_moves_a_longer_note_stops_at_the_next_selected_rest()
+        {
+            Run(RowStreamMode.Overwrite, () =>
+            {
+                var p = new Fixture(1, "0:1:72 2:1:74 3:.5:76 4:4:77");
+                p.SelectEvents(p.Events(1).Where(e => e is ZyArtifact).Take(2).ToList());   // 1-2 and 3.5-4
+                p.Lane.TrySetSelectionLength(new MetricLength(1));
+                // The first stops at the second; the second goes over the bar line, in tied parts, and over the 77's front.
+                Assert.Equal("0:1:72 1:2.5:72 3.5:.5:76t 4:3.5:76 7.5:.5:77", Start(p, 1, 5));
+                p.Covered();
+            });
+        }
+
+        [Fact]
+        public void Rests_of_a_triplet_become_notes_inside_it()
+        {
+            Run(RowStreamMode.Resize, () =>
+            {
+                var p = new Fixture(1, "0:1:72 2:1:76 3:1:77");
+                p.SelectEvents(p.Triplet(1, 1).Take(2));
+                p.Lane.TryGiveSelectionRests(Eighth, artifact: false);
+                Assert.Equal(2, p.Lane.TrySetSelectionLength(Eighth));
+                var group = Assert.Single(TupletGroups.GroupsIn(p.Piece.Measures[0].GetChannelBar(1)!));
+                Assert.All(group.Members, m => { Assert.IsType<ZyNote>(m); Assert.Equal(Q / 3, m.MetricChronons); });
+                Assert.Equal("2:1:76 3:1:77", string.Join(" ", p.Reading(1).Split(' ').TakeLast(2)));   // nothing moved
+                p.Covered();
+            });
+        }
+
+        /// <summary>The notes alone, a tied note whole: notes moved one key at a time are cut at bar lines they cross on the way.</summary>
+        private static string Sounding(Fixture p) => string.Join(" ", p.LogicalNotes().Select(c => $"{c[0].Channel}:{c[0].AbsoluteStartTime}:{p.LogicalLength(c[0])}:{c[0].MidiNoteNum}"));
+
+        private static int LengthKey(Fixture p, RowStreamMode entry, MetricLength length)
+            => entry == RowStreamMode.Decompose ? p.Lane.TryDecomposeSelection(length) : p.Lane.TrySetSelectionLength(length);
+
+        /// <summary>
+        /// Random pieces of three voices: every selected rest or artifact becomes a note, every bar
+        /// stays covered once, one undo restores all; and in one voice the key does to several what it
+        /// does to each alone, the last first.
+        /// </summary>
+        [Theory]
+        [InlineData(RowStreamMode.Insert)]
+        [InlineData(RowStreamMode.InsertAll)]
+        [InlineData(RowStreamMode.Resize)]
+        [InlineData(RowStreamMode.ResizeAll)]
+        [InlineData(RowStreamMode.Overwrite)]
+        [InlineData(RowStreamMode.Decompose)]
+        public void Random_rests_all_become_notes_as_each_does_alone(RowStreamMode entry)
+        {
+            var faults = new List<string>();
+            int changed = 0, compared = 0;
+            bool moves = entry is not (RowStreamMode.Overwrite or RowStreamMode.Decompose);
+            Run(entry, () =>
+            {
+                var lengths = new[] { new MetricLength(1), Half, Quarter, Eighth, new MetricLength(16), new MetricLength(4, 1) };
+                for (int seed = 1; seed <= 150 && faults.Count < 3; seed++)
+                {
+                    var rng = new Random(seed);
+                    var length = lengths[rng.Next(lengths.Length)];
+                    ulong asked = length.GetDurationInChronons();
+
+                    var p = Fixture.Random(new Random(seed), voices: 3);
+                    var picked = p.AllEvents().Where(e => e is ZyRest or ZyArtifact).Where(_ => rng.Next(2) == 0).Take(6).ToList();
+                    if (picked.Count >= 2)
+                    {
+                        UndoRedoManager.Instance.Clear();
+                        string before = p.Describe();
+                        p.SelectEvents(picked);
+                        var starts = picked.Select(e => (e.Channel, e.AbsoluteStartTime)).ToHashSet();
+                        int count = LengthKey(p, entry, length);
+                        string after = p.Describe();
+                        string? fault = p.Fault() ?? (count != picked.Count ? $"{count} of {picked.Count} changed" : null);
+                        if (moves && picked.Any(e => e.OwningBar != null)) fault ??= "a selected rest still stands";
+                        if (!moves && !starts.SetEquals(p.Selection().Select(e => (e.Channel, e.AbsoluteStartTime)))) fault ??= "a note is not where its rest began";
+                        var made = p.Selection();
+                        if (made.Count != picked.Count || made.Any(e => e is not ZyNote || e.OwningBar == null)) fault ??= "the notes made are not what is selected";
+                        if (fault == null && moves && made.Cast<ZyNote>().Any(n => p.LogicalLength(n) != asked)) fault = "a note of another length";
+                        UndoRedoManager.Instance.Undo();
+                        if (p.Describe() != before) fault ??= "one undo did not restore it";
+                        if (fault != null) faults.Add($"seed {seed}, {length.GetDescription()}: {fault}\nBEFORE\n{before}\nAFTER\n{after}");
+                        changed++;
+                    }
+
+                    // One voice, after its first note, no rest shorter than the key where nothing moves.
+                    var a = Fixture.Random(new Random(seed), voices: 1);
+                    var b = Fixture.Random(new Random(seed), voices: 1);
+                    List<ChannelEvent> Rests(Fixture f)
+                    {
+                        ulong first = f.Events(1).OfType<ZyNote>().First().AbsoluteStartTime;
+                        return f.Events(1).Where(e => e is ZyRest or ZyArtifact && e.AbsoluteStartTime > first && e.AbsoluteStartTime < 16 * Q
+                                                      && (moves || e.MetricChronons >= asked)).Take(3).ToList();
+                    }
+                    var alone = Rests(a);
+                    var group = Rests(b);
+                    if (alone.Count < 2) continue;
+                    string was = a.Describe();
+                    foreach (var rest in Enumerable.Reverse(alone)) a.Lane.TryRetypeRest(rest, length, Kind.Note);
+                    b.SelectEvents(group);
+                    LengthKey(b, entry, length);
+                    compared++;
+                    if (Sounding(a) != Sounding(b))
+                        faults.Add($"seed {seed}, {length.GetDescription()} on {string.Join(" ", group.Select(e => e.AbsoluteStartTime / (double)Q))}\nBEFORE\n{was}\nALONE\n{a.Describe()}\nGROUP\n{b.Describe()}");
+                }
+            });
+            Assert.True(faults.Count == 0, faults.Count + " faults\n" + faults.FirstOrDefault());
+            Assert.True(changed > 80 && compared > 15, $"{changed} pieces changed, {compared} compared");
+        }
+
         // ── Several voices, chords, tuplets ─────────────────────────────
 
         [Fact]

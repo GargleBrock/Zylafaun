@@ -319,6 +319,8 @@ namespace Zylafaun.Views
         {
             if (ReferenceEquals(_treeRoot, value)) return;
 
+            PhraseSoundRequested?.Invoke(this, new PhraseSoundEventArgs(null, 0));   // a phrase sounding belongs to the outgoing tree
+
             // Unsubscribe from previous root if it was INotifyPropertyChanged
             if (_treeRoot is INotifyPropertyChanged oldNotify)
             {
@@ -2110,16 +2112,6 @@ namespace Zylafaun.Views
             double textWidth = Math.Min(labelWidth, textAspect * labelHeight);
             var (pixelWidth, pixelHeight) = LabelPixelSize(textWidth, labelHeight, ux, uy);
 
-            var viewport2D = new Viewport2DVisual3D
-            {
-                Geometry = LabelPlateMesh(labelWidth, textWidth, labelHeight),
-                Material = LabelMaterial(glows: false)
-            };
-
-            var transform = new Transform3DGroup();
-            transform.Children.Add(new TranslateTransform3D(centerX, y, frontZ));
-            viewport2D.Transform = transform;
-
             var container = new Border
             {
                 Background = Brushes.White,
@@ -2142,7 +2134,20 @@ namespace Zylafaun.Views
                 }
             };
 
-            viewport2D.Visual = container;
+            AddLabelVisual(node, container, LabelPlateMesh(labelWidth, textWidth, labelHeight), new Point3D(centerX, y, frontZ));
+        }
+
+        /// <summary>Lays a node's label, drawn in <paramref name="container"/>, on its plate before the
+        /// node's face, in the colour the node takes now.</summary>
+        private void AddLabelVisual(DeepStructureNode node, Border container, MeshGeometry3D plate, Point3D center)
+        {
+            var viewport2D = new Viewport2DVisual3D
+            {
+                Geometry = plate,
+                Material = LabelMaterial(glows: false),
+                Transform = new TranslateTransform3D(center.X, center.Y, center.Z),
+                Visual = container
+            };
             PlaceLabelVisual(viewport2D, node);
             _labelVisuals.Add(viewport2D);
             _labelToNodeMap[viewport2D] = node;
@@ -3206,6 +3211,7 @@ namespace Zylafaun.Views
 
         private void DeepStructureControl_MouseLeave(object sender, MouseEventArgs e)
         {
+            PointerLeftSoggetto();
             if (_mouseOverViewport)
             {
                 _mouseOverViewport = false;
@@ -3918,6 +3924,7 @@ namespace Zylafaun.Views
             // Any button press starts a different camera gesture — the wheel
             // dolly's captured target is stale from here.
             _wheelDollyTargetNode = null;
+            SoggettoPressed();
 
             // Ensure keyboard focus for arrow key navigation - guard against missing input provider when control is re-hosted
             try
@@ -3996,13 +4003,18 @@ namespace Zylafaun.Views
 
             if (!_isRotating && !_isPanning && !_isDollying)
             {
-                if (!overVp) return;
+                if (!overVp)
+                {
+                    PointerLeftSoggetto();
+                    return;
+                }
 
                 // Hover hit-testing when idle (no buttons pressed)
                 if (!_lmbDown && !_rmbDown && !_mmbDown)
                 {
                     // Box first, then label; isolated-out nodes never light (D492).
                     DeepStructureNode? hitNode = HitTestNodeOrLabel(pos);
+                    PointerAtSoggetto(hitNode, pos);
 
                     if (hitNode != _hoveredNode)
                     {
@@ -4144,6 +4156,9 @@ namespace Zylafaun.Views
         {
             // D509 first amendment: a click in the Navigator ends the path lit from a chosen note.
             _pathLitFrom = null;
+
+            // Before anything the click does draws the labels again.
+            RequestPhraseSoundAt(pos);
 
             // Resolve the clicked node from box geometry, falling back to its label.
             // An isolated-out node is passed through (D492).

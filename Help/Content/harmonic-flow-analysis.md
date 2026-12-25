@@ -9,6 +9,12 @@ the same one the corpus analysis runs over the Palestrina masses — one
 implementation, so a number here means "measured against the same Palestrina
 expectation the corpus was measured against."
 
+A root is read from the notes that belong to the sonority. A passing tone,
+neighbor tone, cambiata, escape tone or anticipation is left out, and so is a
+suspended note for as long as it is dissonant: before it (its preparation) and
+after it (the note it steps down to) it counts. The Chord at the cursor window
+reads a piece in a modal style the same way.
+
 The window determines the **Mode** and **Final** from the composition itself
 when it can, fills both picks on opening, and measures at once. Three sources
 are tried in order: the composition's declared key, when it names one of the

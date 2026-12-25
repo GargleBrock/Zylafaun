@@ -155,7 +155,7 @@ public class ImitationPlannerTests
         long seed = -1;
         for (long s = 0; s < 2000; s++)
         {
-            var d = SubjectImitationDesign.Draw(s, head, scale);
+            var d = SubjectImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas);
             // Lag exactly 2 as well — the geometry this fixture was built
             // on: entries land on chant tones that admit a consonant
             // transposition (at lag 1 the D E D C head has none, and every
@@ -169,7 +169,7 @@ public class ImitationPlannerTests
         var (cf, phrases) = TwoPhrases();
         var slots = new[] { FloridAbove(), FloridBelow() };
         var plans = ImitationPlanner.Plan(cf, phrases, slots, DDorian(),
-            ImitationPlannerOptions.PracticeDefault, seed);
+            ImitationPlannerOptions.PracticeDefault, seed, style: ImitationWithTheValuesOff.Palestrinas);
 
         var followers = plans.SelectMany(p => p.Entries)
             .Where(e => !e.PreStatement && e.Pins.Count >= 4).ToList();
@@ -202,8 +202,8 @@ public class ImitationPlannerTests
 
         // C72: the joint design is keyed the same way — same intervals, same
         // (rhythm, lag, interval) design, at every octave.
-        var d1 = SubjectImitationDesign.Draw(seed, head, scale);
-        var d2 = SubjectImitationDesign.Draw(seed, new[] { 74, 76, 74, 72 }, scale);
+        var d1 = SubjectImitationDesign.Draw(seed, head, scale, style: ImitationWithTheValuesOff.Palestrinas);
+        var d2 = SubjectImitationDesign.Draw(seed, new[] { 74, 76, 74, 72 }, scale, style: ImitationWithTheValuesOff.Palestrinas);
         Assert.Equal(d1.HeadRhythm, d2.HeadRhythm);
         Assert.Equal(d1.LagGivenNotes, d2.LagGivenNotes);
         Assert.Equal(d1.EntryIntervalSemitones, d2.EntryIntervalSemitones);
@@ -282,7 +282,7 @@ public class ImitationPlannerTests
         int[] scale = { 0, 2, 4, 5, 7, 9, 11 };
         long seed = -1;
         for (long s = 0; s < 500; s++)
-            if (SubjectImitationDesign.Draw(s, head, scale).LagGivenNotes == 2)
+            if (SubjectImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas).LagGivenNotes == 2)
             { seed = s; break; }
         Assert.True(seed >= 0, "no seed under 500 draws lag 2");
 
@@ -296,7 +296,7 @@ public class ImitationPlannerTests
             FloridBelow(),
         };
         var plans = ImitationPlanner.Plan(cf, phrases, slots, DDorian(),
-            ImitationPlannerOptions.PracticeDefault with { CorpusEntryCount = false }, seed);
+            ImitationPlannerOptions.PracticeDefault with { CorpusEntryCount = false }, seed, style: ImitationWithTheValuesOff.Palestrinas);
 
         var point = plans.Single(p => p.Phrase == 0); // no breath: all follow
         Assert.Equal(3, point.Entries.Count);
@@ -327,9 +327,9 @@ public class ImitationPlannerTests
         int checkedPoints = 0;
         for (long s = 0; s < 200; s++)
         {
-            if (SubjectImitationDesign.Draw(s, head, scale).LagGivenNotes != 2) continue;
+            if (SubjectImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas).LagGivenNotes != 2) continue;
             var plans = ImitationPlanner.Plan(cf, phrases, slots, DDorian(),
-                ImitationPlannerOptions.PracticeDefault, s);
+                ImitationPlannerOptions.PracticeDefault, s, style: ImitationWithTheValuesOff.Palestrinas);
             foreach (var point in plans)
             {
                 checkedPoints++;
@@ -351,16 +351,21 @@ public class ImitationPlannerTests
         var counts = new int[5];
         for (long seed = 0; seed < 4000; seed++)
         {
-            int n = EntryCounts.Draw(seed, 3, voiceCount: 4, available: 4);
-            Assert.Equal(n, EntryCounts.Draw(seed, 3, voiceCount: 4, available: 4));
+            int n = EntryCounts.Draw(seed, 3, voiceCount: 4, available: 4, style: ImitationWithTheValuesOff.Palestrinas);
+            Assert.Equal(n, EntryCounts.Draw(seed, 3, voiceCount: 4, available: 4, style: ImitationWithTheValuesOff.Palestrinas));
             Assert.InRange(n, 2, 4);
             counts[n]++;
         }
         Assert.InRange(counts[2] / 4000.0, 0.42, 0.53);
         Assert.InRange(counts[3] / 4000.0, 0.20, 0.30);
         Assert.InRange(counts[4] / 4000.0, 0.22, 0.32);
+        // As shipped more voices are planned to state it than his 27.3 per cent, for the search
+        // gives up some of the statements (C203 first amendment); never two.
         for (long seed = 0; seed < 200; seed++)
+        {
             Assert.InRange(EntryCounts.Draw(seed, 1, voiceCount: 4, available: 3), 2, 3);
+            Assert.InRange(EntryCounts.Draw(seed, 1, voiceCount: 4, available: 4), 3, 4);
+        }
         Assert.Equal(2, EntryCounts.Draw(7, 1, voiceCount: 4, available: 2));
     }
 

@@ -726,6 +726,122 @@ public class AgentStaffChoiceTests
     }
 
     /// <summary>
+    /// D583 seventh amendment (2026-12-25, his words: "we need to temporarily store each tree,
+    /// and then, when the user is finished generating candidates we provide a list of the
+    /// generated candidates for the user to choose from"): every version generated from the box
+    /// is kept as a candidate; the one chosen in the Candidates list stands in the score, with
+    /// its own tree; one undo still gives the score as it was before any of them.
+    /// </summary>
+    [Fact]
+    public void TheApplyBox_KeepsEveryVersionAsACandidate_AndTheOneChosenStandsInTheScoreWithItsTree()
+    {
+        TestApplication.RunOnApplicationThread(() =>
+        {
+            EmptyTheUndoHistory();
+            var (score, span, _) = ScoreToApplyOver();
+            var one = Agent(SubjectSourceApproach.CantusFirmus);
+            var box = new ApplyCounterpointAgentDialog(new[] { one }, new string[0], score, span);
+            var before = AllEvents(score);
+            var history = Zylafaun.Services.UndoRedoManager.Instance;
+            box.Run = b =>
+            {
+                var outcome = Generate(score, span, b.Agent!, b.Seed, b.VoiceStaves!);
+                return System.Threading.Tasks.Task.FromResult(outcome is { Success: true } ? outcome : null);
+            };
+            void Press() => box.PressApplyAsync().GetAwaiter().GetResult();
+
+            Assert.False(box.CandidatesShown);
+            var versions = new List<(List<string> Events, DeepStructureNode? Tree)>();
+            foreach (string seed in new[] { "7", "8", "9" })
+            {
+                box.SetChoices(0, seed, 0);
+                Press();
+                versions.Add((AllEvents(score), score.GenerativeTree));
+            }
+            Assert.True(box.CandidatesShown);
+            Assert.Equal(3, box.CandidateLabels.Count);
+            Assert.StartsWith("1. Seed 7, ", box.CandidateLabels[0]);
+            Assert.StartsWith("3. Seed 9, ", box.CandidateLabels[2]);
+            Assert.Equal(2, box.CandidateChosenIndex);          // the last generated stands in the score
+            Assert.Equal(3, versions.Select(v => v.Tree).Distinct().Count());   // each has a tree of its own
+
+            // The first candidate chosen: its notes and its tree stand in the score.
+            box.ChooseCandidate(0);
+            Assert.Equal(versions[0].Events, AllEvents(score));
+            Assert.Same(versions[0].Tree, score.GenerativeTree);
+            Assert.Equal(7, score.GenerativeTree!.Generator!.Seed);
+            box.ChooseCandidate(1);
+            Assert.Equal(versions[1].Events, AllEvents(score));
+            Assert.Same(versions[1].Tree, score.GenerativeTree);
+            Assert.Equal(8, score.GenerativeTree!.Generator!.Seed);
+
+            // One undo gives the score as it stood before any candidate; redo, the one chosen.
+            history.Undo();
+            Assert.Equal(before, AllEvents(score));
+            history.Redo();
+            Assert.Equal(versions[1].Events, AllEvents(score));
+
+            // Another seed after a choice: it joins the list, and the earlier ones can still be chosen.
+            box.SetChoices(0, "10", 0);
+            Press();
+            Assert.Equal(4, box.CandidateLabels.Count);
+            Assert.Equal(3, box.CandidateChosenIndex);
+            box.ChooseCandidate(2);
+            Assert.Equal(versions[2].Events, AllEvents(score));
+            Assert.Equal(9, score.GenerativeTree!.Generator!.Seed);
+
+            box.Close();
+            Assert.Equal(versions[2].Events, AllEvents(score));     // the one chosen stays
+            EmptyTheUndoHistory();
+        });
+    }
+
+    /// <summary>
+    /// D583 eighth amendment (2026-12-25, his "yes, build that command"): "Generate this passage
+    /// again" marks the passage the piece holds and opens the box set for the piece's own agent:
+    /// that agent chosen, its seed in the Seed box, each voice on the staff it was written on,
+    /// though that staff now holds notes.
+    /// </summary>
+    [Fact]
+    public void GenerateThisPassageAgain_SetsTheBoxForThePiecesOwnAgent_ItsSeedAndItsStaves()
+    {
+        TestApplication.RunOnApplicationThread(() =>
+        {
+            EmptyTheUndoHistory();
+            var (score, span, _) = ScoreToApplyOver();
+            var agent = Agent(SubjectSourceApproach.CantusFirmus);
+            int middle = Ch(score, 1);
+            var staves = CounterpointAgentApplication.GeneratedVoicesOf(agent)
+                .Select(v => new CounterpointAgentApplication.VoiceStaff(v, middle)).ToList();
+            Assert.True(Generate(score, span, agent, 7, staves).Success);
+
+            // The piece holds the passage and the staff.
+            Assert.Equal(span, CounterpointAgentApplication.StoredPassageOf(score));
+            Assert.Equal(new[] { middle }, score.GenerativeTree!.Generator!.StavesWritten);
+
+            var saved = Agent(SubjectSourceApproach.CantusFirmus) with { Name = "A saved agent", Seed = 99 };
+            var box = new ApplyCounterpointAgentDialog(new[] { saved }, new string[0], score, span);
+            box.ChooseAgent(1);
+            // Every staff has notes in the span now, so a saved agent's voice has no staff chosen.
+            Assert.Equal(-1, box.StaffLists[0].SelectedIndex);
+
+            Assert.True(box.ChooseThePiecesOwnAgent());
+            Assert.Equal("7", box.SeedBoxText);
+            Assert.Equal(1, box.StaffLists[0].SelectedIndex);     // the middle staff, second from the top
+            Assert.True(box.ApplyEnabled);
+            box.Close();
+
+            // A piece no agent generated: no passage, and the box has nothing of its own to choose.
+            var (plain, plainSpan, _) = ScoreToApplyOver();
+            Assert.Null(CounterpointAgentApplication.StoredPassageOf(plain));
+            var other = new ApplyCounterpointAgentDialog(new[] { saved }, new string[0], plain, plainSpan);
+            Assert.False(other.ChooseThePiecesOwnAgent());
+            other.Close();
+            EmptyTheUndoHistory();
+        });
+    }
+
+    /// <summary>
     /// His report 2026-12-05: he opened a file he had saved with voices generated into its
     /// empty staves; the staff lists stood blank and Apply greyed, and the line under them
     /// did not say why. The line now says that every staff has notes in the span; a staff

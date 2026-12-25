@@ -170,15 +170,22 @@ namespace Zylafaun.Views
         /// The node whose label is under the pointer, skipping the labels of
         /// isolated-out nodes so a click passes through them.
         /// </summary>
-        private DeepStructureNode? HitTestLabelNode(Point pos)
+        private DeepStructureNode? HitTestLabelNode(Point pos) => LabelAt(pos)?.Node;
+
+        /// <summary>The label under the pointer, as <see cref="HitTestLabelNode"/>, and how far
+        /// along its plate the pointer stands: 0 at the left end, 1 at the right.</summary>
+        private (DeepStructureNode Node, double Along)? LabelAt(Point pos)
         {
-            DeepStructureNode? result = null;
+            (DeepStructureNode Node, double Along)? result = null;
             VisualTreeHelper.HitTest(viewport, null, r =>
             {
-                if (r is RayHitTestResult ray && ray.VisualHit is Viewport2DVisual3D label
+                if (r is RayMeshGeometry3DHitTestResult { VisualHit: Viewport2DVisual3D label } ray
                     && _labelToNodeMap.TryGetValue(label, out var node) && !IsFadedByIsolation(node))
                 {
-                    result = node;
+                    var (corners, plate) = (ray.MeshHit.Positions, ray.MeshHit.Bounds);
+                    double x = corners[ray.VertexIndex1].X * ray.VertexWeight1
+                        + corners[ray.VertexIndex2].X * ray.VertexWeight2 + corners[ray.VertexIndex3].X * ray.VertexWeight3;
+                    result = (node, plate.SizeX > 0 ? (x - plate.X) / plate.SizeX : 0);
                     return HitTestResultBehavior.Stop;
                 }
                 return HitTestResultBehavior.Continue;

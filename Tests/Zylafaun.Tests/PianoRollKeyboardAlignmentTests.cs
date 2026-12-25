@@ -684,6 +684,7 @@ namespace Zylafaun.Tests
                     AssertTrailingRoom(view, "a piece opened");
                     AssertSpanEndsReachWhereDrawn(view);
                     AssertSharedCursorDrag(view, vm);
+                    AssertPhraseTakesTurns(view, vm);
                     AssertSharedSelection(view, vm);
                     AssertOperationsFromAnotherSurface(view, vm);
                     AssertNotationSpanLane(view, vm);
@@ -1005,7 +1006,10 @@ namespace Zylafaun.Tests
                     .FirstOrDefault(m => m.IsOpen);
                 Assert.NotNull(menu);
                 var headers = menu!.Items.OfType<MenuItem>().Select(i => i.Header?.ToString() ?? "").ToList();
-                Assert.Equal(new[] { "Clear span", "Channels", "Apply agent" }, headers);
+                // D583 eighth amendment: "Generate this passage again" is the last entry; greyed
+                // here, since no agent generated this piece.
+                Assert.Equal(new[] { "Clear span", "Channels", "Apply agent", "Generate this passage again" }, headers);
+                Assert.False(menu.Items.OfType<MenuItem>().Last().IsEnabled);
                 menu.IsOpen = false;
             }
             finally
@@ -1199,6 +1203,96 @@ namespace Zylafaun.Tests
                 notationWindow.Close();
                 Pump(100);
             }
+        }
+
+        private static SubjectPhraseRecord LongPhrase(int pitch) => new()
+        {
+            Phrase = 1, LastPhrase = 1, SubjectFirstNote = 1, SubjectNoteCount = 1,
+            Notes = { new CantusNoteRecord { Start = 0, Length = 64 * Q, Pitch = pitch } },
+        };
+
+        /// <summary>
+        /// D508 twelfth amendment: a phrase clicked in the Navigator and the piece never sound
+        /// together. Play needs the sound engine, which the tests' folder leaves out: run by hand,
+        /// in a copy of that folder with fluidsynth.dll in it, this test alone. No output is on, so
+        /// it is silent.
+        /// </summary>
+        [Fact]
+        public void ThePhraseAndThePiece_NeverSoundTogether()
+        {
+            if (!Zylafaun.Services.Native.FluidsynthNativeBootstrapper.IsAvailable) return;
+            RunOnStaThread(() =>
+            {
+                var view = new PianoRollView();
+                var w = OffScreen(view, 1600, 1000);
+                try
+                {
+                    w.Show();
+                    var piece = Piece(2);
+                    piece.SoundfontOutputEnabled = false;
+                    Open(view, piece);
+                    var phrase = LongPhrase(57);
+                    view.PlayOrStopPhrase(phrase, 0);
+                    Assert.True(view.IsPhrasePlaying(phrase));
+                    view.Transport_ToggleRunStopChecked();
+                    Assert.True(view.IsTransportRunning, ((PianoRollViewModel)view.DataContext).StatusText);
+                    Assert.False(view.IsPhrasePlaying(phrase));
+                    Pump(200);
+                    view.PlayOrStopPhrase(phrase, 0);
+                    Assert.False(view.IsTransportRunning);
+                    Assert.True(view.IsPhrasePlaying(phrase));
+                    view.StopPhrase();
+                    Assert.False(view.IsPhrasePlaying(phrase));
+                }
+                finally { view.StopPhrase(); w.Close(); }
+            });
+        }
+
+        /// <summary>D508 twelfth amendment: the phrase clicked in the Navigator plays, a second click
+        /// ends it, and another takes its place. With no output on, so silently.</summary>
+        private static void AssertPhraseTakesTurns(PianoRollView view, PianoRollViewModel vm)
+        {
+            var comp = vm.Composition!;
+            var (one, other) = (LongPhrase(57), LongPhrase(60));
+            bool soundfont = comp.SoundfontOutputEnabled;
+            comp.SoundfontOutputEnabled = false;
+            // D508 thirteenth amendment: the note that sounds is told as it begins, then its end.
+            var told = new List<(SubjectPhraseRecord Phrase, int Note)?>();
+            void Tell((SubjectPhraseRecord Phrase, int Note)? note) => told.Add(note);
+            view.PhraseNoteSounding += Tell;
+            try
+            {
+                view.StopPhrase();
+                Assert.Empty(told);
+                view.PlayOrStopPhrase(one, 0);
+                Assert.True(view.IsPhrasePlaying(one));
+                view.PlayOrStopPhrase(other, 4 * Q);
+                Assert.True(view.IsPhrasePlaying(other) && !view.IsPhrasePlaying(one));
+                view.PlayOrStopPhrase(other, 4 * Q);
+                Assert.False(view.IsPhrasePlaying(other));
+                Assert.Equal(new (SubjectPhraseRecord, int)?[] { (one, 0), null, (other, 0), null }, told);
+
+                // To its end by itself: each of its notes told, and at the last that none sounds.
+                told.Clear();
+                var brief = LongPhrase(57);
+                (brief.Notes[0].Length, ulong half) = (Q / 2, Q / 2);
+                brief.Notes.Add(new CantusNoteRecord { Start = half, Length = half, Pitch = 57 });
+                view.PlayOrStopPhrase(brief, 0);
+                for (int i = 0; i < 100 && (told.Count == 0 || told[^1] != null); i++) Pump(50);
+                Assert.Equal(new (SubjectPhraseRecord, int)?[] { (brief, 0), (brief, 1), null }, told);
+
+                view.PlayOrStopPhrase(one, 0);
+                Assert.True(view.IsPhrasePlaying(one));
+                view.StopPhrase();
+                Assert.False(view.IsPhrasePlaying(one));
+            }
+            finally
+            {
+                view.StopPhrase();
+                view.PhraseNoteSounding -= Tell;
+                comp.SoundfontOutputEnabled = soundfont;
+            }
+            Pump(50);
         }
 
         private static void AssertSharedCursorDrag(PianoRollView view, PianoRollViewModel vm)

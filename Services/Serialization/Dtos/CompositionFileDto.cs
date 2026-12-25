@@ -357,9 +357,9 @@ public sealed class ChannelMetadataDto
     /// from files written before it, which open on the five-line staff.</summary>
     public string? StaffType { get; set; }
 
-    /// <summary>The MIDI message the channel's aftertouch is sent as (D281 tenth amendment),
-    /// "key-pressure" or "mod-wheel"; absent from files written before it, whose channels
-    /// send key pressure.</summary>
+    /// <summary>The MIDI message chosen for the channel's aftertouch (D281 tenth amendment),
+    /// "key-pressure", "mod-wheel" or "expression"; absent when none is chosen in the piece,
+    /// and the channel then has the setting of its MIDI number (fifteenth amendment).</summary>
     public string? AftertouchMessage { get; set; }
 
     /// <summary>The mod wheel value sent for the level 127, 1 to 127.</summary>
@@ -912,6 +912,9 @@ public sealed class DeepStructureNodeDto
 
     /// <summary>D508 tenth amendment: the mode, on a composed piece's root; null elsewhere.</summary>
     public Zylafaun.Models.PieceModeRecord? PieceMode { get; set; }
+
+    /// <summary>D583 sixth amendment: the generator the piece was composed by, on its root; null elsewhere.</summary>
+    public Zylafaun.Models.GeneratorRecord? Generator { get; set; }
 
     /// <summary>D508 tenth amendment: the voices' three sets of preferences, on the Cantus; null elsewhere.</summary>
     public List<Zylafaun.Models.VoicePreferencesRecord>? VoicePreferences { get; set; }

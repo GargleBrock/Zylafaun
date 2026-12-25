@@ -1714,10 +1714,12 @@ namespace Zylafaun.Models
         }
 
         /// <summary>
-        /// Sets the MIDI message the channel's aftertouch is sent as over MIDI out and in an
-        /// exported MIDI file (D281 tenth amendment). False when the channel does not exist.
+        /// Chooses the MIDI message this channel's aftertouch is sent as over MIDI out and in an
+        /// exported MIDI file (D281 tenth amendment), or with null takes the choice away, so
+        /// that the channel has the setting of its MIDI number (fifteenth amendment). False
+        /// when the channel does not exist.
         /// </summary>
-        public bool SetChannelAftertouch(int channelIndex, ChannelAftertouch aftertouch)
+        public bool SetChannelAftertouch(int channelIndex, ChannelAftertouch? aftertouch)
         {
             if (!_channelMetadata.TryGetValue(channelIndex, out var metadata)) return false;
             if (metadata.Aftertouch == aftertouch) return true;
@@ -2368,7 +2370,7 @@ namespace Zylafaun.Models
                 meta.Volume = ch.Volume;
                 meta.Pan = ch.Pan;
                 meta.Instrument = ch.Instrument;
-                meta.Aftertouch = ch.Aftertouch ?? ChannelAftertouch.Default;
+                meta.Aftertouch = ch.Aftertouch;
                 meta.Expression = ch.Expression ?? global::Zylafaun.Models.ChannelMetadata.FullExpression;
                 meta.ModWheelCurve = ch.ModWheelCurve;
                 AdoptModWheelCurve(meta);

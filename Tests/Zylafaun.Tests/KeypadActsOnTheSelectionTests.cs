@@ -254,6 +254,34 @@ namespace Zylafaun.Tests
             });
         }
 
+        /// <summary>D439 seventh amendment (his order 2026-12-25, "yes, every one of them"), under every entry of the list.</summary>
+        [Theory]
+        [InlineData(RowStreamMode.Overwrite)]
+        [InlineData(RowStreamMode.Decompose)]
+        [InlineData(RowStreamMode.Resize)]
+        [InlineData(RowStreamMode.ResizeAll)]
+        [InlineData(RowStreamMode.Insert)]
+        [InlineData(RowStreamMode.InsertAll)]
+        public void A_length_key_turns_every_selected_rest_into_a_note(RowStreamMode entry)
+        {
+            InRoll(RowStreamMode.Overwrite, roll =>
+            {
+                roll.Box(roll.Note(0), roll.Note(2));
+                roll.PressRest("BtnNum4");   // quarter rests at 0 and 2, both selected
+                Assert.Equal("1:1:72 3:1:74 4:2:76", roll.Reading(0, 6));
+                PianoRollStreamModeSetting.TestOverride = entry;
+                roll.Press("BtnNum4");
+                // The first stands before the voice's first note, so on that note's row; the second on the row of the note before it.
+                Assert.Equal("0:1:72 1:1:72 2:1:72 3:1:74 4:2:76", roll.Reading(0, 6));
+                Assert.Equal(2, roll.Lane.SelectedEvents.OfType<ZyNote>().Count());
+                Assert.Null(roll.Vm.SelectedRest);
+
+                UndoRedoManager.Instance.Undo();
+                roll.Pump();
+                Assert.Equal("1:1:72 3:1:74 4:2:76", roll.Reading(0, 6));
+            });
+        }
+
         [Fact]
         public void Rests_that_join_into_one_leave_that_one_named_to_the_keypad()
         {

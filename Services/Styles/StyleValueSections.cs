@@ -59,12 +59,22 @@ namespace Zylafaun.Services.Styles
                 {
                     "NoteLengthWeightsByPlace", "NoteLengthFactorsByVoice", "NoteLengthScale",
                     "LengthWithPassingNoteAheadPreference", "LengthWithNoPassingNoteAheadPrice",
-                    "LengthOverBarLineFactorLowest", "LengthOverBarLineFactorUpper", "SubjectRhythmStatementDiscount",
+                    "LengthOverBarLineFactorLowest", "LengthOverBarLineFactorUpper", "LengthEndingWhereAllVoicesStrikeFactor",
+                    "SubjectRhythmStatementDiscount",
                 }),
                 ("Quavers", new[]
                 {
                     "QuickSectionShare", "OneQuaverShare", "TwoQuaversShare", "FourQuaversShare", "RepeatedQuaverShare", "DissonantQuaverShare",
                     "HalvedSectionShare", "SemiquaverShare",
+                }),
+                ("Runs of quick notes", new[]
+                {
+                    "QuaverRunsPerHundredCrotchets", "AnsweredRunShare", "RunAnswersTogetherShare", "RunAnswerCountWeights",
+                    "RunAnswerDelayWeights", "BackAndForthBesideRunWeight", "QuaverRunShapeWeights",
+                }),
+                ("Chromatic writing", new[]
+                {
+                    "ChromaticSuccessionsPerHundredCrotchets", "ChromaticSuccessionWeights",
                 }),
                 ("Melodic moves", new[]
                 {
@@ -323,10 +333,11 @@ namespace Zylafaun.Services.Styles
                     "EntryOtherIntervalWeight", "AnswerFirstNoteChangedShare", "PointEntersAtBarMiddleShare",
                     "VoicesStatingWeights", "RestBeforeEntryWeights",
                     "RoomForASecondStatement", "StatementsRunPastTheCadence", "SubjectNotesKeptClear",
+                    "StatementsMovedToAnotherPitch", "StatementsAfterARestShare",
                 }),
                 ("The subject", new[]
                 {
-                    "HeadRhythmWeights", "SubjectNotes", "SubjectCarriedOnShare",
+                    "HeadRhythmWeights", "HeadRhythmWeightsFromBarMiddle", "SubjectNotes", "SubjectCarriedOnShare",
                 }),
                 ("The opening", new[]
                 {

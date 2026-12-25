@@ -58,9 +58,10 @@ namespace Zylafaun.Tests
             Assert.Contains("\"AftertouchMessage\":\"expression\"", json);
             var restored = CompositionMapper.FromFileDto(JsonSerializer.Deserialize<CompositionFileDto>(json)!);
 
-            Assert.Equal(AftertouchMessage.Expression, restored.GetChannelMetadata(surface[0])!.Aftertouch.Message);
-            Assert.Equal(AftertouchMessage.KeyPressure, restored.GetChannelMetadata(surface[1])!.Aftertouch.Message);
-            Assert.Equal(AftertouchMessage.KeyPressure, ChannelAftertouch.FromSaved("no-such-message", null).Message);
+            Assert.Equal(AftertouchMessage.Expression, restored.GetChannelMetadata(surface[0])!.Aftertouch!.Message);
+            Assert.Null(restored.GetChannelMetadata(surface[1])!.Aftertouch);
+            Assert.Null(ChannelAftertouch.FromSaved(null, null));
+            Assert.Equal(AftertouchMessage.KeyPressure, ChannelAftertouch.FromSaved("no-such-message", null)!.Message);
         }
 
         // ── Playback ──
@@ -204,7 +205,7 @@ namespace Zylafaun.Tests
                     list.SelectedIndex = 2;
                     Assert.False(((Slider)dlg.FindName("HighestModWheelValueSlider")).IsEnabled);
                     Invoke(dlg, "Accept");
-                    Assert.Equal(AftertouchMessage.Expression, meta.Aftertouch.Message);
+                    Assert.Equal(AftertouchMessage.Expression, meta.Aftertouch!.Message);
                 }
                 finally { dlg.Close(); }
 

@@ -5102,6 +5102,7 @@ namespace Zylafaun.Views
                         + string.Join(", ", unnumbered.Select(md => md.Name)));
             }
 
+            var instrumentSettings = Services.Midi.MidiInstrumentSettings.Load();
             foreach (var note in mergedNotes)
             {
                 if (!note.MetricChronons.HasValue || note.MetricChronons.Value <= 0) continue;
@@ -5129,9 +5130,10 @@ namespace Zylafaun.Views
                     // (D136). Null for a note carrying no anchors, which is most of them.
                     Curve = Services.Playback.AftertouchCurveSnapshot.FromNote(note, System.Math.Clamp(vel, 1, 127)),
                     // How the note's channel sends its aftertouch over MIDI out (D281 tenth
-                    // amendment). An asset workspace's channels have no such setting.
-                    Aftertouch = (workspace ? null : _composition?.GetChannelMetadata(note.Channel)?.Aftertouch)
-                        ?? ChannelAftertouch.Default,
+                    // amendment): its own setting, or its MIDI number's (fifteenth). An asset
+                    // workspace's channels have none of their own.
+                    Aftertouch = instrumentSettings.AftertouchInForce(
+                        workspace ? null : _composition?.GetChannelMetadata(note.Channel), soundingChannel),
                     // The channel's Expression, controller 11, sent over MIDI out at the start
                     // (D281 thirteenth amendment).
                     Expression = (workspace ? null : _composition?.GetChannelMetadata(note.Channel)?.Expression)
@@ -5157,6 +5159,7 @@ namespace Zylafaun.Views
             }
 
             _scrubSound?.Silence();   // Play pressed in the middle of a drag of the cursor
+            StopPhrase();             // or while the Navigator's phrase sounds
             SfPlayer.AllNotesOff();
             SfPlayer.Start();
 
@@ -6358,10 +6361,11 @@ namespace Zylafaun.Views
 
             // A note the voice's own instrument does not have goes to one that does (D281
             // twelfth amendment). Only MIDI out has instruments with a range.
+            var instrumentSettings = Services.Midi.MidiInstrumentSettings.Load();
             if (sinks.Contains(Services.Midi.MidiOutputService.Instance))
             {
                 var passing = Services.Midi.OutOfRangeNotePassing.ForOpenPorts();
-                Services.Playback.PlaybackNoteScheduler.PassOutOfRangeNotes(events, passing);
+                Services.Playback.PlaybackNoteScheduler.PassOutOfRangeNotes(events, passing, instrumentSettings);
                 if (passing.Account(events.Select(n => (n.Channel, n.Pitch))) is { } account)
                     Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("MidiOut", account);
             }
@@ -6385,8 +6389,16 @@ namespace Zylafaun.Views
                 _composition?.VelocityCeiling ?? Services.Playback.AftertouchLevels.DefaultVelocityCeiling);
             if (_takeActive && _takeClickOn)
                 AttachRecordingClick(_noteScheduler);
-            if (!IsWorkspaceTimelineActive && _composition != null && sinks.Contains(Services.Midi.MidiOutputService.Instance))
-                _noteScheduler.SetModWheelLanes(Services.Midi.ModWheelCurveSampler.LanesForPlayback(_composition, end));
+            if (sinks.Contains(Services.Midi.MidiOutputService.Instance))
+            {
+                // Each voice's mod wheel lane, then the wheels that stand at the position of
+                // their MIDI number (D281 fourteenth and sixteenth amendments).
+                var wheels = !IsWorkspaceTimelineActive && _composition != null
+                    ? Services.Midi.ModWheelCurveSampler.LanesForPlayback(_composition, end)
+                    : new System.Collections.Generic.List<Services.Playback.PlaybackNoteScheduler.ModWheelLane>();
+                wheels.AddRange(Services.Playback.PlaybackNoteScheduler.ModWheelsAtRest(events, instrumentSettings));
+                _noteScheduler.SetModWheelLanes(wheels);
+            }
             _noteScheduler.Start();
         }
 
@@ -8386,7 +8398,7 @@ namespace Zylafaun.Views
 
                     sourceLabel = VM.IsPerformanceMode ? "Performance Mode" : "Composition Mode";
                     tempo = composition.Tempo;
-                    layout = MidiExporter.LayoutFrom(composition);
+                    layout = MidiExporter.LayoutFrom(composition, Services.Midi.MidiInstrumentSettings.Load());
 
                     // Collect ZyNotes and ZyAMNotes separately. ISS-159: SoundingNotes, so
                     // a committed chord exports every tone it holds rather than nothing.

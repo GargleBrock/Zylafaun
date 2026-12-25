@@ -172,6 +172,13 @@ namespace Zylafaun.Models
         public PieceModeRecord? PieceMode { get; set; }
 
         /// <summary>
+        /// D583 sixth amendment: on the ROOT of a composed piece's tree, the generator the
+        /// piece was composed by: the agent whole, its style and the style's changed values,
+        /// the seed, and the passage it was applied over. Null elsewhere. Saved with the tree.
+        /// </summary>
+        public GeneratorRecord? Generator { get; set; }
+
+        /// <summary>
         /// D508 tenth amendment: on the CANTUS, the preferences the voices' notes were chosen
         /// by, one set for the top voice, one for the inner voices, one for the bottom voice.
         /// Null elsewhere, and where the voices were composed without such sets. Saved with

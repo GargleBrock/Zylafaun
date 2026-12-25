@@ -3,8 +3,8 @@
 **Kind:** Musical term
 
 - **Imitation** — one voice restating melodic material just heard in another voice, at the same or a different pitch level; the fundamental constructive device of Renaissance polyphony and of the fugue.
-- **Point of imitation** — a passage, typically the opening of a phrase or text unit in Renaissance polyphony, in which the voices enter one after another stating the same subject, then dissolve into free counterpoint until the cadence.
-- **Subject** — the melodic material being imitated; in a fugue, the principal theme every voice states.
+- **Point of imitation** — a passage, typically the opening of a phrase or text unit in Renaissance polyphony, in which the voices enter one after another stating the same [soggetto](glossary:soggetto), then dissolve into free counterpoint until the cadence.
+- **Subject** — the melodic material being imitated; in a fugue, the principal theme every voice states. In Renaissance polyphony it is called the soggetto.
 
 **In Zylafaun:** In the Counterpoint Agent Studio, the Cadence & Imitation Plans drawer uses these words; that studio's help explains the controls.
 

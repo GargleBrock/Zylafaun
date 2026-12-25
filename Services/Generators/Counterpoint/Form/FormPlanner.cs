@@ -204,7 +204,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                         mode, scale, subjectToneCount);
                     if (subject.Count >= 2 && scale.Length >= 5)
                     {
-                        design = Imitation.SubjectImitationDesign.Draw(seed, subject, scale, style: options.Imitation);
+                        design = Imitation.SubjectImitationDesign.Draw(seed, subject, scale, style: options.Imitation, opensThePiece: i == 0);
                         // The given notes the entries need: the last follower
                         // at (voices − 1) lags, its statement, and the
                         // three-note cadence zone it may not reach into. The
@@ -235,7 +235,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                         int need = toLastEntry
                             + (elidesAfter
                                 ? 1
-                                : Imitation.SubjectImitationDesign.NotesNeeded(design.HeadRhythm, subject.Count) + 3);
+                                : (design.AtBarMiddle is bool middle ? Imitation.SubjectImitationDesign.BarsNeeded(design.HeadRhythm, subject.Count, middle)
+                                    : Imitation.SubjectImitationDesign.NotesNeeded(design.HeadRhythm, subject.Count)) + 3);
                         int subjectSemibreves = (int)((soggettoDur + w - 1) / w);
                         total = Math.Max(total, need - soggetto.ToneCount + subjectSemibreves);
                     }

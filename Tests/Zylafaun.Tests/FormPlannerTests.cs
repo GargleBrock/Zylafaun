@@ -355,7 +355,7 @@ public class FormPlannerTests
             seed: 12345, cantusSounds: false);
         var imitation = ImitationPlanner.Plan(scaffold, spans, slots, DDorian(),
             ImitationPlannerOptions.PracticeDefault, seed: 12345, cantusSounds: false,
-            cadencePlans: cadences);
+            cadencePlans: cadences, style: ImitationWithTheValuesOff.Palestrinas);
 
         // No bridge and no gap at any elided boundary.
         var seams = Services.Generators.Counterpoint.Texture.SeamPlanner.Plan(

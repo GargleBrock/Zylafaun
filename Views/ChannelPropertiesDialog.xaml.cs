@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Zylafaun.Models;
+using Zylafaun.Services.Midi;
 using Zylafaun.Views.Controls;
 using Zylafaun.Views.Dialogs;
 
@@ -10,7 +11,8 @@ namespace Zylafaun.Views
     /// <summary>
     /// One channel's properties: its number in the channel's colour, its name (editable), the
     /// Monophonic setting, the MIDI message its aftertouch is sent as (D281 tenth and
-    /// fourteenth amendments), its Expression (D281 thirteenth amendment), and whether the voice
+    /// fourteenth amendments; until one is chosen here, that of the voice's MIDI number,
+    /// fifteenth amendment), its Expression (D281 thirteenth amendment), and whether the voice
     /// has a mod wheel lane of its own (D281 fourteenth amendment, his "5a."). Nothing is written
     /// until OK or the green check; Cancel and the red X close without writing (his orders
     /// 2026-10-26 and 2026-10-27).
@@ -21,29 +23,35 @@ namespace Zylafaun.Views
         private readonly ChannelMetadata? _metadata;
         private readonly int _channelIndex;
 
-        public ChannelPropertiesDialog(int channelIndex, ChannelMetadata? metadata, Composition? composition = null)
+        // The setting of the voice's MIDI number on this computer, and the setting the window
+        // opened with.
+        private readonly ChannelAftertouch _numberAftertouch;
+        private readonly ChannelAftertouch _openingAftertouch;
+
+        /// <param name="channelIndex">The channel.</param>
+        /// <param name="metadata">Its settings, or null where channels have none.</param>
+        /// <param name="composition">The piece the channel belongs to.</param>
+        /// <param name="instrumentSettings">How the instrument on each MIDI number is played; null: nothing is set.</param>
+        public ChannelPropertiesDialog(int channelIndex, ChannelMetadata? metadata, Composition? composition = null,
+            MidiInstrumentSettings? instrumentSettings = null)
         {
             InitializeComponent();
             _channelIndex = channelIndex;
             _metadata = metadata;
             _composition = composition;
+            instrumentSettings ??= new MidiInstrumentSettings();
+            int soundingChannel = composition == null ? -1 : StaffMidiNumbers.SoundingChannelOf(composition, channelIndex);
+            _numberAftertouch = instrumentSettings.AftertouchInForce(null, soundingChannel);
+            _openingAftertouch = instrumentSettings.AftertouchInForce(metadata, soundingChannel);
             ConfirmRemoval = AskBeforeRemoving;
             Populate();
         }
 
         private void Populate()
         {
-            AftertouchMessageList.Items.Add(new DropListEntry(AftertouchMessage.KeyPressure, "Key pressure"));
-            AftertouchMessageList.Items.Add(new DropListEntry(AftertouchMessage.ModWheel, "Mod wheel"));
-            AftertouchMessageList.Items.Add(new DropListEntry(AftertouchMessage.Expression, "Expression"));
-            var aftertouch = _metadata?.Aftertouch ?? ChannelAftertouch.Default;
-            HighestModWheelValueSlider.Value = aftertouch.HighestModWheelValue;
-            AftertouchMessageList.SelectedIndex = aftertouch.Message switch
-            {
-                AftertouchMessage.ModWheel => 1,
-                AftertouchMessage.Expression => 2,
-                _ => 0
-            };
+            foreach (var entry in AftertouchMessageEntry.All) AftertouchMessageList.Items.Add(entry);
+            HighestModWheelValueSlider.Value = _openingAftertouch.HighestModWheelValue;
+            AftertouchMessageList.SelectedItem = AftertouchMessageEntry.Of(_openingAftertouch.Message);
             ShowHighestModWheelValue();
             ExpressionSlider.Value = _metadata?.Expression ?? ChannelMetadata.FullExpression;
             ShowExpression();
@@ -74,15 +82,9 @@ namespace Zylafaun.Views
             }
         }
 
-        /// <summary>One message as the Aftertouch message list shows it.</summary>
-        private sealed record DropListEntry(AftertouchMessage Message, string Name)
-        {
-            public override string ToString() => Name;
-        }
-
         /// <summary>The setting the window shows, whether or not it has been written.</summary>
         private ChannelAftertouch ShownAftertouch => new(
-            (AftertouchMessageList.SelectedItem as DropListEntry)?.Message ?? AftertouchMessage.KeyPressure,
+            (AftertouchMessageList.SelectedItem as AftertouchMessageEntry)?.Message ?? AftertouchMessage.KeyPressure,
             (int)System.Math.Round(HighestModWheelValueSlider.Value));
 
         private void AftertouchMessageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -135,9 +137,15 @@ namespace Zylafaun.Views
             }
             _metadata.IsMonophonic = MonophonicCheck.IsChecked == true;
 
+            // Written only when it was changed here. A voice set to what its MIDI number has
+            // holds no setting of its own, so it goes on having its number's.
             var aftertouch = ShownAftertouch;
-            if (_composition == null || !_composition.SetChannelAftertouch(_channelIndex, aftertouch))
-                _metadata.Aftertouch = aftertouch;
+            if (aftertouch != _openingAftertouch)
+            {
+                var own = aftertouch == _numberAftertouch ? null : aftertouch;
+                if (_composition == null || !_composition.SetChannelAftertouch(_channelIndex, own))
+                    _metadata.Aftertouch = own;
+            }
 
             int expression = ShownExpression;
             if (_composition == null || !_composition.SetChannelExpression(_channelIndex, expression))

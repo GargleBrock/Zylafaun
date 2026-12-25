@@ -54,7 +54,6 @@ namespace Zylafaun.Tests
             "Views/Dialogs/SpanSequenceNameDialog.cs",
             "Views/EventPropertiesDialog.xaml",
             "Views/EventPropertiesDialog.xaml.cs",
-            "Views/MainWindow.xaml",                 // two cards set by a style's setter, which the pencil's Save does not find
             "Views/MotivicToneRowView.xaml.cs",
             "Views/RhythmStudioWindow.xaml.cs",
         };

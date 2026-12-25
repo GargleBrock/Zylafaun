@@ -10,7 +10,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // "1b. Add quavers to the writing technique."
 //
 // The technique By length pitch together composes in crotchets and longer notes. A quarter of
-// Gesualdo's notes are quavers or shorter (Lassus 2 in 100, Palestrina 1). Measured in his 108
+// Gesualdo's notes are quavers or shorter (Lassus 2 in 100, Palestrina 1). Measured in his 107
 // five-voice madrigals, his quick notes stand in groups, 25 groups in 100 crotchets of music:
 // 38 in 100 groups are two quick notes, 26 one (85 in 100 of those after a dotted crotchet),
 // 16 four; inside a group 62 in 100 moves are steps and 17 the same note again. His music
@@ -76,12 +76,14 @@ public static class QuaverWriting
     /// (the given melody). <paramref name="sections"/>: the piece's sections, start and end;
     /// none: the whole piece is one section. <paramref name="halved"/>: the sections that
     /// will be sung at half the note values; there the groups are written at
-    /// <paramref name="inHalved"/> of their shares, whatever the share of quick sections.</summary>
+    /// <paramref name="inHalved"/> of their shares, whatever the share of quick sections.
+    /// <paramref name="runs"/>: the runs written before (<see cref="QuaverRunWriting"/>), which stay
+    /// as they are; none given: the groups may join into runs of their own.</summary>
     public static (List<IReadOnlyList<VoiceEvent>> Voices, QuaverTally Tally) Write(
         IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
         IReadOnlyCollection<int> modePitchClasses, QuaverShares shares, long seed, long semibreve,
         IReadOnlyList<(long Start, long End)>? sections = null,
-        IReadOnlyList<(long Start, long End)>? halved = null, double inHalved = 0)
+        IReadOnlyList<(long Start, long End)>? halved = null, double inHalved = 0, IReadOnlyList<WrittenRun>? runs = null)
     {
         var made = voices.ToList();
         bool groups = shares.One > 0 || shares.Two > 0 || shares.Four > 0;
@@ -95,7 +97,7 @@ public static class QuaverWriting
         // groups at a share of their shares, and no crotchet divided on its own pitch: what is
         // written there will sound as semiquavers.
         bool Halved(long at) => halved is not null && halved.Any(p => at >= p.Start && at < p.End);
-        var quick = parts.Where(p => !Halved(p.Start) && Drawn(seed, -1, p.Start, 7) < shares.QuickSections).ToList();
+        var quick = QuickSections(parts, halved, shares.QuickSections, seed);
         double Rate(long at) => Halved(at) ? (inTheHalved ? inHalved : 0) : quick.Any(p => at >= p.Start && at < p.End) ? 1 : 0;
         int one = 0, two = 0, four = 0, repeated = 0;
 
@@ -109,7 +111,9 @@ public static class QuaverWriting
             {
                 VoiceEvent first = line[i];
                 double rate = i + 1 >= line.Count ? 0 : Rate(first.StartChronons);
-                if (rate <= 0 || !Divisible(first, crotchet, semibreve, mode)) { written.Add(first); continue; }
+                if (rate <= 0 || !Divisible(first, crotchet, semibreve, mode)
+                    || (runs is not null && runs.Any(r => r.Voice == v && first.StartChronons >= r.Start && first.StartChronons < r.End)))
+                { written.Add(first); continue; }
                 VoiceEvent second = line[i + 1];
                 long end = second.StartChronons;
                 if (first.StartChronons + first.LengthChronons != end || second.LengthChronons < crotchet
@@ -132,6 +136,7 @@ public static class QuaverWriting
                     { group = Group(others, first, second, apart, 1, false, mode, dissonantAllowed, seed, v, quaver, crotchet, before); size = 1; }
                 }
 
+                if (group is not null && runs is not null && MakesARun(group.Length, first.LengthChronons - group.Length * quaver)) { group = null; size = 0; }
                 if (group is not null)
                 {
                     long from = end - group.Length * quaver;
@@ -153,7 +158,7 @@ public static class QuaverWriting
                 // The same pitch twice, for the place in time: the voices that strike a crotchet
                 // there are divided together.
                 if (first.LengthChronons == crotchet && shares.Repeated > 0 && !Halved(first.StartChronons)
-                    && Drawn(seed, -1, first.StartChronons, 6) < shares.Repeated)
+                    && Drawn(seed, -1, first.StartChronons, 6) < shares.Repeated && (runs is null || !MakesARun(2, 0)))
                 {
                     written.Add(Placed(first, first.Pitch, first.StartChronons, quaver, first.Role));
                     written.Add(Placed(first, first.Pitch, first.StartChronons + quaver, quaver, CounterpointNoteRole.Make(DissonanceRole.None)));
@@ -161,11 +166,32 @@ public static class QuaverWriting
                     continue;
                 }
                 written.Add(first);
+
+                // Ruling C204 fourth amendment: where runs are written in his shapes, a group makes
+                // no run of its own: with the quick notes that stand beside it, it stays under three.
+                bool MakesARun(int group, long left)
+                {
+                    long slow = Halved(first.StartChronons) ? 2 * crotchet : crotchet;   // what sounds as a crotchet
+                    int count = group; long at = first.StartChronons;
+                    if (left >= slow) return count >= 3;
+                    if (left > 0) count++;
+                    for (int k = written.Count - 1; k >= 0 && written[k].LengthChronons < slow && written[k].StartChronons + written[k].LengthChronons == at; k--)
+                    { count++; at = written[k].StartChronons; }
+                    at = end;
+                    for (int k = i + 1; k < line.Count && line[k].LengthChronons < slow && line[k].StartChronons == at; k++)
+                    { count++; at += line[k].LengthChronons; }
+                    return count >= 3;
+                }
             }
             if (changed) made[v] = written;
         }
         return (made, new QuaverTally(one, two, four, repeated, quick.Count, parts.Count));
     }
+
+    /// <summary>The sections drawn quick, of those not sung at half the note values.</summary>
+    public static List<(long Start, long End)> QuickSections(IReadOnlyList<(long Start, long End)> sections,
+        IReadOnlyList<(long Start, long End)>? halved, double share, long seed)
+        => sections.Where(p => (halved is null || !halved.Any(h => p.Start >= h.Start && p.Start < h.End)) && Drawn(seed, -1, p.Start, 7) < share).ToList();
 
     /// <summary>A note of one to three crotchets on a crotchet's place, in the mode, with no
     /// part in a cadence, a dissonance figure or an imitation's entry. A semibreve and a
@@ -257,8 +283,17 @@ public static class QuaverWriting
         var all = new List<int>(before.Length + pitches.Length + 2);
         all.AddRange(before); all.Add(first);
         all.AddRange(pitches); all.Add(second);
-        for (int i = 0; i + 3 < all.Count; i++)
-            if (all[i] != all[i + 1] && all[i] == all[i + 2] && all[i + 1] == all[i + 3]) return true;
+        return BackAndForth(all);
+    }
+
+    /// <summary>Four of these notes in a row that go back and forth between two pitches. Not counted:
+    /// four that all stand among the <paramref name="runCount"/> notes from <paramref name="runFrom"/> on, a
+    /// run whose shape holds the figure.</summary>
+    internal static bool BackAndForth(IReadOnlyList<int> notes, int runFrom = 0, int runCount = 0)
+    {
+        for (int i = 0; i + 3 < notes.Count; i++)
+            if (notes[i] != notes[i + 1] && notes[i] == notes[i + 2] && notes[i + 1] == notes[i + 3]
+                && !(i >= runFrom && i + 3 < runFrom + runCount)) return true;
         return false;
     }
 
@@ -312,7 +347,7 @@ public static class QuaverWriting
                     }
                     // Fifths or octaves in one direction, where the other voice moves here too.
                     if (with.StartChronons == at && pitch != before && Sounding(o, at - 1) is { } was && was.Pitch != with.Pitch
-                        && Perfect(before, was.Pitch) && Mod12(before - was.Pitch) == Mod12(pitch - with.Pitch)
+                        && Perfect(before, was.Pitch) && Math.Abs(before - was.Pitch) % 12 == Math.Abs(pitch - with.Pitch) % 12
                         && Math.Sign(pitch - before) == Math.Sign(with.Pitch - was.Pitch)) return false;
                 }
             }
@@ -321,7 +356,7 @@ public static class QuaverWriting
         return true;
     }
 
-    private static bool Perfect(int a, int b) => Mod12(a - b) is 0 or 7;
+    private static bool Perfect(int a, int b) => Math.Abs(a - b) % 12 is 0 or 7;
 
     private static bool Clash(int a, int b, int lowest)
     {
@@ -348,7 +383,7 @@ public static class QuaverWriting
         return null;
     }
 
-    private static VoiceEvent Placed(VoiceEvent like, int pitch, long start, long length, Zylafaun.Models.NoteRoleRecord role) => like with
+    internal static VoiceEvent Placed(VoiceEvent like, int pitch, long start, long length, Zylafaun.Models.NoteRoleRecord role) => like with
     {
         Pitch = pitch,
         StartChronons = start,

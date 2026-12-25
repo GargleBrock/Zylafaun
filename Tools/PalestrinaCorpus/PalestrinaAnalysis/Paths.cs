@@ -38,8 +38,16 @@ public static class CorpusPaths
         Console.WriteLine($"  {ReportScript}");
     }
 
+    /// <summary>Names the worktree where the tool's own build folder is not inside it: a build
+    /// made beside the tree (dotnet's --artifacts-path) while the program built in place is in
+    /// use. The folder must hold Zylafaun.csproj.</summary>
+    public const string RepoRootEnvVar = "ZYLAFAUN_REPO_ROOT";
+
     static string FindRepoRoot()
     {
+        if (Environment.GetEnvironmentVariable(RepoRootEnvVar) is { Length: > 0 } named
+            && File.Exists(Path.Combine(named, "Zylafaun.csproj")))
+            return Path.GetFullPath(named);
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Zylafaun.csproj")))
             dir = dir.Parent;

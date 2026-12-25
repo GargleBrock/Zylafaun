@@ -64,7 +64,8 @@ public static class MidiExporter
         /// <summary>
         /// The voice's mod wheel lane as the changes of its value from the start of the piece,
         /// or null when the voice has none (D281 fourteenth amendment). Written as mod wheel
-        /// movements in place of the notes' own levels.
+        /// movements in place of the notes' own levels. The mod wheel position of the voice's
+        /// MIDI number is one change, at the start (sixteenth amendment).
         /// </summary>
         public IReadOnlyList<ExportControllerChange>? ModWheelLane { get; init; }
     }
@@ -219,14 +220,20 @@ public static class MidiExporter
     /// service reads it): its title; the meter of the first measure and of every measure
     /// where it changes; the authored key-signature markers on the master channel as the
     /// piece's keys; and each voice channel's name and its own authored key markers, in
-    /// the roll's score order, with the message its aftertouch is written as. Each key is
+    /// the roll's score order, with the message its aftertouch is written as, which is the one
+    /// playback sends it as: the voice's own, or that of its MIDI number in
+    /// <paramref name="instrumentSettings"/> (D281 fifteenth amendment); a voice with no mod
+    /// wheel lane begins with its number's mod wheel position (sixteenth). Each key is
     /// written with the sharps or flats the Notation
     /// tab draws for it (StaffLetterMap), so a church mode is written as a major key with
     /// its collection's signature (D Dorian, with the mode's native B-flat: one flat).
     /// </summary>
-    public static ExportLayout LayoutFrom(Composition composition)
+    public static ExportLayout LayoutFrom(
+        Composition composition, Zylafaun.Services.Midi.MidiInstrumentSettings? instrumentSettings = null)
     {
         if (composition == null) throw new ArgumentNullException(nameof(composition));
+        instrumentSettings ??= new Zylafaun.Services.Midi.MidiInstrumentSettings();
+        var soundingChannels = Zylafaun.Services.Midi.StaffMidiNumbers.SoundingChannels(composition);
         var measures = composition.Measures;
         var master = composition.GetFoundationChannel();
         var pieceKeys = master == null ? new List<ExportKey>() : KeysOn(measures, master.ChannelIndex);
@@ -235,15 +242,23 @@ public static class MidiExporter
             .Where(c => c.IsSurface)
             .OrderBy(c => c.ScoreOrder ?? c.ChannelIndex)
             .ThenBy(c => c.ChannelIndex)
-            .Select(c => new ExportVoice(c.ChannelIndex, c.Name ?? string.Empty, KeysOn(measures, c.ChannelIndex))
+            .Select(c =>
             {
-                Aftertouch = c.Aftertouch,
-                Expression = c.Expression,
-                ModWheelLane = c.ModWheelCurve == null
-                    ? null
-                    : Zylafaun.Services.Midi.ModWheelCurveSampler.Changes(composition, c.ModWheelCurve, composition.TotalDuration)
+                int sounding = soundingChannels.TryGetValue(c.ChannelIndex, out int channel) ? channel : -1;
+                var aftertouch = instrumentSettings.AftertouchInForce(c, sounding);
+                IReadOnlyList<ExportControllerChange>? wheel = null;
+                if (c.ModWheelCurve != null)
+                    wheel = Zylafaun.Services.Midi.ModWheelCurveSampler.Changes(composition, c.ModWheelCurve, composition.TotalDuration)
                         .Select(change => new ExportControllerChange(change.AtChronons, change.Value))
-                        .ToList()
+                        .ToList();
+                else if (instrumentSettings.ModWheelPositionInForce(sounding, aftertouch) is { } position)
+                    wheel = new[] { new ExportControllerChange(0, position) };
+                return new ExportVoice(c.ChannelIndex, c.Name ?? string.Empty, KeysOn(measures, c.ChannelIndex))
+                {
+                    Aftertouch = aftertouch,
+                    Expression = c.Expression,
+                    ModWheelLane = wheel
+                };
             })
             .ToList();
         return new ExportLayout(composition.Title ?? string.Empty, MetersOf(measures), pieceKeys, voices);

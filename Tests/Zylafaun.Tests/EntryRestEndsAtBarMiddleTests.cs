@@ -54,7 +54,7 @@ public class EntryRestEndsAtBarMiddleTests
         var (cf, phrases) = Frame();
         var plans = ImitationPlanner.Plan(cf, phrases, Slots(), DDorian(),
             ImitationPlannerOptions.PracticeDefault with { EntryRestsOfWholeBars = wholeBars, EntryRestEndsAtBarMiddleShare = share },
-            seed, cantusSounds: false);
+            seed, cantusSounds: false, style: ImitationWithTheValuesOff.Palestrinas);
         return plans.SelectMany(p => p.Entries.Select(e => (p, e))).ToList();
     }
 
@@ -100,7 +100,7 @@ public class EntryRestEndsAtBarMiddleTests
         for (long seed = 1; seed <= 40; seed++)
         {
             var before = ImitationPlanner.Plan(cf, phrases, Slots(), DDorian(),
-                ImitationPlannerOptions.PracticeDefault with { EntryRestsOfWholeBars = true }, seed, cantusSounds: false);
+                ImitationPlannerOptions.PracticeDefault with { EntryRestsOfWholeBars = true }, seed, cantusSounds: false, style: ImitationWithTheValuesOff.Palestrinas);
             var entries = Entries(seed, 0);
             Assert.All(entries, x => Assert.False(x.Entry.EntryAtBarMiddle));
             Assert.Equal(

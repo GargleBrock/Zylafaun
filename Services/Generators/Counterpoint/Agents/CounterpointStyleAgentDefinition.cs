@@ -295,6 +295,16 @@ namespace Zylafaun.Services.Generators.Counterpoint
         long? Seed = null)
     {
         /// <summary>
+        /// D583 seventh amendment (2026-12-25, his "Stored values should be used"): on the agent
+        /// a generated piece holds (the Apply box's entry "as stored in this piece"), the values
+        /// of its style as the piece keeps them, by the Style Library's paths. Whatever such an
+        /// agent composes is composed with these in force in the place of the Style Library's
+        /// values of the day (<see cref="Services.Composing.StoredStyleValues"/>). Null on every
+        /// other agent. Not saved with an agent: the piece's generator record holds them.
+        /// </summary>
+        public IReadOnlyDictionary<string, string>? StoredStyleValues { get; init; }
+
+        /// <summary>
         /// A fresh definition with a new identity and today's default modules:
         /// the one built idiom, the default dissonance method reading the default
         /// interval table, and an empty weight bag (every rule at its default

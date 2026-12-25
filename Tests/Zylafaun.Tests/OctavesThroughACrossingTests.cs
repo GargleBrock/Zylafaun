@@ -97,10 +97,11 @@ public class OctavesThroughACrossingTests
         return places;
     }
 
-    // Four of the 31 seeds, of 480 tried (2026-12-22), at which such a place arose without the
-    // rule: 34 places in the 474 pieces written. With the rule 2 are left, both on the piece's
-    // last chord, whose notes a plan fixes (seeds 373 and 479); the same 474 pieces are written.
-    private static readonly long[] Seeds = { 2, 8, 21, 40 };
+    // Four of the 15 seeds, of 480 tried (2026-12-25, since ruling C205), at which such a place arose
+    // without the rule. With the rule it is left at 3 (3, 86 and 261), at the first two on the piece's
+    // last chord, whose notes a plan fixes; all 480 pieces are written. (After ruling C203's first
+    // amendment, the same day: 34 seeds, 3 left; seeds 9, 10, 14, 17.)
+    private static readonly long[] Seeds = { 6, 25, 128, 146 };
 
     [Fact]
     public void NoOctavesAreHeardThroughACrossing()

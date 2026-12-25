@@ -55,7 +55,7 @@ namespace Zylafaun.Tests
             var surface = comp.ChannelMetadata.Values.Where(c => c.IsSurface).OrderBy(c => c.ChannelIndex)
                 .Select(c => c.ChannelIndex).ToList();
             comp.MarkSaved();
-            Assert.True(comp.SetChannelAftertouch(surface[0], ChannelAftertouch.Default));
+            Assert.True(comp.SetChannelAftertouch(surface[0], null));
             Assert.False(comp.HasUnsavedChanges);
             Assert.True(comp.SetChannelAftertouch(surface[0], new ChannelAftertouch(AftertouchMessage.ModWheel, 24)));
             Assert.True(comp.HasUnsavedChanges);
@@ -70,7 +70,7 @@ namespace Zylafaun.Tests
 
             Assert.Equal(new ChannelAftertouch(AftertouchMessage.ModWheel, 24), restored.GetChannelMetadata(surface[0])!.Aftertouch);
             Assert.Equal(new ChannelAftertouch(AftertouchMessage.KeyPressure, 21), restored.GetChannelMetadata(surface[1])!.Aftertouch);
-            Assert.Equal(ChannelAftertouch.Default, restored.GetChannelMetadata(surface[2])!.Aftertouch);
+            Assert.Null(restored.GetChannelMetadata(surface[2])!.Aftertouch);
         }
 
         // ── Playback ──
@@ -274,7 +274,7 @@ namespace Zylafaun.Tests
                     Assert.True(Highest(dlg).IsEnabled);
                     Highest(dlg).Value = 21;
                     Invoke(dlg, "Cancel");
-                    Assert.Equal(ChannelAftertouch.Default, meta.Aftertouch);
+                    Assert.Null(meta.Aftertouch);
                 }
                 finally { dlg.Close(); }
 
@@ -286,7 +286,7 @@ namespace Zylafaun.Tests
                     Assert.Equal("21", ((TextBlock)dlg.FindName("HighestModWheelValueText")).Text);
                     Invoke(dlg, "Accept");
                     Assert.Equal(new ChannelAftertouch(AftertouchMessage.ModWheel, 21), meta.Aftertouch);
-                    Assert.Equal(ChannelAftertouch.Default, comp.GetChannelMetadata(2)!.Aftertouch);
+                    Assert.Null(comp.GetChannelMetadata(2)!.Aftertouch);
                 }
                 finally { dlg.Close(); }
 

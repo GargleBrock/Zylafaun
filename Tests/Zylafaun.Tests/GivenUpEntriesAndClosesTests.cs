@@ -158,20 +158,20 @@ public class GivenUpEntriesAndClosesTests
     {
         var root = Piece();
         string soprano = TreeNodeContents.Describe(root, Phrases(root, "Soprano")[0], null);
-        Assert.Contains("An entry with the subject was planned at bar 1", soprano);
+        Assert.Contains("An entry with the soggetto was planned at bar 1", soprano);
         Assert.Contains("it was given up, and the voice is free there", soprano);
-        Assert.DoesNotContain("Enters with the subject", soprano);
+        Assert.DoesNotContain("Enters with the soggetto", soprano);
         Assert.Contains("Part in the close: Cantizans", soprano);
         Assert.DoesNotContain("none of its notes was written", soprano);
         Assert.DoesNotContain("planned notes", soprano);
 
         string alto = TreeNodeContents.Describe(root, Phrases(root, "Alto")[0], null);
-        Assert.Contains("Enters with the subject at bar 2", alto);
+        Assert.Contains("Enters with the soggetto at bar 2", alto);
         Assert.DoesNotContain("not written at their planned pitch", alto);
         Assert.Contains("Part in the close: Basizans was planned; none of its notes was written", alto);
 
         string soprano3 = TreeNodeContents.Describe(root, Phrases(root, "Soprano")[2], null);
-        Assert.Contains("Enters with the subject at bar 7; some of its planned notes were not written at their planned pitch", soprano3);
+        Assert.Contains("Enters with the soggetto at bar 7; some of its planned notes were not written at their planned pitch", soprano3);
         Assert.Contains("Part in the close: Cantizans; 1 of its 2 planned notes was written at its planned pitch", soprano3);
 
         string altoSilent = TreeNodeContents.Describe(root, Phrases(root, "Alto")[1], null);

@@ -136,6 +136,90 @@ namespace Zylafaun.Services.Styles
 
         private readonly object _gate = new();
         private volatile Snapshot _snapshot = new();
+
+        // D583 seventh amendment (2026-12-25, his "Stored values should be used"): the values a
+        // generated piece holds, in force for whatever is composed inside a scope opened by
+        // ComposeWithStoredValues, in the place of the library's own. It follows the work to
+        // the threads the composing code starts, and is seen by no other work.
+        private readonly System.Threading.AsyncLocal<Snapshot?> _asStored = new();
+
+        /// <summary>The values in force for the composing code: those of a piece's stored
+        /// generator inside such a scope, otherwise the library's.</summary>
+        private Snapshot InForce => _asStored.Value ?? _snapshot;
+
+        /// <summary>True while values stored with a piece stand in force in the place of the library's.</summary>
+        public bool ComposingWithStoredValues => _asStored.Value is not null;
+
+        /// <summary>A value as the text a generated piece keeps it by, and
+        /// <see cref="ComposeWithStoredValues"/> reads it from.</summary>
+        public static string TextOf(object? value) => value switch
+        {
+            double number => number.ToString("R", CultureInfo.InvariantCulture),
+            _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
+        };
+
+        /// <summary>
+        /// Every value of that style as it stands in force, by its path: the library's, or
+        /// inside a scope of stored values those. Kept with a generated piece (D583 seventh
+        /// amendment), so that the style can be put in force again as it was.
+        /// </summary>
+        public IReadOnlyList<(string Path, object Value)> ValuesInForce(string? styleName)
+        {
+            string? owner = SettingsOwnerOf(styleName);
+            if (owner is null) return Array.Empty<(string, object)>();
+            var changes = ChangesInForce(InForce, owner);
+            return ShippedValues(owner).Select(v => (v.Path, changes.TryGetValue(v.Path, out var his) ? his : v.Value)).ToList();
+        }
+
+        /// <summary>
+        /// D583 seventh amendment: puts the values a generated piece holds for its style in
+        /// force for what is composed until the scope is disposed, in the place of the
+        /// library's values of the day; the library and its file are not changed, and work
+        /// outside the scope reads the library as before. <paramref name="stored"/> names
+        /// values by the Style Library's paths, each as <see cref="TextOf"/> wrote it. A value
+        /// the piece does not name stands as the program ships it. <paramref name="notRead"/>
+        /// counts the stored values this program cannot put in force (a name it no longer
+        /// holds, a value it refuses); they are passed over.
+        /// </summary>
+        public IDisposable ComposeWithStoredValues(string? styleName, IEnumerable<KeyValuePair<string, string>> stored, out int notRead)
+        {
+            notRead = 0;
+            var before = _asStored.Value;
+            string? owner = SettingsOwnerOf(styleName);
+            var own = new Dictionary<string, object>(StringComparer.Ordinal);
+            if (owner is not null)
+            {
+                var shipped = ShippedValues(owner).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
+                foreach (var (path, text) in stored)
+                {
+                    if (!shipped.TryGetValue(path, out var ships)) { notRead++; continue; }
+                    if (TextOf(ships) == text) continue;
+                    lock (_gate)
+                    {
+                        if (Read(owner, path, text, out object read, out _) is null) own[path] = read;
+                        else notRead++;
+                    }
+                }
+            }
+            var changes = new Dictionary<string, IReadOnlyDictionary<string, object>>(StringComparer.Ordinal);
+            if (owner is not null && own.Count > 0) changes[owner] = own;
+            _asStored.Value = new Snapshot { Changes = changes };
+            return new StoredValuesScope(this, before);
+        }
+
+        private sealed class StoredValuesScope : IDisposable
+        {
+            private readonly StyleLibrary _library;
+            private readonly Snapshot? _before;
+            private bool _done;
+            public StoredValuesScope(StyleLibrary library, Snapshot? before) { _library = library; _before = before; }
+            public void Dispose()
+            {
+                if (_done) return;
+                _done = true;
+                _library._asStored.Value = _before;
+            }
+        }
         private readonly Dictionary<string, IReadOnlyList<StyleValue>> _shipped = new(StringComparer.Ordinal);
         private IReadOnlyList<StyleLibraryEntry>? _index;
         private string? _filePath;
@@ -361,6 +445,24 @@ namespace Zylafaun.Services.Styles
                 .ToList();
         }
 
+        /// <summary>
+        /// The values of that style that stand, as the next piece is composed, changed from
+        /// those the program ships: his changes of the style itself and those it follows from
+        /// the style it began as a copy of; each by its path, in the order of the paths. Kept
+        /// with a generated piece (D583 sixth amendment).
+        /// </summary>
+        public IReadOnlyList<(string Path, object Value)> ValuesChangedFromShipped(string? styleName)
+        {
+            string? owner = SettingsOwnerOf(styleName);
+            if (owner is null) return Array.Empty<(string, object)>();
+            return ChangesInForce(InForce, owner).OrderBy(c => c.Key, StringComparer.Ordinal)
+                .Select(c => (c.Key, c.Value)).ToList();
+        }
+
+        /// <summary>How many values that style holds in all.</summary>
+        public int ValueCount(string? styleName) =>
+            SettingsOwnerOf(styleName) is { } owner ? ShippedValues(owner).Count : 0;
+
         /// <summary>How many values of that style he has changed.</summary>
         public int ChangedCount(string? styleName)
         {
@@ -493,7 +595,7 @@ namespace Zylafaun.Services.Styles
         /// where he changed nothing of its style; otherwise a copy that holds his
         /// values. Read by <see cref="StyleSettingsPresets.For"/>.
         /// </summary>
-        public StyleSettingsPreset Effective(StyleSettingsPreset shipped) => EffectiveIn(_snapshot, shipped);
+        public StyleSettingsPreset Effective(StyleSettingsPreset shipped) => EffectiveIn(InForce, shipped);
 
         private StyleSettingsPreset EffectiveIn(Snapshot snapshot, StyleSettingsPreset shipped)
         {
@@ -524,7 +626,7 @@ namespace Zylafaun.Services.Styles
         public ByLengthPitchTogetherWritingSettings Effective(
             string modeName, ByLengthPitchTogetherWritingSettings shipped, string owner = Palestrina)
         {
-            var snapshot = _snapshot;
+            var snapshot = InForce;
             if (snapshot.Changes.Count == 0) return shipped;
             return snapshot.Technique.GetOrAdd((owner, modeName), key =>
             {

@@ -118,6 +118,79 @@ namespace Zylafaun.Views.Controls
             return count;
         }
 
+        /// <summary>
+        /// D439 seventh amendment (his order 2026-12-25: "yes, every one of them"): a LENGTH key
+        /// with rests and artifacts selected, no note or chord among them, turns every one into a
+        /// note of that length on the row it is drawn on, as it turns one alone (D433), as one undo
+        /// step. Under Insert, Resize and their "all" the whole of each becomes the note and what
+        /// follows moves by the difference; under Overwrite and Decompose, and inside a tuplet,
+        /// nothing moves: what is left of a longer rest stays, and a note longer than its rest
+        /// stops where the next selected one begins, or where its tuplet ends.
+        /// </summary>
+        private int TurnRestsIntoNotes(List<GroupMember> members, MetricLength length)
+        {
+            var mode = CurrentLengthenMode();
+            var rows = AnchorPitches();   // before anything changes: each note stands where its rest is seen
+            foreach (var m in members)
+            {
+                m.Written = InTupletOf(m.Head, length);
+                m.NewLength = Math.Max(MinStretchChronons, m.Written.GetDurationInChronons());
+                m.ReplacedBy = RestKeyTarget.Note;
+                m.Pitch = rows.GetValueOrDefault(m.Head, 60);
+            }
+            var inPlace = members.Where(m => mode == LengthenMode.Overwrite || m.InTuplet).ToList();
+            var movers = members.Except(inPlace).ToList();
+            int stopped = StopAtTheNextSelected(inPlace);
+
+            var channels = members.Select(m => m.Channel).Distinct().ToList();
+            var scope = mode == LengthenMode.PushAll ? GetCloseGapScopeChannels(channels) : new HashSet<int>(channels);
+            _activeEdit = BeginEdit("Change selection to notes", scope);
+
+            // Inside a tuplet first: it changes no time, so the movers' places still hold.
+            ulong oldEnd = MaterialEnd();
+            foreach (var m in inPlace)
+            {
+                ulong end = m.Start + m.NewLength;
+                var bar = FindChannelBarForEvent(m.Head);
+                EnsureMaterialLength(end);
+                _selectedEvents.Remove(m.Head);
+                ClearChannelSpan(m.Channel, m.Start, end);
+                if (WriteGroupNote(m, m.Start) is { } made) _selectedEvents.Add(made);
+                if (m.InTuplet) NotateTupletMembers(bar);
+            }
+            FillGrownMeasuresWithRests(oldEnd);
+
+            if (mode == LengthenMode.PushAll)
+                MoveWithGroup(movers, scope);
+            else if (mode == LengthenMode.Push)
+                foreach (int ch in channels)
+                    MoveWithGroup(movers.Where(m => m.Channel == ch).ToList(), new[] { ch });
+
+            var vm = GetPianoRollViewModel();
+            if (vm?.SelectedRest is { } rest && !_selectedEvents.Contains(rest)) vm.SelectedRest = null;
+            _selectedRects.Clear();
+            RenderContent();
+
+            string said = $"{members.Count} selected rests or artifacts turned into notes ({length.GetDescription()})."
+                + (stopped == 0 ? "" : $" {stopped} stopped at the next selected one or the tuplet's end (nothing moves there).");
+            if (vm != null) vm.StatusText = said;
+            TraceLogger.LogInspectorEvent("PianoRoll", $"Keypad on a group, {CurrentStreamMode()}: {said}");
+
+            CommitActiveEdit();
+            return members.Count;
+        }
+
+        /// <summary>The note that replaces a selected rest, of the velocity one alone takes (<see cref="TryRetypeRest"/>); in tied parts over a bar line.</summary>
+        private ZyNote? WriteGroupNote(GroupMember m, ulong at)
+        {
+            var made = NotePlacement.PlaceNote(GetMeasuresList()!, ActiveChannelCount(), at, m.Pitch, m.NewLength, velocity: 80, channel: m.Channel);
+            if (made != null)
+            {
+                try { SplitNoteAtBarLinesIfMetric(made); } catch { }
+            }
+            return made;
+        }
+
         /// <summary>The rests and artifacts selected as a group with no note or chord among them, in time order; null when there is none.</summary>
         private List<GroupMember>? SelectedRestMembers()
         {

@@ -160,7 +160,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
                             if (half >= 0 && half < n)
                                 rests.Add(new Rest(StartOf(half) + cf[half].LengthChronons / 2, EndOf(half), Maker.Standing, entry, false));
                             foreach (var sh in entry.Shapes)
-                                if (sh.Shape == GivenNoteRhythm.RestThenNote && sh.GivenIndex >= 0 && sh.GivenIndex < n)
+                                if (Imitation.ImitationPlanner.BeginsWithARest(entry, sh) && sh.GivenIndex >= 0 && sh.GivenIndex < n)
                                     rests.Add(new Rest(StartOf(sh.GivenIndex), StartOf(sh.GivenIndex) + minim, maker, entry));
                         }
                 if (seams is not null)
@@ -331,12 +331,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
         /// minim of rest is the second minim of its bar.</summary>
         private static Imitation.ImitationEntry WithNoRest(Imitation.ImitationEntry entry)
         {
-            var late = entry.Shapes.Where(sh => sh.Shape == GivenNoteRhythm.RestThenNote).Select(sh => sh.GivenIndex).ToHashSet();
+            var late = entry.Shapes.Where(sh => Imitation.ImitationPlanner.BeginsWithARest(entry, sh)).Select(sh => sh.GivenIndex).ToHashSet();
             return entry with
             {
                 RestMinims = 0,
                 EntryAtBarMiddle = false,
-                Shapes = entry.Shapes.Select(sh => late.Contains(sh.GivenIndex) ? sh with { Shape = GivenNoteRhythm.TwoNotes } : sh).ToList(),
+                Shapes = entry.Shapes.Select(sh => !late.Contains(sh.GivenIndex) ? sh
+                    : sh with { Shape = sh.Shape == GivenNoteRhythm.SuspensionAttack ? GivenNoteRhythm.TwoNotesTied : GivenNoteRhythm.TwoNotes }).ToList(),
                 Pins = entry.Pins.Select(pin => late.Contains(pin.GivenIndex) ? pin with { AttackOrdinal = 1 } : pin).ToList(),
             };
         }

@@ -103,6 +103,7 @@ A voice can have a lane of its own whose line is sent to an outside synthesizer 
 
 - It is sent when **MIDI Out** is on and written in an exported MIDI file. The soundfonts are not affected.
 - While the lane is there, the voice's notes do not move the mod wheel, whatever its **Aftertouch message** is.
+- A voice without a lane has the mod wheel position set for its MIDI number, if one is set (see [MIDI](midi-settings.md)).
 - When bars are added at the end, the line is carried on to the new end at the height it ended on.
 - It is saved with the composition. Unchecking **Mod wheel lane** removes the lane and its line, after asking.
 
@@ -138,9 +139,9 @@ The ceiling belongs to the composition and is saved and loaded with it. **Audio 
 
 This is what goes out when **MIDI Out** is on, and what an exported MIDI file holds.
 
-Every note is struck at its own velocity; the ceiling has no part here. The shape is sent as the levels you drew, 0 to 127, in the message chosen for the voice under **Aftertouch message** in its **Channel Properties** window (right-click one of its notes):
+Every note is struck at its own velocity; the ceiling has no part here. The shape is sent as the levels you drew, 0 to 127, in the message set for the voice's MIDI number under **Settings → Audio/MIDI** (see [MIDI](midi-settings.md)), or in another chosen for the voice itself under **Aftertouch message** in its **Channel Properties** window (right-click one of its notes):
 
-- **Key pressure**, which every voice starts with. Each held key has its own level. What the levels change in the sound is up to the synthesizer, and some instruments ignore key pressure.
+- **Key pressure**, unless another is set. Each held key has its own level. What the levels change in the sound is up to the synthesizer, and some instruments ignore key pressure.
 - **Mod wheel**, for an instrument whose dynamics follow the mod wheel. A voice then has one level at a time: the level of the note struck last, or of the highest note of a chord. A note with no shape sends its velocity as its level. **Highest mod wheel value** sets how far up the wheel goes: at 64, the level 127 is sent as 64 and the level 80 as 40. When playback stops, the wheel stays where the last note left it. Where the wheel changes the instrument's tone as well as its loudness, **Expression** in the same window sets the loudness alone. A voice with a mod wheel lane sends the lane's line instead (see *A voice's mod wheel lane*).
 - **Expression**, controller 11, which moves the loudness alone. A note's velocity sets the loudness it starts at, and its shape the loudness after. As with the mod wheel, a voice has one level at a time, that of the note struck last, and a note with no shape stays at its velocity. The **Expression** slider in the same window is the value sent for the level 127: at 100, the level 127 is sent as 100 and the level 64 as 50. The notes do not move the mod wheel; a mod wheel lane does (see *A voice's mod wheel lane*).
 

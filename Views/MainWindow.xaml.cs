@@ -218,6 +218,12 @@ namespace Zylafaun.Views
             deepStructureControl.NodeDeleteRequested += DeepStructureControl_NodeDeleteRequested;
             deepStructureControl.NodeSelected += DeepStructureControl_NodeSelected;
             deepStructureControl.NavigateToTimelineRequested += DeepStructureControl_NavigateToTimelineRequested;
+            deepStructureControl.PhraseSoundRequested += (_, e) =>
+            {
+                if (e.Phrase is { } phrase) pianoRollView.PlayOrStopPhrase(phrase, e.SectionStart);
+                else pianoRollView.StopPhrase();
+            };
+            pianoRollView.PhraseNoteSounding += deepStructureControl.MarkSoundingNote;
             _wordStalenessTracker.StaleWordsChanged += (_, _) => UpdateStaleWordStatus();
 
             // Tint the OS title bar to a medium gray (Win11 22H2+; no-op on older OS).
@@ -594,6 +600,10 @@ namespace Zylafaun.Views
 
                     // D480 second amendment: the cursor lane's Apply agent submenu.
                     pianoRollView.ApplyAgentToSpanRequested += (_, agent) => ApplyAgentToSpan(agent);
+                    // D583 eighth amendment: "Generate this passage again" opens the same box,
+                    // set for the agent the piece holds.
+                    pianoRollView.GenerateAgainRequested += (_, _) =>
+                        ApplyAgentToSpan(Zylafaun.Models.Spans.SpanAgent.Counterpoint, thePiecesOwnAgent: true);
                 }
             }
             catch { }
@@ -2166,22 +2176,22 @@ namespace Zylafaun.Views
         {
             WatchTitleBarTemplate(titleBar, () => InstallReturnButtons(titleBar, closeButtonName, contentPath));
             InstallReturnButton(titleBar, closeButtonName, contentPath,
-                "NotationReturnButton", "NotationReturnButtonStyle", "notationView", NotationReturnButton_Click);
+                "NotationReturnButton", "notationView", NotationReturnButton_Click);
             InstallReturnButton(titleBar, closeButtonName, contentPath,
-                "BlackboardReturnButton", "BlackboardReturnButtonStyle", BlackboardDockingContentId, BlackboardReturnButton_Click);
+                "BlackboardReturnButton", BlackboardDockingContentId, BlackboardReturnButton_Click);
         }
 
         /// <summary>One return button of <see cref="InstallReturnButtons"/>: in a column inserted
         /// before the close button's, shown while the title bar's content is
         /// <paramref name="contentId"/>. A title bar already carrying it is left alone.</summary>
         private void InstallReturnButton(System.Windows.Controls.Control titleBar, string closeButtonName, string contentPath,
-            string buttonName, string styleKey, string contentId, RoutedEventHandler click)
+            string buttonName, string contentId, RoutedEventHandler click)
         {
             if (titleBar.Template?.FindName(closeButtonName, titleBar) is not FrameworkElement close) return;
             if (VisualTreeHelper.GetParent(close) is not System.Windows.Controls.Grid grid) return;
             if (grid.Children.OfType<System.Windows.Controls.Button>()
                     .Any(b => b.Name == buttonName)) return;
-            if (TryFindResource(styleKey) is not Style style) return;
+            if ((TryFindResource(buttonName) as DataTemplate)?.LoadContent() is not System.Windows.Controls.Button button) return;
 
             int closeColumn = System.Windows.Controls.Grid.GetColumn(close);
             grid.ColumnDefinitions.Insert(closeColumn,
@@ -2192,7 +2202,7 @@ namespace Zylafaun.Views
                 if (column >= closeColumn) System.Windows.Controls.Grid.SetColumn(child, column + 1);
             }
 
-            var button = new System.Windows.Controls.Button { Name = buttonName, Style = style };
+            button.Name = buttonName;
             System.Windows.Controls.Grid.SetColumn(button, closeColumn);
             Microsoft.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(button, true);
             button.SetBinding(VisibilityProperty, new System.Windows.Data.Binding(contentPath)
@@ -4414,7 +4424,7 @@ namespace Zylafaun.Views
         /// <see cref="RunCounterpointAgentFromBoxAsync"/>. One box exists at a time: asking for
         /// it again closes the open one and opens a new one for the span as it now stands.</para>
         /// </summary>
-        private void ApplyAgentToSpan(Zylafaun.Models.Spans.SpanAgent agent)
+        private void ApplyAgentToSpan(Zylafaun.Models.Spans.SpanAgent agent, bool thePiecesOwnAgent = false)
         {
             try
             {
@@ -4447,6 +4457,7 @@ namespace Zylafaun.Views
                             if (ReferenceEquals(_applyCounterpointAgentBox, box)) _applyCounterpointAgentBox = null;
                         };
                         _applyCounterpointAgentBox = box;
+                        if (thePiecesOwnAgent) box.ChooseThePiecesOwnAgent();
                         NearInvocationPlacement.Apply(box);
                         box.Show();
                         break;

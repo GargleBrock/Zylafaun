@@ -72,7 +72,7 @@
       Width="120" Height="22" HorizontalAlignment="Left" Margin="0,8,0,2"
       SelectionChanged="AftertouchMessageList_SelectionChanged"
       help:HelpCard.Title="Aftertouch message"
-      help:HelpCard.Text="The MIDI message this channel's aftertouch is sent as, over MIDI out and in an exported MIDI file. The soundfonts are not affected.&#10;&#10;**Key pressure**&#10;  Each held key has its own level.&#10;**Mod wheel**&#10;  For an instrument whose dynamics follow the mod wheel.&#10;**Expression**&#10;  Controller 11, the loudness alone. The velocity sets where a note starts, its aftertouch where it goes after.&#10;&#10;With Mod wheel or Expression the channel has one level at a time: that of the note struck last. A note with no aftertouch drawn has the level of its velocity." />
+      help:HelpCard.Text="The MIDI message this channel's aftertouch is sent as, over MIDI out and in an exported MIDI file. Until you choose another here, it is the one set for the voice's MIDI number in the Audio/MIDI window. The soundfonts are not affected.&#10;&#10;**Key pressure**&#10;  Each held key has its own level.&#10;**Mod wheel**&#10;  For an instrument whose dynamics follow the mod wheel.&#10;**Expression**&#10;  Controller 11, the loudness alone. The velocity sets where a note starts, its aftertouch where it goes after.&#10;&#10;With Mod wheel or Expression the channel has one level at a time: that of the note struck last. A note with no aftertouch drawn has the level of its velocity." />
 
      <TextBlock Grid.Row="2" Grid.Column="0" Text="Highest mod wheel value:"
       FontFamily="Consolas" FontSize="12"

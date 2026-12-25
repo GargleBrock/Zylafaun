@@ -68,6 +68,7 @@ namespace Zylafaun.Views
             _drawnNodes.Clear();
             _drawnShapeOf.Clear();
             _drawnRoot = null;
+            if (_rootNode is null) ForgetPhrasePictures();
         }
 
         /// <summary>Notes a shape the full drawing has made and puts it in its layer's list.</summary>
@@ -236,6 +237,7 @@ namespace Zylafaun.Views
         {
             // Slightly before the box's face, so that the two do not fight for the same place.
             double frontFaceZ = shape.Center.Z + BoxDepth / 2 + 0.01;
+            if (TryAddLabelWithPhrase(shape, frontFaceZ)) return;
             AddTextLabelAtLeftEnd(shape.Center.X, shape.Center.Y, frontFaceZ, shape.LabelText, DrawnWidth(shape), shape.Node, shape.BoxHeight, shape.LabelFontSize);
         }
 
@@ -275,7 +277,7 @@ namespace Zylafaun.Views
                 if (visual is not Viewport2DVisual3D label || !_labelToNodeMap.TryGetValue(label, out var node)) continue;
                 var plate = (Border)label.Visual;
                 labels.Add($"label: {node.Name} [{node.HierarchicalPath}] {(plate.Background as SolidColorBrush)?.Color}{(label.Material is MaterialGroup ? " glowing" : "")} opacity {plate.Opacity}, "
-                    + $"{plate.Width:G9} by {plate.Height:G9}, plate {label.Geometry.Bounds}, {(beforeTranslucent ? "before" : "after")} the translucent layer");
+                    + $"{plate.Width:G9} by {plate.Height:G9}{(PhraseIn(plate) is { } phrase ? $" with a phrase {phrase.PixelWidth} by {phrase.PixelHeight}" : "")}, plate {label.Geometry.Bounds}, {(beforeTranslucent ? "before" : "after")} the translucent layer");
             }
             foreach (string label in labels.OrderBy(l => l, StringComparer.Ordinal)) yield return label;
         }

@@ -42,6 +42,40 @@ public class CursorChordBothReadingsTests
         }, comp);
     }
 
+    /// <summary>D598 fifth amendment (2026-12-25, his "Idiom/style is carried in the sketch
+    /// window"): where the piece has a style, the style standing at the cursor decides whether
+    /// the chord is read in context; the key marker decides only where the piece has none.</summary>
+    [Fact]
+    public void TheStyleStandingAtTheCursor_DecidesWhetherTheChordIsReadInContext()
+    {
+        var comp = PassingToneUnderAChurchMode();
+        var ch = comp.ChannelMetadata.Values.Where(c => c.IsSurface).OrderBy(c => c.ChannelIndex).Select(c => c.ChannelIndex).Take(4).ToList();
+
+        // No style in the piece: the key marker decides, as before.
+        Assert.True(CursorChordWindow.ReadsInContextAt(comp, ch, 3 * Q, "Aeolian"));
+        Assert.False(CursorChordWindow.ReadsInContextAt(comp, ch, 3 * Q, "Major"));
+        Assert.False(CursorChordWindow.ReadsInContextAt(comp, ch, 3 * Q, null));
+
+        // Palestrina, a style of the Diatonic Modal idiom: in context under any key marker and under none.
+        SketchStylesTests.Define(comp, 0, "Mine", "Palestrina",
+            SketchStylesTests.Of(Zylafaun.Models.Pitch.Syntax.DiatonicModalTempered, SketchStylesTests.White), 1.0);
+        Assert.True(CursorChordWindow.ReadsInContextAt(comp, ch, 3 * Q, null));
+        Assert.True(CursorChordWindow.ReadsInContextAt(comp, ch, 3 * Q, "Major"));
+
+        // The name of a collection of styles is no style (D599 second amendment), whatever the
+        // record's idiom says: the key marker decides. The check pieces of December 2026 are so.
+        var collection = PassingToneUnderAChurchMode();
+        SketchStylesTests.Define(collection, 0, "Modal", "Late Renaissance polyphony", Zylafaun.Models.Pitch.IdiomDefaults.DefaultCMajorLike(), 1.0);
+        Assert.True(CursorChordWindow.ReadsInContextAt(collection, ch, 3 * Q, "Aeolian"));
+        Assert.False(CursorChordWindow.ReadsInContextAt(collection, ch, 3 * Q, "Major"));
+
+        // Free Chromaticism: the notes alone, under a church-mode key marker too.
+        var free = PassingToneUnderAChurchMode();
+        SketchStylesTests.Define(free, 0, "Free", "Free Chromaticism",
+            SketchStylesTests.Of(Zylafaun.Models.Pitch.Syntax.Chromaticism, SketchStylesTests.All), 1.0);
+        Assert.False(CursorChordWindow.ReadsInContextAt(free, ch, 3 * Q, "Aeolian"));
+    }
+
     [Fact]
     public void TheNotesAloneAreReadWithTheirNameAndTheirRoot()
     {

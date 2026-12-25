@@ -1,0 +1,602 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Zylafaun.Services.Generators.Counterpoint.NoteRoles;
+
+namespace Zylafaun.Services.Generators.Counterpoint.Figures;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Ruling C204, ninth amendment (2026-12-25): THE CHROMATIC WRITING OF GESUALDO'S FIFTH AND SIXTH
+// BOOKS, at his "yes, take the chromatic writing from Books V and VI".
+//
+// A CHROMATIC SUCCESSION is two major or minor triads, one after the other, whose tones no one
+// diatonic scale holds (C major, E major; D minor, D major). Measured in the 44 madrigals of
+// Books V and VI: 7 in 100 crotchets of music. Of 100 successions of triads 15 are chromatic,
+// against 5 in Palestrina's Masses and 5 to 7 in Gesualdo's own first four books. Which triad
+// follows which is measured too: a minor triad and the major one on the same root 1.7 in 100, two
+// major triads a major third apart 2.6, a minor triad and the major one a whole tone above it 0.9,
+// and so on.
+//
+// The search composes in the mode. This pass goes through the finished piece as a row of
+// triads and raises or lowers one tone of a triad, or two, where that makes a succession of
+// one of those kinds: E minor after C major becomes E major; the second half of a held D
+// minor becomes D major. Every kind is wanted as often as it is measured, and what the piece
+// holds already is counted, so the pass writes only what is missing.
+//
+// Where: in slow music for the most part. In Books V and VI 28 in 100 successions are chromatic
+// (by another root movement than the fifth) where fewer than 1.5 notes are struck in a crotchet,
+// 19 where 1.5 to 3 are, 5 in quicker music. A place is weighed by those numbers.
+//
+// He also stays outside the mode between one such succession and the next (E major, A major): 14
+// triads in 100 crotchets hold a tone outside the signature. Each of those triads is wanted as
+// often as it is measured, too.
+//
+// What is refused: altering a note of a cadence's plan (but for the third of the triad it closes
+// on) or with a dissonance role; dividing a note into parts shorter than a crotchet; the two
+// forms of a degree (F and F sharp) sounding together; an augmented or a diminished interval in
+// a voice, the chromatic semitone and the diminished fourth apart; fifths or octaves in one direction that
+// the composed notes did not have; a triad further from the signature than Gesualdo goes. Not
+// refused: the two forms of a degree one after the other in DIFFERENT voices (half of his
+// successions have them so); the altered degree in two voices (his C sharps are doubled in a
+// third of their time); a note of an imitation's entry, whose record then says that the entry
+// was not sung as planned.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// <summary>How chromatic the piece is to be.</summary>
+/// <param name="Per100Crotchets">The chromatic successions in 100 crotchets of the piece as it sounds; 0: nothing is altered.</param>
+/// <param name="Kinds">The kinds of chromatic succession by name (<see cref="ChromaticSuccession"/>), each with its weight.</param>
+public sealed record ChromaticShares(double Per100Crotchets, IReadOnlyDictionary<string, double> Kinds)
+{
+    public bool Any => Per100Crotchets > 0 && Kinds.Values.Any(w => w > 0);
+}
+
+/// <summary>A kind of chromatic succession: whether each triad is major, and the movement of the
+/// root in semitones upward, 0 to 11.</summary>
+public readonly record struct ChromaticSuccession(bool FirstMajor, int RootUp, bool SecondMajor)
+{
+    private static readonly string[] Movements =
+    {
+        "on the same root", "a semitone up", "a whole tone up", "a minor third up", "a major third up", "a fourth up",
+        "a tritone away", "a fourth down", "a major third down", "a minor third down", "a whole tone down", "a semitone down",
+    };
+
+    public string Name => $"{(FirstMajor ? "major" : "minor")}, then {(SecondMajor ? "major" : "minor")} {Movements[RootUp]}";
+
+    /// <summary>Reads a kind's name: "major, then major a major third up". Throws
+    /// <see cref="ArgumentException"/> when it is not one.</summary>
+    public static ChromaticSuccession Read(string name)
+    {
+        foreach (bool first in new[] { true, false })
+            foreach (bool second in new[] { true, false })
+                for (int up = 0; up < 12; up++)
+                    if (new ChromaticSuccession(first, up, second) is var kind && kind.Name == name && kind.IsChromatic) return kind;
+        throw new ArgumentException($"\"{name}\" is not the name of a chromatic succession of two triads.");
+    }
+
+    /// <summary>No one diatonic scale holds the tones of both triads.</summary>
+    public bool IsChromatic => Chromatic[(FirstMajor ? 24 : 0) + (SecondMajor ? 12 : 0) + RootUp];
+
+    private static readonly int[] Scales = Enumerable.Range(0, 12).Select(tonic => new[] { 0, 2, 4, 5, 7, 9, 11 }.Aggregate(0, (held, step) => held | 1 << (tonic + step) % 12)).ToArray();
+    private static readonly bool[] Chromatic = Enumerable.Range(0, 48).Select(k => (Tones(0, k >= 24) | Tones(k % 12, k % 24 >= 12)) is var tones && Scales.All(scale => (tones & ~scale) != 0)).ToArray();
+
+    internal static int Tones(int root, bool major) => (1 << root % 12) | (1 << (root + (major ? 4 : 3)) % 12) | (1 << (root + 7) % 12);
+}
+
+/// <summary>A triad as altered: where it stands (in composed time), what it was and what it
+/// became, by the pitch class of the root.</summary>
+public sealed record AlteredTriad(long Start, long End, int RootBefore, int RootAfter, bool MajorAfter, int NotesAltered);
+
+/// <summary>Writes Gesualdo's chromatic successions of triads into a finished piece.</summary>
+public static class ChromaticTriadWriting
+{
+    /// <summary>The voices with the triads altered, and what was altered. <paramref name="alsoSounding"/>:
+    /// the lines that sound with them and are not changed. <paramref name="halved"/>: the sections that
+    /// will be sung at half the note values.</summary>
+    public static (List<IReadOnlyList<VoiceEvent>> Voices, List<AlteredTriad> Altered) Write(
+        IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
+        IReadOnlyCollection<int> modePitchClasses, ChromaticShares shares, long seed, long semibreve,
+        IReadOnlyList<(long Start, long End)>? halved = null)
+    {
+        var altered = new List<AlteredTriad>();
+        int tonic = CollectionTonic(modePitchClasses);
+        if (!shares.Any || tonic < 0) return (voices.ToList(), altered);
+        var writer = new Writer(voices, alsoSounding, tonic, seed, semibreve, halved ?? Array.Empty<(long, long)>());
+        writer.Plan(shares);
+        while (altered.Count < MostAltered && writer.AlterOne() is { } one) altered.Add(one);
+        return (altered.Count == 0 ? voices.ToList() : writer.Lines(), altered);
+    }
+
+    /// <summary>The piece as this pass reads it: its major and minor triads in order, with the pitch class
+    /// of the root, and whether the triad follows the one before it at once.</summary>
+    internal static List<(long Start, long End, int Root, bool Major, bool Follows)> Triads(
+        IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyCollection<int> modePitchClasses)
+        => CollectionTonic(modePitchClasses) is >= 0 and var tonic
+            ? new Writer(voices, Array.Empty<IReadOnlyList<VoiceEvent>>(), tonic, 0, 0, Array.Empty<(long, long)>()).Read() : new();
+
+    private const int MostAltered = 400;
+
+    private static readonly int[] MajorSteps = { 0, 2, 4, 5, 7, 9, 11 };
+
+    /// <summary>The tonic of the major scale whose seven tones the mode holds, or -1.</summary>
+    private static int CollectionTonic(IReadOnlyCollection<int> mode)
+    {
+        for (int t = 0; t < 12; t++) if (MajorSteps.All(s => mode.Contains((t + s) % 12))) return t;
+        return -1;
+    }
+
+    // The triads of Books V and VI that hold a tone outside the signature, in 100 crotchets, by the
+    // root above C where nothing is in the signature: D, A and E major, B and G minor, B flat and B
+    // major, F sharp minor and major, C minor, C sharp minor, E flat major, F minor. A triad not named
+    // here is not made: C sharp major (0.32; its third is an E sharp, which the program's spelling does
+    // not write) and what stands under 0.18.
+    private static readonly Dictionary<(int Root, bool Major), double> TriadsOutsideTheSignature = new()
+    {
+        [(2, true)] = 2.35, [(9, true)] = 2.08, [(4, true)] = 1.85, [(11, false)] = 1.59, [(7, false)] = 1.38, [(10, true)] = 1.30, [(11, true)] = 0.92,
+        [(6, false)] = 0.55, [(6, true)] = 0.43, [(0, false)] = 0.35, [(1, false)] = 0.32, [(3, true)] = 0.32, [(5, false)] = 0.18,
+    };
+
+    // The chromatic successions of Books V and VI in 100 crotchets. Where fewer are asked for, fewer
+    // triads outside the signature are wanted too, in proportion.
+    private const double SuccessionsCounted = 7.0;
+
+    // Not every place that is wanted is found, and the quick notes written afterwards hide some. Wanted
+    // at 1.28 times the number asked for, the finished pieces hold the number asked for.
+    private const double WantedForOneFound = 1.28;
+
+    // In 100 successions of Books V and VI, how many are chromatic by another movement than the
+    // fifth: fewer than 1.5 notes struck in a crotchet, 1.5 to 3, more.
+    private const double InSlow = 27.5, InMiddling = 18.5, InQuick = 4.7;
+
+    /// <summary>A note as this pass sees it: its degree counted in letters from the bottom of the
+    /// pitch range, and how far it is raised or lowered from the signature's form of it.</summary>
+    private sealed record Note(long Start, long End, int Pitch, int Letter, int Raised, VoiceEvent From, bool Written);
+
+    /// <summary>A stretch in which every note belongs to one triad. Root -1: none is told.</summary>
+    private sealed record Harmony(long Start, long End, int Root, int Third, int Fifth)
+    {
+        public bool IsMajor => Root >= 0 && Third == 4 && Fifth == 7;
+        public bool IsMinor => Root >= 0 && Third == 3 && Fifth == 7;
+        public bool IsTriad => IsMajor || IsMinor;
+    }
+
+    private sealed record Choice(long Start, long End, Harmony Before, Harmony After, List<Note>?[] Changed, double Score, int Notes);
+
+    private sealed class Writer
+    {
+        private readonly List<Note>[] _lines;
+        private readonly int _own, _tonic;
+        private readonly (int Low, int High)[] _ranges;
+        private readonly long _semibreve;
+        private readonly IReadOnlyList<(long Start, long End)> _halved;
+        private readonly Dictionary<ChromaticSuccession, double> _wanted = new();
+        private readonly Dictionary<(int Root, bool Major), double> _wantedTriads = new();
+        private List<Harmony> _harmonies = new();
+        private Dictionary<ChromaticSuccession, int> _held = new();
+        private Dictionary<(int Root, bool Major), int> _heldTriads = new();
+        private ulong _state;
+
+        public Writer(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> also, int tonic, long seed, long semibreve, IReadOnlyList<(long Start, long End)> halved)
+        {
+            _own = voices.Count; _tonic = tonic; _semibreve = semibreve; _halved = halved;
+            _lines = voices.Concat(also).Select(l => l.Select(Read).ToList()).ToArray();
+            // The seed is mixed first: seeds that follow one another would otherwise draw the same
+            // numbers one place apart.
+            _ranges = voices.Select(v => v.Count == 0 ? (0, 0) : (v.Min(e => e.Pitch), v.Max(e => e.Pitch))).ToArray();
+            _state = Mixed(unchecked((ulong)seed * 0xD6E8FEB86659FD93UL + 0x204C9UL));
+        }
+
+        // ── Letters and accidentals ─────────────────────────────────────────────
+
+        // The degree of the signature's scale and the alteration of each pitch class above the
+        // tonic: C sharp, F sharp, G sharp; E flat, B flat. A note this pass alters keeps its own
+        // degree (D sharp, A sharp, A flat).
+        private static readonly (int Degree, int Raised)[] Named =
+            { (0, 0), (0, 1), (1, 0), (2, -1), (2, 0), (3, 0), (3, 1), (4, 0), (4, 1), (5, 0), (6, -1), (6, 0) };
+
+        private Note Read(VoiceEvent e)
+        {
+            int above = e.Pitch - _tonic + 120, octave = above / 12;
+            var (degree, raised) = Named[above % 12];
+            return new Note(e.StartChronons, e.StartChronons + e.LengthChronons, e.Pitch, 7 * octave + degree, raised, e, false);
+        }
+
+        private int Natural(int degree) => (_tonic + MajorSteps[degree % 7]) % 12;
+
+        // ── The plan ────────────────────────────────────────────────────────────
+
+        private double Draw()
+        {
+            _state = unchecked(_state + 0x9E3779B97F4A7C15UL);
+            return (Mixed(_state) >> 11) / (double)(1UL << 53);
+        }
+
+        private static ulong Mixed(ulong x)
+        {
+            x = unchecked((x ^ (x >> 30)) * 0xBF58476D1CE4E5B9UL); x = unchecked((x ^ (x >> 27)) * 0x94D049BB133111EBUL);
+            return x ^ (x >> 31);
+        }
+
+        /// <summary>How many successions of each kind the piece is to hold, and how many of each triad
+        /// outside the signature, by its length as it will sound; a part of one is drawn for.</summary>
+        public void Plan(ChromaticShares shares)
+        {
+            Reread();
+            double crotchets = WantedForOneFound * HalvedSections.Mapped(_lines.SelectMany(l => l).Select(n => n.End).DefaultIfEmpty(0).Max(), _halved) / (_semibreve / 4.0);
+            double all = shares.Kinds.Values.Where(w => w > 0).Sum();
+            foreach (var (name, weight) in shares.Kinds.OrderBy(k => k.Key, StringComparer.Ordinal))
+            {
+                if (weight <= 0) continue;
+                _wanted[ChromaticSuccession.Read(name)] = Whole(crotchets * shares.Per100Crotchets / 100 * weight / all);
+            }
+            foreach (var (triad, counted) in TriadsOutsideTheSignature)
+                _wantedTriads[triad] = Whole(crotchets * counted / 100 * shares.Per100Crotchets / SuccessionsCounted);
+
+            double Whole(double number) => Math.Floor(number) + (Draw() < number - Math.Floor(number) ? 1 : 0);
+        }
+
+        public List<(long Start, long End, int Root, bool Major, bool Follows)> Read()
+        {
+            Reread();
+            var told = new List<(long, long, int, bool, bool)>();
+            for (int i = 0; i < _harmonies.Count; i++)
+                if (_harmonies[i] is { IsTriad: true } h) told.Add((h.Start, h.End, h.Root, h.IsMajor, i > 0 && Follows(i) && _harmonies[i - 1].IsTriad));
+            return told;
+        }
+
+        private bool Follows(int i) => _harmonies[i - 1].End == _harmonies[i].Start;
+
+        private void Reread()
+        {
+            _harmonies = Harmonies();
+            _held = new Dictionary<ChromaticSuccession, int>();
+            for (int i = 1; i < _harmonies.Count; i++)
+                if (Follows(i) && Kind(_harmonies[i - 1], _harmonies[i]) is { } kind) _held[kind] = _held.GetValueOrDefault(kind) + 1;
+            _heldTriads = _harmonies.Where(h => h.IsTriad && !InTheSignature(h)).GroupBy(Above).ToDictionary(g => g.Key, g => g.Count());
+        }
+
+        private static ChromaticSuccession? Kind(Harmony one, Harmony two)
+            => one.IsTriad && two.IsTriad && new ChromaticSuccession(one.IsMajor, Mod12(two.Root - one.Root), two.IsMajor) is { IsChromatic: true } kind ? kind : null;
+
+        // ── The piece as a row of triads ────────────────────────────────────────
+
+        private List<Harmony> Harmonies()
+        {
+            var cuts = _lines.SelectMany(l => l).SelectMany(n => new[] { n.Start, n.End }).Distinct().OrderBy(t => t).ToArray();
+            var made = new List<Harmony>();
+            var at = new int[_lines.Length];
+            int tones = 0; long from = 0, to = 0;
+            void Close() { if (tones != 0) made.Add(Told(from, to, tones)); tones = 0; }
+            for (int c = 0; c + 1 < cuts.Length; c++)
+            {
+                int here = 0;
+                for (int v = 0; v < _lines.Length; v++)
+                {
+                    var line = _lines[v];
+                    while (at[v] < line.Count && line[at[v]].End <= cuts[c]) at[v]++;
+                    if (at[v] < line.Count && line[at[v]].Start <= cuts[c] && !PassesBy(line[at[v]])) here |= 1 << Mod12(line[at[v]].Pitch);
+                }
+                if (here == 0) { Close(); continue; }
+                if (tones != 0 && InOneTriad(tones | here)) { tones |= here; to = cuts[c + 1]; continue; }
+                Close();
+                tones = here; from = cuts[c]; to = cuts[c + 1];
+            }
+            Close();
+            return made;
+        }
+
+        /// <summary>A dissonance that passes by and does not belong to the triad it sounds with.</summary>
+        private static bool PassesBy(Note note)
+            => CounterpointNoteRole.Read(note.From.Role) is { } role && role.Dissonance is DissonanceRole.PassingTone or DissonanceRole.NeighborTone
+                or DissonanceRole.Cambiata or DissonanceRole.EscapeTone or DissonanceRole.Anticipation;
+
+        private static readonly (int Third, int Fifth)[] Triads = { (4, 7), (3, 7), (3, 6) };
+
+        private static bool InOneTriad(int tones)
+        {
+            for (int root = 0; root < 12; root++)
+                foreach (var (third, fifth) in Triads)
+                    if ((tones & ~((1 << root) | (1 << (root + third) % 12) | (1 << (root + fifth) % 12))) == 0) return true;
+            return false;
+        }
+
+        private static Harmony Told(long start, long end, int tones)
+        {
+            for (int root = 0; root < 12; root++)
+                foreach (var (third, fifth) in Triads)
+                {
+                    int complete = (1 << root) | (1 << (root + third) % 12) | (1 << (root + fifth) % 12);
+                    if (tones == complete || (fifth == 7 && tones == (complete & ~(1 << (root + fifth) % 12)))) return new Harmony(start, end, root, third, fifth);
+                }
+            return new Harmony(start, end, -1, 0, 0);
+        }
+
+        // ── One triad altered ───────────────────────────────────────────────────
+
+        /// <summary>The next alteration, drawn among those that bring the piece nearer to the kinds
+        /// it is to hold; null where there is none.</summary>
+        public AlteredTriad? AlterOne()
+        {
+            Choice? best = null;
+            for (int i = 0; i + 1 < _harmonies.Count; i++)   // the piece's last triad stays as it was composed
+            {
+                var here = _harmonies[i];
+                if (here.Root < 0) continue;
+                long crotchet = CrotchetAt(here.Start);
+                if (here.End - here.Start < crotchet || crotchet != CrotchetAt(here.End - 1)) continue;
+                var before = i > 0 && Follows(i) ? _harmonies[i - 1] : null;
+                var after = i + 1 < _harmonies.Count && Follows(i + 1) ? _harmonies[i + 1] : null;
+                foreach (var (root, major, raised) in Forms(here))
+                {
+                    var form = Triad(here.Start, here.End, root, major);
+                    double was = Lost(before, here) + Lost(here, after), triad = Worth(form);
+                    Consider(ref best, here, here.Start, here.End, form, raised, triad + Worth(before, form) + Worth(form, after) - was - Lost(here), 0);
+                    // A held triad changes its form while it is held.
+                    if (!here.IsTriad) continue;
+                    for (long t = (here.Start / crotchet + 1) * crotchet; t <= here.End - crotchet; t += crotchet)
+                    {
+                        if (t - here.Start < crotchet) continue;
+                        double even = 0.4 * Math.Log((double)Math.Min(t - here.Start, here.End - t) / crotchet);
+                        Consider(ref best, here, t, here.End, form, raised, triad + Worth(before, here) + Worth(here, form) + Worth(form, after) - was, even);
+                        Consider(ref best, here, here.Start, t, form, raised, triad + Worth(before, form) + Worth(form, here) + Worth(here, after) - was, even);
+                    }
+                }
+            }
+            if (best is not { } chosen) return null;
+            for (int v = 0; v < _own; v++) if (chosen.Changed[v] is { } line) _lines[v] = line;
+            Reread();
+            return new AlteredTriad(chosen.Start, chosen.End, chosen.Before.Root, chosen.After.Root, chosen.After.IsMajor, chosen.Notes);
+        }
+
+        private static Harmony Triad(long start, long end, int root, bool major) => new(start, end, root, major ? 4 : 3, 7);
+
+        /// <summary>What one more succession of that kind is worth: the part of the wanted number that
+        /// is missing; less than nothing where the piece has enough.</summary>
+        private double Worth(Harmony? one, Harmony? two)
+        {
+            if (one is null || two is null || Kind(one, two) is not { } kind) return 0;
+            double wanted = _wanted.GetValueOrDefault(kind), held = _held.GetValueOrDefault(kind);
+            return held < wanted ? (wanted - held) / wanted : -1;
+        }
+
+        /// <summary>What is lost with a chromatic succession the piece holds already.</summary>
+        private double Lost(Harmony? one, Harmony? two)
+            => one is not null && two is not null && Kind(one, two) is { } kind ? _held.GetValueOrDefault(kind) > _wanted.GetValueOrDefault(kind) ? 0.3 : 1 : 0;
+
+        /// <summary>What one more of that triad is worth, half as much as a succession; nothing where the
+        /// signature holds it.</summary>
+        private double Worth(Harmony triad)
+        {
+            if (InTheSignature(triad)) return 0;
+            double wanted = _wantedTriads.GetValueOrDefault(Above(triad)), held = _heldTriads.GetValueOrDefault(Above(triad));
+            return held < wanted ? TriadWorth * (wanted - held) / wanted : -TriadWorth;
+        }
+
+        private double Lost(Harmony triad)
+            => !triad.IsTriad || InTheSignature(triad) || _heldTriads.GetValueOrDefault(Above(triad)) > _wantedTriads.GetValueOrDefault(Above(triad)) ? 0 : TriadWorth;
+
+        private const double TriadWorth = 0.5;
+
+        private (int Root, bool Major) Above(Harmony triad) => (Mod12(triad.Root - _tonic), triad.IsMajor);
+
+        /// <summary>The major and minor triads that this one becomes when one of its tones, or two, are
+        /// raised or lowered by a semitone, each tone keeping its letter: the root, whether major, and
+        /// what is added to each degree of the scale.</summary>
+        private IEnumerable<(int Root, bool Major, int[] Raised)> Forms(Harmony here)
+        {
+            var (degree, raisedRoot) = Named[Mod12(here.Root - _tonic)];
+            int[] degrees = { degree, (degree + 2) % 7, (degree + 4) % 7 };
+            int[] now = { here.Root, (here.Root + here.Third) % 12, (here.Root + here.Fifth) % 12 };
+            // A triad whose tones do not stand on every other letter as they are read (one that was
+            // altered before) is left as it is.
+            var raisedNow = new int[3];
+            for (int k = 0; k < 3; k++)
+            {
+                int apart = Mod12(now[k] - Natural(degrees[k]));
+                if (apart is not (0 or 1 or 11)) yield break;
+                raisedNow[k] = apart == 11 ? -1 : apart;
+            }
+            for (int r = -1; r <= 1; r++)
+                for (int t = -1; t <= 1; t++)
+                    for (int f = -1; f <= 1; f++)
+                    {
+                        int count = Math.Abs(r) + Math.Abs(t) + Math.Abs(f);
+                        if (count is 0 or 3 || Math.Abs(raisedNow[0] + r) > 1 || Math.Abs(raisedNow[1] + t) > 1 || Math.Abs(raisedNow[2] + f) > 1) continue;
+                        int root = Mod12(now[0] + r), third = Mod12(now[1] + t - root), fifth = Mod12(now[2] + f - root);
+                        if (fifth != 7 || third is not (3 or 4)) continue;
+                        // Its root is named as he names it: F sharp major is made from F sharp, A, C sharp,
+                        // not from G, B flat, D lowered to G flat, B flat, D flat.
+                        if (Named[Mod12(root - _tonic)].Degree != degree) continue;
+                        var raised = new int[7];
+                        raised[degrees[0]] = r; raised[degrees[1]] = t; raised[degrees[2]] = f;
+                        yield return (root, third == 4, raised);
+                    }
+        }
+
+        /// <summary>Judges one alteration and keeps it where it is better than the best before it.</summary>
+        private void Consider(ref Choice? best, Harmony here, long start, long end, Harmony form, int[] raised, double gain, double also)
+        {
+            if (gain < 0.05 || (!InTheSignature(form) && !TriadsOutsideTheSignature.ContainsKey(Above(form)))) return;
+            double score = Math.Log(gain) + also;
+
+            var changed = new List<Note>?[_own];
+            var where = new List<(int Degree, long Start, long End)>();
+            for (int v = 0; v < _lines.Length; v++)
+                if (!Altered(v, here, start, end, raised, where, out var line)) return;
+                else if (line is not null) changed[v] = line;
+            if (where.Count == 0) return;
+            score += Math.Log(Pace(here) switch { < 1.5 => InSlow, < 3 => InMiddling, _ => InQuick }) - 0.5 * (where.Count - 1);
+            foreach (var line in changed)
+            {
+                if (line is null) continue;
+                if (Sung(line, start, end) is not { } moves) return;
+                score += moves;
+            }
+            if (MakesParallels(changed, start, end)) return;
+            score += -Math.Log(-Math.Log(Math.Clamp(Draw(), 1e-12, 1 - 1e-12)));
+            if (best is null || score > best.Score) best = new Choice(start, end, here, form, changed, score, where.Count);
+        }
+
+        /// <summary>One voice with those degrees raised or lowered from <paramref name="start"/> to
+        /// <paramref name="end"/>, a note that reaches beyond them divided there; null where it sings none of
+        /// them. False where the alteration is refused.</summary>
+        private bool Altered(int v, Harmony here, long start, long end, int[] raised, List<(int Degree, long Start, long End)> where, out List<Note>? made)
+        {
+            var line = _lines[v];
+            made = null;
+            int i = FirstEndingAfter(line, start);
+            for (; i < line.Count && line[i].Start < end; i++)
+            {
+                var note = line[i];
+                int by = raised[note.Letter % 7];
+                if (by == 0) { made?.Add(note); continue; }
+                // The degree is altered in every voice that sings it: its two forms never sound at once.
+                if (v >= _own || !Alterable(note, here) || note.Pitch + by < _ranges[v].Low || note.Pitch + by > _ranges[v].High) return false;
+                long from = Math.Max(note.Start, start), to = Math.Min(note.End, end);
+                // A note is divided into parts of a crotchet or longer; an altered note that is not divided is a quaver or longer.
+                bool divided = from > note.Start || note.End > to;
+                if (to - from < CrotchetAt(from) / (divided ? 1 : 2) || (from > note.Start && from - note.Start < CrotchetAt(note.Start)) || (note.End > to && note.End - to < CrotchetAt(to))) return false;
+                made ??= line.GetRange(0, i);
+                if (from > note.Start) made.Add(note with { End = from });
+                made.Add(note with { Start = from, End = to, Pitch = note.Pitch + by, Raised = note.Raised + by, Written = true });
+                if (note.End > to) made.Add(note with { Start = to });
+                where.Add((note.Letter % 7, from, to));
+            }
+            made?.AddRange(line.GetRange(i, line.Count - i));
+            return true;
+        }
+
+        private bool InTheSignature(Harmony triad)
+        {
+            int scale = 0;
+            foreach (int step in MajorSteps) scale |= 1 << (_tonic + step) % 12;
+            return (ChromaticSuccession.Tones(triad.Root, triad.IsMajor) & ~scale) == 0;
+        }
+
+        /// <summary>A note with no part in a cadence's plan or a dissonance, and not altered already. The third of the triad a cadence closes on may be altered.</summary>
+        private static bool Alterable(Note note, Harmony here)
+            => !note.Written && (CounterpointNoteRole.Read(note.From.Role) is not { } role
+                || (role.Dissonance == DissonanceRole.None && (role.Cadence is null || role.ClosesTheCadence && Mod12(note.Pitch - here.Root) == here.Third)));
+
+        /// <summary>What sounds as a crotchet at that place of the composed piece.</summary>
+        private long CrotchetAt(long at) => _halved.Any(h => at >= h.Start && at < h.End) ? _semibreve / 2 : _semibreve / 4;
+
+        /// <summary>The notes struck in a crotchet, as it will sound, in a stretch of a semibreve around
+        /// the triad or in the triad where it is longer.</summary>
+        private double Pace(Harmony here)
+        {
+            long crotchet = CrotchetAt(here.Start), middle = (here.Start + here.End) / 2;
+            long from = Math.Min(here.Start, middle - 2 * crotchet), to = Math.Max(here.End, middle + 2 * crotchet);
+            int struck = 0;
+            foreach (var line in _lines)
+                for (int i = FirstEndingAfter(line, from); i < line.Count && line[i].Start < to; i++) if (line[i].Start >= from) struck++;
+            return struck / ((to - from) / (double)crotchet);
+        }
+
+        // ── The voices' moves ───────────────────────────────────────────────────
+
+        /// <summary>How well the voice sings into and out of its altered notes; null where a move is
+        /// refused.</summary>
+        private static double? Sung(List<Note> line, long start, long end)
+        {
+            double score = 0;
+            for (int i = Math.Max(0, FirstEndingAfter(line, start - 1) - 1); i + 1 < line.Count && line[i].Start < end; i++)
+            {
+                var one = line[i]; var two = line[i + 1];
+                // C, C sharp, C: 7 of 100 of his chromatic semitones go back at once.
+                if (i + 2 < line.Count && two.Written && two.Raised != one.Raised && one.Letter == two.Letter && line[i + 2].Pitch == one.Pitch
+                    && one.End == two.Start && two.End == line[i + 2].Start) score -= 1.5;
+                if (one.End != two.Start || !(one.Written && one.Start >= start || two.Written && two.Start >= start && two.Start < end)) continue;
+                if (Move(one, two) is not { } move) return null;
+                score += move;
+            }
+            return score;
+        }
+
+        // A raised note goes on by a semitone up in 28 of 100, on the same pitch in 24, by a step
+        // down in 6, a chromatic semitone down in 5, a minor third up in 4; it is reached from the
+        // semitone above in 25, on the same pitch in 24, from a tone below in 11, from the third
+        // above in 8, by the chromatic semitone in 8. A lowered note is the same turned about.
+        private static double? Move(Note one, Note two)
+        {
+            int letters = two.Letter - one.Letter, semitones = two.Pitch - one.Pitch;
+            int far = Math.Abs(semitones);
+            bool plain = letters == 0 ? far <= 1 : Math.Sign(letters) == Math.Sign(semitones) && (Math.Abs(letters), far) switch
+            {
+                (1, 1 or 2) or (2, 3 or 4) or (3, 5) or (4, 7) or (5, 8) or (7, 12) => true,
+                _ => false,
+            };
+            // A diminished fourth (C down to G sharp) leads into 2 of 100 of his raised notes.
+            bool diminishedFourth = Math.Abs(letters) == 3 && far == 4 && Math.Sign(letters) == Math.Sign(semitones);
+            if (!plain && !diminishedFourth) return null;
+            double score = diminishedFourth ? -1 : 0;
+            if (one.Written && one.Raised != 0)
+                score += (one.Raised * semitones, letters) switch { (0, _) => -0.2, (1, 0) => -0.8, (-1, 0) => -0.8, (1, _) => 0, (-2, _) => -1.3, (3, _) => -1.6, _ => -2.2 };
+            if (two.Written && two.Raised != 0)
+                score += (two.Raised * semitones, letters) switch { (0, _) => -0.2, (1, 0) => 0, (-1, 0) => -0.8, (-1, _) => 0, (2, _) => -0.5, (-3, _) => -0.9, _ => -2 };
+            return score;
+        }
+
+        /// <summary>Fifths or octaves in one direction, into or out of an altered note, that the notes
+        /// as they were did not make.</summary>
+        private bool MakesParallels(List<Note>?[] changed, long start, long end)
+        {
+            for (int v = 0; v < _own; v++)
+            {
+                if (changed[v] is not { } line) continue;
+                for (int i = Math.Max(1, FirstEndingAfter(line, start - 1)); i < line.Count && line[i].Start <= end; i++)
+                {
+                    long at = line[i].Start;
+                    if (line[i - 1].End != at || !(line[i].Written || line[i - 1].Written)) continue;
+                    for (int o = 0; o < _lines.Length; o++)
+                    {
+                        if (o == v) continue;
+                        var other = o < _own && changed[o] is { } also ? also : _lines[o];
+                        int there = FirstEndingAfter(other, at);
+                        if (there == 0 || there >= other.Count || other[there].Start != at || other[there - 1].End != at) continue;
+                        if (Parallel(line[i - 1].Pitch, other[there - 1].Pitch, line[i].Pitch, other[there].Pitch)) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static bool Parallel(int from, int otherFrom, int to, int otherTo)
+            => from != to && otherFrom != otherTo && Math.Sign(to - from) == Math.Sign(otherTo - otherFrom)
+               && Math.Abs(from - otherFrom) % 12 == Math.Abs(to - otherTo) % 12 && Math.Abs(to - otherTo) % 12 is 0 or 7;
+
+        private static int FirstEndingAfter(List<Note> line, long at)
+        {
+            int low = 0, high = line.Count;
+            while (low < high) { int middle = (low + high) / 2; if (line[middle].End <= at) low = middle + 1; else high = middle; }
+            return low;
+        }
+
+        /// <summary>The voices as they are now. Every note of an imitation's entry that holds an altered
+        /// note says in its record that the entry was not sung as it was planned.</summary>
+        public List<IReadOnlyList<VoiceEvent>> Lines()
+        {
+            var made = new List<IReadOnlyList<VoiceEvent>>(_own);
+            foreach (var line in _lines.Take(_own))
+            {
+                var changed = line.Where(n => n.Written).Select(n => EntryOf(n.From.Role)).Where(e => e is not null).ToHashSet();
+                made.Add(line.Select(n =>
+                {
+                    var role = EntryOf(n.From.Role) is { } entry && changed.Contains(entry) ? NotAsPlanned(n.From.Role) : n.From.Role;
+                    return n.Written || n.Start != n.From.StartChronons || n.End != n.From.StartChronons + n.From.LengthChronons || role != n.From.Role
+                        ? QuaverWriting.Placed(n.From, n.Pitch, n.Start, n.End - n.Start, role) : n.From;
+                }).ToList());
+            }
+            return made;
+        }
+
+        private static (int Point, int Ordinal)? EntryOf(Zylafaun.Models.NoteRoleRecord record)
+            => CounterpointNoteRole.Read(record)?.Entry is { State: ImitationEntryState.Realized } entry ? (entry.Point, entry.Ordinal) : null;
+
+        private static Zylafaun.Models.NoteRoleRecord NotAsPlanned(Zylafaun.Models.NoteRoleRecord record)
+            => CounterpointNoteRole.Read(record) is { Entry: { } entry } role
+                ? CounterpointNoteRole.Make(role.Dissonance, role.Cadence, role.Device, role.Figure, role.FigureIndex, role.ClosesTheCadence,
+                    entry with { State = ImitationEntryState.Unrealized }) : record;
+    }
+
+    private static int Mod12(int value) => ((value % 12) + 12) % 12;
+}

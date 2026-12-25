@@ -519,8 +519,42 @@ namespace Zylafaun.Views
                 apply.Items.Add(item);
             }
             menu.Items.Add(apply);
+
+            // D583 eighth amendment (2026-12-25, his "yes, build that command"): one command
+            // for generating again what the piece's own generator generated. It marks the
+            // edit span over the passage the piece holds (the whole piece, where it was
+            // composed whole) and opens the Apply box with the piece's agent, its seed and
+            // its staves chosen.
+            var passage = VM is { IsAssetMode: false }
+                ? Services.Composing.CounterpointAgentApplication.StoredPassageOf(_composition) : null;
+            var again = new MenuItem { Header = "Generate this passage again", IsEnabled = passage is not null };
+            if (passage is null)
+            {
+                again.ToolTip = "For a piece a counterpoint agent generated: the piece keeps the agent, its seed and the passage.";
+                ToolTipService.SetShowOnDisabled(again, true);
+            }
+            else
+            {
+                var stored = passage.Value;
+                again.Click += (_, __) =>
+                {
+                    var before = span.Capture();
+                    span.Set(stored.Start, stored.Start + stored.Duration);
+                    AnnounceEditSpan();
+                    RecordEditSpanChange("Edit span set to the generated passage", before);
+                    GenerateAgainRequested?.Invoke(this, EventArgs.Empty);
+                };
+            }
+            menu.Items.Add(again);
             return menu;
         }
+
+        /// <summary>
+        /// D583 eighth amendment: "Generate this passage again" was chosen and the edit span
+        /// now stands over the passage the piece holds. The main window opens the Apply box
+        /// set for the piece's own agent.
+        /// </summary>
+        public event EventHandler? GenerateAgainRequested;
 
         /// <summary>
         /// Draws the EditSpan into the marker lane's background canvas: the yellow band

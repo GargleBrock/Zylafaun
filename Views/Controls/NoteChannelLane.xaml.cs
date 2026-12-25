@@ -6890,6 +6890,9 @@ namespace Zylafaun.Views.Controls
             // D439 second amendment: the selected rests and artifacts are decomposed too.
             var selectedRests = _selectedEvents.Where(e => e is ZyRest or ZyArtifact).ToList();
             if (selectedNotes.Count + selectedRests.Count < 2) return -1;
+            // D439 seventh amendment: with rests and artifacts alone selected a length key makes notes of them.
+            if (selectedNotes.Count == 0 && SelectedRestMembers() is { } restsAlone)
+                return TurnRestsIntoNotes(restsAlone, length);
 
             ulong unit = length.GetDurationInChronons();
             if (unit == 0) return 0;
@@ -7040,8 +7043,12 @@ namespace Zylafaun.Views.Controls
         /// in the same order, by the same rule the drawing uses (<see cref="RenderNotes"/>,
         /// <see cref="BuildRestArtifactLayers"/>). Middle C when it is not found.
         /// </summary>
-        private int AnchorPitchOf(ChannelEvent evt)
+        private int AnchorPitchOf(ChannelEvent evt) => AnchorPitches().GetValueOrDefault(evt, 60);
+
+        /// <summary>The same for every rest and artifact of this lane at once.</summary>
+        private Dictionary<ChannelEvent, int> AnchorPitches()
         {
+            var rows = new Dictionary<ChannelEvent, int>(ReferenceEqualityComparer.Instance);
             var vm = GetPianoRollViewModel();
             IEnumerable<ChannelEvent> events;
             if (vm != null && vm.IsInputMode && vm.InputWorkspace != null)
@@ -7057,14 +7064,14 @@ namespace Zylafaun.Views.Controls
             }
             else
             {
-                return 60;
+                return rows;
             }
 
             var ordered = events.OrderBy(e => e.AbsoluteStartTime).ThenBy(e => e.Channel).ToList();
             var (artifacts, rests) = BuildRestArtifactLayers(ordered);
             foreach (var (drawn, midi) in artifacts.Concat(rests))
-                if (ReferenceEquals(drawn, evt)) return Math.Clamp(midi, 0, 127);
-            return 60;
+                rows.TryAdd(drawn, Math.Clamp(midi, 0, 127));
+            return rows;
         }
 
         /// <summary>
@@ -8750,7 +8757,8 @@ namespace Zylafaun.Views.Controls
             try
             {
                 var metadata = Composition?.GetChannelMetadata(channelIndex);
-                var dlg = new ChannelPropertiesDialog(channelIndex, metadata, Composition) { Owner = Window.GetWindow(this) };
+                var dlg = new ChannelPropertiesDialog(channelIndex, metadata, Composition,
+                    Services.Midi.MidiInstrumentSettings.Load()) { Owner = Window.GetWindow(this) };
                 dlg.Show();
             }
             catch { }

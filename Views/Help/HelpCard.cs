@@ -142,6 +142,39 @@ public static class HelpCard
     internal static bool IsEditable(DependencyObject element) =>
         GetParts(element) is { } makeParts ? makeParts().Any(p => p.Save != null) : !GetIsGenerated(element);
 
+    // ── A thing drawn, not a control ───────────────────────────────────────
+
+    /// <summary>
+    /// For a card that explains something DRAWN inside a control, which the pointer cannot
+    /// enter as it enters a control (the Navigator's blue notes, D508 fourteenth amendment).
+    /// The card's words are authored on an element that takes no mouse and stands where the
+    /// thing is drawn; the control sets this as the pointer comes to the thing and leaves it,
+    /// and the card then opens, stays and closes as a control's own does.
+    /// </summary>
+    private static readonly DependencyProperty PointerIsOnDrawnProperty =
+        DependencyProperty.RegisterAttached("PointerIsOnDrawn", typeof(bool), typeof(HelpCard),
+            new PropertyMetadata(false, (d, e) =>
+            {
+                if (d is not FrameworkElement element) return;
+                if ((bool)e.NewValue) PointerCame(element);
+                else PointerLeft();
+            }));
+
+    internal static bool GetPointerIsOnDrawn(FrameworkElement element) => (bool)element.GetValue(PointerIsOnDrawnProperty);
+    internal static void SetPointerIsOnDrawn(FrameworkElement element, bool value) => element.SetValue(PointerIsOnDrawnProperty, value);
+
+    /// <summary>The drawn thing was clicked: its card goes, as a control's does when it is used.</summary>
+    internal static void DrawnThingUsed(FrameworkElement element) => OnTargetActivated(element);
+
+    private static bool IsPointerOn(FrameworkElement element) => element.IsMouseOver || GetPointerIsOnDrawn(element);
+
+    /// <summary>For the tests: the card on screen that is not pinned, and what it explains.</summary>
+    internal static (HelpCardWindow Card, FrameworkElement Of)? Hovering =>
+        _hoverTip is { } card && _hoverTarget is { } of ? (card, of) : null;
+
+    /// <summary>Where a test has its cards shown, off the screen; null in the program.</summary>
+    [ThreadStatic] internal static Point? CardPlaceInTests;
+
     // ── Turned off for ONE dialog (the DialogLite ⊝ button, ruling D123) ───
 
     /// <summary>
@@ -252,8 +285,11 @@ public static class HelpCard
 
     private static void OnTargetMouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (sender is not FrameworkElement element) return;
+        if (sender is FrameworkElement element) PointerCame(element);
+    }
 
+    private static void PointerCame(FrameworkElement element)
+    {
         StopLeaveTimer();
         if (ReferenceEquals(_hoverTarget, element)) return;
 
@@ -273,11 +309,13 @@ public static class HelpCard
         _showTimer?.Stop();
         FrameworkElement? target = _pendingTarget;
         _pendingTarget = null;
-        if (target == null || !target.IsMouseOver || !target.IsVisible) return;
+        if (target == null || !IsPointerOn(target) || !target.IsVisible) return;
         ShowFor(target);
     }
 
-    private static void OnTargetMouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    private static void OnTargetMouseLeave(object sender, System.Windows.Input.MouseEventArgs e) => PointerLeft();
+
+    private static void PointerLeft()
     {
         _showTimer?.Stop();
         _pendingTarget = null;
@@ -301,7 +339,7 @@ public static class HelpCard
         // The pointer may have travelled onto the card, or onto the control
         // again; either keeps it. Otherwise it goes.
         if (tip.IsPinned || tip.IsMouseOver) return;
-        if (_hoverTarget is { IsMouseOver: true }) return;
+        if (_hoverTarget is { } target && IsPointerOn(target)) return;
         tip.CloseOnce("the pointer left it");
     }
 
@@ -420,8 +458,9 @@ public static class HelpCard
             _pinnedTarget = target;
         };
 
+        if (CardPlaceInTests is { } offScreen) (tip.Left, tip.Top) = (offScreen.X, offScreen.Y);
         tip.Show();
-        tip.PlaceNear(target);
+        if (CardPlaceInTests is null) tip.PlaceNear(target);
         tip.BeginFade(HelpCardWindow.InitialHoldSeconds);
         TraceLogger.LogInspectorEvent("HelpCard",
             $"{tip.TraceName}: shown at {tip.Left:F0},{tip.Top:F0} size {tip.ActualWidth:F0}x{tip.ActualHeight:F0}");

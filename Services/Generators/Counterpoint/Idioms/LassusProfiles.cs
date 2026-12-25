@@ -107,7 +107,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 SemibreveThreeMinims: 19, FourMinims: 28, SemibreveTwoMinimsSemibreve: 4, TwoSemibrevesTwoMinims: 1,
                 FourSemibreves: 0, TwoMinimsSemibreveMinim: 1, ThreeSemibrevesMinim: 0, TwoMinimsTwoSemibreves: 0,
                 DottedMinimCrotchetTwoMinims: 16, DottedMinimThreeCrotchets: 16, MinimDottedMinimCrotchetMinim: 10,
-                ThreeMinimsSemibreve: 9, MinimSemibreveTwoMinims: 7, MinimTwoCrotchetsMinim: 6, TwoMinimsTwoCrotchets: 5),
+                ThreeMinimsSemibreve: 9, MinimSemibreveTwoMinims: 7, MinimTwoCrotchetsMinim: 6, TwoMinimsTwoCrotchets: 5,
+                ThreeMinimsDottedMinim: 0, SemibreveMinimSemibreveMinim: 0, SemibreveTwoMinimsDottedMinim: 0,
+                SemibreveMinimDottedMinimCrotchet: 0, SemibreveMinimTwoSemibreves: 0, DottedSemibreveThreeMinims: 0),
+            // C205 is Palestrina's: not counted in Lassus yet.
+            HeadRhythmWeightsFromBarMiddle = SubjectHeadRhythmWeights.None with { },
             VoicesStatingWeights = new WeightsByVoices(
                 ThreeVoices: new[] { 10, 8 },
                 FourVoices: new[] { 20, 6, 7 },
@@ -122,6 +126,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // imitation; the program's before, without the paired opening, 4 to 5 in 100, now 39.
             SubjectNotes = 5,
             SubjectNotesKeptClear = true,
+            // His rate of imitation is reached without it (C203 first amendment).
+            StatementsMovedToAnotherPitch = false,
+            StatementsAfterARestShare = 0,
             StatementsRunPastTheCadence = true,
             RoomForASecondStatement = true,
             // His points have 3.6 entries; a section with its own subject has room for two.

@@ -31,7 +31,7 @@ Every style that has values, under its idiom and kind.
   Palestrina, your changes there included, until you change it in Lassus. A
   value you change in Lassus is changed in Lassus alone.
 - **Gesualdo** has a set of values of its own. Some are fitted to Gesualdo's
-  music, provisionally, from 108 of his five-voice madrigals; they are listed
+  music, provisionally, from 107 of his five-voice madrigals; they are listed
   below, under "The values fitted to Gesualdo". Every other value is the one in
   force in Lassus, your changes there included, until you change it in Gesualdo.
   Of his chromatic writing the program has the chromatic turn at a full stop.
@@ -244,17 +244,25 @@ In the writing technique:
   triad the cadence arrives on, then the major triad a major third below it
   (A major, then F major). One voice falls a chromatic semitone.
 - **Quick section share**: 0.75. In three of four sections quavers are written
-  into the finished music: the end of a note is sung as one, two or four quavers
+  into the finished music: the end of a note is sung as one or two quavers
   that lead to the next note. **One quaver share** 0.6, **Two quavers share**
-  1, **Four quavers share** 0.6, **Repeated quaver share** 0.25,
-  **Dissonant quaver share** 0.15. About 15 in 100 of the notes are then
-  quavers; in his madrigals 26 in 100 are quavers or shorter.
+  1, **Repeated quaver share** 0.25, **Dissonant quaver share** 0.15.
 - **Halved section share**: 1. Every section that admits it is sung at half the
   note values: a crotchet becomes a quaver in every voice. The full stops, the
   chromatic turns and the close stay slow. **Semiquaver share** 0.5: half the
   groups of quavers are written in such a section, where they sound as
-  semiquavers. Of the notes 39 in 100 are then crotchets (his 38), 18 quavers
-  (his 22) and 3 shorter (his 4).
+  semiquavers.
+- **Quaver runs per hundred crotchets**: 8.6. In the quick sections and the halved
+  ones three or more quick notes in a row are written, in the shapes of
+  Gesualdo's own runs (**Quaver run shape weights**). They take the place of the
+  notes composed there. **Answered run share** 0.51: about half of them are
+  answered by another voice with the same shape. **Back and forth beside run weight**
+  0.2: a run seldom makes G A G A with the note beside it. With all of these, 38 in 100 of
+  the notes are crotchets (his 38), 23 quavers (his 22) and 5 shorter (his 4).
+- **Chromatic successions per hundred crotchets**: 7. Triads such as C major and
+  E major, or D minor and D major, stand one after the other as often as in
+  Gesualdo's Books V and VI, each kind by its weight (**Chromatic succession
+  weights**).
 - **Move prices by voice**: a third is cheaper in every voice, a larger leap
   cheaper in the top voice, a repeated note a little dearer.
 - **Seam rest rate**: 0.6. **Voice crossing price**: 300. **Minor triad
@@ -279,4 +287,4 @@ In both techniques:
 - The chant styles, Byrd's values, and the rest of the values fitted to
   Lassus's music.
 - Mixing Palestrina, Byrd and Lassus with the three-point control.
-- Gesualdo's chromatic steps inside a phrase, his quick notes, and five voices.
+- Five voices for Gesualdo.

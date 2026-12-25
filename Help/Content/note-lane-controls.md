@@ -197,14 +197,16 @@ from the lowest up, in the order of a stack of thirds (B, D, F, A) are named as 
 chord on its lowest note: Half Diminished Seventh on B. The same notes in any other order
 (D, F, A, B) are named on the root of their strongest interval: Minor Thirteenth on D.
 
-Under a key marker with a church mode (Dorian, Aeolian and the others) the chord is read
-in context. A passing tone, neighbor tone, cambiata, escape tone or anticipation is drawn
+Where the staves sounding at the cursor stand in a style of the Diatonic Modal idiom
+(Palestrina, Lassus, Gesualdo), the chord is read in context; in a style of another idiom
+the notes are read alone. Where the piece names no style, a key marker with a church mode
+(Dorian, Aeolian and the others) decides: under it the chord is read in context. A passing tone, neighbor tone, cambiata, escape tone or anticipation is drawn
 gray and takes no part in the root or the name; its kind is written under the staff, as
 in "D5 passing tone". A suspended note is treated the same way until it resolves. Where a
 note is gray, two readings stand side by side under the staff: "In context", without the
 gray note, and "Notes alone", with it, each with its chord name and its root. Where a
 channel sounds two notes at once the notes are read alone, and the line under the staff
-says so. Under any other key marker, or none, the notes are read alone as before.
+says so. With no style named, under any other key marker, or none, the notes are read alone.
 
 The button keeps its state between runs: it opens the way it was last left, so closing
 the application with the window open brings the window back at the next launch. Only

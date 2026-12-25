@@ -188,7 +188,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // Ruling C192: another voice goes back to the pitch while it is held on.
                 ?? (_returnToAHeldPitchRefused && (planned ? !ProbePlannedNoteHeldUnderAGivenReturnAllowed && HeldUnderAReturn(st, local, holderCol, pitch, length, givenVoicesOnly: true) : HeldUnderAReturn(st, local, holderCol, pitch, length, givenVoicesOnly: false)) ? "return-to-a-held-pitch" : null)
                 // Ruling C193: four pitches step by step while it is held on.
-                ?? (!planned && FourCloseHeldOn(st, local, holderCol, pitch, length) ? "four-pitches-step-by-step" : null);
+                ?? (!planned && FourCloseHeldOn(st, local, holderCol, pitch, length) ? "four-pitches-step-by-step" : null)
+                // Ruling C156 fourteenth amendment (2026-12-25): a diminished triad formed while it is held on.
+                ?? (_diminishedAdmitted && !planned ? DiminishedWhileHeldOn(st, local, holderCol, pitch, end) : null);
+        }
+
+        /// <summary>The two rules on where a diminished triad may stand (ruling C156, seventh
+        /// amendment), asked again of a note the next bar's rhythm holds on: at its own length
+        /// the note formed none, or one it was allowed.</summary>
+        private string? DiminishedWhileHeldOn(PhaseState st, int local, int holderCol, int pitch, long end)
+        {
+            ReadDiminishedSpan(st, local, holderCol, end);
+            return DiminishedFormedRefusal(st, local, holderCol, pitch, end);
         }
 
         /// <summary>Whether every voice but this one is written at the moment: its note there or

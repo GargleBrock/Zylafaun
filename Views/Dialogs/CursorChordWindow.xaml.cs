@@ -248,9 +248,11 @@ namespace Zylafaun.Views.Dialogs
             // cambiata, escape tone, anticipation), and a suspended note until it resolves
             // (third amendment), are set aside before the root and the name are read.
             // Under any other marker, or none, the notes are read alone as before.
+            // D598 fifth amendment: where the piece has a style, the style standing at the
+            // cursor decides, not the key marker (ReadsInContextAt).
             Services.Analysis.Context.SonorityInContext? inContext = null;
             string notInContext = string.Empty;
-            if (HarmonicAnalyzer.IsModal(signature?.Mode) && slice.Length >= 2)
+            if (slice.Length >= 2 && ReadsInContextAt(composition, slice.Select(x => x.Channel), cursorChronon, signature?.Mode))
             {
                 var piece = PieceInContextOf(composition!, notes);
                 if (piece.ReadInContext) inContext = piece.At(cursorChronon);
@@ -309,6 +311,37 @@ namespace Zylafaun.Views.Dialogs
                 ? TritoneResolution.Classify(parts, next)
                 : TritoneResolutionResult.NoTritone,
                 contextNote: notInContext.Length > 0 ? "Notes alone: " + notInContext : string.Empty);
+        }
+
+        /// <summary>
+        /// D598 fifth amendment (2026-12-25, his words: "Idiom/style is carried in the sketch
+        /// window, which structure built there is embedded in the tree, as an integral part of
+        /// the tree"): whether the chord at a time is read in context is decided by the style
+        /// the sounding staves stand in there (D599: assigned in the Sketch, standing in the
+        /// score). Every sounding staff in a style of the Diatonic Modal idiom: in context. Any
+        /// of them in a style of another idiom: the notes alone. Where no sounding staff names
+        /// a style (an imported piece; a piece older than the styles; a piece that holds only
+        /// the name of a collection of styles, which is no style: D599 second amendment, the
+        /// check pieces of December 2026 among them), the key marker decides as before: a
+        /// church mode in context, anything else the notes alone.
+        /// </summary>
+        internal static bool ReadsInContextAt(Zylafaun.Models.Composition? composition, IEnumerable<int> channels,
+            ulong at, string? keyMode)
+        {
+            if (composition is not null && Zylafaun.Models.Sketch.SketchStyles.Starting(composition.Idioms) is not null)
+            {
+                bool any = false;
+                foreach (int channel in channels.Distinct())
+                {
+                    if (Services.Editing.ScoreStyles.InForce(composition, channel, at) is not { Idiom: { } idiom } record
+                        || Controls.IdiomSpecControl.StyleOf(record) is null)
+                        continue;
+                    if (idiom.SystemKind != Zylafaun.Models.Pitch.Syntax.DiatonicModalTempered) return false;
+                    any = true;
+                }
+                if (any) return true;
+            }
+            return HarmonicAnalyzer.IsModal(keyMode);
         }
 
         /// <summary>D598 fourth amendment (2026-12-23, his "Both readings side by side"): where

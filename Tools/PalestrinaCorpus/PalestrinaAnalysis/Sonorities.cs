@@ -60,11 +60,19 @@ public static class SonorityAnalyzer
     /// the transition table (spec Part 2f). Boundaries still come from every note including the
     /// suppressed ones, so a run's edges land where the music's attacks are; a slice left with no
     /// sounding pitch is dropped, as a silent one always was.</summary>
-    public static List<Slice> BuildSlices(Movement mov, HashSet<(int Voice, int Note)>? suppressed = null)
+    /// <param name="leftOutOver">D598 sixth amendment: notes left out of the sonority over a part
+    /// of their length only (a suspended note while its dissonance lasts), each with the
+    /// stretches in ticks, From inclusive, To exclusive. A stretch's ends are slice boundaries
+    /// too. Null = none.</param>
+    public static List<Slice> BuildSlices(Movement mov, HashSet<(int Voice, int Note)>? suppressed = null,
+        IReadOnlyDictionary<(int Voice, int Note), List<(long From, long To)>>? leftOutOver = null)
     {
         var bounds = new SortedSet<long>();
         foreach (var v in mov.Voices)
             foreach (var n in v.Notes) { bounds.Add(n.OnTick); bounds.Add(n.OffTick); }
+        if (leftOutOver is not null)
+            foreach (var stretches in leftOutOver.Values)
+                foreach (var (from, to) in stretches) { bounds.Add(from); bounds.Add(to); }
         var bl = bounds.ToList();
         var slices = new List<Slice>();
         for (int i = 0; i + 1 < bl.Count; i++)
@@ -77,6 +85,8 @@ public static class SonorityAnalyzer
                 int idx = v.IndexOfNoteAt(t);
                 if (idx < 0) continue;
                 if (suppressed is not null && suppressed.Contains((vi, idx))) continue;
+                if (leftOutOver is not null && leftOutOver.TryGetValue((vi, idx), out var stretches)
+                    && stretches.Any(x => x.From <= t && t < x.To)) continue;
                 var n = v.Notes[idx];
                 pitches.Add(n.Pitch); if (n.OnTick == t) attacks++;
             }

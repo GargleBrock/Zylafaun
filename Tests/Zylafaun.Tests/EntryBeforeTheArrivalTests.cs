@@ -67,12 +67,13 @@ public class EntryBeforeTheArrivalTests
         return new[] { new CadencePlanEntry(0, grade, 62, voices) };
     }
 
-    private static IReadOnlyList<ImitationPlanEntry> Plan(long seed, double share, CadencePlanEntry[] cadences)
+    private static IReadOnlyList<ImitationPlanEntry> Plan(long seed, double share, CadencePlanEntry[] cadences, double afterARest = 1)
     {
         var (cf, phrases) = Frame();
         return ImitationPlanner.Plan(cf, phrases, Slots(), DDorian(),
             ImitationPlannerOptions.PracticeDefault with { ElidingEntryBeginsBeforeTheArrivalShare = share },
-            seed, cantusSounds: false, cadencePlans: cadences);
+            seed, cantusSounds: false, cadencePlans: cadences,
+            style: PalestrinaCorpusProfiles.Imitation with { StatementsAfterARestShare = afterARest });
     }
 
     /// <summary>The entry of the second phrase's point that holds a tone before bar 8, if any.</summary>
@@ -87,7 +88,7 @@ public class EntryBeforeTheArrivalTests
         int found = 0;
         for (long seed = 1; seed <= 40; seed++)
         {
-            var plans = Plan(seed, 1, Cadence());
+            var plans = Plan(seed, 1, Cadence(), afterARest: 0);
             if (Early(plans) is not { } entry) continue;
             found++;
             // The voice with no part in the cadence; the point's first given note is unchanged.
@@ -112,6 +113,27 @@ public class EntryBeforeTheArrivalTests
                 e => Assert.All(e.Pins, pin => Assert.True(pin.GivenIndex >= 9)));
         }
         Assert.True(found >= 10, $"an entry before the arrival was planned at {found} of 40 seeds");
+    }
+
+    /// <summary>Ruling C203 first amendment (2026-12-25): with a rest before every statement the free
+    /// note before the head becomes the rest, and the head and the tones after it stand where they stood.</summary>
+    [Fact]
+    public void WithARestBeforeTheStatement_TheHeadFollowsAMinimOfRest_OnTheSamePitches()
+    {
+        int found = 0;
+        for (long seed = 1; seed <= 40; seed++)
+        {
+            var without = Early(Plan(seed, 1, Cadence(), afterARest: 0));
+            var entry = Early(Plan(seed, 1, Cadence()));
+            Assert.Equal(without is null, entry is null);
+            if (entry is null) continue;
+            found++;
+            Assert.Equal((7, true), (entry.EntryGivenIndex, entry.EntryAtBarMiddle));
+            Assert.Equal(GivenNoteRhythm.RestThenNote, entry.Shapes.Single(sh => sh.GivenIndex == 7).Shape);
+            Assert.True(entry.RestMinims % 2 == 1);
+            Assert.Equal(without!.Pins.Select(pin => (pin.GivenIndex, pin.Pitch)), entry.Pins.Select(pin => (pin.GivenIndex, pin.Pitch)));
+        }
+        Assert.True(found >= 10, $"{found}");
     }
 
     [Fact]

@@ -116,15 +116,18 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>The weight of each note length (in crotchets) by the crotchet of the bar
         /// where the note is struck (the first, second, third, fourth), fitted place by
-        /// place to Palestrina's table (NOTES, NOTE_WEIGHTS). Quavers are not on the
+        /// place to Palestrina's table (NOTES, NOTE_WEIGHTS). Fitted again in ruling C203's first
+        /// amendment: a third of the notes are now the subjects', planned mostly in minims, and
+        /// the free notes between them make up for it; and once more in ruling C205, with the
+        /// factors on a note held over the bar line, so that the voices move apart. Quavers are not on the
         /// technique's lattice, so a note struck on the second or fourth crotchet is a
         /// crotchet.</summary>
         public IReadOnlyList<IReadOnlyList<(int Crotchets, double Weight)>> NoteLengthWeightsByPlace { get; init; }
             = new (int, double)[][]
             {
-                new[] { (1, 14.0), (2, 31.0), (3, 52.0), (4, 166.0), (6, 31.0), (8, 142.0) },
+                new[] { (1, 8.0), (2, 1.0), (3, 80.0), (4, 700.0), (6, 100.0), (8, 600.0) },
                 new[] { (1, 100.0) },
-                new[] { (1, 18.0), (2, 36.0), (3, 84.0), (4, 120.0) },
+                new[] { (1, 18.0), (2, 26.0), (3, 250.0), (4, 450.0) },
                 new[] { (1, 100.0) },
             };
 
@@ -141,13 +144,21 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>The preference for a length whose next note can pass, and the price of a
         /// length whose next note cannot (NOTE_AHEAD, NOTE_NOPASS).</summary>
-        public double LengthWithPassingNoteAheadPreference { get; init; } = 80;
+        public double LengthWithPassingNoteAheadPreference { get; init; } = 300;
         public double LengthWithNoPassingNoteAheadPrice { get; init; } = 100;
 
         /// <summary>The factor on the weight of a length that carries the note over the bar
-        /// line, for the lowest voice and for the other voices (CROSSING).</summary>
-        public double LengthOverBarLineFactorLowest { get; init; } = 0.4;
-        public double LengthOverBarLineFactorUpper { get; init; } = 2.0;
+        /// line, for the lowest voice and for the other voices (CROSSING). Ruling C205: 5 and
+        /// 14 (0.4 and 2 before): a voice that sounds at a bar's start strikes there 76% of the
+        /// time in Palestrina, 86% in the program before, 76% with these.</summary>
+        public double LengthOverBarLineFactorLowest { get; init; } = 5.0;
+        public double LengthOverBarLineFactorUpper { get; init; } = 14.0;
+
+        /// <summary>The factor on the weight of a length whose note would end where every other
+        /// sounding voice begins a note, two of them at the least (ruling C205). 1 = none.
+        /// Of 100 moments at which a voice strikes while three or four sound, all four strike
+        /// at 10 in Palestrina; at 16 in the program before, 12 with this value.</summary>
+        public double LengthEndingWhereAllVoicesStrikeFactor { get; init; } = 0.01;
 
         /// <summary>The discount on a rhythm that states part of a subject's rhythm
         /// (SHAPE_DISCOUNT; 7.5 a tone in the first technique).</summary>
@@ -158,7 +169,7 @@ namespace Zylafaun.Services.Composing
         /// <summary>Prices by kind of move: the same note again, a step, a third, a larger
         /// leap, and a second that turns back (MOVE).</summary>
         public (double Same, double Step, double Third, double Leap, double TurnBack) MovePrices { get; init; }
-            = (-130, -200, -55, 60, -35);
+            = (-180, -200, -55, 350, -35);
 
         /// <summary>Added to <see cref="MovePrices"/> by the voice's place in the texture:
         /// the top voice, the inner voices, the bottom voice, each four prices for the same
@@ -258,8 +269,10 @@ namespace Zylafaun.Services.Composing
         /// works to complete the triad (COMPLETE_TRIAD_STRENGTH): the price of one crotchet in
         /// which three or more voices would sound without a complete triad, counted ahead
         /// from the note to the end of the piece. 0 = the voice does not look ahead, as
-        /// Palestrina ships.</summary>
-        public double CompleteTriadStrength { get; init; }
+        /// Palestrina shipped until ruling C203's first amendment: with the subjects planned
+        /// over so much of the piece the complete triads fell from 48% of the time to 42%;
+        /// 1000 brings back 45 (Palestrina 60).</summary>
+        public double CompleteTriadStrength { get; init; } = 1000;
 
         /// <summary>Ruling C200 (2026-12-23): the price on a note for each other voice it is
         /// crossed with, that is, stands above though its own place is below, or below though
@@ -337,7 +350,8 @@ namespace Zylafaun.Services.Composing
         /// 2%.</summary>
         public double LeadingEntryBeginsBeforeTheArrivalShare { get; init; }
 
-        /// <summary>Ruling C180 seventh amendment (2026-12-10), an experiment: 0 as shipped.
+        /// <summary>Ruling C180 seventh amendment (2026-12-10): 0.3 as shipped since ruling C203,
+        /// first amendment (the user's own value), 0 for Lassus.
         /// The share of the voices to which a full cadence inside a piece gives the
         /// arrival's tone that hold it the whole bar, take a minim of rest at the start of
         /// the next bar and begin again at its middle
@@ -350,7 +364,7 @@ namespace Zylafaun.Services.Composing
         /// arrival at 43 (the program at 5; with this value at 0.3 and
         /// <see cref="SeamRestEndsAtBarMiddleShare"/> at 0.6, at 40); two or more voices end
         /// their phrase on the arrival's note at 40 (the program at 14; at 0.3, 35).</summary>
-        public double CadenceVoiceRestsAMinimAfterTheArrivalShare { get; init; }
+        public double CadenceVoiceRestsAMinimAfterTheArrivalShare { get; init; } = 0.3;
 
         /// <summary>Ruling C181 (2026-12-11), an experiment: 0 as shipped. His finding of
         /// 2026-12-10 ("Mixolydian seed 2", measure 18: an F sharp out of a rest, "without any
@@ -446,7 +460,8 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>Ruling C204 second amendment. In a quick section, the share of the places
         /// at which the last minim of a note is sung as four quavers that lead by step to
-        /// the next note. His groups are four notes in 16 of 100.</summary>
+        /// the next note. His groups are four notes in 16 of 100. It has no effect
+        /// where runs are written (fourth amendment): four quavers are then a run.</summary>
         public double FourQuaversShare { get; init; }
 
         /// <summary>Ruling C204 second amendment. In a quick section, the share of the
@@ -480,6 +495,54 @@ namespace Zylafaun.Services.Composing
         /// crotchet is divided on its own pitch there. His madrigals: 4 in 100 notes are
         /// shorter than a quaver.</summary>
         public double SemiquaverShare { get; init; }
+
+        /// <summary>Ruling C204 fourth amendment (2026-12-25), Gesualdo's; 0 for Palestrina and
+        /// Lassus. The RUNS (three or more notes shorter than a crotchet in one voice, no rest
+        /// between them) in 100 crotchets of the piece as it sounds, all voices together, those
+        /// the piece was composed with counted. They are written into the quick sections and the
+        /// halved ones (<c>QuaverRunWriting</c>), in the shapes of <see cref="QuaverRunShapeWeights"/>;
+        /// a run takes the place of the composed notes it covers. Above 0, the smaller groups of
+        /// quavers join into no run of their own. His madrigals: 8.6 (five voices).</summary>
+        public double QuaverRunsPerHundredCrotchets { get; init; }
+
+        /// <summary>Ruling C204 fourth amendment. Of the runs, the share whose shape another voice
+        /// sings too, begun within eight crotchets. His madrigals: 0.51.</summary>
+        public double AnsweredRunShare { get; init; }
+
+        /// <summary>Ruling C204 fourth amendment. Of the answers to a run, how often a place is
+        /// first looked for that is struck together with the statement before it, a third apart
+        /// where that can be. At 0.6 a quarter are; his madrigals: 0.30.</summary>
+        public double RunAnswersTogetherShare { get; init; }
+
+        /// <summary>Ruling C204 fourth amendment. How many answers a run is to have: the weights of
+        /// one, two, three, four, five and six.</summary>
+        public double[] RunAnswerCountWeights { get; init; } = new double[6];
+
+        /// <summary>Ruling C204 fourth amendment. How long after a statement the next one begins:
+        /// the weights of one crotchet, two, and so on to eight.</summary>
+        public double[] RunAnswerDelayWeights { get; init; } = new double[8];
+
+        /// <summary>Ruling C204 sixth amendment (2026-12-25). How a place for a run is weighed where the run
+        /// makes four notes back and forth between two pitches (G, A, G, A) together with the
+        /// longer notes straight before it or after it, against a place where it does not: 1 alike,
+        /// 0 refused. The figure inside a run is set by the weights of the shapes that hold it.</summary>
+        public double BackAndForthBesideRunWeight { get; init; }
+
+        /// <summary>Ruling C204 fourth amendment. The shapes the runs are drawn from, each with its
+        /// weight; a shape at 0 is not sung.</summary>
+        public IReadOnlyDictionary<string, double> QuaverRunShapeWeights { get; init; } = QuaverRunShapes.NoneCounted;
+
+        /// <summary>Ruling C204 ninth amendment (2026-12-25), Gesualdo's; 0 for Palestrina and Lassus. The
+        /// chromatic successions in 100 crotchets of the piece as it sounds: two major or minor triads one
+        /// after the other whose tones no one diatonic scale holds (C major, E major; D minor, D major).
+        /// Those the piece was composed with count. The others are made in the finished piece by raising
+        /// or lowering one tone of a triad, or two (<c>ChromaticTriadWriting</c>). His Books V and VI:
+        /// 7.0.</summary>
+        public double ChromaticSuccessionsPerHundredCrotchets { get; init; }
+
+        /// <summary>Ruling C204 ninth amendment. The kinds of chromatic succession, each with its weight; a
+        /// kind at 0 is not made.</summary>
+        public IReadOnlyDictionary<string, double> ChromaticSuccessionWeights { get; init; } = ChromaticSuccessions.NoneCounted;
 
         /// <summary>Ruling C177 second amendment (2026-12-09), an experiment: 0 as shipped;
         /// read only while <see cref="EntryRestsOfWholeBars"/> is yes and
@@ -777,10 +840,17 @@ namespace Zylafaun.Services.Composing
             {
                 FittedStyle = Styles.StyleLibrary.Lassus,
 
+                // Ruling C205 fitted these three again to Palestrina; Lassus keeps the values he
+                // was fitted with (as do his notes of six and eight crotchets, below).
+                LengthOverBarLineFactorLowest = 0.4,
+                LengthOverBarLineFactorUpper = 2.0,
+                LengthEndingWhereAllVoicesStrikeFactor = 1.0,
+
                 // Ruling C203: the voice that begins the next point rests before it at every full
                 // cadence where the cadence leaves it free, and enters at the bar's middle.
                 LeadingEntryRestsThroughTheCadenceShare = 1,
                 LeadingEntryBeginsAtBarMiddleShare = 1,
+                CadenceVoiceRestsAMinimAfterTheArrivalShare = 0,
 
                 // He repeats a note twice as often as Palestrina does, most of all in the
                 // inner voices, and his lowest voice leaps by a fourth and a fifth.
@@ -807,12 +877,16 @@ namespace Zylafaun.Services.Composing
                 HeldSuspensionPreference = Math.Round(0.4 * palestrinas.HeldSuspensionPreference),
 
                 // With the notes repeated on weak crotchets the crotchets grew too many and
-                // the minims too few; these four weights bring both back into his range.
+                // the minims too few; the weights of the two bring both back into his range. (The other
+                // weights, the preference below and the prices of a repeated note and a leap are
+                // those he was fitted with; Palestrina's were fitted again on 2026-12-25.)
+                LengthWithPassingNoteAheadPreference = 80,
+                MovePrices = (-130, -200, -55, 60, palestrinas.MovePrices.TurnBack),
                 NoteLengthWeightsByPlace = new[]
                 {
-                    WithWeights(palestrinas.NoteLengthWeightsByPlace[0], crotchet: 9, minim: 43),
+                    WithWeights(palestrinas.NoteLengthWeightsByPlace[0], 9, 43, 52, 166, 31, 142),
                     palestrinas.NoteLengthWeightsByPlace[1],
-                    WithWeights(palestrinas.NoteLengthWeightsByPlace[2], crotchet: 11, minim: 52),
+                    WithWeights(palestrinas.NoteLengthWeightsByPlace[2], 11, 52, 84, 120),
                     palestrinas.NoteLengthWeightsByPlace[3],
                 },
 
@@ -843,8 +917,13 @@ namespace Zylafaun.Services.Composing
             };
 
             static IReadOnlyList<(int Crotchets, double Weight)> WithWeights(
-                IReadOnlyList<(int Crotchets, double Weight)> place, double crotchet, double minim)
-                => place.Select(l => l.Crotchets switch { 1 => (1, crotchet), 2 => (2, minim), _ => l }).ToArray();
+                IReadOnlyList<(int Crotchets, double Weight)> place, double crotchet, double minim, double dottedMinim, double semibreve,
+                double dottedSemibreve = 0, double breve = 0)
+                => place.Select(l => l.Crotchets switch
+                {
+                    1 => (1, crotchet), 2 => (2, minim), 3 => (3, dottedMinim), 4 => (4, semibreve),
+                    6 => (6, dottedSemibreve), 8 => (8, breve), _ => l,
+                }).ToArray();
         }
 
         /// <summary>Gesualdo's table (ruling C204, 2026-12-24): each mode's values are
@@ -854,7 +933,7 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>
         /// PROVISIONAL (ruling C204, 2026-12-24). One mode's values for Gesualdo: Lassus's
-        /// values of the mode, with the values below fitted to 108 of Gesualdo's five-voice
+        /// values of the mode, with the values below fitted to 107 of Gesualdo's five-voice
         /// madrigals. The figures in the comments are his, then Lassus's and Palestrina's
         /// (30 Mass movements each), counted one way by the tool GesualdoMeasure; the
         /// cadence and crossing figures by Lassus's tool TechMeasure on the madrigals with
@@ -899,24 +978,46 @@ namespace Zylafaun.Services.Composing
                 // Ruling C204 second amendment: quavers written into three in four of the
                 // sections. A quarter of his notes are quavers or shorter; his groups of quick
                 // notes are two notes in 38 of 100, one in 26, four in 16; 35 in 100 of his
-                // quick notes off the beat are dissonant with a sounding voice. With these
-                // values the program's groups are two notes in about 50, one in 24, four in 19,
-                // and 34 in 100 off the beat are dissonant; about 15 in 100 of its notes are
-                // quavers, which is as many as the composed notes can carry.
+                // quick notes off the beat are dissonant with a sounding voice. Groups of four
+                // are runs since the fourth amendment, below, and are written there. With all
+                // of these values the program's groups are 25 in 100 crotchets (his 25), two
+                // notes in 36, one in 28, four in 18; 41 in 100 off the beat are dissonant.
                 QuickSectionShare = 0.75,
                 OneQuaverShare = 0.6,
                 TwoQuaversShare = 1.0,
-                FourQuaversShare = 0.6,
+                FourQuaversShare = 0,
                 RepeatedQuaverShare = 0.25,
                 DissonantQuaverShare = 0.15,
 
                 // Ruling C204 third amendment: every section that admits it is sung at half the note
                 // values, and half the groups of quavers are written there, as semiquavers. The
                 // composed notes are his SLOW music (51 in 100 are minims, 21 crotchets); at half
-                // values they are his ordinary music. With these values 39 in 100 of the program's
-                // notes are crotchets (his 38), 28 minims (28), 18 quavers (22), 3 shorter (4).
+                // values they are his ordinary music. With the runs below 38 in 100 of the program's
+                // notes are crotchets (his 38), 24 minims (28), 23 quavers (22), 5 shorter (4).
                 HalvedSectionShare = 1.0,
                 SemiquaverShare = 0.5,
+
+                // Ruling C204 fourth amendment: his runs of quick notes, in his own shapes and
+                // answered. 8.6 runs in 100 crotchets, 51 in 100 of them answered; an answer
+                // follows the statement before it by two crotchets most often; a run that
+                // is answered has one answer in 172 of 392 cases, two in 73, three in 59, four in
+                // 28, five in 27, six or more in 33. Three values are not his figures but were fitted
+                // to reach them: the share struck together is tried at 0.6 and found at 0.25 (his
+                // 0.30); the weights of the shapes (QuaverRunShapes); and the weight of G, A, G, A made
+                // with a note beside the run, which at 0.2 stands in 8.6 of 100 runs (his 8.6).
+                QuaverRunsPerHundredCrotchets = 8.6,
+                AnsweredRunShare = 0.51,
+                RunAnswersTogetherShare = 0.6,
+                RunAnswerCountWeights = new double[] { 172, 73, 59, 28, 27, 33 },
+                RunAnswerDelayWeights = new double[] { 11, 33, 4, 9, 3, 4, 2, 3 },
+                BackAndForthBesideRunWeight = 0.2,
+                QuaverRunShapeWeights = QuaverRunShapes.Gesualdos,
+
+                // Ruling C204 ninth amendment: the chromatic writing of his Books V and VI, 7.0 chromatic
+                // successions of triads in 100 crotchets, each kind as often as it was counted
+                // (ChromaticSuccessions).
+                ChromaticSuccessionsPerHundredCrotchets = 7.0,
+                ChromaticSuccessionWeights = ChromaticSuccessions.Gesualdos,
 
                 // His voices rest at the joins as Palestrina's do: all five sound 42% of the
                 // time (Lassus's five 45, Palestrina's 27). Lassus's four-voice value was 0.2.
@@ -986,7 +1087,7 @@ namespace Zylafaun.Services.Composing
         {
             ["Dorian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, 0),
+                MovePrices = (-180, -200, -55, 350, 0),
                 MovePricesByVoice = Voices(new double[] { -71, 0, -116, -216 }, new double[] { 3, 0, 57, 176 }, new double[] { 66, 20, -4, -132 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 2.96, 0.85, 1.47, 0.60, 0.38, 0.38 }, new double[] { 0.55, 1.55, 0.70, 0.57, 0.43, 0.43 }, new double[] { 0.50, 0.85, 0.96, 1.11, 2.98, 2.98 }),
                 RockingFourthNoteWithheldShare = 0.119,
@@ -1004,7 +1105,7 @@ namespace Zylafaun.Services.Composing
             },
             ["Hypodorian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, 1),
+                MovePrices = (-180, -200, -55, 350, 1),
                 MovePricesByVoice = Voices(new double[] { -30, 0, -71, -195 }, new double[] { 12, 0, 102, 164 }, new double[] { 115, 20, 41, -85 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 4.00, 0.79, 1.43, 0.50, 0.31, 0.31 }, new double[] { 0.65, 1.37, 0.82, 0.60, 0.33, 0.33 }, new double[] { 1.14, 0.84, 0.83, 0.81, 1.81, 1.81 }),
                 RockingFourthNoteWithheldShare = 0.21,
@@ -1022,7 +1123,7 @@ namespace Zylafaun.Services.Composing
             },
             ["Phrygian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, 0),
+                MovePrices = (-180, -200, -55, 350, 0),
                 MovePricesByVoice = Voices(new double[] { -40, 0, -85, -201 }, new double[] { 152, 0, 116, 288 }, new double[] { 28, 20, -27, -156 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 2.23, 1.70, 0.76, 0.48, 0.20, 0.20 }, new double[] { 0.38, 1.79, 0.54, 0.65, 0.56, 0.56 }, new double[] { 0.35, 1.35, 0.57, 0.96, 1.65, 1.65 }),
                 RockingFourthNoteWithheldShare = 0.26,
@@ -1040,7 +1141,7 @@ namespace Zylafaun.Services.Composing
             },
             ["Hypophrygian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, -3),
+                MovePrices = (-180, -200, -55, 350, -3),
                 MovePricesByVoice = Voices(new double[] { -61, 0, -108, -219 }, new double[] { 129, 0, 89, 162 }, new double[] { 44, 20, -33, -152 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 2.36, 1.09, 1.05, 0.62, 0.37, 0.37 }, new double[] { 0.39, 1.69, 0.67, 0.68, 0.56, 0.56 }, new double[] { 0.41, 0.89, 0.86, 1.09, 2.44, 2.44 }),
                 RockingFourthNoteWithheldShare = 0.172,
@@ -1058,7 +1159,7 @@ namespace Zylafaun.Services.Composing
             },
             ["Lydian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, -2),
+                MovePrices = (-180, -200, -55, 350, -2),
                 MovePricesByVoice = Voices(new double[] { -40, 0, -96, -207 }, new double[] { 89, 0, 61, 141 }, new double[] { 95, 20, -5, -85 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 4.15, 0.48, 1.92, 0.83, 0.76, 0.76 }, new double[] { 0.74, 1.15, 0.84, 0.74, 0.72, 0.72 }, new double[] { 0.68, 0.74, 0.82, 1.15, 3.77, 3.77 }),
                 RockingFourthNoteWithheldShare = 0,
@@ -1076,7 +1177,7 @@ namespace Zylafaun.Services.Composing
             },
             ["Hypolydian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, 4),
+                MovePrices = (-180, -200, -55, 350, 4),
                 MovePricesByVoice = Voices(new double[] { -39, 0, -95, -203 }, new double[] { -6, 0, 50, 150 }, new double[] { 79, 20, -11, -132 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 4.06, 0.77, 1.53, 0.63, 0.41, 0.41 }, new double[] { 0.67, 1.38, 0.72, 0.64, 0.49, 0.49 }, new double[] { 0.81, 0.77, 0.79, 1.09, 2.77, 2.77 }),
                 RockingFourthNoteWithheldShare = 0.056,
@@ -1094,7 +1195,7 @@ namespace Zylafaun.Services.Composing
             },
             ["Mixolydian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, -12),
+                MovePrices = (-180, -200, -55, 350, -12),
                 MovePricesByVoice = Voices(new double[] { -42, 0, -91, -195 }, new double[] { -30, 0, 67, 207 }, new double[] { 76, 20, -7, -114 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 4.05, 0.44, 2.08, 0.78, 0.81, 0.81 }, new double[] { 0.58, 1.00, 0.90, 0.85, 0.93, 0.93 }, new double[] { 0.81, 0.63, 0.90, 1.19, 3.63, 3.63 }),
                 RockingFourthNoteWithheldShare = 0.111,
@@ -1112,7 +1213,7 @@ namespace Zylafaun.Services.Composing
             },
             ["Hypomixolydian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, 0),
+                MovePrices = (-180, -200, -55, 350, 0),
                 MovePricesByVoice = Voices(new double[] { -71, 0, -119, -203 }, new double[] { -17, 0, 47, 190 }, new double[] { 51, 20, -19, -137 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 3.25, 1.16, 1.01, 0.46, 0.34, 0.34 }, new double[] { 0.69, 1.40, 0.68, 0.64, 0.53, 0.53 }, new double[] { 0.98, 1.02, 0.77, 0.75, 1.56, 1.56 }),
                 RockingFourthNoteWithheldShare = 0.255,
@@ -1131,7 +1232,7 @@ namespace Zylafaun.Services.Composing
             // Fitted 2026-12-04 (ruling C170), round f7 of the fit on the app's own pieces.
             ["Aeolian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, -3),
+                MovePrices = (-180, -200, -55, 350, -3),
                 MovePricesByVoice = Voices(new double[] { -53, 0, -95, -167 }, new double[] { 79, 0, 180, 320 }, new double[] { 83, 20, 13, -113 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 3.12, 0.83, 1.49, 0.55, 0.42, 0.42 }, new double[] { 0.65, 1.18, 0.85, 0.69, 0.34, 0.34 }, new double[] { 0.82, 0.86, 0.90, 0.96, 2.58, 2.58 }),
                 RockingFourthNoteWithheldShare = 0,
@@ -1150,7 +1251,7 @@ namespace Zylafaun.Services.Composing
             // Fitted 2026-12-04 (ruling C170), round f7 of the fit on the app's own pieces.
             ["Hypoaeolian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, 0),
+                MovePrices = (-180, -200, -55, 350, 0),
                 MovePricesByVoice = Voices(new double[] { -36, 0, -81, -173 }, new double[] { 95, 0, 194, 308 }, new double[] { 124, 20, 58, -61 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 3.16, 0.71, 1.31, 0.56, 0.42, 0.42 }, new double[] { 0.59, 1.20, 0.96, 0.63, 0.32, 0.32 }, new double[] { 0.62, 0.89, 0.82, 0.85, 1.67, 1.67 }),
                 RockingFourthNoteWithheldShare = 0.134,
@@ -1169,7 +1270,7 @@ namespace Zylafaun.Services.Composing
             // Fitted 2026-12-04 (ruling C170), round f10 of the fit on the app's own pieces.
             ["Ionian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, 0),
+                MovePrices = (-180, -200, -55, 350, 0),
                 MovePricesByVoice = Voices(new double[] { -43, 0, -104, -178 }, new double[] { 290, 0, 267, 357 }, new double[] { 216, 20, 92, 96 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 5.12, 0.45, 2.17, 0.65, 0.51, 0.51 }, new double[] { 0.88, 1.15, 0.91, 0.50, 0.18, 0.18 }, new double[] { 1.14, 0.72, 0.86, 0.95, 2.08, 2.08 }),
                 RockingFourthNoteWithheldShare = 0,
@@ -1188,7 +1289,7 @@ namespace Zylafaun.Services.Composing
             // Fitted 2026-12-04 (ruling C170), round f5 of the fit on the app's own pieces.
             ["Hypoionian"] = Common with
             {
-                MovePrices = (-130, -200, -55, 60, 4),
+                MovePrices = (-180, -200, -55, 350, 4),
                 MovePricesByVoice = Voices(new double[] { -48, 0, -98, -193 }, new double[] { 35, 0, 101, 246 }, new double[] { 78, 20, 7, -118 }),
                 NoteLengthFactorsByVoice = Voices(new double[] { 4.15, 0.64, 1.80, 0.60, 0.45, 0.45 }, new double[] { 0.63, 1.33, 0.69, 0.64, 0.55, 0.55 }, new double[] { 0.81, 0.74, 0.99, 0.90, 3.43, 3.43 }),
                 RockingFourthNoteWithheldShare = 0.03,

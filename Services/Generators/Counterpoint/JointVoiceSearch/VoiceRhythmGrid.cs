@@ -114,6 +114,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// shorter than a minim, where that note can be held; tried in the search's random
         /// order beside the single note, and given up there when it does not fit.</summary>
         HeldThrough,
+
+        /// <summary>After a note held in for a minim: one minim, which ends with the bar. Written
+        /// where a plan prescribes it (a statement of a subject whose note is held over the bar
+        /// line); after a rest the same bar is <see cref="RestThenNote"/>.</summary>
+        HeldThenNote,
     }
 
     /// <summary>
@@ -268,6 +273,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 GivenNoteRhythm.HeldThenThreeCrotchets => HeldThenThreeCrotchetsAttacks,
                 // 2026-11-28 experiment: the note before sounds on; nothing is struck.
                 GivenNoteRhythm.HeldThrough => NoAttacks,
+                GivenNoteRhythm.HeldThenNote => WeakHalfAttack,
                 _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, "unknown rhythm shape"),
             };
 
@@ -306,7 +312,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// Palestrina's bars all but never do.</summary>
         public static bool NeedsHeldIn(GivenNoteRhythm shape)
             => shape is GivenNoteRhythm.HeldCrotchetMinim or GivenNoteRhythm.HeldCrotchetMinimTied
-                or GivenNoteRhythm.HeldThenTwoCrotchets or GivenNoteRhythm.HeldThenThreeCrotchets;
+                or GivenNoteRhythm.HeldThenTwoCrotchets or GivenNoteRhythm.HeldThenThreeCrotchets
+                or GivenNoteRhythm.HeldThenNote;
 
         /// <summary>The fixed shape of the species that have one, or null for the
         /// florid mixture, which needs a chooser.</summary>

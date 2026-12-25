@@ -6,6 +6,6 @@ A cadence is the melodic or contrapuntal-harmonic formula that closes a phrase, 
 
 **In Zylafaun:** In the Diatonic Modal Monophony Studio, each mode's cadences are edited in the ModeProfile Editor's cadence section and the Cadence Formula dialog, and the stored formulas in the cadence library editor. Cadence assets also appear in the Asset Explorer.
 
-**See also:** Clausula (clausula vera), Basizans, Cantizans, Deceptive / Half / Perfect Authentic / Phrygian Half Cadence, Landini cadence, Final / Finalis
+**See also:** Clausula (clausula vera), Basizans, Cantizans, Deceptive / Half / Perfect Authentic / Phrygian Half Cadence, Landini cadence, Authentic cadence, Evaded cadence, Final / Finalis
 
 **Sources:** The Harvard Dictionary of Music, 4th ed.; The New Grove Dictionary of Music and Musicians, 2nd ed.; Knud Jeppesen, Counterpoint: The Polyphonic Vocal Style of the Sixteenth Century

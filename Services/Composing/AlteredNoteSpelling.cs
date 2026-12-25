@@ -25,6 +25,13 @@ namespace Zylafaun.Services.Composing
     /// F sharp; the A sharp of F sharp, A sharp, C sharp). Palestrina and Lassus write no such
     /// sonority with a flat in it (B with E flat, F sharp with B flat), so their pieces are
     /// spelled as before; a cadence on B in the mode on E made one in a Gesualdo piece.</item>
+    /// <item>Ruling C204 ninth amendment (2026-12-25), first of all: a black key that belongs to a complete
+    /// major or minor triad is named as that triad is. Where the collection is the white keys, C, F and G
+    /// minor, B flat major and minor, E flat and A flat major have flats, and every other triad sharps (the
+    /// E flat of C, E flat, G, even where the voice then rises to E; the A sharp of F sharp, A sharp, C sharp).
+    /// A mode that holds B flat beside B holds that A sharp by its pitch, so its B flat is named by this rule
+    /// too, and is a B flat in every other place. A note tied over a bar line has the name it was struck with,
+    /// and one struck again in no triad the name it has in the nearest one along the row.</item>
     /// </list>
     /// <para>Counted in Palestrina's 1,318 written scores (669,400 notes; 399,916 with no
     /// signature, 269,484 with one flat): C sharp, F sharp, G sharp, B flat and E flat are the
@@ -76,18 +83,55 @@ namespace Zylafaun.Services.Composing
                 {
                     var note = notes[i];
                     if (note.AbsoluteStartTime < from || note.AbsoluteStartTime >= until) continue;
-                    if (note.IsSpellingManual || mode.IsInMode(note.MidiNoteNum)) continue;
-                    bool thirdOverASoundingNote = sounding.Any(o =>
-                        o.Start <= note.AbsoluteStartTime && note.AbsoluteStartTime < o.End
-                        && Mod12(note.MidiNoteNum - o.Pitch) == 4);
-                    note.Accidental = !MajorSteps.Contains(Mod12(note.MidiNoteNum)) && thirdOverASoundingNote
-                        ? Accidental.Sharp
+                    // In a mode that holds B flat beside B, the B flat is named here too.
+                    bool inTheMode = mode.IsInMode(note.MidiNoteNum);
+                    if (note.IsSpellingManual || inTheMode && MajorSteps.Contains(Mod12(note.MidiNoteNum - tonic))) continue;
+                    bool blackKey = !MajorSteps.Contains(Mod12(note.MidiNoteNum));
+                    // A note tied over a bar line is named by the note it is tied from.
+                    int struck = i;
+                    while (struck > 0 && (notes[struck].Tie & TieFlags.Left) == TieFlags.Left && Repeats(notes[struck - 1], notes[struck])) struck--;
+                    note.Accidental = !blackKey ? Accidental.Natural
+                        : NameInItsTriad(notes, struck) is { } named ? named
+                        : inTheMode ? Accidental.Flat
+                        : SoundsWith(notes[struck], -4) && !SoundsWith(notes[struck], 4) ? Accidental.Sharp
                         : AccidentalOf(note.MidiNoteNum, NextTone(notes, i), tonic);
                     NotePitchSpeller.SpellWhereItStands(note);
                     count++;
                 }
             }
             return count;
+
+            bool SoundsWith(ZyNote note, int above) => sounding.Any(o =>
+                o.Start <= note.AbsoluteStartTime && note.AbsoluteStartTime < o.End && Mod12(o.Pitch - note.MidiNoteNum - above) == 0);
+
+            // The name a note has in the complete triad it is struck in; where it is struck in none, the name
+            // the same pitch has where the voice strikes it again after it, then before it. Null: in no triad.
+            Accidental? NameInItsTriad(IReadOnlyList<ZyNote> line, int at)
+            {
+                for (int k = at; k < line.Count && (k == at || Repeats(line[k - 1], line[k])); k++)
+                    if (OfTheTriad(line[k]) is { } name) return name;
+                for (int k = at - 1; k >= 0 && Repeats(line[k], line[k + 1]); k--)
+                    if (OfTheTriad(line[k]) is { } name) return name;
+                return null;
+            }
+
+            Accidental? OfTheTriad(ZyNote note)
+            {
+                int tones = 1 << Mod12(note.MidiNoteNum);
+                foreach (var o in sounding)
+                    if (o.Start <= note.AbsoluteStartTime && note.AbsoluteStartTime < o.End) tones |= 1 << Mod12(o.Pitch);
+                for (int root = 0; root < 12; root++)
+                    foreach (int third in new[] { 4, 3 })
+                    {
+                        int triad = (1 << root) | (1 << (root + third) % 12) | (1 << (root + 7) % 12);
+                        if ((tones & triad) == triad && (triad & (1 << Mod12(note.MidiNoteNum))) != 0)
+                            return (third == 4 ? Mod12(root - tonic) is 3 or 8 or 10 : Mod12(root - tonic) is 0 or 5 or 7 or 10) ? Accidental.Flat : Accidental.Sharp;
+                    }
+                return null;
+            }
+
+            static bool Repeats(ZyNote one, ZyNote two)
+                => one.MidiNoteNum == two.MidiNoteNum && one.MetricChronons is ulong length && two.AbsoluteStartTime <= one.AbsoluteStartTime + length;
         }
 
         /// <summary>The accidental of a pitch outside the collection of the major scale on

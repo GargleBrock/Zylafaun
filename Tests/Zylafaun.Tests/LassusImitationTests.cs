@@ -101,19 +101,30 @@ public class LassusImitationTests
     private static List<(ImitationEntry Before, ImitationEntry Answer)> Answers(ImitationProfile style, bool runPast = false) =>
         Seeds.SelectMany(seed => Plan(style, seed, runPast)).SelectMany(p => p.Entries.Zip(p.Entries.Skip(1))).ToList();
 
-    private static SubjectHeadRhythmWeights Only(int fourMinims = 0, int dotted = 0, int heldOver = 0) => new(
-        0, fourMinims, 0, 0, 0, 0, 0, 0, DottedMinimCrotchetTwoMinims: dotted, MinimSemibreveTwoMinims: heldOver);
+    private static SubjectHeadRhythmWeights Only(int fourMinims = 0, int dotted = 0, int heldOver = 0) =>
+        SubjectHeadRhythmWeights.None with { FourMinims = fourMinims, DottedMinimCrotchetTwoMinims = dotted, MinimSemibreveTwoMinims = heldOver };
 
     // ── The plan ─────────────────────────────────────────────────────────────
 
     [Fact]
-    public void AsShippedForPalestrina_TheNewValuesPlanNothing()
+    public void PalestrinasOwnFigures_AsShipped()
     {
+        // C203 first amendment: counted in his 7,330 points, and fitted to them.
         var palestrina = PalestrinaCorpusProfiles.Imitation;
-        Assert.Equal((0, false, false, false, 0.0, 0.0, 0, 0.0),
+        Assert.Equal((5, true, true, true, 0.4, 0.75, 143, 0.16),
             (palestrina.SubjectNotes, palestrina.SubjectNotesKeptClear, palestrina.StatementsRunPastTheCadence, palestrina.RoomForASecondStatement,
              palestrina.SubjectCarriedOnShare, palestrina.PointEntersAtBarMiddleShare, palestrina.EntryOtherIntervalWeight, palestrina.AnswerFirstNoteChangedShare));
-        Assert.All(palestrina.EntryHalfLagWeights, w => Assert.Equal(0, w));
+        Assert.Equal(new[] { 492, 675, 610, 607, 523, 375 }, palestrina.EntryHalfLagWeights);
+        Assert.Equal(new[] { 0, 500, 1500 }, palestrina.VoicesStatingWeights.FourVoices);
+        // Ruling C205: counted by the place in the bar, 1,677 phrases from its start and 5,358 from its middle.
+        Assert.Equal(new SubjectHeadRhythmWeights(302, 16, 276, 176, 187, 2, 88, 1, 76, 13, 11, 40, 1, 0, 0, 43, 85, 152, 23, 2, 184), palestrina.HeadRhythmWeights);
+        Assert.Equal(new SubjectHeadRhythmWeights(1054, 975, 145, 37, 8, 161, 12, 14, 234, 108, 362, 690, 215, 2, 60, 604, 207, 87, 188, 195, 0), palestrina.HeadRhythmWeightsFromBarMiddle);
+    }
+
+    [Fact]
+    public void WithTheValuesOff_NoEntryBeginsAtTheMiddleOfABar()
+    {
+        var palestrina = ImitationWithTheValuesOff.Palestrinas;
         // The three that are read only with the entries at the middle of a bar.
         var unread = palestrina with { EntryHalfLagWeights = new[] { 9, 9, 9, 9, 9, 9 }, EntryOtherIntervalWeight = 500, AnswerFirstNoteChangedShare = 1 };
         foreach (long seed in Seeds)

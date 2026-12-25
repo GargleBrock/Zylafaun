@@ -1,0 +1,256 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+using Zylafaun.Models;
+using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Generators.Counterpoint.Cadences;
+using Zylafaun.Services.Generators.Counterpoint.Figures;
+using Zylafaun.Services.Generators.Counterpoint.NoteRoles;
+
+namespace Zylafaun.Tests;
+
+/// <summary>Ruling C204 ninth amendment (2026-12-25): the chromatic successions of triads of Gesualdo's
+/// Books V and VI, written into a finished piece by altering tones of its triads.</summary>
+public class ChromaticTriadWritingTests
+{
+    private static readonly long Semibreve = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+    private static readonly long Minim = Semibreve / 2, Crotchet = Semibreve / 4;
+    private static readonly int[] Plain = { 0, 2, 4, 5, 7, 9, 11 };
+    private static readonly IReadOnlyList<VoiceEvent>[] None = Array.Empty<IReadOnlyList<VoiceEvent>>();
+
+    private static ChromaticShares Shares(double per100, params string[] kinds) => new(per100, kinds.ToDictionary(k => k, _ => 1.0));
+
+    /// <summary>One chord after another, each held for its length; a row of pitches for each chord, the top voice first.</summary>
+    private static List<IReadOnlyList<VoiceEvent>> Chords(params (long Length, int[] Pitches, NoteRoleRecord Role)[] chords)
+    {
+        var lines = chords[0].Pitches.Select(_ => new List<VoiceEvent>()).ToList();
+        long at = 0;
+        foreach (var (length, pitches, role) in chords)
+        {
+            for (int v = 0; v < pitches.Length; v++) lines[v].Add(new VoiceEvent(at, length, pitches[v], role));
+            at += length;
+        }
+        return lines.Select(l => (IReadOnlyList<VoiceEvent>)l).ToList();
+    }
+
+    private static (long, int[], NoteRoleRecord) Chord(long length, params int[] pitches) => (length, pitches, default);
+
+    private static string Sung(IReadOnlyList<VoiceEvent> line) => string.Join(" ", line.Select(e => $"{e.Pitch}:{(double)e.LengthChronons / Crotchet:0.#}"));
+
+    // ── The names of the kinds ───────────────────────────────────────────────────
+
+    [Fact]
+    public void EveryKindOfGesualdos_IsRead_AndIsChromatic_AndNoneIsMissing()
+    {
+        Assert.Equal(27, ChromaticSuccessions.Gesualdos.Count);
+        foreach (string name in ChromaticSuccessions.Gesualdos.Keys)
+        {
+            var kind = ChromaticSuccession.Read(name);
+            Assert.Equal(name, kind.Name);
+            Assert.True(kind.IsChromatic);
+        }
+        Assert.Equal(new ChromaticSuccession(true, 4, true), ChromaticSuccession.Read("major, then major a major third up"));
+        Assert.Equal(new ChromaticSuccession(false, 0, true), ChromaticSuccession.Read("minor, then major on the same root"));
+        Assert.All(ChromaticSuccessions.NoneCounted.Values, w => Assert.Equal(0, w));
+    }
+
+    [Theory]
+    [InlineData("major, then major a fourth up")]        // C major, F major: one scale holds both
+    [InlineData("major, then minor a minor third down")] // C major, A minor
+    [InlineData("major, then minor")]
+    [InlineData("C major, E major")]
+    public void ANameThatIsNoChromaticSuccession_IsRefused(string name)
+        => Assert.Throws<ArgumentException>(() => ChromaticSuccession.Read(name));
+
+    // ── What is altered ──────────────────────────────────────────────────────────
+
+    [Fact]
+    public void AHeldMinorTriad_BecomesMajorWhileItIsHeld()
+    {
+        var voices = Chords(Chord(2 * Semibreve, 69, 65, 62, 50), Chord(Semibreve, 67, 67, 59, 55));
+        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, Shares(6, "minor, then major on the same root"), 1, Semibreve);
+        var one = Assert.Single(altered);
+        Assert.Equal((2, 2, true, 1), (one.RootBefore, one.RootAfter, one.MajorAfter, one.NotesAltered));
+        Assert.Equal(new[] { 65, 66, 67 }, made[1].Select(e => e.Pitch));   // F, F sharp, G in one voice
+        Assert.Equal(2 * Semibreve, made[1][0].LengthChronons + made[1][1].LengthChronons);
+        Assert.Equal(made[1][0].StartChronons + made[1][0].LengthChronons, made[1][1].StartChronons);
+        foreach (int v in new[] { 0, 2, 3 }) Assert.Equal(voices[v], made[v]);
+    }
+
+    [Fact]
+    public void AMinorTriadAMajorThirdAboveAMajorOne_BecomesMajor()
+    {
+        // C major, E minor, A minor: the G of E minor becomes a G sharp and goes on to A.
+        var voices = Chords(Chord(Semibreve, 72, 67, 64, 48), Chord(Semibreve, 71, 67, 64, 52), Chord(Semibreve, 72, 69, 64, 57));
+        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, Shares(6, "major, then major a major third up"), 1, Semibreve);
+        Assert.Equal((4, 4, true), (Assert.Single(altered).RootBefore, altered[0].RootAfter, altered[0].MajorAfter));
+        Assert.Equal(new[] { 67, 68, 69 }, made[1].Select(e => e.Pitch));
+        foreach (int v in new[] { 0, 2, 3 }) Assert.Equal(voices[v], made[v]);
+    }
+
+    [Fact]
+    public void WithNothingAskedFor_NothingIsAltered()
+    {
+        var voices = Chords(Chord(2 * Semibreve, 69, 65, 62, 50), Chord(Semibreve, 67, 67, 59, 55));
+        foreach (var shares in new[] { new ChromaticShares(0, ChromaticSuccessions.Gesualdos), new ChromaticShares(7, ChromaticSuccessions.NoneCounted) })
+        {
+            var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, shares, 1, Semibreve);
+            Assert.Empty(altered);
+            for (int v = 0; v < 4; v++) Assert.Same(voices[v], made[v]);
+        }
+    }
+
+    // ── What is refused ──────────────────────────────────────────────────────────
+
+    /// <summary>D minor, G minor, B flat major: with the root and the fifth of G minor lowered the triad would sound as
+    /// F sharp major, named G flat, B flat, D flat, which he does not write. From F sharp minor it is made.</summary>
+    [Fact]
+    public void FSharpMajor_IsNotMadeFromGMinor_ButFromFSharpMinor()
+    {
+        var kinds = Shares(20, "minor, then major a major third up", "minor, then major on the same root");
+        var fromG = Chords(Chord(Semibreve, 69, 65, 62, 50), Chord(Semibreve, 70, 67, 62, 55), Chord(Semibreve, 70, 65, 62, 58));
+        Assert.All(ChromaticTriadWriting.Write(fromG, None, Plain, kinds, 1, Semibreve).Altered, a => Assert.NotEqual(6, a.RootAfter));
+        var fromFSharp = Chords(Chord(2 * Semibreve, 73, 69, 66, 54), Chord(Semibreve, 74, 71, 66, 59), Chord(Semibreve, 72, 67, 64, 60));
+        Assert.Contains(Enumerable.Range(1, 20).SelectMany(seed => ChromaticTriadWriting.Write(fromFSharp, None, Plain, kinds, seed, Semibreve).Altered), a => (a.RootAfter, a.MajorAfter) == (6, true));
+    }
+
+    [Fact]
+    public void TheLastTriad_ACadencesPlan_AndADissonance_StayAsComposed()
+    {
+        var kinds = Shares(20, "minor, then major on the same root", "major, then major a major third up");
+        // The last triad.
+        var voices = Chords(Chord(Semibreve, 72, 67, 64, 48), Chord(2 * Semibreve, 71, 67, 64, 52));
+        Assert.Empty(ChromaticTriadWriting.Write(voices, None, Plain, kinds, 1, Semibreve).Altered);
+        // The notes of a cadence's plan, and a note held in suspension.
+        foreach (var role in new[] { CounterpointNoteRole.Make(cadence: CadenceRole.Altizans), CounterpointNoteRole.Make(DissonanceRole.Suspension76) })
+        {
+            voices = Chords(Chord(Semibreve, 72, 67, 64, 48), (2 * Semibreve, new[] { 71, 67, 64, 52 }, role), Chord(Semibreve, 72, 69, 64, 57));
+            Assert.Empty(ChromaticTriadWriting.Write(voices, None, Plain, kinds, 1, Semibreve).Altered);
+        }
+        // But the third of the triad a cadence closes on may be altered.
+        var closes = CounterpointNoteRole.Make(cadence: CadenceRole.Altizans, closesTheCadence: true);
+        voices = Chords(Chord(Semibreve, 72, 67, 64, 48), (2 * Semibreve, new[] { 71, 67, 64, 52 }, closes), Chord(Semibreve, 72, 69, 64, 57));
+        Assert.NotEmpty(ChromaticTriadWriting.Write(voices, None, Plain, kinds, 1, Semibreve).Altered);
+    }
+
+    [Fact]
+    public void ALineThatSoundsWithTheVoices_IsNotAltered_AndNeitherIsTheDegreeItSings()
+    {
+        // The given melody holds the G of E minor: no voice sings a G sharp against it.
+        var voices = Chords(Chord(Semibreve, 72, 67, 64), Chord(2 * Semibreve, 71, 67, 64), Chord(Semibreve, 72, 69, 64));
+        var given = Chords(Chord(Semibreve, 60), Chord(2 * Semibreve, 55), Chord(Semibreve, 57));
+        var (made, altered) = ChromaticTriadWriting.Write(voices, given, Plain, Shares(20, "minor, then major on the same root", "major, then major a major third up"), 1, Semibreve);
+        Assert.Empty(altered);
+        Assert.Equal(voices.SelectMany(v => v), made.SelectMany(v => v));
+    }
+
+    [Fact]
+    public void AnEntryThatHoldsAnAlteredNote_IsToldAsNotSungAsPlanned()
+    {
+        var entry = CounterpointNoteRole.Make(entry: new ImitationEntryTag(1, 0, 2, 0, ImitationEntryState.Realized, true, false, default));
+        var voices = Chords((Semibreve, new[] { 72, 67, 64, 48 }, entry), Chord(Semibreve, 71, 67, 64, 52), Chord(Semibreve, 72, 69, 64, 57));
+        voices[1] = new[] { new VoiceEvent(0, Semibreve, 67, entry), new VoiceEvent(Semibreve, Semibreve, 67, entry), new VoiceEvent(2 * Semibreve, Semibreve, 69) };
+        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, Shares(6, "major, then major a major third up"), 1, Semibreve);
+        Assert.Single(altered);
+        Assert.Equal(new[] { 67, 68, 69 }, made[1].Select(e => e.Pitch));
+        foreach (int i in new[] { 0, 1 }) Assert.Equal(ImitationEntryState.Unrealized, CounterpointNoteRole.Read(made[1][i].Role)!.Value.Entry!.Value.State);
+        Assert.Equal(ImitationEntryState.Realized, CounterpointNoteRole.Read(made[0][0].Role)!.Value.Entry!.Value.State);
+    }
+
+    // ── A longer piece ───────────────────────────────────────────────────────────
+
+    /// <summary>Triads of the plain scale one after another, each a semibreve or two, the upper three voices led to
+    /// the nearest tones.</summary>
+    private static List<IReadOnlyList<VoiceEvent>> Piece(int seed, int count)
+    {
+        var random = new Random(seed);
+        var lines = Enumerable.Range(0, 4).Select(_ => new List<VoiceEvent>()).ToList();
+        int[] roots = { 0, 2, 4, 5, 7, 9 };
+        int[] upper = { 72, 67, 64 };
+        long at = 0; int root = 0;
+        for (int k = 0; k < count; k++)
+        {
+            int[] tones = { root, Plain.First(p => (p - root + 12) % 12 is 3 or 4), (root + 7) % 12 };
+            var best = new[] { (0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0) }
+                .Select(o => new[] { Near(upper[0], tones[o.Item1]), Near(upper[1], tones[o.Item2]), Near(upper[2], tones[o.Item3]) })
+                .MinBy(p => p.Zip(upper, (a, b) => Math.Abs(a - b)).Sum())!;
+            long length = random.Next(3) == 0 ? 2 * Semibreve : Semibreve;
+            for (int v = 0; v < 3; v++) lines[v].Add(new VoiceEvent(at, length, best[v]));
+            lines[3].Add(new VoiceEvent(at, length, 48 + root - (root > 7 ? 12 : 0)));
+            upper = best; at += length;
+            int next; do next = roots[random.Next(roots.Length)]; while (next == root);
+            root = next;
+        }
+        return lines.Select(l => (IReadOnlyList<VoiceEvent>)l).ToList();
+        static int Near(int pitch, int tone) => Enumerable.Range(56, 24).Where(p => p % 12 == tone).MinBy(p => Math.Abs(p - pitch));
+    }
+
+    private static int Parallels(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices)
+    {
+        int count = 0;
+        for (int a = 0; a < voices.Count; a++)
+            for (int b = a + 1; b < voices.Count; b++)
+                foreach (long at in voices[a].Skip(1).Select(e => e.StartChronons).Intersect(voices[b].Skip(1).Select(e => e.StartChronons)))
+                {
+                    int Before(int v) => voices[v].Last(e => e.StartChronons < at).Pitch;
+                    int Now(int v) => voices[v].First(e => e.StartChronons == at).Pitch;
+                    int was = Math.Abs(Before(a) - Before(b)) % 12, now = Math.Abs(Now(a) - Now(b)) % 12;
+                    if (was == now && now is 0 or 7 && was is 0 or 7 && was == now && Before(a) != Now(a) && Math.Sign(Now(a) - Before(a)) == Math.Sign(Now(b) - Before(b))) count++;
+                }
+        return count;
+    }
+
+    [Theory]
+    [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)]
+    public void ALongerPiece_HoldsMoreChromaticSuccessions_EveryTriadStillATriad_AndNoNewParallels(int seed)
+    {
+        var voices = Piece(seed, 60);
+        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, new ChromaticShares(7, ChromaticSuccessions.Gesualdos), seed, Semibreve);
+        Assert.True(altered.Count >= 6, $"only {altered.Count} triads were altered");
+
+        static int Chromatic(IReadOnlyList<IReadOnlyList<VoiceEvent>> lines)
+        {
+            var triads = ChromaticTriadWriting.Triads(lines, Plain);
+            return Enumerable.Range(1, triads.Count - 1).Count(i => triads[i].Follows
+                && new ChromaticSuccession(triads[i - 1].Major, (triads[i].Root - triads[i - 1].Root + 12) % 12, triads[i].Major).IsChromatic);
+        }
+        Assert.Equal(0, Chromatic(voices));
+        double crotchets = voices[0].Sum(e => e.LengthChronons) / (double)Crotchet;
+        Assert.InRange(100 * Chromatic(made) / crotchets, 3, 12);
+
+        Assert.True(Parallels(made) <= Parallels(voices), $"{Parallels(made)} parallels, {Parallels(voices)} as composed");
+        for (int v = 0; v < 4; v++)
+        {
+            // The voice lasts as long as before with no gap, and every note keeps its letter.
+            Assert.Equal(voices[v].Sum(e => e.LengthChronons), made[v].Sum(e => e.LengthChronons));
+            for (int i = 1; i < made[v].Count; i++) Assert.Equal(made[v][i - 1].StartChronons + made[v][i - 1].LengthChronons, made[v][i].StartChronons);
+            foreach (var e in made[v])
+            {
+                var was = voices[v].Last(w => w.StartChronons <= e.StartChronons);
+                Assert.True(Math.Abs(e.Pitch - was.Pitch) <= 1);
+                Assert.True(e.LengthChronons >= Crotchet);
+            }
+        }
+        // Every sonority is a major or a minor triad still.
+        foreach (long at in made.SelectMany(v => v).Select(e => e.StartChronons).Distinct())
+        {
+            var tones = made.Select(v => v.Last(e => e.StartChronons <= at).Pitch % 12).Distinct().ToList();
+            Assert.Contains(Enumerable.Range(0, 24), k => tones.All(t => (t - k % 12 + 12) % 12 is var up && (up == 0 || up == 7 || up == (k < 12 ? 4 : 3))));
+        }
+        // The same seed makes the same piece again.
+        var again = ChromaticTriadWriting.Write(voices, None, Plain, new ChromaticShares(7, ChromaticSuccessions.Gesualdos), seed, Semibreve);
+        Assert.Equal(made.SelectMany(v => v), again.Voices.SelectMany(v => v));
+        Assert.Equal(altered, again.Altered);
+    }
+
+    [Fact]
+    public void WhereTheNoteValuesWillBeHalved_NoPartOfADividedNoteIsShorterThanAMinimAsComposed()
+    {
+        var voices = Piece(9, 60);
+        long end = voices[0].Sum(e => e.LengthChronons);
+        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, new ChromaticShares(12, ChromaticSuccessions.Gesualdos), 9, Semibreve, new[] { (0L, end) });
+        Assert.NotEmpty(altered);
+        Assert.All(made.SelectMany(v => v), e => Assert.True(e.LengthChronons >= Minim, Sung(new[] { e })));
+    }
+}

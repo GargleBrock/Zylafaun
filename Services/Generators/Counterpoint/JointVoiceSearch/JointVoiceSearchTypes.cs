@@ -497,7 +497,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         IReadOnlyList<KeptVoice?>? KeptVoices = null,
         // C124: the given note the search stopped at (the request's
         // WriteUntilGivenIndex when it bound); -1 = the whole piece was written.
-        int WrittenUntilGivenIndex = -1) : JointVoiceSearchResult;
+        int WrittenUntilGivenIndex = -1,
+        // Ruling C203 first amendment: the request's points of imitation with the pitches their
+        // statements were sung on, where the search moved one; null = all stand as planned.
+        IReadOnlyList<Imitation.ImitationPlanEntry>? ImitationPlans = null) : JointVoiceSearchResult;
 
     public enum DeadEndCause
     {

@@ -28,6 +28,11 @@ namespace Zylafaun.Tests
             Zylafaun.Services.IdiomAssetRegistry.StorageFolderOverride ??= System.IO.Path.Combine(
                 System.IO.Path.GetTempPath(), "ZylafaunTests", "Idioms-" + Environment.ProcessId);
 
+            // Playback, exporting and single notes read how the instrument on each MIDI number
+            // takes its aftertouch; a test run reads none of the user's (D281 fifteenth amendment).
+            Zylafaun.Services.Midi.MidiInstrumentSettings.PathOverride ??= System.IO.Path.Combine(
+                System.IO.Path.GetTempPath(), "ZylafaunTests", "Instruments-" + Environment.ProcessId, "midi-instrument-settings.json");
+
             if (Application.Current != null) return;
             using var made = new ManualResetEventSlim();
             Exception? error = null;

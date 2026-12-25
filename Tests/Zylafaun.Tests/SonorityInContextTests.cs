@@ -87,7 +87,13 @@ public class SonorityInContextTests
         Assert.Equal((10 * Q, 14 * Q), (held.StartChronon, held.EndChronon));   // the tied notes are one note
         Assert.Equal(new[] { 43, 55, 62 }, moment.ChordTonePitches);
         Assert.Equal((72, NoteInContextKind.Suspension), Assert.Single(moment.SetAsidePitches));
-        Assert.Equal(new[] { 43, 55, 62, 72 }, moment.RootTracePitches);
+        // D598 sixth amendment: the Root Trace leaves it out too, as shipped; with its switch
+        // off the suspended note is among the Root Trace's notes, as before 2026-12-25.
+        Assert.True(SonoritySequence.RootTrace.SuspendedNoteIsLeftOut);
+        Assert.Equal(new[] { 43, 55, 62 }, moment.RootTracePitches);
+        SonoritySequence.RootTrace.SuspendedNoteIsLeftOut = false;
+        try { Assert.Equal(new[] { 43, 55, 62, 72 }, moment.RootTracePitches); }
+        finally { SonoritySequence.RootTrace.SuspendedNoteIsLeftOut = true; }
 
         // The preparation, and the note it resolves to: chord tones, nothing set aside.
         var before = piece.At(10 * Q).Notes.Single(n => n.ChannelIndex == ch[0]);
@@ -116,20 +122,57 @@ public class SonorityInContextTests
 
     /// <summary>The reader and the Harmonic Flow Analysis window run one grammar: at the start of
     /// every event the window traces, the Hindemith root of the reader's Root Trace notes (the
-    /// chord tones, and a sounding suspension, which the Root Trace keeps) is the Hindemith root
-    /// the window reports for that event.</summary>
-    [Fact]
-    public void TheRootTraceNotesAreTheNotesTheHarmonicFlowWindowReadsItsRootsFrom()
+    /// chord tones; D598 sixth amendment: without a sounding suspension, as shipped) is the
+    /// Hindemith root the window reports for that event. The same holds with the Root Trace's
+    /// switch off, where a sounding suspension is counted by both.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheRootTraceNotesAreTheNotesTheHarmonicFlowWindowReadsItsRootsFrom(bool suspendedNoteLeftOut)
     {
         var (comp, ch) = FourVoices();
-        var flow = HarmonicCogencyService.Measure(comp, ch, "Aeolian", finalPc: 9);
-        var piece = PieceInContext.Read(comp, ch);
+        SonoritySequence.RootTrace.SuspendedNoteIsLeftOut = suspendedNoteLeftOut;
+        try
+        {
+            var flow = HarmonicCogencyService.Measure(comp, ch, "Aeolian", finalPc: 9);
+            var piece = PieceInContext.Read(comp, ch);
 
-        Assert.NotEmpty(flow.Events);
-        foreach (var e in flow.Events)
-            Assert.Equal(e.HindemithRootPc, Classing.HindemithSounding(piece.At(e.StartChronon).RootTracePitches.ToArray()).RootPc);
-        // The measure with the passing tone is one event on C throughout: the D5 starts no new event.
-        Assert.DoesNotContain(flow.Events, e => e.StartChronon == 3 * Q);
+            Assert.NotEmpty(flow.Events);
+            foreach (var e in flow.Events)
+                Assert.Equal(e.HindemithRootPc, Classing.HindemithSounding(piece.At(e.StartChronon).RootTracePitches.ToArray()).RootPc);
+            // The measure with the passing tone is one event on C throughout: the D5 starts no new event.
+            Assert.DoesNotContain(flow.Events, e => e.StartChronon == 3 * Q);
+        }
+        finally { SonoritySequence.RootTrace.SuspendedNoteIsLeftOut = true; }
+    }
+
+    /// <summary>D598 sixth amendment (2026-12-25, his "Root Trace: the window and the corpus tables
+    /// together"): in the Harmonic Flow Analysis window's Root Trace a suspended note is left out
+    /// while its dissonance lasts. Over the suspension of the four voices (C5 held over G2, G3,
+    /// D4 from the twelfth quarter, stepping down to B4 at the fourteenth) the trace reads the
+    /// sonority without the C5, the open fifth on G, where with the note counted it read the
+    /// four notes; and the two readings are scored against tables of their own.</summary>
+    [Fact]
+    public void TheRootTraceLeavesASuspendedNoteOutWhileItsDissonanceLasts()
+    {
+        var (comp, ch) = FourVoices();
+        Assert.True(SonoritySequence.RootTrace.SuspendedNoteIsLeftOut);   // as shipped
+        var leftOut = HarmonicCogencyService.Measure(comp, ch, "Aeolian", finalPc: 9);
+        SonoritySequence.RootTrace.SuspendedNoteIsLeftOut = false;
+        CogencyMeasurement counted;
+        try { counted = HarmonicCogencyService.Measure(comp, ch, "Aeolian", finalPc: 9); }
+        finally { SonoritySequence.RootTrace.SuspendedNoteIsLeftOut = true; }
+
+        // Both root the stretch on G; what the sonority is read as differs: G and D alone with
+        // the C5 left out (the Root Trace names the two note names D, G a bare fourth, rooted on
+        // its upper note), G and D with an added tone with it counted.
+        CogencyEvent Over(CogencyMeasurement m) => m.Events.Last(e => e.StartChronon <= 12 * Q && 12 * Q < e.EndChronon);
+        Assert.Equal((7, "bare fourth"), (Over(leftOut).RootPc, Over(leftOut).Kind));
+        Assert.Equal((7, "fifth with added tone"), (Over(counted).RootPc, Over(counted).Kind));
+        // Before the suspension and after it the two readings are one reading.
+        string Trace(CogencyMeasurement m) => string.Join(" ", m.Events.Where(e => e.StartChronon != 12 * Q)
+            .Select(e => $"{e.StartChronon / Q}:{e.RootName} {e.Quality} {e.Kind}"));
+        Assert.Equal(Trace(counted), Trace(leftOut));
     }
 
     [Fact]

@@ -288,7 +288,13 @@
                                 <RowDefinition Height="Auto"/>
                                 <!-- MIDI in device -->
                                 <RowDefinition Height="Auto"/>
-                                <!-- Note range -->
+                                <!-- The instrument on a MIDI number: the number, its note range,
+                                     its aftertouch message, its highest mod wheel value, its mod
+                                     wheel position -->
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <!-- Playback outputs -->
                                 <RowDefinition Height="Auto"/>
@@ -347,27 +353,79 @@
                                       help:HelpCard.Title="MIDI in device"
                                       help:HelpCard.Text="The MIDI input device the application listens to. The list shows every MIDI input Windows offers; the first entry, (none), closes the input.&#10;&#10;What arrives is note on/off with velocity only — other message kinds are discarded. Each note lights its key on the keyboard above and is written to the Inspector log as one line (note, on or off, velocity) — the two places to confirm a connected keyboard is reaching the application. In the piano roll, the keypad's MIDI page writes what is played here into a voice channel.&#10;&#10;A pick takes effect at once, so the keyboard above can try it; it is written to your settings by name when you press OK, so it survives restarts, and Cancel puts back the device the dialog opened with."/>
 
-                            <!-- The note range of the instrument on each MIDI number (D281 twelfth
-                                 amendment). The three lists open on groups, as the channel
-                                 entry's do, and the entry picked is the value shown. -->
-                            <Label Grid.Row="5" Grid.Column="0" Content="Note range"
+                            <!-- The instrument on each MIDI number, picked in the first of these
+                                 rows: its note range (D281 twelfth amendment), and how it takes
+                                 its aftertouch and where its mod wheel stands (fifteenth and
+                                 sixteenth amendments). The number and note lists
+                                 open on groups, as the channel entry's do, and the entry picked
+                                 is the value shown. -->
+                            <Label Grid.Row="5" Grid.Column="0" Content="MIDI number"
+                                   help:HelpCard.Title="MIDI number"
+                                   help:HelpCard.Text="The MIDI number the next four rows are for, Note range to Mod wheel position. They describe the instrument that listens on it, for every composition."/>
+                            <controls:DropList Grid.Row="5" Grid.Column="1" x:Name="InstrumentNumberList" SubmenuPickIsValue="True"
+                                    Width="44" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                    help:ElementExplanation.Label="MIDI number"
+                                    help:ElementExplanation.Text="The MIDI number the next four rows are for, Note range to Mod wheel position. They describe the instrument that listens on it, for every composition."
+                                    help:HelpCard.Title="MIDI number"
+                                    help:HelpCard.Text="The MIDI number the next four rows are for, Note range to Mod wheel position. They describe the instrument that listens on it, for every composition."/>
+
+                            <Label Grid.Row="6" Grid.Column="0" Content="Note range"
                                    help:HelpCard.Title="Note range"
-                                   help:HelpCard.Text="The instrument that listens on a MIDI number: pick the number, then its lowest note under From and its highest under To. A note a staff's own instrument does not have is played by one that does. C-1 to G9 is every note."/>
-                            <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8"
+                                   help:HelpCard.Text="The lowest note, From, and the highest, To, of the instrument that listens on the MIDI number above. A note a staff's own instrument does not have is played by one that does. C-1 to G9 is every note."/>
+                            <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8"
                                         help:ElementExplanation.Label="Note range"
-                                        help:ElementExplanation.Text="The instrument that listens on a MIDI number: pick the number, then its lowest note under From and its highest under To. A note a staff's own instrument does not have is played by one that does. C-1 to G9 is every note. Stored on this computer on OK.">
-                                <TextBlock Text="MIDI number:" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <controls:DropList x:Name="NoteRangeNumberList" SubmenuPickIsValue="True" Width="44"/>
-                                <TextBlock Text="From:" VerticalAlignment="Center" Margin="7,0,4,0"/>
+                                        help:ElementExplanation.Text="The lowest note, From, and the highest, To, of the instrument that listens on the MIDI number above. A note a staff's own instrument does not have is played by one that does. C-1 to G9 is every note. Stored on this computer on OK.">
+                                <TextBlock Text="From:" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                 <controls:DropList x:Name="LowestNoteList" SubmenuPickIsValue="True" Width="76"/>
                                 <TextBlock Text="To:" VerticalAlignment="Center" Margin="7,0,4,0"/>
                                 <controls:DropList x:Name="HighestNoteList" SubmenuPickIsValue="True" Width="76"/>
                             </StackPanel>
 
-                            <Label Grid.Row="6" Grid.Column="0" Content="Playback outputs"
+                            <Label Grid.Row="7" Grid.Column="0" Content="Aftertouch message"
+                                   help:HelpCard.Title="Aftertouch message"
+                                   help:HelpCard.Text="The MIDI message that carries aftertouch to the instrument on the MIDI number above. Every voice with that number has it, in every composition, unless another is chosen in the voice's Channel Properties window."/>
+                            <controls:DropList Grid.Row="7" Grid.Column="1" x:Name="NumberAftertouchMessageList"
+                                    Width="120" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                    help:ElementExplanation.Label="Aftertouch message"
+                                    help:ElementExplanation.Text="The MIDI message that carries aftertouch to the instrument on the MIDI number above: Key pressure, Mod wheel or Expression. Every voice with that number has it, in every composition, unless another is chosen in the voice's Channel Properties window. Stored on this computer on OK."
+                                    help:HelpCard.Title="Aftertouch message"
+                                    help:HelpCard.Text="The MIDI message that carries aftertouch to the instrument on the MIDI number above. Every voice with that number has it, in every composition, unless another is chosen in the voice's Channel Properties window."/>
+
+                            <Label Grid.Row="8" Grid.Column="0" Content="Highest mod wheel value"
+                                   help:HelpCard.Title="Highest mod wheel value"
+                                   help:HelpCard.Text="With Aftertouch message set to Mod wheel: the mod wheel value sent for the highest level, 127. Lower levels are sent in proportion. Lower it when the instrument sings or plays too loudly."/>
+                            <controls:ZySlider Grid.Row="8" Grid.Column="1" x:Name="NumberHighestModWheelValueSlider"
+                                    Minimum="1" Maximum="127" SmallChange="1" LargeChange="10"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    VerticalAlignment="Center" Margin="0,0,0,8"
+                                    help:ElementExplanation.Label="Highest mod wheel value"
+                                    help:ElementExplanation.Text="With Aftertouch message set to Mod wheel: the mod wheel value sent for the highest level, 127. Lower levels are sent in proportion. Lower it when the instrument sings or plays too loudly. Stored on this computer on OK."
+                                    help:HelpCard.Title="Highest mod wheel value"
+                                    help:HelpCard.Text="With Aftertouch message set to Mod wheel: the mod wheel value sent for the highest level, 127. Lower levels are sent in proportion. Lower it when the instrument sings or plays too loudly."/>
+                            <TextBlock Grid.Row="8" Grid.Column="2" x:Name="NumberHighestModWheelValueText" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <Label Grid.Row="9" Grid.Column="0" Content="Mod wheel position"
+                                   help:HelpCard.Title="Mod wheel position"
+                                   help:HelpCard.Text="Checked: the mod wheel of the instrument on the MIDI number above is put here when playback starts, for every voice that has no mod wheel lane. For an instrument whose tone follows the mod wheel, this sets the tone."/>
+                            <DockPanel Grid.Row="9" Grid.Column="1" Margin="0,0,0,8"
+                                    help:ElementExplanation.Label="Mod wheel position"
+                                    help:ElementExplanation.Text="Checked: the mod wheel of the instrument on the MIDI number above is put here when playback starts, for every voice that has no mod wheel lane. For an instrument whose tone follows the mod wheel, this sets the tone. Unchecked, the mod wheel is left where it is. With Aftertouch message set to Mod wheel the notes move it instead. Stored on this computer on OK."
+                                    help:HelpCard.Title="Mod wheel position"
+                                    help:HelpCard.Text="Checked: the mod wheel of the instrument on the MIDI number above is put here when playback starts, for every voice that has no mod wheel lane. For an instrument whose tone follows the mod wheel, this sets the tone.">
+                                <CheckBox DockPanel.Dock="Left" x:Name="NumberModWheelPositionCheck" Margin="0,0,8,0"/>
+                                <controls:ZySlider x:Name="NumberModWheelPositionSlider"
+                                        Minimum="0" Maximum="127" SmallChange="1" LargeChange="10"
+                                        TickFrequency="1" IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center" Margin="0"/>
+                            </DockPanel>
+                            <TextBlock Grid.Row="9" Grid.Column="2" x:Name="NumberModWheelPositionText" MinWidth="42"
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,8"/>
+
+                            <Label Grid.Row="10" Grid.Column="0" Content="Playback outputs"
                                    help:HelpCard.Title="Playback outputs"
                                    help:HelpCard.Text="The two buttons to the right act on THE COMPOSITION OPEN IN THE PIANO ROLL, not on your settings: which destinations its playback sounds through. Each is independently on (teal label) or off (white label) — either, both, or neither, where neither plays silently while the cursor still moves. The pair is saved with the composition, so each piece opens the way it was left.&#10;&#10;While Kontakt is open and listening to a MIDI out port, every composition plays with MIDI Out on and Soundfont off. A change made here then holds for this composition until Kontakt closes.&#10;&#10;With no composition open — asset mode, or an empty roll — both buttons are disabled, and asset playback always uses the soundfont engine.&#10;&#10;The choice takes effect when you press OK, from the next press of Play."/>
-                            <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
+                            <StackPanel Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
                                 <ToggleButton x:Name="SoundfontOutputToggle"
                                               Content="Soundfont"
                                               Style="{StaticResource OnOffTextToggle}"

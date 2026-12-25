@@ -10,7 +10,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
     // program holds, his lie nearer to Gesualdo's by measurement: repeated notes,
     // steps, complete triads, major triads, voices striking together.
     //
-    // PROVISIONAL. Measured on 108 of his five-voice madrigals (the editions of the
+    // PROVISIONAL. Measured on 107 of his five-voice madrigals (the editions of the
     // Choral Public Domain Library), beside 30 movements each of Lassus's and
     // Palestrina's Masses; the cadence figures on the same madrigals with every length
     // doubled, his crotchet read as their minim. The program writes FOUR voices; his
@@ -63,7 +63,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // resolution is ornamented at 15% (Lassus 50, Palestrina 8).
             QuaversAtTheResolutionShare = 0.1,
 
-            // His last sonority is a complete major triad in 107 of 108 madrigals (and in the
+            // His last sonority is a complete major triad in 106 of 107 madrigals (and in the
             // examples Sabaino and Mangani print); Palestrina's shares by mode run 0.74 to 1.
             LastSonorityMajorThirdDorian = 1.0,
             LastSonorityMajorThirdPhrygian = 1.0,
@@ -85,7 +85,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // (his preset's bag) still weighs it.
             OtherFormStraightAfterRefused = false,
 
-            // His last sonority holds the major third in 107 of 108 madrigals: a voice the
+            // His last sonority holds the major third in 106 of 107 madrigals: a voice the
             // plan left on the final or the fifth may take it.
             LastSonorityUnplannedMajorThirdRefused = false,
             LastSonorityUnplannedMajorThirdPrice = 0,
@@ -96,6 +96,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
             EntryLagWeights = LassusProfiles.Imitation.EntryLagWeights.ToArray(),
             EntryHalfLagWeights = LassusProfiles.Imitation.EntryHalfLagWeights.ToArray(),
             HeadRhythmWeights = LassusProfiles.Imitation.HeadRhythmWeights with { },
+            HeadRhythmWeightsFromBarMiddle = LassusProfiles.Imitation.HeadRhythmWeightsFromBarMiddle with { },
             VoicesStatingWeights = LassusProfiles.Imitation.VoicesStatingWeights.Copy(),
             RestBeforeEntryWeights = LassusProfiles.Imitation.RestBeforeEntryWeights.Copy(),
             // The opening in two pairs is Lassus's habit (0.4). Sabaino and Mangani find an

@@ -30,8 +30,11 @@ namespace Zylafaun.Views.Controls
             /// <summary>What goes in before it, when something does (<see cref="InsertedBefore"/>).</summary>
             public PianoRollViewModel.RestKeyTarget InsertedKind = PianoRollViewModel.RestKeyTarget.Note;
 
-            /// <summary>The rest or artifact of the new length that takes its place; null when it stays itself.</summary>
+            /// <summary>What of the new length takes its place; null when it stays itself.</summary>
             public PianoRollViewModel.RestKeyTarget? ReplacedBy;
+
+            /// <summary>The pitch it takes when a note replaces it: the row the rest is drawn on.</summary>
+            public int Pitch;
 
             public int Channel => Head.Channel;
             public bool Changes => NewLength != Length || ReplacedBy != null;
@@ -91,12 +94,16 @@ namespace Zylafaun.Views.Controls
         /// A length key with a group selected. Under Insert and Insert all a note of that length,
         /// of its own pitch, goes before each selected note, and a selected chord takes the length
         /// (as one chord does there); under Resize, Resize all and Overwrite each takes the length.
-        /// A member of a tuplet takes it as its written value (D542). Selected rests and artifacts
-        /// are left alone. Returns how many were changed, or −1 when no group is selected here.
+        /// A member of a tuplet takes it as its written value (D542). Rests and artifacts selected
+        /// with notes or chords are left alone; selected by themselves, each becomes a note
+        /// (<see cref="TurnRestsIntoNotes"/>). Returns how many were changed, or −1 when no group
+        /// is selected here.
         /// </summary>
         public int TrySetSelectionLength(MetricLength length)
         {
-            if (length == null || SelectedGroupMembers() is not { } members) return -1;
+            if (length == null) return -1;
+            if (SelectedGroupMembers() is not { } members)
+                return SelectedRestMembers() is { } rests ? TurnRestsIntoNotes(rests, length) : -1;
             bool inserts = RowStreamModeSetting.Inserts(CurrentStreamMode());
             foreach (var m in members)
             {
@@ -366,7 +373,9 @@ namespace Zylafaun.Views.Controls
                 if (m.ReplacedBy is { } kind)
                 {
                     _selectedEvents.Remove(m.Head);
-                    if (WriteGroupRest(m, start, m.NewLength, kind, measures) is { } made) _selectedEvents.Add(made);
+                    var made = kind == PianoRollViewModel.RestKeyTarget.Note ? WriteGroupNote(m, start)
+                        : WriteGroupRest(m, start, m.NewLength, kind, measures);
+                    if (made != null) _selectedEvents.Add(made);
                 }
                 else if (m.Head is ZyChord chord)
                 {
@@ -400,7 +409,7 @@ namespace Zylafaun.Views.Controls
                 }
             }
 
-            // The time a chord or a rest gives up in turning into a rest is an artifact (D440 (e)): filled below.
+            // The time a chord or a rest gives up in turning into something else is an artifact (D440 (e)): filled below.
             foreach (var m in changed.Where(m => m.NewLength < m.Length && m.ReplacedBy == null))
                 FillShortenedGap(m.Channel, plan.StartAt(m.Start) + m.NewLength,
                     plan.StartAt(m.Start + m.Length, beforeInserted: true), gapAfterNote: true);

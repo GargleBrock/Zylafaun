@@ -468,6 +468,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     PitchBeforePrevious: index > 1 && Abuts(voice, index - 2, index - 1) ? Note(voice, index - 2).Pitch : null);
             }
 
+            /// <summary>Whether the note begins where the voice's note before it ended. A voice's
+            /// first note after a rest has no vertical before (ruling C203 first amendment, as the
+            /// search judges it).</summary>
+            private bool FollowsItsNoteBefore(int voice, int index) => index > 0 && Abuts(voice, index - 1, index);
+
             /// <summary>The pair context of the note against another voice's
             /// note sounding at its attack — the search's <c>PairContext</c>
             /// read from the score.</summary>
@@ -478,7 +483,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 var partner = Note(other, otherIndex);
                 // The partner's pitch at its last attack before this instant (its
                 // held note itself when it began earlier) and its next attack.
-                int? partnerPrev = partner.Start < note.Start ? partner.Pitch
+                int? partnerPrev = !FollowsItsNoteBefore(voice, index) ? null
+                    : partner.Start < note.Start ? partner.Pitch
                     : otherIndex > 0 ? Note(other, otherIndex - 1).Pitch : null;
                 // C115: the partner's pitch at this note's next onset (its end) — the
                 // held note itself where it sounds on past that, else its next note.
@@ -502,7 +508,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 var held = Note(holder, holderIndex);
                 var attack = Note(attacker, attackerIndex);
                 int? prevReference = null;
-                if (attackerIndex > 0)
+                if (FollowsItsNoteBefore(attacker, attackerIndex))
                 {
                     long prevAttack = Note(attacker, attackerIndex - 1).Start;
                     int sounding = SoundingIndex(holder, prevAttack);

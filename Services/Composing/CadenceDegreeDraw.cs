@@ -97,7 +97,7 @@ namespace Zylafaun.Services.Composing
         };
 
         // Gesualdo's, every mode alike, PROVISIONAL (ruling C204, 2026-12-24): the suspension
-        // cadences of 108 five-voice madrigals (lengths doubled, Lassus's tool TechMeasure): on
+        // cadences of 107 five-voice madrigals (lengths doubled, Lassus's tool TechMeasure): on
         // the final 27%, the fifth 14, the fourth 14, and on other degrees 45 (Lassus's five-voice
         // Masses 28, Palestrina's 12). The 45 are spread over the second, third, sixth and
         // seventh as Lassus's all-modes table spreads its own: the split was not counted, and

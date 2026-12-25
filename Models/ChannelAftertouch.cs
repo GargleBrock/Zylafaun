@@ -27,7 +27,9 @@ namespace Zylafaun.Models
     /// <summary>
     /// How one channel's aftertouch leaves the program over MIDI (D281 tenth amendment, his
     /// order 2026-12-19: "This should be done on a channel-by-channel basis. Not all channels
-    /// will necessarily play on the same synthesizer"). Held by
+    /// will necessarily play on the same synthesizer"). One is kept on this computer for the
+    /// instrument on each MIDI number (<see cref="Services.Midi.MidiInstrumentSettings"/>,
+    /// fifteenth amendment); a voice may have its own instead, held by
     /// <see cref="ChannelMetadata.Aftertouch"/> and set through
     /// <see cref="Composition.SetChannelAftertouch"/>. The soundfont engine does not read it.
     ///
@@ -39,7 +41,7 @@ namespace Zylafaun.Models
         /// <summary>The highest value the mod wheel has in MIDI.</summary>
         public const int ModWheelMaximum = 127;
 
-        /// <summary>What a channel has until the user sets otherwise: key pressure.</summary>
+        /// <summary>What a channel has when nothing is set for it or for its MIDI number: key pressure.</summary>
         public static readonly ChannelAftertouch Default = new(AftertouchMessage.KeyPressure);
 
         public ChannelAftertouch(AftertouchMessage message, int highestModWheelValue = ModWheelMaximum)
@@ -89,15 +91,16 @@ namespace Zylafaun.Models
         };
 
         /// <summary>
-        /// The setting a saved composition holds. A composition saved before the setting
-        /// existed holds neither value, and its channels have <see cref="Default"/>.
+        /// The setting a saved file holds; null when it names no message, as for a channel with
+        /// no setting of its own.
         /// </summary>
-        public static ChannelAftertouch FromSaved(string? messageName, int? highestModWheelValue)
+        public static ChannelAftertouch? FromSaved(string? messageName, int? highestModWheelValue)
         {
+            if (messageName == null) return null;
             var message = AftertouchMessage.KeyPressure;
             foreach (var candidate in new[] { AftertouchMessage.ModWheel, AftertouchMessage.Expression })
                 if (messageName == SavedNameOf(candidate)) message = candidate;
-            return new(message, highestModWheelValue ?? ModWheelMaximum);
+            return new ChannelAftertouch(message, highestModWheelValue ?? ModWheelMaximum);
         }
     }
 }

@@ -108,10 +108,15 @@ namespace Zylafaun.Services.Analysis.Context
             Notes.Where(n => n.Kind == NoteInContextKind.Suspension).Select(n => n.MidiNoteNum).Distinct().OrderBy(p => p).ToList();
 
         /// <summary>The pitches the Harmonic Flow Analysis window's Root Trace reads its root
-        /// from: the sounding pitches without the five incidental kinds, a sounding suspension
-        /// still among them. Lowest first.</summary>
+        /// from: the sounding pitches without the five incidental kinds, and (D598 sixth
+        /// amendment, as shipped) without a sounding suspension; with the Root Trace's switch
+        /// <c>RootTrace.SuspendedNoteIsLeftOut</c> off, a sounding suspension is among them, as
+        /// before 2026-12-25. Lowest first.</summary>
         public IReadOnlyList<int> RootTracePitches =>
-            Notes.Where(n => !n.SetAside || n.Kind == NoteInContextKind.Suspension).Select(n => n.MidiNoteNum).OrderBy(p => p).ToList();
+            Notes.Where(n => n.Kind == NoteInContextKind.Suspension
+                    ? !SonoritySequence.RootTrace.SuspendedNoteIsLeftOut
+                    : !n.SetAside)
+                .Select(n => n.MidiNoteNum).OrderBy(p => p).ToList();
     }
 
     /// <summary>A whole piece read once by the grammar; ask it for any moment.</summary>

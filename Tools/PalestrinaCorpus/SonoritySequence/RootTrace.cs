@@ -157,6 +157,10 @@ static class RootTrace
         /// <summary>Tones the grammar marked as ornaments only because they clash with
         /// another ornament, kept in the sonority (C82 fourth amendment).</summary>
         public int KeptFrameNotes;
+        /// <summary>D598 sixth amendment: the suspended notes left out while their dissonance
+        /// lasts, and for how many ticks in all.</summary>
+        public int SuspendedNotesLeftOut;
+        public long SuspendedTicksLeftOut;
     }
 
     internal sealed record Step(int Fold, int Reg, int BassMove, string FromPos, string ToPos,
@@ -318,7 +322,14 @@ static class RootTrace
         var kept = KeepFrameTones(mov, suppress);
         UncountKept(diss, kept, removedByKind);
         reduced.KeptFrameNotes += kept.Count;
-        var slicesRed = SonorityAnalyzer.BuildSlices(mov, suppress);
+        // D598 sixth amendment: a suspended note is left out while its dissonance lasts.
+        var leftOut = SuspendedNoteIsLeftOut ? SuspendedStretches(mov, diss, suppress) : null;
+        if (leftOut is not null)
+        {
+            reduced.SuspendedNotesLeftOut += leftOut.Count;
+            reduced.SuspendedTicksLeftOut += leftOut.Values.Sum(l => l.Sum(x => x.To - x.From));
+        }
+        var slicesRed = SonorityAnalyzer.BuildSlices(mov, suppress, leftOut);
         reduced.RemovedNotes += suppress.Count;
 
         Process(mov, slicesRed, aticks, pauseStarts, reduced, withHindemith: true, suppress);
@@ -341,6 +352,61 @@ static class RootTrace
     // is kept. Session's choice: a tone that never sounds against any frame tone (every
     // other voice silent or marked too) stays removed, as before — there is nothing to
     // judge it against.
+
+    // ── the suspended note, left out while its dissonance lasts (D598 sixth amendment) ──
+    // His ruling 2026-12-25, "Root Trace: the window and the corpus tables together", after
+    // D598's third amendment had ruled the same for the Chord at the cursor window. A
+    // suspension (the grammar's held dissonance that then steps down) is not a tone of the
+    // sonority it is held against: over the stretch the grammar finds it dissonant, and at
+    // each moment of it where the note clashes with a FRAME tone (a tone not set aside as
+    // an ornament; the test of KeepFrameTones), the note is left out of the slice. Before
+    // the stretch (its preparation) and after it (the note it steps down to) nothing is
+    // left out. This is the reading SonorityInContext gives the Chord at the cursor window,
+    // moment for moment. The corpus and any piece measured in the program go through this
+    // one method, so the shipped tables and the window's readings change together.
+
+    /// <summary>D598 sixth amendment: true (as shipped) leaves a suspended note out of the
+    /// sonority while its dissonance lasts; false counts it, as C82 read until 2026-12-25.
+    /// A switch in the code, not on screen. The shipped tables are those of the reading
+    /// that is switched on (<see cref="HarmonicCogency.ShippedTables"/>).</summary>
+    public static bool SuspendedNoteIsLeftOut = true;
+
+    /// <summary>For each suspended note, the stretches in ticks over which it is left out.</summary>
+    internal static Dictionary<(int Voice, int Note), List<(long From, long To)>> SuspendedStretches(
+        Movement mov, List<DissonanceEvent> diss, HashSet<(int, int)> suppress)
+    {
+        var leftOut = new Dictionary<(int, int), List<(long From, long To)>>();
+        List<long>? bl = null;
+        foreach (var e in diss)
+        {
+            if (e.Kind != "suspension" || e.VoiceIndex < 0 || e.NoteIndex < 0) continue;
+            if (suppress.Contains((e.VoiceIndex, e.NoteIndex))) continue;
+            if (bl is null)
+            {
+                var bounds = new SortedSet<long>();
+                foreach (var v in mov.Voices) foreach (var n in v.Notes) { bounds.Add(n.OnTick); bounds.Add(n.OffTick); }
+                bl = bounds.ToList();
+            }
+            long end = e.Tick + e.DurTicks;
+            int bi = bl.BinarySearch(e.Tick);
+            if (bi < 0) bi = ~bi;
+            long at = e.Tick;
+            while (at < end)
+            {
+                while (bi < bl.Count && bl[bi] <= at) bi++;
+                long next = bi < bl.Count ? Math.Min(bl[bi], end) : end;
+                if (ClashesWithFrame(mov, e.VoiceIndex, e.Pitch, at, suppress) == true)
+                {
+                    if (!leftOut.TryGetValue((e.VoiceIndex, e.NoteIndex), out var list))
+                        leftOut[(e.VoiceIndex, e.NoteIndex)] = list = new List<(long, long)>();
+                    if (list.Count > 0 && list[^1].To == at) list[^1] = (list[^1].From, next);
+                    else list.Add((at, next));
+                }
+                at = next;
+            }
+        }
+        return leftOut;
+    }
 
     /// <summary>Removes from <paramref name="suppress"/>, and returns, every marked tone
     /// that clashes with no frame tone over its whole length.</summary>

@@ -111,7 +111,7 @@ public sealed class StyleLibraryTests : IDisposable
         var weight = (ByLengthPitchTogetherWritingSettings)StyleValueTree.With(shipped, "NoteLengthWeightsByPlace/1/4/Weight", 170);
         Assert.Equal(170, weight.NoteLengthWeightsByPlace[0][3].Weight);
         Assert.Equal(shipped.NoteLengthWeightsByPlace[0][3].Crotchets, weight.NoteLengthWeightsByPlace[0][3].Crotchets);
-        Assert.Equal(166.0, shipped.NoteLengthWeightsByPlace[0][3].Weight);
+        Assert.Equal(700.0, shipped.NoteLengthWeightsByPlace[0][3].Weight);
 
         var factor = (ByLengthPitchTogetherWritingSettings)StyleValueTree.With(shipped, "NoteLengthFactorsByVoice/2/3", 0.33);
         Assert.Equal(0.33, factor.NoteLengthFactorsByVoice[1][2]);

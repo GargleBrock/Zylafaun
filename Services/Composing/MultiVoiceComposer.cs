@@ -463,6 +463,13 @@ namespace Zylafaun.Services.Composing
                 // standing material heard and judged by every written voice, and it is the
                 // piece's cantus. The scaffold stays the silent clock and the plans' source.
                 IReadOnlyList<VoiceEvent>? soundingChant = composedCantus ? ByLengthPitchTogetherWriting.SoundingChant : null;
+                // Ruling C203 first amendment (2026-12-25): around a melody that stands in the score the
+                // statements stay where they are planned, with the rests planned before. Measured over
+                // the tests' spans, 64 seeds each: with the statements moved as many are written over
+                // a melody alone, fewer where a second staff sounds too.
+                var pointsStyle = imitationProfile ?? Generators.Counterpoint.PalestrinaCorpusProfiles.Imitation;
+                if (soundingChant is not null)
+                    pointsStyle = pointsStyle with { StatementsMovedToAnotherPitch = false, StatementsAfterARestShare = 0 };
                 // Ruling C120: set below where the voices take their parts'
                 // compasses around the given chant — the side rule lifted there.
                 bool cantusSideFree = false;
@@ -491,6 +498,12 @@ namespace Zylafaun.Services.Composing
                 Generators.Counterpoint.Form.FormPlan? intentFormPlan = null;
                 // Ruling C109: the form's grouping of phrases into points.
                 Generators.Counterpoint.Imitation.ImitationPointLayout? pointLayout = null;
+                // D508 eleventh amendment: the Cantus before the plan's line takes its place, for
+                // the tree: each section records the phrase its subject was taken from.
+                // (C164: a Cantus heard at a fraction of its lengths has its rests at that fraction.)
+                var subjectSource = new SubjectSourceLine(cfEvents,
+                    (long)ChrononTime.CHRONONS_PER_QUARTER_NOTE / ByLengthPitchTogetherWriting.WrittenVoicesLengthenedBy,
+                    ChantLedPlanBuilder.SecondPartFrom);
                 if (composedCantus)
                 {
                     var sourceTuples = cfPhraseSpans.Select(p => (p.Start, p.End)).ToList();
@@ -1122,7 +1135,7 @@ namespace Zylafaun.Services.Composing
                             var imi = Generators.Counterpoint.Imitation.ImitationPlanner.Plan(
                                 c, ph, fitSlots, mode, fitSettings.Imitation, baseSeed,
                                 cantusSounds: fitSounds, cantusVoice: fitRole,
-                                cadencePlans: cad, pointLayout: fitLayout, cantusSideFree: cantusSideFree, style: imitationProfile);
+                                cadencePlans: cad, pointLayout: fitLayout, cantusSideFree: cantusSideFree, style: pointsStyle);
                             var rel = Generators.Counterpoint.Imitation.InteriorCadenceRelease.Release(
                                 cad, imi, c, ph, fitLayout, fitSlots.Count, out _, out _);
                             return (rel, imi);
@@ -1434,7 +1447,7 @@ namespace Zylafaun.Services.Composing
                             // must avoid the previous cadence plan's roles.
                             cadencePlans: cadencePlans,
                             pointLayout: pointLayout, cantusSideFree: cantusSideFree,
-                            style: imitationProfile,
+                            style: pointsStyle,
                             statementsRunPastTheCadence: ownLayout is not null)
                         : null;
                     // Ruling C169 first amendment (2026-12-05, his "the use of blocks should be
@@ -1488,7 +1501,7 @@ namespace Zylafaun.Services.Composing
                                     var imi = Generators.Counterpoint.Imitation.ImitationPlanner.Plan(
                                         c, ph, probeSlots, mode, probeSettings.Imitation, drawSeed,
                                         cantusSounds: probeSounds, cantusVoice: probeRole,
-                                        cadencePlans: cad, pointLayout: probeLayout, cantusSideFree: cantusSideFree, style: imitationProfile);
+                                        cadencePlans: cad, pointLayout: probeLayout, cantusSideFree: cantusSideFree, style: pointsStyle);
                                     var rel = Generators.Counterpoint.Imitation.InteriorCadenceRelease.Release(
                                         cad, imi, c, ph, probeLayout, probeSlots.Count, out _, out _);
                                     return (rel, imi);
@@ -1637,6 +1650,11 @@ namespace Zylafaun.Services.Composing
                                     + ".");
                         }
                     }
+                    // C203 first amendment: a voice that only fills a cadence's chord and rests
+                    // there before its next statement has no part in it.
+                    if (cadencePlans is { Count: > 0 } && imitationPlans is { Count: > 0 })
+                        cadencePlans = Generators.Counterpoint.Imitation.ImitationPlanner
+                            .WithoutThePartsOfRestingVoices(cadencePlans, imitationPlans);
                     // Ruling C72: an eliding voice RE-STRIKES its own close —
                     // its cadence plan's closing note opens (SingleNote →
                     // TwoNotes, the closing pin staying on the first minim)
@@ -1711,6 +1729,11 @@ namespace Zylafaun.Services.Composing
                         ProbeSeamOptions
                             // Rulings C156 and C202: the evasions and the rests are the style's.
                             ?? Generators.Counterpoint.Texture.SeamPlannerOptions.Of(textureProfile, cadenceProfile));
+                    if (composedCantus)
+                        seamOptions = seamOptions with
+                        {
+                            RestsStandBeforeStatementsShare = pointsStyle.StatementsAfterARestShare,
+                        };
                     var seamPlans = realization is not null && !seamPlansDropped
                         ? Generators.Counterpoint.Texture.SeamPlanner.Plan(
                             workingCf, phraseTuples, freeSlots,
@@ -2010,7 +2033,11 @@ namespace Zylafaun.Services.Composing
                             cadencePlans, imitationPlans, seamPlans, suspensionFigures, chordalBlocks, userOwned,
                             entryRestShare, drawSeed,
                             ByLengthPitchTogetherWriting.InForce?.LeadingEntryBeginsAtBarMiddleShare ?? 0.0,
-                            entriesBeforeTheArrival, restAfterTheArrivalShare);
+                            entriesBeforeTheArrival, restAfterTheArrivalShare,
+                            composedCantus && pointsStyle.StatementsAfterARestShare > 0
+                                ? (source, slot, bar) => Generators.Counterpoint.Imitation.ImitationPlanner.StatementFromTheMiddleOf(
+                                    bar, slot, source, freeSlots[slot].Window)
+                                : null);
                         if (entryRests.Rests.Count > 0)
                             cadencePlansWithRests = cadencePlans.Concat(entryRests.Rests).ToList();
                         if (entryRests.ImitationPlans is { } movedEntries)
@@ -2582,8 +2609,13 @@ namespace Zylafaun.Services.Composing
                         }
                         if (seedIncrements < incrementLimit)
                         {
-                            int keepBefore = Math.Clamp(labouredIn - ProbeSeedIncrementBackPhrases, 0, phraseTuples.Count - 1);
-                            if (keepBefore > keptBeforePhrase && dead.KeptVoices is { } stood)
+                            // Ruling C203 first amendment: a search that goes back by itself has tried
+                            // every way on from there; the music is kept from a phrase further back
+                            // at each increment.
+                            bool wentBack = composedCantus && pointsStyle.StatementsMovedToAnotherPitch && imitationPlans is { Count: > 0 };
+                            int keepBefore = Math.Clamp(labouredIn - ProbeSeedIncrementBackPhrases - (wentBack ? 1 + seedIncrements : 0), 0, phraseTuples.Count - 1);
+                            if (wentBack && keepBefore == 0) { incrementKept = null; keptBeforePhrase = -1; }
+                            else if ((keepBefore > keptBeforePhrase || wentBack) && dead.KeptVoices is { } stood)
                             {
                                 long boundary = (long)phraseTuples[keepBefore].Start;
                                 int firstAfter = 0;
@@ -2778,28 +2810,74 @@ namespace Zylafaun.Services.Composing
                         mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray(),
                         ByLengthPitchTogetherWriting.HalvedSectionShare, baseSeed,
                         checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE), checked((long)endBeforeHalving));
-                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (quaverShares.Any || halvedSections.Count > 0)
+                var chromaticShares = ByLengthPitchTogetherWriting.ChromaticShares is { Any: true } chromatic ? chromatic : null;
+                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (quaverShares.Any || halvedSections.Count > 0 || chromaticShares is not null)
                     && continueAfterChange is null)
                 {
+                    long whole = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
+                    var pieceSections = phraseTuples.Select(p => ((long)p.Start, (long)p.End)).ToList();
                     var alsoSounding = new List<IReadOnlyList<VoiceEvent>>();
                     if (soundingChant is not null) alsoSounding.Add(soundingChant);
                     else if (!composedCantus) alsoSounding.Add(workingCf);
                     if (drone is not null) alsoSounding.Add(drone.Events);
                     if (standingMaterial is not null) alsoSounding.AddRange(standingMaterial.Select(s => s.Events));
-                    var (divided, tally) = Generators.Counterpoint.Figures.QuaverWriting.Write(
-                        success.Voices.Select(v => v.Events).ToList(), alsoSounding,
-                        mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray(),
-                        quaverShares, baseSeed, checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE),
-                        phraseTuples.Select(p => ((long)p.Start, (long)p.End)).ToList(),
-                        halvedSections, ByLengthPitchTogetherWriting.SemiquaverShare);
-                    if (tally.Groups > 0)
+                    var modePitches = mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray();
+                    IReadOnlyList<IReadOnlyList<VoiceEvent>> composedLines = success.Voices.Select(v => v.Events).ToList();
+                    ProbeBeforeQuavers?.Invoke(composedLines, alsoSounding, modePitches, pieceSections, halvedSections, baseSeed);
+
+                    // Ruling C204 ninth amendment (2026-12-25): first of all the chromatic successions of
+                    // triads (Gesualdo's; none in every other style). The notes altered are left alone by
+                    // the quick notes written after them, as every note outside the mode is.
+                    if (chromaticShares is not null)
                     {
-                        success = success with { Voices = success.Voices.Select((v, i) => v with { Events = divided[i] }).ToList() };
-                        TraceLogger.LogInspectorEvent("CounterpointAgents",
-                            $"Quavers written into {tally.QuickSections} of the piece's {tally.Sections} section(s): {tally.One} single quaver(s), {tally.Two} group(s) of two, "
-                            + $"{tally.Four} group(s) of four, {tally.Repeated} crotchet(s) sung as two quavers on one pitch.");
+                        var (withChromatic, triads) = Generators.Counterpoint.Figures.ChromaticTriadWriting.Write(
+                            composedLines, alsoSounding, modePitches, chromaticShares, baseSeed, whole, halvedSections);
+                        if (triads.Count > 0)
+                        {
+                            composedLines = withChromatic;
+                            success = success with { Voices = success.Voices.Select((v, i) => v with { Events = withChromatic[i] }).ToList() };
+                            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                $"{triads.Count} triad(s) altered outside the mode, {triads.Sum(t => t.NotesAltered)} note(s), for chromatic successions of triads.");
+                        }
+                        ProbeChromaticTriads?.Invoke(triads);
                     }
-                    ProbeQuavers?.Invoke(tally);
+
+                    // Ruling C204 fourth amendment (2026-12-25): then the runs of three and more quick
+                    // notes, in the style's own shapes and answered by other voices (Gesualdo's; none
+                    // in every other style). They leave the smaller groups their places.
+                    List<Generators.Counterpoint.Figures.WrittenRun>? runs = null;
+                    if (ByLengthPitchTogetherWriting.QuaverRunShares is { Any: true } runShares)
+                    {
+                        (var withRuns, runs) = Generators.Counterpoint.Figures.QuaverRunWriting.Write(composedLines, alsoSounding, modePitches,
+                            runShares, baseSeed, Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(
+                                pieceSections, halvedSections, quaverShares.QuickSections, baseSeed, whole),
+                            Generators.Counterpoint.Figures.HalvedSections.Mapped(composedLines.SelectMany(l => l).Max(e => e.StartChronons + e.LengthChronons), halvedSections)
+                                / (whole / 4.0));
+                        composedLines = withRuns;
+                        if (runs.Count > 0)
+                        {
+                            success = success with { Voices = success.Voices.Select((v, i) => v with { Events = withRuns[i] }).ToList() };
+                            var passings = runs.GroupBy(r => r.Passing).ToList();
+                            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                $"{runs.Count} run(s) of quick notes written, {passings.Count(p => p.Count() == 1)} of them single, the others "
+                                + $"{passings.Count(p => p.Count() > 1)} shape(s) that pass from voice to voice.");
+                        }
+                    }
+                    ProbeQuaverRuns?.Invoke(runs ?? new());
+                    if (quaverShares.Any || halvedSections.Count > 0)
+                    {
+                        var (divided, tally) = Generators.Counterpoint.Figures.QuaverWriting.Write(
+                            composedLines, alsoSounding, modePitches, quaverShares, baseSeed, whole, pieceSections,
+                            halvedSections, ByLengthPitchTogetherWriting.SemiquaverShare, runs);
+                        if (tally.Groups > 0)
+                        {
+                            success = success with { Voices = success.Voices.Select((v, i) => v with { Events = divided[i] }).ToList() };
+                            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                $"Quavers written into {tally.QuickSections} of the piece's {tally.Sections} section(s): {tally.One} single quaver(s), {tally.Two} group(s) of two, "
+                                + $"{tally.Four} group(s) of four, {tally.Repeated} crotchet(s) sung as two quavers on one pitch.");
+                        }
+                        ProbeQuavers?.Invoke(tally);
+                    }
                 }
 
                 // Ruling C200 (2026-12-23): the closing passage sung again, at the style's share
@@ -2960,11 +3038,16 @@ namespace Zylafaun.Services.Composing
                     }
                     if (cantusVoiceComposed is not null && soundingChant is null)
                         slotOfVoice[VoiceBranchNames.FreeVoiceInTheCantusPlace] = planSlot;
+                    // Ruling C203 first amendment: the statements on the pitches they were sung on.
+                    recordedImitation = Generators.Counterpoint.Imitation.ImitationPlanner.AsSung(recordedImitation, success.ImitationPlans);
                     GenerationRecordWriter.Record(jointTree,
                         phraseTuples.Select(p => ((ulong)p.Start, (ulong)p.End)).ToList(),
                         workingCf, recordedImitation, recordedCadences, slotOfVoice,
                         givenStatesSubjectFirst: !composedCantus
-                            || Generators.Counterpoint.Imitation.ImitationPlanner.ProbeChantIsAnEntry);
+                            || Generators.Counterpoint.Imitation.ImitationPlanner.ProbeChantIsAnEntry,
+                        // Without a plan the sections are the Cantus's own phrases, its notes as
+                        // they stand now (a tone may have been changed at a dead end).
+                        source: intentFormPlan is null ? subjectSource with { Notes = workingCf } : subjectSource with { Plan = intentFormPlan });
                     ProbeImitationRecorded?.Invoke(recordedImitation, workingCf, slotOfVoice);
                     // D508 tenth amendment: what the voices share on the Cantus; D597 first
                     // amendment: each voice's range and place there too, in the voice's record.
@@ -3680,6 +3763,15 @@ namespace Zylafaun.Services.Composing
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.ChromaticTurnPlanner.Tally>? ProbeChromaticTurns;
         /// <summary>Ruling C204 second amendment: what the quaver writing wrote into the piece, for a probe.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Figures.QuaverTally>? ProbeQuavers;
+        /// <summary>C204 ninth amendment: the triads altered for chromatic successions.</summary>
+        [ThreadStatic] internal static Action<List<Generators.Counterpoint.Figures.AlteredTriad>>? ProbeChromaticTriads;
+        /// <summary>C204 fourth amendment: the runs of quick notes written into the piece.</summary>
+        [ThreadStatic] internal static Action<List<Generators.Counterpoint.Figures.WrittenRun>>? ProbeQuaverRuns;
+        /// <summary>C204 fourth amendment: the finished piece as it stands before any quaver is written:
+        /// the voices, the lines that sound with them, the mode, the sections, the sections to be
+        /// sung at half the note values, the seed. A probe keeps it to write the quavers again.</summary>
+        [ThreadStatic] internal static Action<IReadOnlyList<IReadOnlyList<VoiceEvent>>, IReadOnlyList<IReadOnlyList<VoiceEvent>>, IReadOnlyCollection<int>,
+            IReadOnlyList<(long Start, long End)>, IReadOnlyList<(long Start, long End)>, long>? ProbeBeforeQuavers;
         /// <summary>Ruling C204 third amendment: how many sections of the piece are sung at half the note values, for a probe.</summary>
         [ThreadStatic] internal static Action<int>? ProbeHalvedSections;
         /// <summary>Test tap (ruling C188): what the cadence-formula pass made of the plans of
