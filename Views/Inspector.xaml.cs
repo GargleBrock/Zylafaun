@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Zylafaun.Models;
 using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Infrastructure;
 using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 
 namespace Zylafaun.Views
@@ -20,6 +21,7 @@ namespace Zylafaun.Views
         {
             InitializeComponent();
             LoadAnnotationStorageSetting();
+            LoadSpeededUpCodeSetting();
             // The heading filter starts at ALL — every line shown. Assigning
             // SelectedItem programmatically does not raise SelectedItemChanged
             // (the DropList contract), so this cannot re-enter the rebuild.
@@ -27,6 +29,8 @@ namespace Zylafaun.Views
             HeadingFilter.SelectedItem = AllHeadings;
             HeadingFilter.SelectedItemChanged += HeadingFilter_SelectedItemChanged;
             AddEntry(GeneralHeading, "Application started...");
+            if (SpeededUpCode.CanBeSwitched && SpeededUpCode.InUse)
+                AppendCategorized("SpeededUpCode", "In use.");
         }
 
         // ── Counterpoint engine test routines ────────────────────────────────
@@ -359,6 +363,56 @@ namespace Zylafaun.Views
             {
                 TraceLogger.LogInspectorEvent(
                     "Annotation", $"Could not save the derived-tag storage setting: {ex.Message}");
+            }
+        }
+
+        // ── Speeded-up code (ruling D600) ────────────────────────────────────
+        // The switch only saves the setting. The program reads it at its next start
+        // (App.OnStartup, SpeededUpCode.StartAgainIfNeeded).
+
+        private bool _suppressSpeededUpCodeWrite;
+
+        /// <summary>
+        /// Puts the switch in the state the saved setting names. A released build is always
+        /// optimized, so there the switch is not shown.
+        /// </summary>
+        private void LoadSpeededUpCodeSetting()
+        {
+            if (!SpeededUpCode.CanBeSwitched)
+            {
+                ProgramSpeedArea.Visibility = Visibility.Collapsed;
+                return;
+            }
+            _suppressSpeededUpCodeWrite = true;
+            try
+            {
+                SpeededUpCodeToggle.IsChecked =
+                    new Services.Settings.SharedSettingsStore().Load().SpeededUpCode;
+            }
+            finally
+            {
+                _suppressSpeededUpCodeWrite = false;
+            }
+        }
+
+        private void SpeededUpCodeToggle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppressSpeededUpCodeWrite) return;
+
+            bool on = SpeededUpCodeToggle.IsChecked == true;
+            try
+            {
+                var settingsStore = new Services.Settings.SharedSettingsStore();
+                var settings = settingsStore.Load();
+                settings.SpeededUpCode = on;
+                settingsStore.Save(settings);
+                TraceLogger.LogInspectorEvent(
+                    "SpeededUpCode", $"{(on ? "On" : "Off")} from the next start of Zylafaun.");
+            }
+            catch (Exception ex)
+            {
+                TraceLogger.LogInspectorEvent(
+                    "SpeededUpCode", $"The setting could not be saved: {ex.Message}");
             }
         }
 

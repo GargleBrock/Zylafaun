@@ -39,6 +39,14 @@ public class GesualdoStyleTests
             [all + "LongestSectionMeasures"] = 9,
             [all + "FullStopAtSectionEndShare"] = 0.8,
             [all + "ChromaticTurnAtFullStopShare"] = 0.6,
+            [all + "QuickSectionShare"] = 0.75,
+            [all + "OneQuaverShare"] = 0.6,
+            [all + "TwoQuaversShare"] = 1,
+            [all + "FourQuaversShare"] = 0.6,
+            [all + "RepeatedQuaverShare"] = 0.25,
+            [all + "DissonantQuaverShare"] = 0.15,
+            [all + "HalvedSectionShare"] = 1,
+            [all + "SemiquaverShare"] = 0.5,
             [all + "SeamRestRate"] = 0.6,
             [all + "VoiceCrossingPrice"] = 300,
             [all + "MinorTriadPrice"] = 500,
@@ -236,6 +244,153 @@ public class GesualdoStyleTests
                 Assert.Empty(gesualdo.PalestrinasRead);
                 _output.WriteLine($"{technique}, seed {seed}: Gesualdo read " + string.Join(", ", gesualdo.PalestrinasRead));
             }
+        }
+        finally
+        {
+            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
+            CounterpointPlanSettings.Current = planBefore;
+        }
+    }
+
+    /// <summary>Ruling C204 second amendment: QUAVERS. A Gesualdo piece in D Dorian (seed 1) has quavers
+    /// written into it, more than one note in forty; every quaver stands on a quaver's place and the
+    /// voices have no gap and no overlap that the piece without quavers does not have. With "Quick
+    /// section share" at 0 the piece has none, and its notes are those of the piece with quavers
+    /// before they were written: the composing is not changed by them. A Lassus piece has only the
+    /// quavers of ruling C200, at cadences.</summary>
+    [Fact]
+    public void AGesualdoPieceHasQuavers_AndNotWhereTheValueIsZero()
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        const string share = "ByLengthPitchTogether/AllModes/QuickSectionShare";
+        long quaver = Crotchet / 2;
+        (bool Written, int Groups, List<List<VoiceEvent>> Voices) Compose(string style)
+        {
+            int groups = -1;
+            MultiVoiceComposer.ProbeQuavers = q => groups = q.Groups;
+            try
+            {
+                var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                    Agent(style, WritingTechnique.ByLengthPitchTogether), 1, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
+                    Commissioner: new GregorianCantusFirmusCommissioner(),
+                    TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
+                var voices = result is { Success: true, Piece: { } piece }
+                    ? piece.Voices.Select(v => v.Events.OrderBy(e => e.StartChronons).ToList()).ToList() : new List<List<VoiceEvent>>();
+                return (result.Success, groups, voices);
+            }
+            finally
+            {
+                MultiVoiceComposer.ProbeQuavers = null;
+            }
+        }
+        try
+        {
+            // No section at half the note values (ruling C204 third amendment): the quavers alone.
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/HalvedSectionShare", 0.0));
+            var gesualdo = Compose(StyleLibrary.Gesualdo);
+            Assert.True(gesualdo.Written);
+            Assert.True(gesualdo.Groups >= 8, $"only {gesualdo.Groups} group(s) of quavers were written");
+            var all = gesualdo.Voices.SelectMany(v => v).ToList();
+            int quavers = all.Count(e => e.LengthChronons == quaver);
+            Assert.True(quavers * 40 > all.Count, $"{quavers} quavers of {all.Count} notes");
+            Assert.All(all, e => Assert.True(e.LengthChronons >= quaver && e.StartChronons % quaver == 0));
+            _output.WriteLine($"{gesualdo.Groups} groups of quavers; {quavers} quavers of {all.Count} notes");
+
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, share, 0.0));
+            var without = Compose(StyleLibrary.Gesualdo);
+            Assert.True(without.Written);
+            Assert.Equal(-1, without.Groups);   // the writing is not called
+            // Only the quavers of ruling C200, two at a cadence's resolution.
+            Assert.True(without.Voices.SelectMany(v => v).Count(e => e.LengthChronons == quaver) <= 8);
+            // The piece with quavers holds every note of the piece without, at its place and pitch.
+            for (int v = 0; v < without.Voices.Count; v++)
+                foreach (var e in without.Voices[v])
+                    Assert.Contains(gesualdo.Voices[v], w => w.StartChronons == e.StartChronons && w.Pitch == e.Pitch);
+            // And no voice has a gap or an overlap the piece without quavers does not have.
+            for (int v = 0; v < without.Voices.Count; v++)
+            {
+                long Sung(List<VoiceEvent> line) => line.Sum(e => e.LengthChronons);
+                Assert.Equal(Sung(without.Voices[v]), Sung(gesualdo.Voices[v]));
+                for (int i = 0; i + 1 < gesualdo.Voices[v].Count; i++)
+                    Assert.True(gesualdo.Voices[v][i].StartChronons + gesualdo.Voices[v][i].LengthChronons <= gesualdo.Voices[v][i + 1].StartChronons);
+            }
+
+            var lassus = Compose(StyleLibrary.Lassus);
+            Assert.True(lassus.Written);
+            Assert.Equal(-1, lassus.Groups);
+        }
+        finally
+        {
+            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
+            CounterpointPlanSettings.Current = planBefore;
+        }
+    }
+
+    /// <summary>Ruling C204 third amendment: SECTIONS AT HALF THE NOTE VALUES. A Gesualdo piece in D
+    /// Dorian (seed 1), with no quavers written so that the halving stands alone: some of its sections
+    /// are halved, and it is then the piece composed without halving, note for note in every voice, with
+    /// each note no later, no longer and no less than half as long; it is shorter, and it has quavers
+    /// where the other has crotchets. A Lassus piece has no halved section.</summary>
+    [Fact]
+    public void AGesualdoPieceHasSectionsAtHalfTheNoteValues_TheSameNotesHalfAsLong()
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        const string all = "ByLengthPitchTogether/AllModes/";
+        long quaver = Crotchet / 2;
+        (bool Written, int Halved, List<List<VoiceEvent>> Voices) Compose(string style)
+        {
+            int halved = -1;
+            MultiVoiceComposer.ProbeHalvedSections = h => halved = h;
+            try
+            {
+                var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                    Agent(style, WritingTechnique.ByLengthPitchTogether), 1, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
+                    Commissioner: new GregorianCantusFirmusCommissioner(),
+                    TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
+                var voices = result is { Success: true, Piece: { } piece }
+                    ? piece.Voices.Select(v => v.Events.OrderBy(e => e.StartChronons).ToList()).ToList() : new List<List<VoiceEvent>>();
+                return (result.Success, halved, voices);
+            }
+            finally
+            {
+                MultiVoiceComposer.ProbeHalvedSections = null;
+            }
+        }
+        try
+        {
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "QuickSectionShare", 0.0));
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "SemiquaverShare", 0.0));
+            var halved = Compose(StyleLibrary.Gesualdo);
+            Assert.True(halved.Written);
+            Assert.True(halved.Halved >= 3, $"only {halved.Halved} section(s) were halved");
+
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "HalvedSectionShare", 0.0));
+            var plain = Compose(StyleLibrary.Gesualdo);
+            Assert.True(plain.Written);
+            Assert.Equal(0, plain.Halved);
+
+            Assert.Equal(plain.Voices.Count, halved.Voices.Count);
+            long End(List<List<VoiceEvent>> voices) => voices.SelectMany(v => v).Max(e => e.StartChronons + e.LengthChronons);
+            Assert.True(End(halved.Voices) < End(plain.Voices));
+            Assert.Equal(0, End(halved.Voices) % (4 * Crotchet));   // whole measures still
+            for (int v = 0; v < plain.Voices.Count; v++)
+            {
+                Assert.Equal(plain.Voices[v].Select(e => e.Pitch), halved.Voices[v].Select(e => e.Pitch));
+                for (int i = 0; i < plain.Voices[v].Count; i++)
+                {
+                    VoiceEvent was = plain.Voices[v][i], now = halved.Voices[v][i];
+                    Assert.True(now.StartChronons <= was.StartChronons);
+                    Assert.True(now.LengthChronons <= was.LengthChronons && 2 * now.LengthChronons >= was.LengthChronons);
+                }
+            }
+            int Quavers(List<List<VoiceEvent>> voices) => voices.SelectMany(v => v).Count(e => e.LengthChronons == quaver);
+            Assert.True(Quavers(halved.Voices) > Quavers(plain.Voices) + 20);
+            _output.WriteLine($"{halved.Halved} sections halved; {End(plain.Voices) / (4 * Crotchet)} measures become {End(halved.Voices) / (4 * Crotchet)}; "
+                + $"{Quavers(halved.Voices)} quavers ({Quavers(plain.Voices)} as composed)");
+
+            var lassus = Compose(StyleLibrary.Lassus);
+            Assert.True(lassus.Written);
+            Assert.Equal(0, lassus.Halved);
         }
         finally
         {

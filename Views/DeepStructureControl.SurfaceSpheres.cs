@@ -147,7 +147,7 @@ namespace Zylafaun.Views
                     mesh.TriangleIndices.Add(a + 1); mesh.TriangleIndices.Add(b + 1); mesh.TriangleIndices.Add(b);
                 }
             }
-            var material = new DiffuseMaterial(new SolidColorBrush(color));
+            var material = ShapeMaterial(color);
             return new GeometryModel3D(mesh, material) { BackMaterial = material };
         }
 

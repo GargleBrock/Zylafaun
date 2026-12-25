@@ -2760,6 +2760,48 @@ namespace Zylafaun.Services.Composing
                     }
                 }
 
+                // Ruling C204 second amendment (2026-12-24): quavers written into the finished
+                // piece at the technique's shares (Gesualdo's; 0 in every other style). Not after
+                // a change of the user's: the music then stands as the user left it.
+                //
+                // Ruling C204 third amendment (2026-12-24): first the sections that will be sung at
+                // half the note values are chosen (Gesualdo's; none in every other style); the
+                // halving itself comes last, below, when the piece has its last note. Only a
+                // whole piece composed at one go from its own plan, every voice composed.
+                var halvedSections = new List<(long Start, long End)>();
+                if (ByLengthPitchTogetherWriting.HalvedSectionShare > 0 && continueAfterChange is null
+                    && freeFabricTotal is ulong endBeforeHalving && soundingChant is null && composedCantus && drone is null
+                    && standingMaterial is null && success.WrittenUntilGivenIndex < 0)
+                    halvedSections = Generators.Counterpoint.Figures.HalvedSections.Choose(
+                        success.Voices.Select(v => v.Events).ToList(),
+                        phraseTuples.Select(p => ((long)p.Start, (long)p.End)).ToList(),
+                        mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray(),
+                        ByLengthPitchTogetherWriting.HalvedSectionShare, baseSeed,
+                        checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE), checked((long)endBeforeHalving));
+                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (quaverShares.Any || halvedSections.Count > 0)
+                    && continueAfterChange is null)
+                {
+                    var alsoSounding = new List<IReadOnlyList<VoiceEvent>>();
+                    if (soundingChant is not null) alsoSounding.Add(soundingChant);
+                    else if (!composedCantus) alsoSounding.Add(workingCf);
+                    if (drone is not null) alsoSounding.Add(drone.Events);
+                    if (standingMaterial is not null) alsoSounding.AddRange(standingMaterial.Select(s => s.Events));
+                    var (divided, tally) = Generators.Counterpoint.Figures.QuaverWriting.Write(
+                        success.Voices.Select(v => v.Events).ToList(), alsoSounding,
+                        mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray(),
+                        quaverShares, baseSeed, checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE),
+                        phraseTuples.Select(p => ((long)p.Start, (long)p.End)).ToList(),
+                        halvedSections, ByLengthPitchTogetherWriting.SemiquaverShare);
+                    if (tally.Groups > 0)
+                    {
+                        success = success with { Voices = success.Voices.Select((v, i) => v with { Events = divided[i] }).ToList() };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"Quavers written into {tally.QuickSections} of the piece's {tally.Sections} section(s): {tally.One} single quaver(s), {tally.Two} group(s) of two, "
+                            + $"{tally.Four} group(s) of four, {tally.Repeated} crotchet(s) sung as two quavers on one pitch.");
+                    }
+                    ProbeQuavers?.Invoke(tally);
+                }
+
                 // Ruling C200 (2026-12-23): the closing passage sung again, at the style's share
                 // (Lassus's; 0 in every other style). Only a whole piece composed at one go from
                 // its own plan: over a span of a score the length is the user's, and after a
@@ -2837,6 +2879,31 @@ namespace Zylafaun.Services.Composing
                         TraceLogger.LogInspectorEvent("CounterpointAgents",
                             "The piece was to go on after its last cadence with one voice keeping the final, and no extension fits its last sonority; it ends as composed.");
                 }
+
+                // Ruling C204 third amendment (2026-12-24): the chosen sections are sung at half the
+                // note values. Every time of the piece is mapped: the voices, the given melody's
+                // notes, the sections and the piece's end.
+                if (halvedSections.Count > 0)
+                {
+                    long bar = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
+                    ulong At(ulong time) => (ulong)Generators.Counterpoint.Figures.HalvedSections.Mapped(checked((long)time), halvedSections);
+                    int sectionsBefore = phraseTuples.Count;
+                    string where = string.Join(", ", halvedSections.Select(h => $"{h.Start / bar + 1} to {h.End / bar}"));
+                    phraseTuples = phraseTuples.Select(p => (Start: At(p.Start), End: At(p.End))).ToList();
+                    cfPhraseSpans = phraseTuples.Select(p => new FreeVoicePhrasePlanner.PhraseBoundary(p.Start, p.End)).ToList();
+                    if (freeFabricTotal is ulong endAsComposed) freeFabricTotal = At(endAsComposed);
+                    workingCf = Generators.Counterpoint.Figures.HalvedSections.Mapped(workingCf, halvedSections);
+                    success = success with
+                    {
+                        Voices = success.Voices.Select(v => v with
+                        {
+                            Events = Generators.Counterpoint.Figures.HalvedSections.Mapped(v.Events, halvedSections),
+                        }).ToList(),
+                    };
+                    TraceLogger.LogInspectorEvent("CounterpointAgents",
+                        $"{halvedSections.Count} of the piece's {sectionsBefore} section(s) sung at half the note values: bars {where} as composed.");
+                }
+                ProbeHalvedSections?.Invoke(halvedSections.Count);
 
                 var jointVoices = new List<ComposedVoice>();
                 int solvedIdx = 0;
@@ -3611,6 +3678,10 @@ namespace Zylafaun.Services.Composing
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.FullStopPlanner.Tally>? ProbeFullStops;
         /// <summary>Test hook, per thread; null in the app: told the chromatic turns planned (ruling C204 first amendment).</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.ChromaticTurnPlanner.Tally>? ProbeChromaticTurns;
+        /// <summary>Ruling C204 second amendment: what the quaver writing wrote into the piece, for a probe.</summary>
+        [ThreadStatic] internal static Action<Generators.Counterpoint.Figures.QuaverTally>? ProbeQuavers;
+        /// <summary>Ruling C204 third amendment: how many sections of the piece are sung at half the note values, for a probe.</summary>
+        [ThreadStatic] internal static Action<int>? ProbeHalvedSections;
         /// <summary>Test tap (ruling C188): what the cadence-formula pass made of the plans of
         /// a piece's first attempt. Per thread.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.CadenceFormulaPlanner.Tally>? ProbeCadenceFormulas;

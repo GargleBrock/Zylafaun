@@ -5619,6 +5619,12 @@ namespace Zylafaun.Views.Controls
             // of here on 2026-10-21 so the row staff's stream (D388) shares it. The moves
             // stay the lane's own: its relocation keeps the D107 back-fill and D141 marks.
             var toShift = StreamPush.EventsAtOrAfter(measures, new[] { channel }, fromAbs);
+            // 2026-12-24 (the record under D439): a note or chord sounding across the point keeps
+            // its place whole, its parts tied over a bar line as well; what comes after it moves.
+            // Until then its later parts were pushed away from the first, the tie left on nothing.
+            List<ZyNote>? ordered = null;
+            toShift.RemoveAll(e => e is ZyNote or ZyChord
+                                   && TiedPartsOf(e, ref ordered)[0].AbsoluteStartTime < fromAbs);
             if (toShift.Count == 0) return;
 
             ulong neededEnd = 0;
@@ -5637,11 +5643,17 @@ namespace Zylafaun.Views.Controls
             ulong oldEnd = MaterialEnd();
             EnsureMaterialLength(neededEnd);
 
+            ulong opened = toShift[^1].AbsoluteStartTime;   // latest first: the earliest is last
             foreach (var evt in toShift)
                 RelocateEventToChronon(evt, evt.AbsoluteStartTime + delta, markAlteredByUser: false);   // D141 sixth amendment: pushed aside, not moved by his hand
 
             foreach (var evt in toShift)
                 CutAtBarLines(evt);
+            // 2026-12-24 (the record under D439): the whole time opened becomes artifacts (D107).
+            // The move above leaves one only where each moved note stood, so an opening longer
+            // than the first event moved left blank time after it in the other voices.
+            if (measures[0].GetChannelBar(channel) is ChannelBar_Voice)
+                FillGapsInSpan(channel, opened, opened + delta);
             FillGrownMeasuresWithRests(oldEnd);
         }
 
@@ -5790,6 +5802,23 @@ namespace Zylafaun.Views.Controls
                 }
             }
 
+            // 2026-12-24 (the record under D439): a tied note that loses part of its time is
+            // still one note where its parts meet again, so its ties are put back below.
+            var tiedNotes = new List<List<ChannelEvent>>();
+            foreach (int ch in scope)
+            {
+                List<ZyNote>? ordered = null;
+                var counted = new HashSet<ChannelEvent>(ReferenceEqualityComparer.Instance);
+                foreach (var evt in EventsOnChannel(ch, measures).Where(e => e is ZyNote or ZyChord
+                             && e.AbsoluteStartTime < b && e.AbsoluteStartTime + (e.MetricChronons ?? 0UL) > a).ToList())
+                {
+                    if (!counted.Add(evt)) continue;
+                    var parts = TiedPartsOf(evt, ref ordered);
+                    foreach (var part in parts) counted.Add(part);
+                    if (parts.Count > 1) tiedNotes.Add(parts);
+                }
+            }
+
             foreach (int ch in scope)
             {
                 // 2026-11-24 (the record under D439): an annotation standing inside the time
@@ -5815,6 +5844,13 @@ namespace Zylafaun.Views.Controls
             toShift.Sort((x, y) => x.AbsoluteStartTime.CompareTo(y.AbsoluteStartTime));
             foreach (var evt in toShift)
                 RelocateEventToChronon(evt, evt.AbsoluteStartTime - delta, backfillOrigin: false, markAlteredByUser: false);
+            foreach (var parts in tiedNotes)
+            {
+                var left = parts.Where(p => p.OwningBar != null).ToList();
+                for (int i = 1; i < left.Count; i++)
+                    if (left[i - 1].AbsoluteStartTime + (left[i - 1].MetricChronons ?? 0UL) == left[i].AbsoluteStartTime)
+                        TieTogether(left[i - 1], left[i]);
+            }
             foreach (var evt in toShift)
                 CutAtBarLines(evt);
 
@@ -10045,6 +10081,11 @@ namespace Zylafaun.Views.Controls
         /// </summary>
         private void SetSelectionAndRender(ChannelEvent target)
         {
+            // 2026-12-24 (the third record under D439): the rest a key just made may have joined the
+            // rest before it as the edit was finished (D497); the one now standing is selected.
+            // Until then the keypad held the one that was gone, and the next key did nothing.
+            if (target.OwningBar == null && _restsMergedInto.TryGetValue(target, out var standing) && standing.OwningBar != null)
+                target = standing;
             SetSoleSelection(target);
             RenderNotes();
             UpdateModelessEventDialog(target);

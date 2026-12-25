@@ -40,15 +40,34 @@ namespace Zylafaun.Views
         // Where the root and the Cantus's line stand in depth, counted in voices from the front.
         private double _trunkDepth;
 
+        // How far the outermost voice made from the Cantus stands from the middle of them all,
+        // counted in voices: for four voices 1.5.
+        private double _voicesFromMiddleToOutermost;
+
         /// <summary>
-        /// D597 third amendment (his order 2026-12-23). The ROOT TREE is the root and what grows
-        /// from it directly, without a lateral branch: in a cut piece the root, the Cantus and
-        /// the sections. Its TOP is where the first lateral branches begin. The voices' phrases
-        /// stand this many times as far above the top of the root tree as the Height slider sets
-        /// between the other levels. "At least for now. It should probably be a function of the
-        /// number of lateral branches it has."
+        /// D597 fifth amendment (his order 2026-12-24: "what I think we want to maintain is the
+        /// angle made by connecting the rightmost and leftmost branches, which terminate at the
+        /// top of our trunk level"). The ROOT TREE is the root and what grows from it directly,
+        /// without a lateral branch: in a cut piece the root, the Cantus and the sections. Its
+        /// TOP is where the first lateral branches begin (third amendment). The lines from there
+        /// to the two outermost voices meet at this angle, in degrees, however many voices there
+        /// are and however far apart the Depth slider sets them.
         /// </summary>
-        internal const double LateralChildrenHeightFactor = 1.5;
+        internal const double AngleOfTheOutermostBranches = 90;
+
+        /// <summary>
+        /// How far the voices' phrases stand above the top of the root tree, whose boxes are
+        /// <paramref name="boxHeight"/> high: as far as the angle asks, and never nearer than the
+        /// other levels are to each other (<paramref name="levelDistance"/>), so that a single
+        /// voice, or voices drawn close together, still have lines long enough to see.
+        /// </summary>
+        private double DistanceToTheLateralChildren(double levelDistance, double boxHeight)
+        {
+            double sideways = _voicesFromMiddleToOutermost * BranchDepthSpacing;
+            double rise = sideways / Math.Tan(AngleOfTheOutermostBranches / 2 * Math.PI / 180);
+            // A line runs from the top of the section's box to the bottom of the phrase's.
+            return Math.Max(levelDistance, rise + boxHeight);
+        }
 
         /// <summary>The row the lateral children of the root tree stand on, counted from the
         /// root's; null in a tree without a Cantus.</summary>
@@ -64,10 +83,15 @@ namespace Zylafaun.Views
             _cantusLine.Clear();
             _levelOnCantusLine.Clear();
             _trunkDepth = 0;
+            _voicesFromMiddleToOutermost = 0;
             _cantusTrunk = CantusTrunk.Of(_rootNode);
             if (_cantusTrunk is null) return;
             var voices = CantusTrunk.VoicesOf(_rootNode).Where(v => v.IsMadeFromTheCantus).Select(v => v.BranchIndex).ToList();
-            if (voices.Count > 0) _trunkDepth = (voices.Min() + voices.Max()) / 2.0;
+            if (voices.Count > 0)
+            {
+                _trunkDepth = (voices.Min() + voices.Max()) / 2.0;
+                _voicesFromMiddleToOutermost = (voices.Max() - voices.Min()) / 2.0;
+            }
             _levelsFromCantusToVoices = 1 + CantusTrunk.OwnLevelsAbove(_cantusTrunk);
             void Add(DeepStructureNode node, int level)
             {
@@ -142,8 +166,8 @@ namespace Zylafaun.Views
             && !IsOnLitPath(node);   // D509 first amendment: the path to the root never fades
 
         /// <summary>A node's box colour while nothing points at it: faded beside the selected
-        /// branch, yellow when selected, the path's colour between a chosen note's node and the
-        /// root, lit when made from the selection or the selection from it, else the Cantus's
+        /// branch, the highlight colour when selected or between a chosen note's node and the
+        /// root, teal when made from the selection or the selection from it, else the Cantus's
         /// colour or the plain grey.</summary>
         private Color RestingBoxColor(DeepStructureNode node, bool isSelected)
         {
@@ -155,8 +179,7 @@ namespace Zylafaun.Views
                 var faded = _cantusLine.Contains(node) ? CantusPlateColor : Color.FromRgb(180, 180, 180);
                 return Color.FromArgb(alpha, faded.R, faded.G, faded.B);
             }
-            if (isSelected) return Colors.Yellow;
-            if (IsOnLitPath(node)) return PathToRootColor;
+            if (isSelected || IsOnLitPath(node)) return HighlightColor;
             if (IsMadeWithSelection(node)) return MadeWithSelectionColor;
             return _cantusLine.Contains(node) ? CantusBoxColor : Color.FromRgb(80, 80, 80);
         }

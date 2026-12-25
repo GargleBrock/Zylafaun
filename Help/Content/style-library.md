@@ -243,6 +243,18 @@ In the writing technique:
   the voices sing two triads of one measure each in place of the one held: the
   triad the cadence arrives on, then the major triad a major third below it
   (A major, then F major). One voice falls a chromatic semitone.
+- **Quick section share**: 0.75. In three of four sections quavers are written
+  into the finished music: the end of a note is sung as one, two or four quavers
+  that lead to the next note. **One quaver share** 0.6, **Two quavers share**
+  1, **Four quavers share** 0.6, **Repeated quaver share** 0.25,
+  **Dissonant quaver share** 0.15. About 15 in 100 of the notes are then
+  quavers; in his madrigals 26 in 100 are quavers or shorter.
+- **Halved section share**: 1. Every section that admits it is sung at half the
+  note values: a crotchet becomes a quaver in every voice. The full stops, the
+  chromatic turns and the close stay slow. **Semiquaver share** 0.5: half the
+  groups of quavers are written in such a section, where they sound as
+  semiquavers. Of the notes 39 in 100 are then crotchets (his 38), 18 quavers
+  (his 22) and 3 shorter (his 4).
 - **Move prices by voice**: a third is cheaper in every voice, a larger leap
   cheaper in the top voice, a repeated note a little dearer.
 - **Seam rest rate**: 0.6. **Voice crossing price**: 300. **Minor triad

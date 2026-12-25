@@ -95,13 +95,13 @@ namespace Zylafaun.Views
             if (IsFadedByIsolation(node)) return IsolationFadedBoxColor(isSelected);
 
             // A HOLE / artifact (a deleted slot) is a translucent "ghost" box, so the slot reads as
-            // a visible gap rather than a normal solid node. Selection keeps a yellow tint;
+            // a visible gap rather than a normal solid node. Selection keeps the highlight's tint;
             // otherwise a dim warm grey.
             if (node.IsHole)
             {
                 const byte holeAlpha = 64;
                 return isSelected
-                    ? Color.FromArgb(holeAlpha, 255, 255, 0)
+                    ? Color.FromArgb(holeAlpha, HighlightColor.R, HighlightColor.G, HighlightColor.B)
                     : Color.FromArgb(holeAlpha, 130, 120, 110);
             }
             return RestingBoxColor(node, isSelected);
@@ -117,7 +117,7 @@ namespace Zylafaun.Views
             // branch every parent is shown, so its lines are drawn as they are.
             if (IsFadedByIsolation(parent)) return WithIsolationFade(resting);
             // D509 first amendment: a line of the path from a chosen note's node to the root.
-            if (IsLitPathLine(parent, child)) return PathToRootColor;
+            if (IsLitPathLine(parent, child)) return HighlightColor;
             if (_selectedNode is { } selected && parent.BranchIndex != selected.BranchIndex)
             {
                 // Beside the selected branch, as faded as its boxes (the Transp slider, at most
@@ -172,7 +172,7 @@ namespace Zylafaun.Views
                 Color color = shape.Child is { } child
                     ? DrawnRodColor(shape.Node, child)
                     : DrawnBoxColor(shape.Node, IsSelectedNode(shape.Node));
-                if (shape.Model.Material is DiffuseMaterial { Brush: SolidColorBrush brush } && brush.Color != color) brush.Color = color;
+                SetShapeColor(shape.Model, color);
                 if (color.A < 255 != shape.Translucent) MoveToOtherLayer(shape);
 
                 if (!shape.MayHaveLabel) continue;
@@ -241,8 +241,7 @@ namespace Zylafaun.Views
 
         private void RemoveLabelOf(DeepStructureNode node)
         {
-            if (!_labelContainerByNode.Remove(node)) return;
-            var visual = _labelToNodeMap.First(l => ReferenceEquals(l.Value, node)).Key;
+            if (!_labelContainerByNode.Remove(node) || !_labelVisualByNode.Remove(node, out var visual)) return;
             _labelToNodeMap.Remove(visual);
             _labelVisuals.Remove(visual);
             viewport.Children.Remove(visual);
@@ -264,10 +263,9 @@ namespace Zylafaun.Views
             foreach (var (name, layer) in new[] { ("solid", sceneModel.Children), ("translucent", _translucentModel.Children) })
                 foreach (var model in layer.OfType<GeometryModel3D>())
                 {
-                    var color = model.Material is DiffuseMaterial { Brush: SolidColorBrush brush } ? brush.Color : Colors.Transparent;
                     string what = _nodeByModel.TryGetValue(model, out var node) ? $"{node.Name} [{node.HierarchicalPath}] width {_nodeWidth[node]:G9}" : "line";
                     var b = model.Bounds;
-                    yield return $"{name}: {what} {color} at {b.X:G9} {b.Y:G9} {b.Z:G9}, {b.SizeX:G9} by {b.SizeY:G9} by {b.SizeZ:G9}";
+                    yield return $"{name}: {what} {ShapeColor(model)}{(Glows(model) ? " glowing" : "")} at {b.X:G9} {b.Y:G9} {b.Z:G9}, {b.SizeX:G9} by {b.SizeY:G9} by {b.SizeZ:G9}";
                 }
             bool beforeTranslucent = true;
             var labels = new List<string>();
@@ -276,7 +274,7 @@ namespace Zylafaun.Views
                 if (ReferenceEquals(visual, _translucentLayer)) beforeTranslucent = false;
                 if (visual is not Viewport2DVisual3D label || !_labelToNodeMap.TryGetValue(label, out var node)) continue;
                 var plate = (Border)label.Visual;
-                labels.Add($"label: {node.Name} [{node.HierarchicalPath}] {(plate.Background as SolidColorBrush)?.Color} opacity {plate.Opacity}, "
+                labels.Add($"label: {node.Name} [{node.HierarchicalPath}] {(plate.Background as SolidColorBrush)?.Color}{(label.Material is MaterialGroup ? " glowing" : "")} opacity {plate.Opacity}, "
                     + $"{plate.Width:G9} by {plate.Height:G9}, plate {label.Geometry.Bounds}, {(beforeTranslucent ? "before" : "after")} the translucent layer");
             }
             foreach (string label in labels.OrderBy(l => l, StringComparer.Ordinal)) yield return label;

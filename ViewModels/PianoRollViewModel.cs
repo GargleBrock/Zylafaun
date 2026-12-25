@@ -417,15 +417,14 @@ namespace Zylafaun.ViewModels
                 VerticalAlignment = VerticalAlignment.Center,
                 TextAlignment = TextAlignment.Center,
             };
-            // Over 12 words, so it is a D95 help card, not a plain tooltip.
+            // Over 12 words, so it is a D95 help card, not a plain tooltip. Its words stand in a
+            // help page, so that he can edit them on the card (his order 2026-12-19).
             Views.Help.HelpCard.SetTitle(block, key.Name);
-            Views.Help.HelpCard.SetText(block,
-                $"Rearranges the chord shown in the chord readout into {key.Name}." +
-                "\n\n" +
-                (key.NoteCount == 3
-                    ? "The chord being built must be a triad — three notes. On a chord of any other size this key does nothing, and the status line says why."
-                    : "The chord being built must be a seventh chord — four notes. On a chord of any other size this key does nothing, and the status line says why; which seventh to add is the quality keys' business.") +
-                "\n\nNothing is written into the lane until the Enter key commits the chord.");
+            Views.Help.HelpCard.SetParts(block, () => new[]
+            {
+                Views.Help.HelpPageCardWords.Part("inversion-key-cards.md",
+                    key.NoteCount == 3 ? "TriadInversion" : "SeventhChordInversion"),
+            });
 
             if (key.FigureBottom == null)
             {
@@ -539,6 +538,11 @@ namespace Zylafaun.ViewModels
             if (Services.Settings.RowStreamModeSetting.Decomposes(stream)
                 && SelectionDecomposeRequested?.Invoke(length) == true)
                 return;
+            // D439 fifth amendment (his order 2026-12-24, "yes, all selected notes"): under the
+            // other entries a length key acts on every selected note as well.
+            if (!Services.Settings.RowStreamModeSetting.Decomposes(stream)
+                && SelectionLengthRequested?.Invoke(length) == true)
+                return;
             if (SelectedNote != null && Services.Settings.RowStreamModeSetting.Inserts(stream))
                 SelectedNoteInsertRequested?.Invoke(this, (length, RestKeyTarget.Note));
             else if (SelectedNote != null && Services.Settings.RowStreamModeSetting.Decomposes(stream))
@@ -596,6 +600,15 @@ namespace Zylafaun.ViewModels
             // as the tuplet replaces it with one rest or artifact.
             var wholeKey = new MetricLength(baseNote, _pendingDots);
             if (WholeTupletReplaceRequested?.Invoke(wholeKey, artifact ? RestKeyTarget.Artifact : RestKeyTarget.Rest) == true)
+            {
+                _pendingDots = 0;
+                SelectedNoteDuration = wholeKey;
+                return;
+            }
+
+            // D439 sixth amendment (his order 2026-12-24, "yes, rest and artifact keys too"): with
+            // several selected the key does to every one of them what it does to one.
+            if (SelectionRestRequested?.Invoke(wholeKey, artifact) == true)
             {
                 _pendingDots = 0;
                 SelectedNoteDuration = wholeKey;
@@ -666,6 +679,30 @@ namespace Zylafaun.ViewModels
         public Func<MetricLength, bool>? SelectionDecomposeRequested { get; set; }
 
         /// <summary>
+        /// D439 fifth amendment: set by the piano roll view. With several notes selected, a length
+        /// key under Insert, Insert all, Resize, Resize all or Overwrite acts on every one of them
+        /// (<see cref="Views.Controls.NoteChannelLane.TrySetSelectionLength"/>). True when a group
+        /// was selected, changed or not; false sends the key on to the one-note routes.
+        /// </summary>
+        public Func<MetricLength, bool>? SelectionLengthRequested { get; set; }
+
+        /// <summary>
+        /// D439 sixth amendment: the same for a rest key, or an artifact key when the second value
+        /// is true, under every entry of the list
+        /// (<see cref="Views.Controls.NoteChannelLane.TryGiveSelectionRests"/>).
+        /// </summary>
+        public Func<MetricLength, bool, bool>? SelectionRestRequested { get; set; }
+
+        /// <summary>
+        /// D439 fifth amendment: the same for a dot key
+        /// (<see cref="Views.Controls.NoteChannelLane.TryToggleSelectionDots"/>).
+        /// </summary>
+        public Func<int, bool>? SelectionDotsRequested { get; set; }
+
+        /// <summary>Whether several notes, chords, rests or artifacts are selected; the tied parts of one note are one.</summary>
+        private bool IsGroupSelected => Services.Editing.SelectedGroup.IsGroup(SelectedEvents);
+
+        /// <summary>
         /// A dot key: one dot from the decimal key, two from the Insert key (his layout,
         /// ruling D115). What it does depends on whether a note is selected \u2014 the two
         /// cases are his ruling D166.
@@ -690,16 +727,22 @@ namespace Zylafaun.ViewModels
         /// </summary>
         private void SetDots(int dots)
         {
+            // D439 fifth amendment: with several notes selected the key acts on every one of
+            // them; under Decompose the dots wait for the length key.
+            bool group = IsGroupSelected;
+            bool decomposes = Services.Settings.RowStreamModeSetting.Decomposes(Services.Settings.PianoRollStreamModeSetting.Read());
+            if (group && !decomposes && SelectionDotsRequested?.Invoke(dots) == true) return;
+            bool wait = group && decomposes;
+
             // D439: under Decompose the dots wait for the length key, so a half may be
             // decomposed into dotted quarters, as on the row pad — except the LIT dot key,
             // the count the note already carries, which takes them off under every entry
             // of the list (D547: "Clicking the highlighted ... dot, or double dot, would
             // undo those").
-            if (SelectedNote is { } note)
+            if (!wait && SelectedNote is { } note)
             {
                 MetricLength current = note.GetMetricLengthSynced() ?? SelectedNoteDuration;
-                if (current.Dots == dots
-                    || !Services.Settings.RowStreamModeSetting.Decomposes(Services.Settings.PianoRollStreamModeSetting.Read()))
+                if (current.Dots == dots || !decomposes)
                 {
                     SelectedNoteLengthChangeRequested?.Invoke(this, ToggledDots(current, dots));
                     return;
@@ -707,7 +750,7 @@ namespace Zylafaun.ViewModels
             }
 
             // D352: a chord selected whole takes the dot the same way, as a whole.
-            if (SelectedChord is { } chord)
+            if (!wait && SelectedChord is { } chord)
             {
                 MetricLength current = chord.MetricLength ?? chord.GetMetricLengthSynced() ?? SelectedNoteDuration;
                 SelectedChordLengthChangeRequested?.Invoke(this, ToggledDots(current, dots));
@@ -1457,7 +1500,7 @@ namespace Zylafaun.ViewModels
             get
             {
                 var lit = new List<KeypadKey>();
-                if (KeypadMode?.Name != "NOTES" || SelectedNote is not { } note) return lit;
+                if (KeypadMode?.Name != "NOTES" || SelectedNote is not { } note || IsGroupSelected) return lit;
 
                 if (LengthKeyOf(note) is KeypadKey lengthKey) lit.Add(lengthKey);
                 if (WrittenLengthOf(note) is { } written)
@@ -1506,6 +1549,7 @@ namespace Zylafaun.ViewModels
             if (_pendingDots == 0
                 && SelectedNote is { } note
                 && LengthKeyOf(note) == key
+                && !IsGroupSelected
                 && SelectedNoteKeyMenuRequested?.Invoke(key) == true)
                 return;
             ArmDuration(baseNote);

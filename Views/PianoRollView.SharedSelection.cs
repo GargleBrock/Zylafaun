@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Input;
 using Zylafaun.Models;
 using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 using Zylafaun.Views.Controls;
@@ -35,6 +36,7 @@ namespace Zylafaun.Views
         {
             var vm = VM;
             if (vm == null || _applyingExternalSelection || DeepHost == null || vm.SelectedChordTone != null) return;
+            CommandManager.InvalidateRequerySuggested();   // no key is lit while several are selected (D350, D547)
             var lanes = NoteLanes().ToList();
             var selected = lanes.SelectMany(l => l.SelectedEvents).Distinct().Take(2).ToList();
             ChannelEvent? held = (ChannelEvent?)vm.SelectedNote ?? (ChannelEvent?)vm.SelectedChord ?? vm.SelectedRest;

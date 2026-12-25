@@ -934,6 +934,9 @@ namespace Zylafaun.Views
                 VM.SelectedRestDecomposeRequested += Vm_SelectedRestDecomposeRequested;   // D439 second amendment
                 VM.WholeTupletReplaceRequested = ReplaceSelectedWholeTuplet;                 // D542 second amendment
                 VM.SelectionDecomposeRequested = DecomposeSelectedGroup;                     // D439 first amendment
+                VM.SelectionLengthRequested = length => ChangeSelectedGroup(lane => lane.TrySetSelectionLength(length));   // D439 fifth amendment
+                VM.SelectionRestRequested = (length, artifact) => ChangeSelectedGroup(lane => lane.TryGiveSelectionRests(length, artifact));   // D439 sixth amendment
+                VM.SelectionDotsRequested = dots => ChangeSelectedGroup(lane => lane.TryToggleSelectionDots(dots));         // D439 fifth amendment
                 VM.SelectedNoteKeyMenuRequested = OpenSelectedNoteKeyMenu;                   // D547
                 VM.SelectedNoteConvertToRestRequested += Vm_SelectedNoteConvertToRestRequested;   // D547
                 WirePitchKeys(VM);                                                           // D555
@@ -2639,6 +2642,20 @@ namespace Zylafaun.Views
             {
                 if (lane.TryDecomposeSelection(length) >= 0) any = true;
             }
+            return any;
+        }
+
+        /// <summary>
+        /// D439 fifth and sixth amendments: a length key or a dot key (under every entry but
+        /// Decompose), a rest key or an artifact key (under every entry), with several notes
+        /// selected. The lane holding the group changes all of it, one undo step. False when no
+        /// lane holds such a group.
+        /// </summary>
+        private bool ChangeSelectedGroup(System.Func<Controls.NoteChannelLane, int> change)
+        {
+            bool any = false;
+            foreach (var lane in FindVisualChildren<Controls.NoteChannelLane>(DeepHost))
+                if (change(lane) >= 0) any = true;
             return any;
         }
 

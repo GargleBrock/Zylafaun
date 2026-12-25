@@ -278,9 +278,33 @@ instead (below).
   length as long as the note or longer does nothing. A dot key waits for the length key,
   so a half can be split into dotted quarters — except the lit one, the count the note
   already carries, which takes its dots off. A rest or artifact key acts as under
-  Overwrite. With a group of notes selected (a box, or Shift+clicks), the length key splits
-  every selected note longer than that length in the same way and leaves the others alone,
-  as one Ctrl+Z step; the group stays selected.
+  Overwrite.
+
+**With several notes selected** (a box, or Shift+clicks), a length key acts on every one of
+them, as one Ctrl+Z step, and they stay selected:
+
+- **Insert** and **Insert all** put a new note before each of them, at its own pitch.
+- **Resize** and **Resize all** give each of them the length. Under Resize all the music
+  closes up only as far as every selected note, in every voice, still has its length.
+- **Overwrite** gives each of them the length; one made longer stops where the next selected
+  note begins.
+- **Decompose** splits each one longer than that length and leaves the others alone.
+
+A dot key gives each its dots and keeps its own value, or takes the dots off when all of
+them already have that many; under Decompose it waits for the length key. Selected chords
+take the length too, except under Decompose. Selected rests and artifacts are left alone,
+except under Decompose, which splits them.
+
+A rest or artifact key also acts on every selected note:
+
+- **Insert**, **Insert all**, **Resize** and **Resize all** put a rest or artifact before
+  each of them, and what follows moves.
+- **Overwrite** and **Decompose** turn the front of each into a rest or artifact. One longer
+  than its note stops where the next selected note begins.
+
+Selected chords each become one rest or artifact. Rests and artifacts selected with notes
+are left alone. With only rests and artifacts selected, each becomes what the key names, of
+that length; under Decompose a rest key splits rests, and an artifact key artifacts.
 
 With a chord selected whole, Insert acts as Resize and Decompose as Overwrite. With a rest
 or an artifact selected, every entry but Overwrite and Decompose lets what follows move.

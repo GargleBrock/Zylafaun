@@ -83,6 +83,16 @@ namespace Zylafaun
                 try { LaunchFilePath = System.IO.Path.GetFullPath(LaunchFilePath); } catch { }
             }
 
+            // D600: speeded-up code, set in the Inspector. Where the program file does not
+            // agree with the setting it is set, and the program started once more; this copy
+            // ends here, before anything else is set up.
+            if (SpeededUpCode.StartAgainIfNeeded(
+                () => new SharedSettingsStore().Load().SpeededUpCode, IsTestCopy, e.Args, StartupLogger.Log))
+            {
+                Environment.Exit(0);
+                return;
+            }
+
             // D510: one copy at a time. A later copy hands the running one its file, if it
             // was given one, and ends here, before anything else is set up.
             if (OneCopyRuleApplies())

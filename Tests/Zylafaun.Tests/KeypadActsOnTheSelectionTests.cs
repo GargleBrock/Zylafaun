@@ -148,6 +148,149 @@ namespace Zylafaun.Tests
             });
         }
 
+        // ── Several notes selected (D439 fifth amendment, 2026-12-24) ───
+
+        [Theory]
+        [InlineData(RowStreamMode.Resize, true, "0:1:72 1:1:74 2:2:76 4:2:77")]
+        [InlineData(RowStreamMode.Resize, false, "0:1:72 1:1:74 2:2:76 4:2:77")]
+        [InlineData(RowStreamMode.ResizeAll, true, "0:1:72 1:1:74 2:2:76 4:2:77")]
+        [InlineData(RowStreamMode.Overwrite, true, "0:1:72 2:1:74 4:2:76")]
+        [InlineData(RowStreamMode.Overwrite, false, "0:1:72 2:1:74 4:2:76")]
+        [InlineData(RowStreamMode.Insert, true, "0:1:72 1:2:72 3:1:74 4:2:74")]
+        [InlineData(RowStreamMode.InsertAll, false, "0:1:72 1:2:72 3:1:74 4:2:74")]
+        [InlineData(RowStreamMode.Decompose, true, "0:1:72 1:1:72 2:1:74 3:1:74 4:2:76")]
+        public void A_length_key_acts_on_every_selected_note(RowStreamMode entry, bool byBox, string expected)
+        {
+            InRoll(entry, roll =>
+            {
+                var first = roll.Note(0);
+                var second = roll.Note(2);
+                if (byBox) roll.Box(first, second); else roll.ShiftClick(first, second);
+                Assert.Equal(2, roll.Lane.SelectedEvents.Count);
+                Assert.Empty(roll.Vm.NoteKeypadLitKeys);   // nothing is lit with several selected
+
+                roll.Press("BtnNum4");
+                Assert.Equal(expected, roll.Reading(0, 6));
+                Assert.True(roll.Lane.SelectedEvents.Count >= 2);   // the group stays selected
+
+                UndoRedoManager.Instance.Undo();
+                roll.Pump();
+                Assert.Equal("0:2:72 2:2:74 4:2:76", roll.Reading(0, 6));
+            });
+        }
+
+        [Fact]
+        public void The_key_of_the_first_notes_own_length_changes_the_group_and_opens_no_menu()
+        {
+            InRoll(RowStreamMode.Overwrite, roll =>
+            {
+                roll.Release(roll.Note(0), rowsUp: 0);
+                roll.Press("BtnNum4");
+                Assert.Equal("0:1:72 2:2:74 4:2:76", roll.Reading(0, 6));
+                roll.ShiftClick(roll.Note(0), roll.Note(2));
+                roll.Press("BtnNum4");   // the first note's own key
+                Assert.Equal("0:1:72 2:1:74 4:2:76", roll.Reading(0, 6));
+            });
+        }
+
+        [Fact]
+        public void A_dot_key_acts_on_every_selected_note_and_waits_under_Decompose()
+        {
+            InRoll(RowStreamMode.Resize, roll =>
+            {
+                roll.Box(roll.Note(0), roll.Note(2));
+                roll.Press("BtnDecimal");
+                Assert.Equal("0:3:72 3:1:74 4:2:74", roll.Reading(0, 6));
+
+                PianoRollStreamModeSetting.TestOverride = RowStreamMode.Decompose;
+                roll.Press("BtnDecimal");
+                Assert.Equal("0:3:72 3:1:74 4:2:74", roll.Reading(0, 6));
+                roll.Press("BtnNum4");   // dotted quarters
+                Assert.Equal("0:1.5:72 1.5:1.5:72 3:1:74 4:.5:74 4.5:1.5:74", roll.Reading(0, 6));
+            });
+        }
+
+        /// <summary>D439 sixth amendment (his order 2026-12-24, "yes, rest and artifact keys too"): the key does to each what it does to one.</summary>
+        [Theory]
+        [InlineData(RowStreamMode.Resize, true, "1:2:72 4:2:74")]
+        [InlineData(RowStreamMode.ResizeAll, false, "1:2:72 4:2:74")]
+        [InlineData(RowStreamMode.Insert, false, "1:2:72 4:2:74")]
+        [InlineData(RowStreamMode.InsertAll, true, "1:2:72 4:2:74")]
+        [InlineData(RowStreamMode.Overwrite, true, "1:1:72 3:1:74 4:2:76")]
+        [InlineData(RowStreamMode.Overwrite, false, "1:1:72 3:1:74 4:2:76")]
+        [InlineData(RowStreamMode.Decompose, true, "1:1:72 3:1:74 4:2:76")]
+        [InlineData(RowStreamMode.Decompose, false, "1:1:72 3:1:74 4:2:76")]
+        public void A_rest_key_acts_on_every_selected_note(RowStreamMode entry, bool byBox, string expected)
+        {
+            InRoll(entry, roll =>
+            {
+                var first = roll.Note(0);
+                var second = roll.Note(2);
+                if (byBox) roll.Box(first, second); else roll.ShiftClick(first, second);
+                roll.PressRest("BtnNum4");
+                Assert.Equal(expected, roll.Reading(0, 6));
+                Assert.Equal(2, roll.Lane.SelectedEvents.Count);
+                Assert.All(roll.Lane.SelectedEvents, e => Assert.NotNull(e.OwningBar));
+                Assert.True(roll.Vm.SelectedNote == null || roll.Lane.SelectedEvents.Contains(roll.Vm.SelectedNote));
+
+                UndoRedoManager.Instance.Undo();
+                roll.Pump();
+                Assert.Equal("0:2:72 2:2:74 4:2:76", roll.Reading(0, 6));
+            });
+        }
+
+        [Fact]
+        public void The_rests_a_key_made_of_a_group_are_changed_together_by_the_next_key()
+        {
+            InRoll(RowStreamMode.Overwrite, roll =>
+            {
+                roll.Box(roll.Note(0), roll.Note(2));
+                roll.PressRest("BtnNum4");
+                Assert.All(roll.Lane.SelectedEvents, e => Assert.IsType<ZyRest>(e));
+                roll.PressRest("BtnMultiply");   // the quarter artifact
+                Assert.Equal(2, roll.Lane.SelectedEvents.Count);
+                Assert.All(roll.Lane.SelectedEvents, e => Assert.IsType<ZyArtifact>(e));
+                Assert.Equal("1:1:72 3:1:74 4:2:76", roll.Reading(0, 6));
+            });
+        }
+
+        [Fact]
+        public void Rests_that_join_into_one_leave_that_one_named_to_the_keypad()
+        {
+            InRoll(RowStreamMode.Overwrite, roll =>
+            {
+                roll.Box(roll.Note(0), roll.Note(2));
+                roll.PressRest("BtnNum2");   // two halves: one rest, the whole bar
+                var rest = Assert.IsType<ZyRest>(Assert.Single(roll.Lane.SelectedEvents));
+                Assert.Equal(4 * Q, rest.MetricChronons);
+                Assert.NotNull(rest.OwningBar);
+                Assert.Same(rest, roll.Vm.SelectedRest);
+            });
+        }
+
+        [Fact]
+        public void One_note_turned_into_a_rest_beside_a_rest_leaves_what_stands_selected()
+        {
+            InRoll(RowStreamMode.Overwrite, roll =>
+            {
+                roll.Release(roll.Note(0), rowsUp: 0);
+                roll.PressRest("BtnNum2");
+                roll.Release(roll.Note(2), rowsUp: 0);
+                roll.PressRest("BtnNum2");   // it joins the half rest before it (D497)
+                var rest = Assert.IsType<ZyRest>(Assert.Single(roll.Lane.SelectedEvents));
+                Assert.NotNull(rest.OwningBar);
+                Assert.Same(rest, roll.Vm.SelectedRest);
+            });
+        }
+
+        /// <summary>The cards of the Chords palette's inversion keys say words kept in a help page, where an edit is kept.</summary>
+        [Fact]
+        public void The_inversion_keys_cards_have_their_words_in_a_help_page()
+        {
+            foreach (string key in new[] { "TriadInversion", "SeventhChordInversion" })
+                Assert.False(string.IsNullOrWhiteSpace(Zylafaun.Views.Help.HelpPageCardWords.Part("inversion-key-cards.md", key).Words), key);
+        }
+
         // ── The roll ────────────────────────────────────────────────────
 
         private sealed class Roll
@@ -175,6 +318,19 @@ namespace Zylafaun.Tests
             {
                 ((Button)Pad.FindName(button)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 Pump();
+            }
+
+            /// <summary>A key of the Rests/Artifacts page; the Notes page is put back after it.</summary>
+            public void PressRest(string button)
+            {
+                var notes = Vm.KeypadMode!;
+                notes.KeyDefinitions[KeypadKey.FuncR].Command!.Execute(null);
+                Pad.CurrentMode = Vm.KeypadMode!;
+                KeypadActsOnTheSelectionTests.Pump(40);
+                Press(button);
+                Vm.KeypadMode!.KeyDefinitions[KeypadKey.FuncN].Command!.Execute(null);
+                Pad.CurrentMode = Vm.KeypadMode!;
+                KeypadActsOnTheSelectionTests.Pump(40);
             }
 
             /// <summary>
@@ -211,6 +367,15 @@ namespace Zylafaun.Tests
                 Canvas.SetLeft(rect, left + quartersLater * perQuarter);
                 rect.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
                 Pump();
+            }
+
+            /// <summary>The notes selected one by one, as a click and Shift+clicks do: the first is the keypad's.</summary>
+            public void ShiftClick(params ZyNote[] notes)
+            {
+                Release(notes[0], rowsUp: 0);
+                Vm.SelectEvents(notes.Skip(1).ToList(), additive: true);
+                Pump();
+                Assert.Same(notes[0], Vm.SelectedNote);
             }
 
             /// <summary>A box drawn round the notes, without Shift, and let go of.</summary>

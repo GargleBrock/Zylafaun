@@ -1990,6 +1990,46 @@ An experiment of 2026-12-12, off as shipped. 0: every section runs into the next
 
 Gesualdo's; 0 for Palestrina and Lassus. Read only where "Full stop at section end share" is above 0. The share of the full stops that are given the chromatic turn. At such a full stop the voices sing two triads, each one measure long, in place of one held for two: the triad the cadence arrives on, then the major triad a major third below it (A major, then F major). The two triads have one note in common. The voice on the first triad's major third falls a chromatic semitone (C sharp to C), the voice on its fifth rises a semitone, and the lowest voice falls to the second triad's root. A full stop can take the turn only where the given melody's note is the note the cadence arrives on, and where that note is G, D, A, E or B.
 
+### Quick section share
+`ByLengthPitchTogether/QuickSectionShare`
+
+Gesualdo's; 0 for Palestrina and Lassus. The share of the piece's sections that are quick. The technique composes in crotchets and longer notes; in a quick section quavers are then written into the finished music, at the five shares that follow. Every composed note keeps its place and its pitch: the end of a note is sung as quavers that lead to the next note. In the other sections no quaver is written. 0: no section is quick. Gesualdo: 26 in 100 of his notes are quavers or shorter (Lassus 2, Palestrina 1).
+
+### One quaver share
+`ByLengthPitchTogether/OneQuaverShare`
+
+Read only where "Quick section share" is above 0. In a quick section, where a voice goes from a minim or a longer note to its next note, the share of the places at which the last quaver of the first note is sung as a note of its own; a minim becomes a dotted crotchet and a quaver. The quaver is the note between where the voice moves a third, the note beside where it sings the same note again, and the next note sung early where it steps down. Gesualdo: 26 in 100 of his groups of quick notes are one note.
+
+### Two quavers share
+`ByLengthPitchTogether/TwoQuaversShare`
+
+Read only where "Quick section share" is above 0. In a quick section, the share of the places at which a voice sings two quavers before its next note. A crotchet is sung as two quavers, the first on its own pitch and the second leading to the next note; of a longer note the last crotchet is sung as two quavers that lead by step to the next note. Gesualdo: 38 in 100 of his groups of quick notes are two notes.
+
+### Four quavers share
+`ByLengthPitchTogether/FourQuaversShare`
+
+Read only where "Quick section share" is above 0. In a quick section, the share of the places at which the last minim of a note is sung as four quavers that lead by step to the next note. A minim keeps its own pitch as the first of the four. Gesualdo: 16 in 100 of his groups of quick notes are four notes.
+
+### Repeated quaver share
+`ByLengthPitchTogether/RepeatedQuaverShare`
+
+Read only where "Quick section share" is above 0. In a quick section, the share of the crotchet places at which a crotchet that takes no other quavers is sung as two quavers on its own pitch. The draw is made for the place and not for the voice, so the voices that strike a crotchet there are divided together. Gesualdo: 23 in 100 of his groups of two or more quick notes are one note repeated.
+
+### Dissonant quaver share
+`ByLengthPitchTogether/DissonantQuaverShare`
+
+Read only where "Quick section share" is above 0. Of the groups of quavers that hold a quaver dissonant with a note another voice holds, the share that is written. A group that agrees with every sounding voice is always written. A dissonant quaver stands off the crotchet's place and is reached and left by step. 0: every quaver agrees with the voices sounding with it. Gesualdo: 35 in 100 of his quick notes off the crotchet's place are dissonant with a sounding voice.
+
+### Halved section share
+`ByLengthPitchTogether/HalvedSectionShare`
+
+Gesualdo's; 0 for Palestrina and Lassus. The share of the piece's sections, of those that admit it, sung at half the note values: every note of the section, in every voice, lasts half as long, so a crotchet becomes a quaver and a minim a crotchet, and the section is half as long. The notes are the ones the piece was composed with; only their lengths change. Of a section the part from its start is halved, an even number of measures and four or more as composed. The held triad of a full stop, a chromatic turn and the close of the piece stay at the composed values. 0: no section is halved. Gesualdo: 38 in 100 of his notes are crotchets and 22 quavers; of the program's composed notes 51 in 100 are minims and 21 crotchets.
+
+### Semiquaver share
+`ByLengthPitchTogether/SemiquaverShare`
+
+Read only where "Halved section share" is above 0. In a section sung at half the note values, the part of "One quaver share", "Two quavers share" and "Four quavers share" at which their groups are written; there they sound as semiquavers. At 0.5 half as many groups are written there as in a quick section. No crotchet is sung as two notes on its own pitch there. 0: no semiquavers. Gesualdo: 4 in 100 of his notes are shorter than a quaver.
+
 ### Leading entry rests through the cadence share
 `ByLengthPitchTogether/LeadingEntryRestsThroughTheCadenceShare`
 

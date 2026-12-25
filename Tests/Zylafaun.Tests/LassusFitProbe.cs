@@ -161,8 +161,10 @@ public class LassusFitProbe
                     };
                 if (Env("LASSUS_FIT_PLANNED").Length > 0) JointVoiceSearchEngine.ProbeEntryLost = why => planned.AppendLine("lost|" + why);
                 if (int.TryParse(Env("LASSUS_FIT_TRIES"), out int tries)) JointVoiceSearchEngine.ProbeEntryPinFailureLimit = tries;
-                string turnsTold = ""; var turnGivenUp = new List<string>();
+                string turnsTold = "", quaversTold = "", halvedTold = ""; var turnGivenUp = new List<string>();
                 JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = why => turnGivenUp.Add(why);
+                MultiVoiceComposer.ProbeQuavers = q => quaversTold = $" | quavers in {q.QuickSections} of {q.Sections} sections: {q.One} single, {q.Two} of two, {q.Four} of four, {q.Repeated} repeated";
+                MultiVoiceComposer.ProbeHalvedSections = h => halvedTold = $" | halved sections: {h}";
                 MultiVoiceComposer.ProbeChromaticTurns = t => turnsTold = $" | turns: {t.Turned} of {t.FullStops} full stops (not drawn {t.NotDrawn}, chant elsewhere {t.ChantNotOnTheArrivalTone}, no major third {t.NoMajorThird}, a voice free {t.AVoiceIsFree}, too far {t.SecondTriadTooFar}; lowest falls {t.LowestVoiceFalls})";
                 // LASSUS_FIT_TRACE: every decision of the search, one line each.
                 StringBuilder? trace = Env("LASSUS_FIT_TRACE").Length > 0 ? new StringBuilder() : null;
@@ -215,13 +217,15 @@ public class LassusFitProbe
                 finally
                 {
                     if (openingTold.Count > 0) lines[i] += " | opening: " + string.Join("; ", openingTold);
-                    lines[i] += turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
+                    lines[i] += quaversTold + halvedTold + turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
                     JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = null;
                     MultiVoiceComposer.ProbePairedOpeningTold = null;
                     MultiVoiceComposer.ProbeImitationRecorded = null;
                     JointVoiceSearchEngine.ProbeEntryLost = null;
                     JointVoiceSearchEngine.ProbeEntryPinFailureLimit = 0;
                     MultiVoiceComposer.ProbeChromaticTurns = null;
+                    MultiVoiceComposer.ProbeQuavers = null;
+                    MultiVoiceComposer.ProbeHalvedSections = null;
                     JointVoiceSearchEngine.ProbeDecisionTrace = null;
                     if (trace is not null)
                     {

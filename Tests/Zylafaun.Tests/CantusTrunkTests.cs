@@ -327,18 +327,21 @@ public class CantusTrunkTests
                 void StandsAt(DeepStructureNode node, double levels) =>
                     Assert.True(Math.Abs(boxes[node].Bounds.Y - boxes[root].Bounds.Y - levels * level) < 1e-6, $"{node.Name} is not {levels} levels above the root");
                 Assert.All(sections, s => StandsAt(s, 2));
-                // Every phrase one level and a half above its section, one voice behind another.
-                Assert.All(soprano.Concat(alto), p => StandsAt(p, 3.5));
+                // Every phrase on one level above the sections, one voice behind another.
+                double phrases = (boxes[soprano[0]].Bounds.Y - boxes[root].Bounds.Y) / level;
+                Assert.True(phrases > 3);
+                Assert.All(soprano.Concat(alto), p => StandsAt(p, phrases));
                 Assert.All(soprano, p => Assert.Equal(boxes[soprano[0]].Bounds.Z, boxes[p].Bounds.Z, 6));
                 Assert.All(alto, p => Assert.True(boxes[p].Bounds.Z < boxes[soprano[0]].Bounds.Z));
                 Assert.All(soprano, p => Assert.Equal(boxes[p.Parent!].Bounds.X, boxes[p].Bounds.X, 6));
-                StandsAt(bass, 3.5);            // beside them, though it grows from the root
+                StandsAt(bass, phrases);        // beside them, though it grows from the root
                 // The root, the Cantus and the sections under the middle of the voices made from it.
                 double InDepth(DeepStructureNode node) => boxes[node].Bounds.Z + boxes[node].Bounds.SizeZ / 2;
                 Assert.All(sections.Append(cantus).Append(root),
                     n => Assert.Equal((InDepth(soprano[0]) + InDepth(alto[0])) / 2, InDepth(n), 6));
 
-                // The Height slider moves every level, and the phrases stay one and a half above.
+                // The Height slider moves the levels of the root tree; the phrases keep their distance from it.
+                double above = boxes[soprano[0]].Bounds.Y - boxes[sections[0]].Bounds.Y;
                 double heightWas = navigator.sliderEdgeHeight.Value;
                 navigator.sliderEdgeHeight.Value = 90;
                 Pump();
@@ -347,7 +350,7 @@ public class CantusTrunkTests
                 Assert.True(higher > level * 1.2);
                 level = higher;
                 Assert.All(sections, s => StandsAt(s, 2));
-                Assert.All(soprano.Concat(alto).Append(bass), p => StandsAt(p, 3.5));
+                Assert.All(soprano.Concat(alto).Append(bass), p => Assert.Equal(above, boxes[p].Bounds.Y - boxes[sections[0]].Bounds.Y, 6));
                 navigator.sliderEdgeHeight.Value = heightWas;
                 Pump();
 
@@ -393,9 +396,73 @@ public class CantusTrunkTests
     }
 
     /// <summary>
+    /// D597 fifth amendment (his order 2026-12-24: "what I think we want to maintain is the angle
+    /// made by connecting the rightmost and leftmost branches"): the lines from a section to its
+    /// two outermost voices meet at a right angle, whatever the number of voices and wherever the
+    /// Height and Depth sliders stand; where that would bring the voices nearer than the other
+    /// levels are to each other, they stand as far as those.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void The_outermost_branches_of_a_section_meet_at_one_angle_whatever_the_number_of_voices(int voices)
+    {
+        RunOnStaThread(() =>
+        {
+            EnsureApplicationResources();
+            var root = TwoSidedTreeBuilder.Build(Melody((ulong)(8 * W)),
+                Enumerable.Range(1, voices).Select(v => ($"Voice {v}",
+                    (IReadOnlyList<IReadOnlyList<VoiceEvent>>)new[] { Notes(0, 72 - v, 74 - v, 76 - v, 74 - v), Notes(4 * W, 72 - v, 71 - v, 72 - v, 74 - v) })).ToList(),
+                (ulong)(8 * W), cantusSections: new List<(ulong Start, ulong End)> { (0, (ulong)(4 * W)), ((ulong)(4 * W), (ulong)(8 * W)) });
+            var section = CantusTrunk.SectionsOf(root)[0].Node;
+            Assert.Equal(voices, section.Children.Count);
+
+            var navigator = new DeepStructureControl();
+            var window = new Window
+            {
+                Left = -4000, Top = -4000, Width = 1100, Height = 650,
+                ShowActivated = false, ShowInTaskbar = false, Content = navigator
+            };
+            window.Show();
+            try
+            {
+                Pump();
+                navigator.TreeRoot = new CompositionFormTreeRoot("Piece", root);
+                foreach (double depth in new[] { 50.0, 0.0, 100.0 })
+                    foreach (double height in new[] { 50.0, 0.0, 100.0 })
+                    {
+                        navigator.sliderBranchDepth.Value = depth;
+                        navigator.sliderEdgeHeight.Value = height;
+                        Pump();
+                        var boxes = navigator.RenderedBoxes().ToDictionary(b => b.Node, b => b.Bounds);
+                        double level = boxes[section].Y - boxes[section.Parent!].Y;
+                        double sideways = (section.Children.Max(p => boxes[p].Z) - section.Children.Min(p => boxes[p].Z)) / 2;
+                        // The lines run from the top of the section's box to the bottom of the phrases'.
+                        double rise = boxes[section.Children[0]].Y - (boxes[section].Y + boxes[section].SizeY);
+                        double angle = 2 * Math.Atan2(sideways, rise) * 180 / Math.PI;
+                        string where = $"{voices} voices, Depth {depth}, Height {height}: {angle:0.00} degrees";
+                        if (boxes[section.Children[0]].Y - boxes[section].Y > level + 1e-6)
+                            Assert.True(Math.Abs(angle - DeepStructureControl.AngleOfTheOutermostBranches) < 1e-6, where);
+                        else
+                        {
+                            Assert.Equal(level, boxes[section.Children[0]].Y - boxes[section].Y, 6);
+                            Assert.True(angle <= DeepStructureControl.AngleOfTheOutermostBranches, where);
+                        }
+                        if (voices >= 2 && depth == 50 && height == 50)
+                            Assert.True(Math.Abs(angle - DeepStructureControl.AngleOfTheOutermostBranches) < 1e-6, where);
+                    }
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    /// <summary>
     /// D509 first amendment (his order 2026-12-22): a note chosen in the piano roll or the
-    /// Notation lights its node yellow and every node from it to the root, with the lines
-    /// joining them, in the path's colour: its phrase, the section the phrase was made from, the
+    /// Notation lights its node and every node from it to the root, with the lines joining
+    /// them, in the highlight's bright blue (third amendment, 2026-12-24): its phrase, the section the phrase was made from, the
     /// Cantus and the root; nothing else takes that colour, and a click in the Navigator ends it.
     /// </summary>
     [Fact]
@@ -431,12 +498,12 @@ public class CantusTrunkTests
                 Assert.Equal(path.Select(n => n.Id).OrderBy(id => id), navigator.PathToRootNodes.Select(n => n.Id).OrderBy(id => id));
 
                 var boxes = navigator.RenderedBoxes().ToDictionary(b => b.Node);
-                Assert.Equal(System.Windows.Media.Colors.Yellow, boxes[leaf].Color);
-                var onPath = boxes.Values.Where(b => b.Color == DeepStructureControl.PathToRootColor).ToList();
+                Assert.Equal(DeepStructureControl.HighlightColor, boxes[leaf].Color);
+                var onPath = boxes.Values.Where(b => b.Color == DeepStructureControl.HighlightColor && b.Node != leaf).ToList();
                 Assert.Equal(path.Select(n => n.Id).OrderBy(id => id), onPath.Select(b => b.Node.Id).OrderBy(id => id));
                 Assert.All(onPath, b => Assert.False(b.InTranslucentLayer));
                 Assert.All(onPath.Where(b => !b.IsSphere), b => Assert.Equal(1.0, b.LabelOpacity));
-                Assert.Equal(4, navigator.RenderedRodColors().Count(c => c == DeepStructureControl.PathToRootColor));
+                Assert.Equal(4, navigator.RenderedRodColors().Count(c => c == DeepStructureControl.HighlightColor));
 
                 // Another note: the path moves with it.
                 Assert.True(navigator.SelectLeafAtTime((ulong)(7 * W), "Alto"));
@@ -450,11 +517,75 @@ public class CantusTrunkTests
                 navigator.ClickNode(soprano[0], multi: false, isolate: false);
                 Pump();
                 Assert.Empty(navigator.PathToRootNodes);
-                Assert.DoesNotContain(navigator.RenderedBoxes(), b => b.Color == DeepStructureControl.PathToRootColor);
-                Assert.DoesNotContain(navigator.RenderedRodColors(), c => c == DeepStructureControl.PathToRootColor);
+                Assert.Same(soprano[0], Assert.Single(navigator.RenderedBoxes(), b => b.Color == DeepStructureControl.HighlightColor).Node);
+                Assert.DoesNotContain(navigator.RenderedRodColors(), c => c == DeepStructureControl.HighlightColor);
             }
             finally { window.Close(); }
         });
+    }
+
+    /// <summary>
+    /// D509 third amendment (his order 2026-12-24: "Change the navigator background to pure black
+    /// and make the highlight color bright blue"): seen on the screen, not only set in the code.
+    /// The scene's lamps alone would leave the blue at seven tenths of its brightness.
+    /// </summary>
+    [Fact]
+    public void The_highlight_is_seen_in_its_full_bright_blue_on_pure_black()
+    {
+        RunOnStaThread(() =>
+        {
+            EnsureApplicationResources();
+            var navigator = new DeepStructureControl();
+            var window = new Window
+            {
+                Left = -4000, Top = -4000, Width = 1100, Height = 650,
+                ShowActivated = false, ShowInTaskbar = false, Content = navigator
+            };
+            window.Show();
+            try
+            {
+                Pump();
+                navigator.TreeRoot = new CompositionFormTreeRoot("Cut piece", CutPiece());
+                Pump();
+                var blue = DeepStructureControl.HighlightColor;
+                Assert.Equal(0, Seen(navigator, blue).Count);
+
+                Assert.True(navigator.SelectLeafAtTime((ulong)(5 * W), "Soprano"));
+                Pump();
+                var (count, corner) = Seen(navigator, blue);
+                Assert.True(count > 1000, $"{count} pixels of the highlight's colour");
+                Assert.Equal(System.Windows.Media.Colors.Black, corner);
+
+                navigator.ShowWholeTree();
+                Pump();
+                Assert.Equal(0, Seen(navigator, blue).Count);
+            }
+            finally { window.Close(); }
+        });
+
+        // How many pixels of the tree's view stand in the colour, and its lower left corner.
+        static (int Count, System.Windows.Media.Color Corner) Seen(DeepStructureControl navigator, System.Windows.Media.Color wanted)
+        {
+            var place = navigator.viewport.TransformToAncestor(navigator).TransformBounds(new Rect(navigator.viewport.RenderSize));
+            int width = (int)navigator.ActualWidth, height = (int)navigator.ActualHeight;
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(navigator);
+            var pixels = new byte[width * height * 4];
+            bitmap.CopyPixels(pixels, width * 4, 0);
+            System.Windows.Media.Color At(int x, int y)
+            {
+                int i = (y * width + x) * 4;
+                return System.Windows.Media.Color.FromRgb(pixels[i + 2], pixels[i + 1], pixels[i]);
+            }
+            int count = 0;
+            for (int y = (int)place.Top + 1; y < (int)place.Bottom - 1; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    var c = At(x, y);
+                    if (Math.Abs(c.R - wanted.R) <= 4 && Math.Abs(c.G - wanted.G) <= 4 && Math.Abs(c.B - wanted.B) <= 4) count++;
+                }
+            return (count, At((int)place.Left + 3, (int)place.Bottom - 4));
+        }
     }
 
     /// <summary>

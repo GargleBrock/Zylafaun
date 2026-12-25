@@ -52,7 +52,7 @@ namespace Zylafaun.Views
         // Minimum APPARENT width (pixels) for the selected node's box. Short
         // word leaves (Mediatio, Termination) can project well under a pixel;
         // without this clamp the selection-target cull exemption still yields
-        // an imperceptible yellow sliver and the highlight looks broken on
+        // an imperceptible sliver and the highlight looks broken on
         // exactly the cadential words the user inspects most (ISS-046).
         private const double MinSelectedNodePixels = 10.0;
         private const double EdgePixelThreshold = 1.0;
@@ -145,13 +145,13 @@ namespace Zylafaun.Views
         // Secondary highlight set: nodes whose generated material is currently
         // being replayed elsewhere (e.g. originators of a reprise leaf that is
         // playing now). Rendered in light blue on labels, but the primary
-        // (yellow) selection always wins on any node that appears in both.
+        // (highlighted) selection always wins on any node that appears in both.
         private readonly HashSet<DeepStructureNode> _secondarySourceNodes = new();
 
         // Reprise echo: when focus lands on a node belonging to a repeat, the matching
         // node in the repeat's SOURCE glows so the kinship is visible — blue for a
         // literal repeat, lime green for a contrafactum. The focused repeat node keeps
-        // the normal yellow selection.
+        // the highlight colour.
         //
         // Levels differ by trigger: at the WORD level (the concrete leaves) the source
         // word glows on ANY focus — playback, arrow keys, or click. At the lower
@@ -247,6 +247,7 @@ namespace Zylafaun.Views
         private readonly List<Viewport2DVisual3D> _labelVisuals = new();
         private readonly Dictionary<Viewport2DVisual3D, DeepStructureNode> _labelToNodeMap = new();
         private readonly Dictionary<DeepStructureNode, Border> _labelContainerByNode = new();
+        private readonly Dictionary<DeepStructureNode, Viewport2DVisual3D> _labelVisualByNode = new();
 
         // Help window instance
         private HelpWindow? _helpWindow;
@@ -794,7 +795,7 @@ namespace Zylafaun.Views
 
         /// <summary>
         /// Sets (or clears) the secondary-source highlight set. Pass null or an
-        /// empty collection to clear. Yellow primary selection always wins on any
+        /// empty collection to clear. The selection's highlight always wins on any
         /// node that is also in the secondary set, so it's safe to include the
         /// currently-selected node.
         /// </summary>
@@ -1277,7 +1278,7 @@ namespace Zylafaun.Views
         }
 
         /// <summary>
-        /// Updates the status bar to display the selected node's name in bright yellow
+        /// Updates the status bar to display the selected node's name in the highlight colour
         /// </summary>
         private void UpdateSelectedNodeDisplay()
         {
@@ -1293,7 +1294,7 @@ namespace Zylafaun.Views
             else
             {
                 txtStatus.Text = GetNodeDisplayName(_selectedNode);
-                txtStatus.Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 0)); // Bright yellow
+                txtStatus.Foreground = new SolidColorBrush(HighlightColor);
             }
 
             // Funnel: every selection path lands here.  If the modeless Word
@@ -1525,8 +1526,8 @@ namespace Zylafaun.Views
         /// Computes cumulative Y positions for each render-depth row.
         /// The gap between row N and row N+1 is proportional to the height of row N.
         /// Taller parent rows produce longer edges; shorter rows produce shorter edges.
-        /// The voices' phrases stand farther above the top of the root tree (D597 third
-        /// amendment, <see cref="LateralChildrenHeightFactor"/>).
+        /// The voices' phrases stand as far above the top of the root tree as keeps the angle
+        /// between the outermost branches (D597 fifth amendment, <see cref="DistanceToTheLateralChildren"/>).
         /// Row 0 is always at Y=0.
         /// </summary>
         private Dictionary<int, double> ComputeRowYPositions(Dictionary<int, double> rowHeights)
@@ -1547,7 +1548,7 @@ namespace Zylafaun.Views
                 double parentRowHeight = rowHeights.TryGetValue(row - 1, out double ph) ? ph : BoxHeight;
                 double heightRatio = parentRowHeight / BoxHeight; // 0..1
                 double edgeGap = HierarchySpacing * heightRatio;
-                if (row == RowOfTheLateralChildren) edgeGap *= LateralChildrenHeightFactor;
+                if (row == RowOfTheLateralChildren) edgeGap = DistanceToTheLateralChildren(edgeGap, parentRowHeight);
 
                 y += edgeGap;
                 positions[row] = y;
@@ -1725,7 +1726,7 @@ namespace Zylafaun.Views
             // (_selectedNode reset to null). Reprise word leaves SHARE their
             // originator's Id — both project from the same WordNode — so matching
             // purely by Id would co-select the originator alongside the played
-            // reprise leaf, painting it yellow and depth-protruding it instead of
+            // reprise leaf, highlighting it and depth-protruding it instead of
             // leaving it for the blue secondary-source highlight. Restrict the Id
             // match to the recovery case (no live reference) so exactly one node
             // is restored.
@@ -1767,7 +1768,7 @@ namespace Zylafaun.Views
 
             // Selection must be VISIBLE, not merely rendered: the cull
             // exemption above keeps a selected sub-pixel node in the scene,
-            // but a 0.3px yellow sliver is indistinguishable from no highlight
+            // but a 0.3px sliver is indistinguishable from no highlight
             // at all. Widen the selected box to a minimum apparent size (and
             // let the label gate below see the widened projection). Slight
             // overlap of neighbors is acceptable for a selection marker.
@@ -1802,7 +1803,7 @@ namespace Zylafaun.Views
             }
 
             // Every box keeps the same depth — selection is shown by color
-            // (yellow) and the MinSelectedNodePixels widening, never by a depth
+            // (HighlightColor) and the MinSelectedNodePixels widening, never by a depth
             // protrusion.
             double boxD = BoxDepth;
 
@@ -2043,6 +2044,7 @@ namespace Zylafaun.Views
             if (viewport == null || _labelVisuals.Count == 0)
             {
                 _labelContainerByNode.Clear();
+                _labelVisualByNode.Clear();
                 return;
             }
             foreach (var v in _labelVisuals)
@@ -2051,6 +2053,7 @@ namespace Zylafaun.Views
             }
             _labelVisuals.Clear();
             _labelContainerByNode.Clear();
+            _labelVisualByNode.Clear();
         }
 
         private void AddTextLabelAtLeftEnd(double centerX, double y, double frontZ, string text, double boxWidth, DeepStructureNode node, double boxHeight, double? uniformFontSize = null)
@@ -2107,13 +2110,10 @@ namespace Zylafaun.Views
             double textWidth = Math.Min(labelWidth, textAspect * labelHeight);
             var (pixelWidth, pixelHeight) = LabelPixelSize(textWidth, labelHeight, ux, uy);
 
-            var material = new DiffuseMaterial { Brush = Brushes.White };
-            Viewport2DVisual3D.SetIsVisualHostMaterial(material, true);
-
             var viewport2D = new Viewport2DVisual3D
             {
                 Geometry = LabelPlateMesh(labelWidth, textWidth, labelHeight),
-                Material = material
+                Material = LabelMaterial(glows: false)
             };
 
             var transform = new Transform3DGroup();
@@ -2147,6 +2147,7 @@ namespace Zylafaun.Views
             _labelVisuals.Add(viewport2D);
             _labelToNodeMap[viewport2D] = node;
             _labelContainerByNode[node] = container;
+            _labelVisualByNode[node] = viewport2D;
             ApplyLabelSelectionStyle(node, container);
         }
 
@@ -2306,7 +2307,7 @@ namespace Zylafaun.Views
             Color plate;
             if (isSelected)
             {
-                plate = Colors.Yellow;
+                plate = HighlightColor;
             }
             else if (isStaleWord)
             {
@@ -2315,7 +2316,7 @@ namespace Zylafaun.Views
             else if (IsOnLitPath(node))
             {
                 // D509 first amendment: a node between the chosen note's node and the root.
-                plate = PathToRootColor;
+                plate = HighlightColor;
             }
             else if (IsMadeWithSelection(node))
             {
@@ -2327,7 +2328,7 @@ namespace Zylafaun.Views
             {
                 // This node is the source of the currently-selected repeat. Glow it
                 // lime green for a contrafactum repeat (same pitches, re-realized
-                // rhythm), blue for a literal repeat. Yellow selection wins above.
+                // rhythm), blue for a literal repeat. The highlight wins above.
                 plate = _repriseEchoSourceIsContrafactum
                     ? Color.FromRgb(0xBD, 0xF2, 0x7A)  // lime
                     : Color.FromRgb(0x7E, 0xB6, 0xFF); // blue
@@ -2335,8 +2336,8 @@ namespace Zylafaun.Views
             else if (_secondarySourceNodes.Contains(node))
             {
                 // Light blue: marks the originator node whose material is being
-                // replayed by the currently-highlighted reprise leaf. Yellow
-                // selection always wins (handled by the branch above).
+                // replayed by the currently-highlighted reprise leaf. The
+                // highlight always wins (handled by the branch above).
                 plate = Color.FromRgb(173, 216, 230); // LightBlue
             }
             else
@@ -2347,6 +2348,7 @@ namespace Zylafaun.Views
             // A colour set again, though the same, has the label's picture drawn again.
             if ((container.Background as SolidColorBrush)?.Color != plate)
                 container.Background = new SolidColorBrush(plate);
+            SetLabelGlow(node, container, plate);
         }
 
         private void UpdateLabelSelectionHighlighting()
@@ -2381,7 +2383,7 @@ namespace Zylafaun.Views
             int[] indices = { 0, 2, 1, 0, 3, 2, 4, 6, 5, 4, 7, 6, 8, 10, 9, 8, 11, 10, 12, 14, 13, 12, 15, 14, 16, 18, 17, 16, 19, 18, 20, 22, 21, 20, 23, 22 };
             foreach (var index in indices) mesh.TriangleIndices.Add(index);
 
-            var material = new DiffuseMaterial(new SolidColorBrush(color));
+            var material = ShapeMaterial(color);
             return new GeometryModel3D(mesh, material) { BackMaterial = material };
         }
 
@@ -2469,7 +2471,7 @@ namespace Zylafaun.Views
                 mesh.TriangleIndices.Add(1 + segments + next);
             }
 
-            var material = new DiffuseMaterial(new SolidColorBrush(color));
+            var material = ShapeMaterial(color);
             return new GeometryModel3D(mesh, material) { BackMaterial = material };
         }
 
@@ -4490,7 +4492,7 @@ namespace Zylafaun.Views
                 // An isolated-out node keeps its fade through every recolor (D492).
                 if (IsFadedByIsolation(node))
                 {
-                    SetBoxColor(model, IsolationFadedBoxColor(isSelected));
+                    SetShapeColor(model, IsolationFadedBoxColor(isSelected));
                     continue;
                 }
 
@@ -4505,14 +4507,11 @@ namespace Zylafaun.Views
                 {
                     const byte holeAlpha = 64;
                     boxColor = isSelected
-                        ? Color.FromArgb(holeAlpha, 255, 255, 0)
+                        ? Color.FromArgb(holeAlpha, HighlightColor.R, HighlightColor.G, HighlightColor.B)
                         : Color.FromArgb(holeAlpha, 130, 120, 110);
                 }
 
-                if (model.Material is DiffuseMaterial diffuse && diffuse.Brush is SolidColorBrush brush)
-                {
-                    brush.Color = boxColor;
-                }
+                SetShapeColor(model, boxColor);
             }
 
             UpdateLabelSelectionHighlighting();
@@ -4522,7 +4521,7 @@ namespace Zylafaun.Views
         /// Updates box colors and status bar for hover highlighting.
         /// Priority: hovered (light blue) > normal/branch color. Selection is shown on labels.
         /// When cursor leaves a node, the status bar reverts to the selected node
-        /// name (in yellow) or the default tree info.
+        /// name (in the highlight colour) or the default tree info.
         /// </summary>
         private void UpdateHoverHighlighting()
         {
@@ -4537,7 +4536,7 @@ namespace Zylafaun.Views
                 // An isolated-out node keeps its fade and never lights (D492).
                 if (IsFadedByIsolation(node))
                 {
-                    SetBoxColor(model, IsolationFadedBoxColor(isSelected));
+                    SetShapeColor(model, IsolationFadedBoxColor(isSelected));
                     continue;
                 }
 
@@ -4551,14 +4550,11 @@ namespace Zylafaun.Views
                     boxColor = isHovered
                         ? Color.FromArgb(holeAlpha, 140, 200, 255)
                         : isSelected
-                            ? Color.FromArgb(holeAlpha, 255, 255, 0)
+                            ? Color.FromArgb(holeAlpha, HighlightColor.R, HighlightColor.G, HighlightColor.B)
                             : Color.FromArgb(holeAlpha, 130, 120, 110);
                 }
 
-                if (model.Material is DiffuseMaterial diffuse && diffuse.Brush is SolidColorBrush brush)
-                {
-                    brush.Color = boxColor;
-                }
+                SetShapeColor(model, boxColor);
             }
 
             UpdateLabelSelectionHighlighting();
@@ -4575,7 +4571,7 @@ namespace Zylafaun.Views
                 // Revert to selected node display
                 string displayName = GetNodeDisplayName(_selectedNode);
                 txtStatus.Text = displayName;
-                txtStatus.Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 0));
+                txtStatus.Foreground = new SolidColorBrush(HighlightColor);
             }
             else
             {

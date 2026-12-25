@@ -123,20 +123,14 @@ namespace Zylafaun.Views
         }
 
         /// <summary>
-        /// A box outside the isolated branch: light grey, or yellow while selected,
+        /// A box outside the isolated branch: light grey, or the highlight colour while selected,
         /// at <see cref="IsolationFadeOpacity"/>.
         /// </summary>
         private static Color IsolationFadedBoxColor(bool isSelected) =>
-            WithIsolationFade(isSelected ? Colors.Yellow : Color.FromRgb(180, 180, 180));
+            WithIsolationFade(isSelected ? HighlightColor : Color.FromRgb(180, 180, 180));
 
         private static Color WithIsolationFade(Color color) =>
             Color.FromArgb((byte)Math.Round(255 * IsolationFadeOpacity), color.R, color.G, color.B);
-
-        private static void SetBoxColor(GeometryModel3D model, Color color)
-        {
-            if (model.Material is DiffuseMaterial diffuse && diffuse.Brush is SolidColorBrush brush)
-                brush.Color = color;
-        }
 
         private void ClearTranslucentLayer() => _translucentModel.Children.Clear();
 
@@ -202,7 +196,7 @@ namespace Zylafaun.Views
         internal IEnumerable<(DeepStructureNode Node, Color Color, bool InTranslucentLayer, double? LabelOpacity, bool IsSphere, Rect3D Bounds)> RenderedBoxes() =>
             _nodeByModel.Select(kv => (
                 kv.Value,
-                kv.Key.Material is DiffuseMaterial { Brush: SolidColorBrush brush } ? brush.Color : Colors.Transparent,
+                ShapeColor(kv.Key),
                 _translucentModel.Children.Contains(kv.Key),
                 _labelContainerByNode.TryGetValue(kv.Value, out var label) ? label.Opacity : (double?)null,
                 // A box's mesh has 24 points; the note sphere's (D493) has 187.

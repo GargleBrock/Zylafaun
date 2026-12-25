@@ -33,7 +33,6 @@ namespace Zylafaun.Tests
         /// <summary>The files whose cards cannot all be edited yet, as of 2026-12-19.</summary>
         private static readonly string[] NotYetEditable =
         {
-            "ViewModels/PianoRollViewModel.cs",
             "Views/CompositionDialog.xaml.cs",
             "Views/Controls/ContrapuntalStyleSelector/ContrapuntalTexturePanel.xaml.cs",
             "Views/Controls/ExperimentalSettingsEditorControl.cs",

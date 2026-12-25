@@ -1689,6 +1689,12 @@ what matters to ISSUES.md/memory and delete the row.
    Palestrina they are off or 0. NOT DONE, his word needed: the same for Palestrina's imitation (3%
    of the phrases against 71); five and more voices. Remove this row at his word.
 
+0spd1. **The switch "Speeded-up code"** (built 2026-12-24, branch wip/lassus, ruling D600; needs a copy
+   built from this tree). To check: (1) Inspector, the part "Program Speed" under "Annotations": click
+   "Speeded-up code"; its words turn teal. (2) Save your work, close Zylafaun and start it again: the
+   Inspector Log says "SPEEDED UP CODE: In use." (3) Generate a piece you have generated before with the
+   same seed: it is ready in less than half the time and sounds the same. Remove this row at his word.
+
 0ges1. **Gesualdo can be picked as a style and is composed from values of his own, some fitted to his
    madrigals; his chromatic writing is not in it yet** (built 2026-12-24, branch wip/gesualdo, ruling
    C204; not committed when written; the pieces open in any copy, the Style Library entry needs a copy
@@ -1697,7 +1703,7 @@ what matters to ISSUES.md/memory and delete the row.
    odd numbers Gesualdo's values, even numbers the same mode and seed with Lassus's). In the Gesualdo
    pieces every voice holds one triad for two measures, all rest for one measure, and the next section
    begins; the guide names the measures. (2) Style Library: under "Late Renaissance polyphony" stands
-   "Gesualdo · Neapolitan school"; chosen, its heading reads "1454 values, all as shipped". (3) In
+   "Gesualdo · Neapolitan school"; chosen, its heading reads "1462 values, all as shipped". (3) In
    file 3, measures 25 and 26, the held triad is B, F sharp, D sharp: the score writes D sharp, not
    E flat. His to say: whether the full stops suit the style and are not too many (file 7 has six);
    whether "Neapolitan school" is the word he wants beside the name; whether Gesualdo belongs under
@@ -1713,6 +1719,33 @@ what matters to ISSUES.md/memory and delete the row.
    right as Gesualdo's; whether it comes too often (file 11 has five); whether the lowest voice
    should fall to the new root or hold (file 12, measures 73-74, holds); whether a section should
    end on the second triad or the turn stand elsewhere. Remove this row at his word.
+
+0ges3. **Gesualdo's quavers** (built 2026-12-24, afternoon, branch wip/gesualdo, ruling C204 second
+   amendment; not committed when written; the pieces open in any copy). To check: LISTEN: four
+   pieces in `E:\ZylaphonX\ZyComps\Gesualdo quavers 2026-12-24`, with `Guide.txt` beside them
+   (checks 13 to 16). In about three of four sections the end of a note is sung as one, two or
+   four quavers that lead to the next note; the other sections, the full stops and the chromatic
+   turns have none. The guide names measures with four quavers by step (file 13, measure 24), with
+   quavers in several voices (file 13, measure 5) and stretches without quavers to compare. In
+   the Style Library the six values stand under Gesualdo in the section "Quavers". His to say:
+   whether the quavers sound like singing or like ornament laid over the music; whether they are
+   too many or too few; whether the crotchet sung as two quavers on one pitch stays; whether the
+   quavers should stand in some sections only or through the whole piece. Remove this row at his
+   word.
+
+0ges4. **Gesualdo: the back-and-forth figure refused, and quick sections at half the note values**
+   (built 2026-12-24, later afternoon, branch wip/gesualdo, ruling C204 third amendment; not
+   committed when written; the pieces open in any copy). To check: LISTEN: eight pieces in
+   `E:\ZylaphonX\ZyComps\Gesualdo quavers, second round 2026-12-24`, with `Guide.txt` beside them.
+   Checks 17 to 20 are the pieces of checks 13 to 16 with the figure he reported (G A G A G)
+   refused: file 17, measure 16, "Free voice 1 (above)" now sings a dotted crotchet G, a quaver
+   A, and G. Checks 21 to 24 are the same pieces with most sections sung at half the note values
+   (file 21 has 83 measures where file 17 has 109): crotchets become quavers in every voice, the
+   written quavers semiquavers; the full stops, the chromatic turns and the close stay slow. In
+   the Style Library the two new values, "Halved section share" and "Semiquaver share", stand
+   under Gesualdo in the section "Quavers". His to say: whether the figure is gone to his ear;
+   whether the quick sections sound like his quick music or like the same music played faster;
+   whether the change between quick and slow comes too often. Remove this row at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
@@ -2566,25 +2599,6 @@ what matters to ISSUES.md/memory and delete the row.
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
 
-0nv21. **Each phrase stands on the section it was made from, and a voice has no long bar of
-   its own** (D597 first amendment, 2026-12-23; his "Yes, build it that way and then run it.
-   We'll give it a try, at least; I'm still uncertain."). Audition, Navigator tab in the
-   right-hand window, on "Aeolian seed 7, phrases on the sections" in
-   "E:\ZylaphonX\ZyComps\Phrases on the sections 2026-12-23", checks 1 to 6 of its
-   Guide.txt: (1) each violet section has four phrases above it, one for each voice, joined
-   to it by orange lines; (2) click "Section 4" — Alto 4, Soprano 4, Tenor 4 and Bass 4 turn
-   teal; (3) click "Alto 4" — the Alto's whole row stays solid, the other voices fade, and
-   Section 4 turns teal; (4) right-click the Cantus and point at Contents — the four voices,
-   each with its range and its place; (5) click an Alto note in the piano roll — its phrase,
-   its section, the Cantus and the root turn amber; (6) click empty space, then double-click
-   "Tenor 4" — it comes near; (7) with nothing selected, turn the tree by dragging with the
-   left button — the root, the Cantus and the sections stand under the middle of the four
-   voices, two in front and two behind (second amendment, his "move the Cantus tree and its
-   two other levels under the center of the four voice phrase lines"); (8) the voices' phrases
-   stand half as far again above the sections as the sections above the Cantus, and still do
-   when the Height slider is moved (third amendment). Then his word: keep it, or take it back. "Aeolian seed 7, what the nodes hold" is
-   the same piece with the tree as it was before. Remove this row at his word.
-
 0nv19. **The root shows the mode; the Cantus shows the order the voices were composed in and
    the voices' preferences; each voice shows its range and its place** (D508 tenth amendment,
    2026-12-22; his "Yes, build it with that placement and then run it."). Audition, Navigator
@@ -2617,16 +2631,35 @@ what matters to ISSUES.md/memory and delete the row.
    no longer showed its close lines; its folder was deleted at his word, 2026-12-22. A
    piece composed before these builds says nothing of either. Remove this row at his word.
 
-0nv16. **A note chosen in the piano roll or the Notation lights its path to the root in
-   the Navigator** (D509 first amendment, 2026-12-22; his "let's try that and see how it
-   goes"). Audition, Navigator tab in the right-hand window, on the piece in
-   "E:\ZylaphonX\ZyComps\Cantus as the trunk 2026-12-20", checks 12 to 15 of its
-   Guide.txt: (12) click an Alto note in the piano roll — its ball in the tree turns
-   yellow, and the Alto phrase holding it, the Alto's long bar, the Cantus and the root
-   turn amber, with the lines between them; (13) click a note in the Notation — the same,
-   in that note's voice; (14) with the tree-link button on, play — the amber path moves
-   with the yellow; (15) click empty space in the Navigator — the amber goes. Then his
-   word on whether he wants it kept. Remove this row at his word.
+0nv23. **The lines from a section to its outermost voices meet at a right angle** (D597
+   fifth amendment, 2026-12-24; his "What I think we want to maintain is the angle ... At
+   present, that angle is too oblique."). Audition, Navigator tab, on "Aeolian seed 7,
+   phrases on the sections" in "E:\ZylaphonX\ZyComps\Phrases on the sections 2026-12-23":
+   (1) press the button with three upright bars, at the top left of the Navigator, right of
+   the sliders — the tree is seen from its end, and the lines from the sections to the two
+   outermost voices make a right angle; (2) press the button with the cross in a circle,
+   next to it, then turn the tree by dragging with the left button — each section's four
+   lines can be followed to their voices; (3) move the Depth slider — the voices move
+   apart and higher, or together and lower, and the angle stays; with the slider far to the
+   right the upper voices leave the window until the view's button is pressed again; (4) move the Height slider
+   — the root, the Cantus and the sections move apart, the voices keep their distance from
+   the sections. His verdict wanted on the 90 degrees: wider makes the names larger,
+   narrower makes the lines steeper. TO WATCH in (1): drawn off screen, one of the
+   two outermost lines was missing from the end view until a slider was moved (lines keep the
+   thickness worked out for the front view, there under one pixel); ask whether all four
+   lines are seen on his screen. Remove this row at his word.
+
+0nv22. **The Navigator's ground is pure black and its highlight bright blue** (D509 third
+   amendment, 2026-12-24; his "Change the navigator background to pure black and make the
+   highlight color bright blue."). Audition, Navigator tab, on "Aeolian seed 7, phrases on
+   the sections" in "E:\ZylaphonX\ZyComps\Phrases on the sections 2026-12-23": (1) the ground
+   behind the tree is black; (2) click a note in the piano roll — its ball, its phrase, its
+   section, the Cantus, the root and the lines between them are bright blue, and the names
+   on them are easy to read; (3) with the tree-link button on, play — the blue path moves
+   with the music and the roll scrolls evenly; (4) click a note in the Notation — the same as
+   (2), in that note's voice; (5) click Section 4 — it turns bright blue, and the four phrases
+   made from it stay teal; (6) click empty space — no blue is left. Remove this row at his
+   word.
 
 0nv20. **A double-click brings every node near, however long its box, and whether or not it
    was selected before** (D19 fifth and sixth amendments, 2026-12-23). His reports: "Double
@@ -2634,7 +2667,7 @@ what matters to ISSUES.md/memory and delete the row.
    selected before the double-click brings it forward." Audition, Navigator tab in the
    right-hand window, on the piece in "E:\ZylaphonX\ZyComps\What the nodes hold
    2026-12-22", selecting nothing first: (1) double-click the name on the Alto's long bar —
-   it comes near; (2) click empty space — the whole tree is back and nothing is yellow; (3)
+   it comes near; (2) click empty space — the whole tree is back and nothing is blue; (3)
    double-click the name of a section — it comes near and is seen whole; (4) click empty
    space, turn the tree by dragging with the left button, double-click the Bass's long bar —
    it comes near, facing you. Remove this row at his word.
@@ -2643,11 +2676,11 @@ what matters to ISSUES.md/memory and delete the row.
    middle, and only a right-click opens the menu** (D19 fourth amendment, 2026-12-21). His
    report: a click on a section only opened its menu. Audition, Navigator tab in the
    right-hand window, on the piece in "E:\ZylaphonX\ZyComps\Cantus as the trunk
-   2026-12-20", checks 4, 9, 10 and 11 of its Guide.txt: (4) click Section 3 — yellow, one
+   2026-12-20", checks 4, 9, 10 and 11 of its Guide.txt: (4) click Section 3 — bright blue, one
    phrase in each voice teal, no menu; (9) double-click Section 3 — it comes to the middle,
    whole and facing you; (10) click empty space — the view goes back; (11) press the
    edge-on view's button (three upright bars, tooltip "Orthographic"), click a box —
-   yellow, no menu; right-click it — the menu opens. Remove this row at his word.
+   bright blue, no menu; right-click it — the menu opens. Remove this row at his word.
 
 0nv14. **The Cantus is the trunk of a generated piece's tree: it stands on the root, its
    sections stand on it, and the voices grow from it** (D597, 2026-12-20). His words: "its
@@ -2655,7 +2688,7 @@ what matters to ISSUES.md/memory and delete the row.
    the Cantus stands on the root, its eighteen sections on it, and the voices above them,
    joined to it by orange lines, he confirmed 2026-12-21. Left to audition, Navigator tab
    in the right-hand window, on the piece in "E:\ZylaphonX\ZyComps\Cantus as the trunk
-   2026-12-20", checks 4 to 8 of its Guide.txt: (4) click a section — it turns yellow and
+   2026-12-20", checks 4 to 8 of its Guide.txt: (4) click a section — it turns bright blue and
    the phrase each voice made from it turns teal (it failed 2026-12-21; mended under row
    0nv15); (5) click a phrase of a voice — the section it was made from turns teal; (6)
    right-click a section and point at Contents — its place in the plan and "Phrases made
@@ -2703,7 +2736,7 @@ what matters to ISSUES.md/memory and delete the row.
    cursor** (D509, 2026-11-15; built from the sketch tab at his order). Audition, on a
    "Bar clock test 2026-11-15" piece, Navigator tab in the right-hand window beside the
    Piano Roll: (1) click a note of the Cantus voice in the Piano Roll — the leaf holding
-   that note's start, in the Cantus voice's branch, turns yellow; (2) click a note of
+   that note's start, in the Cantus voice's branch, turns bright blue; (2) click a note of
    another voice — the highlight moves to that voice's branch; (3) drag the cursor and
    let go on a note — the same; (4) with the piano roll's tree-link button on, play — the
    highlight moves leaf to leaf in the voice last chosen; (5) the view does not move by
@@ -2765,12 +2798,12 @@ what matters to ISSUES.md/memory and delete the row.
    and all its children by making the rest of the tree partially transparent ... Neither
    should those transparent nodes be clickable." AUDITION, with a composition whose
    Navigator shows a tree: (1) hold Alt and click a node partway up the tree — it turns
-   yellow, it and every node above it stay as they were, and every other box, connector
+   bright blue, it and every node above it stay as they were, and every other box, connector
    and label turns faint. (2) Click, right-click and double-click a faint node — nothing
    happens to it; the pointer passing over it lights nothing. (3) The arrow keys step only
    among the solid nodes. (4) Alt+click another solid node — the isolation moves to it.
    (5) Alt+click the isolated node again, then isolate one and Alt+click empty space — each
-   time the whole tree comes back and the yellow selection stays. Session choices (a)-(i)
+   time the whole tree comes back and the blue selection stays. Session choices (a)-(i)
    in D492 are his to change. His first trial (counterpoint tree, a phrase of the free
    voice) lost the phrase's and its notes' labels; repaired the same day (D492 first
    amendment) — repeat (1) on a phrase of the voice NOT selected before: its label and its
@@ -2778,7 +2811,7 @@ what matters to ISSUES.md/memory and delete the row.
    comes back; isolate one again and press the ⌖ button — the same (D492 second amendment).
    His first try of (6) on a counterpoint tree left the other voices faded; repaired the
    same day (D492 third amendment): (6) again, Alt+clicking a phrase of a composed voice —
-   after Escape, and after ⌖, every voice is solid with its labels and nothing is yellow.
+   after Escape, and after ⌖, every voice is solid with its labels and nothing is blue.
 
 0jg. **Channels on the composition block; the channel drawer's list at the top and the
    channel's entry inside it, disabled until a clef is chosen; a new channel's color kept
@@ -5533,6 +5566,33 @@ what matters to ISSUES.md/memory and delete the row.
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
 
+0pr105. **A rest key or an artifact key acts on every selected note** (built 2026-12-24, branch
+   wip/piano-roll, D439 sixth amendment and the third record under D439). AUDITION, any piece
+   in several voices, the keypad on its Rests/Artifacts page; the list at the bottom of the
+   keypad says how the key works; Ctrl+Z after each: (1) list on Resize: box four quarters of
+   one voice, press the eighth rest: an eighth rest before each; (2) list on Overwrite: the
+   same box, the eighth rest: the first half of each becomes a rest and nothing moves; (3) the
+   same box and list, the purple eighth artifact: the same, with artifacts; (4) list on
+   Resize all: box one beat of every voice, press the quarter rest: every voice gets a quarter
+   rest there and the voices are still together; (5) list on Overwrite: select two or three
+   artifacts and no note, press the quarter rest: each becomes a quarter rest, or as much of
+   one as fits before the next one selected; (6) list on Overwrite: ONE note with a rest just
+   before it: press a rest key: the rest left standing is drawn selected, and the next key
+   changes it.
+
+0pr104. **A length key or a dot key acts on every selected note** (built 2026-12-24, branch
+   wip/piano-roll, D439 fifth amendment and the second record under D439). AUDITION, any
+   piece in several voices, the keypad open on its Notes page; the list at the bottom of the
+   keypad says how the key works; Ctrl+Z after each: (1) list on Resize: box three or four
+   quarters of one voice, press the eighth key: all become eighths and the voice closes up;
+   (2) list on Overwrite: the same box, the eighth key: all become eighths and nothing moves;
+   (3) list on Insert: the same box, the eighth key: an eighth before each, at its pitch;
+   (4) list on Resize all: box one beat of every voice, press the half key: every voice's
+   notes become halves and the voices are still together after them; (5) the same box, the
+   dot key: each gets its dot; the dot key again: the dots go; (6) list on Resize all, ONE
+   note selected while another voice holds a note tied over the bar line: press a longer
+   key: the tied note stays in one piece.
+
 0pr103. **The keypad acts on the note drawn white, after a click, a drag or a box** (built
    2026-12-24, branch wip/piano-roll, D452 fifth amendment and the record under D439).
    AUDITION, any piece, the keypad open on its Notes page, its bottom list on Decompose:
@@ -5549,8 +5609,8 @@ what matters to ISSUES.md/memory and delete the row.
    AUDITION, on "269 both readings side by side (the piece of 263)", the Navigator showing its
    tree and the tree button on (top row of the piano roll, right of Beat Lines, a small
    square with a picture of a tree): (1) press Play and watch the roll scroll: is it even?
-   (2) in the Navigator the yellow note and the amber path to the root move with the music
-   as before; (3) stop, and click notes in different voices: each lights its note and path,
+   (2) in the Navigator the chosen note and its path to the root (bright blue since
+   2026-12-24) move with the music as before; (3) stop, and click notes in different voices: each lights its note and path,
    and the other voices fade as before. If the scrolling is still jerky: in the Inspector's
    PlaybackPerf lines, "follow=" gives how often the tree was lit and the longest time.
 

@@ -61,6 +61,11 @@ namespace Zylafaun.Services.Styles
                     "LengthWithPassingNoteAheadPreference", "LengthWithNoPassingNoteAheadPrice",
                     "LengthOverBarLineFactorLowest", "LengthOverBarLineFactorUpper", "SubjectRhythmStatementDiscount",
                 }),
+                ("Quavers", new[]
+                {
+                    "QuickSectionShare", "OneQuaverShare", "TwoQuaversShare", "FourQuaversShare", "RepeatedQuaverShare", "DissonantQuaverShare",
+                    "HalvedSectionShare", "SemiquaverShare",
+                }),
                 ("Melodic moves", new[]
                 {
                     "MovePrices", "MovePricesByVoice", "WeakCrotchetMovePrices", "RockingPrice",

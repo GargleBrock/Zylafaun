@@ -6,7 +6,7 @@
 - **Right Mouse Drag:** Move the camera in the X/Y view plane
 - **Middle Mouse Drag:** Dolly forward/backward along the view axis (not in the edge-on view, until you rotate it)
 - **Mouse Wheel:** Dolly forward/backward along the view axis (not in the edge-on view, until you rotate it)
-- **Click on Node:** Select a node (turns yellow), and send the surface the tree came from to that node — see *Clicking a node moves its surface* below
+- **Click on Node:** Select a node (turns bright blue), and send the surface the tree came from to that node — see *Clicking a node moves its surface* below
 - **Double-Click on Node:** Select the node and bring it near, in the middle of the view and facing you. The ends of a very long one, such as the Cantus, are out of view. Click empty space to go back. In the edge-on view the node only moves to the middle
 - **Right-Click on Node:** Open its menu — see *Right-clicking a node* below
 - **Alt+Click on Node:** Select the node and isolate it — see *Isolating a node and what grows from it* below
@@ -91,24 +91,24 @@ Clicks, double-clicks and right-clicks do the same in both views. Both views can
 - Normal nodes (gray boxes with labels)
 - Notes are not drawn as nodes; the edges that reach them end in small spheres, which can be clicked
 - The Cantus and its sections (violet)
-- Selected nodes (yellow)
+- Selected nodes, and the path from a chosen note to the root (bright blue)
 - The phrases made from a selected section of the Cantus, or the section a selected phrase was made from (teal)
 - Normal edges (gray cylinders connecting parent to child)
 - Lateral transform edges (orange - branch changes)
-- **The root and its branches:** the root stands two levels below all its branches, with the level between them left empty, so its edges are long enough to see. The Sketch's divisions and sections stand so. In a generated piece the Cantus stands one level above the root, its sections above it, and the voices' phrases above those, each voice at its own depth and each phrase joined to its section by an orange edge. The root, the Cantus and its sections stand under the middle of the voices: of four voices, two are in front of them and two behind. The distance from the sections to the phrases is one and a half times the distance between the other levels. Every other lateral branch stands on its parent's level, straight behind or in front of it
+- **The root and its branches:** the root stands two levels below all its branches, with the level between them left empty, so its edges are long enough to see. The Sketch's divisions and sections stand so. In a generated piece the Cantus stands one level above the root, its sections above it, and the voices' phrases above those, each voice at its own depth and each phrase joined to its section by an orange edge. The root, the Cantus and its sections stand under the middle of the voices: of four voices, two are in front of them and two behind. The phrases stand so far above the sections that the lines from a section to its two outermost voices always meet at a right angle, whatever the number of voices; voices set farther apart with the Depth slider also stand higher. Every other lateral branch stands on its parent's level, straight behind or in front of it
 - **Opacity:** Nodes from different trees (branch indices) appear semi-transparent when another tree is selected; with Alt+Click, every node outside the isolated node and what grows from it appears faint
 - **Labels through faint boxes:** A label behind a faint or semi-transparent box shows through it
 - **Edge Thickness:** Scales based on depth, child duration, AND projected node size (edges get smaller when nodes are far from the camera)
 - **Labels:** Show node names when available, otherwise hierarchical path (e.g., "0.1.2")
 - **Sharp labels:** After the camera moves, the labels are drawn again for its new distance once it has stood still for a quarter of a second
 - **Root Node:** Always displays "Composition: [title]"
-- **Selection Display:** Selected node name appears in bright yellow in the lower-left status bar
+- **Selection Display:** Selected node name appears in bright blue in the lower-left status bar
 
 ## Toolbar Buttons
 
 - **Run Generator:** Executes DeepStructureGenerator on the current composition
 - **Reset & Regenerate:** Clears existing structure and generates fresh
-- **Transp / Height / Depth Sliders:** Transparency of unfocused trees, vertical distance between levels, horizontal distance between trees
+- **Transp / Height / Depth Sliders:** Transparency of unfocused trees, vertical distance between levels (not between the sections and the voices' phrases of a generated piece, see above), horizontal distance between trees
 - **Orthographic / Perspective:** Switch view projection; each view recalls its own Height/Depth settings
 - **Help (?):** Opens this help window
 
@@ -165,8 +165,8 @@ note's start, in the branch of that note's voice. During playback, with the pian
 roll's tree-link button on, the highlight moves leaf to leaf in the voice last chosen.
 The view is not moved.
 
-The leaf stands in yellow, and every node from it to the root, with the lines joining
-them, stands in amber. A click in the Navigator ends the amber path.
+The leaf and every node from it to the root, with the lines joining them, stand in
+bright blue. A click in the Navigator ends the path.
 
 **Each voice is named after its staff** (Soprano, Alto, Tenor, Bass, or the staff's own
 name in your score), and each of its phrases has that name and its section's number. The

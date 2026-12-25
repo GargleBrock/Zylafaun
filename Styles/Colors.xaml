@@ -43,8 +43,8 @@
  <SolidColorBrush x:Key="ZyWndBackgroundBrush" Color="{StaticResource ZyWndBackgroundColor}"/>
 
  <!-- ZyNavigatorBackground - the background color of the Navigator window
-      (DeepStructureControl). -->
- <Color x:Key="ZyNavigatorBackgroundColor">#FF006060</Color>
+      (DeepStructureControl): pure black (D509 third amendment, 2026-12-24). -->
+ <Color x:Key="ZyNavigatorBackgroundColor">#FF000000</Color>
  <SolidColorBrush x:Key="ZyNavigatorBackground" Color="{StaticResource ZyNavigatorBackgroundColor}"/>
 
  <!-- ZySplitBorderHighlight - the lit half of a split-border two-state button

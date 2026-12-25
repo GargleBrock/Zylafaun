@@ -654,6 +654,14 @@ namespace Zylafaun.Services.Settings
         public bool StoreDerivedAnnotations { get; set; } = false;
 
         /// <summary>
+        /// Ruling D600 (2026-12-24, his "Put that on a switch in the inspector"): whether the
+        /// program runs on speeded-up code, which .NET optimizes as it makes it. Off by
+        /// default. Set in the Inspector; it takes effect at the next start
+        /// (<see cref="Infrastructure.SpeededUpCode"/>). Nothing composed depends on it.
+        /// </summary>
+        public bool SpeededUpCode { get; set; } = false;
+
+        /// <summary>
         /// Ruling D503 (2026-11-14, his "set it up so it can be optional if we want to turn
         /// it off later, for specific saves"): whether a save writes the composition's
         /// generative tree into the file. On by default; a save may also decide for itself

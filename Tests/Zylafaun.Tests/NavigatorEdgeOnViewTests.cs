@@ -122,7 +122,7 @@ namespace Zylafaun.Tests
 
                 navigator.LeftClickAt(place);
                 Assert.Same(node, navigator.HighlightedNode);
-                Assert.Equal(System.Windows.Media.Colors.Yellow, navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, node)).Color);
+                Assert.Equal(DeepStructureControl.HighlightColor, navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, node)).Color);
                 Assert.Null(navigator.LastNodeMenu);
 
                 var arrival = navigator.DoubleClickNode(node);

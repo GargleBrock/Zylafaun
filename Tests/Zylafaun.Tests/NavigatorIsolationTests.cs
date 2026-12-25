@@ -113,7 +113,7 @@ namespace Zylafaun.Tests
                         Assert.Equal(255, boxes[shown].Color.A);
                         Assert.True(boxes[shown].LabelOpacity == 1.0, $"{shown.Name} label: {boxes[shown].LabelOpacity?.ToString() ?? "none"}");
                     }
-                    Assert.Equal(System.Windows.Media.Colors.Yellow, boxes[tree.PhraseF].Color);
+                    Assert.Equal(DeepStructureControl.HighlightColor, boxes[tree.PhraseF].Color);
                     WritePictureWhenAsked(navigator, "two-voices");
                 }
                 finally
@@ -301,7 +301,7 @@ namespace Zylafaun.Tests
                     foreach (var box in navigator.RenderedBoxes())
                     {
                         Assert.True(box.Color.A == 255, $"{box.Node.Name} alpha {box.Color.A}");
-                        Assert.NotEqual(System.Windows.Media.Colors.Yellow, box.Color);
+                        Assert.NotEqual(DeepStructureControl.HighlightColor, box.Color);
                         Assert.True(box.LabelOpacity == 1.0, $"{box.Node.Name} label: {box.LabelOpacity?.ToString() ?? "none"}");
                     }
                 }

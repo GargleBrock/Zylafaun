@@ -1148,6 +1148,20 @@ namespace Zylafaun.Services.Composing
         /// chromatic turn under the technique in force on this thread; 0 where none is.</summary>
         internal static double ChromaticTurnAtFullStopShare => _inForce?.ChromaticTurnAtFullStopShare ?? 0;
 
+        /// <summary>Ruling C204 second amendment: the shares of the quavers written into the
+        /// finished piece under the technique in force on this thread; none where none is.</summary>
+        internal static Generators.Counterpoint.Figures.QuaverShares QuaverShares => _inForce is { } s
+            ? new(s.QuickSectionShare, s.OneQuaverShare, s.TwoQuaversShare, s.FourQuaversShare, s.RepeatedQuaverShare, s.DissonantQuaverShare)
+            : default;
+
+        /// <summary>Ruling C204 third amendment: the share of the sections sung at half the note
+        /// values under the technique in force on this thread; 0 where none is.</summary>
+        internal static double HalvedSectionShare => _inForce?.HalvedSectionShare ?? 0;
+
+        /// <summary>Ruling C204 third amendment: the part of the quaver shares at which groups
+        /// are written in a section sung at half the note values.</summary>
+        internal static double SemiquaverShare => _inForce?.SemiquaverShare ?? 0;
+
         private sealed class Scope : IDisposable
         {
             private bool _done;

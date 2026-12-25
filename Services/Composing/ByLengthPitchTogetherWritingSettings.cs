@@ -420,6 +420,67 @@ namespace Zylafaun.Services.Composing
         /// join two a third apart with one note in common; Lassus 0.1, Palestrina 0.</summary>
         public double ChromaticTurnAtFullStopShare { get; init; }
 
+        /// <summary>Ruling C204 second amendment (2026-12-24), Gesualdo's; 0 for Palestrina
+        /// and Lassus. QUAVERS are written into the finished piece (<c>QuaverWriting</c>);
+        /// every composed note keeps its place and pitch. This one: the share of the piece's
+        /// sections that are quick. Only in a quick section are quavers written, at the
+        /// five shares that follow. His madrigals: 26 in 100 notes are quavers or shorter
+        /// (Lassus 2, Palestrina 1); in 35 of 100 breves three or more notes are struck in a
+        /// crotchet, in 17 fewer than one and a half.</summary>
+        public double QuickSectionShare { get; init; }
+
+        /// <summary>Ruling C204 second amendment. In a quick section, where a voice goes from
+        /// a minim or a longer note to its next note, the share of the places at which the
+        /// first note's last quaver is sung as a note of its own (a minim becomes a dotted
+        /// crotchet and a quaver): the scale's note between a third, the note beside a note
+        /// sung again, or, before a step, the second note a quaver early. His groups of
+        /// quick notes are one note in 26 of 100.</summary>
+        public double OneQuaverShare { get; init; }
+
+        /// <summary>Ruling C204 second amendment. In a quick section, the share of the places
+        /// at which a voice sings two quavers before its next note: a crotchet as two
+        /// quavers, the second leading to the next note; or the last crotchet of a longer
+        /// note as two quavers that lead to it by step. His groups are two notes in 38 of
+        /// 100.</summary>
+        public double TwoQuaversShare { get; init; }
+
+        /// <summary>Ruling C204 second amendment. In a quick section, the share of the places
+        /// at which the last minim of a note is sung as four quavers that lead by step to
+        /// the next note. His groups are four notes in 16 of 100.</summary>
+        public double FourQuaversShare { get; init; }
+
+        /// <summary>Ruling C204 second amendment. In a quick section, the share of the
+        /// crotchet places at which every voice that strikes a crotchet there, and takes no
+        /// other quavers, sings it as two quavers on its own pitch; the draw is made for the
+        /// place, so the voices are divided together. His groups of two or more quick notes
+        /// are one note repeated in 23 of 100.</summary>
+        public double RepeatedQuaverShare { get; init; }
+
+        /// <summary>Ruling C204 second amendment. Of the groups of quavers that hold a quaver
+        /// dissonant with a note another voice holds, the share written; the groups that
+        /// agree with every sounding voice are all written. His quick notes off the beat are
+        /// dissonant with a sounding voice in 35 of 100.</summary>
+        public double DissonantQuaverShare { get; init; }
+
+        /// <summary>Ruling C204 third amendment (2026-12-24), Gesualdo's; 0 for Palestrina and
+        /// Lassus. The share of the piece's sections, of those that admit it, sung at HALF THE
+        /// NOTE VALUES (<c>HalvedSections</c>): every note of the section, in every voice,
+        /// lasts half as long (a crotchet becomes a quaver) and the section half as long; the
+        /// music is as composed, note for note. A section admits it where it lasts an even
+        /// number of measures, holds no full stop, no chromatic turn and no note of a breve,
+        /// and ends well before the piece's close. His madrigals: in 35 of 100 breves three or
+        /// more notes are struck in a crotchet, and there a quick note is struck with a quick
+        /// note of another voice in 68 of 100.</summary>
+        public double HalvedSectionShare { get; init; }
+
+        /// <summary>Ruling C204 third amendment. Read only where
+        /// <see cref="HalvedSectionShare"/> is above 0. In a section sung at half the note
+        /// values, the part of "One quaver share", "Two quavers share" and "Four quavers
+        /// share" at which their groups are written; they sound there as SEMIQUAVERS. No
+        /// crotchet is divided on its own pitch there. His madrigals: 4 in 100 notes are
+        /// shorter than a quaver.</summary>
+        public double SemiquaverShare { get; init; }
+
         /// <summary>Ruling C177 second amendment (2026-12-09), an experiment: 0 as shipped;
         /// read only while <see cref="EntryRestsOfWholeBars"/> is yes and
         /// <see cref="VoicesRestUntilTheirEntry"/> is no. The share of a voice's rests
@@ -834,6 +895,28 @@ namespace Zylafaun.Services.Composing
                 // stops that admit it. Two triads a third apart with one note in common, one
                 // voice moving by a chromatic semitone: 3.1 in 100 of his successions of triads.
                 ChromaticTurnAtFullStopShare = 0.6,
+
+                // Ruling C204 second amendment: quavers written into three in four of the
+                // sections. A quarter of his notes are quavers or shorter; his groups of quick
+                // notes are two notes in 38 of 100, one in 26, four in 16; 35 in 100 of his
+                // quick notes off the beat are dissonant with a sounding voice. With these
+                // values the program's groups are two notes in about 50, one in 24, four in 19,
+                // and 34 in 100 off the beat are dissonant; about 15 in 100 of its notes are
+                // quavers, which is as many as the composed notes can carry.
+                QuickSectionShare = 0.75,
+                OneQuaverShare = 0.6,
+                TwoQuaversShare = 1.0,
+                FourQuaversShare = 0.6,
+                RepeatedQuaverShare = 0.25,
+                DissonantQuaverShare = 0.15,
+
+                // Ruling C204 third amendment: every section that admits it is sung at half the note
+                // values, and half the groups of quavers are written there, as semiquavers. The
+                // composed notes are his SLOW music (51 in 100 are minims, 21 crotchets); at half
+                // values they are his ordinary music. With these values 39 in 100 of the program's
+                // notes are crotchets (his 38), 28 minims (28), 18 quavers (22), 3 shorter (4).
+                HalvedSectionShare = 1.0,
+                SemiquaverShare = 0.5,
 
                 // His voices rest at the joins as Palestrina's do: all five sound 42% of the
                 // time (Lassus's five 45, Palestrina's 27). Lassus's four-voice value was 0.2.

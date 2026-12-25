@@ -9,15 +9,12 @@ namespace Zylafaun.Views
     /// <summary>
     /// D509 first amendment (his order 2026-12-22: a note clicked in the piano roll or the
     /// Notation "highlights the little terminal note node ... It should go ahead and highlight
-    /// its path back to the root"): the node a chosen note lights stands yellow as before, and
-    /// every node from it to the root, with the lines joining them, takes the path's colour.
+    /// its path back to the root"): the node a chosen note lights and
+    /// every node from it to the root, with the lines joining them, take the highlight's colour.
     /// The path stays lit while that node stays selected; a click in the Navigator ends it.
     /// </summary>
     public partial class DeepStructureControl
     {
-        /// <summary>The boxes, label plates and lines from a chosen note's node to the root.</summary>
-        internal static readonly Color PathToRootColor = Color.FromRgb(0xFF, 0xB0, 0x00);
-
         // The node a chosen note lit; its path is shown while it is the selected node.
         private DeepStructureNode? _pathLitFrom;
 
@@ -37,7 +34,7 @@ namespace Zylafaun.Views
             sceneModel.Children.Concat(_translucentModel.Children)
                 .OfType<GeometryModel3D>()
                 .Where(m => !_nodeByModel.ContainsKey(m))
-                .Select(m => m.Material is DiffuseMaterial { Brush: SolidColorBrush brush } ? brush.Color : Colors.Transparent);
+                .Select(m => ShapeColor(m));
 
         /// <summary>True for a node between the chosen note's node and the root, the root included.</summary>
         private bool IsOnLitPath(DeepStructureNode node)
