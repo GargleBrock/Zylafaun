@@ -170,6 +170,30 @@ namespace Zylafaun.Models.Sketch
             => Resolve(form, member, m => m.KeySignature, form?.KeySignature, DefaultKey);
 
         /// <summary>
+        /// Gives <paramref name="member"/> (null = the composition itself) a key of its own. The
+        /// first section's key is the whole composition's (D589 fourth amendment, his words
+        /// 2026-12-26: "continue the default that a key set for the first section belongs to the
+        /// whole composition"): set for the composition or for a level that begins where the piece
+        /// begins, it is set for the composition, and for every level beginning there that sets a
+        /// key. Set for any other level it is that level's alone; the ones after it go on in the
+        /// key of the level enclosing them.
+        /// </summary>
+        public static void SetKey(FormDefinition form, FormTimelineMember? member, SketchKeySignature key)
+        {
+            var first = new List<FormTimelineMember>();
+            for (IReadOnlyList<FormTimelineMember>? level = form.Members; level is { Count: > 0 }; level = SketchTiming.ChildrenOf(level[0]))
+                first.Add(level[0]);
+            if (member is not null && !first.Contains(member))
+            {
+                member.KeySignature = key.Copy();
+                return;
+            }
+            form.KeySignature = key.Copy();
+            foreach (var m in first)
+                if (m.KeySignature is not null || ReferenceEquals(m, member)) m.KeySignature = key.Copy();
+        }
+
+        /// <summary>
         /// What <paramref name="member"/> would follow if it set none of its own: the
         /// setting of the nearest enclosing level, the composition's, or the starting value.
         /// For the composition itself, the starting value.

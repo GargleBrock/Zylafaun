@@ -29,7 +29,7 @@ public class CounterpointAgentApplicationTests
         var record = score.Idioms[0];
         record.Name = "Modal";
         record.Idiom = IdiomDefaults.DefaultCMajorLike();
-        record.StyleName = "Late Renaissance polyphony";
+        record.StyleName = "Palestrina";
         var attribute = new ZyAttribute { Name = "Mode", AttributeType = AttributeType.Idiomatic };
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = modeSymbol });
         if (tonicMidi is int t)
@@ -54,16 +54,16 @@ public class CounterpointAgentApplicationTests
         }
     }
 
-    private static CounterpointStyleAgentDefinition Agent(SubjectSourceApproach source) =>
+    private static CounterpointStyleAgentDefinition Agent(SoggettoSourceApproach source) =>
         CounterpointStyleAgentDefinition.CreateNew(
             "Span test agent",
             new List<TextureUnitEntry> { new("organum-a", 1.0, FreeVoicesAbove: 1, FreeVoicesBelow: 0) })
         with
         {
-            StyleLabel = "Late Renaissance polyphony",
+            StyleLabel = "Palestrina",
             StyleYear = 1570,
             RealizationManner = "StyleApproximation",
-            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { SubjectSource = source },
+            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { SoggettoSource = source },
         };
 
     private static IReadOnlyList<ZyNote> NotesOn(Composition score, int channel) => score.Measures
@@ -144,7 +144,7 @@ public class CounterpointAgentApplicationTests
         var score = Score(8);
         PutWholeNotes(score, Ch(score, 0), 1, 62, 64, 65, 62);
         var outcome = CounterpointAgentApplication.Apply(
-            score, new ChrononSpan(0, 8 * W), Agent(SubjectSourceApproach.CantusFirmus), seed: 1);
+            score, new ChrononSpan(0, 8 * W), Agent(SoggettoSourceApproach.CantusFirmus), seed: 1);
         Assert.False(outcome.Success);
         Assert.Contains("No mode is given", outcome.Message);
         Assert.Equal(2, score.GetSurfaceChannelsByScoreOrder().Count());
@@ -178,7 +178,7 @@ public class CounterpointAgentApplicationTests
 
         var span = new ChrononSpan(2 * W, 8 * W);
         var outcome = CounterpointAgentApplication.Apply(
-            score, span, Agent(SubjectSourceApproach.CantusFirmus), seed: 7);
+            score, span, Agent(SoggettoSourceApproach.CantusFirmus), seed: 7);
 
         Assert.True(outcome.Success, outcome.Message);
         Assert.Equal("D Dorian (authentic)", outcome.Mode!.LaneName);
@@ -213,7 +213,7 @@ public class CounterpointAgentApplicationTests
         var standingBefore = NotesOn(score, Ch(score, 1)).Select(n => (n.AbsoluteStartTime, n.MidiNoteNum)).ToList();
 
         var outcome = CounterpointAgentApplication.Apply(
-            score, new ChrononSpan(0, 8 * W), Agent(SubjectSourceApproach.CantusFirmus), seed: 3, melodyChannel: Ch(score, 0));
+            score, new ChrononSpan(0, 8 * W), Agent(SoggettoSourceApproach.CantusFirmus), seed: 3, melodyChannel: Ch(score, 0));
 
         Assert.True(outcome.Success, outcome.Message);
         Assert.Equal(standingBefore, NotesOn(score, Ch(score, 1)).Select(n => (n.AbsoluteStartTime, n.MidiNoteNum)).ToList());
@@ -244,7 +244,7 @@ public class CounterpointAgentApplicationTests
         NameTheMode(score, "Dorian", 62);
         PutWholeNotes(score, Ch(score, 0), 1, 62, 64, 65, 67, 69, 67, 64, 62);
         var span = new ChrononSpan(0, 8 * W);
-        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SubjectSourceApproach.CantusFirmus), seed: 3);
+        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SoggettoSourceApproach.CantusFirmus), seed: 3);
 
         var trial = CounterpointAgentApplication.TryOtherSeeds(
             prepared.Request!, afterSeed: 3, System.TimeSpan.FromSeconds(60), workers: 4);
@@ -267,7 +267,7 @@ public class CounterpointAgentApplicationTests
         NameTheMode(score, "Dorian", 62);
         PutWholeNotes(score, Ch(score, 0), 1, 62, 64, 65, 67, 69, 67, 64, 62);
         var prepared = CounterpointAgentApplication.Prepare(
-            score, new ChrononSpan(0, 8 * W), Agent(SubjectSourceApproach.CantusFirmus), seed: 3);
+            score, new ChrononSpan(0, 8 * W), Agent(SoggettoSourceApproach.CantusFirmus), seed: 3);
 
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var trial = CounterpointAgentApplication.TryOtherSeeds(
@@ -286,7 +286,7 @@ public class CounterpointAgentApplicationTests
         var span = new ChrononSpan(0, 8 * W);
         int channelsBefore = score.GetSurfaceChannelsByScoreOrder().Count();
 
-        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SubjectSourceApproach.CantusFirmus), seed: 3);
+        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SoggettoSourceApproach.CantusFirmus), seed: 3);
         Assert.NotNull(prepared.Request);
         Assert.Equal(Ch(score, 0), prepared.MelodyChannel);
         Assert.Equal(channelsBefore, score.GetSurfaceChannelsByScoreOrder().Count());
@@ -323,7 +323,7 @@ public class CounterpointAgentApplicationTests
         PutWholeNotes(score, Ch(score, 0), 1, DorianMelody);
 
         var outcome = CounterpointAgentApplication.Apply(
-            score, new ChrononSpan(0, 21 * W), Agent(SubjectSourceApproach.ChantParaphrase), seed: 1);
+            score, new ChrononSpan(0, 21 * W), Agent(SoggettoSourceApproach.ChantParaphrase), seed: 1);
 
         Assert.True(outcome.Success, outcome.Message);
         // One free voice above and the composed cantus voice.
@@ -345,7 +345,7 @@ public class CounterpointAgentApplicationTests
         int before = score.GetSurfaceChannelsByScoreOrder().Count();
 
         // Seed 9 finds no way through against the sounding melody (measured 2026-11-11, last point stretched).
-        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SubjectSourceApproach.ChantParaphrase), seed: 9);
+        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SoggettoSourceApproach.ChantParaphrase), seed: 9);
         var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), prepared.Request!);
         Assert.False(result.Success);
         Assert.NotNull(result.DeadEnd);
@@ -369,7 +369,7 @@ public class CounterpointAgentApplicationTests
         NameTheMode(score, "Dorian", 62);
         PutWholeNotes(score, Ch(score, 0), 1, DorianMelody);
         var span = new ChrononSpan(0, 21 * W);
-        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SubjectSourceApproach.ChantParaphrase), seed: 9);
+        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SoggettoSourceApproach.ChantParaphrase), seed: 9);
         var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), prepared.Request!);
         Assert.NotNull(result.DeadEnd);
         Assert.NotNull(result.Assembled);
@@ -400,7 +400,7 @@ public class CounterpointAgentApplicationTests
         NameTheMode(score, "Dorian", 62);
         PutWholeNotes(score, Ch(score, 0), 1, DorianMelody);
         var span = new ChrononSpan(0, 21 * W);
-        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SubjectSourceApproach.ChantParaphrase), seed: 9);
+        var prepared = CounterpointAgentApplication.Prepare(score, span, Agent(SoggettoSourceApproach.ChantParaphrase), seed: 9);
         var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), prepared.Request!);
         CounterpointAgentApplication.ShowStandingMaterialIn(result.Assembled!, prepared);
 
@@ -498,10 +498,10 @@ public class CounterpointAgentApplicationTests
     }
 
     /// <summary>C126 eighth amendment (2026-11-12): a melody asset that is the source of the
-    /// subjects is recast into the score's mode degree for degree, so no subject tone stands
+    /// soggetti is recast into the score's mode degree for degree, so no soggetto tone stands
     /// outside the mode.</summary>
     [Fact]
-    public void AMelodyAssetsSubjects_AreRecastIntoTheScoresMode()
+    public void AMelodyAssetsSoggetti_AreRecastIntoTheScoresMode()
     {
         var chant = new GregorianCantusFirmusCommissioner().Commission(
             CounterpointRequest.DefaultModalHome, ContrapuntalCapabilities.ModalTwoVoice, 7);
@@ -547,7 +547,7 @@ public class CounterpointAgentApplicationTests
             NameTheMode(written, "Dorian", 62);
             PutWholeNotes(written, Ch(written, 0), 31, 62);           // a note outside the span
             outcome = CounterpointAgentApplication.Apply(written, new ChrononSpan(0, 30 * W),
-                Agent(SubjectSourceApproach.ChantParaphrase), seed, soggettoAsset: chant);
+                Agent(SoggettoSourceApproach.ChantParaphrase), seed, soggettoAsset: chant);
         }
         Assert.True(outcome!.Success, outcome.Message);
         Assert.Equal(2, outcome.ChannelsWritten!.Count);              // the cantus voice and one free voice
@@ -556,7 +556,7 @@ public class CounterpointAgentApplicationTests
         // Under Cantus firmus the asset is not used: an empty span has no melody.
         var none = CounterpointAgentApplication.Prepare(
             EmptyDorianScore(12),
-            new ChrononSpan(0, 8 * W), Agent(SubjectSourceApproach.CantusFirmus), seed: 1, soggettoAsset: chant);
+            new ChrononSpan(0, 8 * W), Agent(SoggettoSourceApproach.CantusFirmus), seed: 1, soggettoAsset: chant);
         Assert.Null(none.Request);
 
         // A channel with notes in the span stands: it is not the melody.
@@ -564,7 +564,7 @@ public class CounterpointAgentApplicationTests
         NameTheMode(score, "Dorian", 62);
         PutWholeNotes(score, Ch(score, 0), 1, DorianMelody);
         var prepared = CounterpointAgentApplication.Prepare(score, new ChrononSpan(0, 21 * W),
-            Agent(SubjectSourceApproach.ChantParaphrase), seed: 1, soggettoAsset: chant);
+            Agent(SoggettoSourceApproach.ChantParaphrase), seed: 1, soggettoAsset: chant);
         Assert.NotNull(prepared.Request);
         Assert.Null(prepared.MelodyChannel);
         Assert.Single(prepared.Request!.StandingMaterial!);
@@ -574,9 +574,9 @@ public class CounterpointAgentApplicationTests
     /// <summary>Repair (d): a span longer than the melody standing in it is no longer refused
     /// by the form tree ("Phrase runs do not reach TotalChronons").</summary>
     [Theory]
-    [InlineData(SubjectSourceApproach.ChantParaphrase)]
-    [InlineData(SubjectSourceApproach.CantusFirmus)]
-    public void ASpanLongerThanItsMelody_IsWritten(SubjectSourceApproach source)
+    [InlineData(SoggettoSourceApproach.ChantParaphrase)]
+    [InlineData(SoggettoSourceApproach.CantusFirmus)]
+    public void ASpanLongerThanItsMelody_IsWritten(SoggettoSourceApproach source)
     {
         var score = new Composition(surfaceChannelCount: 1, initialMeasureCount: 38);
         NameTheMode(score, "Dorian", 62);
@@ -592,12 +592,12 @@ public class CounterpointAgentApplicationTests
         // channel holds no undefined time inside the span (notes or rests throughout).
         var all = score.GetSurfaceChannelsByScoreOrder().Select(c => c.ChannelIndex)
             .SelectMany(c => NotesOn(score, c)).ToList();
-        if (source == SubjectSourceApproach.ChantParaphrase)
+        if (source == SoggettoSourceApproach.ChantParaphrase)
             Assert.Contains(all, n => n.AbsoluteStartTime + (n.MetricChronons ?? 0UL) > 35 * W);
         foreach (var measure in score.Measures.Take(36))
             Assert.Empty(measure.GetChannelBar(Ch(score, 0))!.Events.OfType<ZyArtifact>());
         Assert.Equal(DorianMelody, NotesOn(score, Ch(score, 0)).Take(21).Select(n => n.MidiNoteNum).ToArray());
-        if (source == SubjectSourceApproach.ChantParaphrase)
+        if (source == SoggettoSourceApproach.ChantParaphrase)
             Assert.True(NotesOn(score, Ch(score, 0)).Count > 21, "the melody's channel was filled past the melody's end");
     }
 }

@@ -31,6 +31,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // triads in 100 crotchets hold a tone outside the signature. Each of those triads is wanted as
 // often as it is measured, too.
 //
+// How long (twelfth amendment, 2026-12-26, at his "Lengthen the altered chords"): an altered triad lasts
+// a minim or longer. In Books V and VI a triad with a tone outside the signature lasts a crotchet in 28
+// of 100, a minim in 38, a semibreve in 15; the program had 41, 22 and 12 while any crotchet could be
+// altered. The cadences bring the crotchets he has. Two preferences go with it: for a place in which no
+// voice sings quick notes, and for one where the two triads of the chromatic succession last as his do
+// (thirteenth amendment: the second lasts a minim in 43 of 100, a crotchet in 22, a semibreve in 19).
+//
 // What is refused: altering a note of a cadence's plan (but for the third of the triad it closes
 // on) or with a dissonance role; dividing a note into parts shorter than a crotchet; the two
 // forms of a degree (F and F sharp) sounding together; an augmented or a diminished interval in
@@ -140,8 +147,17 @@ public static class ChromaticTriadWriting
     private const double SuccessionsCounted = 7.0;
 
     // Not every place that is wanted is found, and the quick notes written afterwards hide some. Wanted
-    // at 1.28 times the number asked for, the finished pieces hold the number asked for.
-    private const double WantedForOneFound = 1.28;
+    // at about twice the number asked for, the finished pieces hold as many as before the twelfth amendment,
+    // which leaves fewer places (1.28 times before it).
+    private const double WantedForOneFound = 2.05;
+
+    // Fitted to the lengths of his triads outside the signature, and of the two triads of a chromatic
+    // succession, together with the rule that an altered triad lasts a minim or longer.
+    private const double WithQuickNotesWeight = 0.1;
+
+    // The same by how long the first triad of a chromatic succession lasts, and the second: under a minim,
+    // a minim, a dotted minim, a semibreve, longer.
+    private static readonly double[] FirstLasts = { 24, 1, 3, 0.4, 0.4 }, SecondLasts = { 0.55, 1, 0.05, 0.3, 0.01 };
 
     // In 100 successions of Books V and VI, how many are chromatic by another movement than the
     // fifth: fewer than 1.5 notes struck in a crotchet, 1.5 to 3, more.
@@ -322,26 +338,30 @@ public static class ChromaticTriadWriting
                 var here = _harmonies[i];
                 if (here.Root < 0) continue;
                 long crotchet = CrotchetAt(here.Start);
-                if (here.End - here.Start < crotchet || crotchet != CrotchetAt(here.End - 1)) continue;
+                long minim = 2 * crotchet;
+                if (here.End - here.Start < minim || crotchet != CrotchetAt(here.End - 1)) continue;
                 var before = i > 0 && Follows(i) ? _harmonies[i - 1] : null;
                 var after = i + 1 < _harmonies.Count && Follows(i + 1) ? _harmonies[i + 1] : null;
-                // Before a silence of every voice the triad a chromatic succession ends on lasts a minim or
-                // longer: so in 131 of Gesualdo's 135, and in all 20 where only the third changes.
-                long atLeast = after is null ? 2 * crotchet : crotchet;
+                // An altered triad lasts a minim or longer; the part of a held triad left as composed a crotchet,
+                // and before a silence of every voice a minim: the triad a chromatic succession ends on there
+                // lasts a minim or longer in 131 of Gesualdo's 135, and in all 20 where only the third changes.
+                long atLeast = after is null ? minim : crotchet;
                 foreach (var (root, major, raised) in Forms(here))
                 {
                     var form = Triad(here.Start, here.End, root, major);
                     double was = Lost(before, here) + Lost(here, after), triad = Worth(form);
-                    if (here.End - here.Start >= atLeast)
-                        Consider(ref best, here, here.Start, here.End, form, raised, triad + Worth(before, form) + Worth(form, after) - was - Lost(here), 0);
-                    // A held triad changes its form while it is held.
-                    if (!here.IsTriad) continue;
+                    Consider(ref best, here, here.Start, here.End, form, raised, triad + Worth(before, form) + Worth(form, after) - was - Lost(here), Lengths(before, form) + Lengths(form, after));
+                    // A held triad changes its form while it is held. One altered before keeps its length.
+                    if (!here.IsTriad || HoldsAnAlteredNote(here)) continue;
                     for (long t = (here.Start / crotchet + 1) * crotchet; t <= here.End - atLeast; t += crotchet)
                     {
                         if (t - here.Start < crotchet) continue;
                         double even = 0.4 * Math.Log((double)Math.Min(t - here.Start, here.End - t) / crotchet);
-                        Consider(ref best, here, t, here.End, form, raised, triad + Worth(before, here) + Worth(here, form) + Worth(form, after) - was, even);
-                        Consider(ref best, here, here.Start, t, form, raised, triad + Worth(before, form) + Worth(form, here) + Worth(here, after) - was, even);
+                        Harmony first = here with { End = t }, second = here with { Start = t };
+                        if (here.End - t >= minim)
+                            Consider(ref best, here, t, here.End, form, raised, triad + Worth(before, here) + Worth(here, form) + Worth(form, after) - was, even + Lengths(first, form with { Start = t }) + Lengths(form with { Start = t }, after));
+                        if (t - here.Start >= minim)
+                            Consider(ref best, here, here.Start, t, form, raised, triad + Worth(before, form) + Worth(form, here) + Worth(here, after) - was, even + Lengths(before, form with { End = t }) + Lengths(form with { End = t }, second));
                     }
                 }
             }
@@ -349,6 +369,33 @@ public static class ChromaticTriadWriting
             for (int v = 0; v < _own; v++) if (chosen.Changed[v] is { } line) _lines[v] = line;
             Reread();
             return new AlteredTriad(chosen.Start, chosen.End, chosen.Before.Root, chosen.After.Root, chosen.After.IsMajor, chosen.Notes);
+        }
+
+        private bool HoldsAnAlteredNote(Harmony here) => Holds(here.Start, here.End, n => n.Written);
+
+        /// <summary>In that time a voice sings a note shorter than a crotchet, as it will sound.</summary>
+        private bool HoldsAQuickNote(long start, long end)
+        {
+            long crotchet = CrotchetAt(start);
+            return Holds(start, end, n => n.End - n.Start < crotchet);
+        }
+
+        private bool Holds(long start, long end, Func<Note, bool> which)
+        {
+            foreach (var line in _lines)
+                for (int i = FirstEndingAfter(line, start); i < line.Count && line[i].Start < end; i++) if (which(line[i])) return true;
+            return false;
+        }
+
+        /// <summary>What a chromatic succession gains or loses by how long its two triads last.</summary>
+        private double Lengths(Harmony? one, Harmony? two)
+            => one is not null && two is not null && Kind(one, two) is not null ? Math.Log(FirstLasts[Lasts(one)] * SecondLasts[Lasts(two)]) : 0;
+
+        /// <summary>Under a minim as it will sound 0, under a dotted minim 1, under a semibreve 2, a semibreve 3, longer 4.</summary>
+        private int Lasts(Harmony one)
+        {
+            double crotchets = (one.End - one.Start) / (double)CrotchetAt(one.Start);
+            return crotchets < 2 ? 0 : crotchets < 3 ? 1 : crotchets < 4 ? 2 : crotchets < 4.01 ? 3 : 4;
         }
 
         private static Harmony Triad(long start, long end, int root, bool major) => new(start, end, root, major ? 4 : 3, 7);
@@ -420,7 +467,7 @@ public static class ChromaticTriadWriting
         private void Consider(ref Choice? best, Harmony here, long start, long end, Harmony form, int[] raised, double gain, double also)
         {
             if (gain < 0.05 || (!InTheSignature(form) && !TriadsOutsideTheSignature.ContainsKey(Above(form)))) return;
-            double score = Math.Log(gain) + also;
+            double score = Math.Log(gain) + also + (HoldsAQuickNote(start, end) ? Math.Log(WithQuickNotesWeight) : 0);
 
             var changed = new List<Note>?[_own];
             var where = new List<(int Degree, long Start, long End)>();

@@ -159,7 +159,7 @@ namespace Zylafaun.Services.Composing
                + "\n\nThe generated voices can sing a chordal block there with the melody: from "
                + $"{question.BlockFrom}, for {question.Measures} measures, every generated voice strikes with the "
                + "melody's notes, in its rhythm, and the point of imitation that would open the phrase is not "
-               + "written (no subject is stated there). Or the point of imitation opens the phrase, as the agent "
+               + "written (no soggetto is stated there). Or the point of imitation opens the phrase, as the agent "
                + "writes it otherwise.\n\n"
                + "With 'Offer me this choice' not ticked, the button you click holds for this phrase, and every "
                + "later such phrase takes the point of imitation without this box, also when you apply an agent "

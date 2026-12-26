@@ -15,7 +15,7 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// Free-fabric Phase 2 (rulings C34/C37/C39): the multi-point FormPlanner —
-/// corpus-table draws for lengths, cadence degrees and the subject sequence —
+/// corpus-table draws for lengths, cadence degrees and the soggetto sequence —
 /// and the multi-point scaffold solving end to end.
 /// </summary>
 public class FormPlannerTests
@@ -75,7 +75,7 @@ public class FormPlannerTests
     }
 
     [Fact]
-    public void EveryPoint_HoldsItsSubjectAndClose_AndClosesInMode()
+    public void EveryPoint_HoldsItsSoggettoAndClose_AndClosesInMode()
     {
         var (cf, vocab) = Source();
         foreach (long seed in new[] { 1L, 2L, 3L, 12345L, 777L })
@@ -87,7 +87,7 @@ public class FormPlannerTests
             {
                 long soggettoDur = point.Soggetto.CanonicalDurations.Sum();
                 Assert.True(point.LengthChronons >= soggettoDur + W,
-                    $"point of {point.LengthChronons} cannot hold subject {soggettoDur} + close");
+                    $"point of {point.LengthChronons} cannot hold soggetto {soggettoDur} + close");
                 Assert.True(DDorian().IsInMode(point.CadenceTone));
                 Assert.InRange(Math.Abs(point.CadenceTone - 62), 0, 6);
             }
@@ -110,7 +110,7 @@ public class FormPlannerTests
         // At a rate that makes the per-point draw certain, every point with
         // two or more interior fillers carries a chain, and the chain lies
         // wholly inside the interior: at least two segments, on consecutive
-        // fillers, never touching the subject or the close.
+        // fillers, never touching the soggetto or the close.
         var (cf, vocab) = Source();
         var options = FormPlannerOptions.PracticeDefault with
             { Form = PalestrinaCorpusProfiles.Form with { HandedChainsPer100Semibreves = 10_000 } };
@@ -397,7 +397,7 @@ public class FormPlannerTests
                 new[] { 0, 3, 4, 7, 8, 9 });
             // C72's restruck close: the eliding voice never holds the
             // fundament or a resolving suspension through the seam, and the
-            // rewriter opens its own close to TwoNotes so the subject head
+            // rewriter opens its own close to TwoNotes so the soggetto head
             // can take the second minim.
             var previousCadence = cadences.FirstOrDefault(
                 c => c.Phrase == point.Phrase - 1);
@@ -466,8 +466,8 @@ public class FormPlannerTests
     public void C109_APointDrawsItsVoicesAndStretches_ThatSumToItsLength_Deterministically()
     {
         // With the texture's voice count given, every point draws two to four
-        // voices stating its subject and is cut into stretches of at least
-        // two semibreves, the first holding the subject and a close, the
+        // voices stating its soggetto and is cut into stretches of at least
+        // two semibreves, the first holding the soggetto and a close, the
         // stretches summing to the point; the same seed draws the same.
         var (cf, vocab) = Source();
         int multi = 0, points = 0;
@@ -500,7 +500,7 @@ public class FormPlannerTests
     [Fact]
     public void C109_APointHoldsTheEntriesItDrew()
     {
-        // The point's given notes — its subject's tones, then one per
+        // The point's given notes — its soggetto's tones, then one per
         // semibreve — reach the last follower's entry; and the piece's last
         // point, which nothing follows, holds that entry's statement and the
         // cadence zone after it too. A point eliding into the next may let
@@ -518,7 +518,7 @@ public class FormPlannerTests
                 int lastEntry = pt.EntryGaps is { Count: > 0 } gaps
                     ? gaps.Sum() : (pt.VoicesStating - 1) * Math.Max(1, d.LagGivenNotes);
                 int need = i == plan.Points.Count - 1
-                    ? lastEntry + SubjectImitationDesign.NotesNeeded(d.HeadRhythm, Math.Min(4, pt.Soggetto.ToneCount)) + 3
+                    ? lastEntry + SoggettoImitationDesign.NotesNeeded(d.HeadRhythm, Math.Min(4, pt.Soggetto.ToneCount)) + 3
                     : lastEntry + 1;
                 Assert.True(given >= need, $"seed {seed}, point {i + 1}: {given} given notes, {need} needed");
             }

@@ -27,7 +27,7 @@ public class GeneratorRecordTests
 {
     private static readonly ulong W = ChrononTime.CHRONONS_PER_WHOLE_NOTE;
 
-    private static CounterpointStyleAgentDefinition Agent(string style = "Late Renaissance polyphony") =>
+    private static CounterpointStyleAgentDefinition Agent(string style = "Palestrina") =>
         CounterpointStyleAgentDefinition.CreateNew(
                 "Generator record agent",
                 new List<TextureUnitEntry> { new("organum-a", 1.0, FreeVoicesAbove: 1, FreeVoicesBelow: 0) })
@@ -38,7 +38,7 @@ public class GeneratorRecordTests
                 UsesStylePresets = true,
                 RealizationManner = "StyleApproximation",
                 PlanSettings = CounterpointPlanSettings.Values.PracticeDefault
-                    with { SubjectSource = SubjectSourceApproach.CantusFirmus },
+                    with { SoggettoSource = SoggettoSourceApproach.CantusFirmus },
             };
 
     /// <summary>A melody in bars 3 to 11 of the first staff of a score whose style record names
@@ -49,7 +49,7 @@ public class GeneratorRecordTests
         var record = score.Idioms[0];
         record.Name = "Modal";
         record.Idiom = IdiomDefaults.DefaultCMajorLike();
-        record.StyleName = "Late Renaissance polyphony";
+        record.StyleName = "Palestrina";
         var attribute = new ZyAttribute { Name = "Mode", AttributeType = AttributeType.Idiomatic };
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Hypodorian" });
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "62" });

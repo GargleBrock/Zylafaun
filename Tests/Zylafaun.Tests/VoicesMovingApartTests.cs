@@ -16,7 +16,7 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// Ruling C205 (2026-12-25), the voices moving in one rhythm no more often than Palestrina's: a
-/// subject begun at the middle of a bar has rhythms of its own and may hold a note over the bar
+/// soggetto begun at the middle of a bar has rhythms of its own and may hold a note over the bar
 /// line. The planner's parts of it, on four sections of eight bars; the whole pieces are measured in
 /// <see cref="PalestrinaImitationTests"/>.
 /// </summary>
@@ -72,9 +72,9 @@ public class VoicesMovingApartTests
     [InlineData(new[] { 3, 1, 2, 2 }, true, true)]
     [InlineData(new[] { 4, 2, 3, 1 }, true, true)]
     [InlineData(new[] { 6, 2, 2, 2 }, true, false)]     // from the middle it would fill a bar it is not struck in
-    [InlineData(new[] { 2, 2, 2, 4 }, false, true)]     // the last note would be held into a bar with no note of the subject
+    [InlineData(new[] { 2, 2, 2, 4 }, false, true)]     // the last note would be held into a bar with no note of the soggetto
     [InlineData(new[] { 2, 2, 2, 4, 2 }, true, true)]
-    public void ASubjectsRhythm_IsWrittenFromAPlace_WhereItsBarsHaveARhythm(int[] lengths, bool fromTheStart, bool fromTheMiddle)
+    public void ASoggettosRhythm_IsWrittenFromAPlace_WhereItsBarsHaveARhythm(int[] lengths, bool fromTheStart, bool fromTheMiddle)
     {
         Assert.Equal(fromTheStart, ImitationPlanner.CanBeWritten(lengths, atBarMiddle: false));
         Assert.Equal(fromTheMiddle, ImitationPlanner.CanBeWritten(lengths, atBarMiddle: true));
@@ -85,16 +85,16 @@ public class VoicesMovingApartTests
     {
         var style = Shipped with
         {
-            HeadRhythmWeights = SubjectHeadRhythmWeights.None with { FourMinims = 1 },
-            HeadRhythmWeightsFromBarMiddle = SubjectHeadRhythmWeights.None with { SemibreveThreeMinims = 1 },
-            PointEntersAtBarMiddleShare = 1, AnswerFirstNoteChangedShare = 0, SubjectCarriedOnShare = 0,
+            HeadRhythmWeights = SoggettoHeadRhythmWeights.None with { FourMinims = 1 },
+            HeadRhythmWeightsFromBarMiddle = SoggettoHeadRhythmWeights.None with { SemibreveThreeMinims = 1 },
+            PointEntersAtBarMiddleShare = 1, AnswerFirstNoteChangedShare = 0, SoggettoCarriedOnShare = 0,
         };
         var first = new List<string>();
         var later = new List<string>();
         foreach (var point in Seeds.SelectMany(seed => Plan(style, seed)))
             (point.Phrase == 0 ? first : later).AddRange(point.Entries.Where(e => e.Pins.Count == 5).Select(Rhythm));
         _output.WriteLine(string.Join(" | ", later.GroupBy(r => r).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} x{g.Count()}")));
-        // No piece begins in the middle of a bar: its first subject has the other table's rhythm.
+        // No piece begins in the middle of a bar: its first soggetto has the other table's rhythm.
         Assert.True(first.Count >= 20 && later.Count >= 100, $"{first.Count} {later.Count}");
         Assert.All(first, r => Assert.EndsWith(": 2 2 2 2 2", r));
         Assert.All(later, r => Assert.EndsWith(": 4 2 2 2 2", r));
@@ -102,20 +102,20 @@ public class VoicesMovingApartTests
     }
 
     [Fact]
-    public void WithoutRhythmsForTheMiddle_NoNoteOfASubjectIsHeldOverTheBarLine()
+    public void WithoutRhythmsForTheMiddle_NoNoteOfASoggettoIsHeldOverTheBarLine()
     {
         int Held(ImitationProfile style) => Seeds.SelectMany(seed => Plan(style, seed)).SelectMany(p => p.Entries)
             .Count(e => e.Shapes.Any(s => VoiceRhythmGrid.ShapeTiesOver(s.Shape)));
-        Assert.Equal(0, Held(Shipped with { HeadRhythmWeightsFromBarMiddle = SubjectHeadRhythmWeights.None }));
+        Assert.Equal(0, Held(Shipped with { HeadRhythmWeightsFromBarMiddle = SoggettoHeadRhythmWeights.None }));
         Assert.Equal(0, Held(LassusProfiles.Imitation));
         Assert.True(Held(Shipped) > 100);
     }
 
     [Fact]
-    public void ASubjectsPlaceIsDrawnAtTheStylesShare_ThenItsRhythmByTheWeightsOfThatPlace()
+    public void ASoggettosPlaceIsDrawnAtTheStylesShare_ThenItsRhythmByTheWeightsOfThatPlace()
     {
-        int[] subject = { 62, 64, 65, 64, 62 };
-        var drawn = Enumerable.Range(1, 4000).Select(seed => SubjectImitationDesign.Draw(seed, subject, WhiteKeys, 40, Shipped)).ToList();
+        int[] soggetto = { 62, 64, 65, 64, 62 };
+        var drawn = Enumerable.Range(1, 4000).Select(seed => SoggettoImitationDesign.Draw(seed, soggetto, WhiteKeys, 40, Shipped)).ToList();
         double middle = drawn.Count(d => d.AtBarMiddle == true) / (double)drawn.Count;
         double Share(bool atMiddle, params int[] rhythm) => drawn.Count(d => d.AtBarMiddle == atMiddle && d.HeadRhythm.SequenceEqual(rhythm))
             / (double)drawn.Count(d => d.AtBarMiddle == atMiddle);
@@ -125,7 +125,7 @@ public class VoicesMovingApartTests
         Assert.True(Share(true, 2, 2, 2, 2) > 0.12 && Share(false, 2, 2, 2, 2) < 0.03);
         Assert.True(Share(true, 4, 4, 4, 4) < 0.01 && Share(false, 4, 4, 4, 4) > 0.06);
         Assert.All(Enumerable.Range(1, 200), seed => Assert.NotEqual(true,
-            SubjectImitationDesign.Draw(seed, subject, WhiteKeys, 40, Shipped, opensThePiece: true).AtBarMiddle));
+            SoggettoImitationDesign.Draw(seed, soggetto, WhiteKeys, 40, Shipped, opensThePiece: true).AtBarMiddle));
     }
 
     [Fact]

@@ -1530,7 +1530,7 @@ namespace Zylafaun.Views
                         : $"entry {entry.Ordinal + 1} of {entry.Count}, entering {entry.Distance} given note{(entry.Distance == 1 ? "" : "s")} after the point's start";
                 AppendNoteAnnotationLine(inlines, "Point of imitation",
                     $"point {entry.Point} — {place}"
-                    + (entry.FirstAppearance ? "; the subject's first appearance in the piece" : ""),
+                    + (entry.FirstAppearance ? "; the soggetto's first appearance in the piece" : ""),
                     "Which [point of imitation](glossary:imitation-point-of-imitation-subject-fugal) this note was planned in, which of the point's entries it belongs to, and how far after the point's start that entry comes.");
                 string became = entry.State switch
                 {

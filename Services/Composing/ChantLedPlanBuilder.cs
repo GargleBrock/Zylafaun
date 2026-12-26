@@ -13,7 +13,7 @@ namespace Zylafaun.Services.Composing;
 /// test program, and since ruling C154, 2026-11-23, the plan of the ByLengthPitchTogether writing
 /// technique in the app: <see cref="ByLengthPitchTogetherWriting"/> calls <see cref="BuildBars"/>).
 /// The melody is cut at bar lines
-/// into sections of 5 to 10 bars; each section is one point of imitation whose subject is the
+/// into sections of 5 to 10 bars; each section is one point of imitation whose soggetto is the
 /// section's own first notes and whose cadence falls on the melody's note at the section's
 /// close. A cut is taken only where that note passes the cadence test: STRICT (a note the mode
 /// closes on: its final, fifth or third, reached by step) or LOOSE (a note of the chord on one
@@ -21,17 +21,17 @@ namespace Zylafaun.Services.Composing;
 /// passes, the note nearest seven bars on is taken and counted as failed, its cadence on the
 /// mode's final (ruling C154 second amendment, 2026-12-12: until then such a section ran to
 /// the melody's last note). The transposed forms and the scoring
-/// of cuts against Palestrina's subjects are later stages.
+/// of cuts against Palestrina's soggetti are later stages.
 /// </summary>
 public static class ChantLedPlanBuilder
 {
-    /// <summary>False = the subject keeps the melody's own length, as before the bar-line
-    /// correction; for comparison only (the test program's SILENT_FRAME_SUBJECT_END=asis
-    /// sets <see cref="ProbeSubjectKeepsMelodyLength"/>).</summary>
-    public static bool SubjectEndsOnBarLine => !ProbeSubjectKeepsMelodyLength;
+    /// <summary>False = the soggetto keeps the melody's own length, as before the bar-line
+    /// correction; for comparison only (the test program's SILENT_FRAME_SOGGETTO_END=asis
+    /// sets <see cref="ProbeSoggettoKeepsMelodyLength"/>).</summary>
+    public static bool SoggettoEndsOnBarLine => !ProbeSoggettoKeepsMelodyLength;
 
     /// <summary>Test switch, per thread; false in the app.</summary>
-    [ThreadStatic] internal static bool ProbeSubjectKeepsMelodyLength;
+    [ThreadStatic] internal static bool ProbeSoggettoKeepsMelodyLength;
 
     /// <summary>Ruling C202 (2026-12-24): the lengths, in whole measures, a section of the plan
     /// is cut to: the length aimed at, the shortest and the longest. A cut that would leave
@@ -44,7 +44,7 @@ public static class ChantLedPlanBuilder
 
     /// <summary>Test switch, per thread; false in the app (the test program's
     /// SILENT_FRAME_FRAME_PITCH=final): in <see cref="BuildFree"/> the frame's notes after
-    /// the subject all stand on the mode's final.</summary>
+    /// the soggetto all stand on the mode's final.</summary>
     [ThreadStatic] internal static bool ProbeFrameStepsOnFinal;
 
     /// <summary>Test switch, per thread; false in the app (the test program's
@@ -59,29 +59,29 @@ public static class ChantLedPlanBuilder
     /// cadence (strict or loose) that lasts a minim or longer; the closing frame note is that
     /// note, exactly as long as it lasts; the next section begins on the melody's very next
     /// note, wherever in the bar. No pause bar is added: where the melody rests the frame is
-    /// empty, where it does not the sections abut. The frame under a section: the subject's
+    /// empty, where it does not the sections abut. The frame under a section: the soggetto's
     /// tones (the melody's own first notes), then steps on the bar lines; a part-bar at either
     /// end is cut at the half-bar line as well, so no step is three crotchets long.
     /// </summary>
     public static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildFree(
-        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int subjectTones = 4,
+        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int soggettoTones = 4,
         IReadOnlyList<double>? cadenceDegreeShares = null, SectionLengths? lengths = null)
     {
         var sections = lengths ?? new SectionLengths();
         if (cadenceDegreeShares is not { Count: 7 })
-            return BuildFreeCuts(melody, mode, strict, subjectTones, null, null, sections);
+            return BuildFreeCuts(melody, mode, strict, soggettoTones, null, null, sections);
         // Ruling C180 fourth amendment (an experiment, off as shipped): the cuts as they
         // stand, then each cadence's tone drawn among the tones whose chord holds the
         // melody's note at the cut (CadenceDegreeDraw). The piece's last cadence, and a cut
         // that found no usable cadence note, are left as they are.
         var cutNotes = new List<int>();
-        BuildFreeCuts(melody, mode, strict, subjectTones, cutNotes, null, sections);
+        BuildFreeCuts(melody, mode, strict, soggettoTones, cutNotes, null, sections);
         long drawSeed = 17;
         foreach (var e in melody.OrderBy(e => e.StartChronons))
             drawSeed = unchecked(drawSeed * 31 + e.Pitch + e.StartChronons / ((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4));
         var drawn = CadenceDegreeDraw.Draw(cutNotes, mode, cadenceDegreeShares, drawSeed);
-        return BuildFreeCuts(melody, mode, strict, subjectTones, null, drawn, sections);
+        return BuildFreeCuts(melody, mode, strict, soggettoTones, null, drawn, sections);
     }
 
     /// <summary>Ruling C194 (2026-12-20), per thread; null in every other case: the moment from
@@ -97,7 +97,7 @@ public static class ChantLedPlanBuilder
     /// of the test's (a negative entry leaves the test's).</summary>
     private static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildFreeCuts(
-        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int subjectTones,
+        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int soggettoTones,
         List<int>? cutNotes, IReadOnlyList<int>? drawnCloses, SectionLengths lengths)
     {
         long w = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE, half = w / 2;
@@ -151,7 +151,7 @@ public static class ChantLedPlanBuilder
                 int k = notes.FindIndex(first, n => n.StartChronons >= secondFrom);
                 if (k > first) partEnd = k;
             }
-            int tones = Math.Min(subjectTones, partEnd - first);
+            int tones = Math.Min(soggettoTones, partEnd - first);
             // The last note a section may close on: the melody's own last note when what
             // would be left after a cut is under the shortest length (four bars).
             int? chosen = null, fallback = null, shortFallback = null;
@@ -197,7 +197,7 @@ public static class ChantLedPlanBuilder
                 && chosenPasses && last != notes.Count - 1)
                 close = drawnCloses[points.Count];
 
-            // The subject: the section's first notes with their own lengths (a rest inside
+            // The soggetto: the section's first notes with their own lengths (a rest inside
             // goes to the note before it).
             var durations = Enumerable.Range(0, tones)
                 .Select(i => (i == tones - 1 ? End(first + i) : notes[first + i + 1].StartChronons) - notes[first + i].StartChronons)
@@ -209,7 +209,7 @@ public static class ChantLedPlanBuilder
             long sectionEnd = End(last);
             points.Add(new FormPointPlan(sectionEnd - s, figure, notes[first].Pitch, close));
 
-            // The frame: subject tones, then steps to the close, then the close.
+            // The frame: soggetto tones, then steps to the close, then the close.
             long t = s;
             for (int i = 0; i < tones; i++) { events.Add(new VoiceEvent(t, durations[i], notes[first + i].Pitch)); t += durations[i]; }
             long closeStart = Math.Max(t, notes[last].StartChronons);
@@ -222,7 +222,7 @@ public static class ChantLedPlanBuilder
                     next = (t / w) * w + half;
                 int at = notes.FindLastIndex(n => n.StartChronons <= t);
                 // SILENT_FRAME_FRAME_PITCH=final (2026-11-15, the crotchet trace): the steps
-                // after the subject all on the final, as the engine's own frame has them.
+                // after the soggetto all on the final, as the engine's own frame has them.
                 events.Add(new VoiceEvent(t, next - t,
                     ProbeFrameStepsOnFinal ? mode.Finalis : notes[Math.Max(at, first)].Pitch));
                 t = next;
@@ -244,18 +244,18 @@ public static class ChantLedPlanBuilder
     /// program"): the clock is an EVEN line of whole bars with no rhythm of its own. The
     /// sections are the free cuts' (<see cref="BuildFree"/>), each taking the bars that
     /// BEGIN inside it. A bar's note says nothing but what the planners read from it: the
-    /// first bars of a section carry the subject's notes, one to a bar (the notes the
-    /// voices imitate; the engine's imitation planner reads a point's subject from there),
+    /// first bars of a section carry the soggetto's notes, one to a bar (the notes the
+    /// voices imitate; the engine's imitation planner reads a point's soggetto from there),
     /// the last bar carries the cadence note, the rest the mode's final. The melody itself
     /// sounds beside this, in its own rhythm.
     /// </summary>
     public static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildBars(
-        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int subjectTones = 4,
+        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int soggettoTones = 4,
         IReadOnlyList<double>? cadenceDegreeShares = null, double fullStopShare = 0, SectionLengths? lengths = null)
     {
         long w = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE;
-        var free = BuildFree(melody, mode, strict, subjectTones, cadenceDegreeShares, lengths);
+        var free = BuildFree(melody, mode, strict, soggettoTones, cadenceDegreeShares, lengths);
         long melodyEnd = melody.Max(e => e.StartChronons + e.LengthChronons);
         long totalBars = (melodyEnd + w - 1) / w;
         var frameNotes = free.Events.OrderBy(e => e.StartChronons).ToList();
@@ -310,20 +310,20 @@ public static class ChantLedPlanBuilder
             long sungFrom = afterAStop ? barFrom + 1 : barFrom;
             var point = free.Plan.Points[k];
             long sectionStart = (long)free.Phrases[k].Start;
-            var subject = frameNotes.Where(e => e.StartChronons >= sectionStart)
+            var soggetto = frameNotes.Where(e => e.StartChronons >= sectionStart)
                 .Take(point.Soggetto.ToneCount).Select(e => e.Pitch).ToList();
             long bars = barTo - sungFrom;
             // The close: the last bar, or the last two as one note at a full stop.
             long closeBars = stops ? 2 : 1;
-            int tones = (int)Math.Min(subject.Count, Math.Max(1, bars - closeBars));
+            int tones = (int)Math.Min(soggetto.Count, Math.Max(1, bars - closeBars));
             for (long b = 0; b < bars - closeBars; b++)
-                events.Add(new VoiceEvent((sungFrom + b) * w, w, b < tones ? subject[(int)b] : mode.Finalis));
+                events.Add(new VoiceEvent((sungFrom + b) * w, w, b < tones ? soggetto[(int)b] : mode.Finalis));
             events.Add(new VoiceEvent((barTo - closeBars) * w, closeBars * w, point.CadenceTone));
             // The silent bar after a full stop lies in the span of the section it closes.
             long spanFrom = sungFrom, spanTo = stops ? barTo + 1 : barTo;
             points.Add(point with { LengthChronons = (spanTo - spanFrom) * w });
             phrases.Add(((ulong)(spanFrom * w), (ulong)(spanTo * w)));
-            report.Add($"bars {sungFrom + 1} to {barTo}: subject {string.Join(" ", subject.Take(tones))}, close {point.CadenceTone}"
+            report.Add($"bars {sungFrom + 1} to {barTo}: soggetto {string.Join(" ", soggetto.Take(tones))}, close {point.CadenceTone}"
                 + (stops ? $", FULL STOP (the close fills bars {barTo - 1} and {barTo}, bar {barTo + 1} is silent)" : ""));
         }
         return (new FormPlan(points), free.Source, events, phrases,
@@ -354,7 +354,7 @@ public static class ChantLedPlanBuilder
         => Zylafaun.Services.Generators.Counterpoint.Cadences.ChantDivisions.FullStopPhrases(line, phrases);
 
     /// <summary>D503: the plan as a generative tree for the Navigator — the composition the
-    /// root, each section a branch from it, and from each section its subject and its
+    /// root, each section a branch from it, and from each section its soggetto and its
     /// cadence. Offsets are from the parent's start.</summary>
     public static DeepStructureNode Tree(string title, FormPlan plan,
         IReadOnlyList<(ulong Start, ulong End)> phrases, bool strict, IReadOnlyList<VoiceEvent> frame)
@@ -381,7 +381,7 @@ public static class ChantLedPlanBuilder
                 ulong start = k == 0 ? 0 : phrases[k].Start, end = phrases[k].End;
                 var close = frame.Last(e => (ulong)e.StartChronons < end);
                 ulong closeStart = (ulong)close.StartChronons, materialEnd = (ulong)(close.StartChronons + close.LengthChronons);
-                ulong subjectEnd = Math.Min(closeStart, phrases[k].Start + (ulong)point.Soggetto.CanonicalDurations.Sum());
+                ulong soggettoEnd = Math.Min(closeStart, phrases[k].Start + (ulong)point.Soggetto.CanonicalDurations.Sum());
                 var section = new DeepStructureNode
                 {
                     Name = $"Section {k + 1}: {At(phrases[k].Start)} to {At(materialEnd)}",
@@ -393,9 +393,9 @@ public static class ChantLedPlanBuilder
                     section.Children.Add(new DeepStructureNode
                     { Name = name, Role = role, Offset = from - start, Length = to - from });
                 }
-                Branch($"Subject: {point.Soggetto.ToneCount} notes from {NoteName(point.SoggettoStartTone)}, steps {point.Soggetto.ContourText}",
-                    "Subject, the melody's own notes here; the melody sings it first", start, subjectEnd);
-                Branch("Continuation", "The voices answer and continue to the cadence", subjectEnd, closeStart);
+                Branch($"Soggetto: {point.Soggetto.ToneCount} notes from {NoteName(point.SoggettoStartTone)}, steps {point.Soggetto.ContourText}",
+                    "Soggetto, the melody's own notes here; the melody sings it first", start, soggettoEnd);
+                Branch("Continuation", "The voices answer and continue to the cadence", soggettoEnd, closeStart);
                 Branch($"Cadence on {NoteName(point.CadenceTone)}", "Cadence; closes with the melody's note there", closeStart, materialEnd);
                 Branch("Melody rests", "The melody rests before the next section", materialEnd, end);
                 top.Children.Add(section);
@@ -405,7 +405,7 @@ public static class ChantLedPlanBuilder
     }
 
     public static (FormPlan Plan, FigureVocabulary Source, string Report) Build(
-        IReadOnlyList<VoiceEvent> melody, ModeContext mode, ulong? span, bool strict, int subjectTones = 4)
+        IReadOnlyList<VoiceEvent> melody, ModeContext mode, ulong? span, bool strict, int soggettoTones = 4)
     {
         long w = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE;
         var notes = melody.OrderBy(e => e.StartChronons).ToList();
@@ -441,28 +441,28 @@ public static class ChantLedPlanBuilder
                 if (e > end || (!isLast && !notes.Any(n => n.StartChronons == e))) continue;
                 long length = isLast ? e - s : e - s - w;           // the breath bar follows every point but the last
                 if (first < 0) break;
-                int tones = Math.Min(subjectTones, notes.Count - first);
-                // The subject's LAST tone is held to the next bar line: the frame's
-                // whole-bar notes follow the subject at once, and a subject ending inside
+                int tones = Math.Min(soggettoTones, notes.Count - first);
+                // The soggetto's LAST tone is held to the next bar line: the frame's
+                // whole-bar notes follow the soggetto at once, and a soggetto ending inside
                 // a bar set every one of them (and every voice's notes with them) on that
                 // beat, tied over each bar line (his report 2026-11-14: bar 1 of seed 1,
-                // a 7-crotchet subject, the rest of the section struck on beat 4).
-                int tonesForRounding = Math.Min(subjectTones, notes.Count - first);
-                long SubjectLength(int count)
+                // a 7-crotchet soggetto, the rest of the section struck on beat 4).
+                int tonesForRounding = Math.Min(soggettoTones, notes.Count - first);
+                long SoggettoLength(int count)
                 {
                     long raw = (count < notes.Count - first ? notes[first + count].StartChronons : last)
                         - notes[first].StartChronons;
-                    return count == tonesForRounding && SubjectEndsOnBarLine ? (raw + w - 1) / w * w : raw;
+                    return count == tonesForRounding && SoggettoEndsOnBarLine ? (raw + w - 1) / w * w : raw;
                 }
-                while (tones > 2 && length - SubjectLength(tones) < w) { tones--; tonesForRounding = tones; }
-                if (tones < 2 || length - SubjectLength(tones) < w || notes[first].StartChronons != s) continue;
+                while (tones > 2 && length - SoggettoLength(tones) < w) { tones--; tonesForRounding = tones; }
+                if (tones < 2 || length - SoggettoLength(tones) < w || notes[first].StartChronons != s) continue;
                 var durations = Enumerable.Range(0, tones)
-                    .Select(i => SubjectLength(i + 1) - SubjectLength(i)).ToList();
+                    .Select(i => SoggettoLength(i + 1) - SoggettoLength(i)).ToList();
                 var contour = Enumerable.Range(0, tones - 1)
                     .Select(i => DegreesBetween(notes[first + i].Pitch, notes[first + i + 1].Pitch)).ToList();
                 var figure = new MelodicFigure($"cut {points.Count + 1}", FigureKind.Soggetto, points.Count,
                     contour, durations, first);
-                long closeLength = w + (length - SubjectLength(tones)) % w;
+                long closeLength = w + (length - SoggettoLength(tones)) % w;
                 long closeStart = s + length - closeLength;
                 int at = IndexAt(closeStart);
                 if (at < 0) at = notes.FindLastIndex(n => n.StartChronons <= closeStart);
@@ -497,7 +497,7 @@ public static class ChantLedPlanBuilder
             if (!c.Passes) { failed++; c = (c.E, c.Len, c.Fig, mode.Finalis, false); }
             figures.Add(c.Fig);
             points.Add(new FormPointPlan(c.Len, c.Fig, notes[c.Fig.FirstGivenIndex].Pitch, c.Close));
-            report.Add($"bars {s / w + 1}-{c.E / w}: subject {c.Fig.ToneCount} notes [{c.Fig.ContourText}], close {c.Close}{(c.Passes ? "" : " (NO usable cadence note)")}");
+            report.Add($"bars {s / w + 1}-{c.E / w}: soggetto {c.Fig.ToneCount} notes [{c.Fig.ContourText}], close {c.Close}{(c.Passes ? "" : " (NO usable cadence note)")}");
             s = c.E;
         }
         return (new FormPlan(points), new FigureVocabulary(figures, 0),

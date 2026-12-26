@@ -82,11 +82,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
     /// </summary>
     public sealed record CounterpointPlanSettingsDto(
         bool PlanCadences, bool PieceFinalIsFull, bool SuspensionsAtFullGrades,
-        bool PlanImitation, bool PreImitation, int SubjectToneCount,
+        bool PlanImitation, bool PreImitation, int SoggettoToneCount,
         int EntryDelayGivenNotes, int MinPhraseGivenNotes, bool EveryPhrase,
         // Ruling C125 (2026-11-09): the C24 adherence value is no longer a
         // setting. Files from the dial era carry it; it is read ONLY to
-        // derive SubjectSource when that field is absent, and never written.
+        // derive SoggettoSource when that field is absent, and never written.
         int? CantusAdherence, int VoiceWindowReachSemitones, int FormPointCount,
         // Ruling C68 (2026-08-26): the fill-leap limit is a DIATONIC INTERVAL
         // ordinal. Files written in the brief C67 window carry the old
@@ -94,12 +94,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // either generation of file loads.
         int? FillLeapLimitInterval = null,
         int? FillLeapLimitSemitones = null,
-        // Ruling C73 (2026-08-28): the subject-source approach, stored by
+        // Ruling C73 (2026-08-28): the soggetto-source approach, stored by
         // enum name. Files from the freedom-dial era carry none; ToValues
         // derives it from the stored adherence (0 = the free-fabric mode →
         // ChantParaphrase; anything else was a degree of chant-holding →
         // CantusFirmus). Nullable so either generation of file loads.
-        string? SubjectSource = null,
+        string? SoggettoSource = null,
         // Ruling C140 first amendment (2026-11-17): the priority list for a
         // figure that does not fit, in the order shown, and whether every
         // checked row had a number. Absent in every older file → the fresh list.
@@ -116,11 +116,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
             v.Cadence.PlanCadences, v.Cadence.PieceFinalIsFull,
             v.Cadence.SuspensionsAtFullGrades,
             v.Imitation.PlanImitation, v.Imitation.PreImitation,
-            v.Imitation.SubjectToneCount, v.Imitation.EntryDelayGivenNotes,
+            v.Imitation.SoggettoToneCount, v.Imitation.EntryDelayGivenNotes,
             v.Imitation.MinPhraseGivenNotes, v.Imitation.EveryPhrase,
             null, v.VoiceWindowReachSemitones, v.FormPointCount,
             FillLeapLimitInterval: v.Cadence.FillLeapLimitInterval,
-            SubjectSource: v.SubjectSource.ToString(),
+            SoggettoSource: v.SoggettoSource.ToString(),
             FigureMisfit: v.FigureMisfit?.Items.ToList(),
             FigureMisfitDone: null,
             WritingTechnique: v.WritingTechnique.ToString());
@@ -134,15 +134,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 FillLeapLimitInterval
                     ?? (FillLeapLimitSemitones is int s ? OrdinalFromSemitones(s) : 5)),
             new Imitation.ImitationPlannerOptions(
-                PlanImitation, PreImitation, SubjectToneCount,
+                PlanImitation, PreImitation, SoggettoToneCount,
                 EntryDelayGivenNotes, MinPhraseGivenNotes, EveryPhrase),
             VoiceWindowReachSemitones, FormPointCount,
-            SubjectSource is not null
-                && Enum.TryParse<SubjectSourceApproach>(SubjectSource, out var storedSource)
+            SoggettoSource is not null
+                && Enum.TryParse<SoggettoSourceApproach>(SoggettoSource, out var storedSource)
                 ? storedSource
                 : (CantusAdherence ?? 0) <= 0
-                    ? SubjectSourceApproach.ChantParaphrase
-                    : SubjectSourceApproach.CantusFirmus)
+                    ? SoggettoSourceApproach.ChantParaphrase
+                    : SoggettoSourceApproach.CantusFirmus)
         {
             FigureMisfit = FigureMisfit is null
                 ? null

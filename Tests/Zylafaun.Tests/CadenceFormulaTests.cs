@@ -274,7 +274,7 @@ public class CadenceFormulaTests
     public void AVoiceThatAnotherPlanHolds_TakesNoFormula()
     {
         var frame = Frame();
-        // The bass sings a subject's entry in the bar of the arrival (bar 3 of phrase 0).
+        // The bass sings a soggetto's entry in the bar of the arrival (bar 3 of phrase 0).
         var entry = new ImitationEntry(Slot: 3, PreStatement: false, BreathTones: System.Array.Empty<BreathTone>(),
             EntryGivenIndex: 3, Shapes: new[] { new PlannedShape(3, GivenNoteRhythm.SingleNote) },
             Pins: new[] { new PlannedPitch(3, 0, 50) });

@@ -31,7 +31,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
     // outside the ordered range. Plainchant has no counterpoint profile;
     // Ars subtilior is the standing deliberate skip (ISS-094).
     //
-    // ISS-093 boundary: Late Renaissance polyphony IS the triangle; it and Roman
+    // ISS-093 boundary: Palestrina is a corner of the triangle; it and Roman
     // school both read BASELINE R — one shared dictionary object (the §6 Q5
     // one-source rule), never forked. The awaited research LANDED 2026-08-06
     // (ruling C25.1): Baseline R now carries the measured Palestrina-corner
@@ -104,7 +104,18 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // pin test compares this constant against the catalog label, so any
         // encoding corruption of either file fails the suite immediately.
         public const string GombertWillaert = "Gombert–Willaert";
+
+        /// <summary>The name of a COLLECTION of styles, no style: "The collection name is just a
+        /// convenience for the user for locating a particular style" (his words 2026-12-26). It is a
+        /// label of the wheel and of the style lists; no preset has it, no agent is saved under it
+        /// and nothing is composed in it. The styles found through it are Palestrina, Lassus and
+        /// Gesualdo (and Byrd, who has no values yet).</summary>
         public const string LateRenaissancePolyphony = "Late Renaissance polyphony";
+
+        /// <summary>Palestrina: a style with a preset of its own, found in the lists through
+        /// <see cref="LateRenaissancePolyphony"/>. An agent written in it is saved under this name
+        /// (D599 third amendment, 2026-12-26; under the collection's name until then).</summary>
+        public const string Palestrina = "Palestrina";
         public const string RomanSchool = "Roman school";
 
         /// <summary>Lassus (C155 tenth amendment, 2026-12-22): a style of the category
@@ -157,7 +168,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 };
             }
             if (!ByLabel.TryGetValue(styleLabel, out var preset)) return null;
-            return styleLabel is LateRenaissancePolyphony or RomanSchool
+            return styleLabel is Palestrina or RomanSchool
                 ? PalestrinaValueReads.Of(preset, "style preset") : preset;
         }
 
@@ -250,7 +261,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // Baseline R with the three rules of the weak minim, each measured on
         // the corpus (ParallelFourthNinthProbe's table "on the bar's start or
         // middle: place, length, reached, left"). The one bag object of the two
-        // Palestrina presets, Late Renaissance polyphony and Roman school; the presets
+        // Palestrina presets, Palestrina and Roman school; the presets
         // derived from Baseline R do not carry the three rows.
         private static readonly IReadOnlyDictionary<string, double> PalestrinaBag =
             Derive(BaselineR,
@@ -445,7 +456,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
                     (ModalRuleKeys.UnlicensedDissonance, 92)),
                 FreeVoicesAbove: 3, FreeVoicesBelow: 1));
 
-            // §3.15 Late Renaissance polyphony — the ISS-093 triangle; the P corner
+            // §3.15 Palestrina — a corner of the ISS-093 triangle; the P corner
             // (= Baseline R) is the default while the triangle is untuned, and
             // since 2026-08-06 (C25.1) Baseline R carries the measured corpus
             // values. §3.16 Roman school — Baseline R verbatim.
@@ -457,7 +468,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // presets carry the three rules of the weak minim, which Baseline R
             // and the presets derived from it do not. They share ONE bag still —
             // PalestrinaBag, Baseline R with exactly those three rows added.
-            Add(new StyleSettingsPreset(LateRenaissancePolyphony,
+            Add(new StyleSettingsPreset(Palestrina,
                 GrammarParser.Id, IntervalTables.Renaissance.Id, PalestrinaBag,
                 FreeVoicesAbove: 2, FreeVoicesBelow: 1,     // [DESIGNER] 4-voice standard
                 MelodicProfile: PalestrinaCorpusProfiles.Melodic,
@@ -530,7 +541,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         }
 
         /// <summary>Ruling C115 (2026-11-04): the devices the two Palestrina
-        /// presets (Late Renaissance polyphony, Roman school) REFUSE outright. Fitted
+        /// presets (Palestrina, Roman school) REFUSE outright. Fitted
         /// by measurement (CROTCHET_DISSONANCE_FIT_PLAN §3, C3 and C4) against
         /// the four-voice corpus: a licence's price cannot rise past the
         /// grammar's violation threshold, and these devices' measured shares
@@ -553,7 +564,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         private static IReadOnlySet<string>? _palestrinaRefusedDevices;
 
         /// <summary>The two reference baselines, exposed for tests and for the
-        /// one-source pin (Roman school and Late Renaissance polyphony must BE this
+        /// one-source pin (Roman school and Palestrina must BE this
         /// object, not copies).</summary>
         public static IReadOnlyDictionary<string, double> ReferenceBaselineM => BaselineM;
         public static IReadOnlyDictionary<string, double> ReferenceBaselineR => BaselineR;
@@ -561,10 +572,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// amendment): Baseline R with the three rules of the weak minim.</summary>
         public static IReadOnlyDictionary<string, double> ReferencePalestrinaBag => PalestrinaBag;
 
-        /// <summary>Every label of the wheel that carries a preset (umbrella excluded — it
-        /// resolves to a generation rather than carrying its own; Lassus and Gesualdo
+        /// <summary>Every label of the wheel that is a style with a preset (umbrella excluded — it
+        /// resolves to a generation rather than carrying its own; Palestrina, Lassus and Gesualdo
         /// excluded — they are reached through their category, not labels of the wheel).</summary>
         public static IReadOnlyCollection<string> PresetLabels { get; } =
-            new List<string>(System.Linq.Enumerable.Where(ByLabel.Keys, label => label != Lassus && label != Gesualdo));
+            new List<string>(System.Linq.Enumerable.Where(ByLabel.Keys, label => label is not (Palestrina or Lassus or Gesualdo)));
     }
 }

@@ -89,7 +89,7 @@ public class EntryRestEndsAtBarMiddleTests
                 Assert.Empty(entry.BreathTones);
             }
         Assert.True(moved >= 20, $"{moved} entries were laid at the middle of a bar in 60 seeds");
-        Assert.True(statements >= 10, $"{statements} of them state the subject");
+        Assert.True(statements >= 10, $"{statements} of them state the soggetto");
         Assert.True(wholeBars > 0);
     }
 

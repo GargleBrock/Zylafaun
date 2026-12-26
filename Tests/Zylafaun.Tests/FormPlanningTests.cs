@@ -61,7 +61,7 @@ public class FormPlanningTests
     }
 
     [Fact]
-    public void Mirror_CarriesLengthSubjectAndFinal()
+    public void Mirror_CarriesLengthSoggettoAndFinal()
     {
         var (cf, phrases) = OnePhrase();
         var plan = Mirror(cf, phrases);
@@ -92,7 +92,7 @@ public class FormPlanningTests
     }
 
     [Fact]
-    public void Scaffold_TilesThePointExactly_AndOpensWithTheSubject()
+    public void Scaffold_TilesThePointExactly_AndOpensWithTheSoggetto()
     {
         var (cf, phrases) = OnePhrase();
         var plan = Mirror(cf, phrases);
@@ -127,17 +127,17 @@ public class FormPlanningTests
         // The close: the last given tone is the point's cadence tone.
         Assert.Equal(point.CadenceTone, events[^1].Pitch);
 
-        // The filler between subject and close sits on the finalis
+        // The filler between soggetto and close sits on the finalis
         // (the FLAGGED PLACEHOLDER tone).
         foreach (var e in events.Skip(tones).Take(events.Count - tones - 1))
             Assert.Equal(62, e.Pitch);
     }
 
     [Fact]
-    public void Scaffold_FractionalSubject_WholeSemibreveFillers_TheCloseAbsorbsTheFraction()
+    public void Scaffold_FractionalSoggetto_WholeSemibreveFillers_TheCloseAbsorbsTheFraction()
     {
         // Ruling C45 (2026-08-12, his seed-1004 report "measure 2 ... contains
-        // 16th notes"): when the subject's canonical durations leave the
+        // 16th notes"): when the soggetto's canonical durations leave the
         // semibreve lattice, the fraction goes to the CLOSE — one longer held
         // final — and every interior filler is exactly one semibreve. The old
         // rule emitted the fraction as a short filler slot, which the florid
@@ -148,7 +148,7 @@ public class FormPlanningTests
         for (int i = 0; i < shape.Length; i++)
         {
             // The first note a dotted minim, the rest minims: whatever length
-            // the derivation picks for the subject, its total sits OFF the
+            // the derivation picks for the soggetto, its total sits OFF the
             // semibreve lattice.
             long len = i == 0 ? 3 * W / 4 : W / 2;
             cf.Add(new VoiceEvent(t0, len, shape[i]));
@@ -160,8 +160,8 @@ public class FormPlanningTests
         var plan = Mirror(cf, phrases);
         var point = plan.Points[0];
 
-        long subjectTotal = point.Soggetto.CanonicalDurations.Sum();
-        Assert.NotEqual(0, subjectTotal % W); // the case genuinely exercises the rule
+        long soggettoTotal = point.Soggetto.CanonicalDurations.Sum();
+        Assert.NotEqual(0, soggettoTotal % W); // the case genuinely exercises the rule
 
         var (events, _) = FormPlanScaffoldEmitter.Emit(plan, DDorian());
 
@@ -174,18 +174,18 @@ public class FormPlanningTests
         }
         Assert.Equal(6 * W, t);
 
-        // Every filler between subject and close is exactly one semibreve.
+        // Every filler between soggetto and close is exactly one semibreve.
         int tones = point.Soggetto.ToneCount;
         foreach (var filler in events.Skip(tones).Take(events.Count - tones - 1))
             Assert.Equal(W, filler.LengthChronons);
 
         // The close carries the fraction: at least a semibreve, under a breve,
-        // and exactly semibreve + (what the subject left off the lattice).
+        // and exactly semibreve + (what the soggetto left off the lattice).
         long close = events[^1].LengthChronons;
         Assert.InRange(close, W, 2 * W - 1);
-        Assert.Equal(W + (6 * W - subjectTotal) % W, close);
+        Assert.Equal(W + (6 * W - soggettoTotal) % W, close);
 
-        // And no slot anywhere sits below the subject's own shortest value.
+        // And no slot anywhere sits below the soggetto's own shortest value.
         long shortest = point.Soggetto.CanonicalDurations.Min();
         Assert.All(events, e => Assert.True(e.LengthChronons >= Math.Min(shortest, W)));
     }

@@ -23,7 +23,8 @@ namespace Zylafaun.Tests
     /// </summary>
     public class StyleLibraryWindowTests
     {
-        private static readonly string Late = StyleSettingsPresets.LateRenaissancePolyphony;
+        private const string Late = StyleSettingsPresets.Palestrina;
+        private const string Collection = StyleSettingsPresets.LateRenaissancePolyphony;
 
         [Fact]
         public void TheIndex_OffersEveryStyleWithValues_AndShowsTheHolderAndTheUndefinedStylesUnchoosable()
@@ -34,13 +35,13 @@ namespace Zylafaun.Tests
                 var choosable = items.Where(i => i.Tag is string).Select(i => (string)i.Tag).ToList();
                 Assert.Equal(library.Index.Where(e => e.HasSettings).Select(e => e.Name), choosable);
                 Assert.Contains(StyleLibrary.Palestrina, choosable);
-                Assert.DoesNotContain(Late, choosable);
+                Assert.DoesNotContain(Collection, choosable);
                 Assert.DoesNotContain(StyleLibrary.Byrd, choosable);
 
                 string[] shown = items.Select(i => ((TextBlock)i.Content).Text).ToArray();
                 Assert.Contains("Diatonic Modality · Polyphony", shown);
                 Assert.Contains("Diatonic Modality · Monophony", shown);
-                Assert.Contains(Late, shown);
+                Assert.Contains(Collection, shown);
                 Assert.Contains("Palestrina · Roman school", shown);
                 Assert.Contains("Byrd · English school (no values yet)", shown);
                 Assert.Contains("Lassus · Franco-Flemish school", shown);
@@ -51,11 +52,11 @@ namespace Zylafaun.Tests
 
                 // The window opens on the first style; the entry that holds the three shows Palestrina.
                 Assert.Equal(library.Index.First(e => e.HasSettings).Name, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
-                window.ShowStyle(Late);
+                window.ShowStyle(Collection);
                 Pump();
                 Assert.Equal(StyleLibrary.Palestrina, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
                 Assert.Equal("Palestrina · Roman school", window.StyleNameText.Text);
-                Assert.StartsWith("Diatonic Modality · Polyphony · 1633 values, all as shipped", window.StyleKeyText.Text);
+                Assert.StartsWith("Diatonic Modality · Polyphony · 1638 values, all as shipped", window.StyleKeyText.Text);
             });
         }
 
@@ -358,7 +359,7 @@ namespace Zylafaun.Tests
                 window.OpenGroup("CadenceProfile");
                 Pump();
                 Assert.Equal(
-                    new[] { "Kinds of cadence", "How a cadence is evaded", "The inner voices at a cadence", "Degrees and spacing", "Full cadences inside a piece", "Cadence formulas", "Suspension cadences", "The piece's last cadence" },
+                    new[] { "Kinds of cadence", "How a cadence is evaded", "The inner voices at a cadence", "The top voice at a cadence on its highest note", "Degrees and spacing", "Full cadences inside a piece", "Cadence formulas", "Suspension cadences", "The piece's last cadence" },
                     window.SectionsShown("CadenceProfile"));
                 Assert.Empty(window.OpenSections);
                 // The values' boxes are there, under their closed sections.

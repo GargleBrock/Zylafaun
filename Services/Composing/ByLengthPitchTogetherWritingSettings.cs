@@ -117,7 +117,7 @@ namespace Zylafaun.Services.Composing
         /// <summary>The weight of each note length (in crotchets) by the crotchet of the bar
         /// where the note is struck (the first, second, third, fourth), fitted place by
         /// place to Palestrina's table (NOTES, NOTE_WEIGHTS). Fitted again in ruling C203's first
-        /// amendment: a third of the notes are now the subjects', planned mostly in minims, and
+        /// amendment: a third of the notes are now the soggetti's, planned mostly in minims, and
         /// the free notes between them make up for it; and once more in ruling C205, with the
         /// factors on a note held over the bar line, so that the voices move apart. Quavers are not on the
         /// technique's lattice, so a note struck on the second or fourth crotchet is a
@@ -160,9 +160,9 @@ namespace Zylafaun.Services.Composing
         /// at 10 in Palestrina; at 16 in the program before, 12 with this value.</summary>
         public double LengthEndingWhereAllVoicesStrikeFactor { get; init; } = 0.01;
 
-        /// <summary>The discount on a rhythm that states part of a subject's rhythm
+        /// <summary>The discount on a rhythm that states part of a soggetto's rhythm
         /// (SHAPE_DISCOUNT; 7.5 a tone in the first technique).</summary>
-        public double SubjectRhythmStatementDiscount { get; init; }
+        public double SoggettoRhythmStatementDiscount { get; init; }
 
         // ── Moves from note to note ──────────────────────────────────────────────────
 
@@ -269,7 +269,7 @@ namespace Zylafaun.Services.Composing
         /// works to complete the triad (COMPLETE_TRIAD_STRENGTH): the price of one crotchet in
         /// which three or more voices would sound without a complete triad, counted ahead
         /// from the note to the end of the piece. 0 = the voice does not look ahead, as
-        /// Palestrina shipped until ruling C203's first amendment: with the subjects planned
+        /// Palestrina shipped until ruling C203's first amendment: with the soggetti planned
         /// over so much of the piece the complete triads fell from 48% of the time to 42%;
         /// 1000 brings back 45 (Palestrina 60).</summary>
         public double CompleteTriadStrength { get; init; } = 1000;
@@ -339,9 +339,9 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>Ruling C180 sixth amendment (2026-12-08), an experiment: 0 as shipped.
         /// The share of the full cadences inside a piece at which the voice that begins the
-        /// next point of imitation states its subject one bar earlier: its first tone on
+        /// next point of imitation states its soggetto one bar earlier: its first tone on
         /// the second minim of the bar BEFORE the arrival, its next tone on the arrival, so
-        /// that the new subject is heard over the cadence. Only a voice that is neither of
+        /// that the new soggetto is heard over the cadence. Only a voice that is neither of
         /// the cadence's two voices, and only where those two tones are consonant with the
         /// cadence's own; elsewhere the entry is laid as before. The voice rests before it
         /// (as under <see cref="LeadingEntryRestsThroughTheCadenceShare"/>, here at every
@@ -549,7 +549,7 @@ namespace Zylafaun.Services.Composing
         /// <see cref="VoicesRestUntilTheirEntry"/> is no. The share of a voice's rests
         /// before its entry in a point of imitation, among those drawn an odd count of
         /// minims, that keep that length: the rest begins on a bar's start and ends at the
-        /// middle of the entry's bar, where the subject's first tone, a whole bar long in
+        /// middle of the entry's bar, where the soggetto's first tone, a whole bar long in
         /// the plan, is struck a minim long (a voice with no statement enters freely
         /// there). The bar before the rest is the voice's last note, held whole (C175).
         /// The others take one minim more, as C177 built it. Palestrina's rests inside a
@@ -661,7 +661,7 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>
         /// The rhythm of a bar that is not written note by note (a bar with a planned note:
-        /// a subject's entry, a close), at the rates of Palestrina's bars (the census's
+        /// a soggetto's entry, a close), at the rates of Palestrina's bars (the census's
         /// counts, in hundreds of bars), apart for a bar that begins with a note held in
         /// from the bar before and a bar that does not. A section's last bar keeps the
         /// close's own choices; the bar before it takes no four-crotchet bar.

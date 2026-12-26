@@ -69,6 +69,9 @@ public class GesualdoStyleTests
             ["CadenceProfile/LastSonorityMajorThirdMixolydian"] = 1,
             ["CadenceProfile/LastSonorityMajorThirdAeolian"] = 1,
             ["CadenceProfile/LastSonorityMajorThirdIonian"] = 1,
+            // C206 is not measured in his madrigals: both parts of it are off.
+            ["MelodicProfile/TopCeilingRetouchPrice"] = 0,
+            ["CadenceProfile/TopVoiceClosesOnItsHighestNoteShare"] = 1,
             ["ImitationProfile/PairedOpeningShare"] = 0.15,
             ["RuleWeightSettings/cross-relation"] = 25,
         };
@@ -458,6 +461,7 @@ public class GesualdoStyleTests
             var his = Compose(StyleLibrary.Gesualdo);
             Assert.True(his.Written);
             Assert.True(his.Altered is { Count: >= 10 }, $"{his.Altered?.Count} triads were altered");
+            Assert.All(his.Altered!, t => Assert.True(t.End - t.Start >= 2 * Crotchet));   // twelfth amendment: a minim or longer
 
             Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "ChromaticSuccessionsPerHundredCrotchets", 0.0));
             var without = Compose(StyleLibrary.Gesualdo);
@@ -591,6 +595,9 @@ public class GesualdoStyleTests
         }
         try
         {
+            // The chromatic writing in the finished piece also lets a semibreve fall a semitone to a semibreve (D major, then
+            // D minor); without it only the turns do.
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/ChromaticSuccessionsPerHundredCrotchets", 0.0));
             var gesualdo = Compose(StyleLibrary.Gesualdo);
             Assert.True(gesualdo.Written);
             Assert.True(gesualdo.Turned > 0, "no chromatic turn was planned");

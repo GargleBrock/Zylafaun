@@ -33,7 +33,7 @@ public class SpanTestReplayProbe
         var score = CompositionFileService.Load(file).Composition;
         var agent = CounterpointAgentLibrary.Instance.All.First(a => a.Name == agentName);
         var sb = new StringBuilder();
-        sb.AppendLine($"agent {agent.Name}; subject source {agent.PlanSettings?.SubjectSource}; seed {seed}; span bars 1-{bars}");
+        sb.AppendLine($"agent {agent.Name}; soggetto source {agent.PlanSettings?.SoggettoSource}; seed {seed}; span bars 1-{bars}");
         bool capture = Environment.GetEnvironmentVariable("SPAN_REPLAY_ANNOTATIONS") != "off";
         var clock = System.Diagnostics.Stopwatch.StartNew();
         int firstBar = int.Parse(Environment.GetEnvironmentVariable("SPAN_REPLAY_FIRST") ?? "1");

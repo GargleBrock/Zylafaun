@@ -144,7 +144,7 @@ public class NoteRoleCaptureTests
             "role capture probe",
             new List<TextureUnitEntry> { new("organum-a", 1.0) }) with
         {
-            StyleLabel = "Late Renaissance polyphony",
+            StyleLabel = "Palestrina",
             StyleYear = 1570,
             RealizationManner = "StyleApproximation",
         };

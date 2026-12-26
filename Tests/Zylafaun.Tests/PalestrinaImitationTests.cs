@@ -133,10 +133,10 @@ public class PalestrinaImitationTests
     public void TwoLeapsOneWay_AreFound(int[] pitches, bool expected) =>
         Assert.Equal(expected, ImitationPlanner.LeapsTwiceOneWay(pitches));
 
-    /// <summary>The first section begins D F A, the third G E C: the first takes the second's subject,
+    /// <summary>The first section begins D F A, the third G E C: the first takes the second's soggetto,
     /// the third too.</summary>
     [Fact]
-    public void ASectionWhoseFirstNotesLeapTwiceOneWay_TakesAnotherSectionsSubject_TheFirstSectionToo()
+    public void ASectionWhoseFirstNotesLeapTwiceOneWay_TakesAnotherSectionsSoggetto_TheFirstSectionToo()
     {
         int[] line = Line.ToArray();
         new[] { 62, 65, 69, 67, 65 }.CopyTo(line, 0);
@@ -287,7 +287,7 @@ public class PalestrinaImitationTests
     /// <summary>A piece in Palestrina's style composed from its own plan, each voice's notes in order.</summary>
     private static List<List<VoiceEvent>> Compose(long seed)
     {
-        const string style = StyleSettingsPresets.LateRenaissancePolyphony;
+        const string style = StyleSettingsPresets.Palestrina;
         var planBefore = CounterpointPlanSettings.Current;
         try
         {
@@ -337,11 +337,11 @@ public class PalestrinaImitationTests
         return (found, phrases.Count);
     }
 
-    /// <summary>Four pieces, and the first of them once more.</summary>
+    /// <summary>Eight pieces, and the first of them once more.</summary>
     private static readonly Lazy<List<List<VoiceEvent>>[]> Pieces = new(() =>
     {
-        var pieces = new List<List<VoiceEvent>>[5];
-        Parallel.For(0, pieces.Length, new ParallelOptions { MaxDegreeOfParallelism = pieces.Length }, i => pieces[i] = Compose(i < 4 ? i + 1 : 1));
+        var pieces = new List<List<VoiceEvent>>[9];
+        Parallel.For(0, pieces.Length, new ParallelOptions { MaxDegreeOfParallelism = pieces.Length }, i => pieces[i] = Compose(i < 8 ? i + 1 : 1));
         return pieces;
     });
 
@@ -374,11 +374,12 @@ public class PalestrinaImitationTests
 
     /// <summary>His order of 2026-12-25: "fix the voices moving together in one rhythm too often"
     /// (ruling C205). Ninety-six pieces were measured: 34.7 of 100 of their time in one common rhythm
-    /// (51.1 before), and all four voices at 12 of 100 strokes (16). Four pieces vary more.</summary>
+    /// (51.1 before), and all four voices at 12 of 100 strokes (16). Ruling C206 left it so (48 pieces
+    /// in Dorian: 36.1, and 35.0 before it). A few pieces vary more: of single pieces 20 to 59.</summary>
     [Fact]
     public void TheVoicesMoveInOneRhythm_AboutAsOftenAsPalestrinas()
     {
-        var counts = Pieces.Value.Take(4).Select(TogetherIn).ToList();
+        var counts = Pieces.Value.Take(8).Select(TogetherIn).ToList();
         double common = 100.0 * counts.Sum(c => c.Common) / counts.Sum(c => c.Time), allFour = 100.0 * counts.Sum(c => c.AllFour) / counts.Sum(c => c.Struck);
         _output.WriteLine($"in one rhythm {common:0.0} of 100 ({string.Join(", ", counts.Select(c => $"{100.0 * c.Common / c.Time:0}"))}); all four strike at {allFour:0.0} of 100");
         Assert.InRange(common, 20, 46);
@@ -387,15 +388,15 @@ public class PalestrinaImitationTests
 
     /// <summary>His order of 2026-12-25: "it's extremely important that we match Palestrina's rate of
     /// phrases that open with imitations". Forty-eight pieces in all the modes were measured for the
-    /// fitting; here four, which vary more, and one of them twice.</summary>
+    /// fitting; here eight, which vary more, and one of them twice.</summary>
     [Fact]
     public void MostPhrasesBeginInImitation_AndTheSameSeedGivesTheSamePiece()
     {
         var pieces = Pieces.Value;
         static string AsText(List<List<VoiceEvent>> piece) => string.Join("\n", piece.Select(line =>
             string.Join(" ", line.Select(e => $"{e.Pitch}@{e.StartChronons}+{e.LengthChronons}"))));
-        Assert.Equal(AsText(pieces[0]), AsText(pieces[4]));
-        var counts = pieces.Take(4).Select(PhrasesInImitation).ToList();
+        Assert.Equal(AsText(pieces[0]), AsText(pieces[8]));
+        var counts = pieces.Take(8).Select(PhrasesInImitation).ToList();
         int found = counts.Sum(c => c.InImitation), all = counts.Sum(c => c.All);
         _output.WriteLine(string.Join(", ", counts.Select(c => $"{c.InImitation} of {c.All}")) + $"; together {100.0 * found / all:0.0} of 100");
         Assert.InRange(100.0 * found / all, 50, 85);

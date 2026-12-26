@@ -15,12 +15,12 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// 2026-11-04, his question "why do we set the limit at two semibreves?" about the plan
-/// to move a cadence inside a point clear of the subject
+/// to move a cadence inside a point clear of the soggetto
 /// (`Design, etc\MOVING_INNER_CADENCES_PLAN.md`). Run by hand (REACH_PROBE_OUT set; the
 /// SOLO_PROBE_ switches choose the agent and the form — SOLO_PROBE_SPANS=on is needed, and
 /// SOLO_PROBE_SECONDS=1 keeps the search short, since only the plans are measured).
 /// For each piece, from the first solve attempt's plans: every cadence inside a point is
-/// judged by the test of 2026-11-03 (a subject tone struck at the arrival against the
+/// judged by the test of 2026-11-03 (a soggetto tone struck at the arrival against the
 /// closing tones of the voices making the cadence: a second, seventh or tritone, or a
 /// fourth whose lower tone is the lowest of them). For each one that clashes, the boundary
 /// before it is moved one semibreve at a time, earlier and later, and the cadences, entries
@@ -54,7 +54,7 @@ public partial class SoloStretchProbe
         public readonly List<(int? Fit, int? ClearAlone, int RoomEarlier, int RoomLater, int FitSign)> Clashes = new();
         /// <summary>Per clashing cadence: which boundary of its point (0 = after
         /// the first stretch), the two stretches' drawn lengths, and whether the
-        /// subject tone clashes with the cadence's own closing degree (then no
+        /// soggetto tone clashes with the cadence's own closing degree (then no
         /// voicing of the close can clear it).</summary>
         public readonly List<(int K, int Before, int After, bool AgainstDegree)> ClashDetail = new();
         public readonly List<int> DrawnStretches = new();
@@ -99,7 +99,7 @@ public partial class SoloStretchProbe
         return CadenceState.Clear;
     }
 
-    /// <summary>Does a subject tone struck at the arrival clash with the cadence's
+    /// <summary>Does a soggetto tone struck at the arrival clash with the cadence's
     /// own closing degree? Such a clash survives every voicing of the close.</summary>
     private static bool AgainstDegree(
         int[] lastOf, IReadOnlyList<CadencePlanEntry> cadences, IReadOnlyList<ImitationPlanEntry> imitation, int q)
@@ -269,7 +269,7 @@ public partial class SoloStretchProbe
         var clashes = all.SelectMany(r => r.Clashes).ToList();
         string Pct(int n, int of) => of == 0 ? "-" : $"{100.0 * n / of:0.0}%";
         var sb = new StringBuilder();
-        sb.AppendLine("# How far a cadence inside a point must move to clear the subject");
+        sb.AppendLine("# How far a cadence inside a point must move to clear the soggetto");
         sb.AppendLine();
         sb.AppendLine($"Pieces measured: {all.Count} (scaffold matched the plan's emission in {all.Count(r => r.ScaffoldMatches)}); errors: {ReachErrors.Count}.");
         sb.AppendLine($"Cadences inside points: {all.Sum(r => r.Interior)}; clashing at the arrival: {all.Sum(r => r.Clashing)} "
@@ -302,7 +302,7 @@ public partial class SoloStretchProbe
         sb.AppendLine();
         // Where the clashes sit and what they clash with.
         var detail = all.SelectMany(r => r.Clashes.Zip(r.ClashDetail, (c, d) => (c, d))).ToList();
-        sb.AppendLine("Where the clashing cadences sit (K = the boundary's place in its point, 0 = after the first stretch, which holds the subject and is floored at its length plus a close):");
+        sb.AppendLine("Where the clashing cadences sit (K = the boundary's place in its point, 0 = after the first stretch, which holds the soggetto and is floored at its length plus a close):");
         sb.AppendLine();
         sb.AppendLine("| | all clashing | with a place | with none |");
         sb.AppendLine("|---|---|---|---|");

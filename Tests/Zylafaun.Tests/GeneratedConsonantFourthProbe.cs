@@ -637,14 +637,14 @@ public class GeneratedConsonantFourthProbe
     internal static CounterpointStyleAgentDefinition MakeAgent(int above, int below)
     {
         CounterpointPlanSettings.Current = CounterpointPlanSettings.Values.PracticeDefault;
-        var preset = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!;
+        var preset = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!;
         var unit = new TextureUnitEntry("cf-free-above-below", 1.0, FreeVoicesAbove: above, FreeVoicesBelow: below);
         return CounterpointStyleAgentDefinition.CreateNew(
             "consonant-fourth probe", new List<TextureUnitEntry> { unit }) with
         {
             RealizationManner = "StyleApproximation",
             DissonanceMethodId = preset.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             RuleWeightValues = new Dictionary<string, double>(StringComparer.Ordinal),
@@ -890,7 +890,7 @@ public class GeneratedConsonantFourthProbe
                     }
                 }
 
-                // 2026-11-22: where the chant is the source of the subjects (C125, every
+                // 2026-11-22: where the chant is the source of the soggetti (C125, every
                 // approach but Cantus Firmus) the Cantus line is itself a voice the search
                 // composes, the free slot "Cantus voice", with decisions of its own; only a
                 // chant sounding as given has none.
@@ -1111,11 +1111,11 @@ public class GeneratedConsonantFourthProbe
                             if (refs.Count == 0)
                             {
                                 // Neither listed nor refused: the next note was a planned tone
-                                // (a subject entry's or a cadence's; one pitch offered), or the
+                                // (a soggetto entry's or a cadence's; one pitch offered), or the
                                 // held note lies at the floor of the voice's window.
                                 var offered = prep.CandidatePitches.Concat(prep.RefusedPitches.Select(x => x.Pitch)).Distinct().ToList();
                                 Tally("WHY NOT: " + (offered.Count == 0 ? "no pitch offered at all"
-                                    : offered.Count <= 2 ? "the next note was planned (a subject's or a cadence's tone; one or two pitches offered)"
+                                    : offered.Count <= 2 ? "the next note was planned (a soggetto's or a cadence's tone; one or two pitches offered)"
                                     : h.Pitch - 1 < offered.Min() ? "the held note lies at the floor of the voice's window"
                                     : "the step down not offered, for another reason"));
                             }

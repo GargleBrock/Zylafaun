@@ -4414,7 +4414,7 @@ namespace Zylafaun.Views
         /// right-clicking the span in the piano roll. The Agent Studio is for creating
         /// agents"): the counterpoint agent is a SAVED agent picked in the Apply box
         /// (<see cref="Dialogs.ApplyCounterpointAgentDialog"/>: the agent, the seed, where the
-        /// subjects come from). The Studio need not be open and what it holds is not read.
+        /// soggetti come from). The Studio need not be open and what it holds is not read.
         /// The run's code still stands in the Studio's class (amanuensis over a span shares
         /// the Audit's loop there): an open Studio hosts it; with none open, one is built,
         /// never shown, and closed when the run ends.
@@ -4493,7 +4493,7 @@ namespace Zylafaun.Views
                 if (box.Agent is null) return null;
                 var shown = box.Score;
                 TraceLogger.LogInspectorEvent("CounterpointAgents",
-                    $"Apply agent ▸ Counterpoint agent: '{box.Agent.Name}', seed {box.Seed}, subjects from "
+                    $"Apply agent ▸ Counterpoint agent: '{box.Agent.Name}', seed {box.Seed}, soggetti from "
                     + (box.SoggettoAsset is { } m ? $"the melody asset '{m.ResourceNameId}'." : "the span's own melody.")
                     + (box.VoiceStaves is { } staves
                         ? " Staves: " + string.Join(", ", staves.Select(v =>

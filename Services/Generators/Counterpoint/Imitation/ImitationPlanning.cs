@@ -12,16 +12,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     //
     // The absence it corrects: every phrase opened with all voices attacking
     // together on the chant's first tone — block texture, no entries. The
-    // practice opens a phrase as a POINT OF IMITATION: a subject derived from
+    // practice opens a phrase as a POINT OF IMITATION: a soggetto derived from
     // the chant phrase head, stated by the voices in succession at modal
     // transpositions, dissolving into free counterpoint that the cadence plan
     // then closes (corpus §12.A, §11.B, II.13.E).
     //
     // Stage 1 is Vorimitation against the RETAINED cantus: the chant stays the
     // fixed sounding voice; only the free voices' phrase openings change. Each
-    // planned entry is (a rest until its entry point) + (the subject head as
+    // planned entry is (a rest until its entry point) + (the soggetto head as
     // PINNED tones on prescribed rhythm shapes) + free continuation. Under the
-    // C20.5 switch, default ON, the phrase's first entry PRE-STATES the subject
+    // C20.5 switch, default ON, the phrase's first entry PRE-STATES the soggetto
     // in the phrase-breath measure (the silent semibreve before the phrase), so
     // a voice leads and the chant answers — the historical Vorimitation shape.
     //
@@ -34,16 +34,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     // consonance-vs-chant tests — nothing sounds there — and gains the
     // CROSS-ENTRY test: a strong-position tone must be consonant with every
     // EARLIER-planned pinned tone sounding at the same moment (statements
-    // overlap at the entry delay, and a fifth answer against the subject can
+    // overlap at the entry delay, and a fifth answer against the soggetto can
     // strike a strong seventh — truncate, never pin a defect). The prime
     // (offset 0) joins the transposition candidates first on both sides, so
-    // some voice can state the subject in the chant's own register.
+    // some voice can state the soggetto in the chant's own register.
     //
     // Ruling C23 (2026-08-05) amends C21: the dissolved cantus is withdrawn
     // as an OUTPUT — the Stage 2 machinery here stays, and the structured-
     // paraphrase treatment adds the paraphraseSlot parameter: a composed
     // cantus voice that is the standing leader of every point, stating each
-    // subject at the prime in the chant's own register.
+    // soggetto at the prime in the chant's own register.
     //
     // The planner is a PURE function of (given voice, phrases, free slots,
     // mode, options, seed) — no search state, no UI (ruling D78). Degree-offset
@@ -60,7 +60,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// <summary>One pre-statement tone in the phrase-breath measure (Form B,
     /// ruling C20.5): where it sounds, for how long, and its metric weight.
     /// <paramref name="SourceGiven"/> (D124 Stage C) is the given note the
-    /// tone was derived from — a breath tone pre-states subject tone i, so it
+    /// tone was derived from — a breath tone pre-states soggetto tone i, so it
     /// derives from the phrase head's given note gFirst + i; −1 in hand-built
     /// plans that carry no derivation.</summary>
     public readonly record struct BreathTone(
@@ -69,7 +69,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
 
     /// <summary>One free voice's planned entry in one point of imitation.
     /// <paramref name="EntryGivenIndex"/> is the first given note (absolute
-    /// index) the voice states the subject on. <paramref name="PreStatement"/>
+    /// index) the voice states the soggetto on. <paramref name="PreStatement"/>
     /// marks the Form B leader, whose <paramref name="BreathTones"/> sound in
     /// the phrase-breath measure.
     /// <para><paramref name="RestMinims"/> (ruling C107): how many minims the
@@ -87,7 +87,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// begins on a given note's start and ENDS at the middle of the entry's own
     /// given note: the whole given notes before the entry, then the first half of
     /// the entry's (its prescribed rhythm there is <c>RestThenNote</c>, the
-    /// subject's first tone a minim long). No second half of an earlier given
+    /// soggetto's first tone a minim long). No second half of an earlier given
     /// note is rested.</para></summary>
     public sealed record ImitationEntry(
         int Slot,
@@ -140,8 +140,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// gives each phrase's point index (consecutive phrases with the same
     /// index are one point); <paramref name="VoicesStating"/> and
     /// <paramref name="Designs"/> are per point — the number of voices the
-    /// form drew to state its subject (0 = not drawn, the planner draws) and
-    /// the subject's imitative design, drawn by the form planner so the
+    /// form drew to state its soggetto (0 = not drawn, the planner draws) and
+    /// the soggetto's imitative design, drawn by the form planner so the
     /// point's length holds its entries (null = the planner draws).</summary>
     /// <remarks><paramref name="EntryGaps"/> (ruling C110): per point, the gap
     /// in given notes before each follower (index 0 = before the second
@@ -150,7 +150,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     public sealed record ImitationPointLayout(
         IReadOnlyList<int> PointOfPhrase,
         IReadOnlyList<int> VoicesStating,
-        IReadOnlyList<SubjectImitationDesign?> Designs,
+        IReadOnlyList<SoggettoImitationDesign?> Designs,
         IReadOnlyList<IReadOnlyList<int>?>? EntryGaps = null)
     {
         /// <summary>True when phrase <paramref name="phrase"/> continues the
@@ -185,16 +185,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     public sealed record ImitationPlannerOptions(
         bool PlanImitation = true,
         // Ruling C20.5: the entry-space switch, user-set; the default is the
-        // recommended Form B — the first entry pre-states the subject in the
+        // recommended Form B — the first entry pre-states the soggetto in the
         // phrase-breath measure and the chant answers.
         bool PreImitation = true,
         // Corpus §12.A: a CONCISE soggetto — the phrase head's tone count.
         // [CORPUS]-consistent (C25): the measured imitation detection used
         // 4-interval phrase heads and found 59% of entries participating.
-        int SubjectToneCount = 4,
+        int SoggettoToneCount = 4,
         // SUPERSEDED by ruling C72 (2026-08-28): the entry delay is no longer
-        // a fixed value — it is drawn per subject, JOINTLY with the head
-        // rhythm and the entry interval (SubjectImitationDesign below), per
+        // a fixed value — it is drawn per soggetto, JOINTLY with the head
+        // rhythm and the entry interval (SoggettoImitationDesign below), per
         // his "That shouldn't be fixed now... It should be calculated to
         // provide the most musical results." The field survives so agent
         // files that stored it still load; the planner no longer reads it,
@@ -238,7 +238,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         // Ruling C180 sixth amendment (2026-12-08, an experiment of the technique By
         // length pitch together, 0 as shipped): at this share of the full cadences
         // inside a piece, the voice whose head would stand on the second minim of the
-        // cadence's arrival bar states its subject ONE BAR EARLIER: the head on the
+        // cadence's arrival bar states its soggetto ONE BAR EARLIER: the head on the
         // second minim of the bar before the arrival, the next tone on the arrival.
         // Only a voice that is neither of the cadence's two voices, and only where the
         // head and the tone on the arrival are consonant with the cadence's own planned
@@ -250,7 +250,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         // length pitch together, 0 as shipped; read only under EntryRestsOfWholeBars):
         // at this share of the rests before an entry that are drawn an odd count of
         // minims, the rest keeps its length: it begins on a bar's start and ENDS at
-        // the middle of the entry's bar, where the subject's first tone, a whole bar
+        // the middle of the entry's bar, where the soggetto's first tone, a whole bar
         // long in the plan, is struck a minim long (or, where the statement could not
         // be laid, the voice enters freely there). The others take one minim more as
         // before. Palestrina's rests inside a voice begin on the bar's start at 98.6%
@@ -261,7 +261,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         // together, off as shipped): the plan's line holds full stops (a closing note two
         // bars long, then one silent bar: ChantDivisions.EndsWithAFullStop). The section
         // after one takes a point of imitation at the shorter floor of an elided section,
-        // no voice states its subject in the silent bar, and a voice that enters later is
+        // no voice states its soggetto in the silent bar, and a voice that enters later is
         // silent until it does. Not stored in agent files.
         bool PointsAfterFullStops = false)
     {
@@ -269,15 +269,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     }
 
     /// <summary>Ruling C71 (2026-08-28): a soggetto's RHYTHM is part of its
-    /// identity, as essential as its pitches. Each subject draws ONE head
-    /// rhythm from the style's weights, keyed by the subject's own
+    /// identity, as essential as its pitches. Each soggetto draws ONE head
+    /// rhythm from the style's weights, keyed by the soggetto's own
     /// interval sequence — so the same soggetto leading several points carries
     /// the same rhythm everywhere, and every entry of a point states it (the
     /// corpus preserves the head's rhythm between paired entries 70.3% of the
     /// time; stating it always is the [DESIGNER] simplification).</summary>
-    public static class SubjectHeadRhythms
+    public static class SoggettoHeadRhythms
     {
-        // The rhythms a subject's head may have are what the prescribed bar rhythms
+        // The rhythms a soggetto's head may have are what the prescribed bar rhythms
         // (SingleNote / TwoNotes on semibreve given notes) can carry: minims (2 quarters)
         // and semibreves (4), every semibreve on a semibreve boundary. How often each is
         // drawn is the STYLE's (ruling C202: ImitationProfile.HeadRhythmWeights, where the
@@ -286,9 +286,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // A rhythm that would hold a note over the bar line wherever it began is not written
             // under a style that holds none over.
             Entries(style.HeadRhythmWeights)
-                .Where(e => !(SubjectImitationDesign.OnlyFromBarMiddle(e.Pattern) && SubjectImitationDesign.OnlyFromBarStart(e.Pattern))).ToArray();
+                .Where(e => !(SoggettoImitationDesign.OnlyFromBarMiddle(e.Pattern) && SoggettoImitationDesign.OnlyFromBarStart(e.Pattern))).ToArray();
 
-        internal static IReadOnlyList<(int[] Pattern, int Weight)> Entries(SubjectHeadRhythmWeights w)
+        internal static IReadOnlyList<(int[] Pattern, int Weight)> Entries(SoggettoHeadRhythmWeights w)
         {
             return new[]
             {
@@ -317,15 +317,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             };
         }
 
-        /// <summary>The subject's drawn head rhythm, in corpus quarters
-        /// (minim 2, semibreve 4), deterministic in (seed, the subject's
+        /// <summary>The soggetto's drawn head rhythm, in corpus quarters
+        /// (minim 2, semibreve 4), deterministic in (seed, the soggetto's
         /// interval sequence). Tones beyond the pattern's four take minims —
         /// the old "then halves" continuation.</summary>
-        public static int[] Draw(long seed, IReadOnlyList<int> subject, ImitationProfile? style = null)
+        public static int[] Draw(long seed, IReadOnlyList<int> soggetto, ImitationProfile? style = null)
         {
             ulong h = unchecked((ulong)seed);
-            for (int i = 1; i < subject.Count; i++)
-                h = Mix(h ^ (ulong)(uint)(subject[i] - subject[i - 1] + 128));
+            for (int i = 1; i < soggetto.Count; i++)
+                h = Mix(h ^ (ulong)(uint)(soggetto[i] - soggetto[i - 1] + 128));
             h = Mix(h);
             var table = Entries(style ?? PalestrinaCorpusProfiles.Imitation);
             long total = table.Sum(e => (long)e.Weight);
@@ -354,25 +354,25 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// <summary>Ruling C72 (2026-08-28, resolving its own calculated-delay
     /// question) building on ruling C71: a soggetto's imitative design — head
     /// RHYTHM, entry LAG, and entry INTERVAL class — is drawn ONCE per
-    /// subject, JOINTLY. The practice composed subject and lag as one act, the
-    /// subject built to sound well against its own transposition at the
+    /// soggetto, JOINTLY. The practice composed soggetto and lag as one act, the
+    /// soggetto built to sound well against its own transposition at the
     /// chosen lag; with the pitches corpus-fixed (C70), the joint choice runs
     /// over the dimensions that remain ours: only (rhythm, lag, interval)
-    /// combinations in which the subject sounds well against itself survive
+    /// combinations in which the soggetto sounds well against itself survive
     /// the draw, and the corpus weights choose among the survivors.
-    /// Deterministic in (seed, the subject's interval sequence) — the C71
+    /// Deterministic in (seed, the soggetto's interval sequence) — the C71
     /// identity invariant: the same soggetto carries the same design at every
     /// point it leads.</summary>
-    public sealed record SubjectImitationDesign(
+    public sealed record SoggettoImitationDesign(
         int[] HeadRhythm, int LagGivenNotes, int EntryIntervalSemitones, bool AndAHalf = false,
-        // Ruling C205: where in the bar the subject's first statement begins, drawn with its rhythm;
+        // Ruling C205: where in the bar the soggetto's first statement begins, drawn with its rhythm;
         // null = the style has one table of rhythms, and the place is drawn for each point.
         bool? AtBarMiddle = null)
     {
-        /// <summary>Ruling C205: whether a style has rhythms of their own for the subjects begun at
-        /// the middle of a bar, and so holds a subject's note over the bar line.</summary>
+        /// <summary>Ruling C205: whether a style has rhythms of their own for the soggetti begun at
+        /// the middle of a bar, and so holds a soggetto's note over the bar line.</summary>
         internal static bool HoldsNotesOver(ImitationProfile style) => style.PointEntersAtBarMiddleShare > 0
-            && SubjectHeadRhythms.Entries(style.HeadRhythmWeightsFromBarMiddle).Any(e => e.Weight > 0);
+            && SoggettoHeadRhythms.Entries(style.HeadRhythmWeightsFromBarMiddle).Any(e => e.Weight > 0);
 
         /// <summary>Ruling C205: the rhythm for this many notes, the ones after it minims.</summary>
         internal static int[] ForNotes(int[] pattern, int count) =>
@@ -417,25 +417,25 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// hand-built plans). Within one form the room is one number per
         /// soggetto, so the C71 identity holds; across forms it may differ —
         /// the identity was always per piece.</param>
-        /// <param name="opensThePiece">Ruling C205: the subject of the piece's first point, which
+        /// <param name="opensThePiece">Ruling C205: the soggetto of the piece's first point, which
         /// begins with its bar.</param>
-        public static SubjectImitationDesign Draw(
-            long seed, IReadOnlyList<int> subject, int[] scale,
+        public static SoggettoImitationDesign Draw(
+            long seed, IReadOnlyList<int> soggetto, int[] scale,
             int roomGivenNotes = int.MaxValue, ImitationProfile? style = null, bool opensThePiece = false)
         {
             style ??= PalestrinaCorpusProfiles.Imitation;
-            var heads = HoldsNotesOver(style) ? RhythmsAndPlaces(style, subject.Count, opensThePiece)
-                : SubjectHeadRhythms.Entries(style).Select(e => (e.Pattern, Weight: (long)e.Weight, AtBarMiddle: (bool?)null)).ToList();
-            int Bars(int[] p, bool? middle) => middle is bool m ? BarsNeeded(p, subject.Count, m) : NotesNeeded(p, subject.Count);
+            var heads = HoldsNotesOver(style) ? RhythmsAndPlaces(style, soggetto.Count, opensThePiece)
+                : SoggettoHeadRhythms.Entries(style).Select(e => (e.Pattern, Weight: (long)e.Weight, AtBarMiddle: (bool?)null)).ToList();
+            int Bars(int[] p, bool? middle) => middle is bool m ? BarsNeeded(p, soggetto.Count, m) : NotesNeeded(p, soggetto.Count);
             var lags = LagsOf(style);
             var intervals = IntervalsOf(style);
-            // The C71 hash key — the subject's own intervals — under this
+            // The C71 hash key — the soggetto's own intervals — under this
             // draw's own salt, so the joint draw EXTENDS the identity draw
             // rather than coining a second identity.
             ulong h = unchecked((ulong)seed ^ 0x0C72C72C72C72C72UL);
-            for (int i = 1; i < subject.Count; i++)
-                h = SubjectHeadRhythms.Mix(h ^ (ulong)(uint)(subject[i] - subject[i - 1] + 128));
-            h = SubjectHeadRhythms.Mix(h);
+            for (int i = 1; i < soggetto.Count; i++)
+                h = SoggettoHeadRhythms.Mix(h ^ (ulong)(uint)(soggetto[i] - soggetto[i - 1] + 128));
+            h = SoggettoHeadRhythms.Mix(h);
 
             // The constraint LADDER: the full joint fit first; failing that,
             // the elided-anchoring parity rule is dropped (elision then falls
@@ -450,22 +450,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // C203: first of all, room for a second statement before the cadence.
                 (p, m, lag, iv) => style.RoomForASecondStatement
                     && Bars(p, m) + (lag + 1) / 2 <= roomGivenNotes
-                    && SoundsWellAtMinims(subject, scale, p, lag, iv, elidedParity: true, everyNote: style.SubjectNotesKeptClear, atBarMiddle: m),
+                    && SoundsWellAtMinims(soggetto, scale, p, lag, iv, elidedParity: true, everyNote: style.SoggettoNotesKeptClear, atBarMiddle: m),
                 (p, m, lag, iv) => style.RoomForASecondStatement
                     && Bars(p, m) + (lag + 1) / 2 <= roomGivenNotes
-                    && SoundsWellAtMinims(subject, scale, p, lag, iv, elidedParity: false, everyNote: style.SubjectNotesKeptClear, atBarMiddle: m),
+                    && SoundsWellAtMinims(soggetto, scale, p, lag, iv, elidedParity: false, everyNote: style.SoggettoNotesKeptClear, atBarMiddle: m),
                 (p, m, lag, iv) => Bars(p, m) <= roomGivenNotes
-                    && SoundsWellAtMinims(subject, scale, p, lag, iv, elidedParity: true, everyNote: style.SubjectNotesKeptClear, atBarMiddle: m),
+                    && SoundsWellAtMinims(soggetto, scale, p, lag, iv, elidedParity: true, everyNote: style.SoggettoNotesKeptClear, atBarMiddle: m),
                 (p, m, lag, iv) => Bars(p, m) <= roomGivenNotes
-                    && SoundsWellAtMinims(subject, scale, p, lag, iv, elidedParity: false, everyNote: style.SubjectNotesKeptClear, atBarMiddle: m),
+                    && SoundsWellAtMinims(soggetto, scale, p, lag, iv, elidedParity: false, everyNote: style.SoggettoNotesKeptClear, atBarMiddle: m),
                 (p, m, lag, iv) =>
-                    SoundsWellAtMinims(subject, scale, p, lag, iv, elidedParity: false, atBarMiddle: m),
+                    SoundsWellAtMinims(soggetto, scale, p, lag, iv, elidedParity: false, atBarMiddle: m),
                 (p, m, lag, iv) => true,
             };
             // C205: the place in the bar is drawn first, at the style's share, then the rhythm and the
             // rest among those that fit there; the other place where none does.
             bool? firstPlace = heads[0].AtBarMiddle is null || opensThePiece ? null
-                : (SubjectHeadRhythms.Mix(h ^ 0x205UL) >> 11) / (double)(1UL << 53) < style.PointEntersAtBarMiddleShare;
+                : (SoggettoHeadRhythms.Mix(h ^ 0x205UL) >> 11) / (double)(1UL << 53) < style.PointEntersAtBarMiddleShare;
             var turns = firstPlace is null ? rungs.Select(r => (Fits: r, Place: (bool?)null))
                 : rungs.Take(4).Select(r => (Fits: r, Place: firstPlace)).Concat(rungs.Select(r => (Fits: r, Place: (bool?)null)));
             var everyHead = heads;
@@ -479,7 +479,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 {
                     var fitting = heads.Where(e => lags.Any(l => l.Weight > 0 && intervals.Any(i => i.Weight > 0 && fits(e.Pattern, e.AtBarMiddle, l.Lag, i.Semitones)))).ToList();
                     if (fitting.Count == 0) continue;
-                    long which = (long)(SubjectHeadRhythms.Mix(h ^ 0x2050UL) % (ulong)Math.Max(1, fitting.Sum(e => e.Weight)));
+                    long which = (long)(SoggettoHeadRhythms.Mix(h ^ 0x2050UL) % (ulong)Math.Max(1, fitting.Sum(e => e.Weight)));
                     foreach (var head in fitting)
                     {
                         which -= head.Weight;
@@ -502,15 +502,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         {
                             if (!fits(p, m, lag, iv)) continue;
                             pick -= pw * lw * iw;
-                            if (pick < 0) return new SubjectImitationDesign(p, lag / 2, iv, lag % 2 == 1, m);
+                            if (pick < 0) return new SoggettoImitationDesign(p, lag / 2, iv, lag % 2 == 1, m);
                         }
             }
-            return new SubjectImitationDesign(
+            return new SoggettoImitationDesign(
                 everyHead[0].Pattern, 2, 0, AtBarMiddle: everyHead[0].AtBarMiddle); // only where every weight of one kind is 0
         }
 
         /// <summary>Ruling C205: every rhythm with its place in the bar: the style's share of the
-        /// subjects begins at the middle of a bar, with the rhythms of that place, the others with
+        /// soggetti begins at the middle of a bar, with the rhythms of that place, the others with
         /// the bar, with theirs. A rhythm the bars cannot write from its place is left out.</summary>
         private static List<(int[] Pattern, long Weight, bool? AtBarMiddle)> RhythmsAndPlaces(
             ImitationProfile style, int notes, bool opensThePiece)
@@ -520,7 +520,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             foreach (var (table, middle, share) in new[]
                 { (style.HeadRhythmWeights, false, 1 - fromMiddle), (style.HeadRhythmWeightsFromBarMiddle, true, fromMiddle) })
             {
-                var written = SubjectHeadRhythms.Entries(table)
+                var written = SoggettoHeadRhythms.Entries(table)
                     .Where(e => e.Weight > 0 && ImitationPlanner.CanBeWritten(ForNotes(e.Pattern, notes), middle)).ToList();
                 double sum = written.Sum(e => (double)e.Weight);
                 foreach (var (pattern, weight) in written)
@@ -552,20 +552,20 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             return notes + (halfFilled == 1 ? 1 : 0);
         }
 
-        /// <summary>Whether the subject, stated on the pattern's rhythm,
+        /// <summary>Whether the soggetto, stated on the pattern's rhythm,
         /// sounds acceptably against its own transposition entering at the
         /// lag: every attack either statement makes on a STRONG position (a
         /// semibreve boundary) while the other statement holds a tone must be
         /// consonant with that tone — the same interval classes the planner's
         /// own verification and the engine's categorical gate use. Pure
         /// arithmetic on the quarter grid. An interval class the mode's scale
-        /// cannot realize from the subject's first tone is infeasible
+        /// cannot realize from the soggetto's first tone is infeasible
         /// outright.</summary>
         internal static bool SoundsWellAgainstItself(
-            IReadOnlyList<int> subject, int[] scale,
+            IReadOnlyList<int> soggetto, int[] scale,
             int[] pattern, int lagGivenNotes, int intervalSemitones,
             bool elidedParity = true, bool everyNote = false)
-            => SoundsWellAtMinims(subject, scale, pattern, 2 * lagGivenNotes, intervalSemitones, elidedParity, everyNote);
+            => SoundsWellAtMinims(soggetto, scale, pattern, 2 * lagGivenNotes, intervalSemitones, elidedParity, everyNote);
 
         /// <summary>Ruling C203: whether a rhythm holds dotted minims and crotchets, and so is
         /// laid bar by bar (the whole note and two halves of the other rhythms are not).</summary>
@@ -589,11 +589,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
 
         /// <summary>The same with the lag in minims (ruling C203).</summary>
         private static bool SoundsWellAtMinims(
-            IReadOnlyList<int> subject, int[] scale,
+            IReadOnlyList<int> soggetto, int[] scale,
             int[] pattern, int lagMinims, int intervalSemitones,
             bool elidedParity = true, bool everyNote = false, bool? atBarMiddle = null)
         {
-            int n = subject.Count;
+            int n = soggetto.Count;
             // C203: a crotchet is reached and left by step or on the same pitch; the entries of a
             // rhythm with crotchets stand whole bars apart.
             // (C205: where notes are held over the bar line, any that can be written from there.)
@@ -602,21 +602,21 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             if (HasCrotchets(pattern))
             {
                 for (int i = 1; i < n; i++)
-                    if (Math.Abs(subject[i] - subject[i - 1]) > 2
+                    if (Math.Abs(soggetto[i] - soggetto[i - 1]) > 2
                         && ((i < pattern.Length && pattern[i] == 1) || (i - 1 < pattern.Length && pattern[i - 1] == 1))) return false;
             }
 
-            // The subject's own LEAPS must land on STRONG attacks under this
+            // The soggetto's own LEAPS must land on STRONG attacks under this
             // pattern: the florid grammar enters a weak minim by step, so a
             // pattern that puts a leap's arrival mid-note truncates the
             // statement at plan time. Part of the joint fit — the rhythm is
-            // chosen FOR this subject's contour. Transposition-invariant (a
+            // chosen FOR this soggetto's contour. Transposition-invariant (a
             // degree step stays a step, a degree leap stays a leap).
             {
                 int at = 0;
                 for (int i = 0; i < n; i++)
                 {
-                    if (!everyNote && i > 0 && Math.Abs(subject[i] - subject[i - 1]) > 2
+                    if (!everyNote && i > 0 && Math.Abs(soggetto[i] - soggetto[i - 1]) > 2
                         && at % 4 != 0)
                         return false;
                     at += i < pattern.Length ? pattern[i] : 2;
@@ -635,7 +635,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 int at = 0; // the body grid: tone 1 stands at the phrase start
                 for (int i = 1; i < n; i++)
                 {
-                    if (i >= 2 && Math.Abs(subject[i] - subject[i - 1]) > 2
+                    if (i >= 2 && Math.Abs(soggetto[i] - soggetto[i - 1]) > 2
                         && at % 4 != 0)
                         return false;
                     at += i < pattern.Length ? pattern[i] : 2;
@@ -647,22 +647,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             int[] follower = new int[n];
             if (intervalSemitones == 0)
             {
-                for (int i = 0; i < n; i++) follower[i] = subject[i];
+                for (int i = 0; i < n; i++) follower[i] = soggetto[i];
             }
             else
             {
                 int s = scale.Length;
-                int baseDeg = ImitationPlanner.DegreeOf(subject[0], scale);
+                int baseDeg = ImitationPlanner.DegreeOf(soggetto[0], scale);
                 int offset = int.MinValue;
                 for (int d = 1; d < 2 * s && offset == int.MinValue; d++)
                     foreach (int cand in new[] { d, -d })
-                        if (ImitationPlanner.PitchOfDegree(baseDeg + cand, scale) - subject[0]
+                        if (ImitationPlanner.PitchOfDegree(baseDeg + cand, scale) - soggetto[0]
                             == intervalSemitones)
                         { offset = cand; break; }
                 if (offset == int.MinValue) return false;
                 for (int i = 0; i < n; i++)
                     follower[i] = ImitationPlanner.PitchOfDegree(
-                        ImitationPlanner.DegreeOf(subject[i], scale) + offset, scale);
+                        ImitationPlanner.DegreeOf(soggetto[i], scale) + offset, scale);
             }
 
             // Attack times and spans in quarters; tones beyond the pattern's
@@ -691,7 +691,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 return false;
             }
             int[] leader = new int[n];
-            for (int i = 0; i < n; i++) leader[i] = subject[i];
+            for (int i = 0; i < n; i++) leader[i] = soggetto[i];
             for (int i = 0; i < n; i++)
             {
                 if (ClashesAt(starts[i] + shift, follower[i], leader, 0)) return false;
@@ -711,7 +711,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     }
 
     /// <summary>Builds the per-phrase imitation plans (deterministic; the seed
-    /// parameter feeds exactly one graded choice, the C71 subject-rhythm
+    /// parameter feeds exactly one graded choice, the C71 soggetto-rhythm
     /// draw — every other decision is forced).</summary>
     /// <summary>Ruling C107 (2026-11-03, his "As always, the question is which
     /// better fits the corpus?"): the rest a following voice takes just before
@@ -762,11 +762,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
 
     /// <summary>Ruling C108 (2026-11-03, his "yes." to planning each point
     /// with the corpus's number of entries and no pairing): how many voices
-    /// state the subject in one point. Our points planned an entry for every
+    /// state the soggetto in one point. Our points planned an entry for every
     /// voice, the late ones paired where the room ran out, so 41% of entries
     /// shared their moment with an earlier one and the followers rested
     /// together; the corpus's four-voice points have two voices stating the
-    /// subject 52% of the time, three 25%, all four 23%, and 2.5% of their
+    /// soggetto 52% of the time, three 25%, all four 23%, and 2.5% of their
     /// entries share a moment with another.</summary>
     public static class EntryCounts
     {
@@ -774,7 +774,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         // where Palestrina's counts and their source stand), by the piece's voice count;
         // index 0 = two voices.
 
-        /// <summary>How many voices state the subject in one point (2 or
+        /// <summary>How many voices state the soggetto in one point (2 or
         /// more, at most <paramref name="available"/>), drawn from the corpus
         /// for <paramref name="voiceCount"/> voices. Deterministic in (seed,
         /// phrase).</summary>
@@ -804,8 +804,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
 
     /// <summary>Ruling C110 (2026-11-03, his "yes." to spacing the followers
     /// as Palestrina's are): the gap before each entry of a point, drawn from
-    /// the corpus by how many voices state the subject and by the entry's
-    /// place. One gap per subject (C71/C72) spaced every follower alike, at a
+    /// the corpus by how many voices state the soggetto and by the entry's
+    /// place. One gap per soggetto (C71/C72) spaced every follower alike, at a
     /// median of three to four notes; his four-voice points open with a short
     /// gap and widen — medians 2, 4, 4 semibreves.</summary>
     public static class EntryGaps
@@ -859,8 +859,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// <summary>The gap in semibreves (1 to 7) before entry
         /// <paramref name="k"/> + 1 of a point where
         /// <paramref name="voicesStating"/> of <paramref name="voiceCount"/>
-        /// voices state the subject. The draw is CONDITIONED on
-        /// <paramref name="fits"/> — the subject sounding well against itself
+        /// voices state the soggetto. The draw is CONDITIONED on
+        /// <paramref name="fits"/> — the soggetto sounding well against itself
         /// at that gap (C72's test) — and falls back to the whole table when
         /// no gap passes. Deterministic in (seed, point, k).</summary>
         public static int Draw(long seed, int point, int voiceCount, int voicesStating, int k, Func<int, bool>? fits = null)
@@ -901,13 +901,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     public static class ImitationPlanner
     {
         /// <summary>Probe (C120 first amendment's diagnosis): true = where the side
-        /// rule is lifted, a subject tone is still not planned in unison with the
+        /// rule is lifted, a soggetto tone is still not planned in unison with the
         /// sounding chant. Per thread; false in production.</summary>
         [ThreadStatic]
         internal static bool ProbePlannedUnisonRefused;
 
         /// <summary>Probe (2026-11-14, the chant-led plan; test program only): true =
-        /// the given line is read as SOUNDING the subject at each point's start (the
+        /// the given line is read as SOUNDING the soggetto at each point's start (the
         /// frame there holds the sounding melody's own notes), so no free voice states
         /// it with the melody; the others answer, or one pre-states. Per thread.</summary>
         [ThreadStatic]
@@ -928,7 +928,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         internal static bool ProbeSuspendedCantizansMayElide;
 
         /// <param name="cantusSounds">True for Stage 1 (the retained cantus:
-        /// the chant states the subject and the free voices answer); false for
+        /// the chant states the soggetto and the free voices answer); false for
         /// Stage 2 (rulings C17/C21, the dissolved cantus: the chant is a
         /// silent scaffold, the LEADER makes the first statement at the phrase
         /// start, and planned tones are verified against the other entries'
@@ -936,7 +936,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// <param name="cantusVoice">Rulings C23/C24: the cantus voice's role,
         /// or null when the texture has no composed cantus voice. Its slot
         /// stands in the chant's place — when it leads, it states each
-        /// phrase's subject (at the PRIME when so restricted), pre-stating in
+        /// phrase's soggetto (at the PRIME when so restricted), pre-stating in
         /// the phrase breath where the breath exists, and the other florid
         /// slots follow at the successive delays, their entry order rotating
         /// phrase by phrase; when leadership is freed, it takes its place in
@@ -951,7 +951,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// into points. A phrase that continues a point takes no point of its
         /// own; the point's entries are laid out over all its phrases, clear
         /// only of its LAST phrase's cadence zone, with the form's drawn
-        /// number of voices and subject design. Null = every phrase is its
+        /// number of voices and soggetto design. Null = every phrase is its
         /// own point (the chant-clocked frame, tests).</param>
         public static IReadOnlyList<ImitationPlanEntry> Plan(
             IReadOnlyList<VoiceEvent> cf,
@@ -977,8 +977,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             if (freeSlots is null) throw new ArgumentNullException(nameof(freeSlots));
             if (!options.PlanImitation || cf.Count == 0) return Array.Empty<ImitationPlanEntry>();
             style ??= PalestrinaCorpusProfiles.Imitation;
-            int subjectNotes = style.SubjectNotes > 0 ? style.SubjectNotes : options.SubjectToneCount;
-            EveryNoteJudged = style.SubjectNotesKeptClear;
+            int soggettoNotes = style.SoggettoNotes > 0 ? style.SoggettoNotes : options.SoggettoToneCount;
+            EveryNoteJudged = style.SoggettoNotesKeptClear;
             // Probe (2026-11-14): the sounding melody is itself one entry of each point.
             if (ProbeChantIsAnEntry) cantusSounds = true;
 
@@ -988,14 +988,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             int[] scale = mode.PitchClasses
                 .Select(pc => ((pc % 12) + 12) % 12).Distinct().OrderBy(x => x).ToArray();
             if (scale.Length < 5) return Array.Empty<ImitationPlanEntry>();
-            // C203: where the mode has a note in two forms (B natural and B flat), a subject is
+            // C203: where the mode has a note in two forms (B natural and B flat), a soggetto is
             // carried to another pitch on the scale with the form it sings itself, B natural
             // where it sings neither: on a scale with both, a step came out as a semitone from
             // the one form to the other, which the search refuses.
             int[] wholeScale = scale;
             int[] ScaleOf(IReadOnlyList<int> sung)
             {
-                if (!style.SubjectNotesKeptClear || wholeScale.Length != 8) return wholeScale;
+                if (!style.SoggettoNotesKeptClear || wholeScale.Length != 8) return wholeScale;
                 for (int i = 0; i < 8; i++)
                 {
                     int low = wholeScale[i], high = wholeScale[(i + 1) % 8], above = wholeScale[(i + 2) % 8], below = wholeScale[(i + 7) % 8];
@@ -1050,7 +1050,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // longer binds — the computed bound is what a leader eliding at
             // the seam needs ([DESIGNER]; the corpus's median point is 5
             // semibreves); a non-elided phrase keeps the user's floor. The
-            // subject: the phrase head's sounding tones, truncated at the
+            // soggetto: the phrase head's sounding tones, truncated at the
             // first tone outside the mode's scale (a union-inflected tone
             // has no single degree to transpose on).
             // C182: the phrase whose first given note is g follows a full stop of the line.
@@ -1058,10 +1058,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 && ChantDivisions.EndsWithAFullStop(cf[g - 1], cf[g]);
 
             bool TryPrepare(int p, out int gFirstP, out int gLastP,
-                out bool breathP, out bool elideP, out List<int> subjectP)
+                out bool breathP, out bool elideP, out List<int> soggettoP)
             {
                 gFirstP = firstOf[p]; gLastP = lastOf[p];
-                breathP = false; elideP = false; subjectP = new List<int>();
+                breathP = false; elideP = false; soggettoP = new List<int>();
                 // C109: a phrase continuing a point is part of that point —
                 // the point runs to its last phrase's close.
                 if (pointLayout is not null)
@@ -1084,7 +1084,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         && cf[gFirstP - 1].LengthChronons == Semibreve;
                 }
                 // Ruling C182 (an experiment, off as shipped): after a full stop of the
-                // plan's line the silent bar is no breath to state a subject in, and the
+                // plan's line the silent bar is no breath to state a soggetto in, and the
                 // section takes a point at the shorter floor (it is a bar shorter than the
                 // melody's section).
                 bool afterStopP = AfterAFullStop(gFirstP);
@@ -1095,20 +1095,20 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     ? Math.Min(options.MinPhraseGivenNotes, ElidedMinPhraseGivenNotes)
                     : options.MinPhraseGivenNotes;
                 if (given < floorP) return false;
-                int k = Math.Min(Math.Max(2, subjectNotes), given);
+                int k = Math.Min(Math.Max(2, soggettoNotes), given);
                 for (int i = 0; i < k; i++)
                 {
                     int pitch = cf[gFirstP + i].Pitch;
                     if (Array.IndexOf(scale, ((pitch % 12) + 12) % 12) < 0) break;
-                    subjectP.Add(pitch);
+                    soggettoP.Add(pitch);
                 }
-                return subjectP.Count >= 2;
+                return soggettoP.Count >= 2;
             }
-            // C203: the sections that take the subject of the section before, and the section
+            // C203: the sections that take the soggetto of the section before, and the section
             // it was first stated in.
             var carriedOn = new List<int>?[phraseCount];
-            var subjectFrom = new int[phraseCount];
-            if (style.SubjectCarriedOnShare > 0 && !cantusSounds)
+            var soggettoFrom = new int[phraseCount];
+            if (style.SoggettoCarriedOnShare > 0 && !cantusSounds)
             {
                 List<int>? standing = null;
                 int standingFrom = -1;
@@ -1117,14 +1117,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 {
                     if (!TryPrepare(p, out int gF, out _, out _, out _, out var own)) continue;
                     // First amendment: nor is a head with two leaps one after the other the same way
-                    // made a subject (Palestrina's phrases in imitation: 2 in 100). Where no other stands
+                    // made a soggetto (Palestrina's phrases in imitation: 2 in 100). Where no other stands
                     // yet, at the piece's beginning, the section takes the next one that has no such leaps.
                     bool leapsTwice = style.StatementsMovedToAnotherPitch && LeapsTwiceOneWay(own);
-                    if (standing is not null && (LineEndingClosePlanner.Roll(seed, gF, 0, 0x203) < style.SubjectCarriedOnShare
+                    if (standing is not null && (LineEndingClosePlanner.Roll(seed, gF, 0, 0x203) < style.SoggettoCarriedOnShare
                         || leapsTwice))
                     {
                         carriedOn[p] = standing;
-                        subjectFrom[p] = standingFrom;
+                        soggettoFrom[p] = standingFrom;
                     }
                     else if (leapsTwice) waiting.Add(p);
                     else
@@ -1134,7 +1134,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         foreach (int before in waiting)
                         {
                             carriedOn[before] = own;
-                            subjectFrom[before] = gF;
+                            soggettoFrom[before] = gF;
                         }
                         waiting.Clear();
                     }
@@ -1149,7 +1149,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // runs once per soggetto at the minimum room, and every point the
             // soggetto leads states the same realizable rhythm (C71).
             var roomOf = new Dictionary<string, int>();
-            var subjectRepOf = new Dictionary<string, List<int>>();
+            var soggettoRepOf = new Dictionary<string, List<int>>();
             for (int p = 0; p < phraseCount; p++)
             {
                 if (!TryPrepare(p, out int gF, out int gL, out _, out _, out var subj))
@@ -1162,14 +1162,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // too and agrees with it.
                 int room = pointLayout is not null ? int.MaxValue : (gL - 2) - gF;
                 if (!roomOf.TryGetValue(sig, out int held) || room < held) roomOf[sig] = room;
-                if (!subjectRepOf.ContainsKey(sig)) subjectRepOf[sig] = subj;
+                if (!soggettoRepOf.ContainsKey(sig)) soggettoRepOf[sig] = subj;
             }
-            var designOf = new Dictionary<string, SubjectImitationDesign>();
-            string? openingSubject = TryPrepare(0, out _, out _, out _, out _, out var opening) ? KeyOf(carriedOn[0] ?? opening) : null;
+            var designOf = new Dictionary<string, SoggettoImitationDesign>();
+            string? openingSoggetto = TryPrepare(0, out _, out _, out _, out _, out var opening) ? KeyOf(carriedOn[0] ?? opening) : null;
             foreach (var (sig, room) in roomOf)
-                designOf[sig] = SubjectImitationDesign.Draw(
-                    seed, subjectRepOf[sig], ScaleOf(subjectRepOf[sig]), room, style,
-                    opensThePiece: sig == openingSubject);
+                designOf[sig] = SoggettoImitationDesign.Draw(
+                    seed, soggettoRepOf[sig], ScaleOf(soggettoRepOf[sig]), room, style,
+                    opensThePiece: sig == openingSoggetto);
 
             var plans = new List<ImitationPlanEntry>();
             int? lastNoteBefore = null;   // C203: the first note of the last statement of the section before
@@ -1183,14 +1183,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 OwnRhythmInForce = false;
                 OpeningJudgesEveryTone = false;
                 if (!TryPrepare(p, out int gFirst, out int gLast,
-                    out bool breath, out bool elide, out var subject))
+                    out bool breath, out bool elide, out var soggetto))
                     continue;
                 int givenCount = gLast - gFirst + 1;
-                subject = carriedOn[p] ?? subject;
-                int subjectSource = carriedOn[p] is null ? -1 : subjectFrom[p];
-                int[] subjectScale = ScaleOf(subject);
+                soggetto = carriedOn[p] ?? soggetto;
+                int soggettoSource = carriedOn[p] is null ? -1 : soggettoFrom[p];
+                int[] soggettoScale = ScaleOf(soggetto);
 
-                // C109: the voices still stating the PREVIOUS point's subject
+                // C109: the voices still stating the PREVIOUS point's soggetto
                 // here — its last entries carry their statements past its
                 // close, as the corpus's points overlap the next one.
                 var busyUntil = new Dictionary<int, int>();
@@ -1222,51 +1222,51 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     gLastExt = lastOf[p + 1];
                 bool carries = gLastExt > gLast;
 
-                // Rulings C71 + C72: the subject's one imitative design —
+                // Rulings C71 + C72: the soggetto's one imitative design —
                 // rhythm, lag, and entry-interval class drawn JOINTLY, keyed
                 // by its own intervals and fitted to the shortest point it
                 // leads — every entry of this point (and any other point this
                 // soggetto leads) states the rhythm, and the followers space
                 // themselves at the drawn lag.
-                var design = designOf[KeyOf(subject)];
+                var design = designOf[KeyOf(soggetto)];
                 int layoutPoint = pointLayout is not null && p < pointLayout.PointOfPhrase.Count
                     ? pointLayout.PointOfPhrase[p] : -1;
                 if (layoutPoint >= 0 && layoutPoint < pointLayout!.Designs.Count
                     && pointLayout.Designs[layoutPoint] is { } formDesign)
                     design = formDesign;
                 int[] headRhythm = design.HeadRhythm;
-                // Ruling C194 second part: where the plan was cut from a melody, the subject
+                // Ruling C194 second part: where the plan was cut from a melody, the soggetto
                 // is stated in the melody's own note lengths.
-                OwnRhythmInForce = OwnSubjectRhythms is { } ownRhythms && p < ownRhythms.Count
+                OwnRhythmInForce = OwnSoggettoRhythms is { } ownRhythms && p < ownRhythms.Count
                     && ownRhythms[p] is { Length: > 0 };
-                if (OwnRhythmInForce) headRhythm = OwnSubjectRhythms![p]!;
+                if (OwnRhythmInForce) headRhythm = OwnSoggettoRhythms![p]!;
                 bool exactPlaces = style.PointEntersAtBarMiddleShare > 0 && !cantusSounds && !(options.PreImitation && breath) && !OwnRhythmInForce;
                 // A rhythm of the middle of the bar opens no piece: its first point has even minims.
                 // So has a point whose entries are not laid to the half bar (the chant sounds, or a
-                // voice states the subject before it), where the drawn rhythm has crotchets.
-                // (C205: a style that holds a subject's notes over the bar line drew the place with
+                // voice states the soggetto before it), where the drawn rhythm has crotchets.
+                // (C205: a style that holds a soggetto's notes over the bar line drew the place with
                 // the rhythm. Its rhythms are written where each given note fills a bar; over given
-                // notes of another length the subject has even minims.)
+                // notes of another length the soggetto has even minims.)
                 bool eachFillsABar = Enumerable.Range(gFirst, gLast - gFirst).All(g => cf[g].LengthChronons == Semibreve);
                 bool held = exactPlaces && design.AtBarMiddle is not null && eachFillsABar;
-                if (held && p == 0 && !CanBeWritten(SubjectImitationDesign.ForNotes(headRhythm, subject.Count), atBarMiddle: false)
+                if (held && p == 0 && !CanBeWritten(SoggettoImitationDesign.ForNotes(headRhythm, soggetto.Count), atBarMiddle: false)
                     || exactPlaces && design.AtBarMiddle is not null && !eachFillsABar
-                    || !held && !OwnRhythmInForce && (exactPlaces ? p == 0 && SubjectImitationDesign.OnlyFromBarMiddle(headRhythm)
-                        : SubjectImitationDesign.HasCrotchets(headRhythm) || SubjectImitationDesign.OnlyFromBarMiddle(headRhythm)))
+                    || !held && !OwnRhythmInForce && (exactPlaces ? p == 0 && SoggettoImitationDesign.OnlyFromBarMiddle(headRhythm)
+                        : SoggettoImitationDesign.HasCrotchets(headRhythm) || SoggettoImitationDesign.OnlyFromBarMiddle(headRhythm)))
                     headRhythm = new[] { 2, 2, 2, 2 };
-                // The opening's subject, in a later section: from the middle at the style's share, where its notes can stand there.
-                bool fromBarMiddle = held ? p > 0 && (KeyOf(subject) != openingSubject ? design.AtBarMiddle == true
+                // The opening's soggetto, in a later section: from the middle at the style's share, where its notes can stand there.
+                bool fromBarMiddle = held ? p > 0 && (KeyOf(soggetto) != openingSoggetto ? design.AtBarMiddle == true
                         : LineEndingClosePlanner.Roll(seed, gFirst, 1, 0x203) < style.PointEntersAtBarMiddleShare
-                            && CanBeWritten(SubjectImitationDesign.ForNotes(headRhythm, subject.Count), atBarMiddle: true))
-                    : exactPlaces && SubjectImitationDesign.OnlyFromBarMiddle(headRhythm);
+                            && CanBeWritten(SoggettoImitationDesign.ForNotes(headRhythm, soggetto.Count), atBarMiddle: true))
+                    : exactPlaces && SoggettoImitationDesign.OnlyFromBarMiddle(headRhythm);
                 bool fromBarStart = held ? !fromBarMiddle
-                    : exactPlaces && !fromBarMiddle && SubjectImitationDesign.OnlyFromBarStart(headRhythm);
-                if (exactPlaces && (held || SubjectImitationDesign.HasCrotchets(headRhythm)))
+                    : exactPlaces && !fromBarMiddle && SoggettoImitationDesign.OnlyFromBarStart(headRhythm);
+                if (exactPlaces && (held || SoggettoImitationDesign.HasCrotchets(headRhythm)))
                 {
                     int[] drawnRhythm = headRhythm;
-                    headRhythm = Enumerable.Range(0, subject.Count).Select(i => i < drawnRhythm.Length ? drawnRhythm[i] : 2).ToArray();
+                    headRhythm = Enumerable.Range(0, soggetto.Count).Select(i => i < drawnRhythm.Length ? drawnRhythm[i] : 2).ToArray();
                 }
-                // C205: over a cadence the subject's first note is a minim, struck on the second half
+                // C205: over a cadence the soggetto's first note is a minim, struck on the second half
                 // of the cadence's last bar, and its second note stands on the bar line after it.
                 int[]? overTheCadence = null;
                 if (held && headRhythm[0] is 2 or 4)
@@ -1283,7 +1283,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // chant leading (Form A) for this phrase.
                 bool preImitate = options.PreImitation && breath;
                 // Probe (2026-11-14, his "yes, let's try that"): the melody's place in
-                // the order is drawn per point — a voice sings the subject ahead of it
+                // the order is drawn per point — a voice sings the soggetto ahead of it
                 // in about half the points, and the melody leads in the others.
                 if (ProbeChantIsAnEntry
                     && ((ulong)unchecked(seed * 2654435761L + (p + 1) * 40503L) >> 7) % 2 == 0)
@@ -1309,7 +1309,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 var pointOrder = new List<int>();
                 for (int i = 0; i < floridSlots.Count; i++)
                     pointOrder.Add(floridSlots[(leaderPos + i) % floridSlots.Count]);
-                // C109: a voice still stating the previous subject enters last,
+                // C109: a voice still stating the previous soggetto enters last,
                 // if at all — after its statement ends.
                 if (busyUntil.Count > 0)
                 {
@@ -1321,7 +1321,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // C72: the eliding voice sings ON through the previous
                 // point's cadence — the practice's RESTRUCK close: it strikes
                 // its own arrival tone on the close's first minim and leaves
-                // it for the subject head on the second (the composer opens
+                // it for the soggetto head on the second (the composer opens
                 // its cadence-plan close to TwoNotes, ElidedCloseRewriter).
                 // Not every role can do that: the BASS holds the final's
                 // fundament through the close, and a SUSPENSION is still
@@ -1368,7 +1368,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     // ISS-209 repair 1, his ruling of 2026-08-30: EVERY
                     // eligible voice is a candidate, in priority order, not
                     // just the best-priority one. When the chosen voice
-                    // cannot leap from its own close into the subject head,
+                    // cannot leap from its own close into the soggetto head,
                     // the elision passes to the next eligible voice instead
                     // of collapsing to a plain entry — the measured elision
                     // rate (42.7% of boundaries) already stands below the
@@ -1381,7 +1381,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         .Select(x => x.Slot)
                         .ToList();
                     if (elideCandidates.Count == 0) elide = false;
-                    // C109: a voice still stating the previous subject cannot
+                    // C109: a voice still stating the previous soggetto cannot
                     // elide into its close.
                     if (busyUntil.Count > 0)
                     {
@@ -1416,7 +1416,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 }
 
                 var entries = new List<ImitationEntry>();
-                // Ruling C108: how many voices state the subject in this
+                // Ruling C108: how many voices state the soggetto in this
                 // point, from the corpus; the voices past that number sing on
                 // freely. With the retained cantus (Stage 1) the chant's own
                 // statement is one of them.
@@ -1428,7 +1428,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 if (layoutPoint >= 0 && layoutPoint < pointLayout!.VoicesStating.Count
                     && pointLayout.VoicesStating[layoutPoint] > 0)
                     voicesStating = Math.Min(pointOrder.Count, pointLayout.VoicesStating[layoutPoint]);
-                // C203 first amendment: every voice opens the piece with the subject, as in half of
+                // C203 first amendment: every voice opens the piece with the soggetto, as in half of
                 // Palestrina's 499 four-voice movements (a voice's first phrase is in imitation at
                 // 69 in 100); the voices that make the section's cadence state it first, the
                 // others through the cadence and after it.
@@ -1443,7 +1443,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // Ruling C195 (2026-12-20, his "use that voice, moving slowly, as a preparation
                 // for something ... as other voices come in"; then "yes, build the opening that
                 // way"): where bars stand empty before a given melody, the piece's first point
-                // is an opening as Palestrina's are. Every generated voice states the subject,
+                // is an opening as Palestrina's are. Every generated voice states the soggetto,
                 // the first alone, the second a fifth away after one bar or two, the third later
                 // (never later than two bars before the melody, nor more than four bars after
                 // the second); the melody's own entry follows them.
@@ -1453,11 +1453,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 {
                     int lead = BarsBeforeTheGivenMelody;
                     // The bars a slow statement fills.
-                    int statementBars = Math.Max(1, (headRhythm.Take(subject.Count).Sum() + 3) / 4);
+                    int statementBars = Math.Max(1, (headRhythm.Take(soggetto.Count).Sum() + 3) / 4);
                     voicesStating = pointOrder.Count;
                     // Which voice begins, and how far apart the entries stand, are tried in
                     // turn: the first order and distances at which every voice can state the
-                    // whole subject, each of its tones consonant with the tones the voices
+                    // whole soggetto, each of its tones consonant with the tones the voices
                     // before it state at the same time; where none can, the one that keeps the
                     // most tones. The orders: from the highest voice down, from the lowest up.
                     // The distances: the second voice one bar after the first, then two, then
@@ -1483,7 +1483,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                 for (int i = 0; i < order.Count; i++)
                                 {
                                     var trial = BuildEntry(
-                                        cf, freeSlots[order[i]], order[i], subject, headRhythm, subjectScale, gFirst, gLastExt,
+                                        cf, freeSlots[order[i]], order[i], soggetto, headRhythm, soggettoScale, gFirst, gLastExt,
                                         gFirst + bars[i], leads: false, cantusSounds, stated,
                                         preferredInterval: i == 1 ? 7 : 0, cantusSideFree: cantusSideFree);
                                     if (trial is null) continue;
@@ -1548,7 +1548,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     if (ownCadence is not null && carries && i > 0 && !exactPlaces)
                     {
                         int next = gFirst + followerNumber * Math.Max(1, design.LagGivenNotes);
-                        if (next + SubjectImitationDesign.NotesNeeded(headRhythm, subject.Count) > cadenceZoneStart)
+                        if (next + SoggettoImitationDesign.NotesNeeded(headRhythm, soggetto.Count) > cadenceZoneStart)
                         {
                             int free = Enumerable.Range(i, pointOrder.Count - i).OrderBy(k => PartInTheCadence(pointOrder[k])).ThenBy(k => k).First();
                             if (PartInTheCadence(pointOrder[free]) > 1) break;
@@ -1558,7 +1558,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         }
                     }
                     // C203: where the places of the entries are drawn to the half bar, the next
-                    // statement is laid here: at the subject's own distance after the one before
+                    // statement is laid here: at the soggetto's own distance after the one before
                     // it, by the first voice that can state it there; failing that a little later
                     // or earlier. Where no voice can, the point has no more statements.
                     ImitationEntry? laid = null;
@@ -1566,7 +1566,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     if (exactPlaces && i == 0 && !elidesThisPass && openingBars is null)
                     {
                         // The first statement: by the first voice in the order that can state the
-                        // whole subject; of a subject carried on, at an interval drawn from the
+                        // whole soggetto; of a soggetto carried on, at an interval drawn from the
                         // last statement of the section before.
                         foreach (int? interval in carriedOn[p] is not null && lastNoteBefore is not null
                             ? IntervalsInTurn(seed, gFirst, 0, style).Select(iv => (int?)iv).Append(null).ToArray() : new int?[] { null })
@@ -1575,12 +1575,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                 int voice = pointOrder[k];
                                 if (busyUntil.ContainsKey(voice)) continue;
                                 var trial = BuildEntry(
-                                    cf, freeSlots[voice], voice, subject, headRhythm, subjectScale, gFirst, gLastExt,
+                                    cf, freeSlots[voice], voice, soggetto, headRhythm, soggettoScale, gFirst, gLastExt,
                                     gFirst, leads: false, cantusSounds, earlierPins,
                                     preferredInterval: design.EntryIntervalSemitones,
-                                    cantusSideFree: cantusSideFree, atBarMiddle: atBarMiddle, sourceFirst: subjectSource,
+                                    cantusSideFree: cantusSideFree, atBarMiddle: atBarMiddle, sourceFirst: soggettoSource,
                                     answering: interval is null ? null : lastNoteBefore, interval: interval ?? 0, heldOver: held);
-                                if (trial is null || trial.Pins.Count < subject.Count) continue;
+                                if (trial is null || trial.Pins.Count < soggetto.Count) continue;
                                 laid = trial;
                                 pointOrder.RemoveAt(k);
                                 pointOrder.Insert(0, voice);
@@ -1589,7 +1589,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     else if (exactPlaces && i > 0 && openingBars is null)
                     {
                         // The answer's rhythm: at the style's share its first note alone is changed,
-                        // a semibreve for the subject's minim or the reverse; what follows stands
+                        // a semibreve for the soggetto's minim or the reverse; what follows stands
                         // in the bar as it did.
                         bool changedFirst = headRhythm[0] is 2 or 4
                             && LineEndingClosePlanner.Roll(seed, gFirst, 16 + i, 0x203) < style.AnswerFirstNoteChangedShare;
@@ -1599,7 +1599,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                             bool onlyOdd = change ? answerRhythm[0] == 2 : fromBarMiddle;
                             bool onlyEven = change ? answerRhythm[0] == 4 : fromBarStart;
                             // C205: from either place where its notes can be written there; with the
-                            // first note changed, from the place the subject did not begin at.
+                            // first note changed, from the place the soggetto did not begin at.
                             if (held) (onlyOdd, onlyEven) = (change && !fromBarMiddle, change && fromBarMiddle);
                             foreach (int moved in opensThePiece ? PlacesTriedAtTheOpening : PlacesTried)
                             foreach (int interval in IntervalsInTurn(seed, gFirst, i, style))
@@ -1609,9 +1609,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                 if (at <= lastPlace || at < 0 || laid is not null || (onlyOdd && !middle) || (onlyEven && middle)) continue;
                                 if (held && !CanBeWritten(answerRhythm, middle)) continue;
                                 int bar = gFirst + (at >> 1);
-                                int needed = held ? SubjectImitationDesign.BarsNeeded(answerRhythm, subject.Count, middle) : middle
-                                    ? 1 + SubjectImitationDesign.NotesNeeded(answerRhythm.Skip(1).ToArray(), subject.Count - 1)
-                                    : SubjectImitationDesign.NotesNeeded(answerRhythm, subject.Count);
+                                int needed = held ? SoggettoImitationDesign.BarsNeeded(answerRhythm, soggetto.Count, middle) : middle
+                                    ? 1 + SoggettoImitationDesign.NotesNeeded(answerRhythm.Skip(1).ToArray(), soggetto.Count - 1)
+                                    : SoggettoImitationDesign.NotesNeeded(answerRhythm, soggetto.Count);
                                 for (int k = i; k < pointOrder.Count && laid is null; k++)
                                 {
                                     int voice = pointOrder[k];
@@ -1619,14 +1619,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                     int freeUntil = FreeUntil(voice);
                                     if (bar + needed > freeUntil) continue;
                                     var trial = BuildEntry(
-                                        cf, freeSlots[voice], voice, subject, answerRhythm, subjectScale, gFirst, freeUntil + 2,
+                                        cf, freeSlots[voice], voice, soggetto, answerRhythm, soggettoScale, gFirst, freeUntil + 2,
                                         bar, leads: false, cantusSounds,
                                         ownCadence is not null && bar + needed > cadenceZoneStart
                                             ? earlierPins.Concat(CadenceSpansOf(ownCadence, voice, cf, cadenceZoneStart, gLast)).ToList() : earlierPins,
                                         preferredInterval: design.EntryIntervalSemitones,
-                                        cantusSideFree: cantusSideFree, atBarMiddle: middle, sourceFirst: subjectSource,
+                                        cantusSideFree: cantusSideFree, atBarMiddle: middle, sourceFirst: soggettoSource,
                                         answering: lastFirstNote, interval: interval, heldOver: held);
-                                    if (trial is null || trial.Pins.Count < subject.Count) continue;
+                                    if (trial is null || trial.Pins.Count < soggetto.Count) continue;
                                     laid = trial;
                                     lastPlace = at;
                                     lastFirstNote = FirstNoteOf(trial);
@@ -1660,12 +1660,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         entryGiven = gFirst;
                     else
                     {
-                        // C72: the followers space themselves at the subject's
+                        // C72: the followers space themselves at the soggetto's
                         // JOINTLY DRAWN lag (the fixed drawer value is
                         // superseded). A short point CLAMPS the lag so its
                         // first follower still clears the cadence zone — the
-                        // subject's home lag is unchanged everywhere else
-                        // (the C71 identity is per subject, the clamp per
+                        // soggetto's home lag is unchanged everywhere else
+                        // (the C71 identity is per soggetto, the clamp per
                         // point).
                         int lag = Math.Min(Math.Max(1, design.LagGivenNotes),
                             Math.Max(1, cadenceZoneStart - gFirst - 1));
@@ -1705,7 +1705,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                             followerNumber++;
                         lastFollowerEntry = entryGiven;
                     }
-                    // C109: a voice still stating the previous point's subject
+                    // C109: a voice still stating the previous point's soggetto
                     // cannot enter before that statement ends; it gives up
                     // its place in the staggering and sings on.
                     if (busyUntil.TryGetValue(slot, out int stillStatingTo) && entryGiven <= stillStatingTo)
@@ -1716,12 +1716,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         continue;
                     }
                     // C180 sixth amendment (an experiment, 0 as shipped): the eliding voice
-                    // states its subject one bar earlier, its head sounding over the
+                    // states its soggetto one bar earlier, its head sounding over the
                     // cadence's last bar but one. Where that statement cannot be laid
                     // (a tone dissonant with the cadence's own, too few legal tones), the
                     // entry is laid as before.
                     ImitationEntry? early = null;
-                    // C205: the subject's own rhythm where it begins at the middle of a bar, then
+                    // C205: the soggetto's own rhythm where it begins at the middle of a bar, then
                     // the one with a minim for its first note.
                     int[][] rhythmsOverTheCadence =
                         overTheCadence is null || overTheCadence[0] == headRhythm[0] ? new[] { headRhythm }
@@ -1742,7 +1742,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         foreach (int[] rhythm in rhythmsOverTheCadence)
                         {
                             early = BuildEntry(
-                                cf, freeSlots[slot], slot, subject, rhythm, subjectScale, gFirst, gLastExt,
+                                cf, freeSlots[slot], slot, soggetto, rhythm, soggettoScale, gFirst, gLastExt,
                                 entryGiven, leads,
                                 cantusSounds, earlierPins.Concat(cadenceSpans).ToList(),
                                 preferredInterval: design.EntryIntervalSemitones,
@@ -1754,7 +1754,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         }
                     }
                     ImitationEntry? EntryOf(int[] rhythm) => BuildEntry(
-                        cf, freeSlots[slot], slot, subject, rhythm, subjectScale, gFirst, gLastExt,
+                        cf, freeSlots[slot], slot, soggetto, rhythm, soggettoScale, gFirst, gLastExt,
                         entryGiven, leads,
                         cantusSounds, ownCadence is not null && carries
                             ? earlierPins.Concat(CadenceSpansOf(ownCadence, slot, cf, cadenceZoneStart, gLast)).ToList() : earlierPins,
@@ -1766,18 +1766,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                               ?? cf[gFirst - 1].Pitch
                             : null,
                         cantusSideFree: cantusSideFree,
-                        atBarMiddle: atBarMiddle && !elidesHere, sourceFirst: subjectSource, heldOver: held);
+                        atBarMiddle: atBarMiddle && !elidesHere, sourceFirst: soggettoSource, heldOver: held);
                     var entry = laid ?? early;
                     if (entry is null)
                         foreach (int[] rhythm in elidesHere ? rhythmsOverTheCadence : new[] { headRhythm })
                         {
                             entry = EntryOf(rhythm);
-                            if (entry is null || entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1) && (!held || entry.Pins.Count == subject.Count)) break;
+                            if (entry is null || entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1) && (!held || entry.Pins.Count == soggetto.Count)) break;
                         }
-                    // C205: over a cadence the whole subject is stated, by the first voice that can;
+                    // C205: over a cadence the whole soggetto is stated, by the first voice that can;
                     // where none can, the point begins after the cadence.
                     if (held && elidesHere && entry is not null
-                        && (entry.Pins.Count < subject.Count || !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1)))
+                        && (entry.Pins.Count < soggetto.Count || !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1)))
                     {
                         elideCandidate++;
                         restartPoint = true;
@@ -1797,7 +1797,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     }
                     // C72: when the ELIDED layout cannot carry the statement
                     // (the seam anchor consumes the pattern's first duration,
-                    // and the shifted parity can put a subject leap on a weak
+                    // and the shifted parity can put a soggetto leap on a weak
                     // minim), the leader retries as a PLAIN entry at the
                     // phrase start — the boundary still abuts, so the sound
                     // stays continuous; only the overlap is lost.
@@ -1805,7 +1805,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         && !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1))
                     {
                         var plain = BuildEntry(
-                            cf, freeSlots[slot], slot, subject, headRhythm, subjectScale,
+                            cf, freeSlots[slot], slot, soggetto, headRhythm, soggettoScale,
                             gFirst, gLast, entryGiven, leads: false,
                             cantusSounds, earlierPins,
                             preferredInterval: design.EntryIntervalSemitones,
@@ -1818,7 +1818,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     {
                         lastPlace = entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1) ? -1 : entry.EntryAtBarMiddle ? 1 : 0;
                         // C205: a first note made shorter over the cadence: counted from where the
-                        // subject would begin with its own, so that the answer stands as it was tested.
+                        // soggetto would begin with its own, so that the answer stands as it was tested.
                         if (lastPlace == -1 && held && headRhythm[0] == 4 && !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 2)
                             && entry.Shapes.Any(sh => sh.GivenIndex == gFirst - 1 && sh.Shape == GivenNoteRhythm.TwoNotes))
                             lastPlace = -2;
@@ -1829,7 +1829,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         // Ruling C107: a delayed voice sings through its delay
                         // and rests only before its own entry, the rest drawn
                         // from the corpus.
-                        // C109: a voice that carried the previous subject in
+                        // C109: a voice that carried the previous soggetto in
                         // rests only after that statement ends.
                         int restFloor = busyUntil.TryGetValue(slot, out int carriedTo)
                             ? Math.Max(gFirst, carriedTo + 1) : gFirst;
@@ -1868,7 +1868,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         if (style.StatementsMovedToAnotherPitch && !cantusSounds && entry.BreathTones.Count == 0 && entry.Pins.Count >= 2)
                             entry = entry with
                             {
-                                OtherPitches = OtherPitchesOf(entry, freeSlots[slot].Window, subjectScale,
+                                OtherPitches = OtherPitchesOf(entry, freeSlots[slot].Window, soggettoScale,
                                     answered, IntervalsInTurn(seed, gFirst, i, style)),
                             };
                         entries.Add(entry);
@@ -2091,7 +2091,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
 
         // ── One voice's entry ────────────────────────────────────────────────
 
-        /// <param name="preferredInterval">C72: the subject's jointly drawn
+        /// <param name="preferredInterval">C72: the soggetto's jointly drawn
         /// entry-interval class in semitones (0 = unison/octave, 5 = the
         /// fourth class, 7 = the fifth class) — it LEADS the transposition
         /// preference order; the remaining classes stay as fallbacks and the
@@ -2106,7 +2106,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// against that held close.</param>
         private static ImitationEntry? BuildEntry(
             IReadOnlyList<VoiceEvent> cf, FreeVoiceSlotSpec spec, int slot,
-            IReadOnlyList<int> subject, int[] headRhythm, int[] scale,
+            IReadOnlyList<int> soggetto, int[] headRhythm, int[] scale,
             int gFirst, int gLast, int entryGiven, bool leads,
             bool cantusSounds, IReadOnlyList<(long Start, long End, int Pitch)> earlierPins,
             int preferredInterval = 0,
@@ -2117,12 +2117,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             IReadOnlyList<(long Start, long End, int Pitch)>? headAgainst = null,
             int? headNotOnPitchClassOf = null,
             // C203: the statement begins at the middle of the entry's bar, a minim of rest before
-            // it there; and the first given note the subject was taken from (-1 = this phrase's).
+            // it there; and the first given note the soggetto was taken from (-1 = this phrase's).
             bool atBarMiddle = false, int sourceFirst = -1,
             // C203: the first note of the statement this one answers, and the interval class the
             // answer stands from it (0, 5, 7, or -1 = any other but the tritone).
             int? answering = null, int interval = 0,
-            // C205: the subject's notes are laid as they are, one of them over a bar line where its
+            // C205: the soggetto's notes are laid as they are, one of them over a bar line where its
             // rhythm has it so.
             bool heldOver = false)
         {
@@ -2134,8 +2134,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             if (entryGiven >= cadenceStart) return null;
 
             // ISS-133 repairs 2 + 3 (C34 item 1, 2026-08-09). Repair 3: a
-            // statement below FOUR tones (or the whole subject, when the
-            // subject itself is shorter) is not recognizable as a subject and
+            // statement below FOUR tones (or the whole soggetto, when the
+            // soggetto itself is shorter) is not recognizable as a soggetto and
             // is not pinned. Repair 2: losing the statement no longer loses
             // the ENTRANCE — the entry survives with its entry column and no
             // pins, so the voice still rests through the delay and enters
@@ -2143,7 +2143,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // did; the planner's old `return null` paths instead silently
             // rejoined the voice to the opening block — the measured
             // simultaneous openings of ISS-133).
-            int statementFloor = Math.Min(4, subject.Count);
+            int statementFloor = Math.Min(4, soggetto.Count);
             ImitationEntry EntranceOnly() =>
                 new ImitationEntry(slot, PreStatement: false,
                     Array.Empty<BreathTone>(), entryGiven,
@@ -2151,13 +2151,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     new List<PlannedPitch>(), EntryAtBarMiddle: atBarMiddle);
 
             // C72: an eliding voice carries exactly ONE tone across the seam
-            // (the subject's head, at the close's second minim); a Form B
+            // (the soggetto's head, at the close's second minim); a Form B
             // leader pre-states up to three in the breath.
-            int preCount = OwnRhythmInForce ? 0   // C194: the whole subject at its own bar
-                : leads ? Math.Min(subject.Count - 1, 3)
+            int preCount = OwnRhythmInForce ? 0   // C194: the whole soggetto at its own bar
+                : leads ? Math.Min(soggetto.Count - 1, 3)
                 : elide || atBarMiddle ? 1
                 : 0;
-            // C71: the in-phrase body states the subject rhythm from its own
+            // C71: the in-phrase body states the soggetto rhythm from its own
             // tone onward, re-anchored at the entry note's start (a leader's
             // pre-stated tones consumed the pattern's opening durations in
             // the breath's own compressed shapes — a named limit: the breath
@@ -2171,12 +2171,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // many bars before the phrase's first given note.
             int headGiven = atBarMiddle ? entryGiven : gFirst - 1 - barsEarly;
             // C205: the layout holds every tone of the statement, the first one too.
-            var over = heldOver ? StatementLayout.BuildHeldOver(cf, headRhythm.Take(subject.Count).ToArray(),
+            var over = heldOver ? StatementLayout.BuildHeldOver(cf, headRhythm.Take(soggetto.Count).ToArray(),
                 preCount > 0 ? headGiven : entryGiven, atBarMiddle: preCount > 0, noteBefore: elide) : null;
             if (heldOver && over is null) return EntranceOnly();
             int layoutFrom = heldOver ? 0 : preCount;
             var layout = over ?? StatementLayout.Build(
-                subject.Count - preCount, atBarMiddle ? entryGiven + 1 : entryGiven - barsEarly, bodyRhythm);
+                soggetto.Count - preCount, atBarMiddle ? entryGiven + 1 : entryGiven - barsEarly, bodyRhythm);
             if (atBarMiddle || heldOver) headAgainst = headAgainst is null ? earlierPins : headAgainst.Concat(earlierPins).ToList();
             (long Start, long End)? headSpan = heldOver && preCount > 0 ? layout.SpanOf(0, cf)
                 : (elide && barsEarly > 0 || atBarMiddle) && headGiven >= 0
@@ -2194,22 +2194,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // beat fewer; nearness to the window's center breaks ties. Pure
             // arithmetic — deterministic.
             int s = scale.Length;
-            int baseDeg = DegreeOf(subject[0], scale);
+            int baseDeg = DegreeOf(soggetto[0], scale);
             var offsets = new List<int>();
             void AddSemitoneOffset(int semitones)
             {
                 for (int d = 1; d < 2 * s; d++)
                 {
                     int cand = semitones > 0 ? d : -d;
-                    if (PitchOfDegree(baseDeg + cand, scale) - subject[0] == semitones
+                    if (PitchOfDegree(baseDeg + cand, scale) - soggetto[0] == semitones
                         && !offsets.Contains(cand))
                     { offsets.Add(cand); return; }
                 }
             }
             // Stage 2 admits the PRIME on both sides: with the chant silent,
-            // some voice should state the subject in the chant's own register
+            // some voice should state the soggetto in the chant's own register
             // (window fit decides which one actually does). C72: the
-            // subject's JOINTLY DRAWN interval class leads the preference
+            // soggetto's JOINTLY DRAWN interval class leads the preference
             // order — the feasibility the draw tested was at that class —
             // with the prime first when unison/octave IS the drawn class, and
             // the remaining classes as fallbacks.
@@ -2250,7 +2250,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     int d = d0 + shift * s;
                     var tones = new int[keep];
                     for (int i = 0; i < keep; i++)
-                        tones[i] = PitchOfDegree(DegreeOf(subject[i], scale) + d, scale);
+                        tones[i] = PitchOfDegree(DegreeOf(soggetto[i], scale) + d, scale);
                     int legal = LegalPrefix(tones, cf, spec, layout, preCount,
                         cantusSounds, earlierPins, elideAgainst, cantusSideFree,
                         headSpan, headAgainst, headNotOnPitchClassOf, layoutFrom);
@@ -2289,7 +2289,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 for (int i = 0; i < preRealized; i++)
                     breathTones.Add(new BreathTone(
                         breathStart + rhythm[i].Off, rhythm[i].Len, realized[i], i == 0,
-                        // D124 Stage C: breath tone i pre-states subject tone
+                        // D124 Stage C: breath tone i pre-states soggetto tone
                         // i, derived from the phrase head's given note.
                         SourceGiven: sourceFirst + i));
             }
@@ -2406,7 +2406,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     if (iv is not (0 or 3 or 4 or 7 or 8 or 9)) return i;
                 }
                 // C195: in an opening every tone is judged against the tones stated before it, not the strong ones alone.
-                // C203: so where the subject's notes are kept clear.
+                // C203: so where the soggetto's notes are kept clear.
                 else if ((pos.Strong || OpeningJudgesEveryTone || EveryNoteJudged) && earlierPins.Count > 0)
                 {
                     var (spanStart, spanEnd) = layout.SpanOf(i - layoutFrom, cf);
@@ -2427,7 +2427,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // A weak minim is reached by step in the florid grammar; a
                 // planned leap onto one would be the grammar's to refuse and
                 // the entry's to lose.
-                // (C203: not where every note of the subject is judged consonant, and kept so:
+                // (C203: not where every note of the soggetto is judged consonant, and kept so:
                 // the grammar refuses a leap onto a weak minim only where it is dissonant.)
                 if (!pos.Strong && !EveryNoteJudged && i > 0 && Math.Abs(t - tones[i - 1]) > 2) return i;
                 if (EveryNoteJudged && i > layoutFrom && Math.Abs(t - tones[i - 1]) > 2
@@ -2532,7 +2532,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         }
 
         /// <summary>The positional layout of a statement's body on the drawn
-        /// subject rhythm (ruling C71): a semibreve tone takes its given note
+        /// soggetto rhythm (ruling C71): a semibreve tone takes its given note
         /// whole (SingleNote); minim tones go two per note (TwoNotes), a
         /// trailing odd minim pinning only the note's first half and leaving
         /// its second free. A semibreve falling mid-note — possible only in a
@@ -2547,13 +2547,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// subject in the melody's own rhythm"), per thread; false in every other case: the
         /// pattern handed to <see cref="StatementLayout.Build"/> is the melody's own note
         /// lengths in quarter notes, laid bar by bar on the bar shapes, and an entry states
-        /// the subject from its first tone at its own bar (no tone ahead of it at a seam).</summary>
+        /// the soggetto from its first tone at its own bar (no tone ahead of it at a seam).</summary>
         [ThreadStatic] internal static bool OwnRhythmInForce;
 
         /// <summary>Ruling C194 second part, per thread; null in every other case: for each
-        /// phrase of the plan's line, its subject's own note lengths in quarter notes (null
+        /// phrase of the plan's line, its soggetto's own note lengths in quarter notes (null
         /// where the phrase has none). Set by the technique that cuts the plan from a melody.</summary>
-        [ThreadStatic] internal static IReadOnlyList<int[]?>? OwnSubjectRhythms;
+        [ThreadStatic] internal static IReadOnlyList<int[]?>? OwnSoggettoRhythms;
 
         /// <summary>Ruling C195, per thread; 0 in every other case: the whole bars that stand
         /// empty before the given melody's first note in the span the agent is applied over.
@@ -2563,11 +2563,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
 
         // C195: true while the piece's first point is laid as an opening.
         [ThreadStatic] private static bool OpeningJudgesEveryTone;
-        /// <summary>Ruling C203: the same at every point, where the style keeps the subject's
-        /// notes clear (<c>ImitationProfile.SubjectNotesKeptClear</c>); parallel fifths, octaves
+        /// <summary>Ruling C203: the same at every point, where the style keeps the soggetto's
+        /// notes clear (<c>ImitationProfile.SoggettoNotesKeptClear</c>); parallel fifths, octaves
         /// and unisons between two statements are then refused too. Set for one run of the planner.</summary>
         [ThreadStatic] private static bool EveryNoteJudged;
-        /// <summary>Ruling C203: where a statement cannot stand at the subject's own distance, how
+        /// <summary>Ruling C203: where a statement cannot stand at the soggetto's own distance, how
         /// many minims later or earlier it is tried, in order.</summary>
         private static readonly int[] PlacesTried = { 0, 1, -1, 2, -2, 3, 4 };
         /// <summary>C203 first amendment: the same at the piece's opening, where Palestrina's voices
@@ -2668,10 +2668,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// <summary>Ruling C195 third amendment: the measures an opening needs beyond its slow statement.</summary>
         internal const int BarsOfAnOpeningBeyondItsStatement = 2;
 
-        /// <summary>Ruling C195: the subject's SLOW form for an opening: its own note lengths (in
+        /// <summary>Ruling C195: the soggetto's SLOW form for an opening: its own note lengths (in
         /// quarter notes) multiplied by four, or else by two, where every note then still fits
         /// in a bar and the bars are ones a statement can be written in; the lengths as they
-        /// are where neither does (a subject that already begins with a whole note stays).</summary>
+        /// are where neither does (a soggetto that already begins with a whole note stays).</summary>
         internal static int[] SlowFormOf(int[] quarters)
         {
             if (quarters.Length == 0 || quarters[0] >= 4) return quarters;
@@ -2802,7 +2802,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             return bars;
         }
 
-        /// <summary>Ruling C205: whether a subject of these note lengths can be written from a bar's
+        /// <summary>Ruling C205: whether a soggetto of these note lengths can be written from a bar's
         /// start, or from its middle.</summary>
         internal static bool CanBeWritten(IReadOnlyList<int> quarters, bool atBarMiddle) =>
             BarsOf(quarters, atBarMiddle, noteBefore: false) is not null;
@@ -2867,7 +2867,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 var layout = new StatementLayout();
                 if (toneCount <= 0) return layout;
                 // Ruling C194 second part: the melody's own rhythm, bar by bar.
-                if (patternQuarters is not null && (OwnRhythmInForce || SubjectImitationDesign.HasCrotchets(patternQuarters)))
+                if (patternQuarters is not null && (OwnRhythmInForce || SoggettoImitationDesign.HasCrotchets(patternQuarters)))
                 {
                     int bar = entryGiven, filled = 0;
                     var inBar = new List<int>();
@@ -3038,10 +3038,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
 
     /// <summary>Ruling C72: the RESTRUCK close. An ELIDING voice's cadence
     /// plan pinned its closing tone on a held SingleNote close; the eliding
-    /// entry needs that note's second minim for the subject head. This
+    /// entry needs that note's second minim for the soggetto head. This
     /// post-pass opens the eliding voice's close — SingleNote → TwoNotes,
     /// the closing pin staying on the first attack — so the arrival still
-    /// sounds and the subject takes over mid-note, exactly the practice's
+    /// sounds and the soggetto takes over mid-note, exactly the practice's
     /// figure. A pure rewrite over the cadence plans; nothing else changes.
     /// The composer runs it after imitation planning, before the seam
     /// planner reads the cadence plans.</summary>
@@ -3093,7 +3093,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// <summary>Ruling C109 (2026-11-03): a cadence INSIDE a point of
     /// imitation is made by the voices free to make it. In the corpus a
     /// four-voice point's last entry comes after at least one full cadence 84%
-    /// of the time; at such a cadence the voice stating the subject sings on
+    /// of the time; at such a cadence the voice stating the soggetto sings on
     /// through it, and a voice resting before its entry rests through it (35%
     /// of the voices still to enter are silent at the arrival; three parts
     /// sound at 56% of these cadences, all four at 39%). Our cadence planner
@@ -3102,7 +3102,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
     /// a planned statement tone there, its entry, or its rest before the
     /// entry. A cadence inside a point left with fewer than two voices is
     /// dropped: there is no close there, and every voice sings through it.
-    /// A point's LAST cadence loses only the voices still stating its subject
+    /// A point's LAST cadence loses only the voices still stating its soggetto
     /// past it (the point's last entries carry their statements into the
     /// next point, as the corpus's points overlap); the piece's last cadence
     /// is never touched. A pure rewrite over the cadence plans; the composer
@@ -3214,7 +3214,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 else
                 {
                     // A point's last close: only the voices still stating
-                    // its subject past it sing through; the others close.
+                    // its soggetto past it sing through; the others close.
                     if (voices.Count == cadence.Voices.Count) { result.Add(cadence); continue; }
                     crossed++;
                     if (voices.Count >= 1) result.Add(cadence with { Voices = voices });

@@ -30,7 +30,8 @@ public sealed class StyleLibraryTests : IDisposable
         try { Directory.Delete(_dir, recursive: true); } catch (IOException) { }
     }
 
-    private static readonly string Late = StyleSettingsPresets.LateRenaissancePolyphony;
+    private const string Late = StyleSettingsPresets.Palestrina;
+    private const string Collection = StyleSettingsPresets.LateRenaissancePolyphony;
 
     // ── Reading a style's values out of its data, and putting one back ───────────
 
@@ -135,16 +136,17 @@ public sealed class StyleLibraryTests : IDisposable
         Assert.Equal(DiatonicModalityStyleCatalog.IdiomName, StyleLibrary.DiatonicModality);
         Assert.All(library.Index, e => Assert.Equal((StyleLibrary.DiatonicModality, StyleVoiceKind.Polyphony), (e.Idiom, e.Kind)));
 
-        // The thirteen styles the program ships settings for, and under the entry that holds
-        // them Palestrina, Byrd and Lassus (D546; C155 second amendment).
+        // The twelve styles that stand in the list themselves, and the collection Late
+        // Renaissance polyphony, a name to find its four by (D546; D599 third amendment).
         Assert.Equal(
             StyleSettingsPresets.PresetLabels,
-            library.Index.Where(e => e.HeldBy is null).Select(e => e.Name));
+            library.Index.Where(e => e.HeldBy is null && !e.HoldsStyles).Select(e => e.Name));
+        Assert.Equal(new[] { Collection }, library.Index.Where(e => e.HoldsStyles).Select(e => e.Name));
         Assert.Equal(
             new[] { StyleLibrary.Palestrina, StyleLibrary.Byrd, StyleLibrary.Lassus, StyleLibrary.Gesualdo },
-            library.Index.Where(e => e.HeldBy == Late).Select(e => e.Name));
+            library.Index.Where(e => e.HeldBy == Collection).Select(e => e.Name));
 
-        var holder = library.Entry(Late)!;
+        var holder = library.Entry(Collection)!;
         Assert.True(holder.HoldsStyles);
         Assert.False(holder.HasSettings);
         Assert.True(library.Entry(StyleLibrary.Palestrina)!.HasSettings);
@@ -158,7 +160,12 @@ public sealed class StyleLibraryTests : IDisposable
         Assert.Equal(StyleLibrary.Palestrina, library.Entry(StyleSettingsPresets.RomanSchool)!.SameSettingsAs);
 
         // Which style's settings each entry reads.
-        Assert.Equal(StyleLibrary.Palestrina, library.SettingsOwnerOf(Late));
+        Assert.Equal(StyleLibrary.Palestrina, library.SettingsOwnerOf(StyleLibrary.Palestrina));
+        // The collection is no style: no settings are read by its name, and no preset has it.
+        Assert.Null(library.SettingsOwnerOf(Collection));
+        Assert.Empty(library.ValuesOf(Collection));
+        Assert.Null(StyleSettingsPresets.For(Collection));
+        Assert.Null(StyleSettingsPresets.ShippedFor(Collection));
         Assert.Equal(StyleLibrary.Palestrina, library.SettingsOwnerOf(StyleSettingsPresets.RomanSchool));
         Assert.Equal(StyleSettingsPresets.Josquin, library.SettingsOwnerOf(StyleSettingsPresets.Josquin));
         Assert.Null(library.SettingsOwnerOf(StyleLibrary.Byrd));

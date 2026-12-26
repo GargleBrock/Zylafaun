@@ -59,7 +59,7 @@ public class AssetTestingRegistryTests : IDisposable
         var agent = SampleAgent("Embedded") with
         {
             BaseIdiomName = "Diatonic Modality",
-            StyleLabel = "Late Renaissance polyphony",
+            StyleLabel = "Palestrina",
             StyleYear = 1550,
         };
 
@@ -84,7 +84,7 @@ public class AssetTestingRegistryTests : IDisposable
             loaded.RuleWeightValues.OrderBy(kv => kv.Key));
         Assert.Equal(agent.TextureSection, loaded.TextureSection);
         Assert.Equal("Diatonic Modality", loaded.BaseIdiomName);
-        Assert.Equal("Late Renaissance polyphony", loaded.StyleLabel);
+        Assert.Equal("Palestrina", loaded.StyleLabel);
         Assert.Equal(1550, loaded.StyleYear);
     }
 

@@ -202,7 +202,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 // stops (Palestrina: one voice alone at 47 in 100 of his, every voice
                 // together at 37, several at 15; the first build had two or three voices
                 // begin together at 94 in 100, because only the voices that state the
-                // subject waited for their entries). Where the next section's point is led
+                // soggetto waited for their entries). Where the next section's point is led
                 // from its first bar, each voice with no entry in it rests that bar, the
                 // second of them two bars, never into the section's last three bars (its
                 // cadence's). The draw is of the seed and the place.

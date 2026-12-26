@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -789,5 +790,164 @@ public class SketchTimesAndTemposTests
             Pump();
             Assert.Equal("1 Dorian", Keys());
         });
+    }
+
+    // ------------------------------------------------------------------ a section's key and the composition's
+
+    // D589 fourth amendment (his words 2026-12-26: "continue the default that a key set for the first
+    // section belongs to the whole composition. When a section is added and given a different key, that
+    // different key holds for that entire section, but not for the following sections. They continue to
+    // hold the key of the first section unless overridden by the system or the user.").
+
+    private static SketchKeySignature Key(int letter, string mode) => new() { TonicLetter = letter, Mode = mode };
+
+    /// <summary>The key signatures standing in the score: "1 Dorian, 4 Mixolydian".</summary>
+    private static string KeysIn(Composition score) => string.Join(", ", score.Measures.SelectMany(m => m.GetChannelBar(1)!.Events.OfType<ZyKeySignature>()
+        .Select(k => $"{m.MeasureNumber} {k.Signature.ImpliedKey!.Value.Mode}")));
+
+    /// <summary>What each member sets of its own: "Dorian, -, Mixolydian", the composition's first.</summary>
+    private static string Own(Composition score) => string.Join(", ", new[] { score.SketchForm.KeySignature?.Mode ?? "-" }
+        .Concat(score.SketchForm.Members.Select(m => m.KeySignature?.Mode ?? "-")));
+
+    private static void AnswerAsTheMainWindow(SketchView view, Composition score) => view.ScoreWritten += (_, _) =>
+    {
+        if (SketchKeyMirror.FromScore(score, out var _)) view.ScoreKeysChanged();
+        else view.RedrawIfKeysShownDiffer();
+    };
+
+    /// <summary>The key picked in the drawer for a section: its block pressed, Set here ticked, the
+    /// letter and then the mode picked in their lists.</summary>
+    private static void PickKey(SketchView view, FormTimelineMember? section, string letter, string mode)
+    {
+        var bar = (DropdownBar)view.FindName("ChannelBar");
+        if (section is not null) Press(BlockOf(view, section));
+        if (!bar.IsOpen) Press((UIElement)bar.FindName("PART_Bar"));
+        var own = (CheckBox)view.FindName("SigOwnKeyCheck");
+        if (own.IsChecked != true) { own.IsChecked = true; Pump(); }
+        var letters = (Selector)view.FindName("SigLetterList");
+        var modes = (Selector)view.FindName("SigModeList");
+        letters.SelectedIndex = letters.Items.Cast<object>().ToList().FindIndex(i => i.ToString() == letter);
+        Pump();
+        Assert.True(modes.IsEnabled);
+        modes.SelectedIndex = SketchSignatures.KeyModeIndex(mode, false);
+        Pump();
+        Call(view, "CommitPendingSketchEdit");
+        Pump();
+    }
+
+    [Fact]
+    public void AKeyPickedForTheFirstSection_IsTheWholeCompositions()
+    {
+        var (score, a, b, c) = Three();
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            AnswerAsTheMainWindow(view, score);
+            PickKey(view, a, "D", "Dorian");
+            Assert.Equal("1 Dorian", KeysIn(score));
+            Assert.Equal("Dorian, Dorian, -, -", Own(score));
+            Assert.Contains("D Dorian gold", Drawn(view, a));
+            Assert.Contains("D Dorian white", Drawn(view, b));
+            Assert.Contains("D Dorian white", Drawn(view, c));
+
+            // A section with a key of its own keeps it; the one after it goes on in the first section's.
+            PickKey(view, b, "G", "Mixolydian");
+            Assert.Equal("1 Dorian, 4 Mixolydian, 7 Dorian", KeysIn(score));
+            Assert.Equal("Dorian, Dorian, Mixolydian, -", Own(score));
+            PickKey(view, a, "E", "Phrygian");
+            Assert.Equal("1 Phrygian, 4 Mixolydian, 7 Phrygian", KeysIn(score));
+            Assert.Equal("Phrygian, Phrygian, Mixolydian, -", Own(score));
+
+            Call(view, "UndoSketchEdit");
+            Pump();
+            Assert.Equal("1 Dorian, 4 Mixolydian, 7 Dorian", KeysIn(score));
+            Assert.Equal("Dorian, Dorian, Mixolydian, -", Own(score));
+        });
+    }
+
+    [Fact]
+    public void ASectionAdded_AfterOneInAnotherKey_TakesTheFirstSectionsKey_AndAKeyGivenItIsItsAlone()
+    {
+        var (score, a, b, c) = Three();
+        score.SketchForm.KeySignature = Key(1, "Dorian");
+        c.KeySignature = Key(4, "Mixolydian");
+        SketchKeyMirror.Reconcile(score);
+        Assert.Equal("1 Dorian, 7 Mixolydian", KeysIn(score));
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            AnswerAsTheMainWindow(view, score);
+            Call(view, "AddSectionButton_Click", null, new RoutedEventArgs());
+            Pump();
+            var d = score.SketchForm.Members[3];
+            Assert.Equal("1 Dorian, 7 Mixolydian, 10 Dorian", KeysIn(score));
+            Assert.Equal("Dorian, -, -, Mixolydian, -", Own(score));
+            Assert.Contains("D Dorian gold", Drawn(view, d));
+
+            Call(view, "AddSectionButton_Click", null, new RoutedEventArgs());
+            Pump();
+            Assert.Equal("1 Dorian, 7 Mixolydian, 10 Dorian", KeysIn(score));
+            PickKey(view, d, "E", "Phrygian");
+            Assert.Equal("1 Dorian, 7 Mixolydian, 10 Phrygian, 11 Dorian", KeysIn(score));
+            Assert.Equal("Dorian, -, -, Mixolydian, Phrygian, -", Own(score));
+        });
+    }
+
+    [Fact]
+    public void AKeyGivenTheFirstPartOfADivision_IsThatPartsAlone_AndTheOthersFollowOn()
+    {
+        var (score, a, b, c) = Three();
+        score.SketchForm.KeySignature = Key(1, "Dorian");
+        var parts = new[] { "B1", "B2" }.Select(n => new FormSection { Label = n }).ToList();
+        b.Subsections.AddRange(parts);
+        score.Measures[3].SketchLeafId = parts[0].Id;
+        score.Measures[4].SketchLeafId = score.Measures[5].SketchLeafId = parts[1].Id;
+        SketchKeyMirror.Reconcile(score);
+        Assert.Equal("1 Dorian", KeysIn(score));
+
+        parts[0].KeySignature = Key(4, "Mixolydian");
+        SketchKeyMirror.ToScore(score);
+        SketchKeyMirror.FromScore(score, out _);
+        Assert.Equal("1 Dorian, 4 Mixolydian, 5 Dorian", KeysIn(score));
+        Assert.Equal("Dorian, -, -, -", Own(score));
+        Assert.Equal(("Mixolydian", null), (parts[0].KeySignature?.Mode, parts[1].KeySignature?.Mode));
+    }
+
+    [Fact]
+    public void ASectionMovedAfterOneInAnotherKey_KeepsItsOwn()
+    {
+        var (score, a, b, c) = Three();
+        score.SketchForm.KeySignature = Key(1, "Dorian");
+        b.KeySignature = Key(4, "Mixolydian");
+        SketchKeyMirror.Reconcile(score);
+        Assert.Equal("1 Dorian, 4 Mixolydian, 7 Dorian", KeysIn(score));
+        WithSketch(score, NeverAsked, (view, _) =>
+        {
+            AnswerAsTheMainWindow(view, score);
+            Call(view, "AddSectionButton_Click", null, new RoutedEventArgs());   // D, after C, in the composition's key
+            Pump();
+            Assert.Equal("1 Dorian, 4 Mixolydian, 7 Dorian", KeysIn(score));
+
+            // C, which holds the key signature that brings the Dorian back, goes before B: A C B D.
+            score.SketchForm.Members.Remove(c);
+            score.SketchForm.Members.Insert(1, c);
+            Call(view, "RefreshSketchBody");
+            Pump();
+            Assert.Equal("Dorian, -, -, Mixolydian, -", Own(score));
+            Assert.Contains("D Dorian white", Drawn(view, c));
+            Assert.Contains("G Mixolydian gold", Drawn(view, b));
+            Assert.Contains("D Dorian gold", Drawn(view, score.SketchForm.Members[3]));
+        });
+    }
+
+    [Fact]
+    public void AKeyPickedForTheComposition_IsTheFirstSectionsToo_AndIsNotPutBack()
+    {
+        var (score, a, b, c) = Three();
+        (a.KeySignature, b.KeySignature) = (Key(1, "Dorian"), Key(4, "Mixolydian"));
+        SketchKeyMirror.Reconcile(score);
+        SketchSignatures.SetKey(score.SketchForm, null, Key(2, "Phrygian"));
+        SketchKeyMirror.ToScore(score);
+        SketchKeyMirror.FromScore(score, out _);
+        Assert.StartsWith("Phrygian, Phrygian, Mixolydian", Own(score));
+        Assert.StartsWith("1 Phrygian, 4 Mixolydian", KeysIn(score));
     }
 }

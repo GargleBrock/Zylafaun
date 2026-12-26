@@ -43,7 +43,7 @@ public class SpanTechniqueTrial
         var record = score.Idioms[0];
         record.Name = "Modal";
         record.Idiom = Zylafaun.Models.Pitch.IdiomDefaults.DefaultCMajorLike();
-        record.StyleName = "Late Renaissance polyphony";
+        record.StyleName = "Palestrina";
         var attribute = new Zylafaun.Models.Sketch.ZyAttribute { Name = "Mode", AttributeType = Zylafaun.Models.Sketch.AttributeType.Idiomatic };
         attribute.Atoms.Add(new Zylafaun.Models.Sketch.Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = modeSymbol });
         attribute.Atoms.Add(new Zylafaun.Models.Sketch.Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = tonicMidi.ToString() });
@@ -116,8 +116,8 @@ public class SpanTechniqueTrial
             with
             {
                 RealizationManner = "StyleApproximation",
-                DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.DissonanceMethodId,
-                StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+                DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.DissonanceMethodId,
+                StyleLabel = StyleSettingsPresets.Palestrina,
                 StyleYear = 1570,
                 UsesStylePresets = true,
                 PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },

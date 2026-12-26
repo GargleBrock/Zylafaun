@@ -73,9 +73,9 @@ public class LastCloseProcedureTests
     // ── The table the style carries ──────────────────────────────────────────
 
     [Fact]
-    public void LateRenaissancePolyphony_NamesTheProcedureModeByMode()
+    public void Palestrina_NamesTheProcedureModeByMode()
     {
-        var cadence = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.CadenceProfile!;
+        var cadence = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.CadenceProfile!;
         Assert.Equal(LastCloseProcedure.MajorThirdFirst, cadence.LastCloseProcedureFor("Phrygian"));
         foreach (string mode in new[] { "Dorian", "Lydian", "Mixolydian", "Aeolian", "Ionian" })
             Assert.Equal(LastCloseProcedure.LowestVoiceFirst, cadence.LastCloseProcedureFor(mode));

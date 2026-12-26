@@ -36,7 +36,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
     //   B1 bit 0-4 the point's number (1-based; 0 = no point recorded).
     //   B1 bit 5-7 the entry's ordinal in the point (0 = the first entry).
     //   B2 bit 0-1 ImitationEntryState (0 = the note belongs to no entry).
-    //   B2 bit 2   the subject's first appearance in the piece.
+    //   B2 bit 2   the soggetto's first appearance in the piece.
     //   B2 bit 3   the pre-statement in the breath before the point.
     //   B2 bit 4-7 the entry's distance after the point's start, in given
     //              notes (15 = fifteen or more).

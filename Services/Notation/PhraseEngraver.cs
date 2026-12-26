@@ -29,14 +29,14 @@ namespace Zylafaun.Services.Notation
     /// staff notation, a picture with nothing round the ink. The notes stand in bars of four
     /// crotchets, where they stand in the Cantus; the first bar and the last hold the phrase's
     /// own notes only. The mode's letter stands after the clef as it does in the Notation tab,
-    /// and the subject's notes are blue.
+    /// and the soggetto's notes are blue.
     /// <para>Runs on the calling thread and touches no window: the caller chooses a thread that
     /// may wait.</para>
     /// </summary>
     public static class PhraseEngraver
     {
-        /// <summary>The colour of the subject's notes, dark enough to read on white.</summary>
-        internal static readonly Color SubjectColor = Color.FromRgb(0x00, 0x4F, 0xD6);
+        /// <summary>The colour of the soggetto's notes, dark enough to read on white.</summary>
+        internal static readonly Color SoggettoColor = Color.FromRgb(0x00, 0x4F, 0xD6);
 
         /// <summary>How closely the notes are set, 1 the engraver's own spacing: the first at which
         /// the line fills the height given is taken, else the last.</summary>
@@ -58,7 +58,7 @@ namespace Zylafaun.Services.Notation
         /// The phrase as large as it can stand in <paramref name="pixelWidth"/> by
         /// <paramref name="pixelHeight"/>; null where it has no notes or cannot be engraved.
         /// </summary>
-        public static EngravedPhrase? Engrave(SubjectPhraseRecord phrase, PieceModeRecord? mode, int pixelWidth, int pixelHeight)
+        public static EngravedPhrase? Engrave(SoggettoPhraseRecord phrase, PieceModeRecord? mode, int pixelWidth, int pixelHeight)
         {
             if (phrase is null) throw new ArgumentNullException(nameof(phrase));
             if (phrase.Notes.Count == 0 || pixelWidth < 1 || pixelHeight < 1) return null;
@@ -66,7 +66,7 @@ namespace Zylafaun.Services.Notation
             lock (OneAtATime) return EngraveAlone(phrase, mode, pixelWidth, pixelHeight);
         }
 
-        private static EngravedPhrase? EngraveAlone(SubjectPhraseRecord phrase, PieceModeRecord? mode, int pixelWidth, int pixelHeight)
+        private static EngravedPhrase? EngraveAlone(SoggettoPhraseRecord phrase, PieceModeRecord? mode, int pixelWidth, int pixelHeight)
         {
             Inked? tried = null;
             Inked? Rendered(double scale, double s)
@@ -92,16 +92,16 @@ namespace Zylafaun.Services.Notation
             return new EngravedPhrase(bitmap, picture.NotePlaces);
         }
 
-        /// <summary>The phrase as bars of notes and rests, the subject's notes coloured; and the
+        /// <summary>The phrase as bars of notes and rests, the soggetto's notes coloured; and the
         /// written parts of each of the phrase's notes.</summary>
-        internal static (AtScore Score, List<List<AtNote>> Notes) Build(SubjectPhraseRecord phrase, PieceModeRecord? mode)
+        internal static (AtScore Score, List<List<AtNote>> Notes) Build(SoggettoPhraseRecord phrase, PieceModeRecord? mode)
         {
             var (measures, written) = Bars(phrase);
             var letters = LettersOf(mode);
             var map = new NotationBuildMap();
             var score = CompositionToAlphaTab.Build(measures, new[] { 0 }, map: map, lettersForBar: letters is null ? null : (_, _) => letters);
-            var blue = new AtColor(SubjectColor.R, SubjectColor.G, SubjectColor.B, 255);
-            NotationNoteColoring.Apply(map, written.Skip(phrase.SubjectFirstNote - 1).Take(phrase.SubjectNoteCount).SelectMany(n => n).ToDictionary(n => n, _ => blue));
+            var blue = new AtColor(SoggettoColor.R, SoggettoColor.G, SoggettoColor.B, 255);
+            NotationNoteColoring.Apply(map, written.Skip(phrase.SoggettoFirstNote - 1).Take(phrase.SoggettoNoteCount).SelectMany(n => n).ToDictionary(n => n, _ => blue));
 
             // The engraver ends its last bar with the heavy line that ends a piece; the phrase is
             // not the Cantus's end. It takes an ordinary bar line, or none where it ends inside a bar.
@@ -118,7 +118,7 @@ namespace Zylafaun.Services.Notation
         /// before the first note or after the last. With them, each note's written parts, in the
         /// phrase's order.
         /// </summary>
-        internal static (List<Measure> Measures, List<List<ZyNote>> Written) Bars(SubjectPhraseRecord phrase)
+        internal static (List<Measure> Measures, List<List<ZyNote>> Written) Bars(SoggettoPhraseRecord phrase)
         {
             ulong bar = ChrononTime.CHRONONS_PER_WHOLE_NOTE;
             ulong first = phrase.Notes[0].Start / bar * bar;

@@ -92,7 +92,7 @@ namespace Zylafaun.Views.Controls
         public IReadOnlyList<UserNoteVerdict>? UserNoteVerdicts { get; init; }
 
         /// <summary>C124 fourth amendment: the style the verdicts judge by, as the Studio
-        /// names it ("Late Renaissance polyphony 1580").</summary>
+        /// names it ("Palestrina 1580").</summary>
         public string StyleName { get; init; } = "the style";
 
         /// <summary>Where the band stands: the stuck column's start, or the last

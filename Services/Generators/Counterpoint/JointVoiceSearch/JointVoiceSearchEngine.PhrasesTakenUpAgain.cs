@@ -10,7 +10,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
     //
     // The outer voices are generated first, then the inner voices. Until now each voice was
     // generated for the whole piece. A place the inner voices could not get past cost one
-    // planned statement of a subject, and then every voice was generated again from the first
+    // planned statement of a soggetto, and then every voice was generated again from the first
     // bar and had to come through every place in one pass; so the longer the piece, the more
     // statements it lost. Now the first voice goes a few bars, the second not quite so far, the
     // inner voices behind them; then the first goes on. Where a voice finds no note at one place

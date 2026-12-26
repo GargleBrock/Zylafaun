@@ -140,25 +140,63 @@ public class ChromaticTriadWritingTests
     public void BeforeASilenceOfEveryVoice_AnAlteredTriadLastsAMinimOrLonger()
     {
         var kinds = Shares(20, "minor, then major on the same root", "major, then major a major third up");
-        long silence = Semibreve; int altered = 0, crotchetsWithNoSilence = 0;
+        long silence = Semibreve; int altered = 0;
         for (int seed = 1; seed <= 60; seed++)
         {
             // D minor held for a breve, or C major and then E minor for a crotchet; every voice rests; G major.
-            foreach (var (first, rest) in new[] { (Chords(Chord(2 * Semibreve, 69, 65, 62, 50)), silence), (Chords(Chord(Semibreve, 72, 67, 64, 48), Chord(Crotchet, 71, 67, 64, 52)), silence),
-                (Chords(Chord(2 * Semibreve, 69, 65, 62, 50)), 0L) })
+            foreach (var first in new[] { Chords(Chord(2 * Semibreve, 69, 65, 62, 50)), Chords(Chord(Semibreve, 72, 67, 64, 48), Chord(Crotchet, 71, 67, 64, 52)) })
             {
                 long end = first[0].Sum(e => e.LengthChronons);
-                var voices = first.Select((line, v) => (IReadOnlyList<VoiceEvent>)line.Append(new VoiceEvent(end + rest, Semibreve, new[] { 67, 67, 59, 55 }[v])).ToList()).ToList();
+                var voices = first.Select((line, v) => (IReadOnlyList<VoiceEvent>)line.Append(new VoiceEvent(end + silence, Semibreve, new[] { 67, 67, 59, 55 }[v])).ToList()).ToList();
                 var (made, changes) = ChromaticTriadWriting.Write(voices, None, Plain, kinds, seed, Semibreve);
                 long shortest = made.SelectMany(l => l).Where(e => e.StartChronons + e.LengthChronons == end).Min(e => e.LengthChronons);
-                if (rest == 0) { if (shortest < Minim) crotchetsWithNoSilence++; continue; }
                 altered += changes.Count;
                 if (end == 2 * Semibreve) Assert.True(shortest >= Minim, $"seed {seed}: a part of {shortest / (double)Crotchet:0.#} crotchets before the silence");
                 else Assert.DoesNotContain(changes, c => c.End == end);
             }
         }
         Assert.True(altered > 0, "no triad was altered before a silence");
-        Assert.True(crotchetsWithNoSilence > 0, "with no silence after it, a changed part of a crotchet is allowed and was never drawn");
+
+        // D minor held for a breve becomes D major at first, one change being wanted: what is left of it as composed lasts a
+        // minim or longer before the silence, and where music follows at once a crotchet too. In both it is a minim most often,
+        // as the second triad of Gesualdo's chromatic successions is (thirteenth amendment).
+        kinds = Shares(4, "major, then minor on the same root");
+        foreach (long rest in new[] { silence, 0 })
+        {
+            int crotchets = 0;
+            var left = new Dictionary<long, int>();
+            for (int seed = 1; seed <= 1200; seed++)
+            {
+                var voices = Chords(Chord(2 * Semibreve, 69, 65, 62, 50)).Select((line, v) => (IReadOnlyList<VoiceEvent>)line.Append(new VoiceEvent(2 * Semibreve + rest, Semibreve, new[] { 67, 67, 59, 55 }[v])).ToList()).ToList();
+                var (_, changes) = ChromaticTriadWriting.Write(voices, None, Plain, kinds, seed, Semibreve);
+                Assert.All(changes, c => Assert.True(c.End - c.Start >= Minim));
+                crotchets += changes.Count(c => c.End == 2 * Semibreve - Crotchet);
+                foreach (var c in changes.Where(c => c.Start == 0)) left[2 * Semibreve - c.End] = left.GetValueOrDefault(2 * Semibreve - c.End) + 1;
+            }
+            Assert.Equal(rest > 0, crotchets == 0);
+            Assert.Equal(Minim, left.MaxBy(l => l.Value).Key);
+        }
+    }
+
+    /// <summary>Ruling C204 twelfth amendment: a triad of a crotchet is not altered, one of a minim is; and of a held
+    /// triad no part shorter than a minim.</summary>
+    [Fact]
+    public void AnAlteredTriad_LastsAMinimOrLonger()
+    {
+        var kinds = Shares(20, "minor, then major on the same root", "major, then major a major third up");
+        int minims = 0, held = 0;
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            // C major, E minor, A minor.
+            List<IReadOnlyList<VoiceEvent>> Through(long length) => Chords(Chord(Semibreve, 72, 67, 64, 48), Chord(length, 71, 67, 64, 52), Chord(Semibreve, 72, 69, 64, 57));
+            Assert.Empty(ChromaticTriadWriting.Write(Through(Crotchet), None, Plain, kinds, seed, Semibreve).Altered);
+            minims += ChromaticTriadWriting.Write(Through(Minim), None, Plain, kinds, seed, Semibreve).Altered.Count;
+            // D minor held for three crotchets, G major.
+            var (_, parts) = ChromaticTriadWriting.Write(Chords(Chord(Minim + Crotchet, 69, 65, 62, 50), Chord(Semibreve, 67, 67, 59, 55)), None, Plain, kinds, seed, Semibreve);
+            Assert.All(parts, p => Assert.True(p.End - p.Start >= Minim, $"seed {seed}: {(p.End - p.Start) / (double)Crotchet:0.#} crotchets"));
+            held += parts.Count;
+        }
+        Assert.True(minims >= 40 && held > 0, $"{minims} of a minim, {held} of the held triad");
     }
 
     [Fact]
@@ -235,6 +273,9 @@ public class ChromaticTriadWritingTests
         var voices = Piece(seed, 60);
         var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, new ChromaticShares(7, ChromaticSuccessions.Gesualdos), seed, Semibreve);
         Assert.True(altered.Count >= 6, $"only {altered.Count} triads were altered");
+        // Every altered triad lasts a minim or longer, and so does every altered note: none is divided again afterwards.
+        Assert.All(altered, a => Assert.True(a.End - a.Start >= Minim));
+        Assert.All(made.SelectMany(v => v).Where(e => !Plain.Contains(e.Pitch % 12)), e => Assert.True(e.LengthChronons >= Minim));
 
         static int Chromatic(IReadOnlyList<IReadOnlyList<VoiceEvent>> lines)
         {

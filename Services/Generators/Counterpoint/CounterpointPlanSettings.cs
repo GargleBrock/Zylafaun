@@ -1,19 +1,19 @@
 namespace Zylafaun.Services.Generators.Counterpoint
 {
-    /// <summary>Ruling C73 (2026-08-28): WHERE THE SUBJECTS COME FROM — the
+    /// <summary>Ruling C73 (2026-08-28): WHERE THE SOGGETTI COME FROM — the
     /// four approaches of the repertory, a CATEGORICAL choice. This replaces
     /// the C38 freedom dial on the studio surface. Ruling C125 (2026-11-09)
     /// retired the C24 adherence scale that had survived underneath it: the
     /// approach alone now says how the cantus is treated. Two entries are
     /// wired today: ChantParaphrase is the free-fabric mode (rulings C41/C42,
-    /// the chant a source of subjects only) and CantusFirmus is the
+    /// the chant a source of soggetti only) and CantusFirmus is the
     /// chant-as-given mode (the chant sounds as it stands). PolyphonicModel
     /// (the parody approach; its corpus licensing is ISS-206) and
     /// FreeInvention have no machinery yet — the studio lists them and
     /// deployment writes them as the free-fabric mode (LOOSE_ENDS row 0el).
     /// The integer values are the display order and must not be
     /// reordered.</summary>
-    public enum SubjectSourceApproach
+    public enum SoggettoSourceApproach
     {
         PolyphonicModel = 0,
         ChantParaphrase = 1,
@@ -69,11 +69,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// voice's sounding time — is 7–12 semitones, so 7 sits at its
         /// bottom edge.</param>
         /// <param name="FormPointCount">Rulings C37.2/C42 (2026-08-11): in the
-        /// free-fabric mode (the Chant paraphrase entry of the C73 Subject
+        /// free-fabric mode (the Chant paraphrase entry of the C73 Soggetto
         /// source list), the piece's
         /// length authority is a POINT COUNT: the form planner draws this many
         /// points of imitation from the corpus tables, and the chant serves
-        /// only as the derivation source of their subjects. This is the ruled
+        /// only as the derivation source of their soggetti. This is the ruled
         /// INTERIM for a studio/generator run; a deployment over a span of
         /// score will FIT points to the commissioned span instead (C37.2).
         /// Read only in the free-fabric mode; the Cantus firmus mode keeps
@@ -82,13 +82,13 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// cadence spacing (median seven semibreves) six points make about
         /// fifty-five semibreves of music, near the length seven made under
         /// the old half-scale table; his word "starting at 6 points".</param>
-        /// <param name="SubjectSource">Ruling C73 (2026-08-28): the chosen
+        /// <param name="SoggettoSource">Ruling C73 (2026-08-28): the chosen
         /// approach — since ruling C125 (2026-11-09) the ONE value that says
         /// how the cantus is treated: CantusFirmus = the chant sounds as it
         /// stands (a fixed voice, its own rhythm; where the search cannot
         /// progress a tone change is suggested to the user, C23 and the
         /// hot-spot advisor); every other approach = the free-fabric mode
-        /// (rulings C41/C42), the chant a source of subjects only and a
+        /// (rulings C41/C42), the chant a source of soggetti only and a
         /// composed florid voice in the cantus channel. An agent saved in the
         /// freedom-dial era (before C73) loads as CantusFirmus when its stored
         /// value held the chant to any degree, else as ChantParaphrase; the
@@ -99,7 +99,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
             Imitation.ImitationPlannerOptions Imitation,
             int VoiceWindowReachSemitones = 7,
             int FormPointCount = 6,
-            SubjectSourceApproach SubjectSource = SubjectSourceApproach.ChantParaphrase,
+            SoggettoSourceApproach SoggettoSource = SoggettoSourceApproach.ChantParaphrase,
             // Ruling C86's two knobs, promoted from constants on his word
             // (2026-09-04). The plan/register reconciliation: a drawn close's
             // bottom-voice landing is COMFORTABLE with at least

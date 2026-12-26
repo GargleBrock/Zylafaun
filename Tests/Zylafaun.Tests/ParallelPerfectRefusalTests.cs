@@ -95,7 +95,7 @@ public class ParallelPerfectRefusalTests
     [Fact]
     public void TheTwoPalestrinaStyles_ShipTheValueOn_AndRefuseOnlyTheTwoDevices()
     {
-        Assert.True(StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.SonorityProfile!
+        Assert.True(StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.SonorityProfile!
             .ParallelFifthsAndOctavesOnlyAsTheLastChoice);
         Assert.True(StyleSettingsPresets.For(StyleSettingsPresets.RomanSchool)!.SonorityProfile!
             .ParallelFifthsAndOctavesOnlyAsTheLastChoice);
@@ -179,7 +179,7 @@ public class ParallelPerfectRefusalTests
     [Fact]
     public void ThePalestrinaStyle_RefusesThemOutrightUnderNoteByNote_AndLicensesTheLowestTwoFromSevenVoices()
     {
-        var sonority = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.SonorityProfile!;
+        var sonority = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.SonorityProfile!;
         Assert.True(sonority.ParallelFifthsAndOctavesRefusedUnderNoteByNote);
         Assert.Equal(7, sonority.LowestTwoVoicesMayMoveInOctavesFromVoices);
     }

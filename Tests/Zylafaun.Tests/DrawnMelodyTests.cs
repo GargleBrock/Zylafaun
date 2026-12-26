@@ -17,7 +17,7 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// 2026-11-13 (his report): a melody drawn in the piano roll and saved to the melodies did not
-/// appear in the Studio's Cantus firmus list, nor in the Apply box's "Subjects from". Such a
+/// appear in the Studio's Cantus firmus list, nor in the Apply box's "Soggetti from". Such a
 /// melody carries no generator recipe and no final. It is now listed, its phrases are told by
 /// its rests, and its last note is its final.
 /// </summary>
@@ -57,16 +57,16 @@ public class DrawnMelodyTests
         };
     }
 
-    private static CounterpointStyleAgentDefinition Agent(SubjectSourceApproach source) =>
+    private static CounterpointStyleAgentDefinition Agent(SoggettoSourceApproach source) =>
         CounterpointStyleAgentDefinition.CreateNew(
             "Drawn melody test agent",
             new List<TextureUnitEntry> { new("organum-a", 1.0, FreeVoicesAbove: 1, FreeVoicesBelow: 0) })
         with
         {
-            StyleLabel = "Late Renaissance polyphony",
+            StyleLabel = "Palestrina",
             StyleYear = 1570,
             RealizationManner = "StyleApproximation",
-            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { SubjectSource = source },
+            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { SoggettoSource = source },
         };
 
     [Fact]
@@ -91,9 +91,9 @@ public class DrawnMelodyTests
     /// <summary>The Studio's Audit: a drawn melody as the cantus firmus. Before, the pipeline
     /// refused it ("cantus firmus carries no recipe").</summary>
     [Theory]
-    [InlineData(SubjectSourceApproach.CantusFirmus)]
-    [InlineData(SubjectSourceApproach.ChantParaphrase)]
-    public void ADrawnMelody_IsACantusFirmusForAnAudit(SubjectSourceApproach source)
+    [InlineData(SoggettoSourceApproach.CantusFirmus)]
+    [InlineData(SoggettoSourceApproach.ChantParaphrase)]
+    public void ADrawnMelody_IsACantusFirmusForAnAudit(SoggettoSourceApproach source)
     {
         CounterpointAgentDeployment.DeploymentResult? result = null;
         for (long seed = 1; seed <= 8 && result is not { Success: true }; seed++)
@@ -107,15 +107,15 @@ public class DrawnMelodyTests
         Assert.NotEmpty(result.Piece!.Voices);
     }
 
-    /// <summary>The Apply box: a drawn melody as the source of the subjects.</summary>
+    /// <summary>The Apply box: a drawn melody as the source of the soggetti.</summary>
     [Fact]
-    public void ADrawnMelody_IsASourceOfSubjects()
+    public void ADrawnMelody_IsASourceOfSoggetti()
     {
         var score = new Composition(surfaceChannelCount: 1, initialMeasureCount: 2);
         var record = score.Idioms[0];
         record.Name = "Modal";
         record.Idiom = IdiomDefaults.DefaultCMajorLike();
-        record.StyleName = "Late Renaissance polyphony";
+        record.StyleName = "Palestrina";
         var attribute = new ZyAttribute { Name = "Mode", AttributeType = AttributeType.Idiomatic };
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Dorian" });
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "62" });
@@ -129,7 +129,7 @@ public class DrawnMelodyTests
     }
 
     /// <summary>Run by hand: a melody from the real store as an Audit's cantus firmus, under
-    /// both subject sources, seeds 1 to 12. DRAWN_MELODY_NAME names it.</summary>
+    /// both soggetto sources, seeds 1 to 12. DRAWN_MELODY_NAME names it.</summary>
     [Fact]
     public void Probe_AStoredDrawnMelody()
     {
@@ -141,7 +141,7 @@ public class DrawnMelodyTests
         _out.WriteLine($"'{name}': recipe {(melody!.Recipe is null ? "none" : "yes")}, final {read.FinalisMidi}, "
             + $"{phrases?.Count} phrase(s), {MultiVoiceComposer.ReadCfEvents(melody).Count} note(s), "
             + $"{melody.TotalChronons / (double)W:0.##} whole notes long");
-        foreach (var source in new[] { SubjectSourceApproach.CantusFirmus, SubjectSourceApproach.ChantParaphrase })
+        foreach (var source in new[] { SoggettoSourceApproach.CantusFirmus, SoggettoSourceApproach.ChantParaphrase })
         {
             int written = 0;
             for (long seed = 1; seed <= 12; seed++)

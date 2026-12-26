@@ -73,12 +73,12 @@ public class StyleSettingsPresetTests
     // the weak minim added; Baseline R itself, and the presets derived from it,
     // do not carry them.
     [Fact]
-    public void RomanSchoolAndLateRenaissancePolyphony_ShareThePalestrinaBagObject()
+    public void RomanSchoolAndPalestrina_ShareThePalestrinaBagObject()
     {
         var roman = StyleSettingsPresets.For(StyleSettingsPresets.RomanSchool)!;
-        var classical = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!;
+        var palestrina = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!;
         Assert.Same(StyleSettingsPresets.ReferencePalestrinaBag, roman.RuleWeightSettings);
-        Assert.Same(StyleSettingsPresets.ReferencePalestrinaBag, classical.RuleWeightSettings);
+        Assert.Same(StyleSettingsPresets.ReferencePalestrinaBag, palestrina.RuleWeightSettings);
     }
 
     [Fact]

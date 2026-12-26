@@ -98,7 +98,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
     /// voice comes down the semitone (ruling C170's test).</para>
     /// <para>The planner is a PURE function of its arguments (ruling D78). It plans last
     /// of all and keeps clear of every other plan: a voice with a planned tone, a
-    /// prescribed rhythm, a statement of the subject, a planned suspension figure or a
+    /// prescribed rhythm, a statement of the soggetto, a planned suspension figure or a
     /// chordal block in the bars it would need is not used, and no planned tone of a close
     /// sounds a second, a seventh or a tritone against a tone another plan fixes in the
     /// same bar.</para>

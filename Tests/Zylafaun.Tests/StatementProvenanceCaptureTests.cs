@@ -16,7 +16,7 @@ namespace Zylafaun.Tests;
 /// <summary>
 /// D124 Stage C, the imitation half: the planner records each planned tone's
 /// derivation (which given note it re-sings — SourceGiven — and whether it is
-/// a subject-statement member), and the engine's emission resolves realized
+/// a soggetto-statement member), and the engine's emission resolves realized
 /// pins to committed columns, stamping the phrase soggetto's figure tag and
 /// the provenance pair (the given's own frozen-source index; Identical at the
 /// chant's pitch, Transposed otherwise). An abandoned entry tags nothing.
@@ -132,7 +132,7 @@ public class StatementProvenanceCaptureTests
     public void ThePlanner_RecordsEachTonesDerivation_ByToneNotByPlacement()
     {
         // Two florid slots enter at different delays; every statement pin's
-        // SourceGiven must name the SUBJECT tone it re-sings (gFirst + tone
+        // SourceGiven must name the SOGGETTO tone it re-sings (gFirst + tone
         // order), independent of where the entry placed it.
         var (cf, phrases) = TwoPhrases(sourced: true);
         var slots = new List<FreeVoiceSlotSpec> { FloridAbove(), FloridBelow() };

@@ -13,23 +13,23 @@ namespace Zylafaun.Services.Playback
     /// whose notes lie nearest to it in pitch, at that voice's loudness, so it sounds as the piece
     /// does. One phrase at a time. UI thread only; the notes are struck on the scheduler's.
     /// </summary>
-    internal sealed class SubjectPhrasePlayer
+    internal sealed class SoggettoPhrasePlayer
     {
         private const int VelocityWithoutAPiece = 80;
         private const double TempoWithoutAPiece = 120;
 
         private PlaybackNoteScheduler? _playing;
-        private SubjectPhraseRecord? _phrase;
+        private SoggettoPhraseRecord? _phrase;
 
         /// <summary>True from the first note of this phrase to the end of its last, or until it is stopped.</summary>
-        public bool IsPlaying(SubjectPhraseRecord phrase) => ReferenceEquals(_phrase, phrase) && IsPlayingAny;
+        public bool IsPlaying(SoggettoPhraseRecord phrase) => ReferenceEquals(_phrase, phrase) && IsPlayingAny;
 
         /// <summary>True while any phrase plays, its rests included.</summary>
         public bool IsPlayingAny => _playing is { Finished: false };
 
         /// <summary>The phrase playing, and which of its notes sounds now, counted from 0; null in a
         /// rest, and where no phrase plays.</summary>
-        public (SubjectPhraseRecord Phrase, int Note)? Sounding
+        public (SoggettoPhraseRecord Phrase, int Note)? Sounding
         {
             get
             {
@@ -45,7 +45,7 @@ namespace Zylafaun.Services.Playback
         /// <param name="piece">The piece the section belongs to; null for none.</param>
         /// <param name="sinks">The destinations in effect; with none it runs silently, as playback does.</param>
         /// <param name="passing">Finds the instrument of a note outside its own one's range; null passes none.</param>
-        public void Play(SubjectPhraseRecord phrase, ulong place, Composition? piece,
+        public void Play(SoggettoPhraseRecord phrase, ulong place, Composition? piece,
             IReadOnlyCollection<IPlaybackNoteSink> sinks, OutOfRangeNotePassing? passing = null)
         {
             Stop();
@@ -78,7 +78,7 @@ namespace Zylafaun.Services.Playback
 
         /// <summary>The phrase's notes as they are struck, the first at 0.</summary>
         internal static PlaybackNoteScheduler.NoteEvent[] NotesOf(
-            SubjectPhraseRecord phrase, Composition? piece, OutOfRangeNotePassing? passing = null)
+            SoggettoPhraseRecord phrase, Composition? piece, OutOfRangeNotePassing? passing = null)
         {
             var notes = phrase.Notes.Where(n => n.Length > 0).OrderBy(n => n.Start).ToList();
             if (notes.Count == 0) return Array.Empty<PlaybackNoteScheduler.NoteEvent>();

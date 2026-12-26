@@ -77,8 +77,8 @@ public class MeasuresAfterTheMelodyTests
         with
         {
             RealizationManner = "StyleApproximation",
-            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.DissonanceMethodId,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },
@@ -111,7 +111,7 @@ public class MeasuresAfterTheMelodyTests
         Assert.True(LastMeasureWritten(leftEmpty: true) <= 9);
     }
 
-    // ── second part: the subject in the melody's own rhythm ──
+    // ── second part: the soggetto in the melody's own rhythm ──
 
     // (length in quarter notes, MIDI pitch): seven measures opening D, C, D, F in quarter and half notes.
     private static readonly (int Length, int Pitch)[] MelodyInQuarters =
@@ -131,8 +131,8 @@ public class MeasuresAfterTheMelodyTests
         with
         {
             RealizationManner = "StyleApproximation",
-            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.DissonanceMethodId,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },
@@ -142,7 +142,7 @@ public class MeasuresAfterTheMelodyTests
         foreach (var (length, pitch) in MelodyInQuarters) { melody.Add(new VoiceEvent(at, length * Q, pitch)); at += length * Q; }
         int bars = (int)(at / W) + 5;
         int found = 0;
-        ByLengthPitchTogetherWriting.ProbeSubjectsNotInTheMelodysRhythm = fromTheTable;
+        ByLengthPitchTogetherWriting.ProbeSoggettiNotInTheMelodysRhythm = fromTheTable;
         try
         {
             for (long seed = 1; seed <= 4; seed++)
@@ -169,12 +169,12 @@ public class MeasuresAfterTheMelodyTests
                 }
             }
         }
-        finally { ByLengthPitchTogetherWriting.ProbeSubjectsNotInTheMelodysRhythm = false; }
+        finally { ByLengthPitchTogetherWriting.ProbeSoggettiNotInTheMelodysRhythm = false; }
         return found;
     }
 
     [Fact]
-    public void TheEntriesStateTheSubjectInTheMelodysOwnRhythm()
+    public void TheEntriesStateTheSoggettoInTheMelodysOwnRhythm()
     {
         int own = StatementsInTheMelodysRhythm(fromTheTable: false);
         int table = StatementsInTheMelodysRhythm(fromTheTable: true);

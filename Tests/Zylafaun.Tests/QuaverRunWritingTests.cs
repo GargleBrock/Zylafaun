@@ -116,6 +116,28 @@ public class QuaverRunWritingTests
         Assert.InRange(single.GroupBy(r => r.Passing).Count(g => g.Count() > 1), 0, 1);
     }
 
+    /// <summary>Ruling C204 twelfth amendment: no run while another voice holds a note outside the mode for a crotchet or
+    /// longer. The A minor triads of the piece are made A major; as composed, runs stand over them.</summary>
+    [Fact]
+    public void NoRunIsSungOverANoteOutsideTheMode()
+    {
+        var plain = Voices();
+        var altered = Voices();
+        altered[2] = altered[2].Select((e, i) => i % 6 == 4 && i < 2 * Measures - 2 ? e with { Pitch = 61 } : e).ToList();
+        string[] shapes = { "3 quavers: down, down", "3 quavers: up, up", "4 quavers: down, down, down", "4 quavers: up, up, up" };
+        int over = 0, written = 0;
+        for (long seed = 1; seed <= 12; seed++)
+        {
+            bool Over(WrittenRun r) => altered[2].Any(e => e.Pitch == 61 && e.StartChronons < r.End && r.Start < e.StartChronons + e.LengthChronons);
+            over += Write(Shares(20, 0.5, 0.3, shapes), seed, plain).Runs.Count(Over);
+            var (_, runs) = Write(Shares(20, 0.5, 0.3, shapes), seed, altered);
+            Assert.DoesNotContain(runs, Over);
+            written += runs.Count;
+        }
+        Assert.True(over >= 12, $"{over} run(s) over the triads as composed");
+        Assert.True(written >= 40, $"{written} run(s) beside the altered triads");
+    }
+
     /// <summary>The rules of the counterpoint, read from the finished lines by this test's own code: no
     /// overlap, and no rest but a quaver's before a run that leads out of it; a quick note on a crotchet's place, or reached or left by leap, agrees with
     /// every voice; no fifths or octaves in one direction.</summary>

@@ -20,10 +20,10 @@ namespace Zylafaun.Services.Composing
     /// mode asked for) keeps its rhythm as written; its shortest note is read as a crotchet
     /// and its repeated notes are joined.</item>
     /// <item>The piece's plan is CUT FROM THAT MELODY (<see cref="ChantLedPlanBuilder.BuildBars"/>):
-    /// its sections are the melody's own, each a point of imitation whose subject is the
+    /// its sections are the melody's own, each a point of imitation whose soggetto is the
     /// section's first notes and whose cadence falls on the melody's note at the section's
     /// close. The plan's line is an even line of whole bars.</item>
-    /// <item>THE MELODY IS NOT HEARD: it is the source of the subjects and of the plan only,
+    /// <item>THE MELODY IS NOT HEARD: it is the source of the soggetti and of the plan only,
     /// it judges no voice, and it is no voice of the finished piece.</item>
     /// <item>The voices are written in the first technique's order (the top voice whole, the
     /// bottom voice whole, then the inner voices together). In the freely written bars each
@@ -34,7 +34,7 @@ namespace Zylafaun.Services.Composing
     /// <para>OVER A SPAN OF A SCORE (ruling C168, 2026-12-04, his "apply an agent to a span that
     /// has a melody"): the melody standing in the span is the given melody. There it SOUNDS,
     /// as every note standing in a span does (C126 third amendment): the plan and the
-    /// subjects are cut from it as above, and every generated voice is judged against it and
+    /// soggetti are cut from it as above, and every generated voice is judged against it and
     /// against the notes on the span's other staves. The passage is scouted first (C165) and
     /// nothing standing in it is changed.</para>
     /// <para>HOW THE SETTINGS REACH THE COMPOSER (the session's choice, named in C154): the
@@ -235,7 +235,7 @@ namespace Zylafaun.Services.Composing
                 section.Start = start;
                 section.Length = end - start;
                 // The Cantus's notes go back to the lengths they have on the page.
-                foreach (var note in section.SubjectPhrase?.Notes ?? new List<CantusNoteRecord>())
+                foreach (var note in section.SoggettoPhrase?.Notes ?? new List<CantusNoteRecord>())
                 {
                     ulong from = toPage(note.Start), to = toPage(note.Start + note.Length);
                     note.Start = from;
@@ -339,16 +339,16 @@ namespace Zylafaun.Services.Composing
         internal static bool ProbeMeasuresAfterTheMelodyLeftEmpty;
 
         /// <summary>MEASUREMENT SWITCH, normally false: over a span of a score an entry states its
-        /// subject in a rhythm drawn from the table of half and whole notes, as before ruling C194's
+        /// soggetto in a rhythm drawn from the table of half and whole notes, as before ruling C194's
         /// second part, not in the melody's own note lengths.</summary>
-        internal static bool ProbeSubjectsNotInTheMelodysRhythm;
+        internal static bool ProbeSoggettiNotInTheMelodysRhythm;
 
         /// <summary>MEASUREMENT SWITCH, normally false: the bars before a given melody are written as
         /// before ruling C195 (two entries in the melody's own rhythm, a voice singing freely from the
         /// first bar), not as an opening.</summary>
         internal static bool ProbeOpeningBeforeTheMelodyAsBefore;
 
-        [ThreadStatic] private static bool _subjectsInTheMelodysRhythm;
+        [ThreadStatic] private static bool _soggettiInTheMelodysRhythm;
 
         /// <summary>The fewest whole bars after the melody's last note for which the plan's line
         /// is carried on (ruling C194): fewer are left as they were.</summary>
@@ -518,15 +518,15 @@ namespace Zylafaun.Services.Composing
                 + $"{ByLengthPitchTogetherWritingSettings.ModeName(mode.Mode, mode.Ambitus)}: the melody "
                 + $"'{melody.ResourceNameId}' ({events.Count} note(s), {phrases.Count} phrase(s), {span.Duration / ChrononTime.CHRONONS_PER_WHOLE_NOTE - 1} bar(s)) "
                 + (overASpan
-                    ? "stands in the span of the score and sounds; it is the source of the plan and the subjects (C168)"
+                    ? "stands in the span of the score and sounds; it is the source of the plan and the soggetti (C168)"
                       + (standingHeard is { Count: > 0 }
                           ? $"; the notes on {standingHeard.Count} other staff/staves of the span are heard too"
                             + (standingNotHeard > 0 ? $" ({standingNotHeard} of them fall between the search's beats and are not heard)" : "")
                           : "")
                       + "."
                     : chantSounds
-                    ? "is the source of the plan and the subjects and sounds as the cantus firmus (C159)."
-                    : "is the source of the plan and the subjects and is not heard.")
+                    ? "is the source of the plan and the soggetti and sounds as the cantus firmus (C159)."
+                    : "is the source of the plan and the soggetti and is not heard.")
                 + (lengthenedBy > 1
                     ? $" C164: every written note is {lengthenedBy} times as long as the technique's own lengths; the melody keeps its lengths."
                     : "")
@@ -546,9 +546,9 @@ namespace Zylafaun.Services.Composing
             var openingsBefore = _blockOpenings;
             var secondPartBefore = ChantLedPlanBuilder.SecondPartFrom;
             ChantLedPlanBuilder.SecondPartFrom = reading.SecondPartFrom;
-            // C194 second part: over a span of a score, entries state the subject in the melody's own rhythm.
-            bool ownRhythmBefore = _subjectsInTheMelodysRhythm;
-            _subjectsInTheMelodysRhythm = overASpan && !ProbeSubjectsNotInTheMelodysRhythm;
+            // C194 second part: over a span of a score, entries state the soggetto in the melody's own rhythm.
+            bool ownRhythmBefore = _soggettiInTheMelodysRhythm;
+            _soggettiInTheMelodysRhythm = overASpan && !ProbeSoggettiNotInTheMelodysRhythm;
             _writtenVoicesLengthenedBy = lengthenedBy;
             _soundingChant = chantSounds ? events : null;
             _soundingGivenAttacks = chantSounds ? struckAt : null;
@@ -590,7 +590,7 @@ namespace Zylafaun.Services.Composing
                 _soundingGivenAttacks = attacksBefore;
                 _blockOpenings = openingsBefore;
                 ChantLedPlanBuilder.SecondPartFrom = secondPartBefore;
-                _subjectsInTheMelodysRhythm = ownRhythmBefore;
+                _soggettiInTheMelodysRhythm = ownRhythmBefore;
             }
             // Ruling C171: what the caller shows on the page comes back in the page's time: the
             // place where the search laboured (the hot spot) and the verdicts on the user's own
@@ -772,14 +772,14 @@ namespace Zylafaun.Services.Composing
             }
 
             // Ruling C159 (an experiment, off as shipped): with the style value "Chant sounds under
-            // note by note" on and the agent's Subject source Cantus firmus, the melody as read
+            // note by note" on and the agent's Soggetto source Cantus firmus, the melody as read
             // above SOUNDS in the place of the voice written in the chant's register.
             // Ruling C168: a melody standing in the span of a score always sounds, whatever those
             // two values say.
             bool chantSounds = overASpan
                 || (request.Agent.ResolvedStylePreset?.TextureProfile?.ChantSoundsUnderNoteByNote == true
-                    && (request.Agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault).SubjectSource
-                        == SubjectSourceApproach.CantusFirmus);
+                    && (request.Agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
+                        == SoggettoSourceApproach.CantusFirmus);
 
             // Ruling C164 (an experiment, 1 as shipped): where the melody sounds and the style
             // value "Written voices lengthened by under note by note" is 2 or more, the search
@@ -818,7 +818,7 @@ namespace Zylafaun.Services.Composing
             // melody's last note, the line the plan is cut from goes on to the span's end with the
             // melody's own notes again from its beginning, closed on the mode's final. The melody
             // that SOUNDS is the melody as it stands (events); only the plan's line is longer, so
-            // the measures after the melody get sections, subjects and a last close of their own.
+            // the measures after the melody get sections, soggetti and a last close of their own.
             // Not where the passage has a time map (a stretch whose limit is not a crotchet).
             IReadOnlyList<VoiceEvent> planLine = events;
             if (overASpan && !ProbeMeasuresAfterTheMelodyLeftEmpty && pageMap is null && lengthenedBy == 1
@@ -959,7 +959,7 @@ namespace Zylafaun.Services.Composing
             return CounterpointAgentApplication.ModeSignatureOf(mode, ambitus, ((final % 12) + 12) % 12);
         }
 
-        /// <summary>The agent as the technique deploys it: the melody a source of subjects
+        /// <summary>The agent as the technique deploys it: the melody a source of soggetti
         /// (never a sounding cantus firmus), the voices resting until they enter, and the
         /// technique's own weights for the three rules of the weak minim over the agent's.
         /// Everything else is the agent's own.</summary>
@@ -967,7 +967,7 @@ namespace Zylafaun.Services.Composing
             CounterpointStyleAgentDefinition agent, ByLengthPitchTogetherWritingSettings settings)
         {
             var plan = agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault;
-            plan = plan with { SubjectSource = SubjectSourceApproach.ChantParaphrase };
+            plan = plan with { SoggettoSource = SoggettoSourceApproach.ChantParaphrase };
             if (settings.VoicesRestUntilTheirEntry)
                 plan = plan with { Imitation = plan.Imitation with { SingThroughEntryDelay = false } };
             else
@@ -1017,20 +1017,20 @@ namespace Zylafaun.Services.Composing
                 // Palestrina's shares for the mode.
                 // C182 (0 as shipped): full stops at a share of the section ends.
                 var even = ChantLedPlanBuilder.BuildBars(melody, modeContext, settings.StrictCadenceTest,
-                    subjectTones: Math.Clamp(Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SubjectToneCount, 2, 6),
+                    soggettoTones: Math.Clamp(Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SoggettoToneCount, 2, 6),
                     cadenceDegreeShares: settings.CadenceDegreeDrawnByMode
                         ? CadenceDegreeDraw.DegreesFor(settings.FittedMode, settings.FittedStyle) : null,
                     fullStopShare: settings.FullStopAtSectionEndShare, lengths: settings.SectionLengths);
                 MultiVoiceComposer.ProbeScaffoldReplace = _ => (even.Events, even.Phrases);
-                // Ruling C194 second part: over a span of a score each section's subject is stated in the
+                // Ruling C194 second part: over a span of a score each section's soggetto is stated in the
                 // melody's own note lengths (in quarter notes; 0 where a length is no whole number of them).
                 long quarter = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
-                var ownRhythms = _subjectsInTheMelodysRhythm
+                var ownRhythms = _soggettiInTheMelodysRhythm
                     ? even.Plan.Points.Select(pt => (int[]?)pt.Soggetto.CanonicalDurations
                         .Select(d => d % quarter == 0 ? (int)(d / quarter) : 0).ToArray()).ToList()
                     : null;
                 // Ruling C195: where whole bars stand empty before the melody's first note, the
-                // piece's first point is an opening: the voices state the subject in its slow
+                // piece's first point is an opening: the voices state the soggetto in its slow
                 // form, one after another, and the melody's own entry follows.
                 int barsBefore = ownRhythms is { Count: > 0 } && !ProbeOpeningBeforeTheMelodyAsBefore
                     && _soundingChant is { Count: > 0 } sounding && even.Phrases.Count > 0 && even.Phrases[0].Start == 0
@@ -1047,7 +1047,7 @@ namespace Zylafaun.Services.Composing
                     else ownRhythms[0] = slow;
                 }
                 Generators.Counterpoint.Imitation.ImitationPlanner.BarsBeforeTheGivenMelody = barsBefore;
-                Generators.Counterpoint.Imitation.ImitationPlanner.OwnSubjectRhythms = ownRhythms;
+                Generators.Counterpoint.Imitation.ImitationPlanner.OwnSoggettoRhythms = ownRhythms;
                 TraceLogger.LogInspectorEvent("FreeFabric", "C154, the plan cut from the melody: " + even.Report);
                 return (even.Plan, even.Source);
             };
@@ -1063,7 +1063,7 @@ namespace Zylafaun.Services.Composing
             JointVoiceSearchEngine.ProbeCrossingLengthFactorLowest = settings.LengthOverBarLineFactorLowest;
             JointVoiceSearchEngine.ProbeCrossingLengthFactorUpper = settings.LengthOverBarLineFactorUpper;
             JointVoiceSearchEngine.ProbeAllStrikeLengthFactor = settings.LengthEndingWhereAllVoicesStrikeFactor;
-            JointVoiceSearchEngine.ProbeFigureShapeStatementDiscount = settings.SubjectRhythmStatementDiscount;
+            JointVoiceSearchEngine.ProbeFigureShapeStatementDiscount = settings.SoggettoRhythmStatementDiscount;
 
             // Moves.
             JointVoiceSearchEngine.ProbeMovePrices = settings.MovePrices;
@@ -1193,7 +1193,7 @@ namespace Zylafaun.Services.Composing
                 _done = true;
                 _inForce = null;
                 MultiVoiceComposer.ProbeChantLedPlan = null;
-                Generators.Counterpoint.Imitation.ImitationPlanner.OwnSubjectRhythms = null;
+                Generators.Counterpoint.Imitation.ImitationPlanner.OwnSoggettoRhythms = null;
                 Generators.Counterpoint.Imitation.ImitationPlanner.BarsBeforeTheGivenMelody = 0;
                 MultiVoiceComposer.ProbeScaffoldReplace = null;
                 JointVoiceSearchEngine.ProbeBarRhythms = null;

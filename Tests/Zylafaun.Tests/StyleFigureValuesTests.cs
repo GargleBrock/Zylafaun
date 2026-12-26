@@ -32,15 +32,15 @@ public class StyleFigureValuesTests
 
     private static readonly int[] Scale = { 0, 2, 4, 5, 7, 9, 11 };
 
-    private static readonly int[][] Subjects =
+    private static readonly int[][] Soggetti =
         { new[] { 62, 64, 65, 64 }, new[] { 62, 69, 67, 65 }, new[] { 65, 64, 62, 64 }, new[] { 69, 67, 65, 67 } };
 
     private static ImitationProfile Imitation => PalestrinaCorpusProfiles.Imitation;
 
-    private static IEnumerable<SubjectImitationDesign> Designs(ImitationProfile? style) =>
-        from subject in Subjects
+    private static IEnumerable<SoggettoImitationDesign> Designs(ImitationProfile? style) =>
+        from soggetto in Soggetti
         from seed in Enumerable.Range(1, 60)
-        select SubjectImitationDesign.Draw(seed, subject, Scale, style: style);
+        select SoggettoImitationDesign.Draw(seed, soggetto, Scale, style: style);
 
     // ── The points of imitation ──────────────────────────────────────────────────
 
@@ -67,18 +67,18 @@ public class StyleFigureValuesTests
     [InlineData(1, 0, 0, 0)]
     [InlineData(0, 1, 0, 5)]
     [InlineData(0, 0, 1, 7)]
-    public void TheSubjectIsAnsweredAtTheIntervalTheStyleWeighs(int octave, int fourth, int fifth, int semitones)
+    public void TheSoggettoIsAnsweredAtTheIntervalTheStyleWeighs(int octave, int fourth, int fifth, int semitones)
     {
         var only = Imitation with { EntryOctaveWeight = octave, EntryFourthWeight = fourth, EntryFifthWeight = fifth };
         Assert.All(Designs(only), d => Assert.Equal(semitones, d.EntryIntervalSemitones));
     }
 
     [Fact]
-    public void TheSubjectsRhythmIsOneTheStyleWeighs()
+    public void TheSoggettosRhythmIsOneTheStyleWeighs()
     {
-        var only = Imitation with { HeadRhythmWeights = SubjectHeadRhythmWeights.None with { TwoSemibrevesTwoMinims = 1 }, HeadRhythmWeightsFromBarMiddle = SubjectHeadRhythmWeights.None };
+        var only = Imitation with { HeadRhythmWeights = SoggettoHeadRhythmWeights.None with { TwoSemibrevesTwoMinims = 1 }, HeadRhythmWeightsFromBarMiddle = SoggettoHeadRhythmWeights.None };
         Assert.All(Designs(only), d => Assert.Equal(new[] { 4, 4, 2, 2 }, d.HeadRhythm));
-        Assert.All(Subjects, s => Assert.Equal(new[] { 4, 4, 2, 2 }, SubjectHeadRhythms.Draw(7, s, only)));
+        Assert.All(Soggetti, s => Assert.Equal(new[] { 4, 4, 2, 2 }, SoggettoHeadRhythms.Draw(7, s, only)));
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public class StyleFigureValuesTests
     [InlineData(4, 2, 4)]
     [InlineData(5, 3, 5)]
     [InlineData(3, 0, 2)]
-    public void AsManyVoicesTakeTheSubjectAsTheStyleWeighs(int voices, int only, int stating)
+    public void AsManyVoicesTakeTheSoggettoAsTheStyleWeighs(int voices, int only, int stating)
     {
         int[] Row(int length) => Enumerable.Range(0, length).Select(i => i == only ? 1 : 0).ToArray();
         var style = Imitation with { VoicesStatingWeights = new WeightsByVoices(Row(2), Row(3), Row(4), Row(5)) };
@@ -136,15 +136,15 @@ public class StyleFigureValuesTests
     }
 
     [Fact]
-    public void ASubjectThatComesBackIsOneOfTheMostRecent_AsManyAsTheStyleSays()
+    public void ASoggettoThatComesBackIsOneOfTheMostRecent_AsManyAsTheStyleSays()
     {
-        // The example has two subjects: the first two points take them, every later one takes one up again.
+        // The example has two soggetti: the first two points take them, every later one takes one up again.
         FormProfile Form(int window) => PalestrinaCorpusProfiles.Form with { RepeatRateByTercile = new[] { 0.0, 0.0, 0.0 }, RepeatRecentWindow = window };
         var last = Plan(Form(1)).Points.Select(p => p.Soggetto).ToList();
         Assert.NotSame(last[0], last[1]);
         Assert.All(last.Skip(2), s => Assert.Same(last[1], s));
         Assert.Contains(Plan(Form(2)).Points.Select(p => p.Soggetto).Skip(2), s => ReferenceEquals(s, last[0]) || s.FirstGivenIndex == last[0].FirstGivenIndex);
-        // At a share of 1 the first subject comes back at once.
+        // At a share of 1 the first soggetto comes back at once.
         var always = Plan(PalestrinaCorpusProfiles.Form with { RepeatRateByTercile = new[] { 1.0, 1.0, 1.0 } }).Points.Select(p => p.Soggetto).ToList();
         Assert.All(always, s => Assert.Same(always[0], s));
     }

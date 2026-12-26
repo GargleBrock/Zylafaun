@@ -177,7 +177,7 @@ public class IntervalTableTests
     [InlineData("Franco-Flemish polyphony", 1470, "renaissance")]
     [InlineData("Franco-Flemish polyphony", 1500, "renaissance")]
     [InlineData("Franco-Flemish polyphony", 1540, "renaissance")]
-    [InlineData("Late Renaissance polyphony", null, "renaissance")]
+    [InlineData("Palestrina", null, "renaissance")]
     [InlineData("Roman school", null, "renaissance")]
     public void EveryStyle_NamesTheGrammarParserAndItsOwnTable(string styleLabel, int? year, string expectedTable)
     {

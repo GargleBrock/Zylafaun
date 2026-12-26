@@ -80,7 +80,7 @@ Every change applies to the unit live as it is made — there is no save or canc
 the chevron at the panel's left edge, which rolls the panel closed. Which rows appear
 depends on the texture: free-voice counts for variable-voice textures (how many free
 voices sound above the cantus firmus and how many below — the audit composes exactly
-that many voices, each held strictly on its chosen side of the cantus, except at Subject
+that many voices, each held strictly on its chosen side of the cantus, except at Soggetto
 source "Cantus firmus" in a florid texture, where each voice sings in its own part's range
 and crosses the cantus about as often as Palestrina's voices cross a tenor), the
 species-per-voice rows, and the drone rows (extent, pitch, structural rests,

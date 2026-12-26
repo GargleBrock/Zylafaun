@@ -135,8 +135,8 @@ public class ReturnsAndCrotchetPairsTests
         with
         {
             RealizationManner = "StyleApproximation",
-            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.DissonanceMethodId,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },

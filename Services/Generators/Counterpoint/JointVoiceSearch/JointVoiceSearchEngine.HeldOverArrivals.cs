@@ -63,7 +63,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (left.Changes.Any(c => { var l = score.Voices[c.Voice]; int k = SoundingIndexAt(l, left.Arrival); return k > 0 && l[k].Pitch == l[k - 1].Pitch; })) continue;
                 string outcome;
                 if (LineEndingClosePlanner.Roll(_req.Seed, bar, lines[left.Changes[0].Voice].Slot, 0x1890) >= FifthKeptAfterTheSearchShare) outcome = "not drawn";
-                else if (left.Changes.Any(c => ColumnAt(c.Start) < 0 || ImitationPinActive(lines[c.Voice].Slot, ColumnAt(c.Start), out _))) outcome = "a note of the subject";
+                else if (left.Changes.Any(c => ColumnAt(c.Start) < 0 || ImitationPinActive(lines[c.Voice].Slot, ColumnAt(c.Start), out _))) outcome = "a note of the soggetto";
                 else if (left.Changes.Any(c => PinActive(lines[c.Voice].Slot, ColumnAt(c.Start), out _) || (left.Changes.Count == 1 && AFormulaAsksAnother(lines[c.Voice].Slot, c.Start, c.Pitch)))) outcome = "a note a plan asks for";
                 else if (left.Changes.Any(c => SetByTheUser(lines[c.Voice].Slot, c.Start))) outcome = "a note the user set";
                 else if (left.Changes.Any(c => c.Pitch < _req.FreeSlots[lines[c.Voice].Slot].Window.Lowest || c.Pitch > _req.FreeSlots[lines[c.Voice].Slot].Window.Highest)) outcome = "outside the voice's range";
@@ -105,7 +105,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 string outcome;
                 if (before < 0 || at < 0) outcome = "no column";
                 else if (LineEndingClosePlanner.Roll(_req.Seed, _columns[at].GivenIndex, slot, 0x188E) >= share) outcome = "not drawn";
-                else if (ImitationPinActive(slot, before, out _) || ImitationPinActive(slot, at, out _)) outcome = "a note of the subject";
+                else if (ImitationPinActive(slot, before, out _) || ImitationPinActive(slot, at, out _)) outcome = "a note of the soggetto";
                 else if (SetByTheUser(slot, line[index].Start) || SetByTheUser(slot, found.Arrival)) outcome = "a note the user set";
                 else if (found.Kind == HeldNoteKind.FourthFallsInTheNextNotesPlace
                     && (ColumnAt(line[index + 2].Start) is var next && (next < 0 || ImitationPinActive(slot, next, out _) || PinActive(slot, next, out _))
@@ -128,7 +128,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 string outcome;
                 if (LineEndingClosePlanner.Roll(_req.Seed, _columns[at].GivenIndex, slot, 0x188F) >= SixthBesideTheHeldFourthShare) outcome = "not drawn";
                 else if (sixth > _req.FreeSlots[slot].Window.Highest) outcome = "above the voice's range";
-                else if (ImitationPinActive(slot, at, out _)) outcome = "a note of the subject";
+                else if (ImitationPinActive(slot, at, out _)) outcome = "a note of the soggetto";
                 else if (SetByTheUser(slot, arrival)) outcome = "a note the user set";
                 else if (HeldNotesAtCadences.SixthRefused(score, voice, index, sixth, style) is { } rule) outcome = "refused, " + rule;
                 else if (!SixthInTheState(slot, at, sixth)) outcome = "the note cannot be divided there";

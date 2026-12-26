@@ -2594,8 +2594,7 @@ namespace Zylafaun.Views
                     return true;
                 }
             }
-            if (member is null) _customForm.KeySignature = key;
-            else member.KeySignature = key;
+            SketchSignatures.SetKey(_customForm, member, key);
             var others = prototype.Atoms.Where(a => a.Symbol is not ZySymbol.Mode and not ZySymbol.Tonic).Select(a => a.Symbol.ToString()).ToList();
             TraceLogger.LogInspectorEvent("Sketch",
                 $"Asset '{prototype.DisplayName}' sets the key signature of {level} to {key.Name} (D592: a Mode attribute is the key signature)."
@@ -5732,6 +5731,9 @@ namespace Zylafaun.Views
                 // in force there in the Sketch, before they are read back from the score.
                 if (result.NewLeaves is { Count: > 0 } newLeaves)
                     Services.Editing.SketchTimeTempoMirror.WriteNewLeaves(_composition, newLeaves, MeterLibrary());
+                // D589 fourth amendment: a section added or moved keeps the key the Sketch says it
+                // stands in, whatever section now comes before it; written before the keys are read back.
+                if (!_bindingComposition) Services.Editing.SketchKeyMirror.KeepKeysAfterBarsMoved(_composition);
                 WriteStylesToScore();
                 // The piano roll is drawn again only when bars came, went or moved; a bar only
                 // given its leaf's name looks the same.
@@ -8754,8 +8756,8 @@ namespace Zylafaun.Views
             var mode = SketchSignatures.KeyModes[System.Math.Clamp(SigModeList.SelectedIndex, 0, SketchSignatures.KeyModes.Count - 1)];
             var picked = SketchKeySignature.From(
                 Services.Notation.KeySignatureSpelling.KeyOf(letter, alteration, mode.Mode), mode.Plagal);
-            if (SignatureAtComposition) _customForm.KeySignature = picked;
-            else if (SignatureMember is { } member) member.KeySignature = picked;
+            // The first section's key is the whole composition's (D589 fourth amendment).
+            if (SignatureAtComposition || SignatureMember is not null) SketchSignatures.SetKey(_customForm, SignatureMember, picked);
             SignatureChanged();
             MirrorKeysToScore();
         }

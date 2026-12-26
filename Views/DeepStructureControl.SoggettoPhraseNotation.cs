@@ -21,10 +21,10 @@ namespace Zylafaun.Views
 {
     /// <summary>
     /// D508 eleventh amendment (2026-12-25, on each section recording which phrase of the Cantus its
-    /// subject came from: "Yes, and it should display the phrase in notation on the surface of the
+    /// soggetto came from: "Yes, and it should display the phrase in notation on the surface of the
     /// node when it is brought forward"): while a section of the Cantus is as near as a
     /// double-click brings it, its face shows its name at the left and beside it that phrase in
-    /// staff notation, the subject's notes blue.
+    /// staff notation, the soggetto's notes blue.
     /// <para>It is the nearness that shows it, not the double-click: the neighbouring sections show
     /// theirs as the view is moved to them, and a section reached with the wheel shows its own. The
     /// phrase goes when the view goes back. It is engraved on a thread of its own; until that is
@@ -58,7 +58,7 @@ namespace Zylafaun.Views
             public volatile bool Outdated;
         }
 
-        private readonly Dictionary<SubjectPhraseRecord, PhraseOnFace> _phrasePictures = new();
+        private readonly Dictionary<SoggettoPhraseRecord, PhraseOnFace> _phrasePictures = new();
 
         /// <summary>The last engraving asked for; the next begins when it is done.</summary>
         private Task _phraseEngraving = Task.CompletedTask;
@@ -67,11 +67,11 @@ namespace Zylafaun.Views
         private DeepStructureNode? _phrasePicturesOf;
 
         /// <summary>The section of the Cantus that <paramref name="node"/> is, as the plan recorded it,
-        /// where its subject's phrase is recorded with it; null for any other node.</summary>
+        /// where its soggetto's phrase is recorded with it; null for any other node.</summary>
         private PlanSectionRecord? SectionWithPhrase(DeepStructureNode node)
         {
             if (_rootNode is null || CantusTrunk.SectionNumberOf(_rootNode, node) is not (> 0 and var number)) return null;
-            return CantusTrunk.Of(_rootNode)?.PlanSections?.FirstOrDefault(s => s.Number == number) is { SubjectPhrase.Notes.Count: > 0 } section
+            return CantusTrunk.Of(_rootNode)?.PlanSections?.FirstOrDefault(s => s.Number == number) is { SoggettoPhrase.Notes.Count: > 0 } section
                 ? section : null;
         }
 
@@ -83,14 +83,14 @@ namespace Zylafaun.Views
             IReadOnlyList<IReadOnlyList<WrittenNotePlace>> NotePlaces, IReadOnlyList<Canvas> UnderNotes);
 
         /// <summary>The phrase playing and which of its notes sounds, counted from 0; null where none does.</summary>
-        private (SubjectPhraseRecord Phrase, int Note)? _soundingNote;
+        private (SoggettoPhraseRecord Phrase, int Note)? _soundingNote;
 
         /// <summary>
         /// D508 thirteenth amendment (2026-12-25, his "yes, mark the note that is sounding"): the
         /// ground behind this note, on the face of the section that shows its phrase, is teal; all
         /// the written parts of a tied note take it together. With null no note is marked.
         /// </summary>
-        public void MarkSoundingNote((SubjectPhraseRecord Phrase, int Note)? note)
+        public void MarkSoundingNote((SoggettoPhraseRecord Phrase, int Note)? note)
         {
             if (Equals(note, _soundingNote)) return;
             _soundingNote = note;
@@ -101,7 +101,7 @@ namespace Zylafaun.Views
         private void MarkSoundingNoteOn(NotesOnLabel notes)
         {
             foreach (var canvas in notes.UnderNotes) canvas.Children.Clear();
-            if (_soundingNote is not var (phrase, note) || !ReferenceEquals(phrase, notes.Section.SubjectPhrase) || note >= notes.NotePlaces.Count) return;
+            if (_soundingNote is not var (phrase, note) || !ReferenceEquals(phrase, notes.Section.SoggettoPhrase) || note >= notes.NotePlaces.Count) return;
             foreach (var place in notes.NotePlaces[note])
                 for (int row = 0; row < notes.UnderNotes.Count; row++)
                 {
@@ -114,10 +114,10 @@ namespace Zylafaun.Views
                 }
         }
 
-        public sealed class PhraseSoundEventArgs(SubjectPhraseRecord? phrase, ulong sectionStart) : EventArgs
+        public sealed class PhraseSoundEventArgs(SoggettoPhraseRecord? phrase, ulong sectionStart) : EventArgs
         {
             /// <summary>The phrase to play, or to end where it is the one sounding; null ends any.</summary>
-            public SubjectPhraseRecord? Phrase { get; } = phrase;
+            public SoggettoPhraseRecord? Phrase { get; } = phrase;
 
             /// <summary>Where in the piece the section that shows it begins.</summary>
             public ulong SectionStart { get; } = sectionStart;
@@ -136,7 +136,7 @@ namespace Zylafaun.Views
         {
             var section = Keyboard.Modifiers == ModifierKeys.None && NotesAt(HitTestNodeOrLabel(pos), pos) is { } at && at.Along >= at.Notes.From
                 ? at.Notes.Section : null;
-            PhraseSoundRequested?.Invoke(this, new PhraseSoundEventArgs(section?.SubjectPhrase, section?.Start ?? 0));
+            PhraseSoundRequested?.Invoke(this, new PhraseSoundEventArgs(section?.SoggettoPhrase, section?.Start ?? 0));
         }
 
         /// <summary>The notes on the face of <paramref name="hit"/>, the node under the pointer, and
@@ -158,7 +158,7 @@ namespace Zylafaun.Views
                 PointerLeftSoggetto();
                 return;
             }
-            var (blue, other) = at.Notes.Section.NoVoiceEntersWithSubject
+            var (blue, other) = at.Notes.Section.NoVoiceEntersWithSoggetto
                 ? (soggettoNotesNoVoiceEntersWith, soggettoNotes) : (soggettoNotes, soggettoNotesNoVoiceEntersWith);
             HelpCard.SetPointerIsOnDrawn(other, false);
             if (HelpCard.GetPointerIsOnDrawn(blue)) return;
@@ -178,8 +178,8 @@ namespace Zylafaun.Views
         /// <summary>Where the blue notes begin and end along their label, from 0 to 1; null where there are none.</summary>
         private static (double From, double To)? SoggettoPlace(NotesOnLabel notes)
         {
-            var phrase = notes.Section.SubjectPhrase!;
-            var places = notes.NotePlaces.Skip(phrase.SubjectFirstNote - 1).Take(phrase.SubjectNoteCount).SelectMany(note => note).ToList();
+            var phrase = notes.Section.SoggettoPhrase!;
+            var places = notes.NotePlaces.Skip(phrase.SoggettoFirstNote - 1).Take(phrase.SoggettoNoteCount).SelectMany(note => note).ToList();
             double all = notes.UnderNotes.Sum(canvas => canvas.Width);
             return places.Count == 0 || all <= 0 ? null : (places.Min(p => p.Left) / all, places.Max(p => p.Right) / all);
         }
@@ -217,7 +217,7 @@ namespace Zylafaun.Views
         {
             // Not during a glide: the tree is then drawn again at every step.
             var place = new Point3D(shape.Center.X, shape.Center.Y, frontFaceZ);
-            if (_isExpandingTree || shape.IsSphere || !IsBroughtForward(place) || SectionWithPhrase(shape.Node) is not { SubjectPhrase: { } phrase } section) return false;
+            if (_isExpandingTree || shape.IsSphere || !IsBroughtForward(place) || SectionWithPhrase(shape.Node) is not { SoggettoPhrase: { } phrase } section) return false;
 
             var (ux, uy) = UnitsPerPixelAt(place);
             double margin = shape.BoxHeight * (1 - PlateShareOfFace);
@@ -301,7 +301,7 @@ namespace Zylafaun.Views
 
         /// <summary>The phrase's picture for this room, or the one made for the room before while
         /// this one is being engraved; null where there is none yet.</summary>
-        private EngravedPhrase? PhrasePicture(DeepStructureNode node, SubjectPhraseRecord phrase, int width, int height)
+        private EngravedPhrase? PhrasePicture(DeepStructureNode node, SoggettoPhraseRecord phrase, int width, int height)
         {
             if (width < 1 || height < 1) return null;
             if (!ReferenceEquals(_phrasePicturesOf, _rootNode))

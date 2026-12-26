@@ -26,7 +26,7 @@ namespace Zylafaun.Tests;
 /// in the composer's own sequence (cadences → imitation → seams → evasions →
 /// seams re-planned), and solved. Measured: solve rates, steps, wall times,
 /// and the corpus-fit of what was drawn — length quantiles against §2.9
-/// (p10 1 / median 4 / p90 12 semibreves), subject-repeat rate against the
+/// (p10 1 / median 4 / p90 12 semibreves), soggetto-repeat rate against the
 /// §9.1 census (10.9%), cadence-degree mix against §2.8.</para>
 ///
 /// <para><b>Gated:</b> no-ops unless the <c>ZYLAFAUN_FREE_FABRIC_FORM</c>
@@ -237,7 +237,7 @@ public class FreeFabricFormHarness
                 + $"(corpus: 1 / 4 / 12; floor truncation raises the low end)");
         if (totalPoints > 0)
         {
-            Line($"Subject repeats: {repeatPoints}/{totalPoints} "
+            Line($"Soggetto repeats: {repeatPoints}/{totalPoints} "
                 + $"({100.0 * repeatPoints / totalPoints:F1}%; census 10.9%)");
             Line($"Cadence degrees: final {100.0 * degreeMix["final"] / totalPoints:F1}% / "
                 + $"5th {100.0 * degreeMix["5th"] / totalPoints:F1}% / "

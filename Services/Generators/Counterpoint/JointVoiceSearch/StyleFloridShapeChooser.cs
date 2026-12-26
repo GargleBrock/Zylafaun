@@ -15,7 +15,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
     // composer's style, not to run a species exercise. The weights are what
     // make one style's surface differ from another's.
     //
-    // PROVENANCE: the Late Renaissance polyphony and Roman school tables are
+    // PROVENANCE: the Palestrina and Roman school tables are
     // [DESIGNER-FROM-CORPUS] (ruling C25, 2026-08-06) — fitted to the measured
     // Palestrina corpus note-duration mix (PALESTRINA_CORPUS_HEURISTICS.md §5:
     // semibreve:minim:crotchet ≈ 25:38:19 per notes, minim syncopes ~7 per 100
@@ -86,7 +86,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // minims and semibreves — crotchet runs are the seasoning, not
                 // the fabric), syncopes at their measured rate. Fitted from the
                 // corpus note mix; see the file header for the fit caveats.
-                ["Late Renaissance polyphony"] = new(SingleNote: 45, TwoNotes: 30, FourNotes: 10, SuspensionAttack: 15),
+                [StyleSettingsPresets.Palestrina] = new(SingleNote: 45, TwoNotes: 30, FourNotes: 10, SuspensionAttack: 15),
 
                 // Roman school reads the same measured surface (C25.4): the
                 // preset registry already shares Baseline R between the two

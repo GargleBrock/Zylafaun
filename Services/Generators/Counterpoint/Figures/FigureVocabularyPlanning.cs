@@ -33,7 +33,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures
     /// payload view encodes them): append-only, never renumber.</summary>
     public enum FigureKind
     {
-        /// <summary>The phrase head — the same subject the imitation planner
+        /// <summary>The phrase head — the same soggetto the imitation planner
         /// states at the phrase's point of imitation.</summary>
         Soggetto = 0,
         /// <summary>The soggetto's opening tones.</summary>
@@ -98,7 +98,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures
 
     /// <summary>The planner's user-facing values — practice-supported
     /// defaults, all data (ruling C20.6, the playground philosophy). The
-    /// soggetto tone count matches the imitation planner's subject so the
+    /// soggetto tone count matches the imitation planner's soggetto so the
     /// exposition and the vocabulary state the SAME object.</summary>
     public sealed record FigureVocabularyOptions(
         bool PlanVocabulary = true,
@@ -204,7 +204,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures
                 }
 
                 // The soggetto: the phrase head, truncated at the first tone
-                // outside the mode's scale — the imitation planner's subject
+                // outside the mode's scale — the imitation planner's soggetto
                 // derivation exactly, so the two state the same object. Its
                 // rhythm is the source tones' own (the proportional cantus).
                 var soggettoTones = HeadTones(cf, scale, gFirst, gLast, options.SoggettoToneCount);

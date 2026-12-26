@@ -51,7 +51,7 @@ CounterpointPlanSettings.Current = CounterpointPlanSettings.Values.PracticeDefau
 // enchiriadis) another interval table (2026-11-20, C149: the fingerprints of every
 // style before and after the interval table left the method).
 string styleLabel = Environment.GetEnvironmentVariable("CPBENCH_STYLE") is { Length: > 0 } sl
-    ? sl : StyleSettingsPresets.LateRenaissancePolyphony;
+    ? sl : StyleSettingsPresets.Palestrina;
 int styleYear = int.TryParse(Environment.GetEnvironmentVariable("CPBENCH_YEAR"), out int sy) ? sy : 1570;
 // CPBENCH_MANNER=Fux deploys in the Fux manner; CPBENCH_MANNER=legacy with no manner at
 // all (an agent saved before the manners existed). Unset: the style approximation.

@@ -60,7 +60,7 @@ namespace Zylafaun.Services.Styles
                     "NoteLengthWeightsByPlace", "NoteLengthFactorsByVoice", "NoteLengthScale",
                     "LengthWithPassingNoteAheadPreference", "LengthWithNoPassingNoteAheadPrice",
                     "LengthOverBarLineFactorLowest", "LengthOverBarLineFactorUpper", "LengthEndingWhereAllVoicesStrikeFactor",
-                    "SubjectRhythmStatementDiscount",
+                    "SoggettoRhythmStatementDiscount",
                 }),
                 ("Quavers", new[]
                 {
@@ -127,6 +127,11 @@ namespace Zylafaun.Services.Styles
                     "InnerVoiceClosesOnTheGoalWeight", "InnerVoiceClosesOnTheFifthWeight", "InnerVoiceClosesOnTheThirdWeight",
                     "InnerVoiceStepsDownUnderTheSuspensionShare", "HigherInnerVoiceStepsDownShare",
                     "InnerStepComesDownFromTheFourthShare", "ThirdBesideTheInnerStepShare",
+                }),
+                ("The top voice at a cadence on its highest note", new[]
+                {
+                    "TopVoiceClosesOnItsHighestNoteShare", "TopVoiceRisesToTheLowerOctaveShare",
+                    "TopVoiceClosesOnTheLowerGoalWeight", "TopVoiceClosesOnTheThirdWeight", "TopVoiceClosesOnTheFifthWeight",
                 }),
                 ("Degrees and spacing", new[]
                 {
@@ -332,12 +337,12 @@ namespace Zylafaun.Services.Styles
                     "EntryLagWeights", "EntryHalfLagWeights", "EntryOctaveWeight", "EntryFourthWeight", "EntryFifthWeight",
                     "EntryOtherIntervalWeight", "AnswerFirstNoteChangedShare", "PointEntersAtBarMiddleShare",
                     "VoicesStatingWeights", "RestBeforeEntryWeights",
-                    "RoomForASecondStatement", "StatementsRunPastTheCadence", "SubjectNotesKeptClear",
+                    "RoomForASecondStatement", "StatementsRunPastTheCadence", "SoggettoNotesKeptClear",
                     "StatementsMovedToAnotherPitch", "StatementsAfterARestShare",
                 }),
-                ("The subject", new[]
+                ("The soggetto", new[]
                 {
-                    "HeadRhythmWeights", "HeadRhythmWeightsFromBarMiddle", "SubjectNotes", "SubjectCarriedOnShare",
+                    "HeadRhythmWeights", "HeadRhythmWeightsFromBarMiddle", "SoggettoNotes", "SoggettoCarriedOnShare",
                 }),
                 ("The opening", new[]
                 {

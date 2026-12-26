@@ -176,12 +176,12 @@ namespace Zylafaun.Services.Composing
             // whole melody is lengthened until its shortest note is a quaver (no note is
             // lost); a window that wants to offer the other three treatments applies one
             // before it deploys (the Studio's Audit does, for a picked melody).
-            // Where the chant is not the cantus firmus but the source the subjects are
-            // drawn from (Subject source other than Cantus firmus), it is still read in
-            // semibreves, as the subject derivation was built and measured on.
+            // Where the chant is not the cantus firmus but the source the soggetti are
+            // drawn from (Soggetto source other than Cantus firmus), it is still read in
+            // semibreves, as the soggetto derivation was built and measured on.
             IReadOnlyList<ChrononSpan>? probeLengthenedPhrases = null;
-            bool soundsAsCantus = (agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault).SubjectSource
-                == SubjectSourceApproach.CantusFirmus;
+            bool soundsAsCantus = (agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
+                == SoggettoSourceApproach.CantusFirmus;
             if (!soundsAsCantus)
                 cf = CantusFirmusSemibreveNormalizer.Normalize(cf);
             else if (cf.BarKind != Generators.GregorianChant.SurfaceBarKind.Ametric

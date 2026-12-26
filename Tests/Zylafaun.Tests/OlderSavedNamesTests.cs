@@ -273,7 +273,7 @@ public sealed class OlderSavedNamesTests : IDisposable
         var paly = after.All.Single(a => a.Name == "paly");
         Assert.Equal(GrammarParser.Id, paly.DissonanceMethodId);
         Assert.Equal(IntervalTables.Renaissance.Id, paly.IntervalTableId);
-        Assert.Equal("Late Renaissance polyphony", paly.StyleLabel);
+        Assert.Equal("Palestrina", paly.StyleLabel);
         Assert.Equal(12.5, paly.RuleWeightValues["suspension-4-3"]);
 
         var organum = after.All.Single(a => a.Name == "organum · one");
@@ -442,7 +442,7 @@ public sealed class OlderSavedNamesTests : IDisposable
         string rewritten = OlderSavedNames.Rewrite(LibraryUnderTheOlderStyleName);
 
         Assert.False(OlderSavedNames.Holds(rewritten));
-        Assert.Equal(2, CountOf(rewritten, "\"StyleLabel\": \"" + StyleSettingsPresets.LateRenaissancePolyphony + "\""));
+        Assert.Equal(2, CountOf(rewritten, "\"StyleLabel\": \"" + StyleSettingsPresets.Palestrina + "\""));
         // The agent he named with the older words keeps its name; the other styles keep theirs.
         Assert.Contains("\"Name\": \"" + OlderSavedNames.OlderStyleName + "\"", rewritten);
         Assert.Contains("\"StyleLabel\": \"Josquin\"", rewritten);
@@ -468,10 +468,45 @@ public sealed class OlderSavedNamesTests : IDisposable
 
         // The files of the first change are told that change only.
         string older = Path.Combine(_dir, "older-library.json");
-        File.WriteAllText(older, OlderLibrary);
+        File.WriteAllText(older, OlderLibrary.Replace("Late Renaissance polyphony", "Palestrina"));
         string olderMessage = OlderSavedNames.Describe(OlderSavedNames.Scan(new[] { (older, "counterpoint agents (the agent library)") }));
         Assert.Contains(OlderSavedNames.MethodChange, olderMessage);
         Assert.DoesNotContain(OlderSavedNames.StyleChange, olderMessage);
+        Assert.DoesNotContain(OlderSavedNames.CollectionChange, olderMessage);
+    }
+
+    /// <summary>D599 third amendment (his words 2026-12-26: "yes, save them under the name
+    /// Palestrina, Delasso or Gesualdo, as the case may be" and "The collection name is just a
+    /// convenience for the user for locating a particular style"): the agents saved under the
+    /// collection's name become Palestrina's, and those of Lassus and Gesualdo stay theirs.</summary>
+    [Fact]
+    public void AgentsSavedUnderTheCollectionsName_BecomePalestrinas_AndLassusAndGesualdoKeepTheirs()
+    {
+        const string collection = OlderSavedNames.CollectionName;
+        string Agent(int n, string name, string style) =>
+            "{ \"AgentId\": \"1b2c3d4e-0000-4000-8000-00000000000" + n + "\", \"Name\": \"" + name + "\", \"IdiomId\": \"modal-counterpoint\", "
+            + "\"DissonanceMethodId\": \"grammar-parser\", \"IntervalTableId\": \"renaissance\", \"RuleWeightValues\": {}, \"TextureSection\": [], "
+            + "\"StyleLabel\": \"" + style + "\", \"StyleYear\": 1570, \"UsesStylePresets\": true }";
+        string path = LibraryPath(_dir);
+        File.WriteAllText(path, "{ \"Version\": 1, \"Agents\": [" + string.Join(", ",
+            Agent(1, "Friday the 13th, #1", collection), Agent(2, "WishyWashy", collection),
+            Agent(3, collection, "Lassus"), Agent(4, "Prince", "Gesualdo")) + "] }");
+
+        Assert.True(new CounterpointAgentLibrary(_dir).HoldsOlderNames);
+        var affected = OlderSavedNames.Scan(new[] { (path, "counterpoint agents (the agent library)") });
+        Assert.Equal(2, Assert.Single(affected).Count);
+        string message = OlderSavedNames.Describe(affected);
+        Assert.Contains(OlderSavedNames.CollectionChange, message);
+        Assert.DoesNotContain(OlderSavedNames.StyleChange, message);
+        Assert.Equal(1, OlderSavedNames.RewriteFiles(affected, out var failures));
+        Assert.Empty(failures);
+
+        var after = new CounterpointAgentLibrary(_dir);
+        Assert.False(after.HoldsOlderNames);
+        Assert.Equal(new[] { "Friday the 13th, #1: Palestrina", "Late Renaissance polyphony: Lassus", "Prince: Gesualdo", "WishyWashy: Palestrina" },
+            after.All.OrderBy(a => a.Name, StringComparer.Ordinal).Select(a => $"{a.Name}: {a.StyleLabel}"));
+        Assert.All(after.All, a => Assert.Equal(a.StyleLabel, a.ResolvedStylePreset!.StyleLabel));
+        Assert.Null(StyleSettingsPresets.For(collection));
     }
 
     [Fact]
@@ -495,12 +530,122 @@ public sealed class OlderSavedNamesTests : IDisposable
 
         // The agent of the style reads the style's settings again, under today's name.
         var first = after.All.Single(a => a.Name == "first");
-        Assert.Equal(StyleSettingsPresets.LateRenaissancePolyphony, first.StyleLabel);
+        Assert.Equal(StyleSettingsPresets.Palestrina, first.StyleLabel);
         Assert.NotNull(first.ResolvedStylePreset);
-        Assert.Same(StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony), first.ResolvedStylePreset);
+        Assert.Same(StyleSettingsPresets.For(StyleSettingsPresets.Palestrina), first.ResolvedStylePreset);
 
         // The older name itself names no style any more.
         Assert.Null(StyleSettingsPresets.For(OlderSavedNames.OlderStyleName));
+    }
+
+    // ── The soggetto's older names (ruling D601, 2026-12-26) ─────────────────
+
+    // Two agents as the program saved them before the change, a third with no settings of its
+    // own, and a fourth that only bears one of the older names as its own.
+    private const string LibraryWithTheSoggettosOlderNames = """
+        {
+          "Version": 1,
+          "Agents": [
+            {
+              "AgentId": "1b2c3d4e-0000-4000-8000-0000000000a1",
+              "Name": "cantus",
+              "IdiomId": "modal-counterpoint",
+              "DissonanceMethodId": "grammar-parser",
+              "IntervalTableId": "renaissance",
+              "RuleWeightValues": {},
+              "TextureSection": [],
+              "PlanSettings": {
+                "PlanCadences": true, "PieceFinalIsFull": true, "SuspensionsAtFullGrades": true,
+                "PlanImitation": true, "PreImitation": true, "SubjectToneCount": 5,
+                "EntryDelayGivenNotes": 2, "MinPhraseGivenNotes": 5, "EveryPhrase": true,
+                "CantusAdherence": null, "VoiceWindowReachSemitones": 3, "FormPointCount": 6,
+                "FillLeapLimitInterval": 5, "SubjectSource": "CantusFirmus"
+              }
+            },
+            {
+              "AgentId": "1b2c3d4e-0000-4000-8000-0000000000a2",
+              "Name": "paraphrase",
+              "IdiomId": "modal-counterpoint",
+              "DissonanceMethodId": "grammar-parser",
+              "IntervalTableId": "renaissance",
+              "RuleWeightValues": {},
+              "TextureSection": [],
+              "PlanSettings": {
+                "PlanCadences": true, "PieceFinalIsFull": true, "SuspensionsAtFullGrades": true,
+                "PlanImitation": true, "PreImitation": true, "SubjectToneCount": 3,
+                "EntryDelayGivenNotes": 2, "MinPhraseGivenNotes": 5, "EveryPhrase": true,
+                "CantusAdherence": null, "VoiceWindowReachSemitones": 3, "FormPointCount": 6,
+                "FillLeapLimitInterval": 5, "SubjectSource": "ChantParaphrase"
+              }
+            },
+            {
+              "AgentId": "1b2c3d4e-0000-4000-8000-0000000000a3",
+              "Name": "plain",
+              "IdiomId": "modal-counterpoint",
+              "DissonanceMethodId": "grammar-parser",
+              "IntervalTableId": "renaissance",
+              "RuleWeightValues": {},
+              "TextureSection": []
+            },
+            {
+              "AgentId": "1b2c3d4e-0000-4000-8000-0000000000a4",
+              "Name": "SubjectSource",
+              "IdiomId": "modal-counterpoint",
+              "DissonanceMethodId": "grammar-parser",
+              "IntervalTableId": "renaissance",
+              "RuleWeightValues": {},
+              "TextureSection": []
+            }
+          ]
+        }
+        """;
+
+    [Fact]
+    public void TheSoggettosOlderNames_AreFoundAsSettings_AndNotInAnAgentsOwnName()
+    {
+        Assert.True(OlderSavedNames.Holds(LibraryWithTheSoggettosOlderNames));
+        Assert.Equal(2, OlderSavedNames.CountIn(LibraryWithTheSoggettosOlderNames));
+        Assert.Equal(new[] { OlderSavedNames.SoggettoChange }, OlderSavedNames.ChangesIn(LibraryWithTheSoggettosOlderNames));
+        Assert.False(OlderSavedNames.Holds("""{ "Name": "SubjectSource", "SoggettoSource": "CantusFirmus" }"""));
+    }
+
+    [Fact]
+    public void Rewrite_GivesTheSoggettosSettingsTodaysNames_AndChangesNothingElse()
+    {
+        string rewritten = OlderSavedNames.Rewrite(LibraryWithTheSoggettosOlderNames);
+
+        Assert.False(OlderSavedNames.Holds(rewritten));
+        Assert.Contains("\"Name\": \"SubjectSource\"", rewritten);   // the agent's own name stands
+        string back = rewritten.Replace("\"SoggettoSource\":", "\"SubjectSource\":").Replace("\"SoggettoToneCount\":", "\"SubjectToneCount\":");
+        Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(
+            System.Text.Json.Nodes.JsonNode.Parse(LibraryWithTheSoggettosOlderNames), System.Text.Json.Nodes.JsonNode.Parse(back)));
+    }
+
+    [Fact]
+    public void TheAgentLibrary_KeepsTheSoggettosSettings_OverTheRewriting_AndTouchesNothingBeforeIt()
+    {
+        string path = LibraryPath(_dir);
+        File.WriteAllText(path, LibraryWithTheSoggettosOlderNames);
+
+        // Read as today's, "cantus" would lose its source and fall back to Chant paraphrase.
+        var before = new CounterpointAgentLibrary(_dir);
+        Assert.True(before.HoldsOlderNames);
+        Assert.Empty(before.All);
+        before.Save(CounterpointStyleAgentDefinition.CreateNew("a newcomer", new List<TextureUnitEntry>()));
+        Assert.Equal(LibraryWithTheSoggettosOlderNames, File.ReadAllText(path));
+
+        var affected = OlderSavedNames.Scan(new[] { (path, "counterpoint agents (the agent library)") });
+        Assert.Equal(1, OlderSavedNames.RewriteFiles(affected, out var failures));
+        Assert.Empty(failures);
+
+        var after = new CounterpointAgentLibrary(_dir);
+        Assert.Equal(4, after.All.Count);
+        var cantus = after.All.Single(a => a.Name == "cantus").PlanSettings!;
+        Assert.Equal(SoggettoSourceApproach.CantusFirmus, cantus.SoggettoSource);
+        Assert.Equal(5, cantus.Imitation.SoggettoToneCount);
+        var paraphrase = after.All.Single(a => a.Name == "paraphrase").PlanSettings!;
+        Assert.Equal(SoggettoSourceApproach.ChantParaphrase, paraphrase.SoggettoSource);
+        Assert.Equal(3, paraphrase.Imitation.SoggettoToneCount);
     }
 
     private static int CountOf(string text, string part)

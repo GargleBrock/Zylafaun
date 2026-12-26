@@ -45,6 +45,11 @@ that sets none of its own. Until something is set for it, the composition
 stands in 4/4 and C major, at its own tempo, and in its style. With several
 styles, that is the one whose idiom has the greatest weight.
 
+**The first section's key.** A key set for the first section is the key of the whole
+composition: every section that sets none of its own takes it. A key set for a later
+section covers that section to its end. The section after it stands in the
+composition's key again, unless it has a key of its own.
+
 **The score and the Sketch.** The style, time signature, key and tempo stand in the
 score. What you set here is written there, from the section's first bar; what you
 change there is shown here.

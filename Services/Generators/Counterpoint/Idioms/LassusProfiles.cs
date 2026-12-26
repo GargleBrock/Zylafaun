@@ -30,6 +30,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
             PeakPositionShares = PalestrinaCorpusProfiles.Melodic.PeakPositionShares.ToArray(),
             HighestPhraseFirstShares = PalestrinaCorpusProfiles.Melodic.HighestPhraseFirstShares.ToArray(),
             HighestPhraseLastShares = PalestrinaCorpusProfiles.Melodic.HighestPhraseLastShares.ToArray(),
+            // Ruling C206 (2026-12-26): his top voice strikes its highest note a median 3 times
+            // in his 30 movements, once only in 27%; the program's 7 times and 4% before, 3 and
+            // 17% at 50, 3 and 26% here.
+            TopCeilingRetouchPrice = 200,
         };
         public static RhythmProfile Rhythm { get; } = PalestrinaCorpusProfiles.Rhythm with { };
         public static CadenceProfile Cadence { get; } = PalestrinaCorpusProfiles.Cadence with
@@ -69,6 +73,16 @@ namespace Zylafaun.Services.Generators.Counterpoint
             InnerVoiceStepsDownUnderTheSuspensionShare = 0.9,
             // 8 of his 17 four-voice motets and songs go on after the last cadence.
             SupplementumShare = 0.45,
+
+            // Ruling C206 (2026-12-26): where the goal is the highest note of the top voice (84
+            // cadences of his six Masses), that voice stands on it at 7%, on the goal's third
+            // at 52%, on its fifth at 7% and on the goal in a lower octave at 18%, at 11 of
+            // those 18 as the voice that rises.
+            TopVoiceClosesOnItsHighestNoteShare = 0.07,
+            TopVoiceRisesToTheLowerOctaveShare = 0.12,
+            TopVoiceClosesOnTheLowerGoalWeight = 7.2,
+            TopVoiceClosesOnTheThirdWeight = 52.4,
+            TopVoiceClosesOnTheFifthWeight = 7.1,
         };
         public static SonorityProfile Sonority { get; } = PalestrinaCorpusProfiles.Sonority with
         {
@@ -103,7 +117,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
             EntryFifthWeight = 112,
             EntryOtherIntervalWeight = 122,
             AnswerFirstNoteChangedShare = 0.2,
-            HeadRhythmWeights = new SubjectHeadRhythmWeights(
+            HeadRhythmWeights = new SoggettoHeadRhythmWeights(
                 SemibreveThreeMinims: 19, FourMinims: 28, SemibreveTwoMinimsSemibreve: 4, TwoSemibrevesTwoMinims: 1,
                 FourSemibreves: 0, TwoMinimsSemibreveMinim: 1, ThreeSemibrevesMinim: 0, TwoMinimsTwoSemibreves: 0,
                 DottedMinimCrotchetTwoMinims: 16, DottedMinimThreeCrotchets: 16, MinimDottedMinimCrotchetMinim: 10,
@@ -111,7 +125,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 ThreeMinimsDottedMinim: 0, SemibreveMinimSemibreveMinim: 0, SemibreveTwoMinimsDottedMinim: 0,
                 SemibreveMinimDottedMinimCrotchet: 0, SemibreveMinimTwoSemibreves: 0, DottedSemibreveThreeMinims: 0),
             // C205 is Palestrina's: not counted in Lassus yet.
-            HeadRhythmWeightsFromBarMiddle = SubjectHeadRhythmWeights.None with { },
+            HeadRhythmWeightsFromBarMiddle = SoggettoHeadRhythmWeights.None with { },
             VoicesStatingWeights = new WeightsByVoices(
                 ThreeVoices: new[] { 10, 8 },
                 FourVoices: new[] { 20, 6, 7 },
@@ -124,15 +138,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 SixVoices: new[] { 48, 9, 17, 5, 16, 3, 3, 7, 3, 2, 3, 2, 1, 1, 1, 0, 0, 0, 0, 1, 2, 0, 0, 0 }),
             // How the statements are planned and kept (C203). 41% of his four-voice phrases begin in
             // imitation; the program's before, without the paired opening, 4 to 5 in 100, now 39.
-            SubjectNotes = 5,
-            SubjectNotesKeptClear = true,
+            SoggettoNotes = 5,
+            SoggettoNotesKeptClear = true,
             // His rate of imitation is reached without it (C203 first amendment).
             StatementsMovedToAnotherPitch = false,
             StatementsAfterARestShare = 0,
             StatementsRunPastTheCadence = true,
             RoomForASecondStatement = true,
-            // His points have 3.6 entries; a section with its own subject has room for two.
-            SubjectCarriedOnShare = 0.2,
+            // His points have 3.6 entries; a section with its own soggetto has room for two.
+            SoggettoCarriedOnShare = 0.2,
             // 64% of his phrases begin at the middle of a bar; the program's before 22%, now 62%.
             PointEntersAtBarMiddleShare = 0.75,
             // C201: the opening in two pairs, 0.39 of the four-voice works Pfisterer counted.

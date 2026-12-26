@@ -25,7 +25,7 @@ namespace Zylafaun.Services.Composing
     /// until every caller supplies one.</param>
     /// <param name="GivenMelody">The melody given to the agent: under the Cantus firmus
     /// approach the chant that sounds as it stands; under Chant paraphrase the source of the
-    /// subjects. Null = commissioned from <paramref name="Commissioner"/>.</param>
+    /// soggetti. Null = commissioned from <paramref name="Commissioner"/>.</param>
     /// <param name="Commissioner">Supplies a chant in the requested mode when none is given —
     /// the test shape's chant generator. Null = a request with no melody fails.</param>
     /// <param name="CountsOverride">The composition system's free-voice count authority
@@ -78,7 +78,7 @@ namespace Zylafaun.Services.Composing
         // Ruling C168 (2026-12-04): the agent shape under the writing technique By length
         // pitch together. True = the given melody STANDS IN THE SCORE the agent is applied
         // over, so it sounds and every generated voice is judged against it, whatever the
-        // agent's Subject source and the style value "Chant sounds under note by note" say
+        // agent's Soggetto source and the style value "Chant sounds under note by note" say
         // (the notes standing in a span stay and are heard, C126 third amendment); the
         // request's standing material is the notes on the span's other staves, heard the
         // same way. False = the Audit's shape.

@@ -79,6 +79,25 @@ public class QuaverWritingTests
         Assert.Equal(3, Written(Only(two: 1, dissonant: 1), line, held).Count);
     }
 
+    /// <summary>Ruling C204 twelfth amendment: while another voice holds a note outside the mode for a crotchet or
+    /// longer no quavers are written.</summary>
+    [Fact]
+    public void OverANoteOutsideTheMode_NoQuaversAreWritten()
+    {
+        var third = new[] { Note(0, Crotchet, C4), Note(Crotchet, Minim, E4) };
+        var fourth = new[] { Note(0, Crotchet, C4), Note(Crotchet, Minim, F4) };   // sung as two quavers on C
+        const int F3 = 53, A3 = 57, ASharp3 = 58;
+        foreach (var (line, shares) in new[] { (third, Only(two: 1)), (fourth, Only(repeated: 1)) })
+        {
+            Assert.Equal(3, Written(shares, line, new[] { Note(0, Semibreve, A3) }).Count);
+            Assert.Equal(2, Written(shares, line, new[] { Note(0, Semibreve, ASharp3) }).Count);
+            Assert.Equal(2, Written(shares, line, new[] { Note(0, Crotchet, ASharp3), Note(Crotchet, Minim, A3) }).Count);
+            // One that begins with the second note, and one shorter than a crotchet, are no hindrance.
+            Assert.Equal(3, Written(shares, line, new[] { Note(0, Crotchet, A3), Note(Crotchet, Minim, ASharp3) }).Count);
+            Assert.Equal(3, Written(shares, line, new[] { Note(0, Quaver, ASharp3), Note(Quaver, Quaver, F3) }).Count);
+        }
+    }
+
     [Fact]
     public void FifthsInOneDirectionWithAnotherVoice_AreRefused()
     {

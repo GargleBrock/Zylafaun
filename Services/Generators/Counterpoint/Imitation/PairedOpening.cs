@@ -50,7 +50,7 @@ public static class PairedOpening
     /// <param name="Upper">The upper pair's voices (slots), the one that begins first.</param>
     /// <param name="Lower">The lower pair's, in the same order.</param>
     /// <param name="CloseTone">The tone both cadences stand on, in the plan line's own octave.</param>
-    /// <param name="Line">The plan's line under the opening: the subject's tones, one a bar, the final, the close.</param>
+    /// <param name="Line">The plan's line under the opening: the soggetto's tones, one a bar, the final, the close.</param>
     /// <param name="Kept">The whole opening as music already composed.</param>
     /// <param name="Cadence">The lower pair's cadence, for the plans that read the section before.</param>
     /// <param name="Entries">The four entries, for the same and for the piece's record.</param>
@@ -97,7 +97,7 @@ public static class PairedOpening
     // measured that open so by the book, nine and ten nearer the Offertories' mean.
     private static readonly (int Bars, double Weight)[] DuoLengths = { (7, 0.7), (8, 1.0), (9, 0.6) };
 
-    // The subject's head as his openings begin it, in quarter notes: the first voice's lengths in the 36 pieces measured
+    // The soggetto's head as his openings begin it, in quarter notes: the first voice's lengths in the 36 pieces measured
     // that begin with one voice alone (6 2 2 2 and 6 2 4 2 the commonest, then 3 1 1 1 and 4 2 2 2), each with its count.
     private static readonly (int[] Quarters, double Count)[] Heads =
     {
@@ -133,20 +133,20 @@ public static class PairedOpening
     public static bool DrawnFor(long seed, double share)
         => share > 0 && (share >= 1 || LineEndingClosePlanner.Roll(seed, 0, 0, 0x201) < share);
 
-    /// <summary>The opening for these four voices on this subject; null where no duo fits both pairs or none could be
+    /// <summary>The opening for these four voices on this soggetto; null where no duo fits both pairs or none could be
     /// written.</summary>
-    /// <param name="subject">The subject's tones: the first notes of the plan's line.</param>
+    /// <param name="soggetto">The soggetto's tones: the first notes of the plan's line.</param>
     /// <param name="sectionClose">The tone the plan's first section closes on.</param>
     /// <param name="voices">The piece's four voices, in the search's order.</param>
     /// <param name="write">The search: writes what it is asked for, or gives null where it cannot.</param>
     public static Written? Write(
-        IReadOnlyList<int> subject, int sectionClose, IReadOnlyList<FreeVoiceSlotSpec> voices, ModeContext mode,
+        IReadOnlyList<int> soggetto, int sectionClose, IReadOnlyList<FreeVoiceSlotSpec> voices, ModeContext mode,
         long seed, Func<WritingTask, JointVoiceSearchSuccess?> write)
     {
-        if (voices.Count != 4 || voices.Any(v => v.Species != SpeciesLevel.Florid) || subject.Count < 3
+        if (voices.Count != 4 || voices.Any(v => v.Species != SpeciesLevel.Florid) || soggetto.Count < 3
             || mode.PitchClasses.IsDefaultOrEmpty) return null;
-        // A mode that holds one letter in two forms (B flat beside B) has no steps to carry a subject along on: the
-        // subject is carried on the seven tones with the one form or with the other.
+        // A mode that holds one letter in two forms (B flat beside B) has no steps to carry a soggetto along on: the
+        // soggetto is carried on the seven tones with the one form or with the other.
         var scales = new List<int[]> { mode.PitchClasses.Select(Mod12).Distinct().OrderBy(x => x).ToArray() };
         if (!mode.InflectionPairLows.IsDefaultOrEmpty)
             foreach (int lower in mode.InflectionPairLows.Select(Mod12))
@@ -169,9 +169,9 @@ public static class PairedOpening
         if (high.Window.Highest - high.Window.Lowest < 7 || low.Window.Highest - low.Window.Lowest < 7) return null;
         var duo = new[] { high, low };
 
-        // The whole head of the subject; where no two voices can state it against each other, its first three tones.
-        var plans = Plans(subject, sectionClose, duo, mode, scales, seed);
-        if (plans.Count == 0 && subject.Count > 3) plans = Plans(subject.Take(3).ToList(), sectionClose, duo, mode, scales, seed);
+        // The whole head of the soggetto; where no two voices can state it against each other, its first three tones.
+        var plans = Plans(soggetto, sectionClose, duo, mode, scales, seed);
+        if (plans.Count == 0 && soggetto.Count > 3) plans = Plans(soggetto.Take(3).ToList(), sectionClose, duo, mode, scales, seed);
         // The liveliest of a few written duos that the upper pair can go on from over its copy; then the next few.
         int next = 0, last = Math.Min(plans.Count, DuosTried);
         while (next < last)
@@ -216,28 +216,28 @@ public static class PairedOpening
     private sealed record Plan(int Bars, int Leader, int EntryBars, int Interval, int CloseTone,
         IReadOnlyList<VoiceEvent> Line, CadencePlanEntry Cadence, ImitationPlanEntry Entries, double Fitness);
 
-    /// <summary>The duos that can be planned on the subject, the fittest first: which voice begins, on which tone, how
+    /// <summary>The duos that can be planned on the soggetto, the fittest first: which voice begins, on which tone, how
     /// far after it and how far from it the other answers, in which rhythm, how long the duo is and where it closes.</summary>
     private static List<Plan> Plans(
-        IReadOnlyList<int> subject, int sectionClose, FreeVoiceSlotSpec[] duo, ModeContext mode, IReadOnlyList<int[]> scales, long seed)
+        IReadOnlyList<int> soggetto, int sectionClose, FreeVoiceSlotSpec[] duo, ModeContext mode, IReadOnlyList<int[]> scales, long seed)
     {
         double Chance(int a, int b, int c) => LineEndingClosePlanner.Roll(seed, a, b, 0x20100 + c);
         bool twice = Chance(0, 0, 99) < FirstToneTwiceShare;
         var found = new List<(Plan Plan, int Head)>();
         foreach (var (bars, lengthWeight) in DuoLengths)
-        foreach (var scale in scales.Where(s => subject.All(p => Array.IndexOf(s, Mod12(p)) >= 0)))
+        foreach (var scale in scales.Where(s => soggetto.All(p => Array.IndexOf(s, Mod12(p)) >= 0)))
         for (int head = 0; head < Heads.Length; head++)
         foreach (int leader in new[] { 0, 1 })
-        foreach (int from in FirstTones(subject[0], duo[leader].Window, scale))
+        foreach (int from in FirstTones(soggetto[0], duo[leader].Window, scale))
         {
-            if (Statement(subject, from, duo[leader].Window, leader, Heads[head].Quarters, twice, scale, bars, 0, null) is not { } first) continue;
+            if (Statement(soggetto, from, duo[leader].Window, leader, Heads[head].Quarters, twice, scale, bars, 0, null) is not { } first) continue;
             foreach (int entryBars in new[] { 1, 2 })
             foreach (int degrees in leader == 0 ? new[] { -4, -3 } : new[] { 4, 3 })
             {
                 int answer = ImitationPlanner.PitchOfDegree(ImitationPlanner.DegreeOf(from, scale) + degrees, scale);
                 int interval = answer - from;
                 if (Math.Abs(interval) != (Math.Abs(degrees) == 4 ? 7 : 5)) continue;
-                if (Statement(subject, answer, duo[1 - leader].Window, 1 - leader, Heads[head].Quarters, twice, scale, bars, entryBars, first.Sung)
+                if (Statement(soggetto, answer, duo[1 - leader].Window, 1 - leader, Heads[head].Quarters, twice, scale, bars, entryBars, first.Sung)
                     is not { } second) continue;
                 foreach (int closeClass in scale)
                 {
@@ -250,7 +250,7 @@ public static class PairedOpening
                         double fitness =
                             (Math.Abs(interval) == 7 ? 1.6 : 0.8)
                             + (leader == 0 ? 1.2 : 0)
-                            + (Mod12(from - subject[0]) == 0 ? 0.6 : 0)
+                            + (Mod12(from - soggetto[0]) == 0 ? 0.6 : 0)
                             + (closeClass == Mod12(sectionClose) ? 2.0 : over == 0 ? 1.4 : over == 7 ? 1.0 : 0)
                             + (upperRises ? 0.6 : 0)
                             // Of his 14 pieces that one voice begins alone, 7 let the second enter a bar later and 1 two bars.
@@ -260,7 +260,7 @@ public static class PairedOpening
                             + 2.5 * Chance(found.Count, bars, leader * 8 + entryBars);
                         int close = NearestOf(closeClass, sectionClose);
                         found.Add((new Plan(bars, leader, entryBars, interval, close,
-                            LineOf(subject, mode.Finalis, close, bars), cadence,
+                            LineOf(soggetto, mode.Finalis, close, bars), cadence,
                             new ImitationPlanEntry(0, 0, new[] { first.Entry, second.Entry }), fitness), head));
                     }
                 }
@@ -280,20 +280,20 @@ public static class PairedOpening
         return ordered;
     }
 
-    /// <summary>The plan's line under so many bars: the subject's tones one to a bar, then the final, then the close.</summary>
-    private static List<VoiceEvent> LineOf(IReadOnlyList<int> subject, int final, int close, int bars)
+    /// <summary>The plan's line under so many bars: the soggetto's tones one to a bar, then the final, then the close.</summary>
+    private static List<VoiceEvent> LineOf(IReadOnlyList<int> soggetto, int final, int close, int bars)
     {
-        int tones = Math.Min(subject.Count, bars - 1);
+        int tones = Math.Min(soggetto.Count, bars - 1);
         return Enumerable.Range(0, bars).Select(b => new VoiceEvent(b * Semibreve, Semibreve,
-            b == bars - 1 ? close : b < tones ? subject[b] : final)).ToList();
+            b == bars - 1 ? close : b < tones ? soggetto[b] : final)).ToList();
     }
 
-    /// <summary>The tones the first voice may begin on: the subject's own first tone, or the one a fifth over or under
+    /// <summary>The tones the first voice may begin on: the soggetto's own first tone, or the one a fifth over or under
     /// it, in every octave of the voice's range.</summary>
-    private static IEnumerable<int> FirstTones(int subjectFirst, Ambitus range, int[] scale)
+    private static IEnumerable<int> FirstTones(int soggettoFirst, Ambitus range, int[] scale)
     {
         for (int p = range.Lowest; p <= range.Highest; p++)
-            if (Array.IndexOf(scale, Mod12(p)) >= 0 && Mod12(p - subjectFirst) is 0 or 5 or 7) yield return p;
+            if (Array.IndexOf(scale, Mod12(p)) >= 0 && Mod12(p - soggettoFirst) is 0 or 5 or 7) yield return p;
     }
 
     /// <summary>One tone of a statement: where it begins from the duo's start and how long it is, in quarter notes.</summary>
@@ -301,15 +301,15 @@ public static class PairedOpening
 
     private sealed record Stated(ImitationEntry Entry, IReadOnlyList<Tone> Sung);
 
-    /// <summary>One statement of the subject's head from this tone, entering after so many bars; null where a tone lies
+    /// <summary>One statement of the soggetto's head from this tone, entering after so many bars; null where a tone lies
     /// outside the voice's range, where a move is one the style does not make, where the head's rhythm fills no bars the
     /// search can write, where it reaches into the cadence, or where a tone clashes with what the other voice states.</summary>
     private static Stated? Statement(
-        IReadOnlyList<int> subject, int from, Ambitus range, int slot, int[] head, bool firstToneTwice, int[] scale,
+        IReadOnlyList<int> soggetto, int from, Ambitus range, int slot, int[] head, bool firstToneTwice, int[] scale,
         int bars, int entryBar, IReadOnlyList<Tone>? against)
     {
-        int by = ImitationPlanner.DegreeOf(from, scale) - ImitationPlanner.DegreeOf(subject[0], scale);
-        var pitches = subject.Select(p => ImitationPlanner.PitchOfDegree(ImitationPlanner.DegreeOf(p, scale) + by, scale)).ToList();
+        int by = ImitationPlanner.DegreeOf(from, scale) - ImitationPlanner.DegreeOf(soggetto[0], scale);
+        var pitches = soggetto.Select(p => ImitationPlanner.PitchOfDegree(ImitationPlanner.DegreeOf(p, scale) + by, scale)).ToList();
         if (pitches.Min() < range.Lowest || pitches.Max() > range.Highest) return null;
         if (firstToneTwice) pitches.Insert(0, pitches[0]);
         for (int i = 1; i < pitches.Count; i++)
@@ -442,7 +442,7 @@ public static class PairedOpening
     }
 
     /// <summary>What is wanting in a written duo; null where it stands as planned: both voices to the last bar's end on the
-    /// cadence's tones, the suspension with its resolution, the second voice in its bar, the subject's head in both, and no
+    /// cadence's tones, the suspension with its resolution, the second voice in its bar, the soggetto's head in both, and no
     /// dissonance that both strike together (a fourth is one where two voices sing alone).</summary>
     private static string? WhyNot(JointVoiceSearchSuccess duo, Plan plan)
     {
@@ -501,10 +501,10 @@ public static class PairedOpening
         IReadOnlyList<FreeVoiceSlotSpec> voices, long seed, Func<WritingTask, JointVoiceSearchSuccess?> write)
     {
         int duo = plan.Bars, later = duo - 1, bars = duo + later;
-        var subject = plan.Line.Take(duo - 1).Select(e => e.Pitch).ToList();
+        var soggetto = plan.Line.Take(duo - 1).Select(e => e.Pitch).ToList();
         int final = plan.Line[^2].Pitch;
         var line = Enumerable.Range(0, bars).Select(b => new VoiceEvent(b * Semibreve, Semibreve,
-            b == bars - 1 ? plan.CloseTone : b < subject.Count ? subject[b] : final)).ToList();
+            b == bars - 1 ? plan.CloseTone : b < soggetto.Count ? soggetto[b] : final)).ToList();
         var lower = new[] { Moved(high, later, -12, bars), Moved(low, later, -12, bars) };
         var duoStands = new KeptMusic(new[] { Moved(high, 0, 0, bars), Moved(low, 0, 0, bars) }, duo, duo * Semibreve);
         var upper = new[] { voices[order[0]], voices[order[1]] };

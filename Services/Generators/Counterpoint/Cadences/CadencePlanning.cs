@@ -145,7 +145,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
     /// the given note this tone was derived from (−1 = derived from no given
     /// note), from which emission reads the frozen-source index and the
     /// Identical/Transposed relation; <paramref name="StatementTone"/> marks a
-    /// subject-statement member (breath and body tones), which carries the
+    /// soggetto-statement member (breath and body tones), which carries the
     /// phrase soggetto's figure tag — an interior adherence pin (C24) carries
     /// provenance but no figure.</para>
     /// <para><paramref name="ClosingTone"/> (his ruling 2026-08-21) marks the
@@ -432,6 +432,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             if (!options.PlanCadences || cf.Count == 0 || freeSlots.Count == 0)
                 return Array.Empty<CadencePlanEntry>();
 
+            // Ruling C206: a style that hands in no cadence values keeps the top voice's closes.
+            double onItsHighestNoteShare = style?.TopVoiceClosesOnItsHighestNoteShare ?? 1.0;
             style ??= PalestrinaCorpusProfiles.Cadence;
             int lowestNote = lowestNoteOfTheStyle ?? PalestrinaCorpusProfiles.VoiceRanges.LowestNote;
             int phraseCount = Math.Max(1, phrases.Count);
@@ -732,6 +734,37 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         ? "major third first: no voice's range holds the third"
                         : $"major third first: slot {thirdSlot}, place {byCenter.IndexOf(thirdSlot)} from the top");
                 }
+                // Ruling C206: where the goal stands on the highest note of the top voice's
+                // range, that voice closes there at the style's share only. Elsewhere it rises
+                // to the goal an octave lower, or the highest inner voice whose range holds
+                // the rising step takes it and the top voice completes the chord below its
+                // highest note. The draws are of the place. Where neither fits, as before.
+                int? risingTone = null;
+                bool topVoiceCompletes = false;
+                if (!cantusSounds && onItsHighestNoteShare < 1.0 && topCompleting is null
+                    && cantizansSlot == topSlot && freeSlots[topSlot].Above
+                    && freeSlots[topSlot].Window.Highest is var topsHighest
+                    && (RisingVoiceClose(freeSlots[topSlot], t) is int own ? ownRange ? own : -1 : t + 12) == topsHighest
+                    && LineEndingClosePlanner.Roll(seed, p, 0, 0x206) >= onItsHighestNoteShare)
+                {
+                    bool holdsTheLower = topsHighest - 14 >= freeSlots[topSlot].Window.Lowest;
+                    if (holdsTheLower && LineEndingClosePlanner.Roll(seed, p, 1, 0x206) < style.TopVoiceRisesToTheLowerOctaveShare)
+                        risingTone = topsHighest - 12;
+                    else
+                        foreach (int s in byCenter)
+                        {
+                            if (s == topSlot || s == bottomSlot || s == thirdSlot || !freeSlots[s].Above) continue;
+                            for (int tone = Math.Min(freeSlots[s].Window.Highest, topsHighest - 1); tone >= freeSlots[s].Window.Lowest + 2; tone--)
+                                if (((tone - t) % 12 + 12) % 12 == 0) { risingTone = tone; break; }
+                            if (risingTone is null) continue;
+                            cantizansSlot = s;
+                            topVoiceCompletes = true;
+                            closesTaken.Add(risingTone.Value);
+                            break;
+                        }
+                    if (risingTone is null && holdsTheLower) risingTone = topsHighest - 12;
+                    ProbeTopVoiceYields?.Invoke(risingTone is null ? "no other voice" : topVoiceCompletes ? "an inner voice rises" : "an octave lower");
+                }
                 // C200 first amendment (Lassus's; 0 as shipped): where the lowest voice
                 // leaps in from the fifth, the voice that steps down onto the goal under the
                 // held tone is one between it and the rising voice, the lowest of them first
@@ -799,7 +832,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         : slot == topSlot && topCompleting is not null
                             ? topCompleting
                         : slot == cantizansSlot && spec.Above && plagal
-                            ? PlanHeldFinal(spec, slot, t, penult, last, florid)
+                            ? PlanHeldFinal(spec, slot, t, penult, last, florid, risingTone)
                         : slot == cantizansSlot && spec.Above
                             ? PlanCantizans(spec, slot, t, chantPenult, phrygian,
                                 cf, antepenult, penult, last,
@@ -812,7 +845,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                                 // on by the semitone from above (D sharp to E).
                                 wholeToneBelow: !JointVoiceSearch.LineRefusalRules.ProbeRaisedToneToASemitoneCloseAllowed
                                     && mode.TakesNoRaisedLeadingTone(t),
-                                closeInItsOwnRange: ownRange ? RisingVoiceClose(spec, t) : null)
+                                closeInItsOwnRange: risingTone ?? (ownRange ? RisingVoiceClose(spec, t) : null))
                             : cantusSounds
                                 ? PlanAltizans(spec, slot, t, penult, last, florid)
                                 : PlanCompletingVoice(style, spec, slot, t, last, florid, mode, closeDraw, closesTaken,
@@ -823,7 +856,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                                     lowestApproach: bassApproach,
                                     thirdApproachAt: thirdApproach is not null ? penult : -1,
                                     thirdApproach: thirdApproach, approachDraw: bassWayDraw,
-                                    finalIsTaken: innerStep is not null, thirdFirst: thirdBesideIt);
+                                    finalIsTaken: innerStep is not null, thirdFirst: thirdBesideIt,
+                                    topVoiceBelow: topVoiceCompletes && slot == topSlot ? spec.Window.Highest : null);
                     if (plan is not null)
                     {
                         if (pieceEndRule && p == phraseCount - 1 && plan.Role == CadenceRole.Altizans
@@ -1107,9 +1141,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// closes, and cost a stored agent a piece where its top voice could not
         /// reach it there. A completing plan: no suspension, no ficta.</summary>
         private static CadenceVoicePlan? PlanHeldFinal(
-            FreeVoiceSlotSpec spec, int slot, int t, int penult, int last, bool florid)
+            FreeVoiceSlotSpec spec, int slot, int t, int penult, int last, bool florid, int? closeInItsOwnRange = null)
         {
-            int close = t + 12;
+            int close = closeInItsOwnRange ?? t + 12;
             if (close > spec.Window.Highest || close < spec.Window.Lowest) return null;
             return new CadenceVoicePlan(slot, CadenceRole.Altizans, CadenceDevice.None,
                 florid
@@ -1372,6 +1406,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             (-1, Math.Max(0, style.InnerVoiceClosesOnTheThirdWeight)),
         };
 
+        /// <summary>Ruling C206: the same for the top voice where it does not close on its
+        /// highest note, with the style's weights for it.</summary>
+        private static (int Semitones, double Weight)[] TopVoiceBelowItsHighestNote(CadenceProfile style) => new[]
+        {
+            (0, Math.Max(0, style.TopVoiceClosesOnTheLowerGoalWeight)),
+            (7, Math.Max(0, style.TopVoiceClosesOnTheFifthWeight)),
+            (-1, Math.Max(0, style.TopVoiceClosesOnTheThirdWeight)),
+        };
+
         /// <summary>The completing voice where the chant does not sound
         /// (ruling C97, 2026-10-30): its closing tone is drawn from
         /// Palestrina's internal voices' closes — the cadence's final in some
@@ -1385,7 +1428,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             ModeContext mode, Random draw, HashSet<int> taken, int pieceEndThird = 0,
             int thirdFromTheFourthAt = -1, int? lowestApproach = null,
             int thirdApproachAt = -1, ThirdApproachShares? thirdApproach = null, Random? approachDraw = null,
-            bool finalIsTaken = false, bool thirdFirst = false)
+            bool finalIsTaken = false, bool thirdFirst = false, int? topVoiceBelow = null)
         {
             int finalPc = ((t % 12) + 12) % 12;
             // Ruling C143 (2026-11-19), at the piece's end only (pieceEndThird 1 or
@@ -1395,7 +1438,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             bool raisedThird = pieceEndThird != 0;
             int third = raisedThird || mode.IsInMode(t + 4) ? 4 : 3;
             // The classes in a drawn order: weighted, without replacement.
-            var pool = CompletingCloseShares(style)
+            var pool = (topVoiceBelow is null ? CompletingCloseShares(style) : TopVoiceBelowItsHighestNote(style))
                 .Select(c => (Semitones: c.Semitones < 0 ? third : c.Semitones, c.Weight)).ToList();
             var order = new List<int>(pool.Count);
             while (pool.Count > 0)
@@ -1420,7 +1463,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             {
                 int pc = (finalPc + semitones) % 12;
                 int? close = null;
-                for (int pitch = spec.Window.Lowest; pitch <= spec.Window.Highest; pitch++)
+                for (int pitch = spec.Window.Lowest; pitch <= (topVoiceBelow - 1 ?? spec.Window.Highest); pitch++)
                 {
                     if (((pitch % 12) + 12) % 12 != pc || taken.Contains(pitch)
                         || (!mode.IsInMode(pitch) && !(raisedThird && semitones == 4))) continue;
@@ -1549,6 +1592,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// the twelfth 2.3; the sixths, the unison and the double octave left
         /// out. Probe-only until measured; off = the cantizans always.</summary>
         internal static bool ProbeTopVoiceCloseDraw;
+        /// <summary>Test tap (ruling C206), normally null: told what became of each cadence at
+        /// which the top voice was not to close on its highest note.</summary>
+        [ThreadStatic] internal static Action<string>? ProbeTopVoiceYields;
         /// <summary>Test switch (ruling C143): stands in place of the share the composer
         /// hands in (<c>CadenceProfile.LastSonorityMajorThirdShare</c>) — the share of
         /// pieces whose last sonority is planned with a major third (one completing
@@ -1703,7 +1749,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// minim (the suspension is staged, or the penultimate given note is a semibreve
         /// from the bar's start or a minim from the bar's middle); every free voice below
         /// the chant has a part in the plan; and a florid voice above the chant, not the
-        /// cantizans and not stating a subject there, holds the fourth degree in its
+        /// cantizans and not stating a soggetto there, holds the fourth degree in its
         /// range.</para>
         /// <para>Deterministic: one stream a phrase from <paramref name="seed"/>. Returns
         /// <paramref name="plans"/> itself when nothing changes.</para></summary>
@@ -1794,7 +1840,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             {
                 var spec = freeSlots[s];
                 if (!spec.Above || s == cantizans.Slot || spec.Species != SpeciesLevel.Florid) continue;
-                if (busySlots is not null && busySlots.Contains(s)) continue;         // it states a subject there
+                if (busySlots is not null && busySlots.Contains(s)) continue;         // it states a soggetto there
                 foreach (int tone in new[] { t + 5, t + 17, t + 29 })
                     if (tone >= spec.Window.Lowest && tone <= spec.Window.Highest && mode.IsInMode(tone))
                     { partnerSlot = s; partner = tone; break; }

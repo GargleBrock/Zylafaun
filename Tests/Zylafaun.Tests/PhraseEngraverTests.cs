@@ -11,7 +11,7 @@ using Zylafaun.Services.Notation;
 namespace Zylafaun.Tests;
 
 /// <summary>
-/// D508 eleventh amendment (2026-12-25): the phrase of the Cantus a section's subject was taken
+/// D508 eleventh amendment (2026-12-25): the phrase of the Cantus a section's soggetto was taken
 /// from, as one line of staff notation. Set PHRASE_ENGRAVER_OUT to a folder to get the pictures.
 /// </summary>
 public class PhraseEngraverTests
@@ -20,9 +20,9 @@ public class PhraseEngraverTests
 
     /// <summary>A phrase from its first note's place, in crotchets, and its (length, pitch) notes;
     /// a pitch of 0 is a rest.</summary>
-    private static SubjectPhraseRecord Phrase(int fromCrotchet, int subjectFirst, int subjectCount, params (int Length, int Pitch)[] notes)
+    private static SoggettoPhraseRecord Phrase(int fromCrotchet, int soggettoFirst, int soggettoCount, params (int Length, int Pitch)[] notes)
     {
-        var record = new SubjectPhraseRecord { Phrase = 1, LastPhrase = 1, SubjectFirstNote = subjectFirst, SubjectNoteCount = subjectCount };
+        var record = new SoggettoPhraseRecord { Phrase = 1, LastPhrase = 1, SoggettoFirstNote = soggettoFirst, SoggettoNoteCount = soggettoCount };
         ulong at = (ulong)fromCrotchet * Q;
         foreach (var (length, pitch) in notes)
         {
@@ -62,7 +62,7 @@ public class PhraseEngraverTests
     }
 
     [Fact]
-    public void The_notes_are_the_phrases_own_and_only_the_subject_is_coloured()
+    public void The_notes_are_the_phrases_own_and_only_the_soggetto_is_coloured()
     {
         var (score, written) = PhraseEngraver.Build(Phrase(0, 2, 3, Short), Aeolian);
         var notes = score.Tracks[0].Staves[0].Bars.SelectMany(b => b.Voices[0].Beats).SelectMany(b => b.Notes).ToList();
@@ -85,7 +85,7 @@ public class PhraseEngraverTests
     }
 
     [Fact]
-    public void The_picture_fills_the_room_it_is_given_with_the_subject_in_blue()
+    public void The_picture_fills_the_room_it_is_given_with_the_soggetto_in_blue()
     {
         foreach (var (name, phrase) in new[]
                  {
@@ -104,14 +104,14 @@ public class PhraseEngraverTests
                 Assert.InRange(picture.PixelHeight, 1, height * 1.03);
                 Assert.True(picture.PixelWidth > width * 0.95 || picture.PixelHeight > height * 0.95,
                     $"{name}: {picture.PixelWidth} by {picture.PixelHeight} in {width} by {height}");
-                Assert.True(BluePixels(picture) > 20, $"{name}: the subject is not blue");
+                Assert.True(BluePixels(picture) > 20, $"{name}: the soggetto is not blue");
             }
-        Assert.Null(PhraseEngraver.Engrave(new SubjectPhraseRecord(), Aeolian, 100, 100));
+        Assert.Null(PhraseEngraver.Engrave(new SoggettoPhraseRecord(), Aeolian, 100, 100));
     }
 
     /// <summary>D508 thirteenth amendment: every note's place in the picture, one for each written
-    /// part, left to right, none over another, and each with the note's ink in it: the subject's blue
-    /// stands in the subject's places and nowhere else.</summary>
+    /// part, left to right, none over another, and each with the note's ink in it: the soggetto's blue
+    /// stands in the soggetto's places and nowhere else.</summary>
     [Fact]
     public void Each_notes_place_in_the_picture_is_told()
     {
@@ -124,7 +124,7 @@ public class PhraseEngraverTests
                 Assert.All(places, p => Assert.True(p.Left >= -1 && p.Right <= picture.PixelWidth + 1 && p.Right - p.Left > 3, $"{name}: {p} in {picture.PixelWidth}"));
                 Assert.All(places.Zip(places.Skip(1)), p => Assert.True(p.Second.Left > p.First.Left && p.Second.Left > p.First.Right - 2, $"{name}: {p.First} then {p.Second}"));
 
-                var blue = notes.Skip(phrase.SubjectFirstNote - 1).Take(phrase.SubjectNoteCount).SelectMany(n => n).ToList();
+                var blue = notes.Skip(phrase.SoggettoFirstNote - 1).Take(phrase.SoggettoNoteCount).SelectMany(n => n).ToList();
                 var columns = BlueColumns(picture);
                 Assert.All(blue, p => Assert.Contains(columns, x => x >= p.Left - 1 && x <= p.Right + 1));
                 Assert.All(places.Except(blue), p => Assert.DoesNotContain(columns, x => x >= p.Left + 1 && x <= p.Right - 1));

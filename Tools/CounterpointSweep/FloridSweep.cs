@@ -96,7 +96,7 @@ internal static class FloridSweep
         foreach (var b in Budgets)
             tallies[(c.Name, b.Name)] = new Tally();
 
-        var chooser = new StyleFloridShapeChooser("Late Renaissance polyphony");
+        var chooser = new StyleFloridShapeChooser("Palestrina");
 
         foreach (var (name, events) in cantuses)
         foreach (long seed in seeds)

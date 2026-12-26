@@ -335,8 +335,8 @@ namespace Zylafaun.Services.Composing
                 // with it, so the drone keeps its distance below the chant.
                 if (!ProbeCantusFirmusOctaveOff
                     && realization is not null
-                    && Generators.Counterpoint.CounterpointPlanSettings.Current.SubjectSource
-                        == Generators.Counterpoint.SubjectSourceApproach.CantusFirmus
+                    && Generators.Counterpoint.CounterpointPlanSettings.Current.SoggettoSource
+                        == Generators.Counterpoint.SoggettoSourceApproach.CantusFirmus
                     && cfEvents.Count > 0)
                 {
                     int firstBelowSlot = dronePlan is not null ? 2 : 1;
@@ -433,7 +433,7 @@ namespace Zylafaun.Services.Composing
                 // the requested number of voices, the cantus among them, in
                 // either mode (voices rest and re-enter as musically
                 // appropriate; the C21 silent-scaffold output returns in no
-                // mode). The Subject source (C73) says how the cantus voice's
+                // mode). The Soggetto source (C73) says how the cantus voice's
                 // line is composed:
                 // - Cantus firmus: the chant sounds as it stands; where the
                 //   search fails to progress, a change to a single chant tone
@@ -442,7 +442,7 @@ namespace Zylafaun.Services.Composing
                 // - every other approach (Chant paraphrase is the one built):
                 //   the free-fabric mode — the chant enters the engine as the
                 //   silent scaffold (it still carries the rhythm grid, the
-                //   phrases, the finals and the subjects) and a COMPOSED
+                //   phrases, the finals and the soggetti) and a COMPOSED
                 //   florid voice anchored on the chant's register occupies
                 //   the cantus channel, an ordinary free voice.
                 // C125 (2026-11-09) retired the C24 adherence scale's middle
@@ -453,8 +453,8 @@ namespace Zylafaun.Services.Composing
                 bool floridTexture = realization is not null
                     && freeSlots.Any(s => s.Species == SpeciesLevel.Florid);
                 bool chantAsGiven = floridTexture
-                    && Generators.Counterpoint.CounterpointPlanSettings.Current.SubjectSource
-                        == Generators.Counterpoint.SubjectSourceApproach.CantusFirmus;
+                    && Generators.Counterpoint.CounterpointPlanSettings.Current.SoggettoSource
+                        == Generators.Counterpoint.SoggettoSourceApproach.CantusFirmus;
                 bool composedCantus = floridTexture && !chantAsGiven;
                 // Ruling C159 (2026-11-29, an experiment, off as shipped): under the writing
                 // technique Note by note with the style value "Chant sounds under note by note"
@@ -499,9 +499,9 @@ namespace Zylafaun.Services.Composing
                 // Ruling C109: the form's grouping of phrases into points.
                 Generators.Counterpoint.Imitation.ImitationPointLayout? pointLayout = null;
                 // D508 eleventh amendment: the Cantus before the plan's line takes its place, for
-                // the tree: each section records the phrase its subject was taken from.
+                // the tree: each section records the phrase its soggetto was taken from.
                 // (C164: a Cantus heard at a fraction of its lengths has its rests at that fraction.)
-                var subjectSource = new SubjectSourceLine(cfEvents,
+                var soggettoSource = new SoggettoSourceLine(cfEvents,
                     (long)ChrononTime.CHRONONS_PER_QUARTER_NOTE / ByLengthPitchTogetherWriting.WrittenVoicesLengthenedBy,
                     ChantLedPlanBuilder.SecondPartFrom);
                 if (composedCantus)
@@ -522,7 +522,7 @@ namespace Zylafaun.Services.Composing
                     // Ruling C109: the form draws each point's voices stating
                     // and a length to hold them, so it needs the texture's
                     // voice count — the free slots plus the cantus voice the
-                    // paraphrase adds below — and the subject's tone count.
+                    // paraphrase adds below — and the soggetto's tone count.
                     // Ruling C143: the style's cadence profile says how often the
                     // last point closes on the final (Palestrina's style: always).
                     // Ruling C156: and the shares of the cadence degrees each
@@ -534,12 +534,12 @@ namespace Zylafaun.Services.Composing
                             : Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault)
                         // Ruling C202: the points' lengths and the rest of the layout, the style's.
                         with { Form = formProfile, Imitation = imitationProfile };
-                    int subjectTones = Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SubjectToneCount;
+                    int soggettoTones = Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SoggettoToneCount;
                     Generators.Counterpoint.Form.FormPlan? PlanPoints(int count) =>
                         Generators.Counterpoint.Form.FormPlanner.Plan(
                             count, cfEvents, sourceVocabulary, mode, formOptions, baseSeed,
-                            // C159: a sounding melody states no subject, so it is not counted.
-                            voiceCount: freeSlots.Count + (soundingChant is null ? 1 : 0), subjectToneCount: subjectTones);
+                            // C159: a sounding melody states no soggetto, so it is not counted.
+                            voiceCount: freeSlots.Count + (soundingChant is null ? 1 : 0), soggettoToneCount: soggettoTones);
                     int pointCount = Generators.Counterpoint.CounterpointPlanSettings.Current.FormPointCount;
                     // C126 step 3 / C37.2: over a span of the score the form FITS its
                     // points to the span — the most points whose scaffold ends inside
@@ -963,7 +963,7 @@ namespace Zylafaun.Services.Composing
                 // scaffold's register and the C106 tags). Fewer than two eligible slots = no
                 // chains (a cross-voice technique needs two voices) — said
                 // in the Inspector, never silent. Given indices mirror the
-                // scaffold emitter's event arithmetic exactly (subject tones,
+                // scaffold emitter's event arithmetic exactly (soggetto tones,
                 // then whole-semibreve fillers, then one close per point).
                 List<Generators.Counterpoint.JointVoiceSearch.RunIntentSpec>? plannedRunIntents = null;
                 List<(int PointIndex, string VoiceName)>? plannedRunIntentInfo = null;
@@ -1102,8 +1102,8 @@ namespace Zylafaun.Services.Composing
                 bool runIntentRenegotiated = false;
                 bool runIntentsWithdrawn = false;
                 // Ruling C111 (2026-11-04): the cadences inside a point are
-                // fitted clear of the subject tones stated at their arrivals
-                // — moved to the nearest place where the subject sounds well
+                // fitted clear of the soggetto tones stated at their arrivals
+                // — moved to the nearest place where the soggetto sounds well
                 // with them, as far as the stretches allow — ONCE, before the
                 // search, against the first attempt's plans; the scaffold,
                 // its phrases and the form plan
@@ -1113,7 +1113,7 @@ namespace Zylafaun.Services.Composing
                 // check of the closes above need no revision.
                 bool clearInnerCadences = intentFormPlan is not null && pointLayout is not null
                     && (ProbeFormOptions ?? Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault)
-                        .ClearInnerCadencesOfSubject
+                        .ClearInnerCadencesOfSoggetto
                     && intentFormPlan.Points.Any(pt => pt.Spans is { Count: > 1 });
                 if (clearInnerCadences)
                 {
@@ -1144,7 +1144,7 @@ namespace Zylafaun.Services.Composing
                     if (fitted.Summary.Clashing > 0)
                         TraceLogger.LogInspectorEvent("FreeFabric",
                             $"C111 cadences inside points: {fitted.Summary.Interior}, "
-                            + $"{fitted.Summary.Clashing} clashing with a subject tone at the arrival — "
+                            + $"{fitted.Summary.Clashing} clashing with a soggetto tone at the arrival — "
                             + $"moved one semibreve {fitted.Summary.MovedOne}, two {fitted.Summary.MovedTwo}, "
                             + $"three or more {fitted.Summary.MovedThreeOrMore}; no place {fitted.Summary.Unmoved} "
                             + "(the clashing voice ends its statement before the arrival instead).");
@@ -1175,7 +1175,7 @@ namespace Zylafaun.Services.Composing
                     long firstSectionEnds = (long)phraseTuples[1].Start;
                     var firstSection = cfEvents.Where(e => e.StartChronons < firstSectionEnds).ToList();
                     int tones = Math.Min(firstSection.Count - 1,
-                        Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SubjectToneCount);
+                        Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SoggettoToneCount);
                     int duosAsked = 0, goingOnAsked = 0;
                     Generators.Counterpoint.Imitation.PairedOpening.ProbeTold = ProbePairedOpeningTold;
                     opening = firstSection.Count < 4 ? null : Generators.Counterpoint.Imitation.PairedOpening.Write(
@@ -1223,7 +1223,7 @@ namespace Zylafaun.Services.Composing
                             $"The piece was to open in two pairs, and none could be written ({duosAsked} duo(s) and {goingOnAsked} way(s) of going on over the lower pair tried); it opens as planned.");
                     ProbePairedOpening?.Invoke(opening);
                     ProbePairedOpeningTold?.Invoke(opening is { } o
-                        ? $"laid: duo {o.DuoBars} bars, entries {o.EntryBars} apart, interval {o.Interval}, close {o.CloseTone}, leader {freeSlots[o.Upper[0]].Name}" : $"none laid; subject {string.Join(" ", firstSection.Take(tones).Select(e => e.Pitch))}, close {firstSection[^1].Pitch}, ranges {string.Join(" ", freeSlots.Select(f => f.Window.Lowest + "-" + f.Window.Highest))}");
+                        ? $"laid: duo {o.DuoBars} bars, entries {o.EntryBars} apart, interval {o.Interval}, close {o.CloseTone}, leader {freeSlots[o.Upper[0]].Name}" : $"none laid; soggetto {string.Join(" ", firstSection.Take(tones).Select(e => e.Pitch))}, close {firstSection[^1].Pitch}, ranges {string.Join(" ", freeSlots.Select(f => f.Window.Lowest + "-" + f.Window.Highest))}");
                 }
                 IReadOnlyList<VoiceEvent> workingCf = cfEvents;
                 bool closesRetuned = false;
@@ -1423,7 +1423,7 @@ namespace Zylafaun.Services.Composing
                     }
                     // Rulings C20/C23: the points of imitation — the FLORID
                     // path only, like the cadence plans. The chant is the
-                    // subject source in both modes; the cantus voice's role
+                    // soggetto source in both modes; the cantus voice's role
                     // names the composed cantus slot.
                     var cantusRole = composedCantus && paraphraseSlotIndex >= 0
                         ? new Generators.Counterpoint.Imitation.CantusVoiceRole(paraphraseSlotIndex)
@@ -1435,7 +1435,7 @@ namespace Zylafaun.Services.Composing
                         && imitationProfile?.StatementsRunPastTheCadence == true
                         ? new Generators.Counterpoint.Imitation.ImitationPointLayout(
                             Enumerable.Range(0, phraseTuples.Count).ToList(), Array.Empty<int>(),
-                            Array.Empty<Generators.Counterpoint.Imitation.SubjectImitationDesign?>())
+                            Array.Empty<Generators.Counterpoint.Imitation.SoggettoImitationDesign?>())
                         : null;
                     var imitationPlans = realization is not null
                         ? Generators.Counterpoint.Imitation.ImitationPlanner.Plan(
@@ -1461,7 +1461,7 @@ namespace Zylafaun.Services.Composing
                     if (imitationPlans is { Count: > 0 } && blockOpenings is { Count: > 0 })
                         imitationPlans = imitationPlans.Where(pt => blockOpenings.All(o => o.Phrase != pt.Phrase)).ToList();
                     // Ruling C109: a cadence inside a point is made by the
-                    // voices free to make it — the voices stating the subject
+                    // voices free to make it — the voices stating the soggetto
                     // or resting before an entry there lose their roles.
                     IReadOnlyList<IReadOnlyCollection<int>>? singingThrough = null;
                     if ((pointLayout ?? ownLayout) is { } releaseLayout && cadencePlans is { Count: > 0 }
@@ -1474,12 +1474,12 @@ namespace Zylafaun.Services.Composing
                             TraceLogger.LogInspectorEvent("FreeFabric",
                                 $"C109 cadences inside points: {released.InteriorCadences} — "
                                 + $"{released.Untouched} made by every voice, {released.Thinned} by "
-                                + "fewer (the voices stating the subject or resting before an entry "
+                                + "fewer (the voices stating the soggetto or resting before an entry "
                                 + $"sing on), {released.Dropped} with no close (under two voices "
                                 + $"free); points whose last entry sings on past their close: "
                                 + $"{released.PointEndsCrossed}.");
                         // Probe (2026-11-04, how far a cadence inside a point
-                        // must move to clear the subject): the first attempt's
+                        // must move to clear the soggetto): the first attempt's
                         // form plan, and a way to plan the cadences, the
                         // entries and the release for a moved scaffold exactly
                         // as this attempt does. Null in production.
@@ -1508,7 +1508,7 @@ namespace Zylafaun.Services.Composing
                                 }));
                         }
                         // Probe (the C109 slowdown): a close whose closing
-                        // tones would sound a dissonance against a subject
+                        // tones would sound a dissonance against a soggetto
                         // tone pinned at its arrival takes another degree,
                         // and the plans are made again from the new scaffold.
                         if (ProbeConsonantCloses && !closesRetuned)
@@ -1573,8 +1573,8 @@ namespace Zylafaun.Services.Composing
                     bool closeOpensAtBarMiddle = ByLengthPitchTogetherWriting.InForce?.CloseOpensAtBarMiddle
                         ?? ProbeCloseOpensKernel;
                     // C156 eighth amendment: the voices that sing through a close because
-                    // they state a subject there, before the draw below frees others.
-                    var singingThroughWithASubject = singingThrough;
+                    // they state a soggetto there, before the draw below frees others.
+                    var singingThroughWithASoggetto = singingThrough;
                     if (closeSingThroughShare > 0 && cadencePlans is { Count: > 0 })
                     {
                         var throughLists = new List<IReadOnlyCollection<int>>();
@@ -1631,7 +1631,7 @@ namespace Zylafaun.Services.Composing
                         singingThrough = throughLists;
                     }
                     // Ruling C111, the fallback: a cadence inside a point that
-                    // still clashes with a stated subject tone at its arrival
+                    // still clashes with a stated soggetto tone at its arrival
                     // (no place to move to) frees the clashing voice there —
                     // it ends its statement just before the arrival.
                     if (clearInnerCadences && cadencePlans is { Count: > 0 } && imitationPlans is { Count: > 0 })
@@ -1658,7 +1658,7 @@ namespace Zylafaun.Services.Composing
                     // Ruling C72: an eliding voice RE-STRIKES its own close —
                     // its cadence plan's closing note opens (SingleNote →
                     // TwoNotes, the closing pin staying on the first minim)
-                    // so the arrival still sounds and the subject head takes
+                    // so the arrival still sounds and the soggetto head takes
                     // the second. Runs BEFORE the seam planner reads the
                     // cadence plans.
                     if (cadencePlans is { Count: > 0 } && imitationPlans is { Count: > 0 })
@@ -1770,7 +1770,7 @@ namespace Zylafaun.Services.Composing
                         var withTritones = Generators.Counterpoint.Cadences.CadencePlanner.PlanLeadingNoteTritones(
                             cadencePlans, workingCf, freeSlots, mode, leadingNoteTritoneShare, drawSeed,
                             cantusSounds: !composedCantus, phraseCount: phraseTuples.Count, evadedPhrases: evaded,
-                            busySlotsByPhrase: singingThroughWithASubject, style: cadenceProfile);
+                            busySlotsByPhrase: singingThroughWithASoggetto, style: cadenceProfile);
                         if (!ReferenceEquals(withTritones, cadencePlans))
                         {
                             cadencePlans = withTritones;
@@ -2282,8 +2282,8 @@ namespace Zylafaun.Services.Composing
                         // outer voices found together, with the table of completable notes.
                         OuterVoicesFoundTogether: ByLengthPitchTogetherWriting.InForce is not null
                             && (textureProfile?.OuterVoicesFoundTogetherUnderNoteByNote ?? false),
-                        // Ruling C203: the notes of a subject still to be stated kept clear of.
-                        SubjectNotesKeptClear: imitationProfile?.SubjectNotesKeptClear ?? false);
+                        // Ruling C203: the notes of a soggetto still to be stated kept clear of.
+                        SoggettoNotesKeptClear: imitationProfile?.SoggettoNotesKeptClear ?? false);
                     ProbeRequestBuilt?.Invoke(request);
                     var outcome = engine.Solve(request);
                     // Ruling C175 (2026-12-06): the bar before a voice's rest is fixed as one
@@ -3043,11 +3043,11 @@ namespace Zylafaun.Services.Composing
                     GenerationRecordWriter.Record(jointTree,
                         phraseTuples.Select(p => ((ulong)p.Start, (ulong)p.End)).ToList(),
                         workingCf, recordedImitation, recordedCadences, slotOfVoice,
-                        givenStatesSubjectFirst: !composedCantus
+                        givenStatesSoggettoFirst: !composedCantus
                             || Generators.Counterpoint.Imitation.ImitationPlanner.ProbeChantIsAnEntry,
                         // Without a plan the sections are the Cantus's own phrases, its notes as
                         // they stand now (a tone may have been changed at a dead end).
-                        source: intentFormPlan is null ? subjectSource with { Notes = workingCf } : subjectSource with { Plan = intentFormPlan });
+                        source: intentFormPlan is null ? soggettoSource with { Notes = workingCf } : soggettoSource with { Plan = intentFormPlan });
                     ProbeImitationRecorded?.Invoke(recordedImitation, workingCf, slotOfVoice);
                     // D508 tenth amendment: what the voices share on the Cantus; D597 first
                     // amendment: each voice's range and place there too, in the voice's record.
@@ -3903,7 +3903,7 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>Probe (2026-11-14, the chant-led plan): given the melody's notes, the
         /// mode and the span, returns the plan to use in place of the drawn one and the
-        /// vocabulary its subjects stand in; null = the drawn plan. Per thread; null in
+        /// vocabulary its soggetti stand in; null = the drawn plan. Per thread; null in
         /// production.</summary>
         [ThreadStatic] internal static Func<IReadOnlyList<VoiceEvent>, Generators.Counterpoint.ModeContext, ulong?,
             (Generators.Counterpoint.Form.FormPlan Plan, Generators.Counterpoint.Figures.FigureVocabulary Source)?>? ProbeChantLedPlan;
@@ -3926,7 +3926,7 @@ namespace Zylafaun.Services.Composing
         [ThreadStatic] internal static Action<JointVoiceSearchResult>? ProbeSearchOutcome;
 
         /// <summary>Probe (2026-11-03, the C109 slowdown): a close whose closing
-        /// tones would sound a dissonance against a subject tone pinned at its
+        /// tones would sound a dissonance against a soggetto tone pinned at its
         /// arrival takes another degree from the corpus's cadence-degree mix,
         /// among those that sound well there. False in production.</summary>
         internal static bool ProbeConsonantCloses;
@@ -3961,7 +3961,7 @@ namespace Zylafaun.Services.Composing
                  IReadOnlyList<Generators.Counterpoint.Imitation.ImitationPlanEntry> Imitation)> PlanAll);
 
         /// <summary>Probe (2026-11-04, how far a cadence inside a point must
-        /// move to clear the subject): handed the first attempt's context, per
+        /// move to clear the soggetto): handed the first attempt's context, per
         /// thread. Null in production.</summary>
         [ThreadStatic] internal static Action<CadenceMoveProbeContext>? ProbeCadenceMoveContext;
 
@@ -4169,9 +4169,9 @@ namespace Zylafaun.Services.Composing
                     if ((ulong)cf[g].StartChronons >= phrases[q].Start) { lastOf[q] = g; break; }
             var entries = imitationPlans.SelectMany(p => p.Entries).ToList();
 
-            // −1 = nothing to judge (no subject tone at the arrival, or no
+            // −1 = nothing to judge (no soggetto tone at the arrival, or no
             // cadence plan left); 0 = every closing tone sounds well against
-            // every subject tone there; 1 = a second, seventh or tritone, or a
+            // every soggetto tone there; 1 = a second, seventh or tritone, or a
             // fourth over the lowest of them.
             int Judge(IReadOnlyList<VoiceEvent> c, int q)
             {

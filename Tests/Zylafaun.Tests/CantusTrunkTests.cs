@@ -57,7 +57,7 @@ public class CantusTrunkTests
             (ulong)(12 * W), cantusSections: sections);
         GenerationRecordWriter.Record(root, sections, Notes(0, 60, 62, 64, 62, 60, 59, 60, 62, 64, 65, 64, 62),
             imitation: null, cadences: null, new Dictionary<string, int> { ["Soprano"] = 0, ["Alto"] = 1 },
-            givenStatesSubjectFirst: false);
+            givenStatesSoggettoFirst: false);
         return root;
     }
 

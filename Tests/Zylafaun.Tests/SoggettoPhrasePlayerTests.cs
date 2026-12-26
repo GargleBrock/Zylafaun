@@ -16,7 +16,7 @@ namespace Zylafaun.Tests;
 /// it play"): the phrase of the Cantus sounds in its own note values, at the tempo in force where
 /// its section begins, with the voice of the piece that lies nearest to it.
 /// </summary>
-public class SubjectPhrasePlayerTests
+public class SoggettoPhrasePlayerTests
 {
     private const ulong Q = ChrononTime.CHRONONS_PER_QUARTER_NOTE;
 
@@ -24,11 +24,11 @@ public class SubjectPhrasePlayerTests
     public void The_notes_keep_their_lengths_and_rests_and_begin_at_once()
     {
         var phrase = Phrase((8 * Q, 2 * Q, 57), (10 * Q, Q, 59), (12 * Q, 4 * Q, 60));
-        var notes = SubjectPhrasePlayer.NotesOf(phrase, piece: null);
+        var notes = SoggettoPhrasePlayer.NotesOf(phrase, piece: null);
         Assert.Equal(new[] { (0L, (long)(2 * Q), 57), ((long)(2 * Q), (long)(3 * Q), 59), ((long)(4 * Q), (long)(8 * Q), 60) },
             notes.Select(n => (n.Start, n.End, n.Pitch)));
         Assert.All(notes, n => Assert.Equal((0, 80), (n.Channel, n.Velocity)));
-        Assert.Empty(SubjectPhrasePlayer.NotesOf(Phrase(), piece: null));
+        Assert.Empty(SoggettoPhrasePlayer.NotesOf(Phrase(), piece: null));
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public class SubjectPhrasePlayerTests
         var (piece, voices) = Piece((76, 100), (64, 90), (48, 70));
         foreach (var (pitch, voice, loudness) in new[] { (74, 0, 100), (62, 1, 90), (45, 2, 70) })
         {
-            var note = Assert.Single(SubjectPhrasePlayer.NotesOf(Phrase((0, Q, pitch)), piece));
+            var note = Assert.Single(SoggettoPhrasePlayer.NotesOf(Phrase((0, Q, pitch)), piece));
             Assert.Equal((StaffMidiNumbers.SoundingChannelOf(piece, voices[voice]), loudness), (note.Channel, note.Velocity));
         }
     }
@@ -51,7 +51,7 @@ public class SubjectPhrasePlayerTests
         var ranges = new MidiNoteRanges();
         ranges.Set(1, new MidiNoteRange(68, 90));
         ranges.Set(2, new MidiNoteRange(50, 67));
-        var notes = SubjectPhrasePlayer.NotesOf(Phrase((0, Q, 64), (Q, Q, 69), (2 * Q, Q, 60)), piece, new OutOfRangeNotePassing(ranges));
+        var notes = SoggettoPhrasePlayer.NotesOf(Phrase((0, Q, 64), (Q, Q, 69), (2 * Q, Q, 60)), piece, new OutOfRangeNotePassing(ranges));
         Assert.All(notes, n => Assert.Equal(1, n.Channel));
         Assert.Equal(new[] { (1, 100), (0, 70), (1, 100) }, notes.Select(n => (n.MidiOutChannel, n.Expression)));
     }
@@ -59,16 +59,16 @@ public class SubjectPhrasePlayerTests
     [Fact]
     public void The_tempo_is_the_one_in_force_where_the_section_begins()
     {
-        Assert.Equal(120, SubjectPhrasePlayer.TempoAt(null, 0));
+        Assert.Equal(120, SoggettoPhrasePlayer.TempoAt(null, 0));
         var piece = new Composition(surfaceChannelCount: 1, initialMeasureCount: 4) { Tempo = 72 };
-        Assert.Equal(72, SubjectPhrasePlayer.TempoAt(piece, 4 * Q), 0);
+        Assert.Equal(72, SoggettoPhrasePlayer.TempoAt(piece, 4 * Q), 0);
 
         Zylafaun.Views.PianoRollView.LayDefaultTempoCurve(piece);
         Assert.True(piece.TryGetFunctionCurve(piece.GetFoundationChannel()!.ChannelIndex, Composition.TempoCurveName, out var line));
         var curve = Assert.IsType<PiecewiseCurve>(line);
         curve.SetAnchor(0, new MeteredAnchor(curve.Anchors[0].Position, Composition.CurveYFromTempoBpm(60)));
         curve.SetAnchor(1, new MeteredAnchor(curve.Anchors[^1].Position, Composition.CurveYFromTempoBpm(120)));
-        double atTheStart = SubjectPhrasePlayer.TempoAt(piece, 0), later = SubjectPhrasePlayer.TempoAt(piece, 8 * Q);
+        double atTheStart = SoggettoPhrasePlayer.TempoAt(piece, 0), later = SoggettoPhrasePlayer.TempoAt(piece, 8 * Q);
         Assert.Equal(60, atTheStart, 3);
         Assert.InRange(later, 61, 119);
     }
@@ -77,7 +77,7 @@ public class SubjectPhrasePlayerTests
     public void It_plays_to_its_end_and_no_more()
     {
         var sink = new Sink();
-        var player = new SubjectPhrasePlayer();
+        var player = new SoggettoPhrasePlayer();
         // A note of a 32nd of a crotchet lasts under 16 thousandths of a second at 120.
         var phrase = Phrase((0, Q / 32, 57), (Q / 32, Q / 32, 59), (Q / 8, Q / 32, 60));
         player.Play(phrase, 0, piece: null, new[] { sink });
@@ -94,7 +94,7 @@ public class SubjectPhrasePlayerTests
     [Fact]
     public void The_note_that_sounds_is_told_and_none_in_a_rest()
     {
-        var player = new SubjectPhrasePlayer();
+        var player = new SoggettoPhrasePlayer();
         Assert.Null(player.Sounding);
         // It begins at bar 3 of the Cantus; the same pitch twice is two notes.
         ulong at = 8 * Q, e = Q / 4;
@@ -117,7 +117,7 @@ public class SubjectPhrasePlayerTests
     public void Stopping_ends_the_note_that_sounds_and_another_phrase_takes_its_place()
     {
         var sink = new Sink();
-        var player = new SubjectPhrasePlayer();
+        var player = new SoggettoPhrasePlayer();
         var (first, second) = (Phrase((0, 64 * Q, 57), (64 * Q, Q, 59)), Phrase((0, 64 * Q, 72)));
         player.Stop();
         player.Play(first, 0, piece: null, new[] { sink });
@@ -141,7 +141,7 @@ public class SubjectPhrasePlayerTests
         curve.SetAnchor(1, new MeteredAnchor(curve.Anchors[1].Position, 1.0));
         piece.SetChannelModWheelCurve(voices[0], curve);
         var outside = new OutsideSink();
-        var player = new SubjectPhrasePlayer();
+        var player = new SoggettoPhrasePlayer();
         var phrase = Phrase((0, Q / 32, 60));
         player.Play(phrase, 4 * Q, piece, new[] { outside });
         Until(() => !player.IsPlaying(phrase));
@@ -149,9 +149,9 @@ public class SubjectPhrasePlayerTests
         Assert.Equal(new[] { "expression 127", "wheel 64", "on 60", "off 60" }, outside.Sent);
     }
 
-    private static SubjectPhraseRecord Phrase(params (ulong Start, ulong Length, int Pitch)[] notes) => new()
+    private static SoggettoPhraseRecord Phrase(params (ulong Start, ulong Length, int Pitch)[] notes) => new()
     {
-        Phrase = 1, LastPhrase = 1, SubjectFirstNote = 1, SubjectNoteCount = Math.Min(4, notes.Length),
+        Phrase = 1, LastPhrase = 1, SoggettoFirstNote = 1, SoggettoNoteCount = Math.Min(4, notes.Length),
         Notes = notes.Select(n => new CantusNoteRecord { Start = n.Start, Length = n.Length, Pitch = n.Pitch }).ToList(),
     };
 

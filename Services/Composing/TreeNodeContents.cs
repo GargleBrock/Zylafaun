@@ -131,7 +131,7 @@ namespace Zylafaun.Services.Composing
                 // D508 seventh amendment: an entry or a close that was given up says so on its
                 // own line. Eighth amendment: so does one written with some of its planned notes
                 // not at their planned pitch.
-                text.AppendLine(!part.EntersWithSubject
+                text.AppendLine(!part.EntersWithSoggetto
                     ? "Free in this phrase: no entry with the soggetto was planned for this voice"
                     : part.EntryDropped
                         ? $"An entry with the soggetto was planned{entry}; it was given up, and the voice is free there"
@@ -191,26 +191,26 @@ namespace Zylafaun.Services.Composing
                 ("same note", set.SameNotePrice), ("step", set.StepPrice), ("third", set.ThirdPrice), ("larger leap", set.LargerLeapPrice),
             }.OrderBy(m => m.Price).Select(m => $"{m.Move} {m.Price.ToString("0.##", CultureInfo.InvariantCulture)}"));
 
-        /// <summary>One section of the plan in words: where it stands, where its subject came
+        /// <summary>One section of the plan in words: where it stands, where its soggetto came
         /// from, what it closes on.</summary>
         private static string SectionLine(PlanSectionRecord s) =>
             $"{Place(s.Start)} to {Place(s.Start + s.Length)}; "
-            // D508 fifth amendment: the subject's notes are not written out, since this node
+            // D508 fifth amendment: the soggetto's notes are not written out, since this node
             // cannot regenerate them; only where it came from. Eleventh amendment: the phrase of
             // the Cantus, and which of its notes. Fourteenth: on screen it is the soggetto.
-            + (s.SubjectPitches.Count > 0 || s.SubjectPhrase is not null
-                ? $"soggetto from {(s.SubjectPhrase is { } phrase ? PhraseWords(phrase) : s.SubjectSource)}"
-                  + (s.GivenMelodyStatesSubjectFirst ? " (the given melody states it first)" : "")
-                  + (s.NoVoiceEntersWithSubject ? ", which no voice enters with" : "")
+            + (s.SoggettoPitches.Count > 0 || s.SoggettoPhrase is not null
+                ? $"soggetto from {(s.SoggettoPhrase is { } phrase ? PhraseWords(phrase) : s.SoggettoSource)}"
+                  + (s.GivenMelodyStatesSoggettoFirst ? " (the given melody states it first)" : "")
+                  + (s.NoVoiceEntersWithSoggetto ? ", which no voice enters with" : "")
                 : "no soggetto planned")
             + $"; closes on {PitchName(s.ClosingTone)}";
 
-        /// <summary>"phrase 3 of the Cantus, its notes 1 to 4"; where the subject runs on past the
+        /// <summary>"phrase 3 of the Cantus, its notes 1 to 4"; where the soggetto runs on past the
         /// phrase's end, "phrases 3 to 4 of the Cantus, their notes 5 to 9".</summary>
-        private static string PhraseWords(SubjectPhraseRecord phrase)
+        private static string PhraseWords(SoggettoPhraseRecord phrase)
         {
             bool one = phrase.LastPhrase <= phrase.Phrase;
-            int first = phrase.SubjectFirstNote, last = first + phrase.SubjectNoteCount - 1;
+            int first = phrase.SoggettoFirstNote, last = first + phrase.SoggettoNoteCount - 1;
             return (one ? $"phrase {phrase.Phrase}" : $"phrases {phrase.Phrase} to {phrase.LastPhrase}")
                 + $" of the Cantus, {(one ? "its" : "their")} "
                 + (last <= first ? $"note {first}" : $"notes {first} to {last}");

@@ -140,8 +140,8 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     private Services.Generators.Counterpoint.CounterpointPlanSettings.Values CapturePlanValues()
     {
         var cur = Services.Generators.Counterpoint.CounterpointPlanSettings.Current;
-        var source = SubjectSourceFromName(SubjectSourceList.SelectedItem as string)
-            ?? cur.SubjectSource;
+        var source = SoggettoSourceFromName(SoggettoSourceList.SelectedItem as string)
+            ?? cur.SoggettoSource;
         return new(
             cur.Cadence with
             {
@@ -158,19 +158,19 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             {
                 PlanImitation = PlanImitationCheck.IsChecked == true,
                 PreImitation = PreImitationCheck.IsChecked == true,
-                SubjectToneCount =
-                    SubjectToneCountList.SelectedItem as int? ?? cur.Imitation.SubjectToneCount,
+                SoggettoToneCount =
+                    SoggettoToneCountList.SelectedItem as int? ?? cur.Imitation.SoggettoToneCount,
                 // C72: EntryDelayGivenNotes has no control any more — the
-                // delay is drawn per subject; the stored field rides along.
+                // delay is drawn per soggetto; the stored field rides along.
                 MinPhraseGivenNotes =
                     MinPhraseList.SelectedItem as int? ?? cur.Imitation.MinPhraseGivenNotes,
                 EveryPhrase = EveryPhraseCheck.IsChecked == true,
             })
         {
-            // Ruling C73 (2026-08-28): the Subject source list replaced the
+            // Ruling C73 (2026-08-28): the Soggetto source list replaced the
             // C38 freedom dial; since C125 (2026-11-09) the pick alone is the
             // engine's value (the C24 scale underneath is gone).
-            SubjectSource = source,
+            SoggettoSource = source,
             // Ruling C22: the florid window reach, a user value with a
             // style-proper default.
             VoiceWindowReachSemitones =
@@ -217,7 +217,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     /// the drawer as it stands.</summary>
     private void LoadPlanSettings(Services.Generators.Counterpoint.CounterpointPlanSettings.Values plan)
     {
-        SubjectSourceList.SelectedItem = SubjectSourceName(plan.SubjectSource);
+        SoggettoSourceList.SelectedItem = SoggettoSourceName(plan.SoggettoSource);
         WritingTechniqueList.SelectedItem = WritingTechniqueName(plan.WritingTechnique);
         WindowReachList.SelectedItem = plan.VoiceWindowReachSemitones;
         FormPointsBox.Text = plan.FormPointCount.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -228,7 +228,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             FillLeapIntervalName(plan.Cadence.FillLeapLimitInterval);
         PlanImitationCheck.IsChecked = plan.Imitation.PlanImitation;
         PreImitationCheck.IsChecked = plan.Imitation.PreImitation;
-        SubjectToneCountList.SelectedItem = plan.Imitation.SubjectToneCount;
+        SoggettoToneCountList.SelectedItem = plan.Imitation.SoggettoToneCount;
         MinPhraseList.SelectedItem = plan.Imitation.MinPhraseGivenNotes;
         EveryPhraseCheck.IsChecked = plan.Imitation.EveryPhrase;
         FigureMisfitList.Order = plan.FigureMisfit
@@ -239,22 +239,22 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         Services.Generators.Counterpoint.CounterpointPlanSettings.Current = plan;
     }
 
-    // Ruling C73: the Subject source display names, in the ruled order —
+    // Ruling C73: the Soggetto source display names, in the ruled order —
     // the enum's integer values are indices into this array.
-    private static readonly string[] SubjectSourceNames =
+    private static readonly string[] SoggettoSourceNames =
         { "Polyphonic model", "Chant paraphrase", "Cantus firmus", "Free invention" };
 
-    private static string SubjectSourceName(
-        Services.Generators.Counterpoint.SubjectSourceApproach approach) =>
-        SubjectSourceNames[(int)approach];
+    private static string SoggettoSourceName(
+        Services.Generators.Counterpoint.SoggettoSourceApproach approach) =>
+        SoggettoSourceNames[(int)approach];
 
-    private static Services.Generators.Counterpoint.SubjectSourceApproach?
-        SubjectSourceFromName(string? name)
+    private static Services.Generators.Counterpoint.SoggettoSourceApproach?
+        SoggettoSourceFromName(string? name)
     {
-        int i = System.Array.IndexOf(SubjectSourceNames, name);
+        int i = System.Array.IndexOf(SoggettoSourceNames, name);
         return i < 0
             ? null
-            : (Services.Generators.Counterpoint.SubjectSourceApproach)i;
+            : (Services.Generators.Counterpoint.SoggettoSourceApproach)i;
     }
 
     // Ruling C154: the Writing technique display names, in the order of the
@@ -322,8 +322,8 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         FigureMisfitList.OrderChanged += (_, _) => ApplyPlanSettings();
         // C140 fourth amendment: Done is the list's OK button; the drawer rolls shut.
         FigureMisfitList.DonePressed += (_, _) => FigureMisfitBar.IsOpen = false;
-        SubjectSourceList.ItemsSource = SubjectSourceNames;
-        SubjectSourceList.SelectedItem = SubjectSourceName(plan.SubjectSource);
+        SoggettoSourceList.ItemsSource = SoggettoSourceNames;
+        SoggettoSourceList.SelectedItem = SoggettoSourceName(plan.SoggettoSource);
         WritingTechniqueList.ItemsSource = WritingTechniqueNames;
         WritingTechniqueList.SelectedItem = WritingTechniqueName(plan.WritingTechnique);
         WindowReachList.ItemsSource = System.Linq.Enumerable.Range(4, 9); // 4..12
@@ -337,15 +337,15 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             FillLeapIntervalName(plan.Cadence.FillLeapLimitInterval);
         PlanImitationCheck.IsChecked = plan.Imitation.PlanImitation;
         PreImitationCheck.IsChecked = plan.Imitation.PreImitation;
-        SubjectToneCountList.ItemsSource = System.Linq.Enumerable.Range(2, 5);
-        SubjectToneCountList.SelectedItem = plan.Imitation.SubjectToneCount;
+        SoggettoToneCountList.ItemsSource = System.Linq.Enumerable.Range(2, 5);
+        SoggettoToneCountList.SelectedItem = plan.Imitation.SoggettoToneCount;
         MinPhraseList.ItemsSource = System.Linq.Enumerable.Range(4, 13);
         MinPhraseList.SelectedItem = plan.Imitation.MinPhraseGivenNotes;
         EveryPhraseCheck.IsChecked = plan.Imitation.EveryPhrase;
         // Handlers attach AFTER the initial values, so the restore above never
         // writes; DropList's SelectedItemChanged already fires on user picks only.
         System.Windows.RoutedEventHandler applyPlan = (_, _) => ApplyPlanSettings();
-        SubjectSourceList.SelectedItemChanged += (_, _) => ApplyPlanSettings();
+        SoggettoSourceList.SelectedItemChanged += (_, _) => ApplyPlanSettings();
         WritingTechniqueList.SelectedItemChanged += (_, _) => ApplyPlanSettings();
         // TEMPORARY (ruling C165 sixth amendment): the least number of given notes a stretch
         // needs for a limit of its own, 12, 16 or 24, until he has decided by ear. One value
@@ -366,7 +366,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         WindowReachList.SelectedItemChanged += (_, _) => ApplyPlanSettings();
         // The Form points box commits itself (LostFocus / Enter, C112 first amendment).
         FillLeapLimitList.SelectedItemChanged += (_, _) => ApplyPlanSettings();
-        SubjectToneCountList.SelectedItemChanged += (_, _) => ApplyPlanSettings();
+        SoggettoToneCountList.SelectedItemChanged += (_, _) => ApplyPlanSettings();
         MinPhraseList.SelectedItemChanged += (_, _) => ApplyPlanSettings();
 
 
@@ -589,7 +589,6 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         _styleComboKey = key;
 
         string? prior = StyleLabel;
-        string? priorShown = StyleShown;
         // C155 ninth amendment: the list holds styles and style categories, a
         // category as the house list's submenu entry holding its styles, the ones
         // with no values yet greyed.
@@ -613,7 +612,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         // The style that stood picked stays picked while it is in the list. Otherwise
         // BLANK (not the mainline entry) so the Style list opens unselected — the
         // user actively chooses a style (user, 2026-07-08).
-        SelectStyle(prior is not null && labels.Contains(CategoryHolding(priorShown) ?? prior) ? priorShown ?? prior : null);
+        SelectStyle(prior is not null && labels.Contains(CategoryHolding(prior) ?? prior) ? prior : null);
     }
 
     // ── The Style list's styles and style categories (C155 ninth amendment) ──
@@ -624,7 +623,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     private bool _settingStyle;
 
     /// <summary>The styles the style library holds under <paramref name="label"/>
-    /// (Palestrina, Byrd and Lassus under Late Renaissance polyphony); empty for a
+    /// (Palestrina, Byrd, Lassus and Gesualdo under Late Renaissance polyphony); empty for a
     /// style that holds none.</summary>
     private static IReadOnlyList<Services.Styles.StyleLibraryEntry> StylesHeldBy(string label) =>
         Services.Styles.StyleLibrary.Current.Index.Where(e => e.HeldBy == label).ToList();
@@ -641,20 +640,17 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     /// style the Style Library button opens and the Configure Style bar names.</summary>
     internal string? StyleShown => StyleCombo.PickedEntry as string;
 
-    /// <summary>The name under which the agent is composed and saved: the style picked
-    /// in the list itself; for a style of a category that has a preset of its own, its
-    /// own name (Lassus; C155 tenth amendment); for Palestrina the category's name (Late
-    /// Renaissance polyphony: the name the composing code, the style presets and his
-    /// saved agents hold). Null while nothing is picked.</summary>
-    internal string? StyleLabel =>
-        StyleCombo.SelectedItem as string
-        ?? (StyleSettingsPresets.ShippedFor(StyleShown) is not null ? StyleShown : CategoryHolding(StyleShown));
+    /// <summary>The name under which the agent is composed and saved: the name of the style
+    /// picked, in the list itself or in a category's list (Palestrina, Lassus, Gesualdo). A
+    /// category's own name is only for finding a style by, and is never an agent's style
+    /// (D599 third amendment, his words 2026-12-26: "The collection name is just a convenience
+    /// for the user for locating a particular style"). Null while nothing is picked.</summary>
+    internal string? StyleLabel => StyleCombo.SelectedItem as string ?? StyleShown;
 
     /// <summary>
     /// Picks a style by code, as a click in the list would: <paramref name="label"/> is
-    /// a style of the list, a style of one of its categories, or a category's own name
-    /// (a saved agent holds that), which stands for the category's first style that can
-    /// be picked. Null empties the box. A name the list does not hold changes nothing,
+    /// a style of the list or a style of one of its categories. Null empties the box. A
+    /// name the list does not hold as a style, a category's own among them, changes nothing,
     /// as setting a list's selection to an absent entry changes nothing.
     /// </summary>
     internal void SelectStyle(string? label)
@@ -677,17 +673,10 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             StyleCombo.SelectedItem = plain;   // StyleCombo_SelectionChanged does the rest
             return;
         }
-        string? shown = null;
-        foreach (var category in StyleCombo.Items.OfType<Controls.DropListSubmenu>())
-        {
-            if (category.Label == label) shown = category.Entries.OfType<string>().FirstOrDefault();
-            else if (category.Entries.OfType<string>().Contains(label)) shown = label;
-            if (shown is not null) break;
-        }
-        if (shown is null) return;
-        if (StyleCombo.SelectedItem is null && StyleShown == shown) return;
+        if (!StyleCombo.Items.OfType<Controls.DropListSubmenu>().Any(c => c.Entries.OfType<string>().Contains(label))) return;
+        if (StyleCombo.SelectedItem is null && StyleShown == label) return;
         _settingStyle = true;
-        try { StyleCombo.SelectedIndex = -1; StyleCombo.PickedEntry = shown; }
+        try { StyleCombo.SelectedIndex = -1; StyleCombo.PickedEntry = label; }
         finally { _settingStyle = false; }
         StyleChanged();
     }
@@ -697,7 +686,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     private void PickFirstStyle()
     {
         if (StyleCombo.Items.Count == 0) return;
-        if (StyleCombo.Items[0] is Controls.DropListSubmenu category) SelectStyle(category.Label);
+        if (StyleCombo.Items[0] is Controls.DropListSubmenu category) SelectStyle(category.Entries.OfType<string>().First());
         else if (StyleCombo.Items[0] is string style) SelectStyle(style);
         else StyleCombo.SelectedIndex = 0;
     }
@@ -1600,7 +1589,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     /// having no generator recipe, were left out; their phrases are now told by their rests,
     /// <see cref="CounterpointAgentDeployment.ReadDrawnMelody"/>). A-metric melodies stay out;
     /// the pipeline reads metric melodies only. A melody with no notes (named, never filled)
-    /// stays out too. Shared with the Apply box's "Subjects from".
+    /// stays out too. Shared with the Apply box's "Soggetti from".
     /// </summary>
     internal static IReadOnlyList<string> UsableMelodyNames() => MelodyAssetManager.Instance.GetAll()
         .Where(a => a.BarKind != SurfaceBarKind.Ametric && MultiVoiceComposer.ReadCfEvents(a).Count > 0)
@@ -2002,11 +1991,11 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         // the melody; with several, the agent asks which is the melody. The others stand.
         // C126 second amendment (his "we want to be able to specify a melody asset to be used
         // as the source of soggetti, as an alternative"): a melody asset named in the Cantus
-        // firmus row, with the Subject source not Cantus firmus, is the source of the
+        // firmus row, with the Soggetto source not Cantus firmus, is the source of the
         // soggetti; then no channel of the span is the melody and none is asked for.
         bool sourceIsCantusFirmus = (agent.PlanSettings
-                ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).SubjectSource
-            == Zylafaun.Services.Generators.Counterpoint.SubjectSourceApproach.CantusFirmus;
+                ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
+            == Zylafaun.Services.Generators.Counterpoint.SoggettoSourceApproach.CantusFirmus;
         if (sourceIsCantusFirmus) soggettoAsset = null;     // ignored under Cantus firmus (C126 second amendment)
         // Ruling C168 (2026-12-04): under the writing technique By length pitch together the
         // melody standing in the span is the given melody and sounds; a melody asset named
@@ -2286,8 +2275,8 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         CounterpointAgentDeployment.DeploymentResult result, string stuckVoiceName,
         List<Zylafaun.Services.Generators.Counterpoint.CantusToneSuggestion> accepted, HandChanges hand)
     {
-        bool cantusGiven = Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Current.SubjectSource
-            == Zylafaun.Services.Generators.Counterpoint.SubjectSourceApproach.CantusFirmus;
+        bool cantusGiven = Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Current.SoggettoSource
+            == Zylafaun.Services.Generators.Counterpoint.SoggettoSourceApproach.CantusFirmus;
         var cantusEdits = cantusGiven
             ? ReadCantusEdits(result, stuckVoiceName)
             : System.Array.Empty<Zylafaun.Services.Generators.Counterpoint.CantusToneSuggestion>();
@@ -2302,7 +2291,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     }
 
     /// <summary>C124 fourth amendment: the style the agent writes in, as the pane names
-    /// it — "Late Renaissance polyphony 1580".</summary>
+    /// it — "Palestrina 1580".</summary>
     private static string StyleNameOf(CounterpointStyleAgentDefinition agent)
         => string.IsNullOrWhiteSpace(agent.StyleLabel) ? "the agent's style"
             : agent.StyleYear is int year ? $"{agent.StyleLabel} {year}" : agent.StyleLabel!;
@@ -2369,15 +2358,15 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         var hand = new HandChanges();
         var given = new List<Zylafaun.Services.Generators.Counterpoint.CantusToneSuggestion>();
         // Ruling C171 (2026-12-05): under By length pitch together the melody standing in the
-        // span always sounds as the given line (C168), whatever the agent's Subject source, so
+        // span always sounds as the given line (C168), whatever the agent's Soggetto source, so
         // his changes to its tones on the working piece are read there too. They are taken
-        // into the request's own melody (the plan and the subjects are cut from it again), not
+        // into the request's own melody (the plan and the soggetti are cut from it again), not
         // sent as given-tone changes, which number the notes as the first technique reads them.
         bool byLengthPitchTogether = (agent.PlanSettings ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).WritingTechnique
             == Zylafaun.Services.Generators.Counterpoint.WritingTechnique.ByLengthPitchTogether;
         bool cantusGiven = byLengthPitchTogether
-            || (agent.PlanSettings ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).SubjectSource
-                == Zylafaun.Services.Generators.Counterpoint.SubjectSourceApproach.CantusFirmus;
+            || (agent.PlanSettings ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
+                == Zylafaun.Services.Generators.Counterpoint.SoggettoSourceApproach.CantusFirmus;
         void TakeMelodyChange(Zylafaun.Services.Generators.Counterpoint.CantusToneSuggestion change)
         {
             if (!byLengthPitchTogether) { given.Add(change); return; }
@@ -2685,7 +2674,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                     GivenToneChanges: changesForRun,
                     ContinueAfterChange: continueForRun);
                 // Ruling C154: the ByLengthPitchTogether technique deploys the agent with plan
-                // values of its own (the melody a source of subjects, the voices resting
+                // values of its own (the melody a source of soggetti, the voices resting
                 // until they enter), and a deployment leaves the live plan record at the
                 // deployed agent's values. The drawer's own values are put back after
                 // it, so an Audit under ByRhythmFigureFirst that follows composes as before.

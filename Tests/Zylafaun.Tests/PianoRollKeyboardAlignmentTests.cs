@@ -1205,9 +1205,9 @@ namespace Zylafaun.Tests
             }
         }
 
-        private static SubjectPhraseRecord LongPhrase(int pitch) => new()
+        private static SoggettoPhraseRecord LongPhrase(int pitch) => new()
         {
-            Phrase = 1, LastPhrase = 1, SubjectFirstNote = 1, SubjectNoteCount = 1,
+            Phrase = 1, LastPhrase = 1, SoggettoFirstNote = 1, SoggettoNoteCount = 1,
             Notes = { new CantusNoteRecord { Start = 0, Length = 64 * Q, Pitch = pitch } },
         };
 
@@ -1257,8 +1257,8 @@ namespace Zylafaun.Tests
             bool soundfont = comp.SoundfontOutputEnabled;
             comp.SoundfontOutputEnabled = false;
             // D508 thirteenth amendment: the note that sounds is told as it begins, then its end.
-            var told = new List<(SubjectPhraseRecord Phrase, int Note)?>();
-            void Tell((SubjectPhraseRecord Phrase, int Note)? note) => told.Add(note);
+            var told = new List<(SoggettoPhraseRecord Phrase, int Note)?>();
+            void Tell((SoggettoPhraseRecord Phrase, int Note)? note) => told.Add(note);
             view.PhraseNoteSounding += Tell;
             try
             {
@@ -1270,7 +1270,7 @@ namespace Zylafaun.Tests
                 Assert.True(view.IsPhrasePlaying(other) && !view.IsPhrasePlaying(one));
                 view.PlayOrStopPhrase(other, 4 * Q);
                 Assert.False(view.IsPhrasePlaying(other));
-                Assert.Equal(new (SubjectPhraseRecord, int)?[] { (one, 0), null, (other, 0), null }, told);
+                Assert.Equal(new (SoggettoPhraseRecord, int)?[] { (one, 0), null, (other, 0), null }, told);
 
                 // To its end by itself: each of its notes told, and at the last that none sounds.
                 told.Clear();
@@ -1279,7 +1279,7 @@ namespace Zylafaun.Tests
                 brief.Notes.Add(new CantusNoteRecord { Start = half, Length = half, Pitch = 57 });
                 view.PlayOrStopPhrase(brief, 0);
                 for (int i = 0; i < 100 && (told.Count == 0 || told[^1] != null); i++) Pump(50);
-                Assert.Equal(new (SubjectPhraseRecord, int)?[] { (brief, 0), (brief, 1), null }, told);
+                Assert.Equal(new (SoggettoPhraseRecord, int)?[] { (brief, 0), (brief, 1), null }, told);
 
                 view.PlayOrStopPhrase(one, 0);
                 Assert.True(view.IsPhrasePlaying(one));

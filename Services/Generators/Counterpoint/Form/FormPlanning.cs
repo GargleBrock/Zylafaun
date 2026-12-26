@@ -16,7 +16,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
     // chant.
     //
     // Phase 1 (the parity harness) carries only the fields a single point
-    // mirroring a chant phrase needs: length, subject, final. Phase 2 adds the
+    // mirroring a chant phrase needs: length, soggetto, final. Phase 2 adds the
     // planner-drawn fields (entry schedules, cadence grades, planned gaps and
     // seams between points) — extend the records then, in step with ruling
     // C37.2 (the commissioned span of score is the primary length authority;
@@ -26,12 +26,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
 
     /// <summary>
     /// One planned point of imitation. <paramref name="LengthChronons"/> is the
-    /// point's SOUNDING span — its material, from the subject's first tone to
+    /// point's SOUNDING span — its material, from the soggetto's first tone to
     /// the end of its close. The inter-point breath the emitter adds after it
     /// (C46) is not counted here, so this value keeps the meaning the corpus
     /// inter-cadence table measures. <paramref name="Soggetto"/> is the point's
-    /// subject, drawn from the C32 figure vocabulary — the chant remains the
-    /// SOURCE of subjects (C23) without supplying the clock; its contour is
+    /// soggetto, drawn from the C32 figure vocabulary — the chant remains the
+    /// SOURCE of soggetti (C23) without supplying the clock; its contour is
     /// realized from <paramref name="SoggettoStartTone"/> by walking the mode's
     /// degrees. <paramref name="CadenceTone"/> is the point's planned final —
     /// the scaffold's last given tone, which the cadence machinery reads as the
@@ -73,13 +73,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
     /// chains, beside the close where he ruled they live. Null or empty =
     /// none planned — every pre-C89 consumer is byte-identical.</param>
     /// <param name="VoicesStating">Ruling C109: how many voices state the
-    /// point's subject, drawn with its length; 0 = not drawn (the imitation
+    /// point's soggetto, drawn with its length; 0 = not drawn (the imitation
     /// planner draws its own, C108).</param>
     /// <param name="Spans">Ruling C109: the point's stretches in time order,
     /// each ending in a cadence, their lengths summing to the point's; the
     /// point's entries run on past the cadences inside it. Null = one stretch,
     /// the whole point, closing on <see cref="CadenceTone"/>.</param>
-    /// <param name="Design">Ruling C109: the subject's imitative design the
+    /// <param name="Design">Ruling C109: the soggetto's imitative design the
     /// point's length was drawn to hold; null = the imitation planner draws
     /// it.</param>
     /// <param name="EntryGaps">Ruling C110: the gap before each follower
@@ -95,7 +95,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         IReadOnlyList<PlannedRunChain>? PlannedRunChains = null,
         int VoicesStating = 0,
         IReadOnlyList<FormCadenceSpan>? Spans = null,
-        Imitation.SubjectImitationDesign? Design = null,
+        Imitation.SoggettoImitationDesign? Design = null,
         IReadOnlyList<int>? EntryGaps = null);
 
     /// <summary>
@@ -114,7 +114,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
 
     /// <summary>
     /// Phase 1 (plan §6): builds a FormPlan whose SINGLE point mirrors one
-    /// chant phrase — same length, same subject (through the C32 vocabulary),
+    /// chant phrase — same length, same soggetto (through the C32 vocabulary),
     /// same final tone — so the free-fabric machinery can be run against the
     /// chant-clocked mode on the same material.
     /// </summary>
@@ -221,7 +221,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                 long pointStart = cursor;
                 long pointEnd = checked(pointStart + point.LengthChronons);
 
-                // 1. The subject.
+                // 1. The soggetto.
                 long t = pointStart;
                 int pitch = point.SoggettoStartTone;
                 var tones = new List<int>(point.Soggetto.ToneCount) { pitch };
@@ -237,7 +237,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                 // Ruling C109: a point of several stretches emits each as its
                 // own phrase, the stretches abutting — the point's entries run
                 // on past the cadences between them. The first stretch's close
-                // carries the lattice fraction the subject leaves, so every
+                // carries the lattice fraction the soggetto leaves, so every
                 // later cadence arrives on the semibreve lattice and the
                 // point's last close is exactly one semibreve (elision needs
                 // that).
@@ -293,7 +293,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                         nameof(plan));
 
                 // 2. The filler: whole semibreves ONLY (ruling C45, 2026-08-12).
-                //    The fraction the subject leaves off the semibreve lattice
+                //    The fraction the soggetto leaves off the semibreve lattice
                 //    goes to the CLOSE, never to a short filler slot — the old
                 //    ragged remainder was a crotchet-or-odder silent given note
                 //    that the florid voices subdivided into semiquavers (his

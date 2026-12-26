@@ -104,7 +104,7 @@ namespace Zylafaun.Services.Styles
         public static StyleLibrary Current { get; } = new();
 
         public const string DiatonicModality = "Diatonic Modality";
-        public const string Palestrina = "Palestrina";
+        public const string Palestrina = StyleSettingsPresets.Palestrina;
         public const string Byrd = "Byrd";
         public const string Lassus = StyleSettingsPresets.Lassus;
         public const string Gesualdo = StyleSettingsPresets.Gesualdo;
@@ -251,23 +251,22 @@ namespace Zylafaun.Services.Styles
             var entries = new List<StyleLibraryEntry>();
             foreach (string label in StyleSettingsPresets.PresetLabels)
             {
-                if (label == StyleSettingsPresets.LateRenaissancePolyphony)
+                if (label == StyleSettingsPresets.RomanSchool)
                 {
-                    // D546 and C155 second amendment: the entry holds Palestrina,
-                    // Byrd and Lassus; the settings fitted to Palestrina are the
-                    // style Palestrina's. Lassus has settings of his own, begun as
-                    // copies of Palestrina's and fitted to him in part (tenth
+                    // The collection Late Renaissance polyphony (D546; D599 second and third
+                    // amendments): a name to find its styles by, with no settings of its own.
+                    // Each style in it stands for itself. Lassus has settings of his own, begun
+                    // as copies of Palestrina's and fitted to him in part (C155 tenth
                     // amendment). Byrd has none yet.
-                    entries.Add(new(label, DiatonicModality, StyleVoiceKind.Polyphony, HoldsStyles: true, HasSettings: false));
-                    entries.Add(new(Palestrina, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Roman school"));
-                    entries.Add(new(Byrd, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, HasSettings: false, School: "English school"));
-                    entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Franco-Flemish school", StartsFrom: Palestrina));
+                    const string collection = StyleSettingsPresets.LateRenaissancePolyphony;
+                    entries.Add(new(collection, DiatonicModality, StyleVoiceKind.Polyphony, HoldsStyles: true, HasSettings: false));
+                    entries.Add(new(Palestrina, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Roman school"));
+                    entries.Add(new(Byrd, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, HasSettings: false, School: "English school"));
+                    entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Franco-Flemish school", StartsFrom: Palestrina));
                     // Gesualdo (ruling C204, 2026-12-24): settings of his own, begun as
                     // copies of Lassus's, the nearer of the two by measurement.
-                    entries.Add(new(Gesualdo, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: label, School: "Neapolitan school", StartsFrom: Lassus));
-                }
-                else if (label == StyleSettingsPresets.RomanSchool)
-                {
+                    entries.Add(new(Gesualdo, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Neapolitan school", StartsFrom: Lassus));
+
                     // One set of settings, two entries (the one-source rule of the presets).
                     entries.Add(new(label, DiatonicModality, StyleVoiceKind.Polyphony, SameSettingsAs: Palestrina));
                 }
@@ -286,22 +285,20 @@ namespace Zylafaun.Services.Styles
         /// <summary>
         /// The style whose settings the entry of that name reads: itself; for an
         /// entry that reads another's settings, that style (Roman school reads
-        /// Palestrina's); for the entry that holds Palestrina, Byrd and Lassus,
-        /// Palestrina, whose settings it gives until the three are mixed
-        /// (ISS-093). Null for a name the library does not hold or a style that
-        /// has no settings yet.
+        /// Palestrina's). Null for a name the library does not hold, for a style that
+        /// has no settings yet, and for the name of a collection of styles, which is no
+        /// style (D599 third amendment).
         /// </summary>
         public string? SettingsOwnerOf(string? styleName)
         {
             var entry = Entry(styleName);
             if (entry is null) return null;
             if (entry.SameSettingsAs is not null) return entry.SameSettingsAs;
-            if (entry.Name == StyleSettingsPresets.LateRenaissancePolyphony) return Palestrina;
             return entry.HasSettings ? entry.Name : null;
         }
 
         private static StyleSettingsPreset ShippedPresetOf(string owner) =>
-            StyleSettingsPresets.ShippedFor(owner == Palestrina ? StyleSettingsPresets.LateRenaissancePolyphony : owner)
+            StyleSettingsPresets.ShippedFor(owner)
             ?? throw new InvalidOperationException($"No settings are shipped for the style \"{owner}\".");
 
         // ── A style's values ─────────────────────────────────────────────────────
@@ -602,10 +599,7 @@ namespace Zylafaun.Services.Styles
             if (snapshot.Changes.Count == 0) return shipped;
             return snapshot.Presets.GetOrAdd(shipped, preset =>
             {
-                string owner = preset.StyleLabel == StyleSettingsPresets.LateRenaissancePolyphony
-                    || preset.StyleLabel == StyleSettingsPresets.RomanSchool
-                        ? Palestrina
-                        : preset.StyleLabel;
+                string owner = preset.StyleLabel == StyleSettingsPresets.RomanSchool ? Palestrina : preset.StyleLabel;
                 var own = ChangesInForce(snapshot, owner)
                     .Where(c => !IsTechniquePath(c.Key)).OrderBy(c => c.Key, StringComparer.Ordinal).ToList();
                 if (own.Count == 0) return preset;

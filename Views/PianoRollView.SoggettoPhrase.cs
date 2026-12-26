@@ -14,23 +14,23 @@ namespace Zylafaun.Views
     /// </summary>
     public partial class PianoRollView
     {
-        private readonly SubjectPhrasePlayer _phrasePlayer = new();
+        private readonly SoggettoPhrasePlayer _phrasePlayer = new();
         private DispatcherTimer? _phraseFollower;
-        private (SubjectPhraseRecord Phrase, int Note)? _phraseNoteTold;
+        private (SoggettoPhraseRecord Phrase, int Note)? _phraseNoteTold;
 
         /// <summary>
         /// D508 thirteenth amendment (2026-12-25, his "yes, mark the note that is sounding"): raised as
         /// each note of the phrase begins, with the note counted from 0, and with null in a rest and
         /// when the phrase ends.
         /// </summary>
-        internal event Action<(SubjectPhraseRecord Phrase, int Note)?>? PhraseNoteSounding;
+        internal event Action<(SoggettoPhraseRecord Phrase, int Note)?>? PhraseNoteSounding;
 
         /// <summary>
         /// Plays the phrase, or ends it where it is the one sounding. The piece stops first if it
         /// is playing. During a MIDI recording nothing is played: that would end the recording.
         /// </summary>
         /// <param name="place">Where in the piece the section that shows it begins.</param>
-        internal void PlayOrStopPhrase(SubjectPhraseRecord phrase, ulong place)
+        internal void PlayOrStopPhrase(SoggettoPhraseRecord phrase, ulong place)
         {
             bool sounding = _phrasePlayer.IsPlaying(phrase);
             StopPhrase();
@@ -50,7 +50,7 @@ namespace Zylafaun.Views
             _phraseFollower.Start();
             TellPhraseNote();
             TraceLogger.LogInspectorEvent("Navigator",
-                $"Phrase {phrase.Phrase} of the Cantus: {phrase.Notes.Count} notes at {SubjectPhrasePlayer.TempoAt(_composition, place):0} crotchets a minute"
+                $"Phrase {phrase.Phrase} of the Cantus: {phrase.Notes.Count} notes at {SoggettoPhrasePlayer.TempoAt(_composition, place):0} crotchets a minute"
                 + (sinks.Count == 0 ? ", not heard: no sound output is on." : "."));
         }
 
@@ -71,6 +71,6 @@ namespace Zylafaun.Views
         }
 
         /// <summary>For the tests: whether this phrase is sounding.</summary>
-        internal bool IsPhrasePlaying(SubjectPhraseRecord phrase) => _phrasePlayer.IsPlaying(phrase);
+        internal bool IsPhrasePlaying(SoggettoPhraseRecord phrase) => _phrasePlayer.IsPlaying(phrase);
     }
 }

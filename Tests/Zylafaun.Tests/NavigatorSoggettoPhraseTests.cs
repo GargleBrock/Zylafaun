@@ -20,14 +20,14 @@ namespace Zylafaun.Tests;
 /// <summary>
 /// D508 eleventh amendment (2026-12-25, his "Yes, and it should display the phrase in notation on
 /// the surface of the node when it is brought forward"): a section brought forward shows on its
-/// face the phrase of the Cantus its subject was taken from.
+/// face the phrase of the Cantus its soggetto was taken from.
 /// </summary>
-public class NavigatorSubjectPhraseTests
+public class NavigatorSoggettoPhraseTests
 {
     [Fact]
     public void A_section_brought_forward_shows_its_phrase_until_the_view_goes_back()
     {
-        var root = SubjectPhraseTests.PieceWithSubjects();
+        var root = SoggettoPhraseTests.PieceWithSoggetti();
         WithNavigator(root, navigator =>
         {
             var sections = CantusTrunk.SectionsOf(root).Select(s => s.Node).ToList();
@@ -56,7 +56,7 @@ public class NavigatorSubjectPhraseTests
     [Fact]
     public void The_plate_with_the_phrase_stays_inside_the_view()
     {
-        var root = SubjectPhraseTests.PieceWithSubjects();
+        var root = SoggettoPhraseTests.PieceWithSoggetti();
         WithNavigator(root, navigator =>
         {
             var section = CantusTrunk.SectionsOf(root)[1].Node;
@@ -87,7 +87,7 @@ public class NavigatorSubjectPhraseTests
     [Fact]
     public void Lit_by_colours_alone_it_looks_as_drawn_again()
     {
-        var root = SubjectPhraseTests.PieceWithSubjects();
+        var root = SoggettoPhraseTests.PieceWithSoggetti();
         WithNavigator(root, navigator =>
         {
             var section = CantusTrunk.SectionsOf(root)[1].Node;
@@ -106,7 +106,7 @@ public class NavigatorSubjectPhraseTests
     [Fact]
     public void Nearer_with_the_wheel_the_phrase_stays_and_is_engraved_again()
     {
-        var root = SubjectPhraseTests.PieceWithSubjects();
+        var root = SoggettoPhraseTests.PieceWithSoggetti();
         WithNavigator(root, navigator =>
         {
             var section = CantusTrunk.SectionsOf(root)[1].Node;
@@ -139,11 +139,11 @@ public class NavigatorSubjectPhraseTests
     [Fact]
     public void A_click_on_the_notes_asks_for_their_phrase_and_one_elsewhere_for_silence()
     {
-        var root = SubjectPhraseTests.PieceWithSubjects();
+        var root = SoggettoPhraseTests.PieceWithSoggetti();
         WithNavigator(root, navigator =>
         {
             navigator.Focusable = false;   // a press would give this window the keyboard
-            var asked = new List<(SubjectPhraseRecord? Phrase, ulong Start)>();
+            var asked = new List<(SoggettoPhraseRecord? Phrase, ulong Start)>();
             navigator.PhraseSoundRequested += (_, e) => asked.Add((e.Phrase, e.SectionStart));
             var mouse = new SyntheticMouse(navigator);
             void Click(Point place, int afterMilliseconds = 2000)
@@ -160,7 +160,7 @@ public class NavigatorSubjectPhraseTests
             var toView = navigator.modelContainer.TransformToAncestor(navigator.viewport);
             var box = navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, section)).Bounds;
             Click(toView.Transform(new Point3D(box.X + box.SizeX / 2, box.Y + box.SizeY / 2, box.Z + box.SizeZ)));
-            Assert.Equal(new[] { ((SubjectPhraseRecord?)null, 0UL) }, asked);
+            Assert.Equal(new[] { ((SoggettoPhraseRecord?)null, 0UL) }, asked);
 
             DoubleClick(navigator, section);
             PumpUntil(() => navigator.PhraseShownOn(section) is not null, "no phrase");
@@ -173,7 +173,7 @@ public class NavigatorSubjectPhraseTests
             {
                 asked.Clear();
                 Click(On(along));
-                Assert.Equal((record.SubjectPhrase, record.Start), Assert.Single(asked));
+                Assert.Equal((record.SoggettoPhrase, record.Start), Assert.Single(asked));
                 Assert.NotNull(navigator.PhraseShownOn(section));
             }
             asked.Clear();
@@ -184,7 +184,7 @@ public class NavigatorSubjectPhraseTests
             asked.Clear();
             Click(On(0.5));
             Click(On(0.5), afterMilliseconds: 120);
-            Assert.Equal((record.SubjectPhrase, record.Start), Assert.Single(asked));
+            Assert.Equal((record.SoggettoPhrase, record.Start), Assert.Single(asked));
             Settle(navigator);
 
             asked.Clear();
@@ -205,11 +205,11 @@ public class NavigatorSubjectPhraseTests
     [Fact]
     public void The_note_that_sounds_is_marked_on_its_sections_face()
     {
-        var root = SubjectPhraseTests.PieceWithSubjects();
+        var root = SoggettoPhraseTests.PieceWithSoggetti();
         WithNavigator(root, navigator =>
         {
             var section = CantusTrunk.SectionsOf(root)[1].Node;
-            var phrase = CantusTrunk.Of(root)!.PlanSections![1].SubjectPhrase!;
+            var phrase = CantusTrunk.Of(root)!.PlanSections![1].SoggettoPhrase!;
             DoubleClick(navigator, section);
             PumpUntil(() => navigator.PhraseShownOn(section) is not null, "no phrase");
             Settle(navigator);
@@ -232,7 +232,7 @@ public class NavigatorSubjectPhraseTests
             navigator.TurnWheelAt(middle, 120);
             Settle(navigator);
             Assert.NotEmpty(navigator.MarkedOn(section));
-            navigator.MarkSoundingNote((new SubjectPhraseRecord { Notes = phrase.Notes }, 0));
+            navigator.MarkSoundingNote((new SoggettoPhraseRecord { Notes = phrase.Notes }, 0));
             Assert.Empty(navigator.MarkedOn(section));
             navigator.MarkSoundingNote((phrase, 0));
             Assert.NotEmpty(navigator.MarkedOn(section));
@@ -249,22 +249,22 @@ public class NavigatorSubjectPhraseTests
     [Fact]
     public void The_blue_notes_have_a_help_card_that_says_what_they_are()
     {
-        var root = SubjectPhraseTests.PieceWithSubjects();
+        var root = SoggettoPhraseTests.PieceWithSoggetti();
         WithNavigator(root, navigator =>
         {
             navigator.Focusable = false;   // a press would give this window the keyboard
             HelpCard.CardPlaceInTests = new Point(-4000, -4000);
             var section = CantusTrunk.SectionsOf(root)[1].Node;
             var record = CantusTrunk.Of(root)!.PlanSections![1];
-            var phrase = record.SubjectPhrase!;
+            var phrase = record.SoggettoPhrase!;
             DoubleClick(navigator, section);
             PumpUntil(() => navigator.PhraseShownOn(section) is not null, "no phrase");
             Settle(navigator);
 
             // Where the blue notes stand: from the first one's ground to the last one's.
-            navigator.MarkSoundingNote((phrase, phrase.SubjectFirstNote - 1));
+            navigator.MarkSoundingNote((phrase, phrase.SoggettoFirstNote - 1));
             double from = navigator.MarkedOn(section)[0].Left;
-            navigator.MarkSoundingNote((phrase, phrase.SubjectFirstNote + phrase.SubjectNoteCount - 2));
+            navigator.MarkSoundingNote((phrase, phrase.SoggettoFirstNote + phrase.SoggettoNoteCount - 2));
             double to = navigator.MarkedOn(section)[^1].Right;
             navigator.MarkSoundingNote(null);
             Assert.True(from > 0.15 && to > from + 0.05 && to < 0.99, $"from {from} to {to}");
@@ -283,11 +283,11 @@ public class NavigatorSubjectPhraseTests
                 var end = DateTime.UtcNow.AddMilliseconds(milliseconds);
                 while (DateTime.UtcNow < end) { Pump(); Thread.Sleep(5); }
             }
-            Border Blue() => record.NoVoiceEntersWithSubject ? navigator.soggettoNotesNoVoiceEntersWith : navigator.soggettoNotes;
+            Border Blue() => record.NoVoiceEntersWithSoggetto ? navigator.soggettoNotesNoVoiceEntersWith : navigator.soggettoNotes;
 
             foreach (bool noVoice in new[] { false, true })
             {
-                record.NoVoiceEntersWithSubject = noVoice;
+                record.NoVoiceEntersWithSoggetto = noVoice;
                 PointAt((from + to) / 2);
                 PumpUntil(() => HelpCard.Hovering is not null, "no card on the blue notes");
                 var (card, of) = HelpCard.Hovering!.Value;
@@ -322,7 +322,7 @@ public class NavigatorSubjectPhraseTests
             Assert.Null(HelpCard.Hovering);
 
             // A press, which plays the phrase, takes the card away; it does not open again under it.
-            var asked = new List<SubjectPhraseRecord?>();
+            var asked = new List<SoggettoPhraseRecord?>();
             navigator.PhraseSoundRequested += (_, e) => asked.Add(e.Phrase);
             PointAt((from + to) / 2);
             PumpUntil(() => HelpCard.Hovering is not null, "no card");
@@ -340,8 +340,8 @@ public class NavigatorSubjectPhraseTests
     [Fact]
     public void A_section_without_the_record_keeps_its_name()
     {
-        var root = SubjectPhraseTests.PieceWithSubjects();
-        foreach (var record in CantusTrunk.Of(root)!.PlanSections!) record.SubjectPhrase = null;
+        var root = SoggettoPhraseTests.PieceWithSoggetti();
+        foreach (var record in CantusTrunk.Of(root)!.PlanSections!) record.SoggettoPhrase = null;
         WithNavigator(root, navigator =>
         {
             var section = CantusTrunk.SectionsOf(root)[1].Node;

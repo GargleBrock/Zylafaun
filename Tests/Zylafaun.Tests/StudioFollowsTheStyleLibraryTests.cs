@@ -18,7 +18,8 @@ namespace Zylafaun.Tests
     /// </summary>
     public class StudioFollowsTheStyleLibraryTests
     {
-        private static readonly string Late = StyleSettingsPresets.LateRenaissancePolyphony;
+        private const string Late = StyleSettingsPresets.Palestrina;
+        private const string Collection = StyleSettingsPresets.LateRenaissancePolyphony;
 
         [Fact]
         public void A_rule_weight_changed_in_the_library_is_shown_in_the_Studios_drawer_and_restored_with_the_defaults()
@@ -37,8 +38,7 @@ namespace Zylafaun.Tests
                     Pump();
                     studio.StyleTimeline.CurrentYear = 1575;
                     Pump();
-                    // C155 ninth amendment: Late Renaissance polyphony is a style category;
-                    // named by code it stands for its first style that can be picked.
+                    // C155 ninth amendment: found through the category Late Renaissance polyphony.
                     studio.SelectStyle(Late);
                     Pump();
                     Assert.Equal(Late, studio.StyleLabel);
@@ -85,7 +85,7 @@ namespace Zylafaun.Tests
         /// holds styles and style categories; Late Renaissance polyphony is a category
         /// whose list holds Palestrina, Lassus (C155 tenth amendment), and Byrd greyed; the style picked there
         /// is what the Style box shows, the Configure Style bar names and the Style Library
-        /// button opens, while the agent is composed and saved under the category's name.
+        /// button opens, and the name the agent is composed and saved under (D599 third amendment).
         /// </summary>
         [Fact]
         public void The_Studio_has_no_Substyle_list_and_Late_Renaissance_polyphony_is_a_category_of_its_Style_list()
@@ -114,8 +114,8 @@ namespace Zylafaun.Tests
                     // The category is an entry that opens a list of its styles; it is no
                     // plain entry of the Style list.
                     var category = Assert.Single(studio.StyleCombo.Items.OfType<Zylafaun.Views.Controls.DropListSubmenu>(),
-                        c => c.Label == Late);
-                    Assert.DoesNotContain(Late, studio.StyleCombo.Items.OfType<string>());
+                        c => c.Label == Collection);
+                    Assert.DoesNotContain(Collection, studio.StyleCombo.Items.OfType<string>());
                     Assert.Equal(new[] { StyleLibrary.Palestrina, StyleLibrary.Byrd, StyleLibrary.Lassus, StyleLibrary.Gesualdo },
                         category.Entries.Select(e => e.ToString()).ToArray());
                     Assert.IsType<string>(category.Entries[0]);
@@ -123,7 +123,7 @@ namespace Zylafaun.Tests
                     Assert.IsType<string>(category.Entries[2]);
 
                     // A style of the category, picked: the box shows it, the bar names it,
-                    // and the agent's style is the category's name.
+                    // and it is the agent's style; the category's name is not.
                     studio.SelectStyle(StyleLibrary.Palestrina);
                     Pump();
                     Assert.Equal(StyleLibrary.Palestrina, studio.StyleShown);
@@ -167,12 +167,12 @@ namespace Zylafaun.Tests
                         Assert.Equal($"Configure Style: {plain} Refinement", studio.ConfigureStyleBar.Title);
                     }
 
-                    // The category's own name, as a saved agent holds it: its first style
-                    // that can be picked.
-                    studio.SelectStyle(Late);
+                    // The category's own name picks nothing: the style that stood stays.
+                    studio.SelectStyle(StyleLibrary.Gesualdo);
                     Pump();
-                    Assert.Equal(StyleLibrary.Palestrina, studio.StyleShown);
-                    Assert.Equal(Late, studio.StyleLabel);
+                    studio.SelectStyle(Collection);
+                    Pump();
+                    Assert.Equal((StyleLibrary.Gesualdo, StyleLibrary.Gesualdo), (studio.StyleShown, studio.StyleLabel));
 
                     // Scrubbed to a year whose list does not hold the style, the box is
                     // empty; scrubbed back, nothing is picked for the user.

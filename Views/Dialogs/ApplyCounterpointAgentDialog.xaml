@@ -15,7 +15,7 @@
          the agent. They're applied by right-clicking the span in the piano roll"; the box
          put to him and kept, "Good design. Keep it."): the piano roll's cursor lane, Apply
          agent, Counterpoint agent opens this box: the saved agent, the seed (blank = a new
-         one, named in the closing message), where the subjects come from (the span's own
+         one, named in the closing message), where the soggetti come from (the span's own
          melody, or a melody asset), and (D560, his "1", 2026-12-04) the staff for each voice
          the agent generates. Apply at the far right, Cancel to its left. No key submits
          (CLAUDE.md, D4).
@@ -89,10 +89,10 @@
                  help:HelpCard.Title="Seed"
                  help:HelpCard.Text="The same agent, span and seed write the same music again. Left blank, a new seed is drawn each time, and the message at the end names it." />
 
-        <TextBlock x:Name="SubjectsLabel" Grid.Row="2" Grid.Column="0" Text="Subjects from" Style="{StaticResource LineText}" />
-        <controls:DropList x:Name="SubjectsList" Grid.Row="2" Grid.Column="1" Height="22" Margin="0,3"
-                           help:HelpCard.Title="Subjects from"
-                           help:HelpCard.Text="Where the subjects of the [points of imitation](glossary:imitation-point-of-imitation-subject-fugal) come from: the melody standing in the span, or a melody asset.&#10;&#10;An agent whose Subject source is [Cantus firmus](glossary:cantus-firmus-cantus-firmus-c-f-cauda), or whose Writing technique is By length pitch together, always takes the span's own melody." />
+        <TextBlock x:Name="SoggettiLabel" Grid.Row="2" Grid.Column="0" Text="Soggetti from" Style="{StaticResource LineText}" />
+        <controls:DropList x:Name="SoggettiList" Grid.Row="2" Grid.Column="1" Height="22" Margin="0,3"
+                           help:HelpCard.Title="Soggetti from"
+                           help:HelpCard.Text="Where the [soggetti](glossary:soggetto) of the [points of imitation](glossary:imitation-point-of-imitation-subject-fugal) come from: the melody standing in the span, or a melody asset.&#10;&#10;An agent whose Soggetto source is [Cantus firmus](glossary:cantus-firmus-cantus-firmus-c-f-cauda), or whose Writing technique is By length pitch together, always takes the span's own melody." />
 
         <!-- Ruling D560 (2026-12-01) and its first point, his "1" (2026-12-04): the agent makes
              no staff; he chooses, here, the staff each voice it generates is written into,

@@ -13,8 +13,8 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// Ruling C195 (2026-12-20) and its amendments: where the measures before a given melody hold the
-/// slow statement of its subject and two measures more, they are an opening: a voice states the
-/// subject slowly (every length twice the melody's), and no note there whose length the search
+/// slow statement of its soggetto and two measures more, they are an opening: a voice states the
+/// soggetto slowly (every length twice the melody's), and no note there whose length the search
 /// draws is longer than a whole note. With fewer measures no opening is made and the piece is
 /// written as before.
 /// </summary>
@@ -34,7 +34,7 @@ public class OpeningBeforeTheMelodyTests
     };
 
     /// <summary>The agent applied over <paramref name="lead"/> empty measures, the melody and five
-    /// empty measures, seeds 1 to 4: the pieces written, the slow statements of the subject before
+    /// empty measures, seeds 1 to 4: the pieces written, the slow statements of the soggetto before
     /// the melody (half, half, whole, then a whole note; a step down, back, a third up), and the
     /// notes longer than a whole note that begin before the melody.</summary>
     private static (int Written, int SlowStatements, int LongNotes) Openings(int lead)
@@ -45,8 +45,8 @@ public class OpeningBeforeTheMelodyTests
         with
         {
             RealizationManner = "StyleApproximation",
-            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.DissonanceMethodId,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },

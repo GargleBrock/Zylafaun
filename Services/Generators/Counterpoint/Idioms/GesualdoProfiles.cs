@@ -37,6 +37,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
             PeakPositionShares = LassusProfiles.Melodic.PeakPositionShares.ToArray(),
             HighestPhraseFirstShares = LassusProfiles.Melodic.HighestPhraseFirstShares.ToArray(),
             HighestPhraseLastShares = LassusProfiles.Melodic.HighestPhraseLastShares.ToArray(),
+            // Ruling C206 is built for Palestrina and Lassus; not measured in his madrigals.
+            TopCeilingRetouchPrice = 0,
         };
         public static RhythmProfile Rhythm { get; } = LassusProfiles.Rhythm with { };
         public static CadenceProfile Cadence { get; } = LassusProfiles.Cadence with
@@ -48,6 +50,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
             LastBassWaysAeolian = LassusProfiles.Cadence.LastBassWaysAeolian! with { },
             LastBassWaysIonian = LassusProfiles.Cadence.LastBassWaysIonian! with { },
             LastCloseProcedures = LassusProfiles.Cadence.LastCloseProcedures!.Select(line => line with { }).ToArray(),
+
+            // Ruling C206 is built for Palestrina and Lassus; not measured in his madrigals.
+            TopVoiceClosesOnItsHighestNoteShare = 1.0,
 
             // His suspension cadences are fewer: 3.6 in 100 semibreves of his madrigals
             // (lengths doubled) against 6.2 in Lassus's five-voice Masses and 8.9 in

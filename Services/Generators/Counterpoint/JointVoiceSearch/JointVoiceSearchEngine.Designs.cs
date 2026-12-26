@@ -158,15 +158,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     if (p < 0 || p >= _phraseCount) continue;
                     if (_pinnedPitch[slot][c] is int cadence)
                         pins.Add(new PinnedToneFact(slot, p, FractionOf(c), cadence, Imitation: false));
-                    if (_imitationPinnedPitch[slot][c] is int subject)
-                        pins.Add(new PinnedToneFact(slot, p, FractionOf(c), subject, Imitation: true));
+                    if (_imitationPinnedPitch[slot][c] is int soggetto)
+                        pins.Add(new PinnedToneFact(slot, p, FractionOf(c), soggetto, Imitation: true));
                     int g = _columns[c].GivenIndex;
                     if (g < 0 || (c > 0 && _columns[c - 1].GivenIndex == g)) continue;
                     if (_pinsByGiven[slot][g] is { } dynamicPins)
                         foreach (var (_, pitch) in dynamicPins)
                             pins.Add(new PinnedToneFact(slot, p, FractionOf(c), pitch, Imitation: false));
-                    if (_imitPinsByGiven[slot][g] is { } dynamicSubject)
-                        foreach (var (_, pitch) in dynamicSubject)
+                    if (_imitPinsByGiven[slot][g] is { } dynamicSoggetto)
+                        foreach (var (_, pitch) in dynamicSoggetto)
                             pins.Add(new PinnedToneFact(slot, p, FractionOf(c), pitch, Imitation: true));
                 }
             return pins;

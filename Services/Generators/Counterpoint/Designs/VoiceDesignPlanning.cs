@@ -55,7 +55,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Designs
     public sealed record RestFact(int Slot, int Phrase);
 
     /// <summary>A tone a plan pins in a free voice (a cadence's closing or
-    /// approach tone, an imitation subject's tone), at its share of the
+    /// approach tone, an imitation soggetto's tone), at its share of the
     /// phrase's elapsed time. The measurement of 2026-10-27 (VoiceExtremaProbe)
     /// found the lone soprano's peak on the phrase's LAST note 29% of the time
     /// against the corpus's 9%, and 71% of those last notes were cadence pins:

@@ -171,41 +171,41 @@ namespace Zylafaun.Models
         /// melody was cut to make it.</summary>
         public ulong Start { get; set; }
         public ulong Length { get; set; }
-        /// <summary>The subject's notes, as first stated.</summary>
-        public List<int> SubjectPitches { get; set; } = new();
-        /// <summary>Where the subject came from, in words the engine supplies (for
+        /// <summary>The soggetto's notes, as first stated.</summary>
+        public List<int> SoggettoPitches { get; set; } = new();
+        /// <summary>Where the soggetto came from, in words the engine supplies (for
         /// example "the given melody's notes at the head of the section").</summary>
-        public string SubjectSource { get; set; } = string.Empty;
-        /// <summary>D508 eleventh amendment (2026-12-25): the phrase of the Cantus the subject was
-        /// taken from; null where no subject was planned.</summary>
-        public SubjectPhraseRecord? SubjectPhrase { get; set; }
-        /// <summary>True where the section has a subject and no voice was planned to enter with
+        public string SoggettoSource { get; set; } = string.Empty;
+        /// <summary>D508 eleventh amendment (2026-12-25): the phrase of the Cantus the soggetto was
+        /// taken from; null where no soggetto was planned.</summary>
+        public SoggettoPhraseRecord? SoggettoPhrase { get; set; }
+        /// <summary>True where the section has a soggetto and no voice was planned to enter with
         /// it: every voice is free there.</summary>
-        public bool NoVoiceEntersWithSubject { get; set; }
+        public bool NoVoiceEntersWithSoggetto { get; set; }
         /// <summary>The tone the section closes on.</summary>
         public int ClosingTone { get; set; }
-        /// <summary>True where the given melody itself states the subject first.</summary>
-        public bool GivenMelodyStatesSubjectFirst { get; set; }
+        /// <summary>True where the given melody itself states the soggetto first.</summary>
+        public bool GivenMelodyStatesSoggettoFirst { get; set; }
     }
 
     /// <summary>
     /// D508 eleventh amendment (2026-12-25, his "Yes, and it should display the phrase in notation
     /// on the surface of the node when it is brought forward"): the phrase of the Cantus a
-    /// section's subject was taken from, with its notes, and which of them are the subject.
+    /// section's soggetto was taken from, with its notes, and which of them are the soggetto.
     /// </summary>
-    public sealed class SubjectPhraseRecord
+    public sealed class SoggettoPhraseRecord
     {
         /// <summary>The phrase's number in the Cantus, from 1.</summary>
         public int Phrase { get; set; }
-        /// <summary>The number of the phrase the subject ends in: <see cref="Phrase"/> itself,
-        /// or a later one where the subject runs on past the phrase's end.</summary>
+        /// <summary>The number of the phrase the soggetto ends in: <see cref="Phrase"/> itself,
+        /// or a later one where the soggetto runs on past the phrase's end.</summary>
         public int LastPhrase { get; set; }
         /// <summary>Every note of the phrase (of both, where there are two), in time order.</summary>
         public List<CantusNoteRecord> Notes { get; set; } = new();
-        /// <summary>The number, among <see cref="Notes"/>, of the subject's first note, from 1.</summary>
-        public int SubjectFirstNote { get; set; }
-        /// <summary>How many notes the subject has.</summary>
-        public int SubjectNoteCount { get; set; }
+        /// <summary>The number, among <see cref="Notes"/>, of the soggetto's first note, from 1.</summary>
+        public int SoggettoFirstNote { get; set; }
+        /// <summary>How many notes the soggetto has.</summary>
+        public int SoggettoNoteCount { get; set; }
     }
 
     /// <summary>One note of the Cantus, at its place in the Cantus as the composer read it.</summary>
@@ -221,12 +221,12 @@ namespace Zylafaun.Models
     {
         /// <summary>The number of the section of the Cantus this phrase was made from, from 1.</summary>
         public int Section { get; set; }
-        /// <summary>True where the voice enters with the section's subject; false where
+        /// <summary>True where the voice enters with the section's soggetto; false where
         /// it is free in this phrase.</summary>
-        public bool EntersWithSubject { get; set; }
-        /// <summary>Where its statement of the subject begins; null when it is free.</summary>
+        public bool EntersWithSoggetto { get; set; }
+        /// <summary>Where its statement of the soggetto begins; null when it is free.</summary>
         public ulong? EntryStart { get; set; }
-        /// <summary>Its first subject note against the subject's first note as first
+        /// <summary>Its first soggetto note against the soggetto's first note as first
         /// stated, in semitones (0 = the same pitch, 7 = a fifth above, −12 = an octave
         /// below); null when it is free.</summary>
         public int? EntryIntervalSemitones { get; set; }

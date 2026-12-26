@@ -188,14 +188,14 @@ namespace Zylafaun.Views.Dialogs
         }
 
         /// <summary>
-        /// Shows the style of that name. The entry that holds Palestrina, Byrd and
-        /// Lassus shows Palestrina; with no name, or a name that has no values, the
-        /// style already shown stays, or the first style of the index is shown.
+        /// Shows the style of that name. The name of a collection of styles shows the
+        /// first style found through it that has values; with no name, or a name that has
+        /// no values, the style already shown stays, or the first style of the index is shown.
         /// </summary>
         public void ShowStyle(string? styleName)
         {
             var entry = _library.Entry(styleName);
-            string? wanted = entry is { HoldsStyles: true } ? _library.SettingsOwnerOf(styleName)
+            string? wanted = entry is { HoldsStyles: true } ? _library.Index.FirstOrDefault(e => e.HeldBy == entry.Name && e.HasSettings)?.Name
                 : entry is { HasSettings: true } ? entry.Name
                 : null;
             wanted ??= _style ?? _library.Index.FirstOrDefault(e => e.HasSettings)?.Name;
@@ -651,8 +651,8 @@ namespace Zylafaun.Views.Dialogs
             ["VoicesStatingWeights"] = new[]
             {
                 Array.Empty<string>(),   // the number of voices of the piece, in words already
-                new[] { "Two voices take the subject", "Three voices take the subject", "Four voices take the subject",
-                    "Five voices take the subject", "Six voices take the subject" },
+                new[] { "Two voices take the soggetto", "Three voices take the soggetto", "Four voices take the soggetto",
+                    "Five voices take the soggetto", "Six voices take the soggetto" },
             },
             ["RestBeforeEntryWeights"] = new[]
             {

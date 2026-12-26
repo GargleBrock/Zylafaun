@@ -201,7 +201,7 @@ public class PalestrinaCorpusChannelTests
     [Fact]
     public void PalestrinaFamilyPresets_CarryTheSharedProfileBlocks()
     {
-        var classical = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!;
+        var classical = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!;
         var roman = StyleSettingsPresets.For(StyleSettingsPresets.RomanSchool)!;
 
         Assert.Same(PalestrinaCorpusProfiles.Melodic, classical.MelodicProfile);
@@ -214,7 +214,7 @@ public class PalestrinaCorpusChannelTests
 
         // Every other preset states nothing — null blocks, current behavior.
         foreach (string label in StyleSettingsPresets.PresetLabels
-            .Where(l => l != StyleSettingsPresets.LateRenaissancePolyphony
+            .Where(l => l != StyleSettingsPresets.Palestrina
                      && l != StyleSettingsPresets.RomanSchool))
         {
             var preset = StyleSettingsPresets.For(label)!;

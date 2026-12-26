@@ -25,8 +25,8 @@ public class ByLengthPitchTogetherWritingTests
         with
         {
             RealizationManner = "StyleApproximation",
-            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            DissonanceMethodId = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.DissonanceMethodId,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = technique },
@@ -230,7 +230,7 @@ public class ByLengthPitchTogetherWritingTests
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with
             {
                 WritingTechnique = WritingTechnique.ByLengthPitchTogether,
-                SubjectSource = SubjectSourceApproach.CantusFirmus,
+                SoggettoSource = SoggettoSourceApproach.CantusFirmus,
             },
             RuleWeightValues = new Dictionary<string, double>
             {
@@ -240,7 +240,7 @@ public class ByLengthPitchTogetherWritingTests
         };
         var settings = ByLengthPitchTogetherWritingSettings.For(PolyphonyMode.Lydian, ModeAmbitus.Authentic);
         var deployed = ByLengthPitchTogetherWriting.AgentUnder(agent, settings);
-        Assert.Equal(SubjectSourceApproach.ChantParaphrase, deployed.PlanSettings!.SubjectSource);
+        Assert.Equal(SoggettoSourceApproach.ChantParaphrase, deployed.PlanSettings!.SoggettoSource);
         // Ruling C177 (2026-12-06): the voices no longer rest until their entry; a waiting
         // voice sings on and rests before it enters for whole bars, and at the piece's first
         // section it is silent until it enters. With the old value the old plan comes back.
@@ -256,7 +256,7 @@ public class ByLengthPitchTogetherWritingTests
         Assert.Equal(42, deployed.RuleWeightValues["some-other-rule"]);
         // The agent given is not changed.
         Assert.Equal(1, agent.RuleWeightValues[ModalRuleKeys.ConsonantFourth]);
-        Assert.Equal(SubjectSourceApproach.CantusFirmus, agent.PlanSettings!.SubjectSource);
+        Assert.Equal(SoggettoSourceApproach.CantusFirmus, agent.PlanSettings!.SoggettoSource);
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public class ByLengthPitchTogetherWritingTests
         var record = score.Idioms[0];
         record.Name = "Modal";
         record.Idiom = Zylafaun.Models.Pitch.IdiomDefaults.DefaultCMajorLike();
-        record.StyleName = "Late Renaissance polyphony";
+        record.StyleName = "Palestrina";
         var attribute = new Zylafaun.Models.Sketch.ZyAttribute { Name = "Mode", AttributeType = Zylafaun.Models.Sketch.AttributeType.Idiomatic };
         attribute.Atoms.Add(new Zylafaun.Models.Sketch.Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Dorian" });
         attribute.Atoms.Add(new Zylafaun.Models.Sketch.Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "62" });
@@ -555,7 +555,7 @@ public class ByLengthPitchTogetherWritingTests
         var score = DorianScore(26);
         PutNotes(score, Ch(score, 0), 3, DorianMelody(), transpose: -12);
         var span = new ChrononSpan(2 * W, 23 * W);
-        // The agent's Subject source is Chant paraphrase (the starting value) and a melody asset is
+        // The agent's Soggetto source is Chant paraphrase (the starting value) and a melody asset is
         // named: under this technique neither is read, the span's melody is the given melody.
         var named = CounterpointAgentApplication.MelodyAssetOf(
             new List<VoiceEvent> { new(0, (long)W, 62) }, W,

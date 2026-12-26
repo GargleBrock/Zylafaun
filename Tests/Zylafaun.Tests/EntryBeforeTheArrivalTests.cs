@@ -16,7 +16,7 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// Ruling C180 sixth amendment (2026-12-08, an experiment on a switch): at a share of the full
-/// cadences the voice that begins the next point of imitation states its subject one bar
+/// cadences the voice that begins the next point of imitation states its soggetto one bar
 /// earlier, its head over the cadence's last bar but one. The planner of the points alone, on
 /// two phrases of nine whole bars that abut; what the search makes of the entries is measured,
 /// not tested.
@@ -106,7 +106,7 @@ public class EntryBeforeTheArrivalTests
             var onArrival = entry.Pins.Where(pin => pin.GivenIndex == 8 && pin.AttackOrdinal == 0).ToList();
             Assert.Single(onArrival);
             Assert.True(Consonant(onArrival[0].Pitch, 74) && Consonant(onArrival[0].Pitch, 50), $"seed {seed}: on the arrival {onArrival[0].Pitch}");
-            // The subject's tones in their order: the frame's A, D, E, F on the mode's degrees.
+            // The soggetto's tones in their order: the frame's A, D, E, F on the mode's degrees.
             Assert.True(entry.Pins.Count >= 4);
             // No other entry of the point reaches before its first given note.
             Assert.All(plans.Single(p => p.Phrase == 1).Entries.Where(e => !ReferenceEquals(e, entry)),

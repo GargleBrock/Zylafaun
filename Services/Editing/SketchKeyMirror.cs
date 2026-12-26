@@ -37,7 +37,10 @@ namespace Zylafaun.Services.Editing
     /// member whose key at its first bar is the one it would follow anyway sets none of its own,
     /// unless it already set that very key. Voices that disagree at a member's first bar, or no
     /// key there, leave the member following; a key change inside a member, not at a member's
-    /// first bar, stays in the score alone and is said.
+    /// first bar, stays in the score alone and is said. The composition's key is the key at bar 1,
+    /// the first section's with it; any other level keeps what it has while the first section
+    /// inside it sets its own (D589 fourth amendment), so the sections after that one follow the
+    /// level and not the section.
     /// <see cref="ToScore"/>: Sketch to score, after a key is set or dropped in the Sketch: the
     /// key in force at each stretch's first bar is written on every pitched staff, as Create
     /// Score writes it, and a key taken away leaves the score. <see cref="Reconcile"/>, at a composition's install: a key the Sketch
@@ -88,7 +91,8 @@ namespace Zylafaun.Services.Editing
             IReadOnlyDictionary<FormTimelineMember, int> firstBars, List<string> lines)
         {
             bool changed = false;
-            if (firstBars.TryGetValue(member, out int first))
+            var inside = SketchFormOperations.ChildrenOf(member);
+            if (firstBars.TryGetValue(member, out int first) && (first == 1 || !SetAtTheStart(inside)))
             {
                 var agreed = AgreedKey(composition, composition.Measures[first - 1].StartTime, first, lines);
                 var inherited = SketchSignatures.InheritedKey(form, member).Value;
@@ -98,10 +102,21 @@ namespace Zylafaun.Services.Editing
                     : agreed;
                 if (!Same(member.KeySignature, wanted)) { member.KeySignature = wanted; changed = true; }
             }
-            if (SketchFormOperations.ChildrenOf(member) is { } inside)
+            if (inside is not null)
                 foreach (var child in inside)
                     changed |= ReadMember(composition, form, child, firstBars, lines);
             return changed;
+
+            // True when, of the levels starting where these members start, one sets its own key.
+            bool SetAtTheStart(IReadOnlyList<FormTimelineMember>? members)
+            {
+                while (members?.FirstOrDefault(firstBars.ContainsKey) is { } start)
+                {
+                    if (start.KeySignature is not null) return true;
+                    members = SketchFormOperations.ChildrenOf(start);
+                }
+                return false;
+            }
         }
 
         /// <summary>
@@ -117,15 +132,28 @@ namespace Zylafaun.Services.Editing
         /// </summary>
         public static int ToScore(Composition composition) => Write(composition, afterEdit: true);
 
+        /// <summary>
+        /// After sections were added, moved or taken away in the Sketch and the bars with them, and
+        /// before the Sketch is read from the score again: a section that now comes after one in
+        /// another key goes on in the key the Sketch says it stands in (D589 fourth amendment, his
+        /// words 2026-12-26: a different key "holds for that entire section, but not for the
+        /// following sections. They continue to hold the key of the first section unless overridden
+        /// by the system or the user"). Only the sections whose voices would now stand in one other
+        /// key are written; where the voices do not agree on a key, theirs stand.
+        /// </summary>
+        public static int KeepKeysAfterBarsMoved(Composition composition) => Write(composition, afterEdit: true, onlyWhereTheyDiffer: true);
+
         /// <param name="afterEdit">False at a composition's install, when a key the score holds and
         /// the Sketch lacks is the score's own, not yet read, and stands.</param>
-        private static int Write(Composition composition, bool afterEdit)
+        /// <param name="onlyWhereTheyDiffer">True when no key was set, only bars moved.</param>
+        private static int Write(Composition composition, bool afterEdit, bool onlyWhereTheyDiffer = false)
         {
             if (composition?.SketchForm is not { } form || composition.Measures.Count == 0) return 0;
             var keys = new SortedDictionary<int, SketchKeySignature>();
-            foreach (var stretch in SketchScoreWriter.Plan(composition, form, composition.Tempo).Stretches)
-                if (stretch.Key is { } key && stretch.First >= 1 && stretch.First <= composition.Measures.Count)
-                    keys[stretch.First] = key;
+            if (!onlyWhereTheyDiffer)
+                foreach (var stretch in SketchScoreWriter.Plan(composition, form, composition.Tempo).Stretches)
+                    if (stretch.Key is { } key && stretch.First >= 1 && stretch.First <= composition.Measures.Count)
+                        keys[stretch.First] = key;
 
             var leaves = afterEdit ? LeafStarts(composition, form) : new SortedDictionary<int, FormTimelineMember?>();
             var changes = KeyChangesAt(composition, form, leaves);
@@ -240,6 +268,8 @@ namespace Zylafaun.Services.Editing
                 {
                     ulong start = composition!.Measures[first - 1].StartTime;
                     var here = SignaturesInForce(composition, start);
+                    // Where the first section inside sets its own, the block shows the key its first bar stands in.
+                    if (here.Count == 1 && SketchKeyOf(here[0]) is { } standing) key = standing;
                     if (!NoOneKey(here))
                         shown[member] = new(key.Name, first == 1 || BeginsAt(key, here, SignaturesInForce(composition, start - 1)));
                 }

@@ -170,7 +170,7 @@ public class MelodicValueRulesTests
     // ── C54: shape admission by slot value class ─────────────────────────────
 
     private static StyleFloridShapeChooser Chooser() =>
-        new StyleFloridShapeChooser("Late Renaissance polyphony");
+        new StyleFloridShapeChooser("Palestrina");
 
     private static GivenNoteRhythm[] ShapesAt(long? slotLength) =>
         Chooser().WeightedShapes(

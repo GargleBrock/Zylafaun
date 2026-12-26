@@ -194,7 +194,7 @@ public class SketchStylesAudition
         // second section first: the key signature
         // written at measure 1 carries on into measure 7 when none stands there, and there
         // disagrees with the style's mode (D592).
-        ApplyEachToItsOwn(modes, Agent(StyleSettingsPresets.LateRenaissancePolyphony, 1570), Agent(StyleSettingsPresets.Josquin, 1500), "Josquin");
+        ApplyEachToItsOwn(modes, Agent(StyleSettingsPresets.Palestrina, 1570), Agent(StyleSettingsPresets.Josquin, 1500), "Josquin");
         string? KeyAt(ulong bar) => (modes.ChannelKeySignatureAt(Staff(modes, 0), (bar - 1) * W) as ZyKeySignature)?.Signature is LetteredModeSignature mode
             ? mode.LaneName : null;
         Assert.Equal("D Dorian", KeyAt(1)![..8]);
@@ -213,7 +213,7 @@ public class SketchStylesAudition
         masters = Save(masters, folder, "05 Palestrina and Lassus");
         Assert.Equal("Palestrina", StyleOf(masters, 0, 6));
         Assert.Equal("Lassus", StyleOf(masters, 0, 7));
-        ApplyEachToItsOwn(masters, Agent(StyleSettingsPresets.LateRenaissancePolyphony, 1570), Agent(StyleSettingsPresets.Lassus, 1570), "Lassus");
+        ApplyEachToItsOwn(masters, Agent(StyleSettingsPresets.Palestrina, 1570), Agent(StyleSettingsPresets.Lassus, 1570), "Lassus");
     }
 
     /// <summary>Two sections over one melody, in two modal styles, D Dorian and E Phrygian by their

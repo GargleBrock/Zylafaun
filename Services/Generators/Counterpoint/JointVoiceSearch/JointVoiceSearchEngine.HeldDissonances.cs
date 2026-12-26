@@ -182,7 +182,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         {
             int slot = st.Voices[local];
             bool planned = (PinActive(slot, holderCol, out int plannedTone) && plannedTone == pitch)
-                || (ImitationPinActive(slot, holderCol, out int subjectTone) && subjectTone == pitch);
+                || (ImitationPinActive(slot, holderCol, out int soggettoTone) && soggettoTone == pitch);
             long length = end - _columns[holderCol].Start;
             return HeldDissonanceRefusal(st, local, holderCol, pitch, length, planned)
                 // Ruling C192: another voice goes back to the pitch while it is held on.

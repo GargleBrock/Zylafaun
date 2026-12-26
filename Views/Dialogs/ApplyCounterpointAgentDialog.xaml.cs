@@ -19,7 +19,7 @@ namespace Zylafaun.Views.Dialogs;
 /// The box the piano roll's cursor lane opens at Apply agent ▸ Counterpoint agent (ruling
 /// D212 sixth amendment, 2026-11-12: agents are applied from the piano roll, not from the
 /// Counterpoint Agent Studio): the saved agent, the seed (blank = a new one), where the
-/// subjects come from (the span's own melody, or a melody asset — C126 second amendment),
+/// soggetti come from (the span's own melody, or a melody asset — C126 second amendment),
 /// and the staff each voice the agent generates is written into (ruling D560, his "1",
 /// 2026-12-04).
 /// <para>Ruling C172 (2026-12-05, his words: "Once I've applied a counterpoint agent, if I
@@ -34,7 +34,7 @@ namespace Zylafaun.Views.Dialogs;
 /// </summary>
 public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
 {
-    /// <summary>The first entry of the Subjects list.</summary>
+    /// <summary>The first entry of the Soggetti list.</summary>
     public const string SpanMelody = "The span's own melody";
 
     // The last choices, offered again the next time the box opens (this run of the program).
@@ -43,7 +43,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
     // The seed the agent held when it was last applied (D583 fifth amendment): an agent
     // saved since with another seed opens the box on that seed, not on the last text.
     private static long? _lastAgentSeed;
-    private static string _lastSubjects = SpanMelody;
+    private static string _lastSoggetti = SpanMelody;
     // D560: the staves last chosen, offered again only for the same score and the same span
     // (so another seed over that span goes into the same staves), by voice name.
     private static WeakReference<Composition>? _lastScore;
@@ -89,7 +89,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
     /// <summary>The seed to compose from; set when Apply has read the choices.</summary>
     public long Seed { get; private set; }
 
-    /// <summary>The melody asset that is the source of the subjects, or null for the span's
+    /// <summary>The melody asset that is the source of the soggetti, or null for the span's
     /// own melody; set when Apply has read the choices.</summary>
     public MelodyAsset? SoggettoAsset { get; private set; }
 
@@ -176,10 +176,10 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         // staves, and Apply, are set again when the user comes back to it.
         Activated += (_, _) => { if (!_running) UpdateStavesNote(); };
 
-        var subjects = new List<string> { SpanMelody };
-        subjects.AddRange(melodyNames);
-        SubjectsList.ItemsSource = subjects;
-        SubjectsList.SelectedIndex = Math.Max(0, subjects.IndexOf(_lastSubjects));
+        var soggetti = new List<string> { SpanMelody };
+        soggetti.AddRange(melodyNames);
+        SoggettiList.ItemsSource = soggetti;
+        SoggettiList.SelectedIndex = Math.Max(0, soggetti.IndexOf(_lastSoggetti));
 
         SeedBox.Text = _lastSeedText;
         // The agent applied last, its seed unchanged since: the seed last typed stays.
@@ -346,7 +346,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         }
     }
 
-    /// <summary>The melody assets the piece pipeline can take subjects from, by name — the
+    /// <summary>The melody assets the piece pipeline can take soggetti from, by name — the
     /// list the Studio's Cantus firmus row shows (<see cref="ContrapuntalStylesWindow.UsableMelodyNames"/>).</summary>
     private static IReadOnlyList<string> MelodyNames() => ContrapuntalStylesWindow.UsableMelodyNames();
 
@@ -584,7 +584,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
 
     /// <summary>
     /// C172: which controls can be used. While the agent works, none. Once voices have been
-    /// generated from this box: the Agent list, the Seed box, Cancel and Apply; the Subjects
+    /// generated from this box: the Agent list, the Seed box, Cancel and Apply; the Soggetti
     /// from list and the staff lists keep their choices and are disabled, so that another
     /// seed or agent goes over the same span with the same settings. The staff lists are
     /// usable again only while the agent chosen generates other voices than the agent
@@ -599,8 +599,8 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         AgentLabel.Opacity = free ? 1.0 : DisabledLabelOpacity;
         SeedBox.IsEnabled = free;
         SeedLabel.Opacity = free ? 1.0 : DisabledLabelOpacity;
-        SubjectsList.IsEnabled = free && !_hasApplied;
-        SubjectsLabel.Opacity = SubjectsList.IsEnabled ? 1.0 : DisabledLabelOpacity;
+        SoggettiList.IsEnabled = free && !_hasApplied;
+        SoggettiLabel.Opacity = SoggettiList.IsEnabled ? 1.0 : DisabledLabelOpacity;
         foreach (var list in _staffLists) list.IsEnabled = stavesFree;
         foreach (var name in _staffNames) name.Opacity = stavesFree ? 1.0 : DisabledLabelOpacity;
         // The melody's list is always disabled; its name is dimmed with the other rows' names.
@@ -643,11 +643,11 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
     /// <summary>For tests: an agent chosen in the Agent list, nothing else touched.</summary>
     internal void ChooseAgent(int agentIndex) => AgentList.SelectedIndex = agentIndex;
 
-    internal void SetChoices(int agentIndex, string seedText, int subjectsIndex)
+    internal void SetChoices(int agentIndex, string seedText, int soggettiIndex)
     {
         AgentList.SelectedIndex = agentIndex;
         SeedBox.Text = seedText;
-        SubjectsList.SelectedIndex = subjectsIndex;
+        SoggettiList.SelectedIndex = soggettiIndex;
     }
 
     /// <summary>For tests: which of the box's controls can be used.</summary>
@@ -656,7 +656,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
 
     /// <summary>For tests: what the Seed box holds.</summary>
     internal string SeedBoxText => SeedBox.Text;
-    internal bool SubjectsListEnabled => SubjectsList.IsEnabled;
+    internal bool SoggettiListEnabled => SoggettiList.IsEnabled;
     internal bool CancelEnabled => CancelButton.IsEnabled;
 
     /// <summary>For tests: the melody row: what its list says (null where there is no such
@@ -684,14 +684,14 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         if (index < 0 || index >= _agents.Count) return false;
 
         MelodyAsset? soggetto = null;
-        string subjects = SubjectsList.SelectedItem as string ?? SpanMelody;
-        if (subjects != SpanMelody)
+        string soggetti = SoggettiList.SelectedItem as string ?? SpanMelody;
+        if (soggetti != SpanMelody)
         {
-            soggetto = (melodyByName ?? MelodyAssetManager.Instance.Get)(subjects);
+            soggetto = (melodyByName ?? MelodyAssetManager.Instance.Get)(soggetti);
             if (soggetto is null)
             {
                 MessageBoxLite.Show(
-                    $"The melody asset '{subjects}' is no longer in the library. Choose another, "
+                    $"The melody asset '{soggetti}' is no longer in the library. Choose another, "
                     + "or the span's own melody.",
                     "Apply a counterpoint agent", this,
                     mode: MessageBoxLiteMode.Informational);
@@ -741,7 +741,7 @@ public partial class ApplyCounterpointAgentDialog : DialogLiteWindow
         _lastAgentId = Agent.AgentId;
         _lastAgentSeed = Agent.Seed;
         _lastSeedText = SeedBox.Text.Trim();
-        _lastSubjects = subjects;
+        _lastSoggetti = soggetti;
         if (voiceStaves is not null && _score is not null)
         {
             _lastScore = new WeakReference<Composition>(_score);

@@ -44,6 +44,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // quaver dissonant with a note struck with it, fifths or octaves in one direction with
 // another voice, and a crossing the composed notes did not have.
 //
+// Not while another voice holds a note outside the mode for a crotchet or longer (twelfth amendment,
+// 2026-12-26): in Gesualdo's Books V and VI a voice sings quick notes over such a crotchet in 14 of 100,
+// over a minim in 6, over a semibreve in 2; the program did in 29, 23 and 5, and they cut its altered
+// triads short. The same holds for the runs (QuaverRunWriting). With none written there the notes the
+// piece was composed with leave 24, 14 and 4.
+//
 // Left as composed: a note of a cadence's plan, a note with a dissonance role (a suspension
 // and its resolution), a note of an imitation's entry, a note outside the mode, a semibreve
 // or a longer note (the held triads of a full stop and of the chromatic turn), and the given
@@ -138,6 +144,7 @@ public static class QuaverWriting
                     { group = Group(others, first, second, apart, 1, false, mode, dissonantAllowed, seed, v, quaver, crotchet, before, after); size = 1; }
                 }
 
+                if (group is not null && OverANoteOutsideTheMode(end - group.Length * quaver)) { group = null; size = 0; }
                 if (group is not null && runs is not null && MakesARun(group.Length, first.LengthChronons - group.Length * quaver)) { group = null; size = 0; }
                 if (group is not null)
                 {
@@ -160,7 +167,7 @@ public static class QuaverWriting
                 // The same pitch twice, for the place in time: the voices that strike a crotchet
                 // there are divided together.
                 if (first.LengthChronons == crotchet && shares.Repeated > 0 && !Halved(first.StartChronons)
-                    && Drawn(seed, -1, first.StartChronons, 6) < shares.Repeated && (runs is null || !MakesARun(2, 0)))
+                    && Drawn(seed, -1, first.StartChronons, 6) < shares.Repeated && !OverANoteOutsideTheMode(first.StartChronons) && (runs is null || !MakesARun(2, 0)))
                 {
                     written.Add(Placed(first, first.Pitch, first.StartChronons, quaver, first.Role));
                     written.Add(Placed(first, first.Pitch, first.StartChronons + quaver, quaver, CounterpointNoteRole.Make(DissonanceRole.None)));
@@ -168,6 +175,20 @@ public static class QuaverWriting
                     continue;
                 }
                 written.Add(first);
+
+                // From there to the second note another voice sings a note outside the mode that lasts a
+                // crotchet or longer, as it will sound.
+                bool OverANoteOutsideTheMode(long from)
+                {
+                    long slow = Halved(from) ? 2 * crotchet : crotchet;
+                    foreach (var o in others)
+                        foreach (var e in o)
+                        {
+                            if (e.StartChronons >= end) break;
+                            if (e.StartChronons + e.LengthChronons > from && e.LengthChronons >= slow && !mode.Contains(Mod12(e.Pitch))) return true;
+                        }
+                    return false;
+                }
 
                 // Ruling C204 fourth amendment: where runs are written in his shapes, a group makes
                 // no run of its own: with the quick notes that stand beside it, it stays under three.

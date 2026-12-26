@@ -50,9 +50,9 @@ public class LastChordRuleTests
     // ── The style carries the rule ───────────────────────────────────────────
 
     [Fact]
-    public void LateRenaissancePolyphony_RefusesTheMajorThirdToAVoiceThePlanDidNotGiveIt()
+    public void Palestrina_RefusesTheMajorThirdToAVoiceThePlanDidNotGiveIt()
     {
-        var preset = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!;
+        var preset = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!;
         Assert.True(preset.SonorityProfile!.LastSonorityUnplannedMajorThirdRefused);
         Assert.True(PalestrinaCorpusProfiles.Sonority.LastSonorityUnplannedMajorThirdRefused);
     }

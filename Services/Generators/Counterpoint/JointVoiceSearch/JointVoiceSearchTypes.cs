@@ -150,7 +150,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         // or empty = no planning — every pre-plan caller is byte-identical.
         IReadOnlyList<Cadences.CadencePlanEntry>? CadencePlans = null,
         // Ruling C20 (engine 8, Stage 1): the per-phrase points of imitation —
-        // entry delays as removed opening slots, the subject head as pinned
+        // entry delays as removed opening slots, the soggetto head as pinned
         // tones on prescribed shapes, and under C20.5 the leader's
         // pre-statement in the phrase-breath measure. Null or empty = no
         // imitation — every pre-plan caller is byte-identical.
@@ -234,9 +234,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         IReadOnlyList<Suspensions.SuspensionFigurePlan>? SuspensionFigures = null,
         // Ruling C109 (2026-11-03): per phrase, the voices that sing straight
         // through its close — at a close inside a point of imitation, every
-        // voice without a role in its cadence plan (stating the subject, or
+        // voice without a role in its cadence plan (stating the soggetto, or
         // resting before its entry); at a point's last close, the voices still
-        // stating its subject past it. For them the phrase-close rules — the
+        // stating its soggetto past it. For them the phrase-close rules — the
         // step arrival (C18.2), the close on the final (C14.2), the semitone
         // arrival, the cadential ficta, the close figures — do not apply.
         // Null = every phrase close binds every voice — byte-identical.
@@ -311,9 +311,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         // a voice is offered only the notes that leave the fewest crotchets where a voice of
         // the phase could have no note. False = neither — byte-identical.
         bool OuterVoicesFoundTogether = false,
-        // Ruling C203: the voices generated first keep clear of every note of a subject another
-        // voice is to state (ImitationProfile.SubjectNotesKeptClear). False = as before.
-        bool SubjectNotesKeptClear = false);
+        // Ruling C203: the voices generated first keep clear of every note of a soggetto another
+        // voice is to state (ImitationProfile.SoggettoNotesKeptClear). False = as before.
+        bool SoggettoNotesKeptClear = false);
 
     /// <summary>Ruling C123: one free voice's music as it stood at a dead end —
     /// its notes (the partial emission's, what the user saw) and the rhythm

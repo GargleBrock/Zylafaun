@@ -37,7 +37,7 @@ public class RealizationMannerTests
     public void NullManner_ResolvesToNoPlan()
     {
         Assert.Null(RealizationMannerPolicy.Resolve(
-            null, "Late Renaissance polyphony", null, null, aboveCount: 1, belowCount: 1));
+            null, "Palestrina", null, null, aboveCount: 1, belowCount: 1));
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public class RealizationMannerTests
         // is the florid mixture — so voice 2, untouched, writes florid under
         // Fux's own rules (the pedagogical chooser, not the style table).
         var plan = RealizationMannerPolicy.Resolve(
-            "Fux", "Late Renaissance polyphony",
+            "Fux", "Palestrina",
             new string?[] { "TwoToOne", null }, null,
             aboveCount: 2, belowCount: 0);
 
@@ -117,7 +117,7 @@ public class RealizationMannerTests
         // Under Style approximation the style's fabric decides; the per-voice
         // picks are the Fux manner's affair (C10-11/13).
         var plan = RealizationMannerPolicy.Resolve(
-            "StyleApproximation", "Late Renaissance polyphony",
+            "StyleApproximation", "Palestrina",
             new string?[] { "TwoToOne" }, null,
             aboveCount: 1, belowCount: 1);
 
@@ -125,7 +125,7 @@ public class RealizationMannerTests
         Assert.Equal(SpeciesLevel.Florid, plan!.SpeciesFor(above: true, stackIndex: 1));
         Assert.Equal(SpeciesLevel.Florid, plan.SpeciesFor(above: false, stackIndex: 1));
         var chooser = Assert.IsType<StyleFloridShapeChooser>(plan.FloridChooser);
-        Assert.Equal(StyleFloridShapeChooser.ByStyle["Late Renaissance polyphony"], chooser.Weights);
+        Assert.Equal(StyleFloridShapeChooser.ByStyle["Palestrina"], chooser.Weights);
     }
 
     [Fact]
@@ -208,14 +208,14 @@ public class RealizationMannerTests
     }
 
     [Fact]
-    public void Deploy_StyleApproximation_LateRenaissancePolyphony_RealizesTheFloridMixture()
+    public void Deploy_StyleApproximation_Palestrina_RealizesTheFloridMixture()
     {
         var cf = StoreTemplate();
         if (cf is null) return; // self-skip
 
         var agent = Agent() with
         {
-            StyleLabel = "Late Renaissance polyphony",
+            StyleLabel = "Palestrina",
             StyleYear = 1570,
             RealizationManner = "StyleApproximation",
             // The studio's starting seam allowance (the drawer's DropList opens
@@ -285,11 +285,11 @@ public class RealizationMannerTests
 
         var agent = Agent() with
         {
-            StyleLabel = "Late Renaissance polyphony",
+            StyleLabel = "Palestrina",
             StyleYear = 1570,
             RealizationManner = "StyleApproximation",
             // The studio's starting seam allowance — see
-            // Deploy_StyleApproximation_LateRenaissancePolyphony_RealizesTheFloridMixture.
+            // Deploy_StyleApproximation_Palestrina_RealizesTheFloridMixture.
         };
         var a = CounterpointAgentDeployment.Deploy(
             new InMemoryBlackboard(), agent, Seed, cf, new GregorianCantusFirmusCommissioner());

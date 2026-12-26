@@ -25,13 +25,13 @@ public class GivenUpEntriesAndClosesProbe
 {
     private static CounterpointStyleAgentDefinition Agent()
     {
-        var preset = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!;
+        var preset = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!;
         var unit = new TextureUnitEntry("cf-free-above-below", 1.0, FreeVoicesAbove: 2, FreeVoicesBelow: 1);
         return CounterpointStyleAgentDefinition.CreateNew("given-up probe", new List<TextureUnitEntry> { unit }) with
         {
             RealizationManner = "StyleApproximation",
             DissonanceMethodId = preset.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             RuleWeightValues = new Dictionary<string, double>(StringComparer.Ordinal),
@@ -77,7 +77,7 @@ public class GivenUpEntriesAndClosesProbe
                     continue;
                 }
                 var records = Records(tree).ToList();
-                int entries = records.Count(r => r.EntersWithSubject);
+                int entries = records.Count(r => r.EntersWithSoggetto);
                 int entriesDropped = records.Count(r => r.EntryDropped);
                 int entriesChanged = records.Count(r => r.EntryNotAllAtPlannedPitch);
                 int closes = records.Count(r => r.PartInClose is not null);

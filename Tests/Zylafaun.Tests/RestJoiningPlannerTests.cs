@@ -60,7 +60,7 @@ public class RestJoiningPlannerTests
             });
 
     /// <summary>A point whose one entry rests before bar <paramref name="at"/>; with
-    /// <paramref name="states"/> it states a subject there, else the voice enters freely.</summary>
+    /// <paramref name="states"/> it states a soggetto there, else the voice enters freely.</summary>
     private static ImitationPlanEntry Point(int slot, int at, int restMinims, bool atMiddle = false, bool states = true)
     {
         var rhythm = atMiddle ? GivenNoteRhythm.RestThenNote : GivenNoteRhythm.SingleNote;

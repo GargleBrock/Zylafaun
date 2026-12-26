@@ -33,7 +33,13 @@ namespace Zylafaun.Services.Composing
                 ? all
                 // A record of the morning of 2026-12-25 names the changed values only.
                 : generator.StyleValuesChanged.ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
-            return held.ToDefinition() with { Seed = generator.Seed, StoredStyleValues = values };
+            var agent = held.ToDefinition() with { Seed = generator.Seed, StoredStyleValues = values };
+            // A piece generated on 2026-12-25 or 26 can hold its agent under the name of the
+            // collection Late Renaissance polyphony, which is no style; the record itself says
+            // the style, Palestrina (D599 third amendment).
+            return StyleLibrary.Current.Entry(agent.StyleLabel) is { HoldsStyles: true } && generator.Style.Length > 0
+                ? agent with { StyleLabel = generator.Style }
+                : agent;
         }
 
         /// <summary>

@@ -8,13 +8,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
     // ─────────────────────────────────────────────────────────────────────────
     // Ruling C203 first amendment (2026-12-25, his "it's extremely important that we match
     // Palestrina's rate of phrases that open with imitations"): the pitch a planned
-    // statement of the subject begins on is settled when its voice is generated.
+    // statement of the soggetto begins on is settled when its voice is generated.
     //
     // The planner lays a point's statements against one another before a note of the piece
     // stands. When a voice's turn comes the voices generated before it are written, and a
     // statement could stand against a note of theirs that it cannot sing; it was then given
-    // up, and the voice entered without the subject. Now each statement carries its other
-    // pitches (ImitationEntry.OtherPitches, the same subject begun on another note, in the order
+    // up, and the voice entered without the soggetto. Now each statement carries its other
+    // pitches (ImitationEntry.OtherPitches, the same soggetto begun on another note, in the order
     // of the style's answering intervals). Before a voice's phase begins, each of its statements
     // is read against everything that stands beside it: the voices generated, the given voices,
     // the statements and cadence notes still planned for the others; it is laid on the pitch
@@ -131,7 +131,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         }
 
         /// <summary>The statement's pitches from the one that fits best to the one that fits least:
-        /// what clashes with the notes beside it, then a distance from the statements of the same subject
+        /// what clashes with the notes beside it, then a distance from the statements of the same soggetto
         /// before and after it that is no fourth, fifth or octave, then the planner's own order.</summary>
         private List<(int At, double Cost)> PitchesInTurn(MovableStatement s, List<BesideVoice> beside)
         {
@@ -169,7 +169,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 && (after is null || _committed[after.Slot] is null || Math.Abs(pitch - after.Now[0]) % 12 is 0 or 5 or 7);
         }
 
-        /// <summary>The statements of the same subject next before and next after this one, eight breves
+        /// <summary>The statements of the same soggetto next before and next after this one, eight breves
         /// away at the most.</summary>
         private (MovableStatement? Before, MovableStatement? After) StatementsBesideInTime(MovableStatement s)
         {
@@ -177,7 +177,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             (MovableStatement? Before, MovableStatement? After) = (null, null);
             foreach (var m in _movable!)   // in the order of time
             {
-                if (ReferenceEquals(m, s) || GivenUp(m) || Math.Abs(m.Starts[0] - s.Starts[0]) > most || !SameSubject(m, s)) continue;
+                if (ReferenceEquals(m, s) || GivenUp(m) || Math.Abs(m.Starts[0] - s.Starts[0]) > most || !SameSoggetto(m, s)) continue;
                 if (m.Starts[0] <= s.Starts[0]) Before = m;
                 else { After = m; break; }
             }
@@ -186,7 +186,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
         /// <summary>Whether two statements begin alike to the ear: four intervals in the same directions, each
         /// within a semitone (the reading of the corpus measurements).</summary>
-        private static bool SameSubject(MovableStatement a, MovableStatement b)
+        private static bool SameSoggetto(MovableStatement a, MovableStatement b)
         {
             int n = Math.Min(4, Math.Min(a.Now.Length, b.Now.Length) - 1);
             for (int i = 1; i <= n; i++)
@@ -247,7 +247,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
         /// <summary>The share of the bars in which a voice may not take a minim of rest of its own accord,
         /// where its statements are given rests before them: such a rest begins a phrase without the
-        /// subject.</summary>
+        /// soggetto.</summary>
         internal static double OwnRestWithheldShare = 0.6;
 
         private bool RestOfItsOwnWithheld(int slot, int g)
@@ -266,7 +266,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             _entryKeyOfGiven = new int[voiceCount][];
             for (int v = 0; v < voiceCount; v++) _entryKeyOfGiven[v] = (int[])_phraseOfGiven.Clone();
             int most = Math.Max(1, _phraseCount);
-            if (!_req.SubjectNotesKeptClear || _req.ImitationPlans is not { Count: > 0 } points) return most;
+            if (!_req.SoggettoNotesKeptClear || _req.ImitationPlans is not { Count: > 0 } points) return most;
             var taken = new HashSet<int>[voiceCount];
             var next = new int[voiceCount];
             for (int v = 0; v < voiceCount; v++) { taken[v] = new(); next[v] = Math.Max(1, _phraseCount); }
@@ -285,7 +285,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         }
 
         private int EntryKeyAt(int slot, int col)
-            => _req.SubjectNotesKeptClear && _columns[col].GivenIndex is >= 0 and int g && g < _entryKeyOfGiven[slot].Length
+            => _req.SoggettoNotesKeptClear && _columns[col].GivenIndex is >= 0 and int g && g < _entryKeyOfGiven[slot].Length
                 ? _entryKeyOfGiven[slot][g] : _columns[col].Phrase;
 
         private bool EntryGivenUp(int slot, int key) => key >= 0 && key < _entryAbandoned[slot].Length && _entryAbandoned[slot][key];

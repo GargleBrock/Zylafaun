@@ -227,7 +227,7 @@ public class ImitationEntryTagTests
     }
 
     [Fact]
-    public void APreStatement_IsMarkedAsSuch_AndAsTheSubjectsFirstAppearance()
+    public void APreStatement_IsMarkedAsSuch_AndAsTheSoggettosFirstAppearance()
     {
         var (cf, phrases) = TwoPhrases();
         long phraseStart = cf[9].StartChronons;

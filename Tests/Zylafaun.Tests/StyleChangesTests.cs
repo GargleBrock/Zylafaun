@@ -526,11 +526,13 @@ public class StyleChangesTests
         CounterpointStyleAgentDefinition.CreateNew("Agent in a style",
             new List<TextureUnitEntry> { new("organum-a", 1.0, FreeVoicesAbove: above, FreeVoicesBelow: 0) })
         with { StyleLabel = style, StyleYear = year, RealizationManner = "StyleApproximation", 
-            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { SubjectSource = SubjectSourceApproach.CantusFirmus } };
+            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { SoggettoSource = SoggettoSourceApproach.CantusFirmus } };
 
     [Theory]
     [InlineData("Palestrina", null, "Palestrina", true)]
-    [InlineData("Late Renaissance polyphony", 1570, "Palestrina", true)]
+    [InlineData("Late Renaissance polyphony", 1570, "Palestrina", false)]
+    [InlineData("Gesualdo", null, "Gesualdo", true)]
+    [InlineData("Gesualdo", null, "Lassus", false)]
     [InlineData("Roman school", null, "Palestrina", true)]
     [InlineData("Josquin", null, "Josquin", true)]
     [InlineData("Franco-Flemish polyphony", 1500, "Josquin", true)]
@@ -580,11 +582,11 @@ public class StyleChangesTests
         Assert.True(AgentStyleRule.Matches(Agent("Palestrina"), score.Idioms[Modal]));
         Assert.True(AgentStyleRule.Matches(Agent("Lassus"), score.Idioms[Modal]));
 
-        // An agent saved under it was made as Palestrina's, and is named so.
-        Assert.Equal("Palestrina", AgentStyleRule.StyleOf(Agent(collection, 1570)));
+        // The collection's name is no agent's style either (D599 third amendment).
+        Assert.Null(AgentStyleRule.StyleOf(Agent(collection, 1570)));
         score.Idioms[Modal].StyleName = "Lassus";
         Assert.Equal("An agent can be applied only to a passage in its own style. This agent's style is Palestrina. "
-            + "The span's style is Lassus.", AgentStyleRule.Refusal(score, new ChrononSpan(0, 4 * W), Agent(collection, 1570), new[] { Channel(score, "Alto") }));
+            + "The span's style is Lassus.", AgentStyleRule.Refusal(score, new ChrononSpan(0, 4 * W), Agent("Palestrina", 1570), new[] { Channel(score, "Alto") }));
     }
 
     [Fact]
@@ -626,7 +628,7 @@ public class StyleChangesTests
     {
         var score = WithAMelody(out var span);
         int soprano = Channel(score, "Soprano"), bass = Channel(score, "Bass");
-        var agent = Agent("Late Renaissance polyphony", 1570);
+        var agent = Agent("Palestrina", 1570);
         var on = CounterpointAgentApplication.GeneratedVoicesOf(agent).Select(v => new CounterpointAgentApplication.VoiceStaff(v, bass)).ToList();
 
         StyleChanges.Write(score, bass, Josquin, 4 * W, null);

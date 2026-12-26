@@ -1711,7 +1711,7 @@ what matters to ISSUES.md/memory and delete the row.
    NOT DONE, his word needed: six cadence values of his own hold his pieces a little under Palestrina's
    rate of imitation (C205, "Named to him"); the technique By rhythm figures. Remove this row at his word.
 
-0las12. **His two findings of 2026-12-25, evening, in the Lassus pieces of checks 24 to 27** (nothing built).
+0las12. **His two findings of 2026-12-25, evening, in the Lassus pieces of checks 24 to 27** ((A) is built since 2026-12-26: ruling C206, row 0las13; nothing is built for (B)).
    (A) Check 25, "Hypodorian seed 2, Lassus, imitation": "it beats on D5 to the point where the composition
    has a noxiously flat top." A REAL FAULT. The Soprano's range there is D4 to D5, the final its highest
    note: struck 26 times in 99 measures, 17% of its notes, 18% of its time (7 of them from C sharp, 7 the
@@ -1727,6 +1727,16 @@ what matters to ISSUES.md/memory and delete the row.
    and another fifth, no third or sixth from there to the end of measure 4. No rule is broken, and the same
    intervals (6 5 8 5) open Palestrina's Benedicta es, Gloria; Lassus's Susanne un jour, Gloria, has 3 3 5 8
    5. What he hears as wrong is not established. Scripts: "Lassus measurements\tools\flat top 2026-12-25".
+
+0las13. **The top voice's highest note** (built 2026-12-26, branch wip/lassus, ruling C206; merged the same
+   day; the pieces open in any copy). To check: (1) LISTEN: five pieces in E:\ZylaphonX\ZyComps\The top
+   voice's highest note 2026-12-26, checks 44 to 48 of its Guide.txt (numbered past the Gesualdo thread's 43):
+   whether the Soprano's line has a shape now, and whether the cadences still sound finished where an inner
+   voice, not the Soprano, takes the step up to the final. (2) THE CADENCE BOXES: in the same pieces, the small
+   squares at the bottom of the lane "Annotations" under the piano roll; also in checks 34, 36 and 38, saved
+   again with the same notes. (3) Style Library, Palestrina and Lassus (needs a copy built from this tree): the
+   section "The top voice at a cadence on its highest note", five values, each with its card; "Top ceiling
+   retouch price", its card written again. Remove this row at his word.
 
 0spd1. **The switch "Speeded-up code"** (built 2026-12-24, branch wip/lassus, ruling D600; needs a copy
    built from this tree). To check: (1) Inspector, the part "Program Speed" under "Annotations": click
@@ -1822,6 +1832,16 @@ what matters to ISSUES.md/memory and delete the row.
    copy). To check: LISTEN: checks 40 to 43, in `E:\ZylaphonX\ZyComps\Gesualdo, figure A B A F as often as
    his 2026-12-25`, with `Guide.txt` beside them. They take the place of 35 to 39. Check 40 is his Dorian
    seed 3: the figure at measures 68, 69, 74 and 75 is gone. Remove this row at his word.
+0ges9. **Gesualdo: the altered chords last a half note or longer** (built 2026-12-26, branch wip/gesualdo,
+   ruling C204 twelfth amendment; merged 2026-12-26; the pieces open in any copy). To check:
+   LISTEN: checks 44 to 47, in `E:\ZylaphonX\ZyComps\Gesualdo, altered chords longer 2026-12-26`, with
+   `Guide.txt` beside them, which names the measures. They take the place of 40 to 43. Remove this row at
+   his word.
+0ges10. **Gesualdo: the chord lengths of a chromatic pair as his** (built 2026-12-26, branch wip/gesualdo,
+   ruling C204 thirteenth amendment; merged 2026-12-26; the pieces open in any copy). To check:
+   LISTEN: checks 48 and 49, in `E:\ZylaphonX\ZyComps\Gesualdo, chord lengths as his 2026-12-26`, with
+   `Guide.txt` beside them. They take the place of 45 and 46; 44 and 47 of row 0ges9 stand. Remove this
+   row at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
@@ -1890,9 +1910,10 @@ what matters to ISSUES.md/memory and delete the row.
    2026-12-06.txt`. 2026-12-24, D567 second amendment, at his order: the cadence box's text
    has the help card's look (light gray plate, black heavier words, Glossary words blue with
    no line under them); "Authentic cadence" is a Glossary entry and the whole name links to
-   it; the word "cadence" by itself is no link. AWAITS HIS EYE: check 270 in
-   `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`. Third amendment, his "yes." the same
-   morning: a help card's Glossary words are blue with no line under them too (check 270 g).
+   it; the word "cadence" by itself is no link. Third amendment, his "yes." the same
+   morning: a help card's Glossary words are blue with no line under them too. PASSED
+   2026-12-26, his "270 passes." (check 270 in
+   `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`).
    2026-12-25, fourth amendment, his "Yes, glossary entry for the evaded cadence": the
    Glossary has the entry "Evaded cadence" and the whole name in a violet cadence box links
    to it. AWAITS HIS EYE: check 271 in the same guide (the entry's wording is his to read).
@@ -2442,6 +2463,18 @@ what matters to ISSUES.md/memory and delete the row.
    (6) Rest the pointer on the Name box: the card is two short paragraphs.
    Remove this row when he confirms.
 
+0jz. **The first section's key is the whole composition's, and an agent is saved under its
+   style's own name** (built 2026-12-26, branch wip/sketch; rulings D589 fourth amendment and
+   D599 third amendment). His words: "a key set for the first section belongs to the whole
+   composition. When a section is added and given a different key, that different key holds for
+   that entire section, but not for the following sections"; "save them under the name
+   Palestrina, Delasso or Gesualdo, as the case may be". ONLY AFTER THE FULL MERGE THAT CARRIES
+   IT, since every folder's program reads the one agents file. AUDITION: checks (25) to (30) at
+   the end of `E:\ZylaphonX\ZyComps\Styles in the Sketch and the score 2026-12-23\Checks.txt`,
+   on its pieces 02 and 06: the box at the first start that renames his three agents; the first
+   section's key on every section; a later section's key ending with it; a section added; the
+   first section's key changed; the key signatures in the piano roll. Remove this row at his word.
+
 0jy. **The style: named in the Sketch, changed at any point in the score, and kept to by the
    counterpoint agent** (built 2026-12-23, branch wip/sketch; ruling D599 and its first amendment).
    His words: "we'll deal with the style name"; "Styles can be changed at any point in the score,
@@ -2733,6 +2766,17 @@ what matters to ISSUES.md/memory and delete the row.
    0nv18's piece. The piece made for it first was composed before the eighth amendment and
    no longer showed its close lines; its folder was deleted at his word, 2026-12-22. A
    piece composed before these builds says nothing of either. Remove this row at his word.
+
+0nv28. **The Counterpoint Agent Studio, the Apply agent box and the Style Library say soggetto**
+   (D601 first amendment, 2026-12-26; his "yes, change the word now"). NOT BEFORE THE NEXT FULL
+   MERGE. Audition: (1) start Zylafaun — a box headed "Saved under older names" names 3 agents
+   and 2 audit records; press Rewrite them, and the program opens; (2) open the Counterpoint
+   Agent Studio and load "Friday the 13th, #1" — the list named "Soggetto source" shows Cantus
+   firmus; (3) rest the pointer on that list and click the blue word "soggetti" on its card —
+   the Glossary shows the entry Soggetto; (4) open the Style Library, Palestrina, the group on
+   imitation — its second heading is "The soggetto"; (5) mark a span in the piano roll and ask
+   for the counterpoint agent — the box has a list named "Soggetti from". Remove this row at his
+   word.
 
 0nv27. **The blue notes on a section's face have a help card, and are called the soggetto**
    (D508 fourteenth amendment, 2026-12-25; his "Hovering over the blue notes should open a

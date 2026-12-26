@@ -8,7 +8,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
     // one where three notes two measures long stand in measures 2 to 6 (251). "yes, no note longer
     // than a whole note". In the measures before the given melody's first note (an opening, ruling
     // C195: three whole measures at the least) a note whose length the search draws is a whole note
-    // at the longest. A note a plan prescribes (a statement of the subject) or the user wrote keeps
+    // at the longest. A note a plan prescribes (a statement of the soggetto) or the user wrote keeps
     // its length.
     public sealed partial class JointVoiceSearchEngine
     {

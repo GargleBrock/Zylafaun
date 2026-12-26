@@ -252,7 +252,7 @@ public class VoiceRhythmGridTests
         var phraseOf = Enumerable.Repeat(0, 24).ToList();
 
         var palestrina = VoiceRhythmGrid.Build(given, SpeciesLevel.Florid, phraseOf,
-            new StyleFloridShapeChooser("Late Renaissance polyphony"), 12345);
+            new StyleFloridShapeChooser("Palestrina"), 12345);
         var antico = VoiceRhythmGrid.Build(given, SpeciesLevel.Florid, phraseOf,
             new StyleFloridShapeChooser("Stile antico"), 12345);
 
@@ -274,7 +274,7 @@ public class VoiceRhythmGridTests
         // still-resolving division, late re-entry — instead of forcing every
         // voice to one simultaneous held note (the joint freeze). Run shapes
         // and tie shapes never appear at a close.
-        var chooser = new StyleFloridShapeChooser("Late Renaissance polyphony");
+        var chooser = new StyleFloridShapeChooser("Palestrina");
         var weighted = chooser.WeightedShapes(
             5, 8, isPhraseLast: true, isPhrasePenultimate: false,
             previous: Array.Empty<GivenNoteRhythm>());
@@ -297,7 +297,7 @@ public class VoiceRhythmGridTests
     public void Style_ThePiecesFirstGivenNoteKeepsThePlainSingleNote()
     {
         // A one-note opening phrase has no arrival to stagger into (C48).
-        var chooser = new StyleFloridShapeChooser("Late Renaissance polyphony");
+        var chooser = new StyleFloridShapeChooser("Palestrina");
         var weighted = chooser.WeightedShapes(
             0, 8, isPhraseLast: true, isPhrasePenultimate: false,
             previous: Array.Empty<GivenNoteRhythm>());
@@ -329,7 +329,7 @@ public class VoiceRhythmGridTests
         // the peak multiplier, the seamless tranche next, the two-slot delay
         // least; every class beats no opportunity at all.
         var profile = RunProfile.AtSmoothness(RunProfile.SmoothnessDefault);
-        var chooser = new StyleFloridShapeChooser("Late Renaissance polyphony", runProfile: profile);
+        var chooser = new StyleFloridShapeChooser("Palestrina", runProfile: profile);
 
         int none = QuickInitiationWeight(chooser, null);
         int seamless = QuickInitiationWeight(chooser, 0);
@@ -353,7 +353,7 @@ public class VoiceRhythmGridTests
         // (the D285 strengthened retry passes 2). Soft — a multiplier on the
         // same weights, never a gate.
         var profile = RunProfile.AtSmoothness(RunProfile.SmoothnessDefault);
-        var chooser = new StyleFloridShapeChooser("Late Renaissance polyphony", runProfile: profile);
+        var chooser = new StyleFloridShapeChooser("Palestrina", runProfile: profile);
         int At(double? intent) => chooser.WeightedShapes(
                 3, 8, isPhraseLast: false, isPhrasePenultimate: false,
                 previous: new[] { GivenNoteRhythm.SingleNote },
@@ -373,7 +373,7 @@ public class VoiceRhythmGridTests
         // No run profile = the ladder is off entirely; a handoff gap handed
         // to such a chooser is inert, so every pre-4a caller keeps its
         // exact output.
-        var chooser = new StyleFloridShapeChooser("Late Renaissance polyphony");
+        var chooser = new StyleFloridShapeChooser("Palestrina");
         Assert.Equal(
             QuickInitiationWeight(chooser, null),
             QuickInitiationWeight(chooser, 0));
@@ -387,7 +387,7 @@ public class VoiceRhythmGridTests
         // the handoff gap is not consulted (a running voice is not taking
         // up a handoff; it is already running).
         var profile = RunProfile.AtSmoothness(RunProfile.SmoothnessDefault);
-        var chooser = new StyleFloridShapeChooser("Late Renaissance polyphony", runProfile: profile);
+        var chooser = new StyleFloridShapeChooser("Palestrina", runProfile: profile);
         IReadOnlyList<(GivenNoteRhythm Shape, int Weight)> WeightedAt(int? gap)
             => chooser.WeightedShapes(
                 3, 8, isPhraseLast: false, isPhrasePenultimate: false,
@@ -409,7 +409,7 @@ public class VoiceRhythmGridTests
         Assert.Equal(11, CloseArrivalWeights.Default.RestThenNote);
 
         var custom = new CloseArrivalWeights(SingleNote: 1, TwoNotes: 2, RestThenNote: 97);
-        var chooser = new StyleFloridShapeChooser("Late Renaissance polyphony", custom);
+        var chooser = new StyleFloridShapeChooser("Palestrina", custom);
         var byShape = chooser.WeightedShapes(
                 5, 8, isPhraseLast: true, isPhrasePenultimate: false,
                 previous: Array.Empty<GivenNoteRhythm>())

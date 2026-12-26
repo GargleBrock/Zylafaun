@@ -152,7 +152,7 @@ public class CounterpointAgentLibraryTests : IDisposable
         var with = SampleAgent("Styled") with
         {
             BaseIdiomName = "Diatonic Modality",
-            StyleLabel = "Late Renaissance polyphony",
+            StyleLabel = "Palestrina",
             StyleYear = 1550,
         };
         var without = SampleAgent("Unstyled");
@@ -164,7 +164,7 @@ public class CounterpointAgentLibraryTests : IDisposable
         var second = new CounterpointAgentLibrary(_storageDir);
         var styled = second.ById(with.AgentId)!;
         Assert.Equal("Diatonic Modality", styled.BaseIdiomName);
-        Assert.Equal("Late Renaissance polyphony", styled.StyleLabel);
+        Assert.Equal("Palestrina", styled.StyleLabel);
         Assert.Equal(1550, styled.StyleYear);
 
         var unstyled = second.ById(without.AgentId)!;
@@ -186,9 +186,9 @@ public class CounterpointAgentLibraryTests : IDisposable
                 PlanCadences: false, PieceFinalIsFull: false,
                 SuspensionsAtFullGrades: false, FillLeapLimitInterval: 4),
             Imitation = new Zylafaun.Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions(
-                PlanImitation: false, PreImitation: false, SubjectToneCount: 5,
+                PlanImitation: false, PreImitation: false, SoggettoToneCount: 5,
                 EntryDelayGivenNotes: 3, MinPhraseGivenNotes: 10, EveryPhrase: false),
-            SubjectSource = SubjectSourceApproach.CantusFirmus,
+            SoggettoSource = SoggettoSourceApproach.CantusFirmus,
             VoiceWindowReachSemitones = 9,
             FormPointCount = 11,
         };
@@ -245,14 +245,14 @@ public class CounterpointAgentLibraryTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, SubjectSourceApproach.ChantParaphrase)]
-    [InlineData(50, SubjectSourceApproach.CantusFirmus)]
-    [InlineData(100, SubjectSourceApproach.CantusFirmus)]
-    public void PlanSettings_ADialEraFile_DerivesTheSubjectSourceFromItsAdherence(
-        int adherence, SubjectSourceApproach expected)
+    [InlineData(0, SoggettoSourceApproach.ChantParaphrase)]
+    [InlineData(50, SoggettoSourceApproach.CantusFirmus)]
+    [InlineData(100, SoggettoSourceApproach.CantusFirmus)]
+    public void PlanSettings_ADialEraFile_DerivesTheSoggettoSourceFromItsAdherence(
+        int adherence, SoggettoSourceApproach expected)
     {
         // Ruling C73 (2026-08-28): a file saved in the freedom-dial era
-        // carries no "SubjectSource" but a stored "CantusAdherence". Loading
+        // carries no "SoggettoSource" but a stored "CantusAdherence". Loading
         // derives the approach from it — 0 was the free-fabric mode (Chant
         // paraphrase); any other value was a degree of chant-holding (Cantus
         // firmus). Since C125 (2026-11-09) the degree itself is no longer a
@@ -268,31 +268,31 @@ public class CounterpointAgentLibraryTests : IDisposable
         string file = System.IO.Directory.GetFiles(_storageDir, "*.json").Single();
         string json = System.IO.File.ReadAllText(file);
         Assert.DoesNotContain("\"CantusAdherence\"", json); // C125: never written
-        json = json.Replace("\"SubjectSource\": \"ChantParaphrase\"",
-            $"\"SubjectSource\": null, \"CantusAdherence\": {adherence}");
-        Assert.Contains("\"SubjectSource\": null", json); // the erasure landed
+        json = json.Replace("\"SoggettoSource\": \"ChantParaphrase\"",
+            $"\"SoggettoSource\": null, \"CantusAdherence\": {adherence}");
+        Assert.Contains("\"SoggettoSource\": null", json); // the erasure landed
         System.IO.File.WriteAllText(file, json);
 
         var reloaded = new CounterpointAgentLibrary(_storageDir).ById(agent.AgentId)!;
-        Assert.Equal(expected, reloaded.PlanSettings!.SubjectSource);
+        Assert.Equal(expected, reloaded.PlanSettings!.SoggettoSource);
     }
 
     [Fact]
-    public void PlanSettings_RoundTripsAnUnbuiltSubjectSourcePick()
+    public void PlanSettings_RoundTripsAnUnbuiltSoggettoSourcePick()
     {
         // Ruling C73: the two not-yet-connected approaches are still real
         // stored picks — an agent saved holding one reloads it exactly.
         var agent = SampleAgent("Free inventor") with
         {
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with
-            { SubjectSource = SubjectSourceApproach.FreeInvention },
+            { SoggettoSource = SoggettoSourceApproach.FreeInvention },
         };
         var library = new CounterpointAgentLibrary(_storageDir);
         library.Save(agent);
 
         var reloaded = new CounterpointAgentLibrary(_storageDir).ById(agent.AgentId)!;
-        Assert.Equal(SubjectSourceApproach.FreeInvention,
-            reloaded.PlanSettings!.SubjectSource);
+        Assert.Equal(SoggettoSourceApproach.FreeInvention,
+            reloaded.PlanSettings!.SoggettoSource);
     }
 
     [Fact]

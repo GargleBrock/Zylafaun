@@ -19,7 +19,7 @@ namespace Zylafaun.Services.Composing
     /// AGENT shape of the request. The score supplies everything the Studio's Audit supplies by
     /// hand in the test shape — the mode, from the score's idiom (its Mode attribute, D476, and
     /// its Tonic); the melody, the notes standing in the span on one channel (under Cantus firmus
-    /// the chant that sounds as it stands, under Chant paraphrase the source of the subjects),
+    /// the chant that sounds as it stands, under Chant paraphrase the source of the soggetti),
     /// its phrases read from its rests; the material standing in the span on every other
     /// channel, heard and judged by every voice and never changed; and the span's length as the
     /// piece's extent. The composed voices are written into NEW channels of the score over the
@@ -282,7 +282,7 @@ namespace Zylafaun.Services.Composing
         /// "1"): HE chooses, in the Apply box, one staff for each voice the agent generates.
         /// One such voice: its name as the composer gives it, its side of the melody and its
         /// place on that side (1 = next to the melody), or the voice composed in the melody's
-        /// place (the "Cantus voice", under a Subject source other than Cantus firmus).
+        /// place (the "Cantus voice", under a Soggetto source other than Cantus firmus).
         /// </summary>
         public sealed record GeneratedVoice(string Name, bool Above, int StackIndex, bool IsCantusVoice = false)
         {
@@ -307,7 +307,7 @@ namespace Zylafaun.Services.Composing
         /// <summary>
         /// D560: the voices <paramref name="agent"/> generates, HIGHEST FIRST as the composer
         /// stacks them: the voices above the melody from the farthest to the nearest, the
-        /// voice composed in the melody's place (only under a Subject source other than
+        /// voice composed in the melody's place (only under a Soggetto source other than
         /// Cantus firmus, and never under By length pitch together, where the melody sounds
         /// as it stands, C168), then the voices below from the nearest to the farthest (a
         /// drone texture's drone is the nearest below). The counts are the deployment's own
@@ -326,7 +326,7 @@ namespace Zylafaun.Services.Composing
             if (above + below == 0) above = 1;
             var plan = agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault;
             bool cantusVoice = plan.WritingTechnique != WritingTechnique.ByLengthPitchTogether
-                && plan.SubjectSource != SubjectSourceApproach.CantusFirmus;
+                && plan.SoggettoSource != SoggettoSourceApproach.CantusFirmus;
 
             var voices = new List<GeneratedVoice>();
             for (int i = above; i >= 1; i--)
@@ -342,7 +342,7 @@ namespace Zylafaun.Services.Composing
         /// Ruling C172 first amendment (his words 2026-12-05: "Place the Melody in its proper
         /// place and just have its drop list say that it's the fixed melody"): true when the
         /// melody standing in the span sounds as it stands among the agent's voices (the
-        /// Subject source Cantus firmus, or the writing technique By length pitch together,
+        /// Soggetto source Cantus firmus, or the writing technique By length pitch together,
         /// C168). The Apply box then lists it, between the voices generated above it and
         /// those generated below it. False where a voice is generated in the melody's place
         /// (the "Cantus voice" of <see cref="GeneratedVoicesOf"/>), which stands there instead.
@@ -466,9 +466,9 @@ namespace Zylafaun.Services.Composing
             var givenTo = voiceStaves?.Select(v => v.Channel).ToHashSet() ?? new HashSet<int>();
             // Ruling C168 (2026-12-04, his "apply an agent to a span that has a melody"): under
             // the writing technique By length pitch together the melody standing in the span
-            // is the given melody and SOUNDS, whatever the agent's Subject source says; the
+            // is the given melody and SOUNDS, whatever the agent's Soggetto source says; the
             // notes on the span's other staves stand and are heard; a melody asset named as
-            // the source of the subjects is not read (the plan and the subjects are cut from
+            // the source of the soggetti is not read (the plan and the soggetti are cut from
             // the span's melody). Until this ruling the technique wrote nothing over a span
             // (C154 item (3)(e)).
             bool byLengthPitchTogether = (agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault)
@@ -496,14 +496,14 @@ namespace Zylafaun.Services.Composing
             // His rule (2026-11-11, C126 third amendment): the notes standing in the span
             // stay as they are, and naming one channel the source of the soggetti does not
             // change that. Under Cantus firmus the melody sounds as the cantus; under any
-            // other Subject source it is ALSO standing material, heard and judged by every
+            // other Soggetto source it is ALSO standing material, heard and judged by every
             // new voice, so the new voices are written against it.
             bool melodyIsCantus = byLengthPitchTogether
                 || (agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault)
-                    .SubjectSource == SubjectSourceApproach.CantusFirmus;
+                    .SoggettoSource == SoggettoSourceApproach.CantusFirmus;
             // C126 second amendment (his "we want to be able to specify a melody asset to be
             // used as the source of soggetti, as an alternative"): with a melody asset named
-            // and the Subject source not Cantus firmus, the soggetti come from the asset;
+            // and the Soggetto source not Cantus firmus, the soggetti come from the asset;
             // every channel with notes in the span stands, none is the melody, and the span
             // may hold no note at all.
             bool fromAsset = soggettoAsset is not null && !melodyIsCantus;
@@ -546,7 +546,7 @@ namespace Zylafaun.Services.Composing
                     // the stored asset "ytrewq"): said plainly, not thrown past the caller.
                     return new Preparation(null,
                         $"The melody asset '{soggettoAsset!.ResourceNameId}' cannot be used as the source of "
-                        + $"the subjects: its phrases could not be read.\n\n{ex.Message}", mode);
+                        + $"the soggetti: its phrases could not be read.\n\n{ex.Message}", mode);
                 }
                 if (events.Count == 0 || assetPhrases.Count == 0)
                     return new Preparation(null,
@@ -752,7 +752,7 @@ namespace Zylafaun.Services.Composing
         /// the fewest semitones that put its final on the final of the score's mode, and then
         /// RECAST INTO THAT MODE degree for degree (C126 eighth amendment, 2026-11-12, his
         /// report of F against F sharp in the first bar: an asset in another mode, moved by
-        /// semitones alone, kept its own mode's intervals and stated subjects outside the
+        /// semitones alone, kept its own mode's intervals and stated soggetti outside the
         /// piece's mode, since an imitation tone is pinned past the mode's refusal). A note
         /// on the asset's n-th degree above its final becomes the n-th degree of the score's
         /// mode above its final; an asset already in the mode comes through unchanged.
@@ -1058,7 +1058,7 @@ namespace Zylafaun.Services.Composing
         /// <summary>
         /// Ruling C171 (2026-12-05), amanuensis mode under By length pitch together: a tone of
         /// the span's melody the user changed on the working piece, taken into the request's
-        /// own melody (the one read from the score), so that the plan and the subjects are cut
+        /// own melody (the one read from the score), so that the plan and the soggetti are cut
         /// again from the melody as it now stands and every voice is judged against it. The
         /// note starting at the change's start takes the new pitch; the melody's rhythm, its
         /// phrases and the scouting of the passage stand as they were. The preparation itself
@@ -1099,7 +1099,7 @@ namespace Zylafaun.Services.Composing
             // (C126 second amendment; it was left out, measured 2026-11-10).
             var voices = result.Piece.Voices.Select(v => (v.Name, v.Events)).ToList();
             var source = (prepared.Request?.Agent.PlanSettings
-                ?? CounterpointPlanSettings.Values.PracticeDefault).SubjectSource;
+                ?? CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource;
             // C126 seventh amendment (his words 2026-11-11: "fill in any artifacts in the
             // channel that carry the melody. If it can't fill them appropriately with notes,
             // it should then replace the artifacts with rests"): where the melody's channel
@@ -1109,9 +1109,9 @@ namespace Zylafaun.Services.Composing
             // undefined time is left becomes rests. Under Cantus firmus there is no such
             // voice, so the artifacts become rests.
             // Ruling C168: under By length pitch together the piece's cantus line IS the melody
-            // standing in the span (it sounds there), whatever the agent's Subject source; it
+            // standing in the span (it sounds there), whatever the agent's Soggetto source; it
             // is not written a second time.
-            IReadOnlyList<VoiceEvent> cantusVoice = source != SubjectSourceApproach.CantusFirmus
+            IReadOnlyList<VoiceEvent> cantusVoice = source != SoggettoSourceApproach.CantusFirmus
                     && prepared.Request?.GivenMelodyStandsInTheScore != true
                 ? result.Piece!.CantusFirmus : Array.Empty<VoiceEvent>();
             // Ruling D560 (his "1", 2026-12-04): with the staves he chose, each voice goes into

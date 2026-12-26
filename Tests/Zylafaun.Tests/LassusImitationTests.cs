@@ -14,7 +14,7 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// Ruling C203 (2026-12-24), Lassus's imitation: the values by which a point of imitation is laid
-/// to the half bar, its answers stand at any interval, a subject is carried on into the next
+/// to the half bar, its answers stand at any interval, a soggetto is carried on into the next
 /// section and through its cadence, and the voices generated first leave its notes clear. The
 /// planner of the points alone on four sections of eight bars, and the search on one statement;
 /// how much imitation the pieces then have is measured, not tested.
@@ -101,8 +101,8 @@ public class LassusImitationTests
     private static List<(ImitationEntry Before, ImitationEntry Answer)> Answers(ImitationProfile style, bool runPast = false) =>
         Seeds.SelectMany(seed => Plan(style, seed, runPast)).SelectMany(p => p.Entries.Zip(p.Entries.Skip(1))).ToList();
 
-    private static SubjectHeadRhythmWeights Only(int fourMinims = 0, int dotted = 0, int heldOver = 0) =>
-        SubjectHeadRhythmWeights.None with { FourMinims = fourMinims, DottedMinimCrotchetTwoMinims = dotted, MinimSemibreveTwoMinims = heldOver };
+    private static SoggettoHeadRhythmWeights Only(int fourMinims = 0, int dotted = 0, int heldOver = 0) =>
+        SoggettoHeadRhythmWeights.None with { FourMinims = fourMinims, DottedMinimCrotchetTwoMinims = dotted, MinimSemibreveTwoMinims = heldOver };
 
     // ── The plan ─────────────────────────────────────────────────────────────
 
@@ -112,13 +112,13 @@ public class LassusImitationTests
         // C203 first amendment: counted in his 7,330 points, and fitted to them.
         var palestrina = PalestrinaCorpusProfiles.Imitation;
         Assert.Equal((5, true, true, true, 0.4, 0.75, 143, 0.16),
-            (palestrina.SubjectNotes, palestrina.SubjectNotesKeptClear, palestrina.StatementsRunPastTheCadence, palestrina.RoomForASecondStatement,
-             palestrina.SubjectCarriedOnShare, palestrina.PointEntersAtBarMiddleShare, palestrina.EntryOtherIntervalWeight, palestrina.AnswerFirstNoteChangedShare));
+            (palestrina.SoggettoNotes, palestrina.SoggettoNotesKeptClear, palestrina.StatementsRunPastTheCadence, palestrina.RoomForASecondStatement,
+             palestrina.SoggettoCarriedOnShare, palestrina.PointEntersAtBarMiddleShare, palestrina.EntryOtherIntervalWeight, palestrina.AnswerFirstNoteChangedShare));
         Assert.Equal(new[] { 492, 675, 610, 607, 523, 375 }, palestrina.EntryHalfLagWeights);
         Assert.Equal(new[] { 0, 500, 1500 }, palestrina.VoicesStatingWeights.FourVoices);
         // Ruling C205: counted by the place in the bar, 1,677 phrases from its start and 5,358 from its middle.
-        Assert.Equal(new SubjectHeadRhythmWeights(302, 16, 276, 176, 187, 2, 88, 1, 76, 13, 11, 40, 1, 0, 0, 43, 85, 152, 23, 2, 184), palestrina.HeadRhythmWeights);
-        Assert.Equal(new SubjectHeadRhythmWeights(1054, 975, 145, 37, 8, 161, 12, 14, 234, 108, 362, 690, 215, 2, 60, 604, 207, 87, 188, 195, 0), palestrina.HeadRhythmWeightsFromBarMiddle);
+        Assert.Equal(new SoggettoHeadRhythmWeights(302, 16, 276, 176, 187, 2, 88, 1, 76, 13, 11, 40, 1, 0, 0, 43, 85, 152, 23, 2, 184), palestrina.HeadRhythmWeights);
+        Assert.Equal(new SoggettoHeadRhythmWeights(1054, 975, 145, 37, 8, 161, 12, 14, 234, 108, 362, 690, 215, 2, 60, 604, 207, 87, 188, 195, 0), palestrina.HeadRhythmWeightsFromBarMiddle);
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public class LassusImitationTests
     }
 
     [Fact]
-    public void AnAnswerIsTheWholeSubject_AndEveryNoteOfTheStatementsAgrees()
+    public void AnAnswerIsTheWholeSoggetto_AndEveryNoteOfTheStatementsAgrees()
     {
         int answers = 0, together = 0;
         foreach (long seed in Seeds)
@@ -146,7 +146,7 @@ public class LassusImitationTests
             {
                 foreach (var answer in point.Entries.Skip(1))
                 {
-                    Assert.Equal(His.SubjectNotes, answer.Pins.Count);
+                    Assert.Equal(His.SoggettoNotes, answer.Pins.Count);
                     Assert.Equal(Steps(Notes(point.Entries[0]).Select(n => n.Pitch)), Steps(Notes(answer).Select(n => n.Pitch)));
                     answers++;
                 }
@@ -237,11 +237,11 @@ public class LassusImitationTests
         Assert.Equal(0.0, Changed(0));
         double always = Changed(1);
         _output.WriteLine($"changed at a share of 1: {always:0.00}");
-        Assert.True(always > 0.4);   // the others: where only the subject's own rhythm can stand
+        Assert.True(always > 0.4);   // the others: where only the soggetto's own rhythm can stand
     }
 
     [Fact]
-    public void ASubjectWithADottedMinim_BeginsWithItsBar_AndOneHeldOverTheMiddle_BeginsThere()
+    public void ASoggettoWithADottedMinim_BeginsWithItsBar_AndOneHeldOverTheMiddle_BeginsThere()
     {
         var dotted = Seeds.SelectMany(seed => Plan(His with { HeadRhythmWeights = Only(dotted: 1) }, seed)).SelectMany(p => p.Entries)
             .Where(e => e.Pins.Count == 5).Select(Notes).ToList();
@@ -253,19 +253,19 @@ public class LassusImitationTests
         Assert.True(dotted.Count >= 20 && held.Count >= 20 && firstPoint.Count >= 20);
         Assert.All(dotted, n => Assert.Equal("0: 3 1 2 2 2", $"{n[0].Start % 4}: {string.Join(" ", n.Select(x => x.Length))}"));
         Assert.All(held, n => Assert.Equal("2: 2 4 2 2 2", $"{n[0].Start % 4}: {string.Join(" ", n.Select(x => x.Length))}"));
-        // No piece begins in the middle of a bar: its first subject has even minims.
+        // No piece begins in the middle of a bar: its first soggetto has even minims.
         Assert.All(firstPoint, n => Assert.Equal("2 2 2 2 2", string.Join(" ", n.Select(x => x.Length))));
     }
 
     [Fact]
-    public void ASectionWithoutASubjectOfItsOwn_StatesTheOneBefore()
+    public void ASectionWithoutASoggettoOfItsOwn_StatesTheOneBefore()
     {
         foreach (long seed in Seeds)
         {
-            foreach (var point in Plan(His with { SubjectCarriedOnShare = 1 }, seed))
+            foreach (var point in Plan(His with { SoggettoCarriedOnShare = 1 }, seed))
                 foreach (var entry in point.Entries.Where(e => e.Pins.Count == 5))
                     Assert.Equal(Steps(Line.Take(5)), Steps(Notes(entry).Select(n => n.Pitch)));
-            foreach (var point in Plan(His with { SubjectCarriedOnShare = 0 }, seed))
+            foreach (var point in Plan(His with { SoggettoCarriedOnShare = 0 }, seed))
                 foreach (var entry in point.Entries.Where(e => e.Pins.Count == 5))
                     Assert.Equal(Steps(Line.Skip(SectionBars * point.Phrase).Take(5)), Steps(Notes(entry).Select(n => n.Pitch)));
         }
@@ -285,15 +285,15 @@ public class LassusImitationTests
         Assert.All(past.SelectMany(e => e.Pins), n => Assert.True(n.GivenIndex < Line.Length));
     }
 
-    // ── The subject's design ─────────────────────────────────────────────────
+    // ── The soggetto's design ─────────────────────────────────────────────────
 
     [Fact]
     public void ARhythmAndADistanceAreDrawn_ThatLeaveRoomForASecondStatement()
     {
-        int[] subject = { 62, 65, 64, 62, 60 };
+        int[] soggetto = { 62, 65, 64, 62, 60 };
         const int room = 5;
-        int Beyond(bool roomForTwo) => Seeds.Select(seed => SubjectImitationDesign.Draw(seed, subject, WhiteKeys, room, His with { RoomForASecondStatement = roomForTwo }))
-            .Count(d => SubjectImitationDesign.NotesNeeded(d.HeadRhythm, subject.Length) + (d.LagMinims + 1) / 2 > room);
+        int Beyond(bool roomForTwo) => Seeds.Select(seed => SoggettoImitationDesign.Draw(seed, soggetto, WhiteKeys, room, His with { RoomForASecondStatement = roomForTwo }))
+            .Count(d => SoggettoImitationDesign.NotesNeeded(d.HeadRhythm, soggetto.Length) + (d.LagMinims + 1) / 2 > room);
         Assert.Equal(0, Beyond(true));
         Assert.True(Beyond(false) > 0);
     }
@@ -305,25 +305,25 @@ public class LassusImitationTests
     [InlineData(new[] { 2, 4, 2, 2 }, false, true, false)]   // a semibreve second: from the bar's middle
     [InlineData(new[] { 2, 3, 1, 2 }, true, true, false)]
     public void WhereInTheBarARhythmCanBegin(int[] rhythm, bool crotchets, bool onlyMiddle, bool onlyStart) =>
-        Assert.Equal((crotchets, onlyMiddle, onlyStart), (SubjectImitationDesign.HasCrotchets(rhythm),
-            SubjectImitationDesign.OnlyFromBarMiddle(rhythm), SubjectImitationDesign.OnlyFromBarStart(rhythm)));
+        Assert.Equal((crotchets, onlyMiddle, onlyStart), (SoggettoImitationDesign.HasCrotchets(rhythm),
+            SoggettoImitationDesign.OnlyFromBarMiddle(rhythm), SoggettoImitationDesign.OnlyFromBarStart(rhythm)));
 
     // ── The search ───────────────────────────────────────────────────────────
 
     [Fact]
-    public void TheVoiceGeneratedFirst_LeavesTheSubjectsNotesClear()
+    public void TheVoiceGeneratedFirst_LeavesTheSoggettosNotesClear()
     {
         // The lower voice is to state five minims from bar 4 on; the upper voice is generated first.
         int[] given = { 62, 64, 62, 62, 62, 60, 62, 64, 65, 64, 62 };
         var line = given.Select((pitch, i) => new VoiceEvent(i * W, W, pitch)).ToList();
-        int[] subject = { 50, 53, 52, 53, 50 };
+        int[] soggetto = { 50, 53, 52, 53, 50 };
         var plans = new List<ImitationPlanEntry>
         {
             new(Phrase: 0, FirstGivenIndex: 0, Entries: new[]
             {
                 new ImitationEntry(Slot: 1, PreStatement: false, BreathTones: Array.Empty<BreathTone>(), EntryGivenIndex: 4,
                     Shapes: new[] { new PlannedShape(4, GivenNoteRhythm.TwoNotes), new PlannedShape(5, GivenNoteRhythm.TwoNotes), new PlannedShape(6, GivenNoteRhythm.TwoNotes) },
-                    Pins: subject.Select((pitch, i) => new PlannedPitch(4 + i / 2, i % 2, pitch)).ToArray(), RestMinims: 2),
+                    Pins: soggetto.Select((pitch, i) => new PlannedPitch(4 + i / 2, i % 2, pitch)).ToArray(), RestMinims: 2),
             }),
         };
         (int Clashes, int Whole, int Solved) Over(bool keptClear)
@@ -335,12 +335,12 @@ public class LassusImitationTests
                     new JointVoiceSearchRequest(new List<FixedVoiceSpec> { new("Cantus", line, JudgePairwise: true) },
                         new List<FreeVoiceSlotSpec> { Slot("Above", true, 1, 66, 80), Slot("Below", false, 1, 43, 60) },
                         new List<(ulong, ulong)> { (0UL, (ulong)(given.Length * W)) }, DDorian(), RuleWeights.None, Seed: seed,
-                        ImitationPlans: plans, SubjectNotesKeptClear: keptClear));
+                        ImitationPlans: plans, SoggettoNotesKeptClear: keptClear));
                 if (outcome is not JointVoiceSearchSuccess success) continue;
                 solved++;
                 var below = success.Voices.Single(v => !v.Slot.Above).Events;
                 var above = success.Voices.Single(v => v.Slot.Above).Events.OrderBy(e => e.StartChronons).ToList();
-                var stated = subject.Select((pitch, i) => (Start: 4 * W + i * W / 2, End: 4 * W + (i + 1) * W / 2, Pitch: pitch)).ToList();
+                var stated = soggetto.Select((pitch, i) => (Start: 4 * W + i * W / 2, End: 4 * W + (i + 1) * W / 2, Pitch: pitch)).ToList();
                 if (!stated.All(s => below.Any(e => e.StartChronons == s.Start && e.Pitch == s.Pitch))) continue;
                 whole++;
                 foreach (var s in stated)
@@ -350,10 +350,10 @@ public class LassusImitationTests
                         long end = e.StartChronons + e.LengthChronons;
                         if (e.StartChronons >= s.End || end <= s.Start) continue;
                         if (Math.Abs(e.Pitch - s.Pitch) % 12 is 0 or 3 or 4 or 7 or 8 or 9) continue;
-                        // A crotchet that passes by step inside the subject's note.
+                        // A crotchet that passes by step inside the soggetto's note.
                         if (e.LengthChronons <= W / 4 && e.StartChronons > s.Start && end <= s.End && i > 0 && i + 1 < above.Count
                             && Math.Abs(e.Pitch - above[i - 1].Pitch) is 1 or 2 && Math.Abs(above[i + 1].Pitch - e.Pitch) is 1 or 2) continue;
-                        // A suspension: held from before the subject's note, and down by step.
+                        // A suspension: held from before the soggetto's note, and down by step.
                         if (e.StartChronons < s.Start && i + 1 < above.Count && above[i + 1].StartChronons == end && e.Pitch - above[i + 1].Pitch is 1 or 2) continue;
                         clashes++;
                     }

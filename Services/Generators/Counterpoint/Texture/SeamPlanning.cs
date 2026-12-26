@@ -139,10 +139,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
         // rested).
         bool FullStops = false,
         // Ruling C203 first amendment (2026-12-25): the share of the style's statements of a
-        // subject that the voice comes to from a rest (ImitationProfile.StatementsAfterARestShare).
-        // At that share of the joins before a section in which a subject is stated no voice is
+        // soggetto that the voice comes to from a rest (ImitationProfile.StatementsAfterARestShare).
+        // At that share of the joins before a section in which a soggetto is stated no voice is
         // rested here: the voices rest before their statements, and a rest at the join as well
-        // only began another phrase without the subject.
+        // only began another phrase without the soggetto.
         double RestsStandBeforeStatementsShare = 0)
     {
         public static SeamPlannerOptions PracticeDefault { get; } = new();
@@ -241,7 +241,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
                 }
 
             // Ruling C109: a point's entries run on past the cadences inside
-            // it, so a voice may be stating the subject across a boundary, or
+            // it, so a voice may be stating the soggetto across a boundary, or
             // entering just after it — such a voice is never the planned
             // rest there. Its statement tones and entry, per slot.
             var statedGiven = new Dictionary<int, HashSet<int>>();

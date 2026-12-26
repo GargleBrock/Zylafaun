@@ -70,9 +70,9 @@ public class LastBassWaysTests
     // ── The values the style carries ─────────────────────────────────────────
 
     [Fact]
-    public void LateRenaissancePolyphony_CarriesHisWaysByMode()
+    public void Palestrina_CarriesHisWaysByMode()
     {
-        var cadence = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!.CadenceProfile!;
+        var cadence = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!.CadenceProfile!;
         var dorian = cadence.LastBassWaysFor("Dorian");
         Assert.Equal(54 / 136.0, dorian.FromTheFifth);
         Assert.Equal(35 / 136.0, dorian.FromTheFourth);

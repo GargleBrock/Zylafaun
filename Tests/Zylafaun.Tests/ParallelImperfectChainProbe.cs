@@ -227,7 +227,7 @@ public class ParallelImperfectChainProbe
         long dumpSeed = long.TryParse(Environment.GetEnvironmentVariable("CHAIN_PROBE_DUMP"), out long ds) ? ds : -1;
 
         CounterpointPlanSettings.Current = CounterpointPlanSettings.Values.PracticeDefault;
-        var preset = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!;
+        var preset = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!;
         // CHAIN_PROBE_VOICES: "above+below" free-voice counts (e.g. "1+0");
         // absent = the preset's standard texture.
         int above = preset.FreeVoicesAbove ?? 2, below = preset.FreeVoicesBelow ?? 1;
@@ -241,7 +241,7 @@ public class ParallelImperfectChainProbe
         {
             RealizationManner = "StyleApproximation",
             DissonanceMethodId = preset.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             RuleWeightValues = deviations,
@@ -382,7 +382,7 @@ public class ParallelImperfectChainProbe
               (JointVoiceSearchEngine.ProbePhaseShape == 1
                   ? "(the soprano and bass written together, then the inner voices)."
                   : "(every free voice written together in one phase)."));
-        L($"Run {DateTime.Now:yyyy-MM-dd HH:mm}. Preset: {StyleSettingsPresets.LateRenaissancePolyphony} (Baseline R; " +
+        L($"Run {DateTime.Now:yyyy-MM-dd HH:mm}. Preset: {StyleSettingsPresets.Palestrina} (Baseline R; " +
           $"limit-parallel-imperfects named: {preset.RuleWeightSettings.ContainsKey("limit-parallel-imperfects")}), " +
           $"texture cf-free-above-below {above}+{below}, plan settings at practice " +
           $"defaults (free fabric, {CounterpointPlanSettings.Current.FormPointCount} points), corpus CF commissioner, " +
@@ -470,7 +470,7 @@ public class ParallelImperfectChainProbe
             L($"Final free-voice notes reached from their own previous note without a rest: {tally.TracedNotes:N0} — " +
               $"steps {Pct(tally.TracedSteps, tally.TracedNotes)}, repeats {Pct(tally.TracedRepeats, tally.TracedNotes)}, " +
               $"leaps {Pct(tally.TracedLeaps, tally.TracedNotes)}. Decisions where the chosen pitch was the ONLY candidate " +
-              $"(a pinned subject or cadence tone, or everything else refused): {tally.TracedSoleCandidate:N0}.");
+              $"(a pinned soggetto or cadence tone, or everything else refused): {tally.TracedSoleCandidate:N0}.");
             L();
             int soleN = tally.SoleSteps + tally.SoleRepeats + tally.SoleLeaps;
             int freeN = tally.FreeSteps + tally.FreeRepeats + tally.FreeLeaps;

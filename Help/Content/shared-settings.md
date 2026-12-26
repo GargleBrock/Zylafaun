@@ -106,7 +106,7 @@ span opens a phrase in long even notes: three or more notes of one length, a
 half note or longer, filling at least two measures. Checked, the default, a box
 asks before the agent runs, for each such phrase: **A chordal block with the
 melody here** (every generated voice strikes with the melody's notes, in its
-rhythm; no point of imitation and no subject at that opening) or **The point of
+rhythm; no point of imitation and no soggetto at that opening) or **The point of
 imitation here**. The box carries a checkbox that turns this off. Unchecked,
 every such phrase takes the point of imitation without asking. The Inspector
 log line is written either way.

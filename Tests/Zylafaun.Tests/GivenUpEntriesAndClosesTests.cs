@@ -104,7 +104,7 @@ public class GivenUpEntriesAndClosesTests
         };
 
         GenerationRecordWriter.Record(root, sections, given, imitation, cadences,
-            new Dictionary<string, int> { ["Soprano"] = 0, ["Alto"] = 1 }, givenStatesSubjectFirst: false);
+            new Dictionary<string, int> { ["Soprano"] = 0, ["Alto"] = 1 }, givenStatesSoggettoFirst: false);
         return root;
     }
 
@@ -119,13 +119,13 @@ public class GivenUpEntriesAndClosesTests
         var alto = Phrases(root, "Alto");
 
         // Section 1: the Soprano's entry was given up, its close written.
-        Assert.True(soprano[0].PhraseRecord!.EntersWithSubject);
+        Assert.True(soprano[0].PhraseRecord!.EntersWithSoggetto);
         Assert.True(soprano[0].PhraseRecord!.EntryDropped);
         Assert.False(soprano[0].PhraseRecord!.EntryNotAllAtPlannedPitch);
         Assert.Equal(2, soprano[0].PhraseRecord!.CloseNotesPlanned);
         Assert.Equal(2, soprano[0].PhraseRecord!.CloseNotesAtPlannedPitch);
         // The Alto's entry was kept as planned; no note of its close carries its part.
-        Assert.True(alto[0].PhraseRecord!.EntersWithSubject);
+        Assert.True(alto[0].PhraseRecord!.EntersWithSoggetto);
         Assert.False(alto[0].PhraseRecord!.EntryDropped);
         Assert.False(alto[0].PhraseRecord!.EntryNotAllAtPlannedPitch);
         Assert.Equal("Basizans", alto[0].PhraseRecord!.PartInClose);
@@ -135,7 +135,7 @@ public class GivenUpEntriesAndClosesTests
         // Section 3: an entry standing with a tone changed is not given up, and says so; one
         // of the two planned notes of the close was written; a voice planned silent at the
         // close has nothing to give up.
-        Assert.True(soprano[2].PhraseRecord!.EntersWithSubject);
+        Assert.True(soprano[2].PhraseRecord!.EntersWithSoggetto);
         Assert.False(soprano[2].PhraseRecord!.EntryDropped);
         Assert.True(soprano[2].PhraseRecord!.EntryNotAllAtPlannedPitch);
         Assert.Equal("Cantizans", soprano[2].PhraseRecord!.PartInClose);
@@ -146,7 +146,7 @@ public class GivenUpEntriesAndClosesTests
         Assert.Equal(0, alto[1].PhraseRecord!.CloseNotesAtPlannedPitch);
 
         // Section 2: nothing was planned for the Soprano there.
-        Assert.False(soprano[1].PhraseRecord!.EntersWithSubject);
+        Assert.False(soprano[1].PhraseRecord!.EntersWithSoggetto);
         Assert.False(soprano[1].PhraseRecord!.EntryDropped);
         Assert.False(soprano[1].PhraseRecord!.EntryNotAllAtPlannedPitch);
         Assert.Null(soprano[1].PhraseRecord!.PartInClose);

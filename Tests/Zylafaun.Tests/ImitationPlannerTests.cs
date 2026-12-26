@@ -14,7 +14,7 @@ namespace Zylafaun.Tests;
 /// The Soggetto / Imitation Presentation Engine, Stage 1 (ruling C20; corpus
 /// §IV Phase-1 engine 8), and the ISS-132(a) signed melodic ban. These pin the
 /// planner's modal transposition and Form B pre-statement, the engine's
-/// realization of entry rests, breath columns and pinned subject tones, the
+/// realization of entry rests, breath columns and pinned soggetto tones, the
 /// per-voice abandonment fallback, and the no-plans byte-identity.
 /// </summary>
 public class ImitationPlannerTests
@@ -113,7 +113,7 @@ public class ImitationPlannerTests
             leader.BreathTones.Select(b => b.StartChronons));
         Assert.True(leader.BreathTones[0].IsStrong);
         // D124 Stage C: the same pin now also carries its derivation — the
-        // arrival is subject tone 3 (tones 0–2 sang in the breath), derived
+        // arrival is soggetto tone 3 (tones 0–2 sang in the breath), derived
         // from given note 9 + 3 = 12, a statement member. The musical content
         // (given 9, attack 0, pitch 53) is the original pin unchanged.
         Assert.Contains(new Zylafaun.Services.Generators.Counterpoint.Cadences
@@ -139,14 +139,14 @@ public class ImitationPlannerTests
     }
 
     [Fact]
-    public void SubjectRhythm_IsDrawnPerSubject_AndTheEntryShapesRealizeIt()
+    public void SoggettoRhythm_IsDrawnPerSoggetto_AndTheEntryShapesRealizeIt()
     {
-        // Ruling C71: the subject's rhythm is part of its identity — drawn
-        // once per subject from the corpus table, keyed by (seed, the
-        // subject's intervals), and stated by every entry. This test finds a
+        // Ruling C71: the soggetto's rhythm is part of its identity — drawn
+        // once per soggetto from the corpus table, keyed by (seed, the
+        // soggetto's intervals), and stated by every entry. This test finds a
         // seed whose draw for the D E D C head is the all-minim pattern, so
         // the entry shapes must open TwoNotes — not the pre-C71 fixed
-        // SingleNote opening — and both phrases (same head, same subject)
+        // SingleNote opening — and both phrases (same head, same soggetto)
         // must state the same shapes.
         // C72: the planner's rhythm now comes from the JOINT design draw
         // (rhythm × lag × interval), so the seed search asks that draw.
@@ -155,7 +155,7 @@ public class ImitationPlannerTests
         long seed = -1;
         for (long s = 0; s < 2000; s++)
         {
-            var d = SubjectImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas);
+            var d = SoggettoImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas);
             // Lag exactly 2 as well — the geometry this fixture was built
             // on: entries land on chant tones that admit a consonant
             // transposition (at lag 1 the D E D C head has none, and every
@@ -184,7 +184,7 @@ public class ImitationPlannerTests
                 f.Pins.Take(4).Select(p => p.AttackOrdinal));
         }
 
-        // The identity: the same subject drawn at the same seed carries the
+        // The identity: the same soggetto drawn at the same seed carries the
         // same rhythm in both phrases.
         var byPhrase = plans.ToDictionary(
             p => p.Phrase,
@@ -194,16 +194,16 @@ public class ImitationPlannerTests
         if (byPhrase.Count == 2 && byPhrase[0].Count > 0 && byPhrase[1].Count > 0)
             Assert.Equal(byPhrase[0], byPhrase[1]);
 
-        // And the draw itself is deterministic and subject-keyed: a different
+        // And the draw itself is deterministic and soggetto-keyed: a different
         // head may draw differently, the same head never does.
         Assert.Equal(
-            SubjectHeadRhythms.Draw(seed, head),
-            SubjectHeadRhythms.Draw(seed, new[] { 74, 76, 74, 72 })); // same intervals, other octave
+            SoggettoHeadRhythms.Draw(seed, head),
+            SoggettoHeadRhythms.Draw(seed, new[] { 74, 76, 74, 72 })); // same intervals, other octave
 
         // C72: the joint design is keyed the same way — same intervals, same
         // (rhythm, lag, interval) design, at every octave.
-        var d1 = SubjectImitationDesign.Draw(seed, head, scale, style: ImitationWithTheValuesOff.Palestrinas);
-        var d2 = SubjectImitationDesign.Draw(seed, new[] { 74, 76, 74, 72 }, scale, style: ImitationWithTheValuesOff.Palestrinas);
+        var d1 = SoggettoImitationDesign.Draw(seed, head, scale, style: ImitationWithTheValuesOff.Palestrinas);
+        var d2 = SoggettoImitationDesign.Draw(seed, new[] { 74, 76, 74, 72 }, scale, style: ImitationWithTheValuesOff.Palestrinas);
         Assert.Equal(d1.HeadRhythm, d2.HeadRhythm);
         Assert.Equal(d1.LagGivenNotes, d2.LagGivenNotes);
         Assert.Equal(d1.EntryIntervalSemitones, d2.EntryIntervalSemitones);
@@ -239,7 +239,7 @@ public class ImitationPlannerTests
     public void AFailedStatement_KeepsItsEntrance_WithNoPins()
     {
         // ISS-133 repair 2: a slot whose window can host no transposition of
-        // the subject loses its PINS, never its ENTRANCE — the entry stands
+        // the soggetto loses its PINS, never its ENTRANCE — the entry stands
         // with its entry column and empty pins, so the voice still rests
         // through the delay and enters freely instead of rejoining the
         // opening block.
@@ -273,7 +273,7 @@ public class ImitationPlannerTests
         // ISS-133 repair 4 under C72's drawn lag: nine-note phrases, three
         // followers — a staggered slot that would land in the cadence zone
         // (gLast − 2 = 6) makes that voice enter PAIRED with the previous
-        // follower instead. The lag is drawn per subject now, so the test
+        // follower instead. The lag is drawn per soggetto now, so the test
         // finds a seed whose drawn lag is 2, restoring the original
         // geometry: entries at +2, +4, then +6 → paired at +4. Since C108 the
         // pairing is the switch-off path (CorpusEntryCount false), every voice
@@ -282,7 +282,7 @@ public class ImitationPlannerTests
         int[] scale = { 0, 2, 4, 5, 7, 9, 11 };
         long seed = -1;
         for (long s = 0; s < 500; s++)
-            if (SubjectImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas).LagGivenNotes == 2)
+            if (SoggettoImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas).LagGivenNotes == 2)
             { seed = s; break; }
         Assert.True(seed >= 0, "no seed under 500 draws lag 2");
 
@@ -327,7 +327,7 @@ public class ImitationPlannerTests
         int checkedPoints = 0;
         for (long s = 0; s < 200; s++)
         {
-            if (SubjectImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas).LagGivenNotes != 2) continue;
+            if (SoggettoImitationDesign.Draw(s, head, scale, style: ImitationWithTheValuesOff.Palestrinas).LagGivenNotes != 2) continue;
             var plans = ImitationPlanner.Plan(cf, phrases, slots, DDorian(),
                 ImitationPlannerOptions.PracticeDefault, s, style: ImitationWithTheValuesOff.Palestrinas);
             foreach (var point in plans)
@@ -344,7 +344,7 @@ public class ImitationPlannerTests
     [Fact]
     public void C108_EntryCounts_DrawFromTheCorpusTable_Deterministically()
     {
-        // Four voices: two, three or four stating the subject, at about the
+        // Four voices: two, three or four stating the soggetto, at about the
         // corpus's four-part 47.5 / 25.2 / 27.3 per cent (recounted by parts
         // under C109); the same seed and phrase always draw the same; never
         // more than are available.
@@ -419,8 +419,8 @@ public class ImitationPlannerTests
         int[] head = { 62, 64, 62, 60 };
         int[] scale = { 0, 2, 4, 5, 7, 9, 11 };
         var (cf, phrases) = OnePointTwoStretches();
-        var design = SubjectImitationDesign.Draw(9, head, scale) with { LagGivenNotes = 3 };
-        var layout = new ImitationPointLayout(new[] { 0, 0 }, new[] { 4 }, new SubjectImitationDesign?[] { design });
+        var design = SoggettoImitationDesign.Draw(9, head, scale) with { LagGivenNotes = 3 };
+        var layout = new ImitationPointLayout(new[] { 0, 0 }, new[] { 4 }, new SoggettoImitationDesign?[] { design });
         var plans = ImitationPlanner.Plan(cf, phrases, FourFloridSlots(), DDorian(),
             ImitationPlannerOptions.PracticeDefault, 9, cantusSounds: false, pointLayout: layout);
         var point = Assert.Single(plans);
@@ -450,7 +450,7 @@ public class ImitationPlannerTests
         {
             new(0, 0, new[]
             {
-                // slot 2 states the subject through given notes 3-6 (the zone is 3-5)
+                // slot 2 states the soggetto through given notes 3-6 (the zone is 3-5)
                 new ImitationEntry(2, false, Array.Empty<BreathTone>(), 3, Array.Empty<PlannedShape>(),
                     new[] { new PlannedPitch(3, 0, 62), new PlannedPitch(4, 0, 64), new PlannedPitch(6, 0, 62) }),
                 // slot 3 enters on given 6 after a minim's rest: it rests the close's second half
@@ -458,7 +458,7 @@ public class ImitationPlannerTests
                     new[] { new PlannedPitch(6, 0, 50) }, RestMinims: 1),
             }),
         };
-        var layout = new ImitationPointLayout(new[] { 0, 0 }, new[] { 3 }, new SubjectImitationDesign?[] { null });
+        var layout = new ImitationPointLayout(new[] { 0, 0 }, new[] { 3 }, new SoggettoImitationDesign?[] { null });
         var released = InteriorCadenceRelease.Release(cadences, imitation, cf, phrases, layout, out var summary);
         Assert.Equal(new[] { 0, 1 }, released.Single(c => c.Phrase == 0).Voices.Select(v => v.Slot));
         Assert.Equal(4, released.Single(c => c.Phrase == 1).Voices.Count);
@@ -535,7 +535,7 @@ public class ImitationPlannerTests
     }
 
     [Fact]
-    public void EntryDelay_RestsTheVoice_ThenRealizesThePinnedSubjectTones()
+    public void EntryDelay_RestsTheVoice_ThenRealizesThePinnedSoggettoTones()
     {
         // A single below voice, so the pins realize without another voice's
         // cadential struggle triggering the phrase-relief valve.
@@ -686,7 +686,7 @@ public class ImitationPlannerTests
     public void FuturePin_GovernsTheEarlierBuiltVoice_AndThePinRealizes()
     {
         // Ruling C74: the future-pin gate. The above voice is built FIRST
-        // (C9-3); the below voice's planned subject tone at its given's
+        // (C9-3); the below voice's planned soggetto tone at its given's
         // first attack must already govern the above voice's free choices —
         // every above-voice note sounding over the pinned given stands
         // pc-consonant with the pin — and the pin then realizes instead of
@@ -807,7 +807,7 @@ public class ImitationPlannerTests
             CadencePlans: cadences);
 
     [Fact]
-    public void RefusedSubjectTone_AbandonsOnlyThatVoicesEntry()
+    public void RefusedSoggettoTone_AbandonsOnlyThatVoicesEntry()
     {
         // An above-voice pin BELOW the cantus is statically refused
         // (cantus-side, which imitation pins do NOT bypass); after the

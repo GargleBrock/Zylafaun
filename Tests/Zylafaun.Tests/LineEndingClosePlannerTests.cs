@@ -240,7 +240,7 @@ public class LineEndingClosePlannerTests
     [Fact]
     public void AVoiceAnotherPlanHoldsInTheBarBeforeIsNotUsed_AndNoPlannedToneClashesWithAFixedTone()
     {
-        // The top voice states a subject tone in bars 2 and 3 (E5, then F5): it is no partner,
+        // The top voice states a soggetto tone in bars 2 and 3 (E5, then F5): it is no partner,
         // and no tone of the close sounds a second, a seventh, a tritone or a fourth against those.
         var points = new[]
         {

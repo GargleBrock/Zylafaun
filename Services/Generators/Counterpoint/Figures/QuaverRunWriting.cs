@@ -399,7 +399,12 @@ public static class QuaverRunWriting
                 if (o == v) continue;
                 var near = Near(o < lines.Count ? lines[o] : _also[o - lines.Count], start - 2 * crotchet, end + crotchet);
                 foreach (var e in near)
-                    if (e.StartChronons < end && End(e) > start && CounterpointNoteRole.Read(e.Role) is { } role && !Passing(role.Dissonance)) return;
+                {
+                    if (e.StartChronons >= end || End(e) <= start) continue;
+                    if (CounterpointNoteRole.Read(e.Role) is { } role && !Passing(role.Dissonance)) return;
+                    // No run over a note outside the mode that lasts a crotchet or longer (QuaverWriting says why).
+                    if (e.LengthChronons >= crotchet && !_mode.Contains(Mod12(e.Pitch))) return;
+                }
                 others.Add(near);
             }
 

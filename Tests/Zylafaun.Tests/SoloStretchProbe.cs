@@ -221,14 +221,14 @@ public partial class SoloStretchProbe
                 {
                     PlanSettings = current with
                     {
-                        SubjectSource = adherenceOverride >= 100
-                            ? SubjectSourceApproach.CantusFirmus
-                            : SubjectSourceApproach.ChantParaphrase,
+                        SoggettoSource = adherenceOverride >= 100
+                            ? SoggettoSourceApproach.CantusFirmus
+                            : SoggettoSourceApproach.ChantParaphrase,
                     },
                 };
                 CounterpointPlanSettings.Current = agent.PlanSettings!;
             }
-            failures.Add($"(Subject source: {CounterpointPlanSettings.Current.SubjectSource})");
+            failures.Add($"(Soggetto source: {CounterpointPlanSettings.Current.SoggettoSource})");
             // C119: SOLO_PROBE_CFOCTAVE=off leaves a given cantus firmus at the
             // extractor's pitch (the before side).
             MultiVoiceComposer.ProbeCantusFirmusOctaveOff = Environment.GetEnvironmentVariable("SOLO_PROBE_CFOCTAVE") == "off";
@@ -294,14 +294,14 @@ public partial class SoloStretchProbe
             if (Environment.GetEnvironmentVariable("SOLO_PROBE_CLEAR") == "off")
                 MultiVoiceComposer.ProbeFormOptions = (MultiVoiceComposer.ProbeFormOptions
                     ?? Zylafaun.Services.Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault)
-                    with { ClearInnerCadencesOfSubject = false };
-            failures.Add($"(inner cadences cleared of the subject, C111: {(MultiVoiceComposer.ProbeFormOptions ?? Zylafaun.Services.Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault).ClearInnerCadencesOfSubject})");
+                    with { ClearInnerCadencesOfSoggetto = false };
+            failures.Add($"(inner cadences cleared of the soggetto, C111: {(MultiVoiceComposer.ProbeFormOptions ?? Zylafaun.Services.Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault).ClearInnerCadencesOfSoggetto})");
             // SOLO_PROBE_STRETCH=one: the new points' entries and lengths, but
             // no cadence inside a point.
             Zylafaun.Services.Generators.Counterpoint.Form.FormPlanner.ProbeOneStretchPerPoint =
                 Environment.GetEnvironmentVariable("SOLO_PROBE_STRETCH") == "one";
             failures.Add($"(one stretch per point: {Zylafaun.Services.Generators.Counterpoint.Form.FormPlanner.ProbeOneStretchPerPoint})");
-            // SOLO_PROBE_CLOSES=consonant: a close dissonant against a subject
+            // SOLO_PROBE_CLOSES=consonant: a close dissonant against a soggetto
             // tone at its arrival takes another degree.
             MultiVoiceComposer.ProbeConsonantCloses = Environment.GetEnvironmentVariable("SOLO_PROBE_CLOSES") == "consonant";
             failures.Add($"(dissonant closes re-chosen: {MultiVoiceComposer.ProbeConsonantCloses})");
@@ -337,10 +337,10 @@ public partial class SoloStretchProbe
                 ? upText.Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray()
                 : null;
             failures.Add($"(the cantus unison prices top / inner / bottom, C120 first amendment: {(unisonPrices is null ? "the style's own" : string.Join(" / ", unisonPrices))})");
-            // SOLO_PROBE_PLANUNISON=off: no subject tone planned in unison with the
+            // SOLO_PROBE_PLANUNISON=off: no soggetto tone planned in unison with the
             // sounding chant (the diagnosis of the unison price's plateau).
             bool plannedUnisonRefused = Environment.GetEnvironmentVariable("SOLO_PROBE_PLANUNISON") == "off";
-            failures.Add($"(a subject tone may be planned in unison with the sounding chant: {!plannedUnisonRefused})");
+            failures.Add($"(a soggetto tone may be planned in unison with the sounding chant: {!plannedUnisonRefused})");
             // SOLO_PROBE_REFUSE=none: the Palestrina preset's refused devices (C115) lifted;
             // SOLO_PROBE_RUN=off: the crotchet run preference (C115) at 0 — the before side.
             bool refuseNone = Environment.GetEnvironmentVariable("SOLO_PROBE_REFUSE") == "none";
@@ -448,7 +448,7 @@ public partial class SoloStretchProbe
                         MultiVoiceComposer.ProbeInnerCadencesFitted = s => Fits.Add(s);
                         MultiVoiceComposer.ProbeStatementsEnded = (e, l) => Ended.Add((e, l));
                         // 2026-11-04: how far each cadence inside a point must
-                        // move to clear the subject (the first attempt only).
+                        // move to clear the soggetto (the first attempt only).
                         if (ReachProbeOn)
                             MultiVoiceComposer.ProbeCadenceMoveContext = ctx =>
                             {
@@ -671,7 +671,7 @@ public partial class SoloStretchProbe
 
     /// <summary>C109: what set each point's length — the point's length, its
     /// whole chant figure plus a close, and the entries' need — with the
-    /// figure's notes in semibreves and the subject's lag.</summary>
+    /// figure's notes in semibreves and the soggetto's lag.</summary>
     private static string FormPlanReport()
     {
         double w = (double)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE;
@@ -686,7 +686,7 @@ public partial class SoloStretchProbe
                 bool last = i == plan.Points.Count - 1;
                 int need = (pt.EntryGaps is { Count: > 0 } eg ? eg.Sum() : (pt.VoicesStating - 1) * Math.Max(1, d.LagGivenNotes))
                     + (pt.ElidesIntoNext && !last ? 1
-                        : Zylafaun.Services.Generators.Counterpoint.Imitation.SubjectImitationDesign.NotesNeeded(d.HeadRhythm, Math.Min(4, pt.Soggetto.ToneCount)) + 3);
+                        : Zylafaun.Services.Generators.Counterpoint.Imitation.SoggettoImitationDesign.NotesNeeded(d.HeadRhythm, Math.Min(4, pt.Soggetto.ToneCount)) + 3);
                 rows.Add((pt.VoicesStating, (int)(pt.LengthChronons / (long)w), figureSb + 1,
                     need - pt.Soggetto.ToneCount + figureSb, d.LagGivenNotes, pt.Soggetto.ToneCount, s / w, pt.ElidesIntoNext, last));
             }
@@ -1292,7 +1292,7 @@ public partial class SoloStretchProbe
                         && e.Pins.Any(pin => pin.GivenIndex < given.Count
                             && (ulong)given[pin.GivenIndex].StartChronons >= r.Phrases[q].Start
                             && (ulong)given[pin.GivenIndex].StartChronons < r.Phrases[q].End));
-                // At a close inside a point: does a voice stating the subject
+                // At a close inside a point: does a voice stating the soggetto
                 // sound a pinned statement tone at the arrival that makes a
                 // second, a seventh or a tritone against a closing tone of the
                 // cadence?

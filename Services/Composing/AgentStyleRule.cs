@@ -18,10 +18,9 @@ namespace Zylafaun.Services.Composing
     /// <para>
     /// Two names are one style when both read the same settings in the style library: Palestrina and
     /// the Roman school. Late Renaissance polyphony is a collection of styles, not a style (his words
-    /// 2026-12-23): Palestrina and Lassus in it are two, and an agent of the one is refused where the
-    /// other stands. Every agent saved under the collection's name was made as Palestrina's, whose
-    /// settings it reads, Lassus's being saved under his own (C155 ninth and tenth amendments), so its
-    /// style is Palestrina. A modal idiom given no style, or the collection's name, in a piece begun
+    /// 2026-12-23): Palestrina, Lassus and Gesualdo in it are three, and an agent of the one is refused
+    /// where another stands. An agent is saved under its style's own name, never the collection's (D599
+    /// third amendment). A modal idiom given no style, or the collection's name, in a piece begun
     /// before a style was asked for, names nothing to compare: there the agent is not refused.
     /// </para>
     /// </summary>
@@ -29,7 +28,8 @@ namespace Zylafaun.Services.Composing
     {
         /// <summary>The style an agent writes in, never a collection's name; null when it was saved with none.</summary>
         public static string? StyleOf(CounterpointStyleAgentDefinition agent) =>
-            string.IsNullOrWhiteSpace(agent.StyleLabel) ? null : SettingsRead(agent.StyleLabel, agent.StyleYear);
+            string.IsNullOrWhiteSpace(agent.StyleLabel) || StyleLibrary.Current.Entry(agent.StyleLabel) is { HoldsStyles: true }
+                ? null : SettingsRead(agent.StyleLabel, agent.StyleYear);
 
         /// <summary>True when the agent may write where that style stands.</summary>
         public static bool Matches(CounterpointStyleAgentDefinition agent, IdiomIdRecord style)

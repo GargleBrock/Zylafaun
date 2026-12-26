@@ -84,7 +84,7 @@ public class MedievalSonorityTests
     {
         Assert.Equal(SpeciesLevel.Florid, FloridStylePolicy.SpeciesFor("Aquitanian polyphony"));
         Assert.Equal(SpeciesLevel.Florid, FloridStylePolicy.SpeciesFor("Notre Dame polyphony"));
-        Assert.Equal(SpeciesLevel.OneToOne, FloridStylePolicy.SpeciesFor("Late Renaissance polyphony"));
+        Assert.Equal(SpeciesLevel.OneToOne, FloridStylePolicy.SpeciesFor("Palestrina"));
         Assert.Equal(SpeciesLevel.OneToOne, FloridStylePolicy.SpeciesFor(null));
     }
 

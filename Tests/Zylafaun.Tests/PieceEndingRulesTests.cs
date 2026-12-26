@@ -106,9 +106,9 @@ public class PieceEndingRulesTests
     // ── The values the style carries ─────────────────────────────────────────
 
     [Fact]
-    public void LateRenaissancePolyphony_CarriesTheEndingsTheBassAndTheTwoForms()
+    public void Palestrina_CarriesTheEndingsTheBassAndTheTwoForms()
     {
-        var preset = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!;
+        var preset = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!;
         Assert.Equal(1.0, preset.CadenceProfile!.LastPointOnFinalRate);
         Assert.Equal(0.74, preset.CadenceProfile.LastSonorityMajorThirdShare("Dorian"));
         Assert.Equal(1.00, preset.CadenceProfile.LastSonorityMajorThirdShare("Phrygian"));

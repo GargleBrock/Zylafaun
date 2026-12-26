@@ -26,7 +26,7 @@ public class AgentStaffChoiceTests
         var record = score.Idioms[0];
         record.Name = "Modal";
         record.Idiom = IdiomDefaults.DefaultCMajorLike();
-        record.StyleName = "Late Renaissance polyphony";
+        record.StyleName = "Palestrina";
         var attribute = new ZyAttribute { Name = "Mode", AttributeType = AttributeType.Idiomatic };
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Dorian" });
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "62" });
@@ -54,19 +54,19 @@ public class AgentStaffChoiceTests
     }
 
     private static CounterpointStyleAgentDefinition Agent(
-        SubjectSourceApproach source, int above = 1, int below = 0,
+        SoggettoSourceApproach source, int above = 1, int below = 0,
         WritingTechnique technique = WritingTechnique.ByRhythmFigureFirst) =>
         CounterpointStyleAgentDefinition.CreateNew(
             "Staff test agent",
             new List<TextureUnitEntry> { new("organum-a", 1.0, FreeVoicesAbove: above, FreeVoicesBelow: below) })
         with
         {
-            StyleLabel = "Late Renaissance polyphony",
+            StyleLabel = "Palestrina",
             StyleYear = 1570,
             RealizationManner = "StyleApproximation",
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with
             {
-                SubjectSource = source,
+                SoggettoSource = source,
                 WritingTechnique = technique,
             },
         };
@@ -96,22 +96,22 @@ public class AgentStaffChoiceTests
     {
         Assert.Equal(
             new[] { "Free voice 2 (above)", "Free voice 1 (above)", "Free voice 1 (below)" },
-            CounterpointAgentApplication.GeneratedVoicesOf(Agent(SubjectSourceApproach.CantusFirmus, 2, 1)).Select(v => v.Name));
-        // Under a Subject source other than Cantus firmus a voice is composed in the melody's place.
+            CounterpointAgentApplication.GeneratedVoicesOf(Agent(SoggettoSourceApproach.CantusFirmus, 2, 1)).Select(v => v.Name));
+        // Under a Soggetto source other than Cantus firmus a voice is composed in the melody's place.
         Assert.Equal(
             new[] { "Free voice 1 (above)", "Cantus voice", "Free voice 1 (below)" },
-            CounterpointAgentApplication.GeneratedVoicesOf(Agent(SubjectSourceApproach.ChantParaphrase, 1, 1)).Select(v => v.Name));
+            CounterpointAgentApplication.GeneratedVoicesOf(Agent(SoggettoSourceApproach.ChantParaphrase, 1, 1)).Select(v => v.Name));
         // Under By length pitch together the melody sounds as it stands (C168): no such voice.
         Assert.Equal(
             new[] { "Free voice 1 (above)", "Free voice 1 (below)", "Free voice 2 (below)" },
-            CounterpointAgentApplication.GeneratedVoicesOf(Agent(SubjectSourceApproach.ChantParaphrase, 1, 2,
+            CounterpointAgentApplication.GeneratedVoicesOf(Agent(SoggettoSourceApproach.ChantParaphrase, 1, 2,
                 WritingTechnique.ByLengthPitchTogether)).Select(v => v.Name));
     }
 
     [Theory]
-    [InlineData(SubjectSourceApproach.CantusFirmus)]
-    [InlineData(SubjectSourceApproach.ChantParaphrase)]
-    public void TheVoicesListed_AreTheVoicesTheAgentComposes(SubjectSourceApproach source)
+    [InlineData(SoggettoSourceApproach.CantusFirmus)]
+    [InlineData(SoggettoSourceApproach.ChantParaphrase)]
+    public void TheVoicesListed_AreTheVoicesTheAgentComposes(SoggettoSourceApproach source)
     {
         var score = new Composition(surfaceChannelCount: 3, initialMeasureCount: 12);
         NameTheMode(score);
@@ -125,7 +125,7 @@ public class AgentStaffChoiceTests
         var listed = CounterpointAgentApplication.GeneratedVoicesOf(agent);
         Assert.All(result.Piece!.Voices, v => Assert.Single(listed, l => l.Is(v)));
         Assert.Equal(result.Piece.Voices.Count, listed.Count(l => !l.IsCantusVoice));
-        Assert.Equal(source != SubjectSourceApproach.CantusFirmus, listed.Any(l => l.IsCantusVoice));
+        Assert.Equal(source != SoggettoSourceApproach.CantusFirmus, listed.Any(l => l.IsCantusVoice));
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public class AgentStaffChoiceTests
         Assert.EndsWith("(notes in the span)", staves[1].Label);
         Assert.StartsWith("1. ", staves[0].Label);
 
-        var voices = CounterpointAgentApplication.GeneratedVoicesOf(Agent(SubjectSourceApproach.CantusFirmus, 2, 1));
+        var voices = CounterpointAgentApplication.GeneratedVoicesOf(Agent(SoggettoSourceApproach.CantusFirmus, 2, 1));
         Assert.Equal(new int?[] { Ch(score, 0), Ch(score, 2), null },
             CounterpointAgentApplication.DefaultStaves(voices, staves));
     }
@@ -162,7 +162,7 @@ public class AgentStaffChoiceTests
         var outsideBefore = EventsOutside(score, chosen, span.Start, end);
         var melodyBefore = NotesOn(score, Ch(score, 0));
         var otherBefore = NotesOn(score, Ch(score, 1));
-        var agent = Agent(SubjectSourceApproach.CantusFirmus);
+        var agent = Agent(SoggettoSourceApproach.CantusFirmus);
         var staves = CounterpointAgentApplication.GeneratedVoicesOf(agent)
             .Select(v => new CounterpointAgentApplication.VoiceStaff(v, chosen)).ToList();
 
@@ -217,7 +217,7 @@ public class AgentStaffChoiceTests
         int chosen = Ch(score, 2);
         Note(score, chosen, 4 * W, W, 74);              // his note inside the span, written over
         var span = new ChrononSpan(2 * W, 8 * W);
-        var agent = Agent(SubjectSourceApproach.CantusFirmus);
+        var agent = Agent(SoggettoSourceApproach.CantusFirmus);
         var staves = CounterpointAgentApplication.GeneratedVoicesOf(agent)
             .Select(v => new CounterpointAgentApplication.VoiceStaff(v, chosen)).ToList();
         var before = AllEvents(score);
@@ -261,7 +261,7 @@ public class AgentStaffChoiceTests
         PutWholeNotes(score, chosen, 1, 50);                  // outside the span
         PutWholeNotes(score, chosen, 3, 61, 63, 61, 63);      // inside: a line no voice could stand against
         var span = new ChrononSpan(2 * W, 8 * W);
-        var agent = Agent(SubjectSourceApproach.CantusFirmus);
+        var agent = Agent(SoggettoSourceApproach.CantusFirmus);
         var staves = CounterpointAgentApplication.GeneratedVoicesOf(agent)
             .Select(v => new CounterpointAgentApplication.VoiceStaff(v, chosen)).ToList();
 
@@ -285,7 +285,7 @@ public class AgentStaffChoiceTests
     public void TheStavesMustBeOneForEachVoice_EachItsOwn()
     {
         var score = new Composition(surfaceChannelCount: 3, initialMeasureCount: 4);
-        var agent = Agent(SubjectSourceApproach.CantusFirmus, 2, 0);
+        var agent = Agent(SoggettoSourceApproach.CantusFirmus, 2, 0);
         var voices = CounterpointAgentApplication.GeneratedVoicesOf(agent);
 
         Assert.Contains("No staff was chosen for the voice 'Free voice 1 (above)'",
@@ -345,8 +345,8 @@ public class AgentStaffChoiceTests
             var score = new Composition(surfaceChannelCount: 3, initialMeasureCount: 6);
             Note(score, Ch(score, 0), 2 * W, W, 62);
             var span = new ChrononSpan(2 * W, 2 * W);
-            var two = Agent(SubjectSourceApproach.CantusFirmus, 2, 0);
-            var four = Agent(SubjectSourceApproach.CantusFirmus, 2, 2) with { Name = "Four voices" };
+            var two = Agent(SoggettoSourceApproach.CantusFirmus, 2, 0);
+            var four = Agent(SoggettoSourceApproach.CantusFirmus, 2, 2) with { Name = "Four voices" };
             var box = new ApplyCounterpointAgentDialog(new[] { two, four }, new string[0], score, span);
             box.SetChoices(0, "5", 0);
 
@@ -399,7 +399,7 @@ public class AgentStaffChoiceTests
             var order = score.GetSurfaceChannelsByScoreOrder().Select(c => c.ChannelIndex).ToList();
             for (int i = 0; i < order.Count; i++) score.GetChannelMetadata(order[i])!.Name = names[i];
             Note(score, order[2], 2 * W, W, 62);
-            var agent = Agent(SubjectSourceApproach.CantusFirmus, 2, 1, WritingTechnique.ByLengthPitchTogether)
+            var agent = Agent(SoggettoSourceApproach.CantusFirmus, 2, 1, WritingTechnique.ByLengthPitchTogether)
                 with { Name = "Palestrina, by length pitch together" };
             var box = new ApplyCounterpointAgentDialog(new[] { agent }, new string[0], score, new ChrononSpan(2 * W, 2 * W))
             {
@@ -496,7 +496,7 @@ public class AgentStaffChoiceTests
     {
         EmptyTheUndoHistory();
         var (score, span, bottom) = ScoreToApplyOver();
-        var agent = Agent(SubjectSourceApproach.CantusFirmus);
+        var agent = Agent(SoggettoSourceApproach.CantusFirmus);
         var staves = CounterpointAgentApplication.GeneratedVoicesOf(agent)
             .Select(v => new CounterpointAgentApplication.VoiceStaff(v, bottom)).ToList();
         var before = AllEvents(score);
@@ -540,7 +540,7 @@ public class AgentStaffChoiceTests
     {
         EmptyTheUndoHistory();
         var (score, span, bottom) = ScoreToApplyOver();
-        var agent = Agent(SubjectSourceApproach.CantusFirmus);
+        var agent = Agent(SoggettoSourceApproach.CantusFirmus);
         var staves = CounterpointAgentApplication.GeneratedVoicesOf(agent)
             .Select(v => new CounterpointAgentApplication.VoiceStaff(v, bottom)).ToList();
         var applied = Generate(score, span, agent, 7, staves).Recorded!;
@@ -568,7 +568,7 @@ public class AgentStaffChoiceTests
     {
         EmptyTheUndoHistory();
         var (score, span, bottom) = ScoreToApplyOver();
-        var agent = Agent(SubjectSourceApproach.CantusFirmus);
+        var agent = Agent(SoggettoSourceApproach.CantusFirmus);
         var staves = CounterpointAgentApplication.GeneratedVoicesOf(agent)
             .Select(v => new CounterpointAgentApplication.VoiceStaff(v, bottom)).ToList();
         var before = AllEvents(score);
@@ -596,9 +596,9 @@ public class AgentStaffChoiceTests
     {
         TestApplication.RunOnApplicationThread(() =>
         {
-            var seeded = Agent(SubjectSourceApproach.CantusFirmus) with { Name = "Seeded", Seed = 4711 };
-            var other = Agent(SubjectSourceApproach.CantusFirmus) with { Name = "Other", Seed = 12 };
-            var none = Agent(SubjectSourceApproach.CantusFirmus) with { Name = "None" };
+            var seeded = Agent(SoggettoSourceApproach.CantusFirmus) with { Name = "Seeded", Seed = 4711 };
+            var other = Agent(SoggettoSourceApproach.CantusFirmus) with { Name = "Other", Seed = 12 };
+            var none = Agent(SoggettoSourceApproach.CantusFirmus) with { Name = "None" };
             ApplyCounterpointAgentDialog Open(params CounterpointStyleAgentDefinition[] agents) =>
                 new(agents, new string[0]);
 
@@ -637,8 +637,8 @@ public class AgentStaffChoiceTests
         {
             EmptyTheUndoHistory();
             var (score, span, _) = ScoreToApplyOver();
-            var one = Agent(SubjectSourceApproach.CantusFirmus);
-            var two = Agent(SubjectSourceApproach.CantusFirmus, 1, 1) with { Name = "Two voices" };
+            var one = Agent(SoggettoSourceApproach.CantusFirmus);
+            var two = Agent(SoggettoSourceApproach.CantusFirmus, 1, 1) with { Name = "Two voices" };
             var box = new ApplyCounterpointAgentDialog(new[] { one, two }, new string[0], score, span);
             box.SetChoices(0, "7", 0);
             var before = AllEvents(score);
@@ -652,7 +652,7 @@ public class AgentStaffChoiceTests
             box.Run = b =>
             {
                 runs++;
-                usableWhileWorking = b.AgentListEnabled || b.SeedBoxEnabled || b.SubjectsListEnabled
+                usableWhileWorking = b.AgentListEnabled || b.SeedBoxEnabled || b.SoggettiListEnabled
                     || b.CancelEnabled || b.ApplyEnabled || b.StaffLists.Any(l => l.IsEnabled);
                 var outcome = generate ? Generate(score, span, b.Agent!, b.Seed, b.VoiceStaves!) : null;
                 return System.Threading.Tasks.Task.FromResult(outcome is { Success: true } ? outcome : null);
@@ -662,7 +662,7 @@ public class AgentStaffChoiceTests
             {
                 Assert.True(box.AgentListEnabled);
                 Assert.True(box.SeedBoxEnabled);
-                Assert.True(box.SubjectsListEnabled);
+                Assert.True(box.SoggettiListEnabled);
                 Assert.True(box.CancelEnabled);
                 Assert.True(box.ApplyEnabled);
                 Assert.All(box.StaffLists, l => Assert.True(l.IsEnabled));
@@ -673,7 +673,7 @@ public class AgentStaffChoiceTests
                 Assert.True(box.SeedBoxEnabled);
                 Assert.True(box.CancelEnabled);
                 Assert.True(box.ApplyEnabled);
-                Assert.False(box.SubjectsListEnabled);
+                Assert.False(box.SoggettiListEnabled);
                 Assert.All(box.StaffLists, l => Assert.False(l.IsEnabled));
             }
 
@@ -715,7 +715,7 @@ public class AgentStaffChoiceTests
             // An agent that generates other voices: each needs a staff, so the lists can be
             // changed again; back on the agent applied they cannot.
             box.SetChoices(1, "9", 0);
-            Assert.False(box.SubjectsListEnabled);
+            Assert.False(box.SoggettiListEnabled);
             Assert.All(box.StaffLists, l => Assert.True(l.IsEnabled));
             box.SetChoices(0, "9", 0);
             Assert.All(box.StaffLists, l => Assert.False(l.IsEnabled));
@@ -739,7 +739,7 @@ public class AgentStaffChoiceTests
         {
             EmptyTheUndoHistory();
             var (score, span, _) = ScoreToApplyOver();
-            var one = Agent(SubjectSourceApproach.CantusFirmus);
+            var one = Agent(SoggettoSourceApproach.CantusFirmus);
             var box = new ApplyCounterpointAgentDialog(new[] { one }, new string[0], score, span);
             var before = AllEvents(score);
             var history = Zylafaun.Services.UndoRedoManager.Instance;
@@ -809,7 +809,7 @@ public class AgentStaffChoiceTests
         {
             EmptyTheUndoHistory();
             var (score, span, _) = ScoreToApplyOver();
-            var agent = Agent(SubjectSourceApproach.CantusFirmus);
+            var agent = Agent(SoggettoSourceApproach.CantusFirmus);
             int middle = Ch(score, 1);
             var staves = CounterpointAgentApplication.GeneratedVoicesOf(agent)
                 .Select(v => new CounterpointAgentApplication.VoiceStaff(v, middle)).ToList();
@@ -819,7 +819,7 @@ public class AgentStaffChoiceTests
             Assert.Equal(span, CounterpointAgentApplication.StoredPassageOf(score));
             Assert.Equal(new[] { middle }, score.GenerativeTree!.Generator!.StavesWritten);
 
-            var saved = Agent(SubjectSourceApproach.CantusFirmus) with { Name = "A saved agent", Seed = 99 };
+            var saved = Agent(SoggettoSourceApproach.CantusFirmus) with { Name = "A saved agent", Seed = 99 };
             var box = new ApplyCounterpointAgentDialog(new[] { saved }, new string[0], score, span);
             box.ChooseAgent(1);
             // Every staff has notes in the span now, so a saved agent's voice has no staff chosen.
@@ -854,7 +854,7 @@ public class AgentStaffChoiceTests
         {
             var (score, span, bottom) = ScoreToApplyOver();
             Note(score, Ch(score, 1), 4 * W, W, 67);        // the middle staff too: no staff is free
-            var agent = Agent(SubjectSourceApproach.CantusFirmus);
+            var agent = Agent(SoggettoSourceApproach.CantusFirmus);
             var box = new ApplyCounterpointAgentDialog(new[] { agent }, new string[0], score, span);
 
             Assert.All(box.StaffLists, l => Assert.Equal(-1, l.SelectedIndex));
@@ -883,8 +883,8 @@ public class AgentStaffChoiceTests
         {
             // The melody on the top staff, the middle staff empty, a note of his on the bottom staff.
             var (score, span, _) = ScoreToApplyOver();
-            var twoAboveOneBelow = Agent(SubjectSourceApproach.CantusFirmus, 2, 1);
-            var voiceInTheMelodysPlace = Agent(SubjectSourceApproach.ChantParaphrase, 1, 1) with { Name = "Paraphrase" };
+            var twoAboveOneBelow = Agent(SoggettoSourceApproach.CantusFirmus, 2, 1);
+            var voiceInTheMelodysPlace = Agent(SoggettoSourceApproach.ChantParaphrase, 1, 1) with { Name = "Paraphrase" };
             var box = new ApplyCounterpointAgentDialog(
                 new[] { twoAboveOneBelow, voiceInTheMelodysPlace }, new string[0], score, span);
 
@@ -921,7 +921,7 @@ public class AgentStaffChoiceTests
         {
             EmptyTheUndoHistory();
             var (score, span, bottom) = ScoreToApplyOver();
-            var agent = Agent(SubjectSourceApproach.CantusFirmus);
+            var agent = Agent(SoggettoSourceApproach.CantusFirmus);
             var box = new ApplyCounterpointAgentDialog(new[] { agent }, new string[0], score, span);
             box.SetChoices(0, "7", 0);
             box.StaffLists[0].SelectedIndex = 2;            // the staff holding his note in the span

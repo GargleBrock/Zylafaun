@@ -16,7 +16,7 @@ public class GenerativeTreeStorageTests
         var root = new DeepStructureNode { Name = "Root", Role = "Composition", Offset = 0, Length = 2000 };
         var section = new DeepStructureNode { Name = "Section 1", Role = "Point of imitation", Offset = 0, Length = 1000, BranchIndex = 0 };
         root.AddChild(section);
-        section.AddChild(new DeepStructureNode { Name = "Subject", Offset = 0, Length = 400 });
+        section.AddChild(new DeepStructureNode { Name = "Soggetto", Offset = 0, Length = 400 });
         section.AddChild(new DeepStructureNode { Name = "Cadence on A4", Offset = 600, Length = 400, BranchIndex = 1 });
 
         root.AddChild(new DeepStructureNode { Name = "Section 2", Offset = 1000, Length = 1000, BranchIndex = 1 });

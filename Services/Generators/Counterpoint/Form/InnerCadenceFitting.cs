@@ -8,10 +8,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
 {
     // ─────────────────────────────────────────────────────────────────────────
     // Ruling C111 (2026-11-04): a cadence inside a point of imitation (C109)
-    // whose closing tones would clash with a subject tone a voice is stating
+    // whose closing tones would clash with a soggetto tone a voice is stating
     // at its arrival is MOVED — the boundary between its stretch and the next
     // shifts a semibreve at a time, earlier or later, as far as the stretches
-    // allow — to the nearest place where the subject sounds well with it,
+    // allow — to the nearest place where the soggetto sounds well with it,
     // still made by two voices, and no other cadence of the piece is worse.
     // Where no such place exists, the clashing voice ENDS ITS STATEMENT just
     // before the arrival and sings on freely. The cadence's degree stays as
@@ -25,7 +25,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
     // Palestrina's spacing of structural cadences.
     // ─────────────────────────────────────────────────────────────────────────
 
-    /// <summary>C111: fits the cadences inside a point clear of the subject
+    /// <summary>C111: fits the cadences inside a point clear of the soggetto
     /// tones stated at their arrivals.</summary>
     public static class InnerCadenceFitting
     {
@@ -44,22 +44,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         /// cadence needs its penultimate and closing notes in its own phrase).</summary>
         public const int MinStretchSemibreves = 2;
 
-        /// <summary>Does the subject tone sound a second, seventh or tritone
+        /// <summary>Does the soggetto tone sound a second, seventh or tritone
         /// against the closing tone, or a fourth whose lower tone is the lowest
         /// tone sounding there?</summary>
-        private static bool Dissonant(int subjectTone, int closingTone, int lowest)
+        private static bool Dissonant(int soggettoTone, int closingTone, int lowest)
         {
-            int ic = Math.Abs(subjectTone - closingTone) % 12;
+            int ic = Math.Abs(soggettoTone - closingTone) % 12;
             if (ic is 1 or 2 or 6 or 10 or 11) return true;
-            return ic == 5 && Math.Min(subjectTone, closingTone) == lowest;
+            return ic == 5 && Math.Min(soggettoTone, closingTone) == lowest;
         }
 
-        /// <summary>The entries stating a subject tone at
+        /// <summary>The entries stating a soggetto tone at
         /// <paramref name="arrivalGiven"/> (struck with the arrival, attack 0)
         /// that would sound a dissonance against a closing tone of a voice
         /// making <paramref name="cadence"/>: a second, seventh or tritone, or
         /// a fourth above the lowest of the tones struck there. Empty when the
-        /// cadence has no plan, no closing tone, or no subject tone is stated
+        /// cadence has no plan, no closing tone, or no soggetto tone is stated
         /// at its arrival.</summary>
         public static List<(ImitationPlanEntry Point, ImitationEntry Entry)> ClashingStatements(
             CadencePlanEntry? cadence, IReadOnlyList<ImitationPlanEntry> imitation, int arrivalGiven)
@@ -89,7 +89,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         /// <paramref name="semibreves"/> (positive = later), its scaffold and
         /// phrases; null when the point has no such boundary, a stretch would
         /// fall under two semibreves, or the first stretch could no longer
-        /// hold its subject and a close. The point's length, every scaffold
+        /// hold its soggetto and a close. The point's length, every scaffold
         /// note's number and every close's tone are unchanged.</summary>
         public static (FormPlan Plan, IReadOnlyList<VoiceEvent> Events, IReadOnlyList<(ulong Start, ulong End)> Phrases)?
             MoveBoundary(FormPlan plan, ModeContext mode, int point, int boundary, int semibreves)
@@ -167,7 +167,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         }
 
         /// <summary>C111, the move pass: each cadence inside a point whose
-        /// arrival clashes with a stated subject tone is moved, in phrase
+        /// arrival clashes with a stated soggetto tone is moved, in phrase
         /// order, to the nearest place — one semibreve at a time, the first
         /// direction a seeded draw, as far as the stretches allow — where it is
         /// clear, still made, and no other cadence is worse. Returns the plan,
@@ -219,7 +219,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         }
 
         /// <summary>C111, the fallback: at each cadence inside a point whose
-        /// arrival still clashes with a stated subject tone, the clashing voice
+        /// arrival still clashes with a stated soggetto tone, the clashing voice
         /// ends its statement just before the arrival — its pins and prescribed
         /// shapes from the arrival note on are removed, and it sings on freely.
         /// A statement whose FIRST tone is the clashing one cannot end before

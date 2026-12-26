@@ -35,6 +35,15 @@ namespace Zylafaun.Services.Serialization
     //   Palestrina, Byrd and Lassus. A saved agent, an audit record's agent
     //   and the Studio's kept window state hold a style's name under
     //   "StyleLabel", "StyleComboSelection" and "LastStyleLabel".
+    //   Ruling D599 third amendment (2026-12-26). "Late Renaissance polyphony"
+    //   is a collection of styles, a name to find a style by, and no style; an
+    //   agent is saved under its style's own name. Every agent saved under the
+    //   collection's name (or, before that, "Classical polyphony") was made
+    //   with Palestrina picked: Lassus and Gesualdo were saved under their own
+    //   names from the day each could be picked.
+    //   Ruling D601 (2026-12-26). The melody the voices imitate is the soggetto:
+    //   an agent's settings "SubjectSource" and "SubjectToneCount" became
+    //   "SoggettoSource" and "SoggettoToneCount".
     // ─────────────────────────────────────────────────────────────────────────
 
     /// <summary>
@@ -53,17 +62,38 @@ namespace Zylafaun.Services.Serialization
         /// holds Palestrina, Byrd and Lassus (ruling C155 fourth amendment).</summary>
         public const string OlderStyleName = "Classical polyphony";
 
-        private const string StyleNameOfToday = Generators.Counterpoint.StyleSettingsPresets.LateRenaissancePolyphony;
+        /// <summary>The collection's name, under which agents made with Palestrina picked
+        /// were saved until 2026-12-26 (ruling D599 third amendment).</summary>
+        public const string CollectionName = Generators.Counterpoint.StyleSettingsPresets.LateRenaissancePolyphony;
+
+        private const string StyleNameOfToday = Generators.Counterpoint.StyleSettingsPresets.Palestrina;
 
         /// <summary>The names under which a saved file holds a style's name.</summary>
         private static readonly string[] StyleNameKeys = { "StyleLabel", "StyleComboSelection", "LastStyleLabel" };
 
         /// <summary>A style's name saved under one of <see cref="StyleNameKeys"/>
-        /// as the older style name. A saved thing that merely bears the older
+        /// as <paramref name="name"/>. A saved thing that merely bears the
         /// words as its own name (an agent he named so) does not match.</summary>
-        private static readonly System.Text.RegularExpressions.Regex OlderStyleNameSaved = new(
+        private static System.Text.RegularExpressions.Regex StyleSavedAs(string name) => new(
             "\"(?:" + string.Join("|", StyleNameKeys) + ")\"\\s*:\\s*\""
-            + System.Text.RegularExpressions.Regex.Escape(OlderStyleName) + "\"",
+            + System.Text.RegularExpressions.Regex.Escape(name) + "\"",
+            System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        private static readonly System.Text.RegularExpressions.Regex OlderStyleNameSaved = StyleSavedAs(OlderStyleName);
+        private static readonly System.Text.RegularExpressions.Regex CollectionNameSaved = StyleSavedAs(CollectionName);
+
+        /// <summary>The names an agent's settings saved before 2026-12-26 gave the
+        /// soggetto's source and its number of tones, each with today's (ruling D601).</summary>
+        private static readonly Dictionary<string, string> SoggettoNames = new(StringComparer.Ordinal)
+        {
+            ["SubjectSource"] = nameof(Generators.Counterpoint.CounterpointPlanSettingsDto.SoggettoSource),
+            ["SubjectToneCount"] = nameof(Generators.Counterpoint.CounterpointPlanSettingsDto.SoggettoToneCount),
+        };
+
+        /// <summary>One of those names where a setting stands under it; the same words in a
+        /// saved thing's own name do not match.</summary>
+        private static readonly System.Text.RegularExpressions.Regex OlderSoggettoNameSaved = new(
+            "\"(?:" + string.Join("|", SoggettoNames.Keys) + ")\"\\s*:",
             System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
         /// <summary>The first change, in the words the message box uses.</summary>
@@ -72,14 +102,22 @@ namespace Zylafaun.Services.Serialization
 
         /// <summary>The second change, in the words the message box uses.</summary>
         public const string StyleChange =
-            "24 November 2026: the style \"" + OlderStyleName + "\" is now named \"" + StyleNameOfToday + "\".";
+            "24 November 2026: the name \"" + OlderStyleName + "\" was given up; the style is \"" + StyleNameOfToday + "\".";
+
+        /// <summary>The third change, in the words the message box uses.</summary>
+        public const string CollectionChange =
+            "26 December 2026: \"" + CollectionName + "\" is a collection of styles, not a style; the style is \"" + StyleNameOfToday + "\".";
+
+        /// <summary>The fourth change, in the words the message box uses.</summary>
+        public const string SoggettoChange =
+            "26 December 2026: in an agent's settings, the melody the voices imitate is now named the soggetto, not the subject.";
 
         /// <summary>One file that holds older names: where it is, what it holds
         /// in plain words, and how many of those hold an older name.</summary>
         public sealed record AffectedFile(string Path, string What, int Count)
         {
             /// <summary>Which of the changes this file's older names come from
-            /// (<see cref="MethodChange"/>, <see cref="StyleChange"/>).</summary>
+            /// (<see cref="MethodChange"/>, <see cref="StyleChange"/>, <see cref="CollectionChange"/>, <see cref="SoggettoChange"/>).</summary>
             public IReadOnlyList<string> Changes { get; init; } = Array.Empty<string>();
         }
 
@@ -89,9 +127,15 @@ namespace Zylafaun.Services.Serialization
         private static bool HoldsOlderStyleName(string json) =>
             json.Contains(OlderStyleName, StringComparison.Ordinal) && OlderStyleNameSaved.IsMatch(json);
 
+        private static bool HoldsCollectionName(string json) =>
+            json.Contains(CollectionName, StringComparison.Ordinal) && CollectionNameSaved.IsMatch(json);
+
+        private static bool HoldsOlderSoggettoName(string json) => OlderSoggettoNameSaved.IsMatch(json);
+
         /// <summary>True when a saved file's text holds a name this build no longer reads.</summary>
         public static bool Holds(string? json) =>
-            json is not null && (HoldsOlderMethodName(json) || HoldsOlderStyleName(json));
+            json is not null && (HoldsOlderMethodName(json) || HoldsOlderStyleName(json) || HoldsCollectionName(json)
+                || HoldsOlderSoggettoName(json));
 
         /// <summary>The changes a saved file's older names come from, earliest first.</summary>
         public static IReadOnlyList<string> ChangesIn(string? json)
@@ -100,6 +144,8 @@ namespace Zylafaun.Services.Serialization
             if (json is null) return changes;
             if (HoldsOlderMethodName(json)) changes.Add(MethodChange);
             if (HoldsOlderStyleName(json)) changes.Add(StyleChange);
+            if (HoldsCollectionName(json)) changes.Add(CollectionChange);
+            if (HoldsOlderSoggettoName(json)) changes.Add(SoggettoChange);
             return changes;
         }
 
@@ -156,11 +202,12 @@ namespace Zylafaun.Services.Serialization
         public static string Describe(IReadOnlyList<AffectedFile> affected)
         {
             // The changes found in these files, earliest first; a list that names
-            // none (files not scanned by this class) is told both.
-            var changes = new[] { MethodChange, StyleChange }
+            // none (files not scanned by this class) is told all of them.
+            var known = new[] { MethodChange, StyleChange, CollectionChange, SoggettoChange };
+            var changes = known
                 .Where(change => affected.Any(f => f.Changes.Contains(change)))
                 .ToList();
-            if (changes.Count == 0) changes = new List<string> { MethodChange, StyleChange };
+            if (changes.Count == 0) changes = known.ToList();
 
             var lines = new List<string>
             {
@@ -187,8 +234,10 @@ namespace Zylafaun.Services.Serialization
         /// name of today, followed by "IntervalTableId" with the table the older
         /// name carried. A texture unit (an entry with a "TextureKey") names a
         /// method only: the table is the agent's. And a style's name saved as the
-        /// older style name (under "StyleLabel", "StyleComboSelection" or
-        /// "LastStyleLabel") takes today's; a saved thing's own name is left alone.
+        /// older style name, or as the collection's (under "StyleLabel",
+        /// "StyleComboSelection" or "LastStyleLabel"), takes today's; a saved
+        /// thing's own name is left alone. And an agent's two settings of the
+        /// soggetto stand where they stood, under today's names.
         /// </summary>
         public static string Rewrite(string json)
         {
@@ -216,9 +265,14 @@ namespace Zylafaun.Services.Serialization
                         if (Array.IndexOf(StyleNameKeys, name) >= 0
                             && value is JsonValue styleName
                             && styleName.TryGetValue<string>(out var savedStyle)
-                            && savedStyle == OlderStyleName)
+                            && savedStyle is OlderStyleName or CollectionName)
                         {
                             result[name] = StyleNameOfToday;
+                            continue;
+                        }
+                        if (SoggettoNames.TryGetValue(name, out string? soggettoName))
+                        {
+                            result[soggettoName] = RewriteNode(value);
                             continue;
                         }
                         if (name != OlderMethodName)

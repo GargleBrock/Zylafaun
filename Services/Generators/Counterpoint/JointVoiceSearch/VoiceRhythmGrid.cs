@@ -116,7 +116,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         HeldThrough,
 
         /// <summary>After a note held in for a minim: one minim, which ends with the bar. Written
-        /// where a plan prescribes it (a statement of a subject whose note is held over the bar
+        /// where a plan prescribes it (a statement of a soggetto whose note is held over the bar
         /// line); after a rest the same bar is <see cref="RestThenNote"/>.</summary>
         HeldThenNote,
     }

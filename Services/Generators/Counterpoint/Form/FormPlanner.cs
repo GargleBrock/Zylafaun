@@ -16,8 +16,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
     // tables — point lengths from the inter-cadence distribution, cadence
     // degrees from the §2.8 mix, the piece ending from the 28/37 rate
     // (C37.1), and the soggetto sequence from the §9.1 subject census (a
-    // fresh subject by default; repeats at the census's tercile rates,
-    // echoing RECENT subjects, never forcing the opening back).
+    // fresh soggetto by default; repeats at the census's tercile rates,
+    // echoing RECENT soggetti, never forcing the opening back).
     //
     // Every draw is a marginal-distribution draw — his standing C37.1 caveat
     // is recorded over all of them: this is the ACCEPTED INTERIM for
@@ -26,7 +26,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
 
     /// <summary>
     /// The form draw's options. Ruling C202 (2026-12-24): the figures — the points' lengths,
-    /// the elisions, the subjects that come back, the runs handed from voice to voice — are the
+    /// the elisions, the soggetti that come back, the runs handed from voice to voice — are the
     /// STYLE's (<see cref="FormProfile"/>, where each stands with its source); what remains
     /// here are the design switches.
     /// </summary>
@@ -67,7 +67,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         // null = Palestrina's.
         ImitationProfile? Imitation = null,
         // Ruling C109 (2026-11-03): a point of imitation draws how many voices
-        // state its subject (Imitation.EntryCounts), takes the length its
+        // state its soggetto (Imitation.EntryCounts), takes the length its
         // entries need (C110: their corpus gaps, then the last one's
         // statement and close, or only its beginning where the point elides),
         // and is cut into stretches each ending in a cadence, drawn from
@@ -83,26 +83,26 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
         // Ruling C110 (2026-11-03): with CorpusPointSpans, each follower's gap
         // is drawn from the corpus by voices stating and the entry's place
         // (Imitation.EntryGaps) — a short first gap, wider ones after — among
-        // the gaps where the subject sounds well against itself. False = every
-        // follower at the subject's one lag (C71/C72). Not stored in agent
+        // the gaps where the soggetto sounds well against itself. False = every
+        // follower at the soggetto's one lag (C71/C72). Not stored in agent
         // files.
         bool CorpusEntryGaps = true,
         // Ruling C111 (2026-11-04): with CorpusPointSpans, a cadence inside a
-        // point whose closing tones would clash with a subject tone stated at
+        // point whose closing tones would clash with a soggetto tone stated at
         // its arrival is moved — the boundary between its stretch and the
         // next shifts a semibreve at a time, as far as the stretches allow —
-        // to the nearest place where the subject sounds well with it; where
+        // to the nearest place where the soggetto sounds well with it; where
         // none exists, the clashing voice ends its statement just before the
         // arrival (InnerCadenceFitting). Its degree and the entries stay as
         // drawn. False = cadences and statements as drawn, clash or not. Not
         // stored in agent files; nothing without CorpusPointSpans.
-        bool ClearInnerCadencesOfSubject = true)
+        bool ClearInnerCadencesOfSoggetto = true)
     {
         public static FormPlannerOptions PracticeDefault { get; } = new();
     }
 
     /// <summary>
-    /// Draws the multi-point FormPlan. The chant stays the SOURCE of subjects
+    /// Draws the multi-point FormPlan. The chant stays the SOURCE of soggetti
     /// (C23): soggetti come from the C32 vocabulary in chant order, each at
     /// its own chant pitch.
     /// </summary>
@@ -121,8 +121,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
 
         /// <summary>
         /// Null when the vocabulary holds no soggetto (nothing to build points
-        /// from). Fresh subjects are taken in chant order; a drawn repeat
-        /// echoes one of the recent-window subjects; when the vocabulary is
+        /// from). Fresh soggetti are taken in chant order; a drawn repeat
+        /// echoes one of the recent-window soggetti; when the vocabulary is
         /// exhausted every further point is a (forced) repeat. A drawn length
         /// under the point's own floor — its soggetto plus one closing
         /// semibreve — is raised to the floor, so the realized distribution is
@@ -136,7 +136,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
             FormPlannerOptions options,
             long seed,
             int voiceCount = 0,
-            int subjectToneCount = 4)
+            int soggettoToneCount = 4)
         {
             if (pointCount <= 0)
                 throw new ArgumentException("A form needs at least one point.", nameof(pointCount));
@@ -156,7 +156,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
 
             for (int i = 0; i < pointCount; i++)
             {
-                // 1. The subject: fresh by default; a repeat at the census
+                // 1. The soggetto: fresh by default; a repeat at the census
                 //    tercile rate, echoing recent material.
                 int tercile = Math.Min(2, 3 * i / pointCount);
                 bool repeat = recent.Count > 0
@@ -180,14 +180,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                 int floor = (int)((soggettoDur + w - 1) / w) + 1;
                 if (semibreves < floor) semibreves = floor;
 
-                // 2a. Ruling C109: the voices stating the subject and a length
+                // 2a. Ruling C109: the voices stating the soggetto and a length
                 //     to hold their entries, from the corpus; the point is cut
                 //     into stretches each ending in a cadence, the first of
                 //     them the length drawn in step 2. Under three voices, or
                 //     with the switch off, the point stays one stretch.
                 int voicesStating = 0;
                 List<int>? spanLengths = null;
-                Imitation.SubjectImitationDesign? design = null;
+                Imitation.SoggettoImitationDesign? design = null;
                 List<int>? entryGaps = null;
                 if (options.CorpusPointSpans && voiceCount >= 3)
                 {
@@ -200,15 +200,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                     int total = firstSpan;
                     int[] scale = mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>()
                         : mode.PitchClasses.Select(pc => ((pc % 12) + 12) % 12).Distinct().OrderBy(x => x).ToArray();
-                    var subject = SubjectTones(soggetto, cfEvents[soggetto.FirstGivenIndex].Pitch,
-                        mode, scale, subjectToneCount);
-                    if (subject.Count >= 2 && scale.Length >= 5)
+                    var soggettoTones = SoggettoTones(soggetto, cfEvents[soggetto.FirstGivenIndex].Pitch,
+                        mode, scale, soggettoToneCount);
+                    if (soggettoTones.Count >= 2 && scale.Length >= 5)
                     {
-                        design = Imitation.SubjectImitationDesign.Draw(seed, subject, scale, style: options.Imitation, opensThePiece: i == 0);
+                        design = Imitation.SoggettoImitationDesign.Draw(seed, soggettoTones, scale, style: options.Imitation, opensThePiece: i == 0);
                         // The given notes the entries need: the last follower
                         // at (voices − 1) lags, its statement, and the
                         // three-note cadence zone it may not reach into. The
-                        // point's given notes are its subject's tones and one
+                        // point's given notes are its soggetto's tones and one
                         // per semibreve after them. Where the point elides
                         // into the next, its last entries may carry their
                         // statements past its close into the next point, as
@@ -219,7 +219,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                         // fitting.)
                         bool elidesAfter = i < pointCount - 1 && Draw(seed, i, 6) < form.ElisionRate;
                         // C110: each follower's own gap from the corpus,
-                        // among the gaps where the subject sounds well
+                        // among the gaps where the soggetto sounds well
                         // against itself under its drawn rhythm and interval.
                         int toLastEntry = (voicesStating - 1) * Math.Max(1, design.LagGivenNotes);
                         if (options.CorpusEntryGaps && voicesStating >= 2)
@@ -227,18 +227,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
                             var d = design;
                             entryGaps = Enumerable.Range(1, voicesStating - 1)
                                 .Select(k => Imitation.EntryGaps.Draw(seed, i, voiceCount, voicesStating, k,
-                                    gap => Imitation.SubjectImitationDesign.SoundsWellAgainstItself(
-                                        subject, scale, d.HeadRhythm, gap, d.EntryIntervalSemitones, elidedParity: false)))
+                                    gap => Imitation.SoggettoImitationDesign.SoundsWellAgainstItself(
+                                        soggettoTones, scale, d.HeadRhythm, gap, d.EntryIntervalSemitones, elidedParity: false)))
                                 .ToList();
                             toLastEntry = entryGaps.Sum();
                         }
                         int need = toLastEntry
                             + (elidesAfter
                                 ? 1
-                                : (design.AtBarMiddle is bool middle ? Imitation.SubjectImitationDesign.BarsNeeded(design.HeadRhythm, subject.Count, middle)
-                                    : Imitation.SubjectImitationDesign.NotesNeeded(design.HeadRhythm, subject.Count)) + 3);
-                        int subjectSemibreves = (int)((soggettoDur + w - 1) / w);
-                        total = Math.Max(total, need - soggetto.ToneCount + subjectSemibreves);
+                                : (design.AtBarMiddle is bool middle ? Imitation.SoggettoImitationDesign.BarsNeeded(design.HeadRhythm, soggettoTones.Count, middle)
+                                    : Imitation.SoggettoImitationDesign.NotesNeeded(design.HeadRhythm, soggettoTones.Count)) + 3);
+                        int soggettoSemibreves = (int)((soggettoDur + w - 1) / w);
+                        total = Math.Max(total, need - soggetto.ToneCount + soggettoSemibreves);
                     }
                     total = Math.Max(total, firstSpan);
                     spanLengths = ProbeOneStretchPerPoint
@@ -272,7 +272,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
 
                 // 5. The planned run chains (ruling C89): drawn onto the
                 //    point beside its close. The point's interior filler
-                //    count mirrors the emitter's arithmetic exactly (subject,
+                //    count mirrors the emitter's arithmetic exactly (soggetto,
                 //    then whole-semibreve fillers, then the close carrying
                 //    the lattice fraction — C45); a chain needs two fillers
                 //    (it is a cross-voice technique). At most one chain per
@@ -364,7 +364,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
             int headIndex = -1;
             // Ruling C109: a point of several stretches is several phrases;
             // each of them carries the point's figures, since its entries
-            // state the subject in any of them. A one-stretch point keeps the
+            // state the soggetto in any of them. A one-stretch point keeps the
             // phrase index equal to the point index, as before.
             var pointOfPhrase = FormPlanScaffoldEmitter.PointOfPhrase(plan);
             for (int phrase = 0; phrase < pointOfPhrase.Length; phrase++)
@@ -489,7 +489,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
 
         /// <summary>C109: cuts a point of <paramref name="total"/> semibreves
         /// into stretches: the first is <paramref name="first"/> (the step 2
-        /// draw, already floored to hold the subject and a close), the rest
+        /// draw, already floored to hold the soggetto and a close), the rest
         /// drawn from the inter-cadence table in turn, each at least two
         /// semibreves; the last takes what remains, and a remainder under two
         /// joins the stretch before it.</summary>
@@ -515,26 +515,26 @@ namespace Zylafaun.Services.Generators.Counterpoint.Form
             return lengths;
         }
 
-        /// <summary>C109: the subject the imitation planner will read from the
+        /// <summary>C109: the soggetto the imitation planner will read from the
         /// scaffold — the soggetto's tones realized from its start tone over
         /// the mode's degrees, as the emitter writes them, the first
-        /// max(2, <paramref name="subjectToneCount"/>) of them, cut at the
+        /// max(2, <paramref name="soggettoToneCount"/>) of them, cut at the
         /// first tone outside the mode's scale.</summary>
-        private static List<int> SubjectTones(
-            MelodicFigure soggetto, int startTone, ModeContext mode, int[] scale, int subjectToneCount)
+        private static List<int> SoggettoTones(
+            MelodicFigure soggetto, int startTone, ModeContext mode, int[] scale, int soggettoToneCount)
         {
             var tones = new List<int> { startTone };
             int pitch = startTone;
             foreach (int step in soggetto.DegreeContour)
                 tones.Add(pitch = FormPlanScaffoldEmitter.StepDegrees(pitch, step, mode));
-            int k = Math.Min(Math.Max(2, subjectToneCount), tones.Count);
-            var subject = new List<int>(k);
+            int k = Math.Min(Math.Max(2, soggettoToneCount), tones.Count);
+            var soggettoTones = new List<int>(k);
             for (int j = 0; j < k; j++)
             {
                 if (Array.IndexOf(scale, ((tones[j] % 12) + 12) % 12) < 0) break;
-                subject.Add(tones[j]);
+                soggettoTones.Add(tones[j]);
             }
-            return subject;
+            return soggettoTones;
         }
 
         /// <summary>C89: the segment-count draw over the measured decay

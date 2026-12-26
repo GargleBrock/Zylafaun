@@ -40,7 +40,7 @@ namespace Zylafaun.Services.Composing
         /// indexes count into it).</param>
         /// <param name="slotOfVoice">Each composed voice's name (as its branch
         /// is named) to its free-slot number in the plans.</param>
-        /// <param name="source">The Cantus the subjects were taken from; null leaves the
+        /// <param name="source">The Cantus the soggetti were taken from; null leaves the
         /// phrase each came from unrecorded.</param>
         public static void Record(
             DeepStructureNode root,
@@ -49,8 +49,8 @@ namespace Zylafaun.Services.Composing
             IReadOnlyList<ImitationPlanEntry>? imitation,
             IReadOnlyList<CadencePlanEntry>? cadences,
             IReadOnlyDictionary<string, int> slotOfVoice,
-            bool givenStatesSubjectFirst,
-            SubjectSourceLine? source = null)
+            bool givenStatesSoggettoFirst,
+            SoggettoSourceLine? source = null)
         {
             if (root is null || phrases is null || phrases.Count == 0) return;
             ProbeCloseJudged?.Invoke(-1, 0);
@@ -65,35 +65,35 @@ namespace Zylafaun.Services.Composing
                     Number = k + 1,
                     Start = phrases[k].Start,
                     Length = phrases[k].End - phrases[k].Start,
-                    GivenMelodyStatesSubjectFirst = givenStatesSubjectFirst,
-                    SubjectSource = "the given line's notes at the head of the section",
+                    GivenMelodyStatesSoggettoFirst = givenStatesSoggettoFirst,
+                    SoggettoSource = "the given line's notes at the head of the section",
                 };
                 var point = imitation?.FirstOrDefault(p => p.Phrase == k);
                 if (point is not null && point.Entries.Count > 0)
                 {
-                    // The subject as first stated: the given line's own notes where it
+                    // The soggetto as first stated: the given line's own notes where it
                     // states it first, else the earliest entry's statement tones.
                     var earliest = point.Entries.OrderBy(e => e.EntryGivenIndex).First();
                     var tones = earliest.Pins
                         .OrderBy(p => p.GivenIndex).ThenBy(p => p.AttackOrdinal < 0 ? int.MaxValue : p.AttackOrdinal)
                         .ToList();
-                    if (givenStatesSubjectFirst && point.FirstGivenIndex >= 0 && point.FirstGivenIndex < given.Count)
+                    if (givenStatesSoggettoFirst && point.FirstGivenIndex >= 0 && point.FirstGivenIndex < given.Count)
                     {
                         int count = Math.Max(1, tones.Count);
-                        for (int g = point.FirstGivenIndex; g < given.Count && record.SubjectPitches.Count < count
+                        for (int g = point.FirstGivenIndex; g < given.Count && record.SoggettoPitches.Count < count
                              && (ulong)given[g].StartChronons < phrases[k].End; g++)
-                            record.SubjectPitches.Add(given[g].Pitch);
+                            record.SoggettoPitches.Add(given[g].Pitch);
                     }
                     else
-                        record.SubjectPitches.AddRange(tones.Select(p => p.Pitch));
-                    if (record.SubjectPitches.Count > 0) firstStatementPitch[k] = record.SubjectPitches[0];
-                    record.SubjectPhrase = source?.PhraseOfTheSubject(k, point.FirstGivenIndex, record.SubjectPitches.Count);
+                        record.SoggettoPitches.AddRange(tones.Select(p => p.Pitch));
+                    if (record.SoggettoPitches.Count > 0) firstStatementPitch[k] = record.SoggettoPitches[0];
+                    record.SoggettoPhrase = source?.PhraseOfTheSoggetto(k, point.FirstGivenIndex, record.SoggettoPitches.Count);
                 }
                 else if (source?.Plan is not null)
                 {
-                    // The plan gives every section a subject; here no voice enters with it.
-                    record.SubjectPhrase = source.PhraseOfTheSubject(k, firstGivenIndex: -1, tonesStated: 0);
-                    record.NoVoiceEntersWithSubject = record.SubjectPhrase is not null;
+                    // The plan gives every section a soggetto; here no voice enters with it.
+                    record.SoggettoPhrase = source.PhraseOfTheSoggetto(k, firstGivenIndex: -1, tonesStated: 0);
+                    record.NoVoiceEntersWithSoggetto = record.SoggettoPhrase is not null;
                 }
                 var cadence = cadences?.FirstOrDefault(c => c.Phrase == k);
                 if (cadence is not null) record.ClosingTone = cadence.ClosingTone;
@@ -133,7 +133,7 @@ namespace Zylafaun.Services.Composing
                     var entry = point?.Entries.FirstOrDefault(e => e.Slot == slot);
                     if (entry is not null)
                     {
-                        record.EntersWithSubject = true;
+                        record.EntersWithSoggetto = true;
                         var state = EntryStateOf(notes, point!, entry, given);
                         record.EntryDropped = state == ImitationEntryState.Abandoned;
                         record.EntryNotAllAtPlannedPitch = state == ImitationEntryState.Unrealized;
@@ -142,8 +142,8 @@ namespace Zylafaun.Services.Composing
                         var firstTone = entry.Pins
                             .OrderBy(p => p.GivenIndex).ThenBy(p => p.AttackOrdinal < 0 ? int.MaxValue : p.AttackOrdinal)
                             .Select(p => (int?)p.Pitch).FirstOrDefault();
-                        if (firstTone is int tone && firstStatementPitch[k] is int subjectStart)
-                            record.EntryIntervalSemitones = tone - subjectStart;
+                        if (firstTone is int tone && firstStatementPitch[k] is int soggettoStart)
+                            record.EntryIntervalSemitones = tone - soggettoStart;
                     }
                     var part = slot < 0 ? null
                         : cadences?.FirstOrDefault(c => c.Phrase == k)?.Voices.FirstOrDefault(v => v.Slot == slot);

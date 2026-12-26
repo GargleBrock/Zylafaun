@@ -37,17 +37,14 @@ audit refuses to run until a style is chosen again — it never falls back
 silently to an earlier or remembered pick.
 
 The Style list holds styles and **style categories**. A category is marked ▸
-and is not itself a style: a click on it opens a second list beside it with the
-category's styles, and the style picked there is shown in the Style box. Late
-Renaissance polyphony is a category holding three styles: Palestrina, Byrd and
-Lassus. Byrd is grey and cannot be picked, because it has no values yet. An
-agent whose style is Palestrina is saved under the category's name, Late
-Renaissance polyphony, and is composed with Palestrina's values. An agent whose
-style is Lassus is saved under the name Lassus and is composed with Lassus's
-values: Palestrina's, except those already fitted, provisionally, to Lassus's music.
-Gesualdo is a fourth style of the category: an agent whose style is Gesualdo is
-saved under the name Gesualdo and is composed with Gesualdo's values, which are
-Lassus's except those fitted, provisionally, to Gesualdo's music.
+and is not itself a style, only a name to find its styles by: a click on it opens
+a second list beside it with them, and the style picked there is shown in the
+Style box. Late Renaissance polyphony is a category holding four styles:
+Palestrina, Byrd, Lassus and Gesualdo. Byrd is grey and cannot be picked, because
+it has no values yet. An agent is saved under the name of its style, Palestrina,
+Lassus or Gesualdo, and is composed with that style's values. Lassus's are
+Palestrina's, except those already fitted, provisionally, to Lassus's music;
+Gesualdo's are Lassus's, except those fitted, provisionally, to Gesualdo's music.
 
 The **Style Library** button, under the wheel at the right, opens the Style
 Library window on the style shown in the Style box. That window lists the
@@ -226,7 +223,7 @@ holds the three as styles; it is an era, not a school. Jeppesen's name for the
 repertory is "classical vocal polyphony"; the program says "Late Renaissance",
 because "Classical" also names the later era of Haydn and Mozart.
 
-- **In the program — baseline live:** selecting this entry gives the settings fitted to Palestrina's music, the same settings as the Roman school entry. Lassus has settings of its own: Palestrina's, except those already fitted, provisionally, to Lassus's music. Beside Palestrina, Lassus repeats a note more often, also on the weak crotchets, moves less by step, leaps more in the lowest voice, writes fewer dissonances, has more complete triads and more major ones, crosses the voices less, moves the harmony more by falling fifths, keeps all the voices sounding longer, ornaments the suspension at a cadence more often, and often repeats a closing passage. Byrd has no settings yet. A three-point control that mixes the three masters is designed and waits until Byrd's and Lassus's settings exist.
+- **In the program — baseline live:** this entry is a name to find its styles by and has no settings of its own. Palestrina has the settings fitted to Palestrina's music, the same settings as the Roman school entry. Lassus has settings of its own: Palestrina's, except those already fitted, provisionally, to Lassus's music. Beside Palestrina, Lassus repeats a note more often, also on the weak crotchets, moves less by step, leaps more in the lowest voice, writes fewer dissonances, has more complete triads and more major ones, crosses the voices less, moves the harmony more by falling fifths, keeps all the voices sounding longer, ornaments the suspension at a cadence more often, and often repeats a closing passage. Byrd has no settings yet. A three-point control that mixes the three masters is designed and waits until Byrd's and Lassus's settings exist.
 - **Sources:** Jeppesen (1946); Jeppesen, Counterpoint (1939).
 
 ### Roman school (1550–1620)

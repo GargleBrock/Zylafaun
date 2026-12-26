@@ -56,7 +56,7 @@ public class Seed2002ClosePlanProbe
         L("# Seed-2002 close-plan probe");
         L($"Run {DateTime.Now:yyyy-MM-dd HH:mm}. Deploy: Chant paraphrase (settings defaults:");
         L($"form points {CounterpointPlanSettings.Current.FormPointCount}, " +
-          $"subject source {CounterpointPlanSettings.Current.SubjectSource}), " +
+          $"soggetto source {CounterpointPlanSettings.Current.SoggettoSource}), " +
           "texture cf-free-above-below 1+1, corpus CF commissioner, seed 2002.");
         L();
 
@@ -104,7 +104,7 @@ public class Seed2002ClosePlanProbe
                 {
                     RealizationManner = "StyleApproximation",
                     DissonanceMethodId = GrammarParser.Id,
-                    StyleLabel = "Late Renaissance polyphony",
+                    StyleLabel = "Palestrina",
                     StyleYear = 1570,
                     UsesStylePresets = true,
                 };

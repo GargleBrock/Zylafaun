@@ -10,7 +10,7 @@ The **Realization manner** decides HOW the agent's free voices realize rhythm
 against the given voice. Two manners exist. They share the machinery that
 turns a rhythm shape into notes and differ in what CHOOSES the shape:
 
-- **Style approximation** writes the rhythm fabric of the school or composer selected on the style wheel, drawn from a per-style table of weights over the note-value shapes. A style whose fabric has not been researched yet — today every style except Late Renaissance polyphony, Roman school and Stile antico — realizes exactly as it did before this control existed, and the Inspector log says so at each audit.
+- **Style approximation** writes the rhythm fabric of the school or composer selected on the style wheel, drawn from a per-style table of weights over the note-value shapes. A style whose fabric has not been researched yet — today every style except Palestrina, Lassus, Gesualdo, Roman school and Stile antico — realizes exactly as it did before this control existed, and the Inspector log says so at each audit.
 - **Fux (pedagogical)** writes a classical species exercise instead: the way the style was taught, kept as a permanent option. The species each free voice writes is picked **per voice, on the texture unit** — open the unit's detail under the timeline, where one row per voice offers one note per given note, two, four, the syncopated tie, or the fifth species. The fifth species mixes the note values under Fux's own named rules: it opens without the fastest value and without a tie, closes each phrase on one note approached by a suspension, never writes two undivided given notes in a row, and uses the fastest value sparingly. Nothing in that mixture is decided by a hidden weight; the Inspector can report which rule excluded what.
 
 Choosing a style sets each voice's species row to the species nearest that
@@ -66,7 +66,7 @@ The sliders are built from the modal rule catalogue, grouped by treatment: a
 license rule's slider reads as its cost of use, every other rule's slider as
 how strongly it is enforced.
 
-Two devices the **Late Renaissance polyphony** and **Roman school** presets refuse
+Two devices the **Palestrina** and **Roman school** presets refuse
 outright, whatever their sliders say: the **cambiata** (a leap of a third down
 out of a dissonance entered by step down) and the **anticipation** (a
 dissonant note repeated as the note it clashes with resolves). In Palestrina's
@@ -77,7 +77,7 @@ the devices in every other preset. No control turns a preset's refusals off.
 
 Three sliders are **shares, not costs**. They are the three rules of the
 **weak minim** (the place halfway through a semibreve), carried by the
-**Late Renaissance polyphony** and **Roman school** presets and fitted to Palestrina's
+**Palestrina** and **Roman school** presets and fitted to Palestrina's
 music. Each slider is the percentage of weak minims where its figure is
 withheld: at 0 the figure may be written at every weak minim, at 100 at none.
 
@@ -103,7 +103,7 @@ from the settings research for the diatonic-modality styles (medieval through
 Palestrina). The seeded numbers are starting points for your correction, not
 doctrine — adjust freely.
 
-Since 2026-08-06 the baseline shared by **Late Renaissance polyphony** and **Roman
+Since 2026-08-06 the baseline shared by **Palestrina** and **Roman
 school** carries values measured from a 37-movement Palestrina corpus (five
 masses and Sicut cervus, 35,448 notes): where a rule's practice was measured,
 the measured figure replaced the earlier estimate, and the rhythm fabric's

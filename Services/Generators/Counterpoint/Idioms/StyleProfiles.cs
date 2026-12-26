@@ -150,7 +150,13 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // the ceiling several times. So the soprano's ceiling takes the bass's
         // kind of price too: a top-voice candidate at or above its drawn ceiling
         // pays this times its earlier attacks there, over the whole piece.
-        double TopCeilingRetouchPrice = 0.0,         // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
+        // Ruling C206 (2026-12-26): in force under the technique By length pitch together,
+        // which alone reads it, with the planned notes still to come there counted too,
+        // beside the cadence rule of CadenceProfile (TopVoiceClosesOnItsHighestNoteShare,
+        // read by both techniques). Fitted on 48 pieces a value: the median strikes of the highest note, and the pieces that
+        // strike it once: before 6 and 6%; the cadence rule alone 4 and 8%; with 50 3 and 15%,
+        // 100 3 and 17%, 400 3 and 21% (Palestrina's 454 four-voice movements 3 and 24%).
+        double TopCeilingRetouchPrice = 300.0,       // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
         // Ruling C192 (2026-12-19), the same finding: a bar of two crotchets and a minim comes after
         // a crotchet or a shorter note in 1,236 of Palestrina's 1,271 such bars; after a minim, a
         // longer note or a rest in 35. Consumer: JointVoiceSearchEngine.ReturnsAndCrotchetPairs.cs,
@@ -495,7 +501,21 @@ namespace Zylafaun.Services.Generators.Counterpoint
         double InnerStepComesDownFromTheFourthShare = 0.5,
         // The share at which the voice beside the inner step closes on the goal's third (at
         // 70 of 100 of his the third sounds there; the program without it: 47).
-        double ThirdBesideTheInnerStepShare = 0.8)
+        double ThirdBesideTheInnerStepShare = 0.8,
+        // ── Ruling C206 (2026-12-26): the top voice where the goal is its highest note ──
+        // Where the frame is silent and the goal of a cadence stands on the highest note of
+        // the top voice's range, the share at which that voice closes there. Palestrina: at
+        // 79 of the 969 such cadences of his four-voice movements (8.2%); the program did so
+        // at nearly all of them. 1 = always, as before. Consumer: CadencePlanner.Plan.
+        double TopVoiceClosesOnItsHighestNoteShare = 0.08, // [CORPUS]
+        // At the others: the share at which it rises by step to the goal an octave lower,
+        // where its range holds that (132 of the other 890); elsewhere an inner voice takes
+        // the rising step and the top voice closes on the goal in a lower octave, its third
+        // or its fifth, by these weights (percent of the 969).
+        double TopVoiceRisesToTheLowerOctaveShare = 0.15, // [CORPUS]
+        double TopVoiceClosesOnTheLowerGoalWeight = 22.1, // [CORPUS]
+        double TopVoiceClosesOnTheThirdWeight = 32.5,     // [CORPUS]
+        double TopVoiceClosesOnTheFifthWeight = 11.5)     // [CORPUS]
     {
         /// <summary>C156 eleventh and twelfth amendments: the experiments as the planner
         /// and the chant's lengthening read them (a method, so that the Style Library,
@@ -850,7 +870,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // against 7.4, 6.6 against 10.8, 6.7 against 7.3, 4.5 against 10.7; at 25
         // per bit: 1.8 against 6.8, 2.2 against 11.3, 6.4 against 2.9, 1.4 against
         // 11.6. (Mixolydian and Phrygian stay above his: nearly every commissioned
-        // chant sings B flat, and its tones reach the piece through the subjects.)
+        // chant sings B flat, and its tones reach the piece through the soggetti.)
         // 25 keeps the difference of 40 between the two forms that was fitted in
         // Dorian. 0 = indifferent.
         double TwoFormDegreePricePerBit = 25.0,       // [CORPUS-FITTED] consumer: the candidate ranking
@@ -1125,7 +1145,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         bool WrittenVoicesHoldThroughChantNotes = false, // the switch; consumer: JointVoiceSearchEngine (through MultiVoiceComposer)
         // ── Ruling C159 (2026-11-29), AN EXPERIMENT ON A SWITCH (his "all the voices move
         // whenever the chant moves ... that's the problem that must be corrected"). On:
-        // under the writing technique Note by note, for an agent whose Subject source is
+        // under the writing technique Note by note, for an agent whose Soggetto source is
         // Cantus firmus, the melody SOUNDS in its own rhythm (as the technique reads it) in
         // the place of the voice the technique writes in the chant's register, heard and
         // judged by every written voice; the written voices keep the bar's clock, so they
@@ -1192,38 +1212,38 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// (median 3).</summary>
         public IReadOnlyList<int> EntryLagWeights { get; init; } = PalestrinasEntryLags;
 
-        /// <summary>The interval at which the subject is answered: a unison or an octave, a
+        /// <summary>The interval at which the soggetto is answered: a unison or an octave, a
         /// fourth, a fifth. [CORPUS] the same entries: 37.3%, 24.7%, 23.7%; the other
         /// intervals (14.3%) are not built.</summary>
         public int EntryOctaveWeight { get; init; } = 373;
         public int EntryFourthWeight { get; init; } = 247;
         public int EntryFifthWeight { get; init; } = 237;
 
-        /// <summary>The rhythm of a subject's first four notes, where its first voice enters with
+        /// <summary>The rhythm of a soggetto's first four notes, where its first voice enters with
         /// the bar; where <see cref="HeadRhythmWeightsFromBarMiddle"/> is all 0, wherever it enters.</summary>
-        public SubjectHeadRhythmWeights HeadRhythmWeights { get; init; } = PalestrinasHeadRhythms;
+        public SoggettoHeadRhythmWeights HeadRhythmWeights { get; init; } = PalestrinasHeadRhythms;
 
         /// <summary>The same where the first voice enters at the middle of a bar. All 0 = the
-        /// rhythms of <see cref="HeadRhythmWeights"/> are used there too, and no note of a subject
+        /// rhythms of <see cref="HeadRhythmWeights"/> are used there too, and no note of a soggetto
         /// is held over a bar line; otherwise each place has the rhythms of its own, and a note is
         /// held over wherever the rhythm has it (Palestrina: one of the first four notes is, in 35
         /// of 100 phrases in imitation). Read where <see cref="PointEntersAtBarMiddleShare"/> is
         /// above 0. Consumer: ImitationPlanner.</summary>
-        public SubjectHeadRhythmWeights HeadRhythmWeightsFromBarMiddle { get; init; } = PalestrinasHeadRhythmsFromBarMiddle;
+        public SoggettoHeadRhythmWeights HeadRhythmWeightsFromBarMiddle { get; init; } = PalestrinasHeadRhythmsFromBarMiddle;
 
-        /// <summary>How many voices state the subject in one point, by the number of voices of
+        /// <summary>How many voices state the soggetto in one point, by the number of voices of
         /// the piece: the first weight for two voices, the next for three, and so on; the last
-        /// is for every voice. [CORPUS] points where at least two voices state the subject,
+        /// is for every voice. [CORPUS] points where at least two voices state the soggetto,
         /// voices counted as parts (rulings C108, C109). Four voices, 2,666 points: two state
         /// it at 47.5%, three at 25.2%, all four at 27.3%. A point the detector splits, or an
         /// entry whose head it misses, counts short. FITTED for four voices (ruling C203, first
         /// amendment): the search gives up about a fifth of the statements planned, so more voices are
-        /// planned than are to be heard; with 0, 500, 1500 two state the subject in 44% of the
+        /// planned than are to be heard; with 0, 500, 1500 two state the soggetto in 44% of the
         /// points of the finished pieces, three in 33%, all four in 23%. The other numbers of
         /// voices hold his counts.</summary>
         public WeightsByVoices VoicesStatingWeights { get; init; } = PalestrinasVoicesStating;
 
-        /// <summary>How long a voice rests before it enters with the subject, by the number of
+        /// <summary>How long a voice rests before it enters with the soggetto, by the number of
         /// voices of the piece: a weight for each rest of 1 to 24 minims (the last: 24 or
         /// more). [CORPUS] the rests before his imitative entries that do not open the movement,
         /// rounded up to whole minims (rulings C107, C109): three voices 912 rests, four 8,605
@@ -1235,50 +1255,50 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // gives them Palestrina's figures, [CORPUS] counted in the same 1,319 movements, 26,494
         // imitative entries in 7,330 points, by the same rules.
 
-        /// <summary>Ruling C203 (2026-12-24): the notes of a subject every voice of the point
+        /// <summary>Ruling C203 (2026-12-24): the notes of a soggetto every voice of the point
         /// states; 0 = as many as the agent's own setting says. Consumer: ImitationPlanner.</summary>
-        public int SubjectNotes { get; init; } = 5;
+        public int SoggettoNotes { get; init; } = 5;
 
         /// <summary>Ruling C203: the voices generated before a voice that is to state the
-        /// subject keep clear of its notes: no second, seventh, tritone or fourth against any of
-        /// them while it sounds, but for a crotchet that passes by step inside the subject's
+        /// soggetto keep clear of its notes: no second, seventh, tritone or fourth against any of
+        /// them while it sounds, but for a crotchet that passes by step inside the soggetto's
         /// note and a note held over the bar line, which the pair rules judge as a suspension;
         /// no fifths or octaves in parallel with its steps. The planner judges every note
-        /// of a statement against the other statements in the same way, and carries the subject
+        /// of a statement against the other statements in the same way, and carries the soggetto
         /// to another pitch on a scale with one form of a note the mode has in two. False: such
         /// notes are only made less likely against most of its notes. Consumers:
         /// JointVoiceSearchEngine and ImitationPlanner.</summary>
-        public bool SubjectNotesKeptClear { get; init; } = true;
+        public bool SoggettoNotesKeptClear { get; init; } = true;
 
         /// <summary>Ruling C203 first amendment (2026-12-25, his "it's extremely important that we
         /// match Palestrina's rate of phrases that open with imitations"): a statement of the
-        /// subject that clashes with the voices generated before it, or that the search has tried in
+        /// soggetto that clashes with the voices generated before it, or that the search has tried in
         /// vain, begins on another note, at another of the style's answering intervals; it is
         /// given up only where none serves. False: it is given up where it cannot stand as
         /// planned. Read where no given melody sounds. Consumers: ImitationPlanner and
         /// JointVoiceSearchEngine.</summary>
         public bool StatementsMovedToAnotherPitch { get; init; } = true;
 
-        /// <summary>Ruling C203: a voice that enters late in a section states its subject on
+        /// <summary>Ruling C203: a voice that enters late in a section states its soggetto on
         /// through the section's cadence and into the next; the cadence is made by the
         /// others. False: a statement must end before the cadence, and where it has no room
-        /// the voice enters without the subject. Under the technique By length pitch
+        /// the voice enters without the soggetto. Under the technique By length pitch
         /// together. Consumer: MultiVoiceComposer and ImitationPlanner.</summary>
         public bool StatementsRunPastTheCadence { get; init; } = true;
 
-        /// <summary>Ruling C203: the subject's rhythm and the distance between the entries are
+        /// <summary>Ruling C203: the soggetto's rhythm and the distance between the entries are
         /// drawn among those that leave room for a second statement before the section's
         /// cadence, where there are any. Consumer: ImitationPlanner.</summary>
         public bool RoomForASecondStatement { get; init; } = true;
 
-        /// <summary>Ruling C203: the share of the sections that take no subject of their own:
-        /// their voices state the subject of the section before. 0 = every section its own.
-        /// Palestrina's points have 3.6 entries, and a section with its own subject has room for
+        /// <summary>Ruling C203: the share of the sections that take no soggetto of their own:
+        /// their voices state the soggetto of the section before. 0 = every section its own.
+        /// Palestrina's points have 3.6 entries, and a section with its own soggetto has room for
         /// about two: 0.4, fitted. Consumer: ImitationPlanner.</summary>
-        public double SubjectCarriedOnShare { get; init; } = 0.4;
+        public double SoggettoCarriedOnShare { get; init; } = 0.4;
 
         /// <summary>Ruling C203: the share of the points of imitation inside a piece whose
-        /// voices enter at the middle of a bar, each after a rest, the subject's first note a
+        /// voices enter at the middle of a bar, each after a rest, the soggetto's first note a
         /// minim. 0 = an entry begins with its bar, but for the voice that enters over the
         /// cadence before. Palestrina: 73.2% of the 14,314 phrases of his four-voice movements
         /// begin there. Consumer: ImitationPlanner.</summary>
@@ -1295,7 +1315,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// and so on to five and a half, beside <see cref="EntryLagWeights"/> (the whole ones);
         /// all 0 = entries stand whole semibreves apart. Read where
         /// <see cref="PointEntersAtBarMiddleShare"/> is above 0. Consumer:
-        /// SubjectImitationDesign.</summary>
+        /// SoggettoImitationDesign.</summary>
         public IReadOnlyList<int> EntryHalfLagWeights { get; init; } = PalestrinasEntryHalfLags;
 
         /// <summary>Ruling C203: the weight of an answer at any other interval than the unison
@@ -1305,15 +1325,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public int EntryOtherIntervalWeight { get; init; } = 143;
 
         /// <summary>Ruling C203: the share of the answers whose first note alone is made longer
-        /// or shorter than the subject's (Palestrina: 3,121 of 19,164 answers). 0 = every answer
-        /// in the subject's rhythm. Read where <see cref="PointEntersAtBarMiddleShare"/> is
+        /// or shorter than the soggetto's (Palestrina: 3,121 of 19,164 answers). 0 = every answer
+        /// in the soggetto's rhythm. Read where <see cref="PointEntersAtBarMiddleShare"/> is
         /// above 0. Consumer: ImitationPlanner.</summary>
         public double AnswerFirstNoteChangedShare { get; init; } = 0.16;
 
         private static readonly int[] PalestrinasEntryLags = { 2826, 2330, 2195, 2053, 1301, 1256 };
         private static readonly int[] PalestrinasEntryHalfLags = { 492, 675, 610, 607, 523, 375 };
-        private static readonly SubjectHeadRhythmWeights PalestrinasHeadRhythms = new();
-        private static readonly SubjectHeadRhythmWeights PalestrinasHeadRhythmsFromBarMiddle = new(
+        private static readonly SoggettoHeadRhythmWeights PalestrinasHeadRhythms = new();
+        private static readonly SoggettoHeadRhythmWeights PalestrinasHeadRhythmsFromBarMiddle = new(
             SemibreveThreeMinims: 1054, FourMinims: 975, SemibreveTwoMinimsSemibreve: 145, TwoSemibrevesTwoMinims: 37,
             FourSemibreves: 8, TwoMinimsSemibreveMinim: 161, ThreeSemibrevesMinim: 12, TwoMinimsTwoSemibreves: 14,
             DottedMinimCrotchetTwoMinims: 234, DottedMinimThreeCrotchets: 108, MinimDottedMinimCrotchetMinim: 362,
@@ -1348,14 +1368,14 @@ namespace Zylafaun.Services.Generators.Counterpoint
             new(ThreeVoices.ToArray(), FourVoices.ToArray(), FiveVoices.ToArray(), SixVoices.ToArray());
     }
 
-    /// <summary>Ruling C202: the rhythms a subject's first four notes may have, each with its
+    /// <summary>Ruling C202: the rhythms a soggetto's first four notes may have, each with its
     /// weight. [CORPUS] The 9,998 phrases of his 497 four-voice movements that are in imitation (a
     /// phrase of five notes or more, its first four intervals those of another voice's phrase begun
     /// at most eight breves before), counted 2026-12-25 by the place of their first note in the
     /// bar: the shipped weights are those of the phrases that begin with the bar
     /// (<see cref="ImitationProfile.HeadRhythmWeightsFromBarMiddle"/> holds the others). The
     /// twenty-one rhythms are 70% of them; the others are not built.</summary>
-    public sealed record SubjectHeadRhythmWeights(
+    public sealed record SoggettoHeadRhythmWeights(
         int SemibreveThreeMinims = 302,
         int FourMinims = 16,
         int SemibreveTwoMinimsSemibreve = 276,
@@ -1381,12 +1401,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
         int DottedSemibreveThreeMinims = 184)
     {
         /// <summary>Every rhythm with the weight 0.</summary>
-        public static SubjectHeadRhythmWeights None { get; } = new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        public static SoggettoHeadRhythmWeights None { get; } = new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     /// <summary>Ruling C202 (2026-12-24): how a piece composed from its own plan is laid out
     /// under the technique Rhythm figures: the lengths of its points of imitation, how one runs
-    /// into the next, when an earlier subject comes back, and the runs handed from voice to
+    /// into the next, when an earlier soggetto comes back, and the runs handed from voice to
     /// voice that are drawn onto the plan. The figures stood typed into FormPlanner.cs. (By
     /// length pitch together cuts its sections from the melody: SectionLengthAimedAtMeasures
     /// and the two values beside it.) Consumer: FormPlanner.</summary>
@@ -1395,8 +1415,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // entry sounds against the closing semibreve. [CORPUS] §13.6: an entry sounds within
         // one breve of the cadence 72.0% of the time.
         double ElisionRate = 0.72,
-        // [DESIGNER] A subject that comes back is one of this many most recent ones: the
-        // census showed the end's returns echoing nearby material, the opening's subject
+        // [DESIGNER] A soggetto that comes back is one of this many most recent ones: the
+        // census showed the end's returns echoing nearby material, the opening's soggetto
         // coming back in 1 movement of 37.
         int RepeatRecentWindow = 2,
         // Ruling C89: runs handed from voice to voice, in 100 semibreves of music
@@ -1413,7 +1433,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// lengths of the longer ones; 10th percentile 3, median 7, 90th 19.</summary>
         public IReadOnlyList<(int Semibreves, int Weight)> PointLengthWeights { get; init; } = PalestrinasPointLengths;
 
-        /// <summary>The share of the points that take up a subject already heard, in the
+        /// <summary>The share of the points that take up a soggetto already heard, in the
         /// first, second and last third of the piece. [CORPUS] §9.1: 2.0%, 10.9%, 22.5%.</summary>
         public IReadOnlyList<double> RepeatRateByTercile { get; init; } = PalestrinasRepeatRates;
 

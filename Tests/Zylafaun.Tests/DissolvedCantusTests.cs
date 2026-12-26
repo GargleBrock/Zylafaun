@@ -16,7 +16,7 @@ namespace Zylafaun.Tests;
 /// <summary>
 /// The silent scaffold and the C23 cantus treatments. Rulings C17/C21 built
 /// the scaffold — the chant carrying the rhythm grid, the phrases, the
-/// finals and the subjects while heard by nothing — and ruling C23
+/// finals and the soggetti while heard by nothing — and ruling C23
 /// (2026-08-05) withdrew it as an OUTPUT: the cantus firmus voice always
 /// sounds, and the scaffold survives only as the internal posture of the
 /// STRUCTURED-PARAPHRASE treatment, where a composed florid voice in the
@@ -72,7 +72,7 @@ public class DissolvedCantusTests
     [Fact]
     public void Planner_Dissolved_TheLeaderMakesTheFirstStatementAtThePhraseStart()
     {
-        // With no chant statement to answer, the leader states the subject at
+        // With no chant statement to answer, the leader states the soggetto at
         // the phrase's first given note itself — with the Form B pre-statement
         // where the breath exists (phrase 1), plainly where it does not
         // (phrase 0) — and the followers still enter at their delays.
@@ -310,7 +310,7 @@ public class DissolvedCantusTests
                 { new("organum-a", 1.0, FreeVoicesAbove: above, FreeVoicesBelow: below) })
             with
             {
-                StyleLabel = "Late Renaissance polyphony",
+                StyleLabel = "Palestrina",
                 StyleYear = 1570,
                 RealizationManner = "StyleApproximation",
                 // The studio's own starting value (the drawer's DropList opens
@@ -339,7 +339,7 @@ public class DissolvedCantusTests
         {
             CounterpointPlanSettings.Current =
                 CounterpointPlanSettings.Values.PracticeDefault with
-                { SubjectSource = SubjectSourceApproach.ChantParaphrase, FormPointCount = 3 };
+                { SoggettoSource = SoggettoSourceApproach.ChantParaphrase, FormPointCount = 3 };
             var agent = FloridAgent("Free fabric test agent", above: 1, below: 0);
 
             // Chant supply moved to the CORPUS commissioner on 2026-08-27: the
@@ -362,7 +362,7 @@ public class DissolvedCantusTests
             Assert.NotEmpty(result.Piece!.CantusFirmus);
             Assert.Equal(3, result.Piece.Voices.Single().Phrases.Count);
             Assert.Null(result.Assembled!.Composition.CantusSource);
-            // The theme table rides: the points' subjects are named material.
+            // The theme table rides: the points' soggetti are named material.
             Assert.NotNull(result.Assembled.Composition.ThemeTable);
             Assert.Contains(result.Assembled.Composition.ThemeTable!,
                 t => t.Kind == (byte)Zylafaun.Services.Generators.Counterpoint.Figures.FigureKind.Soggetto);
@@ -394,7 +394,7 @@ public class DissolvedCantusTests
         {
             CounterpointPlanSettings.Current =
                 CounterpointPlanSettings.Values.PracticeDefault with
-                { SubjectSource = SubjectSourceApproach.CantusFirmus };
+                { SoggettoSource = SoggettoSourceApproach.CantusFirmus };
             var agent = FloridAgent("Followed-closely test agent", above: 1, below: 0);
 
             var result = CounterpointAgentDeployment.Deploy(

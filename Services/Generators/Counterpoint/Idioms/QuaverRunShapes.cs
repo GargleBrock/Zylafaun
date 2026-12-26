@@ -23,7 +23,9 @@ public static class QuaverRunShapes
     /// a leap finds fewer places than a step and many steps are composed already. With these the
     /// runs divide among scales, turns, leaps and repeated notes nearly as his do. Fitted again on 2026-12-25 (eleventh
     /// amendment): the three shapes that begin with a note, its neighbour, the note again and a leap (A, B, A, F) each
-    /// by a count of its own, so that together they are sung a little less often than he has the figure (3.4 in 100 runs).</summary>
+    /// by a count of its own, so that together they are sung a little less often than he has the figure (3.4 in 100 runs).
+    /// These three were lowered on 2026-12-26 (twelfth amendment): no run stands over an altered note any more, and
+    /// where the runs stand now the figure finds more places.</summary>
     public static IReadOnlyDictionary<string, double> Gesualdos { get; } = new Dictionary<string, double>(StringComparer.Ordinal)
     {
         ["3 quavers: down, down"] = 5.1,   // 76
@@ -59,14 +61,14 @@ public static class QuaverRunShapes
         ["4 quavers: down, up, up"] = 4.6,   // 43
         ["4 quavers: down, down, up"] = 4.4,   // 41
         ["4 semiquavers: up, down, down"] = 2.9,   // 40
-        ["4 quavers: down, up, down a third"] = 13.6,   // 39
+        ["4 quavers: down, up, down a third"] = 9.8,   // 39
         ["4 quavers: down, down, down a third"] = 32.6,   // 32
         ["4 quavers: down, down, up a third"] = 28.6,   // 28
         ["4 quavers: down a third, up, up"] = 25.5,   // 25
         ["4 quavers: same, same, same"] = 2.3,   // 23
         ["4 semiquavers: up, up, up"] = 4.1,   // 21
         ["4 quavers: up, down, down"] = 1.2,   // 17
-        ["4 quavers: up, down, down a third"] = 4.5,   // 16
+        ["4 quavers: up, down, down a third"] = 3.2,   // 16
         ["4 semiquavers: down, up, up"] = 1.7,   // 16
         ["4 quavers: down a third, up, down a third"] = 15.4,   // 15
         ["4 quavers: same, down, down"] = 3.2,   // 15
@@ -102,7 +104,7 @@ public static class QuaverRunShapes
         ["4 quavers: same, up, down a fourth"] = 2.0,   // 4
         ["4 quavers: same, up, same"] = 0.89,   // 4
         ["4 quavers: up, down a third, up"] = 4.1,   // 4
-        ["4 semiquavers: down, up, down a third"] = 0.16,   // 3
+        ["4 semiquavers: down, up, down a third"] = 0.12,   // 3
         ["3 quavers and 2 semiquavers: down, down, up, up"] = 14.9,   // 11
         ["3 quavers and 2 semiquavers: same, down a third, up, up"] = 24.7,   // 8
         ["5 quavers: down a third, down, down, up a third"] = 24.2,   // 3

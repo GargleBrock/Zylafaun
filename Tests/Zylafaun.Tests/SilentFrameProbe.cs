@@ -520,7 +520,7 @@ public class SilentFrameProbe
         var agent = stored with
         {
             PlanSettings = (stored.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault)
-                with { SubjectSource = SubjectSourceApproach.ChantParaphrase },
+                with { SoggettoSource = SoggettoSourceApproach.ChantParaphrase },
         };
         // SILENT_FRAME_RULE_WEIGHTS='rule-id=value;rule-id=value' (ruling C153 first amendment,
         // 2026-11-22): the agent's own weights for the rules named, for fitting a rule of the
@@ -544,7 +544,7 @@ public class SilentFrameProbe
         if (Environment.GetEnvironmentVariable("SILENT_FRAME_ENTRY_REST") == "on")
             agent = agent with { PlanSettings = agent.PlanSettings! with { Imitation = agent.PlanSettings!.Imitation with { SingThroughEntryDelay = false } } };
         // SILENT_FRAME_SOURCE=melody (2026-11-22, his "yes, build the melody-as-source test"):
-        // the chant is the source of the points' subjects and of the plan only. It is not heard
+        // the chant is the source of the points' soggetti and of the plan only. It is not heard
         // and judges no voice: it leaves the standing material, the C107 test that makes the
         // sounding chant an entry is off, it is taken out of the finished piece and of the note
         // file, and the agent writes its own count of voices (SILENT_FRAME_VOICES=minus1 does
@@ -729,11 +729,11 @@ public class SilentFrameProbe
                                 : en < 0 ? "lower neighbour" : "upper neighbour";
                             ChantRefusals.AddOrUpdate($"{place}; {length}; {shape}", 1, (_, v) => v + 1);
                         };
-                    // SILENT_FRAME_SUBJECT_SOURCE=cantus-firmus (2026-12-03): the agent's Subject
+                    // SILENT_FRAME_SOGGETTO_SOURCE=cantus-firmus (2026-12-03): the agent's Soggetto
                     // source is Cantus firmus, which the style value "Chant sounds under note by
                     // note" needs for the melody to sound (C159).
-                    if (Environment.GetEnvironmentVariable("SILENT_FRAME_SUBJECT_SOURCE") == "cantus-firmus")
-                        appAgent = appAgent with { PlanSettings = appAgent.PlanSettings! with { SubjectSource = SubjectSourceApproach.CantusFirmus } };
+                    if (Environment.GetEnvironmentVariable("SILENT_FRAME_SOGGETTO_SOURCE") == "cantus-firmus")
+                        appAgent = appAgent with { PlanSettings = appAgent.PlanSettings! with { SoggettoSource = SoggettoSourceApproach.CantusFirmus } };
                     // SILENT_FRAME_GIVEN (2026-12-03): a melody GIVEN to the agent in the place of a
                     // commissioned chant: the name of a melody of the user's melody store, or the
                     // path of a text file of lines 'start|length|pitch', start and length in
@@ -1294,7 +1294,7 @@ public class SilentFrameProbe
                 string? planKind = Environment.GetEnvironmentVariable("SILENT_FRAME_PLAN");
                 // The plan builder stands in the app since ruling C154; its two comparison
                 // switches are set here from the test program's variables, per thread.
-                ChantLedPlanBuilder.ProbeSubjectKeepsMelodyLength = Environment.GetEnvironmentVariable("SILENT_FRAME_SUBJECT_END") == "asis";
+                ChantLedPlanBuilder.ProbeSoggettoKeepsMelodyLength = Environment.GetEnvironmentVariable("SILENT_FRAME_SOGGETTO_END") == "asis";
                 ChantLedPlanBuilder.ProbeFrameStepsOnFinal = Environment.GetEnvironmentVariable("SILENT_FRAME_FRAME_PITCH") == "final";
                 MultiVoiceComposer.ProbeChantLedPlan = planKind is "strict" or "loose"
                     ? (melody, modeContext, spanLength) =>
@@ -1345,7 +1345,7 @@ public class SilentFrameProbe
                 Zylafaun.Services.Generators.Counterpoint.Imitation.ImitationPlanner.ProbeChantIsAnEntry =
                     Environment.GetEnvironmentVariable("SILENT_FRAME_CHANT_ENTRY") == "on" && !melodySource;
                 // SILENT_FRAME_SHAPE_DISCOUNT a number: the engine's discount on a rhythm
-                // that states part of a subject's rhythm (7.5 a tone in the app).
+                // that states part of a soggetto's rhythm (7.5 a tone in the app).
                 JointVoiceSearchEngine.ProbeFigureShapeStatementDiscount =
                     double.TryParse(Environment.GetEnvironmentVariable("SILENT_FRAME_SHAPE_DISCOUNT"), out double shapeDiscount) ? shapeDiscount : null;
                 // SILENT_FRAME_RHYTHMS=bars (ruling C130, first stage): each voice's rhythm
@@ -1710,7 +1710,7 @@ public class SilentFrameProbe
                 var record = score.Idioms[0];
                 record.Name = "Modal";
                 record.Idiom = IdiomDefaults.DefaultCMajorLike();
-                record.StyleName = "Late Renaissance polyphony";
+                record.StyleName = "Palestrina";
                 var attribute = new ZyAttribute { Name = "Mode", AttributeType = AttributeType.Idiomatic };
                 attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = mode });
                 attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = (kept.FinalisMidi ?? events[^1].Pitch).ToString() });
@@ -1732,7 +1732,7 @@ public class SilentFrameProbe
                                 .Select(s => s with { JudgePairwise = false }).ToList(),
                         },
                     };
-                // Melody as source: the chant stays the source of the subjects (the melody
+                // Melody as source: the chant stays the source of the soggetti (the melody
                 // Prepare read) and is no longer standing material, so no voice hears it.
                 if (melodySource && prepared.Request is not null)
                     prepared = prepared with

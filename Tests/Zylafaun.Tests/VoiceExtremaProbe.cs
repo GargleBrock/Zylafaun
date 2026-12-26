@@ -84,7 +84,7 @@ public class VoiceExtremaProbe
 {
     // The last six fields are the cadence diagnosis (2026-10-27): whether the
     // phrase's first and last notes were SOLE-CANDIDATE decisions in the search
-    // (a pinned subject or cadence tone, read from the trace the way the chain
+    // (a pinned soggetto or cadence tone, read from the trace the way the chain
     // probe reads it), whether the peak is that first or last note, and how far
     // the peak sits above the phrase's final note.
     private sealed record PhraseRow(long Seed, string Position, int PhraseIndex, int NoteCount,
@@ -249,7 +249,7 @@ public class VoiceExtremaProbe
             + $"; unison price {unisonPrice} per voice sharing the pitch (C96)";
 
         CounterpointPlanSettings.Current = CounterpointPlanSettings.Values.PracticeDefault;
-        var preset = StyleSettingsPresets.For(StyleSettingsPresets.LateRenaissancePolyphony)!;
+        var preset = StyleSettingsPresets.For(StyleSettingsPresets.Palestrina)!;
         int above = 1, below = 0;
         var voiceCounts = (Environment.GetEnvironmentVariable("EXTREMA_PROBE_VOICES") ?? "").Split('+');
         if (voiceCounts.Length == 2 && int.TryParse(voiceCounts[0], out int va) && int.TryParse(voiceCounts[1], out int vb))
@@ -261,7 +261,7 @@ public class VoiceExtremaProbe
         {
             RealizationManner = "StyleApproximation",
             DissonanceMethodId = preset.DissonanceMethodId,
-            StyleLabel = StyleSettingsPresets.LateRenaissancePolyphony,
+            StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
             RuleWeightValues = new Dictionary<string, double>(StringComparer.Ordinal),
@@ -935,7 +935,7 @@ public class VoiceExtremaProbe
     }
 
     /// <summary>The notes of the finished piece that were the ONLY candidate
-    /// at their decision — a pinned subject or cadence tone, or everything
+    /// at their decision — a pinned soggetto or cadence tone, or everything
     /// else refused — read from the search trace the way the chain probe reads
     /// it: the last decision prepared for each (slot, onset) before the note
     /// was placed, and only placements that survive into the piece.</summary>

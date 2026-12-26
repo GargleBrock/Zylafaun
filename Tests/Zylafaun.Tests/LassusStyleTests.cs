@@ -25,7 +25,7 @@ public class LassusStyleTests
     public LassusStyleTests(ITestOutputHelper output) => _output = output;
 
     private static readonly long Crotchet = (long)(ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4);
-    private const string Late = StyleSettingsPresets.LateRenaissancePolyphony;
+    private const string Late = StyleSettingsPresets.Palestrina;
 
     /// <summary>Palestrina's tables that stand in the composing code and are not values of a style
     /// yet, so that a Lassus piece still reads them where the switch they belong to is on. A table
@@ -93,6 +93,13 @@ public class LassusStyleTests
             // Its first amendment: from Pfisterer's study.
             ["CadenceProfile/InnerVoiceStepsDownUnderTheSuspensionShare"] = 0.9,
             ["CadenceProfile/SupplementumShare"] = 0.45,
+            // C206: the top voice where a cadence's goal is its highest note, and its returns there.
+            ["MelodicProfile/TopCeilingRetouchPrice"] = 200,
+            ["CadenceProfile/TopVoiceClosesOnItsHighestNoteShare"] = 0.07,
+            ["CadenceProfile/TopVoiceRisesToTheLowerOctaveShare"] = 0.12,
+            ["CadenceProfile/TopVoiceClosesOnTheLowerGoalWeight"] = 7.2,
+            ["CadenceProfile/TopVoiceClosesOnTheThirdWeight"] = 52.4,
+            ["CadenceProfile/TopVoiceClosesOnTheFifthWeight"] = 7.1,
             // C201: the opening in two pairs.
             ["ImitationProfile/PairedOpeningShare"] = 0.4,
             // C203: the entries of his points of imitation, and how they are kept.
@@ -106,7 +113,7 @@ public class LassusStyleTests
             ["ImitationProfile/EntryFifthWeight"] = 112,
             ["ImitationProfile/EntryOtherIntervalWeight"] = 122,
             ["ImitationProfile/AnswerFirstNoteChangedShare"] = 0.2,
-            ["ImitationProfile/SubjectCarriedOnShare"] = 0.2,
+            ["ImitationProfile/SoggettoCarriedOnShare"] = 0.2,
         };
         // The tables of C203: every figure is counted in his music, and one that is the same
         // as Palestrina's is no difference.
@@ -137,7 +144,7 @@ public class LassusStyleTests
         })
         {
             if (before["ImitationProfile/HeadRhythmWeights/" + rhythm] != weight) fitted["ImitationProfile/HeadRhythmWeights/" + rhythm] = weight;
-            // No rhythms of their own for the subjects begun at the middle of a bar.
+            // No rhythms of their own for the soggetti begun at the middle of a bar.
             if (before["ImitationProfile/HeadRhythmWeightsFromBarMiddle/" + rhythm] != 0) fitted["ImitationProfile/HeadRhythmWeightsFromBarMiddle/" + rhythm] = 0;
         }
         // By mode: Palestrina's value of the mode, shifted alike in every mode.

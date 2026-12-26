@@ -14,7 +14,7 @@ using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
 namespace Zylafaun.Tests;
 
 /// <summary>Ruling C111 (2026-11-04): a cadence inside a point is moved clear
-/// of the subject tone stated at its arrival; where it cannot move, the
+/// of the soggetto tone stated at its arrival; where it cannot move, the
 /// stating voice ends its statement before the arrival.</summary>
 public class InnerCadenceFittingTests
 {
@@ -80,12 +80,12 @@ public class InnerCadenceFittingTests
     }
 
     [Fact]
-    public void MoveBoundary_RefusesAStretchUnderTwo_AndAFirstStretchThatCannotHoldItsSubject()
+    public void MoveBoundary_RefusesAStretchUnderTwo_AndAFirstStretchThatCannotHoldItsSoggetto()
     {
         // The next stretch at the minimum: it cannot give up a semibreve.
         var (plan2, p2) = SpanningPlan(sp => sp.Count > 1 && sp[1].Semibreves == 2);
         Assert.Null(InnerCadenceFitting.MoveBoundary(plan2, DDorian(), p2, 0, +1));
-        // The first stretch cannot shrink under its subject figure plus a close,
+        // The first stretch cannot shrink under its soggetto figure plus a close,
         // nor under two semibreves.
         var (plan, p) = SpanningPlan();
         int firstLen = plan.Points[p].Spans![0].Semibreves;
@@ -100,7 +100,7 @@ public class InnerCadenceFittingTests
 
     /// <summary>A planner of record for the tests: every phrase's cadence is
     /// made by slot 0 closing on D at the phrase's last note; one voice (slot 1)
-    /// states a subject tone of the given pitch at the drawn arrival note of
+    /// states a soggetto tone of the given pitch at the drawn arrival note of
     /// phrase <paramref name="q"/>, wherever that note now falls.</summary>
     private static InnerCadenceFitting.PlanAll Planner(int arrivalGiven, int pitch)
         => (cf, phrases) =>
@@ -169,7 +169,7 @@ public class InnerCadenceFittingTests
         // One point of two stretches of five semibreves; the first closes on D at given 4.
         var cf = Enumerable.Range(0, 10).Select(i => new VoiceEvent(i * W, W, 62)).ToList();
         var phrases = new List<(ulong Start, ulong End)> { (0UL, (ulong)(5 * W)), ((ulong)(5 * W), (ulong)(10 * W)) };
-        var layout = new ImitationPointLayout(new[] { 0, 0 }, new[] { 3 }, new SubjectImitationDesign?[] { null });
+        var layout = new ImitationPointLayout(new[] { 0, 0 }, new[] { 3 }, new SoggettoImitationDesign?[] { null });
         var cadences = new List<CadencePlanEntry>
         {
             new(0, CadenceGrade.Weakened, 62, new[]

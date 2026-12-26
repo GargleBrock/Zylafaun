@@ -131,7 +131,7 @@ public class GeneratedPieceModeTests
         var record = score.Idioms[0];
         record.Name = "Modal";
         record.Idiom = IdiomDefaults.DefaultCMajorLike();
-        record.StyleName = "Late Renaissance polyphony";
+        record.StyleName = "Palestrina";
         var attribute = new ZyAttribute { Name = "Mode", AttributeType = AttributeType.Idiomatic };
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Hypodorian" });
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "62" });
@@ -157,11 +157,11 @@ public class GeneratedPieceModeTests
                 new List<TextureUnitEntry> { new("organum-a", 1.0, FreeVoicesAbove: 1, FreeVoicesBelow: 0) })
             with
             {
-                StyleLabel = "Late Renaissance polyphony",
+                StyleLabel = "Palestrina",
                 StyleYear = 1570,
                 RealizationManner = "StyleApproximation",
                 PlanSettings = CounterpointPlanSettings.Values.PracticeDefault
-                    with { SubjectSource = SubjectSourceApproach.CantusFirmus },
+                    with { SoggettoSource = SoggettoSourceApproach.CantusFirmus },
             };
         var span = new ChrononSpan(2 * W, 9 * W);
         var outcome = CounterpointAgentApplication.Apply(score, span, agent, seed: 7);

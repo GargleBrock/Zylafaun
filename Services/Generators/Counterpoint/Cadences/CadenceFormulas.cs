@@ -259,7 +259,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// <summary>2026-12-14, fitted (his order to bring the chord under the sharpened note to
         /// Palestrina's rate without losing the lowest voice's own figures): the factor on
         /// the weight of a formula whose lowest voice comes from the second. At three
-        /// cadences in four one voice sings a subject's entry through the cadence and the
+        /// cadences in four one voice sings a soggetto's entry through the cadence and the
         /// formula must agree with its notes; the formulas with the lowest voice on the
         /// second (the others on the fourth) seldom do (4 until 2026-12-16, when the fifth that
         /// stays was given its own factor below), and at factor 1 they are drawn at
@@ -467,7 +467,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 int voicesHeld = 0;
                 var resting = new List<int>();
                 bool heldOtherwise = false;
-                // A voice whose notes there a point's entry fixes (it states a subject across
+                // A voice whose notes there a point's entry fixes (it states a soggetto across
                 // the cadence): the formula drawn must agree with those notes, and the voice
                 // is given no part of it. One such voice at most, and not the lowest.
                 int entrySlot = -1;

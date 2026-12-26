@@ -297,7 +297,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             var added = new List<Imitation.ImitationEntry>();
             // The statement nearest in time that begins at a bar's middle, sung by this voice from
             // this bar: null where a plan holds one of its bars, where the voice rests in one, or
-            // where another voice begins the subject at the same moment.
+            // where another voice begins the soggetto at the same moment.
             Imitation.ImitationEntry? StatementThere(int slot, int bar)
             {
                 if (statementAt is null) return null;
@@ -347,7 +347,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                             // No plan holds the next bar: a minim of rest, then a note of
                             // the search's choosing.
                             // Ruling C203 first amendment: the voice begins again with the
-                            // subject, where it has the bars for it.
+                            // soggetto, where it has the bars for it.
                             if (StatementThere(slot, next) is { } statement)
                             {
                                 foreach (var sh in statement.Shapes) held[slot].Add(sh.GivenIndex);
