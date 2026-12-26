@@ -325,14 +325,18 @@ public static class ChromaticTriadWriting
                 if (here.End - here.Start < crotchet || crotchet != CrotchetAt(here.End - 1)) continue;
                 var before = i > 0 && Follows(i) ? _harmonies[i - 1] : null;
                 var after = i + 1 < _harmonies.Count && Follows(i + 1) ? _harmonies[i + 1] : null;
+                // Before a silence of every voice the triad a chromatic succession ends on lasts a minim or
+                // longer: so in 131 of Gesualdo's 135, and in all 20 where only the third changes.
+                long atLeast = after is null ? 2 * crotchet : crotchet;
                 foreach (var (root, major, raised) in Forms(here))
                 {
                     var form = Triad(here.Start, here.End, root, major);
                     double was = Lost(before, here) + Lost(here, after), triad = Worth(form);
-                    Consider(ref best, here, here.Start, here.End, form, raised, triad + Worth(before, form) + Worth(form, after) - was - Lost(here), 0);
+                    if (here.End - here.Start >= atLeast)
+                        Consider(ref best, here, here.Start, here.End, form, raised, triad + Worth(before, form) + Worth(form, after) - was - Lost(here), 0);
                     // A held triad changes its form while it is held.
                     if (!here.IsTriad) continue;
-                    for (long t = (here.Start / crotchet + 1) * crotchet; t <= here.End - crotchet; t += crotchet)
+                    for (long t = (here.Start / crotchet + 1) * crotchet; t <= here.End - atLeast; t += crotchet)
                     {
                         if (t - here.Start < crotchet) continue;
                         double even = 0.4 * Math.Log((double)Math.Min(t - here.Start, here.End - t) / crotchet);

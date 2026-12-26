@@ -134,6 +134,33 @@ public class ChromaticTriadWritingTests
         Assert.NotEmpty(ChromaticTriadWriting.Write(voices, None, Plain, kinds, 1, Semibreve).Altered);
     }
 
+    /// <summary>Before a silence of every voice a held triad changes its third only where the changed triad then lasts
+    /// a minim or longer (so in all 20 such places in the madrigals).</summary>
+    [Fact]
+    public void BeforeASilenceOfEveryVoice_AnAlteredTriadLastsAMinimOrLonger()
+    {
+        var kinds = Shares(20, "minor, then major on the same root", "major, then major a major third up");
+        long silence = Semibreve; int altered = 0, crotchetsWithNoSilence = 0;
+        for (int seed = 1; seed <= 60; seed++)
+        {
+            // D minor held for a breve, or C major and then E minor for a crotchet; every voice rests; G major.
+            foreach (var (first, rest) in new[] { (Chords(Chord(2 * Semibreve, 69, 65, 62, 50)), silence), (Chords(Chord(Semibreve, 72, 67, 64, 48), Chord(Crotchet, 71, 67, 64, 52)), silence),
+                (Chords(Chord(2 * Semibreve, 69, 65, 62, 50)), 0L) })
+            {
+                long end = first[0].Sum(e => e.LengthChronons);
+                var voices = first.Select((line, v) => (IReadOnlyList<VoiceEvent>)line.Append(new VoiceEvent(end + rest, Semibreve, new[] { 67, 67, 59, 55 }[v])).ToList()).ToList();
+                var (made, changes) = ChromaticTriadWriting.Write(voices, None, Plain, kinds, seed, Semibreve);
+                long shortest = made.SelectMany(l => l).Where(e => e.StartChronons + e.LengthChronons == end).Min(e => e.LengthChronons);
+                if (rest == 0) { if (shortest < Minim) crotchetsWithNoSilence++; continue; }
+                altered += changes.Count;
+                if (end == 2 * Semibreve) Assert.True(shortest >= Minim, $"seed {seed}: a part of {shortest / (double)Crotchet:0.#} crotchets before the silence");
+                else Assert.DoesNotContain(changes, c => c.End == end);
+            }
+        }
+        Assert.True(altered > 0, "no triad was altered before a silence");
+        Assert.True(crotchetsWithNoSilence > 0, "with no silence after it, a changed part of a crotchet is allowed and was never drawn");
+    }
+
     [Fact]
     public void ALineThatSoundsWithTheVoices_IsNotAltered_AndNeitherIsTheDegreeItSings()
     {

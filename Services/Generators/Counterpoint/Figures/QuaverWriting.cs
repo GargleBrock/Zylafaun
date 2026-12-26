@@ -123,17 +123,19 @@ public static class QuaverWriting
                 // The notes this voice sang just before, for the refusal of a figure that goes back
                 // and forth across two groups.
                 int[] before = written.Skip(Math.Max(0, written.Count - 3)).Select(e => e.Pitch).ToArray();
+                // The note after the second, where the voice sings on.
+                int? after = i + 2 < line.Count && line[i + 2].StartChronons == end + second.LengthChronons ? line[i + 2].Pitch : null;
                 // The sizes this place is drawn for, the longest first.
                 int[]? group = null; int size = 0;
                 bool dissonantAllowed = Drawn(seed, v, end, 5) < shares.Dissonant;
                 if (Steps(first.Pitch, second.Pitch, mode) is { } apart)
                 {
                     if (first.LengthChronons >= minim && Drawn(seed, -1, end, 4) < shares.Four * rate)
-                    { group = Group(others, first, second, apart, 4, first.LengthChronons == minim, mode, dissonantAllowed, seed, v, quaver, crotchet, before); size = 4; }
+                    { group = Group(others, first, second, apart, 4, first.LengthChronons == minim, mode, dissonantAllowed, seed, v, quaver, crotchet, before, after); size = 4; }
                     if (group is null && Drawn(seed, -1, end, 2) < shares.Two * rate)
-                    { group = Group(others, first, second, apart, 2, first.LengthChronons == crotchet, mode, dissonantAllowed, seed, v, quaver, crotchet, before); size = 2; }
+                    { group = Group(others, first, second, apart, 2, first.LengthChronons == crotchet, mode, dissonantAllowed, seed, v, quaver, crotchet, before, after); size = 2; }
                     if (group is null && first.LengthChronons >= minim && Drawn(seed, -1, end, 1) < shares.One * rate)
-                    { group = Group(others, first, second, apart, 1, false, mode, dissonantAllowed, seed, v, quaver, crotchet, before); size = 1; }
+                    { group = Group(others, first, second, apart, 1, false, mode, dissonantAllowed, seed, v, quaver, crotchet, before, after); size = 1; }
                 }
 
                 if (group is not null && runs is not null && MakesARun(group.Length, first.LengthChronons - group.Length * quaver)) { group = null; size = 0; }
@@ -234,7 +236,7 @@ public static class QuaverWriting
     /// by step to the second; null where none is admitted. <paramref name="whole"/>: the
     /// group takes the whole of the first note, whose own pitch is then its first quaver.</summary>
     private static int[]? Group(IReadOnlyList<IReadOnlyList<VoiceEvent>> others, VoiceEvent first, VoiceEvent second,
-        int apart, int size, bool whole, HashSet<int> mode, bool dissonantAllowed, long seed, int voice, long quaver, long crotchet, int[] before)
+        int apart, int size, bool whole, HashSet<int> mode, bool dissonantAllowed, long seed, int voice, long quaver, long crotchet, int[] before, int? after)
     {
         long end = second.StartChronons, from = end - size * quaver;
         if (from < first.StartChronons || (from == first.StartChronons) != whole) return null;
@@ -267,6 +269,8 @@ public static class QuaverWriting
             var group = whole ? new[] { first.Pitch }.Concat(pitches).ToArray() : pitches;
             if (BothFormsOfADegree(first.Pitch, pitches, second.Pitch, mode)) continue;
             if (BackAndForth(before, first.Pitch, pitches, second.Pitch)) continue;
+            // The group ends on the neighbour of the note it leads to, which it left just before, and that note is left by a leap.
+            if (after is { } leapt && NeighbourThenLeap(new[] { free > 1 ? pitches[^2] : first.Pitch, pitches[^1], second.Pitch, leapt }, 1)) continue;
             if (!Admitted(others, first, second, group, from, quaver, crotchet, dissonantAllowed)) continue;
             found.Add((group, turns, Drawn(seed, voice, end, 16 + mask)));
         }
@@ -296,6 +300,12 @@ public static class QuaverWriting
                 && !(i >= runFrom && i + 3 < runFrom + runCount)) return true;
         return false;
     }
+
+    /// <summary>The note at <paramref name="neighbour"/> is the upper or lower neighbour of one pitch that
+    /// stands before it and after it, and that pitch is then left by a leap (A, B, A, F).</summary>
+    internal static bool NeighbourThenLeap(IReadOnlyList<int> notes, int neighbour)
+        => neighbour >= 1 && neighbour + 2 < notes.Count && notes[neighbour - 1] == notes[neighbour + 1]
+           && Math.Abs(notes[neighbour] - notes[neighbour + 1]) is 1 or 2 && Math.Abs(notes[neighbour + 2] - notes[neighbour + 1]) > 2;
 
     /// <summary>In a scale that holds a degree in both its forms (B flat and B), the two forms
     /// within one group: two of its notes a semitone apart that do not follow one another

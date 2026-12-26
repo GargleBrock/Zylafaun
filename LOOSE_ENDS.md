@@ -1711,6 +1711,23 @@ what matters to ISSUES.md/memory and delete the row.
    NOT DONE, his word needed: six cadence values of his own hold his pieces a little under Palestrina's
    rate of imitation (C205, "Named to him"); the technique By rhythm figures. Remove this row at his word.
 
+0las12. **His two findings of 2026-12-25, evening, in the Lassus pieces of checks 24 to 27** (nothing built).
+   (A) Check 25, "Hypodorian seed 2, Lassus, imitation": "it beats on D5 to the point where the composition
+   has a noxiously flat top." A REAL FAULT. The Soprano's range there is D4 to D5, the final its highest
+   note: struck 26 times in 99 measures, 17% of its notes, 18% of its time (7 of them from C sharp, 7 the
+   same note again). Top voice of Lassus's 30 movements: a median 3 times, 1.8% of the notes, one movement
+   in ten above 10%; once only in 27% of movements; the program's Lassus pieces 6 to 8 times, once only 0
+   to 8%; its Palestrina pieces (240) 6 times, one in ten above 17%. Phrases that strike their own highest
+   note four times or more: Lassus 12%, program 22 to 29%. `MelodicProfile.TopCeilingRetouchPrice` (C121
+   first amendment) stands at 0. TRIED, with his Style Library changes, 24 seeds, 14 finished in a minute:
+   at 100 the median falls from 8 to 4, 300 and 1000 do no more; Hypodorian seed 3 only from 27 to 23, and
+   to 21 with `PeakRetouchPrice` 300. So the prices alone do not cure a range whose top is the final. Seed 2
+   itself was not finished in the trial. (B) Check 27, "Mixolydian seed 4", measure 3, beat 3: "That sounds
+   so very wrong." There: Soprano A4 over the Alto's held D4, a bare fifth, two voices only; then an octave
+   and another fifth, no third or sixth from there to the end of measure 4. No rule is broken, and the same
+   intervals (6 5 8 5) open Palestrina's Benedicta es, Gloria; Lassus's Susanne un jour, Gloria, has 3 3 5 8
+   5. What he hears as wrong is not established. Scripts: "Lassus measurements\tools\flat top 2026-12-25".
+
 0spd1. **The switch "Speeded-up code"** (built 2026-12-24, branch wip/lassus, ruling D600; needs a copy
    built from this tree). To check: (1) Inspector, the part "Program Speed" under "Annotations": click
    "Speeded-up code"; its words turn teal. (2) Save your work, close Zylafaun and start it again: the
@@ -1793,6 +1810,18 @@ what matters to ISSUES.md/memory and delete the row.
    check 33 and 36 that of check 32, written again; 36 takes the place of 32. In the Style Library the two
    new values stand under Gesualdo in the section "Chromatic writing". His to say: whether the pieces now
    have as much chromatic interest as the late madrigals. Remove this row at his word.
+
+0ges7. **Gesualdo: no quarter-note chord before a silence, and the cadences marked** (built 2026-12-25,
+   evening, branch wip/gesualdo, ruling C204 tenth amendment; not committed when written; the piece
+   opens in any copy). To check: LISTEN: check 39, in `E:\ZylaphonX\ZyComps\Gesualdo, chromatic, second
+   round 2026-12-25`, with `Guide.txt` beside it. It is the piece of check 37 and takes its place. The C
+   major chord of measure 39 is held for the whole measure, and the cadence at measure 38 has its box in
+   the Annotations lane. Remove this row at his word.
+0ges8. **Gesualdo: the figure A B A F as often as his, or a little less** (built 2026-12-25, night, branch
+   wip/gesualdo, ruling C204 eleventh amendment; not committed when written; the pieces open in any
+   copy). To check: LISTEN: checks 40 to 43, in `E:\ZylaphonX\ZyComps\Gesualdo, figure A B A F as often as
+   his 2026-12-25`, with `Guide.txt` beside them. They take the place of 35 to 39. Check 40 is his Dorian
+   seed 3: the figure at measures 68, 69, 74 and 75 is gone. Remove this row at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the

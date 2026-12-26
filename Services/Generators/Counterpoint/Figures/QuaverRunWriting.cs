@@ -43,6 +43,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // of those shapes; and made by a run together with the notes straight before it or after it (9 in 100), at a
 // weight of their own. A run that holds the figure is not carried on with it by the notes beside it (4 of
 // Gesualdo's 137).
+//
+// A note, its neighbour, the note again and then a leap (A, B, A, F) is sung only where a run's shape holds all
+// four notes, never made by a run together with the notes beside it, and is seldom reached by a leap (eleventh
+// amendment): so the figure is a little rarer than Gesualdo has it.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// <summary>What the runs of a piece are to be.</summary>
@@ -414,9 +418,20 @@ public static class QuaverRunWriting
                     if (pitches is null || !Sung(pitches[^1], next.Pitch) || TwoForms(Mod12(next.Pitch), Mod12(pitches[^1]))) continue;
                     if (TritoneOutlined(before?.Pitch, pitches, next.Pitch)) continue;
                     // G, A, G, A made with the notes beside the run: at its weight; never where the run holds the figure already.
-                    double beside = !QuaverWriting.BackAndForth(lead.Concat(pitches).Concat(follow).ToList(), lead.Count, pitches.Length) ? 0
+                    var around = lead.Concat(pitches).Concat(follow).ToList();
+                    double beside = !QuaverWriting.BackAndForth(around, lead.Count, pitches.Length) ? 0
                         : QuaverWriting.BackAndForth(pitches) ? double.NegativeInfinity : Log(_shares.BackAndForthBesideRunWeight);
                     if (double.IsNegativeInfinity(beside)) continue;
+                    // A, B, A and then a leap: only where the shape itself holds all four, and seldom reached by a leap.
+                    bool madeWithTheNotesBeside = false;
+                    for (int n = lead.Count; n < lead.Count + pitches.Length; n++)
+                    {
+                        if (!QuaverWriting.NeighbourThenLeap(around, n) || (n == lead.Count && before is null)) continue;
+                        if (n - 1 < lead.Count || n + 2 >= lead.Count + pitches.Length) { madeWithTheNotesBeside = true; break; }
+                        bool sungOnInto = n - 1 > lead.Count || before is not null;   // no rest before the first of them
+                        if (sungOnInto && Math.Abs(around[n - 1] - around[n - 2]) > 2) beside += Log(NeighbourReachedByLeapWeight);
+                    }
+                    if (madeWithTheNotesBeside) continue;
                     if (Judged(others, line, v, shape, pitches, before?.Pitch, next.Pitch, struckAnew, start, end, quaver) is not { } sound) continue;
                     double score = sound + beside + 0.5 * quick + (before is { } p ? Into(pitch - p.Pitch) : Log(24)) + OutOf(next.Pitch - pitches[^1]);
                     found.Add(new Placed(v, start, end, pitches, beforeEnds, struckAnew, score));
@@ -425,9 +440,15 @@ public static class QuaverRunWriting
 
         // How his runs are entered and left, in 100: after a rest 24; a step down 25, a leap down
         // 15, a step up 13, a leap up 12, the same note 11; left by a step up 47, a step down 21,
-        // a leap up 19, a leap down 10, the same note 3.
-        private static double Into(int move) => Log(move == 0 ? 11 : move < -2 ? 15 : move < 0 ? 25 : move > 2 ? 12 : 13);
+        // a leap up 19, a leap down 10, the same note 3. The weights of the ways in were fitted (eleventh
+        // amendment): a leap finds many more places than a step does, and weighed by those counts the
+        // program's runs were reached by a leap in 35 of 100, his in 27.
+        private static double Into(int move) => Log(move == 0 ? 0.5 : move < -2 ? 2 : move < 0 ? 400 : move > 2 ? 1 : 100);
         private static double OutOf(int move) => Log(move == 0 ? 3 : move < -2 ? 10 : move < 0 ? 21 : move > 2 ? 19 : 47);
+
+        // A note, its neighbour, the note again and a leap (A, B, A, F) is reached by a leap in 26 of his 100.
+        // Fitted with the ways in above; without it the program's were, in 32 of 100.
+        private const double NeighbourReachedByLeapWeight = 0.01;
 
         private int[]? Sung(RunShape shape, int first, HashSet<int> scale, (int Low, int High) range)
         {

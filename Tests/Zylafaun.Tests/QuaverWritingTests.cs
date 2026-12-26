@@ -157,6 +157,22 @@ public class QuaverWritingTests
         }
     }
 
+    /// <summary>His order of 2026-12-25 on the figure A, B, A, F: a group makes no neighbour of a note that is then left
+    /// by a leap; where the voice goes on by step, or rests, the neighbour is written.</summary>
+    [Fact]
+    public void ANeighbourOfANoteThatIsThenLeftByALeap_IsNotWritten()
+    {
+        List<int> Sung(params VoiceEvent[] line) => Written(Only(two: 1), line).Select(n => n.Pitch).ToList();
+        var first = Note(0, Crotchet, G4); var second = Note(Crotchet, Semibreve, G4);
+        Assert.Equal(new[] { G4, G4, D4 }, Sung(first, second, Note(5 * Crotchet, Minim, D4)));
+        foreach (var next in new[] { Note(5 * Crotchet, Minim, F4), Note(6 * Crotchet, Minim, D4) })   // by step; a leap after a rest
+        {
+            var sung = Sung(first, second, next);
+            Assert.Equal(4, sung.Count);
+            Assert.Contains(sung[1], new[] { F4, 69 });
+        }
+    }
+
     [Fact]
     public void InASectionToBeHalved_GroupsAreWrittenAtTheirOwnRate_AndNoCrotchetIsDividedOnItsOwnPitch()
     {

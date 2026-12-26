@@ -199,7 +199,9 @@ public class LassusFitProbe
                 {
                     var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
                         agent, seed, Mode: signature, Commissioner: new GregorianCantusFirmusCommissioner(),
-                        TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(seconds), _ => false), CaptureAnnotations: false));
+                        TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(seconds), _ => false),
+                        // A piece saved to be heard keeps its cadences: the annotation lane marks them from these records.
+                        CaptureAnnotations: Env("LASSUS_FIT_SCORES").Length > 0));
                     if (!result.Success || result.Piece is not { } piece)
                     {
                         if (planned.Length > 0) File.WriteAllText(Path.Combine(outPath, $"failed {mode} {seed:000}.txt"), planned.ToString());

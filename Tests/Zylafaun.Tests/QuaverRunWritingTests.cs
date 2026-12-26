@@ -239,6 +239,56 @@ public class QuaverRunWritingTests
         Assert.True(own >= 10, $"{own} run(s) of the shape that holds the figure");
     }
 
+    // ── A note, its neighbour, the note again and a leap ─────────────────────────
+
+    /// <summary>His report of 2026-12-25 on the piece Dorian seed 3 ("Figures like A4, B4, A4, F4 which are approached from
+    /// a leap and end on a leap") and his order: as often as Gesualdo, or fewer. No run makes the figure together with the
+    /// notes beside it; a shape that holds it is seldom reached by a leap.</summary>
+    [Fact]
+    public void ANeighbourAndThenALeap_IsSungOnlyWhereTheShapeHoldsIt_AndIsSeldomReachedByALeap()
+    {
+        int own = 0, others = 0;
+        foreach (string[] shapes in new[]
+        {
+            new[] { "3 quavers: up, down", "3 quavers: down, up", "3 quavers: down a third, up", "4 quavers: down, down, up" },
+            new[] { "4 quavers: down, up, down a third", "4 quavers: up, down, down a third" },
+        })
+            for (long seed = 1; seed <= 30; seed++)
+            {
+                var (voices, runs) = Write(Shares(20, 0.5, 0.3, shapes), seed);
+                Assert.NotEmpty(runs);
+                foreach (var run in runs)
+                {
+                    var line = voices[run.Voice].ToList(); int first = line.FindIndex(e => e.StartChronons == run.Start), last = first + run.Shape.Lengths.Length - 1;
+                    bool Joined(int i) => i >= 0 && i + 1 < line.Count && line[i].StartChronons + line[i].LengthChronons == line[i + 1].StartChronons;
+                    if (shapes.Length == 2) own++; else others++;
+                    for (int n = first; n <= last; n++)
+                    {
+                        if (!Joined(n - 1) || !Joined(n) || !Joined(n + 1) || line[n - 1].Pitch != line[n + 1].Pitch
+                            || Math.Abs(line[n].Pitch - line[n - 1].Pitch) is not (1 or 2) || Math.Abs(line[n + 2].Pitch - line[n + 1].Pitch) <= 2) continue;
+                        Assert.True(n - 1 >= first && n + 2 <= last,
+                            $"seed {seed}, voice {run.Voice}, {run.Shape.Name}: {string.Join(" ", line.Skip(n - 1).Take(4).Select(e => e.Pitch))}");
+                    }
+                }
+            }
+        Assert.True(own >= 100 && others >= 100, $"{own} run(s) of the shapes that hold it, {others} of the others");
+
+        // From the ninth measure on one voice sings alone, so that every way in is open: there few are reached by a leap.
+        int alone = 0, byLeap = 0;
+        for (long seed = 1; seed <= 30; seed++)
+        {
+            var (voices, runs) = Write(Shares(20, 0, 0, "4 quavers: down, up, down a third", "4 quavers: up, down, down a third"), seed, new() { Voices()[0], Voices()[3].Take(16).ToList() });
+            var line = voices[0].ToList();
+            foreach (var run in runs.Where(r => r.Start >= 8 * Semibreve + Crotchet))
+            {
+                int first = line.FindIndex(e => e.StartChronons == run.Start);
+                alone++;
+                if (first > 0 && Math.Abs(line[first].Pitch - line[first - 1].Pitch) > 2) byLeap++;
+            }
+        }
+        Assert.True(alone >= 60 && byLeap <= 0.1 * alone, $"reached by a leap: {byLeap} of {alone}");
+    }
+
     // ── What is left ─────────────────────────────────────────────────────────────
 
     [Fact]
