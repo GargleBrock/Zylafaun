@@ -3817,6 +3817,14 @@ what matters to ISSUES.md/memory and delete the row.
    Double whole note" and "Semibreve / Whole note" are listed; the old "Breve / Semibreve"
    is gone. SESSION'S CHOICES are listed under D563 (a) to (f). Remove this row at his word.
 
+0uc8. **A newer FluidSynth plays the notes** (built 2026-12-27, branch wip/ui-cleanup; ruling
+   D602). AUDITION: (1) Open any piece in the piano roll and play it with a SoundFont — it
+   sounds as it did before. (2) About ▸ Acknowledgments (the last heading of the menu bar),
+   under Bundled Native Libraries — FluidSynth 2.6.4. KNOWN GAP: `lib\FluidSynth\SDL3.dll` is no longer used by
+   FluidSynth 2.6.4, and still ships; `FluidsynthNativeBootstrapper` still loads it. It can
+   go at his word, with its licence text and its line in Acknowledgments. Remove this row
+   at his word.
+
 0gw. **MIDI export writes one track per voice** (built 2026-10-25, branch wip/midi-io,
    from the alphaTab tab; his order "change the export to one track per voice now";
    ruling D402). The file is now type 1: a first track with the piece's name, the tempo,
@@ -4789,42 +4797,6 @@ what matters to ISSUES.md/memory and delete the row.
    the Type list is gone from the editor (D394 fifth amendment) and the Name and
    the attribute's symbol stand in the top lane (D531 sixth amendment); steps (6) and
    (7) stand, with the attribute's symbol box now the Sememe box.
-
-0gt36. **The signatures editor has OK and Cancel at its foot** (built 2026-12-14, branch
-   wip/alphatab-integration, in the piano-roll thread's dialog; ruling D399 tenth
-   amendment). Verified by
-   `TheEditor_HasOkAndCancelAtItsFoot_OkWrites_CancelWritesNothing` and by pictures drawn off
-   screen. NOT tried in the running app. AUDITION: check 63 of 2026-12-14: double-click a
-   measure number in the piano roll, click a staff; pick another key and press Cancel:
-   nothing changes; the same again with OK: the key is written. Remove this row at his word.
-
-0gt37. **The key lane of the signatures editor has its own switch, Start and End, and OK and
-   Cancel stand at the right end of a light grey lane** (built 2026-12-14, branch
-   wip/alphatab-integration, in the piano-roll thread's dialog; ruling D399 eleventh
-   amendment). Verified by `KeySpanTests`, by
-   `TheKeyLane_HasTheMetersSwitch_StartAndEnd_AndWhatIsTypedIsWritten` and by pictures drawn
-   off screen. NOT tried in the running app. AUDITION: checks 64 to 67 of 2026-12-14: in the
-   window a click on a staff opens, (64) the Key row ends with the same switch, Start and End
-   as the Meter row, in line under them, and OK and Cancel stand at the right in a lighter
-   lane; (65) This measure only and another key, OK: that key in this measure alone, the old
-   key back in the next; one Ctrl+Z takes both away; (66) Start and End typed, OK: the key
-   from the one to the other, the measures after keep theirs; (67) a mode with Start and End
-   typed: on every staff over those measures, and each staff back to its own key after them.
-   Remove this row at his word.
-
-0gt39. **The Notation's measure lane is a shade darker than the page, the bar lines run up
-   through it, and each number stands just right of its line** (built 2026-12-15, branch
-   wip/alphatab-integration; ruling D566 fifth amendment). Verified by
-   `NotationView_D566SecondAmendment_NumbersStandAboveTheLane_AndTheLaneClearsTheHighestNote`
-   (the fill against the ground, the lines through the lane and their gray, the numbers,
-   the shade following a new ground) and by a picture drawn off screen at his 63% Gray.
-   NOT tried in the running app. AUDITION: checks 72 to 76 of 2026-12-15: in the Notation
-   window, (72) the numbers' lane a light gray, a shade darker than the page; (73) the bar
-   lines of the white lane run on up through it, each number just right of its line;
-   (74) the Gray slider from 100% to 30%: the lane stays a shade darker, its lines plain;
-   (75) on the black ground the lane a shade lighter than the black, its lines showing;
-   (76) a double-click on a number opens the bar signatures window for that number's bar.
-   Remove this row at his word.
 
 0gt21. **Aeolian and Ionian are drawn as the letters A and I, each with a small A or P**
    (built 2026-12-11, branch wip/alphatab-integration; ruling D408 eighth amendment; his

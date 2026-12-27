@@ -100,8 +100,10 @@ namespace Zylafaun.Services.Infrastructure
             {
                 try
                 {
+                    // Ruling D602: open to this Windows account only. Without CurrentUserOnly,
+                    // Windows lets administrators write to the pipe and every account read it.
                     using var pipe = new NamedPipeServerStream(_pipeName, PipeDirection.In, 1,
-                        PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+                        PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
                     await pipe.WaitForConnectionAsync(_stop.Token).ConfigureAwait(false);
                     using var reader = new StreamReader(pipe, Encoding.UTF8);
                     string text = await reader.ReadToEndAsync(_stop.Token).ConfigureAwait(false);

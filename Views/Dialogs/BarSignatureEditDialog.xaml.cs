@@ -143,7 +143,7 @@ namespace Zylafaun.Views.Dialogs
             _initial = lane ?? throw new ArgumentNullException(nameof(lane));
             _composition = composition ?? throw new ArgumentNullException(nameof(composition));
             _measure = measure ?? throw new ArgumentNullException(nameof(measure));
-            DialogTitle = $"M {measure.MeasureNumber}, channel {lane.ChannelIndex}";
+            DialogTitle = $"Measure {measure.MeasureNumber}, channel {lane.ChannelIndex}";
             HelpButtonToolTipText =
                 "Changes this channel's signatures at this measure. The staff at the top shows the " +
                 "result as you choose. The style, shown when the composition has two or more, has its own Start and End and " +

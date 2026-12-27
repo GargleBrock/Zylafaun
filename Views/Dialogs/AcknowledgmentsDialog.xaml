@@ -253,7 +253,7 @@
 
                         <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
                             <Run FontWeight="Bold">FluidSynth</Run>
-                            2.5.1 — Copyright © 2003–2025 Peter Hanappe and others, LGPL v2.1.
+                            2.6.4 — Copyright © 2003–2026 Peter Hanappe and others, LGPL v2.1.
                             The synthesis engine that sounds every note this program plays. ·
                             <Hyperlink NavigateUri="https://www.fluidsynth.org/"
                                        RequestNavigate="Hyperlink_RequestNavigate">
@@ -274,7 +274,7 @@
                         <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
                             <Run FontWeight="Bold">SDL</Run>
                             3.2.10 — Copyright © 2025 Sam Lantinga, zlib licence.
-                            Audio output, used by FluidSynth. ·
+                            An audio library that ships with FluidSynth. ·
                             <Hyperlink NavigateUri="https://www.libsdl.org/"
                                        RequestNavigate="Hyperlink_RequestNavigate">
                                 libsdl.org

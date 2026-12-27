@@ -1,7 +1,7 @@
 # Licences for the native binaries in this folder
 
-Four binaries are shipped here. Three of them are other people's work under licences that
-require their terms to travel with the files. This folder holds those terms.
+Three binaries are shipped here. All are other people's work under licences that require
+their terms to travel with the files. This folder holds those terms.
 
 Every version and copyright line below was read out of the binary's own version resource,
 not from documentation, so it describes the exact files present rather than whatever the
@@ -9,10 +9,15 @@ upstream project currently releases.
 
 | binary | library | version | copyright and licence | licence text |
 |---|---|---|---|---|
-| `libfluidsynth-3.dll` | FluidSynth | 2.5.1 | Copyright © 2003–2025 Peter Hanappe and others. Licensed under the terms of the LGPL v2.1 | `COPYING.LESSER-LGPL-2.1.txt` |
-| `fluidsynth.exe` | FluidSynth (command-line tool) | 2.5.1 | as above | `COPYING.LESSER-LGPL-2.1.txt` |
+| `libfluidsynth-3.dll` | FluidSynth | 2.6.4 | Copyright © 2003–2026 Peter Hanappe and others. Licensed under the terms of the LGPL v2.1 | `COPYING.LESSER-LGPL-2.1.txt` |
 | `sndfile.dll` | libsndfile | 1.2.2 | Copyright © 1999–2012 Erik de Castro Lopo and others. Licensed LGPL | `COPYING.LESSER-LGPL-2.1.txt` |
 | `SDL3.dll` | SDL | 3.2.10 | Copyright © 1997–2026 Sam Lantinga. zlib licence | `LICENSE-SDL3-zlib.txt` |
+
+All three come from the project's own release `fluidsynth-v2.6.4-win10-x64-cpp11.zip`
+(<https://github.com/FluidSynth/fluidsynth/releases/tag/v2.6.4>), whose SHA-256 checksum
+was compared with the one GitHub publishes on 2026-12-27. FluidSynth 2.6.4 does not load
+`SDL3.dll`. The command-line tool `fluidsynth.exe` in that release is left out: the
+program never runs it, and it can open a network port (ruling D602).
 
 ## Source code
 

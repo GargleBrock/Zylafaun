@@ -10,7 +10,8 @@
         SizeToContent="WidthAndHeight"
         WindowStartupLocation="Manual"
         ResizeMode="NoResize"
-        ShowInTaskbar="False">
+        ShowInTaskbar="False"
+        Topmost="True">
 
     <!--
         The piano roll's bar-signatures window (D398, 2026-10-24): opened by a double-click
@@ -20,7 +21,8 @@
         amendment). The lanes are BarSignatureLaneControls,
         filled by ShowMeasure; the chrome's red X closes the window. Black behind the
         lanes, and the house narrow dark scroll bar when the lanes run past the window
-        (D398 first amendment).
+        (D398 first amendment). Topmost (eighth amendment): it stands in front of the other
+        windows, and gives way while a window that waits for an answer is open (code-behind).
     -->
     <!-- MaxHeight is set in code to sixteen lanes (D398 fifth amendment): the scroll bar
          appears only past sixteen channels. -->

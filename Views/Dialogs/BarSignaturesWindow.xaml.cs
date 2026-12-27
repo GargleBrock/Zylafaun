@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using Zylafaun.Models;
 using Zylafaun.Services.Notation;
 using Zylafaun.Views.Controls;
@@ -30,7 +32,8 @@ namespace Zylafaun.Views.Dialogs
     /// measure, then the channel's name (D398 sixth amendment). A signature that comes into
     /// effect at the measure's start or inside it is drawn in the highlight colour.
     /// Modeless; a double-click on another measure number refills it through
-    /// <see cref="ShowMeasure"/>; the chrome's red X closes it. No tooltips.
+    /// <see cref="ShowMeasure"/>; the chrome's red X closes it. No tooltips. Topmost (D398
+    /// eighth amendment), except while a window that waits for an answer is open.
     /// A click on a staff opens the editor for that channel (D399), whose changes are
     /// written through <see cref="BarSignatureEditor"/> and announced by
     /// <see cref="SignaturesEdited"/>.
@@ -65,7 +68,40 @@ namespace Zylafaun.Views.Dialogs
                 "a channel's staff lines and name light up: click there to change that channel's " +
                 "signatures at this measure. Double-click another measure " +
                 "number to show that measure; the red X closes the window.";
+
+            SourceInitialized += (_, _) =>
+            {
+                ComponentDispatcher.EnterThreadModal += GiveWay;
+                ComponentDispatcher.LeaveThreadModal += StandInFront;
+            };
+            Closed += (_, _) =>
+            {
+                ComponentDispatcher.EnterThreadModal -= GiveWay;
+                ComponentDispatcher.LeaveThreadModal -= StandInFront;
+            };
         }
+
+        /// <summary>
+        /// A window that waits for an answer has opened (the editor, Add bars, a file dialog). This
+        /// one cannot be moved until it closes, so it must not cover it: it stops being topmost, and
+        /// since Windows then puts it in front of every ordinary window, that window is raised over it.
+        /// </summary>
+        private void GiveWay(object? sender, EventArgs e)
+        {
+            Topmost = false;
+            IntPtr waiting = WindowWaitingForAnAnswer();
+            if (waiting != IntPtr.Zero && waiting != new WindowInteropHelper(this).Handle)
+                SetWindowPos(waiting, IntPtr.Zero, 0, 0, 0, 0, SwpNoSize | SwpNoMove | SwpNoActivate);
+        }
+
+        private void StandInFront(object? sender, EventArgs e) => Topmost = true;
+
+        /// <summary>The window that has just opened and holds the keyboard. Tests, whose windows never take it, name their own.</summary>
+        internal Func<IntPtr> WindowWaitingForAnAnswer { get; set; } = GetActiveWindow;
+
+        private const uint SwpNoSize = 0x0001, SwpNoMove = 0x0002, SwpNoActivate = 0x0010;
+        [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
+        [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
 
         /// <summary>
         /// His order (D398 third amendment, the "?" restored by the fifth): the top-left
@@ -90,8 +126,7 @@ namespace Zylafaun.Views.Dialogs
             _measure = measure;
             _channelIndices = channelIndices?.ToList();
             MeasureNumber = measure.MeasureNumber;
-            // "M 12": the title cut to the letter and the number (D398 third amendment).
-            DialogTitle = $"M {measure.MeasureNumber}";
+            DialogTitle = $"Measure {measure.MeasureNumber}";   // D398 eighth amendment
 
             var lanes = BarSignatures.Build(composition, measure, _channelIndices);
             double staffWidth = lanes.Count == 0

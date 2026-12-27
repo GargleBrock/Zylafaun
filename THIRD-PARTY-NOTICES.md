@@ -216,8 +216,8 @@ The 2026-08-14 sweep found eleven items missing from the credits. Nine are now n
 `About ▸ Acknowledgments`, with the licence and version of each native library read
 directly out of the shipped binary's own version resource rather than assumed:
 
-- FluidSynth 2.5.1, "Copyright (C) 2003-2025 Peter Hanappe and others. Licensed under the
-  terms of the LGPL v2.1" — read from `libfluidsynth-3.dll`
+- FluidSynth 2.6.4, "Copyright (C) 2003-2026 Peter Hanappe and others. Licensed under the
+  terms of the LGPL v2.1" — read from `libfluidsynth-3.dll` (2.5.1 until 2026-12-27)
 - libsndfile 1.2.2, "Copyright (C) 1999-2012, Licensed LGPL" — read from `sndfile.dll`
 - SDL 3.2.10, "Copyright (C) 2025 Sam Lantinga", zlib licence — read from `SDL3.dll`
 - the Aeolus soundfont and the four OpenAIR impulse responses, moved into the dialog from

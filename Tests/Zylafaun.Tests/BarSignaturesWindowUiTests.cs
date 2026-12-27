@@ -82,6 +82,77 @@ namespace Zylafaun.Tests
             });
         }
 
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr GetWindow(IntPtr hwnd, uint which);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
+
+        /// <summary>
+        /// D398 eighth amendment (his order 2026-12-27): "should be topmost. It keeps getting lost
+        /// behind other windows." Another window of the program brought to the front stays behind
+        /// it; a window that waits for an answer stands in front of it until it closes.
+        /// </summary>
+        [Fact]
+        public void TheWindow_StaysInFront_AndGivesWayToAWindowThatWaitsForAnAnswer()
+        {
+            RunOnStaThread(() =>
+            {
+                static T Aside<T>(T w, Window? owner) where T : Window
+                {
+                    w.Owner = owner;
+                    w.ShowActivated = false;
+                    w.ShowInTaskbar = false;
+                    w.WindowStartupLocation = WindowStartupLocation.Manual;
+                    (w.Left, w.Top) = (-10000, -10000);
+                    return w;
+                }
+                static IntPtr Handle(Window w) => new System.Windows.Interop.WindowInteropHelper(w).Handle;
+                static bool IsInFrontOf(Window front, Window back)
+                {
+                    for (var h = GetWindow(Handle(front), 2); h != IntPtr.Zero; h = GetWindow(h, 2))   // 2: the next one behind
+                        if (h == Handle(back)) return true;
+                    return false;
+                }
+                static void BringForward(Window w) => SetWindowPos(Handle(w), IntPtr.Zero, 0, 0, 0, 0, 0x0013);
+
+                var comp = Piece();
+                var main = Aside(new Window { Width = 300, Height = 200 }, null);
+                main.Show();
+                try
+                {
+                    var window = Aside(new BarSignaturesWindow(), main);
+                    window.ShowMeasure(comp, comp.Measures[1], null);
+                    Assert.Equal("Measure 2", window.DialogTitle);
+                    window.Show();
+                    var other = Aside(new Window { Width = 300, Height = 200 }, main);
+                    other.Show();
+                    BringForward(other);
+                    Assert.True(IsInFrontOf(window, other), "another window brought forward stays behind");
+
+                    var asking = Aside(new Window { Width = 300, Height = 200 }, main);
+                    window.WindowWaitingForAnAnswer = () => Handle(asking);
+                    bool? gaveWay = null;
+                    asking.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        gaveWay = IsInFrontOf(asking, window);
+                        asking.Close();
+                    }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                    asking.ShowDialog();
+                    Assert.True(gaveWay, "a window that waits for an answer is not covered");
+
+                    BringForward(other);
+                    Assert.True(window.Topmost);
+                    Assert.True(IsInFrontOf(window, other), "in front again once it is answered");
+
+                    // An ordinary window does get covered, so the checks above mean something.
+                    window.Topmost = false;
+                    BringForward(other);
+                    Assert.False(IsInFrontOf(window, other));
+                }
+                finally { main.Close(); }
+            });
+        }
+
         /// <summary>
         /// D398 sixth amendment (his order 2026-11-28): "The staff lines extend out further to
         /// the right than needed, so reduce their width, and then, to the right of them, place
@@ -217,7 +288,7 @@ namespace Zylafaun.Tests
                 var dialog = new BarSignatureEditDialog(lane, comp, comp.Measures[0], library);
                 try
                 {
-                    Assert.Equal("M 1, channel 1", dialog.DialogTitle);
+                    Assert.Equal("Measure 1, channel 1", dialog.DialogTitle);
 
                     // The meter drop list: the measure's 4/4 and the library's two, the 4/4 picked.
                     var meters = (DropList)dialog.FindName("MeterList");

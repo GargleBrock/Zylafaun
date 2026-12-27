@@ -1,4 +1,8 @@
 using System;
+using System.IO;
+using System.IO.Pipes;
+using System.Linq;
+using System.Security.Principal;
 using System.Threading;
 using Xunit;
 using Zylafaun.Services.Infrastructure;
@@ -44,6 +48,28 @@ public sealed class SingleCopyGuardTests
         Assert.True(SingleCopyGuard.HandToRunningCopy(name, null));
         Assert.True(arrived.WaitOne(TimeSpan.FromSeconds(5)), "the second hand-over was not heard");
         Assert.Null(received);
+    }
+
+    /// <summary>
+    /// Ruling D602: the pipe between two copies is open to this Windows account and to no
+    /// other. Without the option that says so, Windows also lets every account read from it.
+    /// </summary>
+    [Fact]
+    public void Only_this_Windows_account_may_use_the_pipe()
+    {
+        string name = FreshName();
+        using var running = SingleCopyGuard.TryClaim(name)!;
+        using var pipe = new NamedPipeClientStream(".", name + ".pipe",
+            PipeAccessRights.Write | PipeAccessRights.ReadPermissions,
+            PipeOptions.None, TokenImpersonationLevel.None, HandleInheritability.None);
+        pipe.Connect(3000);
+
+        using var account = WindowsIdentity.GetCurrent();
+        var allowed = pipe.GetAccessControl()
+            .GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+            .Cast<PipeAccessRule>()
+            .Select(rule => rule.IdentityReference.Value);
+        Assert.Equal(new[] { account.Owner!.Value }, allowed);
     }
 
     [Fact]
