@@ -42,6 +42,19 @@ public class SoggettoPhrasePlayerTests
         }
     }
 
+    /// <summary>D508 fifteenth amendment: a voice's own phrase sounds with that voice, wherever it lies.</summary>
+    [Fact]
+    public void A_voices_own_phrase_sounds_with_that_voice()
+    {
+        var (piece, voices) = Piece((76, 100), (64, 90), (48, 70));
+        for (int v = 0; v < voices.Count; v++)
+        {
+            var phrase = new VoicePhraseNotation("Alto 1", voices[v], new[] { new NotatedNote(0, Q, 62) }, new HashSet<int>(), new[] { (0UL, 4 * Q, new TimeSignature(4, 4)) });
+            var note = Assert.Single(SoggettoPhrasePlayer.NotesOf(phrase, piece));
+            Assert.Equal((StaffMidiNumbers.SoundingChannelOf(piece, voices[v]), new[] { 100, 90, 70 }[v]), (note.Channel, note.Velocity));
+        }
+    }
+
     [Fact]
     public void A_note_its_instrument_does_not_have_goes_to_one_that_does_with_that_ones_settings()
     {

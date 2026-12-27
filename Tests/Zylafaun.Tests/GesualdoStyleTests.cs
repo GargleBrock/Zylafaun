@@ -69,12 +69,23 @@ public class GesualdoStyleTests
             ["CadenceProfile/LastSonorityMajorThirdMixolydian"] = 1,
             ["CadenceProfile/LastSonorityMajorThirdAeolian"] = 1,
             ["CadenceProfile/LastSonorityMajorThirdIonian"] = 1,
-            // C206 is not measured in his madrigals: both parts of it are off.
-            ["MelodicProfile/TopCeilingRetouchPrice"] = 0,
+            // C207 first amendment: his high points. C206's cadence rule is not measured in his
+            // madrigals and is off.
+            ["MelodicProfile/TopVoiceCeilingOnceShare"] = 0.23,
+            ["MelodicProfile/HighestNoteLeftByLeapPrice"] = 0,
+            ["MelodicProfile/PhraseBeginsOnItsHighPointShare"] = 0.33,
+            ["MelodicProfile/TopCeilingRetouchPrice"] = 100,
             ["CadenceProfile/TopVoiceClosesOnItsHighestNoteShare"] = 1,
             ["ImitationProfile/PairedOpeningShare"] = 0.15,
             ["RuleWeightSettings/cross-relation"] = 25,
         };
+        foreach (var (path, figures) in new[]
+        {
+            ("PeakPositionShares", new[] { 37.7, 11.5, 7.4, 8.4, 7.7, 8.5, 5.2, 5.8, 2.4, 5.3 }),
+            ("OtherPhrasesStepsBelowTheHighestShares", new[] { 45.1, 25.6, 14.9, 9.4, 3.6, 1.4 }),
+            ("HighestNoteInMorePhrasesShares", new[] { 15.9, 14, 9.3, 9.3, 6.5, 5.6, 12.1 }),
+        })
+            for (int i = 0; i < figures.Length; i++) fitted[$"MelodicProfile/{path}/{i + 1}"] = figures[i];
         // The runs of quick notes (fourth amendment): his shapes, how often each passes from voice to
         // voice, and how soon.
         foreach (var (shape, weight) in QuaverRunShapes.Gesualdos) fitted[all + "QuaverRunShapeWeights/" + shape] = weight;

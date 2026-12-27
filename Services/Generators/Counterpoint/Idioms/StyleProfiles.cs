@@ -132,17 +132,32 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // added to a candidate a third from the voice's previous note. Being
         // fitted; 0 = none.
         double ThirdSkipPrice = 0.0,                 // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
-        // Ruling C121 first amendment (2026-11-07): the voices' drawn edges stay
-        // hard limits; the soprano's shape plan decides which phrases reach its
-        // ceiling (VoiceDesignPlanner's top-voice-ceiling rule) so it touches its
-        // highest note as often as Palestrina's top voice (a median 3 times a
-        // movement, once only in 27%); the bass takes no plan, only a price on
-        // touching its drawn floor again, each touch dearer. The strength of the
-        // soprano's plan (0 = no plan), the share of pieces in which one phrase
-        // reaches the ceiling (the rest two), and the bass's price per earlier
-        // touch. Being fitted; 0 = off.
-        double TopVoiceCeilingStrength = 0.0,        // [CORPUS-FITTED] consumer: the design planner and the candidate ranking
-        double TopVoiceCeilingOnceShare = 0.5,       // [CORPUS-FITTED] consumer: the design planner
+        // Ruling C207 (2026-12-26): the high points of the top voice, chosen before the cadences and
+        // the soggetto's statements (TopVoiceHighPoints). The first is how firmly the search keeps to
+        // them (0 = none are planned); the second the share of pieces in which one phrase reaches the
+        // highest note, the others two, one early and one near the end. Fitted on 96 pieces before and
+        // 132 with them: one phrase alone reaches it in 28 and 30% (Palestrina's 454 four-voice
+        // movements 31, planned at 0.2); it stands in the first and in the last third of the phrases
+        // in 35 and 47%, where chance would have 36 and 27; struck once only in 19 and 23% (his 24).
+        // Read under the technique By length pitch together, where the melody given does not sound.
+        // Ruling C121 first amendment (2026-11-07): the voices' drawn edges stay hard limits; the
+        // bass takes no plan, only a price on touching its drawn floor again, each touch dearer.
+        // Being fitted; 0 = off.
+        double TopVoiceCeilingStrength = 100.0,      // [CORPUS-FITTED] consumer: MultiVoiceComposer (the plan) and the candidate ranking
+        double TopVoiceCeilingOnceShare = 0.2,       // [CORPUS-FITTED] consumer: TopVoiceHighPoints
+        // C207 first amendment (2026-12-26): Lassus's and Gesualdo's habits differ from the order he
+        // gave for Palestrina's style. Yes = of the phrases that reach the highest note one stands in
+        // the first third of the piece and one in the last; no = they stand wherever they fall, as in
+        // Lassus's and Gesualdo's pieces, which have it early and late as often as chance gives.
+        bool HighestNoteEarlyAndLate = true,         // [HIS ORDER for Palestrina's style] consumers: TopVoiceHighPoints, JointVoiceSearchEngine.HighPoints
+        // The price of each semitone past a whole tone that the voice falls from its highest note, in a
+        // phrase that is to reach it. Palestrina leaves it by leap at 5% of its strikes, Lassus 12,
+        // Gesualdo 22.
+        double HighestNoteLeftByLeapPrice = 25.0,    // [CORPUS-FITTED] consumer: JointVoiceSearchEngine (Designs, HighPoints)
+        // The share of the phrases that are to begin on their high point, where the voice comes in
+        // after a rest. 0 = none is asked to; without it the program's do at 18% of them (Palestrina
+        // 22, Lassus 21, Gesualdo 33).
+        double PhraseBeginsOnItsHighPointShare = 0.0, // [CORPUS-FITTED] consumer: JointVoiceSearchEngine.Designs
         double BassFloorRetouchPrice = 0.0,          // [CORPUS-FITTED] consumer: the candidate ranking (JointVoiceSearchEngine)
         // The first sweep (strength 30 / 100 / 300) moved the soprano's touches
         // only from 4.5 to 3-4 and its one-touch pieces from 14% to 13-18%: the
@@ -164,8 +179,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
         bool CrotchetPairAtBarStartBetweenMinimsRefused = true) // [CORPUS]
     {
         // ── Ruling C202 (2026-12-24): figures that stood typed into the design planner ──
-        // Read while TopVoiceCeilingStrength is above 0. Consumer: VoiceDesignPlanner
-        // (through JointVoiceSearchEngine.Designs).
+        // Read while TopVoiceCeilingStrength is above 0. Consumers: TopVoiceHighPoints and
+        // JointVoiceSearchEngine.Designs (ruling C207).
 
         /// <summary>Where the top voice's highest note stands in a phrase: a weight for each
         /// tenth of the phrase's time (PALESTRINA_ANALYSIS.md §4, 9,121 phrases of four notes
@@ -181,6 +196,19 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// phrase 51.4%).</summary>
         public IReadOnlyList<double> HighestPhraseLastShares { get; init; } = PalestrinasHighestPhraseLast;
 
+        /// <summary>How many steps of the scale below the top voice's highest note the other phrases
+        /// stop: a weight for each number of steps, one step first (ruling C207; 2,401 phrases of
+        /// Palestrina's four-voice movements).</summary>
+        public IReadOnlyList<double> OtherPhrasesStepsBelowTheHighestShares { get; init; } = PalestrinasStepsBelow;
+
+        /// <summary>In the pieces where more than one phrase reaches the top voice's highest note, how
+        /// many do: a weight for two phrases, three and so on to eight (C207 first amendment). Two
+        /// always in Palestrina's style, by his order of 2026-12-26; in Palestrina's own movements
+        /// two 22%, three 15%, four or more 32%.</summary>
+        public IReadOnlyList<double> HighestNoteInMorePhrasesShares { get; init; } = TwoPhrases;
+
+        private static readonly double[] TwoPhrases = { 100, 0, 0, 0, 0, 0, 0 };
+        private static readonly double[] PalestrinasStepsBelow = { 44.8, 25.9, 20.1, 7.4, 1.5, 0.3 };
         private static readonly double[] PalestrinasPeakPositions = { 27.4, 11.3, 12.8, 9.9, 9.2, 9.0, 7.7, 5.7, 3.4, 3.6 };
         private static readonly double[] PalestrinasHighestPhraseFirst = { 43.7, 7.3, 8.7, 6.4, 3.5, 9.0, 4.7, 2.2, 2.7, 11.8 };
         private static readonly double[] PalestrinasHighestPhraseLast = { 7.1, 1.4, 3.1, 3.3, 2.1, 6.5, 7.1, 6.4, 8.4, 54.7 };

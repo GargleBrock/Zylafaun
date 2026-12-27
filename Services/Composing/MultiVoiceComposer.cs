@@ -1225,6 +1225,28 @@ namespace Zylafaun.Services.Composing
                     ProbePairedOpeningTold?.Invoke(opening is { } o
                         ? $"laid: duo {o.DuoBars} bars, entries {o.EntryBars} apart, interval {o.Interval}, close {o.CloseTone}, leader {freeSlots[o.Upper[0]].Name}" : $"none laid; soggetto {string.Join(" ", firstSection.Take(tones).Select(e => e.Pitch))}, close {firstSection[^1].Pitch}, ranges {string.Join(" ", freeSlots.Select(f => f.Window.Lowest + "-" + f.Window.Highest))}");
                 }
+                // Ruling C207: the top voice's high points, chosen before the cadences and the
+                // statements of the soggetto, which are laid under them.
+                if (composedCantus && soundingChant is null && ByLengthPitchTogetherWriting.InForce is not null
+                    && melodicProfile is { TopVoiceCeilingStrength: > 0 } && freeSlots.Count > 1)
+                {
+                    int top = Enumerable.Range(0, freeSlots.Count)
+                        .OrderByDescending(i => freeSlots[i].Window.Lowest + freeSlots[i].Window.Highest).First();
+                    if (freeSlots[top].Above)
+                    {
+                        var range = freeSlots[top].Window with { Highest = Generators.Counterpoint.Designs.TopVoiceHighPoints.HighestNote(freeSlots[top].Window, mode) };
+                        freeSlots[top] = freeSlots[top] with
+                        {
+                            Window = range,
+                            HighestByPhrase = Generators.Counterpoint.Designs.TopVoiceHighPoints.Draw(
+                                baseSeed, phraseTuples.Select(p => p.End - p.Start).ToArray(), range, mode, melodicProfile),
+                        };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"High points of {freeSlots[top].Name}, phrase by phrase: "
+                            + string.Join(", ", freeSlots[top].HighestByPhrase!.Select(h => h == freeSlots[top].Window.Highest ? $"{h} (its highest)" : $"{h}")) + ".");
+                    }
+                }
+                ProbeHighPoints?.Invoke(freeSlots, phraseTuples);
                 IReadOnlyList<VoiceEvent> workingCf = cfEvents;
                 bool closesRetuned = false;
                 var cantusModifications = new List<string>();
@@ -2543,6 +2565,15 @@ namespace Zylafaun.Services.Composing
                     }
 
                     var dead = (JointVoiceSearchDeadEnd)outcome;
+                    // C207 first amendment (2026-12-26): no piece is lost to the plan of the top voice's
+                    // high points. Where the search cannot go on, the rest is written without it.
+                    if (dead.Cause != DeadEndCause.TimeAllotmentDeclined
+                        && freeSlots.FindIndex(v => v.HighestByPhrase is not null) is >= 0 and int plannedVoice)
+                    {
+                        freeSlots[plannedVoice] = freeSlots[plannedVoice] with { HighestByPhrase = null };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"The search could not go on at {dead.VoiceName} (phrase {dead.PhraseIndex + 1}); what is written from here on has no planned high points.");
+                    }
                     // Ruling C123: a continuation that dies near the changed note
                     // — before the end of the bar after it — backs up one more
                     // bar (the kept bars, or what follows them, could not be
@@ -4537,6 +4568,10 @@ namespace Zylafaun.Services.Composing
         /// <summary>Probe (C119 second part): true = with the chant given, the free
         /// voices keep the windows stacked on the chant, for the before side.</summary>
         internal static bool ProbeGivenChantPartWindowsOff;
+
+        /// <summary>Test program only: the free voices with the top voice's planned high points
+        /// (ruling C207), before the cadences are planned.</summary>
+        [ThreadStatic] internal static Action<IReadOnlyList<FreeVoiceSlotSpec>, IReadOnlyList<(ulong Start, ulong End)>>? ProbeHighPoints;
 
         /// <summary>Probe: where a given melody sounds in the span, the top voice's
         /// range lies this many semitones above the melody's lowest and highest

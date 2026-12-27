@@ -234,13 +234,17 @@ Focusable="True">
 
  <!-- The help cards of a section's blue notes (D508 fourteenth amendment). The notes are drawn on
       the section's face; each of these is put where they stand as the pointer comes to them, and
-      takes no mouse itself. The second is for a section no voice enters with the soggetto in. -->
+      takes no mouse itself. The second is for a section no voice enters with the soggetto in, the
+      third for the phrase of a voice. -->
  <Border x:Name="soggettoNotes" Grid.Row="1" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
          help:HelpCard.Title="Soggetto"
          help:HelpCard.Text="The blue notes are this section's [soggetto](glossary:soggetto): the short melody, taken from the Cantus, that its voices enter with one after another. A voice can state it at another pitch."/>
  <Border x:Name="soggettoNotesNoVoiceEntersWith" Grid.Row="1" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
          help:HelpCard.Title="Soggetto"
          help:HelpCard.Text="The blue notes are this section's [soggetto](glossary:soggetto), taken from the Cantus. No voice enters with it here: every voice of this section is free."/>
+ <Border x:Name="soggettoNotesOfAVoice" Grid.Row="1" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
+         help:HelpCard.Title="Soggetto"
+         help:HelpCard.Text="The blue notes are the [soggetto](glossary:soggetto), as this voice states it. It can stand at another pitch than in the Cantus."/>
 
  <!-- Status Bar -->
  <Border Grid.Row="2" Background="#FF2D2D30" BorderBrush="#FF3F3F46" BorderThickness="0,1,0,0" Padding="8">

@@ -192,6 +192,14 @@ public class LassusFitProbe
                 var sources = new SortedDictionary<(int Rank, long Start), (int Pitch, string Source)>();
                 if (Env("LASSUS_FIT_SOURCES").Length > 0)
                     JointVoiceSearchEngine.ProbeNoteSource = (rank, start, pitch, source) => sources[(rank, start)] = (pitch, source);
+                // C207: the heights planned for the top voice, "start end height" a phrase, and its range.
+                string heights = "";
+                MultiVoiceComposer.ProbeHighPoints = (voices, phrases) =>
+                {
+                    var planned = voices.FirstOrDefault(v => v.HighestByPhrase is not null);
+                    heights = planned is null ? "" : string.Join(Environment.NewLine, phrases.Select((p, k) => string.Create(CultureInfo.InvariantCulture,
+                        $"{p.Start / (ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0):0.##} {p.End / (ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0):0.##} {planned.HighestIn(k)} {planned.Window.Lowest} {planned.Window.Highest}")));
+                };
                 // C206: the cadences at which the top voice was not to close on its highest note.
                 var yields = new List<string>();
                 Services.Generators.Counterpoint.Cadences.CadencePlanner.ProbeTopVoiceYields = yields.Add;
@@ -229,6 +237,7 @@ public class LassusFitProbe
                     Directory.CreateDirectory(folder);
                     File.WriteAllText(Path.Combine(folder, $"seed {seed:000}.txt"), text.ToString());
                     if (planned.Length > 0) File.WriteAllText(Path.Combine(folder, $"planned {seed:000}.txt"), planned.ToString());
+                    if (heights.Length > 0) File.WriteAllText(Path.Combine(folder, $"heights {seed:000}.txt"), heights);
                     if (sources.Count > 0)
                         File.WriteAllLines(Path.Combine(folder, $"sources {seed:000}.txt"), sources.Select(s => string.Create(CultureInfo.InvariantCulture,
                             $"{s.Key.Rank}|{s.Key.Start / crotchet:0.##}|{s.Value.Pitch}|{s.Value.Source}")));
@@ -258,6 +267,7 @@ public class LassusFitProbe
                     JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = null;
                     MultiVoiceComposer.ProbePairedOpeningTold = null;
                     MultiVoiceComposer.ProbeImitationRecorded = null;
+                    MultiVoiceComposer.ProbeHighPoints = null;
                     JointVoiceSearchEngine.ProbeNoteSource = null;
                     JointVoiceSearchEngine.ProbeEntryLost = null;
                     JointVoiceSearchEngine.ProbeEntryPinFailureLimit = 0;

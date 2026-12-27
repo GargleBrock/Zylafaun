@@ -442,27 +442,52 @@ The price added to a note a third (minor or major) from the voice's previous not
 ### Top voice ceiling strength
 `MelodicProfile/TopVoiceCeilingStrength`
 
-The strength of the top voice's peak plan (no plan when the given line is the top voice). Above 0, each phrase of the top voice gets a planned highest note and place: one phrase, in some pieces two, reaches the top of the voice's range, the others stop two semitones below. A note above its planned peak pays this per two semitones; near the planned place a note short of an unreached peak pays half that per two semitones; touching the peak again later pays this. 0 = no plan (shipped). Being fitted.
+How firmly the top voice keeps to the high points planned for it. Before the cadences and the soggetti are laid, each phrase of the top voice is given its highest note: in one phrase or more the highest note of the voice's range; in the others a note some steps lower. Read by the writing technique By length pitch together, where the melody given does not sound. Larger: fewer departures from the plan. 0: no high points are planned. 100 as shipped, in all three styles.
 
 ### Top voice ceiling once share
 `MelodicProfile/TopVoiceCeilingOnceShare`
 
-The share of pieces in which only one phrase of the top voice is planned to reach the top of its range; in the others two phrases do. Read only when the top voice ceiling strength is above 0. Being fitted by measurement, not taken from the corpus directly (Palestrina's top voice touches its highest note only once in 27% of movements). Larger: fewer phrases reach the top.
+The share of pieces in which one phrase alone reaches the top voice's highest note. In the others two or more are to reach it: see "Highest note in more phrases shares". Read only when "Top voice ceiling strength" is above 0. As shipped: Palestrina 0.2, which gives 30% of the pieces (his four-voice movements 31%); Lassus 0.42 and Gesualdo 0.23, as counted in their pieces.
+
+### Highest note in more phrases shares
+`MelodicProfile/HighestNoteInMorePhrasesShares`
+
+In the pieces where more than one phrase reaches the top voice's highest note, how many do: a weight for two phrases, for three, and so on to eight. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. As shipped: in Palestrina's style always two; for Lassus and Gesualdo as counted in 48 and 107 of their pieces.
+
+### Highest note early and late
+`MelodicProfile/HighestNoteEarlyAndLate`
+
+Yes: where two phrases or more reach the top voice's highest note, one of them stands in the first third of the piece and one in the last. No: they stand anywhere in the piece. Read only when "Top voice ceiling strength" is above 0. As shipped: yes for Palestrina, no for Lassus and Gesualdo.
+
+### Highest note left by leap price
+`MelodicProfile/HighestNoteLeftByLeapPrice`
+
+The price, for each semitone past a whole tone, of falling from the top voice's highest note. Larger: the voice leaves that note by step more often. Read only when "Top voice ceiling strength" is above 0. As shipped: 25 for Palestrina and Lassus, 0 for Gesualdo, who leaves it by leap at 22% of its strikes (Palestrina 5%, Lassus 12%).
+
+### Phrase begins on its high point share
+`MelodicProfile/PhraseBeginsOnItsHighPointShare`
+
+The share of the top voice's phrases that are to begin on their highest note, where the voice comes in after a rest. Read only when "Top voice ceiling strength" is above 0. As shipped: 0 for Palestrina, whose phrases do so at about his rate unasked; 0.21 for Lassus and 0.33 for Gesualdo, as counted in their pieces.
 
 ### Peak position shares
 `MelodicProfile/PeakPositionShares`
 
-Where in a phrase the top voice's highest note is planned: a weight for each tenth of the phrase, the first tenth first. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. Measured in 9,121 of Palestrina's phrases: the first tenth most often, half of them before 0.29.
+Where in a phrase the top voice's highest note is planned: a weight for each tenth of the phrase, the first tenth first. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. Measured in 9,121 of Palestrina's phrases, 527 of Lassus's and 1,358 of Gesualdo's: the first tenth most often in all three, in Gesualdo's most of all.
 
 ### Highest phrase first shares
 `MelodicProfile/HighestPhraseFirstShares`
 
-Which phrase of the piece is the first to reach the top of the top voice's range: a weight for each tenth of the phrases, the beginning of the piece first. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. Measured in 1,244 of Palestrina's movements: the first phrase in 40.5% of them.
+Where two phrases or more reach the top of the top voice's range, the place of the early one, in the first third of the piece: a weight for each tenth of the phrases, the beginning of the piece first. Only the proportions matter. Read only when "Highest note early and late" is yes and "Top voice ceiling strength" is above 0. Measured in 1,244 of Palestrina's movements: the first phrase in 40.5% of them.
 
 ### Highest phrase last shares
 `MelodicProfile/HighestPhraseLastShares`
 
-Which phrase of the piece is the last to reach the top of the top voice's range: a weight for each tenth of the phrases, the beginning of the piece first. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. Measured in the same movements: the last phrase in 51.4% of them.
+Where two phrases or more reach the top of the top voice's range, the place of the late one, in the last third of the piece: a weight for each tenth of the phrases, the beginning of the piece first. Only the proportions matter. Read only when "Highest note early and late" is yes and "Top voice ceiling strength" is above 0. Measured in the same movements: the last phrase in 51.4% of them.
+
+### Other phrases steps below the highest shares
+`MelodicProfile/OtherPhrasesStepsBelowTheHighestShares`
+
+How far below the top voice's highest note the other phrases stop: a weight for each number of steps of the scale, one step first. Only the proportions matter. Read only when "Top voice ceiling strength" is above 0. Measured in 2,401 phrases of Palestrina's four-voice movements: one step in 45%, two in 26%, three in 20%. Lassus's and Gesualdo's as counted in their own pieces.
 
 ### Bass floor retouch price
 `MelodicProfile/BassFloorRetouchPrice`
@@ -472,7 +497,7 @@ The price added to a bottom-voice note at or below the lowest note of the range 
 ### Top ceiling retouch price
 `MelodicProfile/TopCeilingRetouchPrice`
 
-The same price for the top voice: added to a top-voice note at or above the highest note of the range set for the voice, times the number of its other notes there: those sung already, and those a soggetto or a cadence will still bring. Read by the writing technique By length pitch together. Larger: the top voice returns to its highest note less often. 300 as shipped for Palestrina, 200 for Lassus: the top voice then strikes its highest note three times in a middling piece, as theirs do. 0 for Gesualdo, whose highest notes are not measured yet.
+The same price for the top voice: added to a top-voice note at or above the highest note of the range set for the voice, times the number of its other notes there: those sung already, and those a soggetto or a cadence will still bring. In a phrase planned to reach that note, only that phrase's own notes are counted. Read by the writing technique By length pitch together. Larger: the top voice returns to its highest note less often. As shipped: 300 for Palestrina, 200 for Lassus and 100 for Gesualdo.
 
 ### Crotchet pair at bar start between minims refused
 `MelodicProfile/CrotchetPairAtBarStartBetweenMinimsRefused`

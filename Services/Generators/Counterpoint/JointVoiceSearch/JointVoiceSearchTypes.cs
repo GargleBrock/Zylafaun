@@ -52,7 +52,19 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         int StackIndex,
         Ambitus Window,
         SpeciesLevel Species = SpeciesLevel.OneToOne,
-        IFloridShapeChooser? FloridShapeChooser = null);
+        IFloridShapeChooser? FloridShapeChooser = null,
+        // Ruling C207: how high the voice goes in each phrase of the piece (the top voice's
+        // high points, TopVoiceHighPoints); null = no plan, its range alone.
+        IReadOnlyList<int>? HighestByPhrase = null)
+    {
+        /// <summary>The highest pitch planned for the phrase; the range's own without a plan.</summary>
+        public int HighestIn(int phrase) => HighestByPhrase is { } planned && phrase >= 0 && phrase < planned.Count
+            ? Math.Min(planned[phrase], Window.Highest) : Window.Highest;
+
+        /// <summary>The voice with its range ending at the phrase's planned height.</summary>
+        public FreeVoiceSlotSpec In(int phrase) => HighestIn(phrase) == Window.Highest
+            ? this : this with { Window = new Ambitus(Window.Lowest, HighestIn(phrase)) };
+    }
 
     /// <summary>How the outer voices are constructed (rulings C10-3 and C10-12).</summary>
     public enum OuterVoiceConstruction

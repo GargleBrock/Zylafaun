@@ -1738,6 +1738,23 @@ what matters to ISSUES.md/memory and delete the row.
    section "The top voice at a cadence on its highest note", five values, each with its card; "Top ceiling
    retouch price", its card written again. Remove this row at his word.
 
+0las14. **The Soprano's high points** (built 2026-12-26, branch wip/lassus, ruling C207; committed at the
+   full merge of 2026-12-27; the pieces open in any copy). To check: (1) LISTEN: four pieces in E:\ZylaphonX\ZyComps\The
+   Soprano's high points 2026-12-26, checks 50 to 53 of its Guide.txt, all in Palestrina's style: whether the
+   Soprano's line has a good shape over the whole piece. (2) Style Library, Palestrina (needs a copy built from
+   this tree): the section "A line's highest note", where "Top voice ceiling strength" reads 100 and "Other
+   phrases steps below the highest shares" is new; five cards written again. (3) Inspector Log, after a piece in
+   Palestrina's style is generated: the line "High points of ..., phrase by phrase". Remove this row at his word.
+
+0las15. **The high points of Lassus's and Gesualdo's styles** (built 2026-12-26, night, branch wip/lassus, ruling C207
+   first amendment; committed at the full merge of 2026-12-27; the pieces open in any copy). To check: (1) LISTEN: six pieces in
+   E:\ZylaphonX\ZyComps\High points, Lassus and Gesualdo 2026-12-26, checks 54 to 59 of its Guide.txt: 54 to 56 in
+   Lassus's style, 57 to 59 in Gesualdo's; 54 and 57 are the pieces before the change, 55 and 58 the same mode and seed
+   now. (2) Style Library (needs a copy built from this tree), the section "A line's highest note": four new values,
+   "Highest note in more phrases shares", "Highest note early and late", "Highest note left by leap price" and
+   "Phrase begins on its high point share", each with its card. Not reached: Lassus's Soprano leaves its highest note
+   by leap at 31% of its strikes, he at 12%; the cause is not found. Remove this row at his word.
+
 0spd1. **The switch "Speeded-up code"** (built 2026-12-24, branch wip/lassus, ruling D600; needs a copy
    built from this tree). To check: (1) Inspector, the part "Program Speed" under "Annotations": click
    "Speeded-up code"; its words turn teal. (2) Save your work, close Zylafaun and start it again: the
@@ -1852,31 +1869,6 @@ what matters to ISSUES.md/memory and delete the row.
    `NotYetEditable` in `HelpCardsAreEditableTests`, struck as each window is worked on. Remove
    this row when he has confirmed the Style Library's.
 
-0ctp51. **A generated piece keeps its generator, and a piece composed whole takes its agent's
-   style** (built 2026-12-25, branch wip/counterpoint-agent-studio, D583 sixth amendment, at his
-   "A generated piece should store all the parameters necessary to reproduce the style it
-   generated so that the user can go back and apply the same generator over the same passage
-   with different seeds"). The root of the piece's tree holds the agent whole, its style, the
-   style's values standing changed from the program's, the seed, the melody, and (where the
-   agent was applied over a passage) the passage and its staves; saved with the piece; told in
-   the Navigator's contents box on the root. The Apply Counterpoint Agent box lists that agent
-   first, "as stored in this piece", with its seed. A piece composed whole in the Studio holds
-   the agent's style (Palestrina) as its one style. AWAITS HIS EYE: check 273 in
-   `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`, with its file. Three points were named
-   to him as not built; HIS WORD the same day (seventh amendment): "1. Stored values should be
-   used." BUILT: the piece's own agent composes with the style values the piece holds, every
-   one of them. "3. ... we need to temporarily store each tree, and then, when the user is
-   finished generating candidates we provide a list of the generated candidates for the user to
-   choose from." BUILT: the box's list "Candidates"; the one chosen stands in the score with
-   its tree. AWAITS HIS EYE AND EAR: check 274 in the same guide (file 273). "2. Implement 1
-   and 3, and then get back to me with an explanation of what exactly this means": EXPLAINED to
-   him (the box opens only from a span he marks by hand, and he picks the staves in it; the
-   piece knows both and could do it for him); his "yes, build that command, then run it":
-   BUILT (eighth amendment): "Generate this passage again", the last entry of the cursor
-   lane's right-click menu, marks the stored passage and opens the box with the piece's agent,
-   seed and staves chosen (check 274, step a). His copy was started on file 274 at 14:03 with
-   all of it. Remove this row at his word.
-
 0ctp43. **The Event Data window: double-click, the tab that stays, and the cadence in the
    annotations** (built 2026-12-15, branch wip/counterpoint-agent-studio, D460 third amendment,
    D138 second amendment, C50 fifth amendment; at his order "need to do some cleanup here").
@@ -1916,8 +1908,9 @@ what matters to ISSUES.md/memory and delete the row.
    `E:\ZylaphonX\ZyComps\Audit 2026-12-21\Guide.txt`).
    2026-12-25, fourth amendment, his "Yes, glossary entry for the evaded cadence": the
    Glossary has the entry "Evaded cadence" and the whole name in a violet cadence box links
-   to it. AWAITS HIS EYE: check 271 in the same guide (the entry's wording is his to read).
-   Remove this row at his word.
+   to it. PASSED 2026-12-26, his "271  through 275 passes." (check 271 in the same guide).
+   Nothing of the second, third or fourth amendment waits. Remove this row at his word on
+   checks 181 to 183.
 
 0hfl1. **How a Late Renaissance polyphony piece ends, what its lowest voice carries, and which B it
    sings** (built 2026-11-19, branch wip/harmonic-flow, rulings C142 to C145; no control:
@@ -2767,9 +2760,31 @@ what matters to ISSUES.md/memory and delete the row.
    no longer showed its close lines; its folder was deleted at his word, 2026-12-22. A
    piece composed before these builds says nothing of either. Remove this row at his word.
 
+0nv31. **The Contents of a voice's phrase say what its notes hold of the soggetto** (D508 sixteenth
+   amendment, 2026-12-26; his "correct the phrases that still say 'enters' with the soggetto").
+   Audition, Navigator tab in the right-hand window, on "47 Hypodorian seed 3, Palestrina, now" in
+   "E:\ZylaphonX\ZyComps\The top voice's highest note 2026-12-26": (25) right-click Soprano 9,
+   Contents — "Free in this phrase" (it said "Enters"); (26) Soprano 10 — free too; (27)
+   Soprano 11 — "Enters with the soggetto at bar 79 beat 3", the entry Soprano 10 named; on file
+   271 of row 0nv29: (28) Tenor 7 — "Goes on with the soggetto it began in Tenor 6". Not touched:
+   the help card on a SECTION's blue notes says its voices enter with the soggetto, also in
+   sections 3, 6 and 7 of "Aeolian seed 3, phrases in notation", where every entry failed; no
+   other saved piece has such a section. Remove this row at his word.
+
+0nv29. **A voice's phrase shows its own notes in notation when it is brought forward** (D508
+   fifteenth amendment, 2026-12-26; his "yes, show the voices' phrases in notation too").
+   Audition, Navigator tab in the right-hand window, on "271 evaded cadence, Glossary entry
+   (D Dorian, seed 5)" in "E:\ZylaphonX\ZyComps\Audit 2026-12-21": (20) double-click Tenor 6 —
+   its notes stand on its face; notes 5 to 9 are blue, and so are the last two, a second
+   statement; (21) click empty space, then double-click Tenor 7 — its three notes are blue: the
+   statement goes on; (22) click its notes — the Tenor is heard, and the note heard is teal;
+   (23) rest the pointer on the blue notes — a card headed "Soggetto" opens; (24) double-click
+   Alto 3 — its notes are all black: the voice is free there. His verdict wanted on whether a
+   free phrase should show its notes too, and on the card's words. Remove this row at his word.
+
 0nv28. **The Counterpoint Agent Studio, the Apply agent box and the Style Library say soggetto**
-   (D601 first amendment, 2026-12-26; his "yes, change the word now"). NOT BEFORE THE NEXT FULL
-   MERGE. Audition: (1) start Zylafaun — a box headed "Saved under older names" names 3 agents
+   (D601 first amendment, 2026-12-26; his "yes, change the word now"). Merged 2026-12-26.
+   Audition: (1) start Zylafaun — a box headed "Saved under older names" names 3 agents
    and 2 audit records; press Rewrite them, and the program opens; (2) open the Counterpoint
    Agent Studio and load "Friday the 13th, #1" — the list named "Soggetto source" shows Cantus
    firmus; (3) rest the pointer on that list and click the blue word "soggetti" on its card —
@@ -5760,6 +5775,13 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr108. **A click on the first note of a line in the Notation selects the note** (repaired
+   2026-12-26, branch wip/piano-roll, record under D408 eleventh amendment). AUDITION, piece
+   271 in the Notation, Size at 75%: (1) click the first note of the second line, top staff:
+   the note is selected and no mode name shows; (2) the same on the first notes of three or
+   four other lines; (3) hold the left button down on a mode's symbol: the mode's name shows
+   above the staff until the button is let go; (4) Size at about 50%, then (1) and (3) again.
 
 0pr107. **The choir's aftertouch settings and mod wheel positions hold for every piece** (built
    2026-12-25, branch wip/piano-roll, D281 fifteenth and sixteenth amendments). AUDITION, with Kontakt open and the choir
@@ -12586,7 +12608,8 @@ which arrived at the eighteenth merge and are unrelated.)*
   readings side by side). 2026-12-25, D598 fifth amendment, his "Idiom/style is carried in
   the sketch window": the window asks the style standing at the cursor (Diatonic Modal
   styles in context, a style of another idiom the notes alone), and the key marker only
-  where no style is named. AWAITS HIS EYE: check 272 of the same guide. HIS WORD the same
+  where no style is named. PASSED 2026-12-26, his "271  through 275 passes." (check 272
+  of the same guide). HIS WORD the same
   day that the Root Trace of the Harmonic Flow Analysis window follows the suspension rule
   ("Or at least I think so"): the session agrees, on the condition that the corpus-trained
   tables the window is scored against are made again with the same reading; NOT BUILT,
@@ -12594,7 +12617,9 @@ which arrived at the eighteenth merge and are unrelated.)*
   the window and the corpus tables together". BUILT (D598 sixth amendment): the Root Trace
   leaves a suspended note out while its dissonance lasts, in the window and in the corpus
   reading; the tables made again; on the switch `RootTrace.SuspendedNoteIsLeftOut`, which is
-  on. AWAITS HIS EYE: check 275 of the same guide, with its file. Not done: the corpus
+  on. PASSED 2026-12-26, his "271  through 275 passes." (check 275 of the same guide; with
+  it checks 273 and 274, a generated piece keeps its generator, D583 sixth to eighth
+  amendments, whose row 0ctp51 is removed). Not done: the corpus
   reports in `Tools/PalestrinaCorpus/Results` still tell the old reading (the Palestrina
   thread's runs). ANSWERED the same
   day, row 0ctp51: a generated piece stores its agent's style and its generator. STILL HIS,

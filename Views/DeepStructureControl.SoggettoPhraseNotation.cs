@@ -29,6 +29,10 @@ namespace Zylafaun.Views
     /// theirs as the view is moved to them, and a section reached with the wheel shows its own. The
     /// phrase goes when the view goes back. It is engraved on a thread of its own; until that is
     /// done the face shows the name alone.</para>
+    /// <para>Fifteenth amendment (2026-12-26, his "yes, show the voices' phrases in notation too"): a
+    /// voice's phrase brought forward shows its own notes in the same way, those of the soggetto
+    /// blue. They are the notes that stand in the score now (<see cref="VoicePhraseNotes"/>): an edit
+    /// of the score shows here too.</para>
     /// </summary>
     public partial class DeepStructureControl
     {
@@ -58,7 +62,7 @@ namespace Zylafaun.Views
             public volatile bool Outdated;
         }
 
-        private readonly Dictionary<SoggettoPhraseRecord, PhraseOnFace> _phrasePictures = new();
+        private readonly Dictionary<INotatedPhrase, PhraseOnFace> _phrasePictures = new();
 
         /// <summary>The last engraving asked for; the next begins when it is done.</summary>
         private Task _phraseEngraving = Task.CompletedTask;
@@ -75,22 +79,34 @@ namespace Zylafaun.Views
                 ? section : null;
         }
 
-        /// <summary>What a label whose face shows a phrase carries as its tag: the section; where the
-        /// notes' white ground begins, as a share of the label's width; and for the mark of the note
-        /// that sounds, where each note stands along the label, in pixels, and the canvas under the
-        /// notes in each of the label's rows.</summary>
-        private sealed record NotesOnLabel(PlanSectionRecord Section, double From,
+        /// <summary>The phrase a node's face shows when it is brought forward, and where in the piece
+        /// it begins; with the section, where the node is a section of the Cantus. Null for a node
+        /// that shows its name alone.</summary>
+        private (INotatedPhrase Phrase, ulong Start, PlanSectionRecord? Section)? PhraseOf(DeepStructureNode node)
+        {
+            // The times of a tree made for a passage are counted from the passage's start.
+            ulong passage = _rootNode?.Generator?.PassageStart ?? 0;
+            if (SectionWithPhrase(node) is { SoggettoPhrase: { } its } section) return (its, passage + section.Start, section);
+            return VoicePhraseOf(node) is { } phrase ? (phrase, phrase.Notes[0].Start, null) : null;
+        }
+
+        /// <summary>What a label whose face shows a phrase carries as its tag: the phrase, where in the
+        /// piece it begins, and the section, where the node is one; where the notes' white ground
+        /// begins, as a share of the label's width; and for the mark of the note that sounds, where
+        /// each note stands along the label, in pixels, and the canvas under the notes in each of the
+        /// label's rows.</summary>
+        private sealed record NotesOnLabel(INotatedPhrase Phrase, ulong Start, PlanSectionRecord? Section, double From,
             IReadOnlyList<IReadOnlyList<WrittenNotePlace>> NotePlaces, IReadOnlyList<Canvas> UnderNotes);
 
         /// <summary>The phrase playing and which of its notes sounds, counted from 0; null where none does.</summary>
-        private (SoggettoPhraseRecord Phrase, int Note)? _soundingNote;
+        private (INotatedPhrase Phrase, int Note)? _soundingNote;
 
         /// <summary>
         /// D508 thirteenth amendment (2026-12-25, his "yes, mark the note that is sounding"): the
-        /// ground behind this note, on the face of the section that shows its phrase, is teal; all
+        /// ground behind this note, on the face of the node that shows its phrase, is teal; all
         /// the written parts of a tied note take it together. With null no note is marked.
         /// </summary>
-        public void MarkSoundingNote((SoggettoPhraseRecord Phrase, int Note)? note)
+        public void MarkSoundingNote((INotatedPhrase Phrase, int Note)? note)
         {
             if (Equals(note, _soundingNote)) return;
             _soundingNote = note;
@@ -101,7 +117,7 @@ namespace Zylafaun.Views
         private void MarkSoundingNoteOn(NotesOnLabel notes)
         {
             foreach (var canvas in notes.UnderNotes) canvas.Children.Clear();
-            if (_soundingNote is not var (phrase, note) || !ReferenceEquals(phrase, notes.Section.SoggettoPhrase) || note >= notes.NotePlaces.Count) return;
+            if (_soundingNote is not var (phrase, note) || !ReferenceEquals(phrase, notes.Phrase) || note >= notes.NotePlaces.Count) return;
             foreach (var place in notes.NotePlaces[note])
                 for (int row = 0; row < notes.UnderNotes.Count; row++)
                 {
@@ -114,18 +130,18 @@ namespace Zylafaun.Views
                 }
         }
 
-        public sealed class PhraseSoundEventArgs(SoggettoPhraseRecord? phrase, ulong sectionStart) : EventArgs
+        public sealed class PhraseSoundEventArgs(INotatedPhrase? phrase, ulong start) : EventArgs
         {
             /// <summary>The phrase to play, or to end where it is the one sounding; null ends any.</summary>
-            public SoggettoPhraseRecord? Phrase { get; } = phrase;
+            public INotatedPhrase? Phrase { get; } = phrase;
 
-            /// <summary>Where in the piece the section that shows it begins.</summary>
-            public ulong SectionStart { get; } = sectionStart;
+            /// <summary>Where in the piece it begins: a phrase of the Cantus, where the section that shows it does.</summary>
+            public ulong Start { get; } = start;
         }
 
         /// <summary>
         /// D508 twelfth amendment (2026-12-25, his "when I click on the representation of the score,
-        /// have it play"): raised by a left click on the notes a section's face shows, with their
+        /// have it play"): raised by a left click on the notes a node's face shows, with their
         /// phrase; and with none by a left click anywhere else, and when another tree is shown.
         /// </summary>
         public event EventHandler<PhraseSoundEventArgs>? PhraseSoundRequested;
@@ -134,9 +150,9 @@ namespace Zylafaun.Views
         /// with Ctrl, Shift or Alt held is for selecting and isolating, and plays nothing.</summary>
         private void RequestPhraseSoundAt(Point pos)
         {
-            var section = Keyboard.Modifiers == ModifierKeys.None && NotesAt(HitTestNodeOrLabel(pos), pos) is { } at && at.Along >= at.Notes.From
-                ? at.Notes.Section : null;
-            PhraseSoundRequested?.Invoke(this, new PhraseSoundEventArgs(section?.SoggettoPhrase, section?.Start ?? 0));
+            var notes = Keyboard.Modifiers == ModifierKeys.None && NotesAt(HitTestNodeOrLabel(pos), pos) is { } at && at.Along >= at.Notes.From
+                ? at.Notes : null;
+            PhraseSoundRequested?.Invoke(this, new PhraseSoundEventArgs(notes?.Phrase, notes?.Start ?? 0));
         }
 
         /// <summary>The notes on the face of <paramref name="hit"/>, the node under the pointer, and
@@ -149,19 +165,21 @@ namespace Zylafaun.Views
         /// D508 fourteenth amendment (2026-12-25, his "Hovering over the blue notes should open a
         /// little explanatory window that explains it"): the pointer has moved over
         /// <paramref name="hit"/>. From the first of the blue notes to the last, at any height on the
-        /// face, it is on them, and their help card is put beside them.
+        /// face, it is on them, and their help card is put beside them. Where a voice's phrase has two
+        /// statements of the soggetto, each has its own place.
         /// </summary>
         private void PointerAtSoggetto(DeepStructureNode? hit, Point pos)
         {
-            if (NotesAt(hit, pos) is not { } at || SoggettoPlace(at.Notes) is not { } place || at.Along < place.From || at.Along > place.To)
+            if (NotesAt(hit, pos) is not { } at
+                || SoggettoPlaces(at.Notes).Where(p => at.Along >= p.From && at.Along <= p.To).Take(1).ToList() is not [var place])
             {
                 PointerLeftSoggetto();
                 return;
             }
-            var (blue, other) = at.Notes.Section.NoVoiceEntersWithSoggetto
-                ? (soggettoNotesNoVoiceEntersWith, soggettoNotes) : (soggettoNotes, soggettoNotesNoVoiceEntersWith);
-            HelpCard.SetPointerIsOnDrawn(other, false);
-            if (HelpCard.GetPointerIsOnDrawn(blue)) return;
+            var blue = at.Notes.Section is not { } section ? soggettoNotesOfAVoice
+                : section.NoVoiceEntersWithSoggetto ? soggettoNotesNoVoiceEntersWith : soggettoNotes;
+            foreach (var other in BlueNotes)
+                if (!ReferenceEquals(other, blue)) HelpCard.SetPointerIsOnDrawn(other, false);
 
             var label = _labelVisualByNode[hit!];
             var plate = label.Geometry.Bounds;
@@ -170,30 +188,45 @@ namespace Zylafaun.Views
             var stands = Rect.Intersect(new Rect(viewport.RenderSize),
                 new Rect(InView(place.From, plate.Y), InView(place.To, plate.Y + plate.SizeY)));
             if (stands.IsEmpty) return;
-            blue.Margin = new Thickness(stands.X, stands.Y, 0, 0);
+            var margin = new Thickness(stands.X, stands.Y, 0, 0);
+            if (HelpCard.GetPointerIsOnDrawn(blue))
+            {
+                if (blue.Margin == margin) return;
+                HelpCard.SetPointerIsOnDrawn(blue, false);   // come straight from other blue notes
+            }
+            blue.Margin = margin;
             (blue.Width, blue.Height) = (stands.Width, stands.Height);
             HelpCard.SetPointerIsOnDrawn(blue, true);
         }
 
-        /// <summary>Where the blue notes begin and end along their label, from 0 to 1; null where there are none.</summary>
-        private static (double From, double To)? SoggettoPlace(NotesOnLabel notes)
+        /// <summary>Where the blue notes begin and end along their label, from 0 to 1: one place for
+        /// each run of them.</summary>
+        private static IEnumerable<(double From, double To)> SoggettoPlaces(NotesOnLabel notes)
         {
-            var phrase = notes.Section.SoggettoPhrase!;
-            var places = notes.NotePlaces.Skip(phrase.SoggettoFirstNote - 1).Take(phrase.SoggettoNoteCount).SelectMany(note => note).ToList();
             double all = notes.UnderNotes.Sum(canvas => canvas.Width);
-            return places.Count == 0 || all <= 0 ? null : (places.Min(p => p.Left) / all, places.Max(p => p.Right) / all);
+            for (int first = 0; first < notes.NotePlaces.Count; first++)
+            {
+                if (!notes.Phrase.IsOfTheSoggetto(first)) continue;
+                int next = first + 1;
+                while (next < notes.NotePlaces.Count && notes.Phrase.IsOfTheSoggetto(next)) next++;
+                var places = notes.NotePlaces.Skip(first).Take(next - first).SelectMany(note => note).ToList();
+                if (places.Count > 0 && all > 0) yield return (places.Min(p => p.Left) / all, places.Max(p => p.Right) / all);
+                first = next;
+            }
         }
+
+        /// <summary>The elements that carry the blue notes' help cards.</summary>
+        private Border[] BlueNotes => new[] { soggettoNotes, soggettoNotesNoVoiceEntersWith, soggettoNotesOfAVoice };
 
         private void PointerLeftSoggetto()
         {
-            HelpCard.SetPointerIsOnDrawn(soggettoNotes, false);
-            HelpCard.SetPointerIsOnDrawn(soggettoNotesNoVoiceEntersWith, false);
+            foreach (var blue in BlueNotes) HelpCard.SetPointerIsOnDrawn(blue, false);
         }
 
         /// <summary>A press on the blue notes takes their card away, as a press on a control does its card.</summary>
         private void SoggettoPressed()
         {
-            foreach (var blue in new[] { soggettoNotes, soggettoNotesNoVoiceEntersWith })
+            foreach (var blue in BlueNotes)
                 if (HelpCard.GetPointerIsOnDrawn(blue)) HelpCard.DrawnThingUsed(blue);
         }
 
@@ -209,19 +242,19 @@ namespace Zylafaun.Views
         }
 
         /// <summary>
-        /// Gives a section brought forward the label with its phrase. False where the node is not
-        /// one, or its phrase is not engraved yet: the caller makes the label with the name alone,
+        /// Gives a node brought forward the label with its phrase. False where the node has none,
+        /// or its phrase is not engraved yet: the caller makes the label with the name alone,
         /// and this one takes its place when the phrase is there.
         /// </summary>
         private bool TryAddLabelWithPhrase(DrawnShape shape, double frontFaceZ)
         {
             // Not during a glide: the tree is then drawn again at every step.
             var place = new Point3D(shape.Center.X, shape.Center.Y, frontFaceZ);
-            if (_isExpandingTree || shape.IsSphere || !IsBroughtForward(place) || SectionWithPhrase(shape.Node) is not { SoggettoPhrase: { } phrase } section) return false;
+            if (_isExpandingTree || shape.IsSphere || !IsBroughtForward(place) || PhraseOf(shape.Node) is not var (phrase, start, section)) return false;
 
             var (ux, uy) = UnitsPerPixelAt(place);
             double margin = shape.BoxHeight * (1 - PlateShareOfFace);
-            // A section wider than the view runs off both sides of it: the plate stays in the
+            // A node wider than the view runs off both sides of it: the plate stays in the
             // middle, as wide as the view shows whole.
             double plateWidth = Math.Min(DrawnWidth(shape) - margin, ux * viewport.ActualWidth * PlateShareOfFace);
             double plateHeight = shape.BoxHeight - margin;
@@ -268,7 +301,7 @@ namespace Zylafaun.Views
             }
             // The ground of a sounding note passes its ink by a little on each side.
             double beside = rowHeight * 0.02;
-            var notes = new NotesOnLabel(section, ground / (rows * rowWidth),
+            var notes = new NotesOnLabel(phrase, start, section, ground / (rows * rowWidth),
                 places.Select(note => note.Select(p => new WrittenNotePlace(left + p.Left * fit - beside, left + p.Right * fit + beside)).ToList()).ToList(), underNotes);
             MarkSoundingNoteOn(notes);
             var container = new Border
@@ -301,14 +334,9 @@ namespace Zylafaun.Views
 
         /// <summary>The phrase's picture for this room, or the one made for the room before while
         /// this one is being engraved; null where there is none yet.</summary>
-        private EngravedPhrase? PhrasePicture(DeepStructureNode node, SoggettoPhraseRecord phrase, int width, int height)
+        private EngravedPhrase? PhrasePicture(DeepStructureNode node, INotatedPhrase phrase, int width, int height)
         {
             if (width < 1 || height < 1) return null;
-            if (!ReferenceEquals(_phrasePicturesOf, _rootNode))
-            {
-                ForgetPhrasePictures();
-                _phrasePicturesOf = _rootNode;
-            }
             if (_phrasePictures.TryGetValue(phrase, out var before))
             {
                 if (before.Width == width && before.Height == height) return before.Picture;
@@ -336,10 +364,24 @@ namespace Zylafaun.Views
                 TraceLogger.LogInspectorEvent("Navigator", $"The phrase of {node.Name} could not be engraved for its face: {failure}");
             if (engraved is null || wanted.Outdated) return;
             wanted.Picture = engraved;
-            // The section may have gone since, or show no label.
+            MakeLabelAgain(node);
+        }
+
+        /// <summary>The node may have gone since, or show no label.</summary>
+        private void MakeLabelAgain(DeepStructureNode node)
+        {
             if (!_drawnNodes.TryGetValue(node, out var shape) || !_labelContainerByNode.ContainsKey(node)) return;
             RemoveLabelOf(node);
             AddLabelOf(shape);
+        }
+
+        /// <summary>To be called when the tree may be another one: its phrases are not kept for the next.</summary>
+        private void ForgetPhrasesOfAnotherTree()
+        {
+            if (ReferenceEquals(_phrasePicturesOf, _rootNode)) return;
+            ForgetPhrasePictures();
+            ForgetVoicePhrases();
+            _phrasePicturesOf = _rootNode;
         }
 
         private void ForgetPhrasePictures()

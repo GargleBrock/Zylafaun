@@ -741,20 +741,23 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 // highest note. The draws are of the place. Where neither fits, as before.
                 int? risingTone = null;
                 bool topVoiceCompletes = false;
-                if (!cantusSounds && onItsHighestNoteShare < 1.0 && topCompleting is null
-                    && cantizansSlot == topSlot && freeSlots[topSlot].Above
-                    && freeSlots[topSlot].Window.Highest is var topsHighest
-                    && (RisingVoiceClose(freeSlots[topSlot], t) is int own ? ownRange ? own : -1 : t + 12) == topsHighest
-                    && LineEndingClosePlanner.Roll(seed, p, 0, 0x206) >= onItsHighestNoteShare)
+                // Ruling C207: and wherever the goal stands above the height planned for the
+                // top voice in this phrase.
+                int topsHighest = freeSlots[topSlot].Window.Highest, topsHeight = freeSlots[topSlot].HighestIn(p);
+                int topsGoal = RisingVoiceClose(freeSlots[topSlot], t) is int own ? ownRange ? own : -1 : t + 12;
+                if (!cantusSounds && topCompleting is null
+                    && cantizansSlot == topSlot && freeSlots[topSlot].Above && topsGoal <= topsHighest
+                    && (topsGoal > topsHeight || (onItsHighestNoteShare < 1.0 && topsGoal == topsHighest
+                        && LineEndingClosePlanner.Roll(seed, p, 0, 0x206) >= onItsHighestNoteShare)))
                 {
-                    bool holdsTheLower = topsHighest - 14 >= freeSlots[topSlot].Window.Lowest;
+                    bool holdsTheLower = topsGoal - 14 >= freeSlots[topSlot].Window.Lowest;
                     if (holdsTheLower && LineEndingClosePlanner.Roll(seed, p, 1, 0x206) < style.TopVoiceRisesToTheLowerOctaveShare)
-                        risingTone = topsHighest - 12;
+                        risingTone = topsGoal - 12;
                     else
                         foreach (int s in byCenter)
                         {
                             if (s == topSlot || s == bottomSlot || s == thirdSlot || !freeSlots[s].Above) continue;
-                            for (int tone = Math.Min(freeSlots[s].Window.Highest, topsHighest - 1); tone >= freeSlots[s].Window.Lowest + 2; tone--)
+                            for (int tone = Math.Min(freeSlots[s].Window.Highest, topsGoal - 1); tone >= freeSlots[s].Window.Lowest + 2; tone--)
                                 if (((tone - t) % 12 + 12) % 12 == 0) { risingTone = tone; break; }
                             if (risingTone is null) continue;
                             cantizansSlot = s;
@@ -762,7 +765,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                             closesTaken.Add(risingTone.Value);
                             break;
                         }
-                    if (risingTone is null && holdsTheLower) risingTone = topsHighest - 12;
+                    if (risingTone is null && holdsTheLower) risingTone = topsGoal - 12;
                     ProbeTopVoiceYields?.Invoke(risingTone is null ? "no other voice" : topVoiceCompletes ? "an inner voice rises" : "an octave lower");
                 }
                 // C200 first amendment (Lassus's; 0 as shipped): where the lowest voice
@@ -857,7 +860,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                                     thirdApproachAt: thirdApproach is not null ? penult : -1,
                                     thirdApproach: thirdApproach, approachDraw: bassWayDraw,
                                     finalIsTaken: innerStep is not null, thirdFirst: thirdBesideIt,
-                                    topVoiceBelow: topVoiceCompletes && slot == topSlot ? spec.Window.Highest : null);
+                                    topVoiceBelow: topVoiceCompletes && slot == topSlot ? Math.Min(topsHighest, topsHeight + 1) : null);
                     if (plan is not null)
                     {
                         if (pieceEndRule && p == phraseCount - 1 && plan.Role == CadenceRole.Altizans

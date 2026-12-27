@@ -28,8 +28,9 @@ namespace Zylafaun.Services.Notation
     /// surface of the node when it is brought forward"): a phrase of the Cantus as one line of
     /// staff notation, a picture with nothing round the ink. The notes stand in bars of four
     /// crotchets, where they stand in the Cantus; the first bar and the last hold the phrase's
-    /// own notes only. The mode's letter stands after the clef as it does in the Notation tab,
-    /// and the soggetto's notes are blue.
+    /// own notes only. A voice's phrase (fifteenth amendment) stands in the score's own measures.
+    /// The mode's letter stands after the clef as it does in the Notation tab, and the soggetto's
+    /// notes are blue.
     /// <para>Runs on the calling thread and touches no window: the caller chooses a thread that
     /// may wait.</para>
     /// </summary>
@@ -58,7 +59,7 @@ namespace Zylafaun.Services.Notation
         /// The phrase as large as it can stand in <paramref name="pixelWidth"/> by
         /// <paramref name="pixelHeight"/>; null where it has no notes or cannot be engraved.
         /// </summary>
-        public static EngravedPhrase? Engrave(SoggettoPhraseRecord phrase, PieceModeRecord? mode, int pixelWidth, int pixelHeight)
+        public static EngravedPhrase? Engrave(INotatedPhrase phrase, PieceModeRecord? mode, int pixelWidth, int pixelHeight)
         {
             if (phrase is null) throw new ArgumentNullException(nameof(phrase));
             if (phrase.Notes.Count == 0 || pixelWidth < 1 || pixelHeight < 1) return null;
@@ -66,7 +67,7 @@ namespace Zylafaun.Services.Notation
             lock (OneAtATime) return EngraveAlone(phrase, mode, pixelWidth, pixelHeight);
         }
 
-        private static EngravedPhrase? EngraveAlone(SoggettoPhraseRecord phrase, PieceModeRecord? mode, int pixelWidth, int pixelHeight)
+        private static EngravedPhrase? EngraveAlone(INotatedPhrase phrase, PieceModeRecord? mode, int pixelWidth, int pixelHeight)
         {
             Inked? tried = null;
             Inked? Rendered(double scale, double s)
@@ -94,20 +95,20 @@ namespace Zylafaun.Services.Notation
 
         /// <summary>The phrase as bars of notes and rests, the soggetto's notes coloured; and the
         /// written parts of each of the phrase's notes.</summary>
-        internal static (AtScore Score, List<List<AtNote>> Notes) Build(SoggettoPhraseRecord phrase, PieceModeRecord? mode)
+        internal static (AtScore Score, List<List<AtNote>> Notes) Build(INotatedPhrase phrase, PieceModeRecord? mode)
         {
             var (measures, written) = Bars(phrase);
             var letters = LettersOf(mode);
             var map = new NotationBuildMap();
             var score = CompositionToAlphaTab.Build(measures, new[] { 0 }, map: map, lettersForBar: letters is null ? null : (_, _) => letters);
             var blue = new AtColor(SoggettoColor.R, SoggettoColor.G, SoggettoColor.B, 255);
-            NotationNoteColoring.Apply(map, written.Skip(phrase.SoggettoFirstNote - 1).Take(phrase.SoggettoNoteCount).SelectMany(n => n).ToDictionary(n => n, _ => blue));
+            NotationNoteColoring.Apply(map, written.Where((_, i) => phrase.IsOfTheSoggetto(i)).SelectMany(n => n).ToDictionary(n => n, _ => blue));
 
             // The engraver ends its last bar with the heavy line that ends a piece; the phrase is
             // not the Cantus's end. It takes an ordinary bar line, or none where it ends inside a bar.
             var last = phrase.Notes[^1];
             score.Tracks[0].Staves[0].Bars[^1].BarLineRight =
-                (last.Start + last.Length) % ChrononTime.CHRONONS_PER_WHOLE_NOTE == 0
+                last.Start + last.Length == measures[^1].EndTime
                     ? AlphaTab.Model.BarLineStyle.Regular : AlphaTab.Model.BarLineStyle.None;
             return (score, written.Select(parts => parts.SelectMany(map.NotesFor).ToList()).ToList());
         }
@@ -118,38 +119,41 @@ namespace Zylafaun.Services.Notation
         /// before the first note or after the last. With them, each note's written parts, in the
         /// phrase's order.
         /// </summary>
-        internal static (List<Measure> Measures, List<List<ZyNote>> Written) Bars(SoggettoPhraseRecord phrase)
+        internal static (List<Measure> Measures, List<List<ZyNote>> Written) Bars(INotatedPhrase phrase)
         {
-            ulong bar = ChrononTime.CHRONONS_PER_WHOLE_NOTE;
-            ulong first = phrase.Notes[0].Start / bar * bar;
-            ulong end = phrase.Notes.Max(n => n.Start + Math.Max(1UL, n.Length));
+            var notes = phrase.Notes;
+            ulong end = notes.Max(n => n.Start + Math.Max(1UL, n.Length));
             var measures = new List<Measure>();
-            for (ulong at = first; at < end; at += bar)
+            void AddMeasure(ulong start, ulong length, int beats, int unit)
             {
-                var measure = new Measure(measures.Count + 1, 1) { StartTime = at };
+                var measure = new Measure(measures.Count + 1, 1, beats, unit) { StartTime = start, Duration = length };
                 measure.SetChannelBar(0, new ChannelBar_Voice(0, measures.Count + 1));
                 measures.Add(measure);
             }
+            foreach (var (start, length, time) in phrase.Measures ?? Array.Empty<(ulong, ulong, TimeSignature)>())
+                AddMeasure(start, length, time.BeatsPerMeasure, time.BeatUnit);
+            ulong whole = ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+            for (ulong at = measures.Count > 0 ? measures[^1].EndTime : notes[0].Start / whole * whole; at < end; at += whole)
+                AddMeasure(at, whole, 4, 4);
 
             // Calls write(start in its bar, length, first piece, last piece) for each written value.
             void Pieces(ulong from, ulong to, Func<ulong, ulong, bool, bool, ChannelEvent> write)
             {
                 for (ulong at = from; at < to;)
                 {
-                    int index = (int)((at - first) / bar);
-                    ulong inBar = (at - first) % bar;
-                    foreach (ulong piece in StreamPush.GlyphPieces(inBar, Math.Min(to - at, bar - inBar)))
+                    var measure = measures.Last(m => m.StartTime <= at);
+                    foreach (ulong piece in StreamPush.GlyphPieces(at - measure.StartTime, Math.Min(to, measure.EndTime) - at))
                     {
-                        var made = write((at - first) % bar, piece, at == from, at + piece == to);
-                        ((ChannelBar_Voice)measures[index].GetChannelBar(0)!).AddEventDirect(made);
+                        var made = write(at - measure.StartTime, piece, at == from, at + piece == to);
+                        ((ChannelBar_Voice)measure.GetChannelBar(0)!).AddEventDirect(made);
                         at += piece;
                     }
                 }
             }
 
             var written = new List<List<ZyNote>>();
-            ulong reached = phrase.Notes[0].Start;
-            foreach (var note in phrase.Notes)
+            ulong reached = notes[0].Start;
+            foreach (var note in notes)
             {
                 var parts = new List<ZyNote>();
                 written.Add(parts);

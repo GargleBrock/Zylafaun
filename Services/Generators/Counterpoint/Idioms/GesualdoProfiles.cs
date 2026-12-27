@@ -34,11 +34,22 @@ namespace Zylafaun.Services.Generators.Counterpoint
     {
         public static MelodicProfile Melodic { get; } = LassusProfiles.Melodic with
         {
-            PeakPositionShares = LassusProfiles.Melodic.PeakPositionShares.ToArray(),
+            // C207 first amendment (2026-12-26): his high points, measured in the 107 madrigals
+            // (1,358 phrases). The high point of a phrase, by tenths of its time: its first note in 33%.
+            PeakPositionShares = new[] { 37.7, 11.5, 7.4, 8.4, 7.7, 8.5, 5.2, 5.8, 2.4, 5.3 },
             HighestPhraseFirstShares = LassusProfiles.Melodic.HighestPhraseFirstShares.ToArray(),
             HighestPhraseLastShares = LassusProfiles.Melodic.HighestPhraseLastShares.ToArray(),
-            // Ruling C206 is built for Palestrina and Lassus; not measured in his madrigals.
-            TopCeilingRetouchPrice = 0,
+            OtherPhrasesStepsBelowTheHighestShares = new[] { 45.1, 25.6, 14.9, 9.4, 3.6, 1.4 },
+            // One phrase alone reaches the highest note in 23% of the madrigals, two in 16, three in 14,
+            // four or more in 43; early and late no oftener than chance gives.
+            TopVoiceCeilingOnceShare = 0.23,
+            HighestNoteInMorePhrasesShares = new[] { 15.9, 14, 9.3, 9.3, 6.5, 5.6, 12.1 },
+            // He leaves it by leap at 22% of its strikes: no price on it. And a phrase of his begins
+            // on its high point in 33% of them.
+            HighestNoteLeftByLeapPrice = 0,
+            PhraseBeginsOnItsHighPointShare = 0.33,
+            // He strikes it a median 4 times in a madrigal; the program 8 times before, 5 here.
+            TopCeilingRetouchPrice = 100,
         };
         public static RhythmProfile Rhythm { get; } = LassusProfiles.Rhythm with { };
         public static CadenceProfile Cadence { get; } = LassusProfiles.Cadence with

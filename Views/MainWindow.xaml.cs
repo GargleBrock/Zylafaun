@@ -220,10 +220,12 @@ namespace Zylafaun.Views
             deepStructureControl.NavigateToTimelineRequested += DeepStructureControl_NavigateToTimelineRequested;
             deepStructureControl.PhraseSoundRequested += (_, e) =>
             {
-                if (e.Phrase is { } phrase) pianoRollView.PlayOrStopPhrase(phrase, e.SectionStart);
+                if (e.Phrase is { } phrase) pianoRollView.PlayOrStopPhrase(phrase, e.Start);
                 else pianoRollView.StopPhrase();
             };
             pianoRollView.PhraseNoteSounding += deepStructureControl.MarkSoundingNote;
+            // D508 fifteenth amendment: the voices' notes are those of the score the tree belongs to.
+            deepStructureControl.ScoreOfTree = root => ScoreWithTree(pianoRollView.DataContext, root);
             _wordStalenessTracker.StaleWordsChanged += (_, _) => UpdateStaleWordStatus();
 
             // Tint the OS title bar to a medium gray (Win11 22H2+; no-op on older OS).

@@ -50,18 +50,29 @@ has no phrase there. If the Cantus sounds, its staff has phrases there too.
 3. **Double-click a section.** Its face shows, in notation, the phrase of the Cantus its
    [soggetto](glossary:soggetto) was taken from. The notes of the soggetto are blue. Where
    the soggetto runs on into the next phrase, both phrases are shown.
-4. **Rest the pointer on the blue notes** to read what they are.
-5. **Click the notes** on its face to hear that phrase. Click them again, or click anywhere
+4. **Double-click a phrase of a voice.** Its face shows, in notation, the notes that voice has
+   there in your score. The notes of the soggetto are blue. That voice's other phrases show
+   theirs as you move the view to them.
+5. **Rest the pointer on the blue notes** to read what they are.
+6. **Click the notes** on a face to hear that phrase. Click them again, or click anywhere
    else in the Navigator, to stop it. The ground behind the note that is sounding is teal.
-6. **Click empty space** to go back to the whole tree.
+7. **Click empty space** to go back to the whole tree.
 
-The phrase is played in the note values shown, at the piece's tempo where the section begins.
-It sounds with the voice of the piece whose notes lie nearest to it in pitch, on the sound
-outputs the piece is played on. If the piece is playing, it stops. While you are recording
-from a MIDI keyboard, the phrase is not played.
+The phrase is played in the note values shown, on the sound outputs the piece is played on. A
+voice's phrase sounds with that voice, at the piece's tempo where the phrase begins. A phrase
+of the Cantus sounds with the voice whose notes lie nearest to it in pitch, at the tempo where
+the section begins. If the piece is playing, it stops. While you are recording from a MIDI
+keyboard, the phrase is not played.
+
+A voice can state the soggetto more than once in a phrase, and a statement can begin in one
+phrase and end in the next. A note that was not written at its planned pitch is black, and so
+is every note of a voice that is free, or whose entry was given up. If you change the notes in
+your score, the phrase shows them as they are now.
 
 A phrase of the Cantus ends at a rest of a crotchet or longer. A piece composed before 25
-December 2026 has no phrases recorded, and its sections show their names only.
+December 2026 has no phrases recorded, and its sections show their names only; the phrases of
+its voices show their notes. If such a piece was made by applying an agent to a passage that
+begins after the first bar, the voices' phrases show their names only.
 
 A staff that already stood in your score, and that the agent worked around, has a node of
 its own on the root beside the Cantus, since it was not made from the Cantus.
@@ -161,11 +172,12 @@ the root it stands, and the number of branches that grow from it. On a composed 
   most preferred.
 - A **section** of the Cantus shows which phrase of the Cantus its soggetto comes from,
   which of that phrase's notes the soggetto is, and the tone the section closes on.
-- A **phrase** of a voice shows which section it was made from, whether the voice was to
-  enter with the soggetto there, and its part in the close. Where the entry was given up,
-  or some of its planned notes are not at their planned pitch, the line says so; where not
-  all of the close's planned notes were written at their planned pitch, its line says how
-  many were.
+- A **phrase** of a voice shows which section it was made from, where the voice enters with
+  the soggetto, and its part in the close. A voice that began the soggetto in its phrase
+  before goes on with it here, and the line names that phrase. A phrase with none of the
+  soggetto in its notes is free. Where a planned entry was given up, or some of its planned
+  notes are not at their planned pitch, the line says so; where not all of the close's
+  planned notes were written at their planned pitch, its line says how many were.
 
 None of this changes anything.
 

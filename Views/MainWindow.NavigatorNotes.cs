@@ -17,6 +17,11 @@ namespace Zylafaun.Views
     /// </summary>
     public partial class MainWindow
     {
+        /// <summary>D508 fifteenth amendment: the score being worked on, the one the Piano Roll holds,
+        /// where <paramref name="root"/> is the root of its own tree; else null.</summary>
+        internal static Composition? ScoreWithTree(object? pianoRollContext, DeepStructureNode root) =>
+            (pianoRollContext as PianoRollViewModel)?.Composition is { } score && ReferenceEquals(score.GenerativeTree, root) ? score : null;
+
         /// <summary>
         /// Finds in the score being worked on — the one the Piano Roll holds — the note the
         /// tree leaf <paramref name="leaf"/> stands for

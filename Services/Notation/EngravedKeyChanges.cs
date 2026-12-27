@@ -85,8 +85,8 @@ namespace Zylafaun.Services.Notation
             /// <summary>Where in the measure it stands, in chronons from the measure's start.</summary>
             public ulong Offset { get; }
 
-            /// <summary>The room the signature takes, and the room left of it, in the layout's
-            /// units; 0 until it has been laid out, and where it draws nothing.</summary>
+            /// <summary>The room the signature takes, and the room left of it, in the units of
+            /// the bounds tables; 0 until it has been laid out, and where it draws nothing.</summary>
             public double Width { get; internal set; }
             public double Lead { get; internal set; }
 
@@ -235,10 +235,11 @@ namespace Zylafaun.Services.Notation
 
                 var add = preNotes.GetType().GetMethod("AddNormal", Any);
                 if (add == null) return;
-                change.Lead = LeadStaffSpaces * space;
-                change.Width = Width(signature);
+                double size = EngravedModeLetters.SizeOf(barRenderer), lead = LeadStaffSpaces * space;
+                change.Lead = lead * size;
+                change.Width = Width(signature) * size;
                 change.Glyph = signature;
-                add.Invoke(preNotes, new[] { Spacing(change.Lead) });
+                add.Invoke(preNotes, new[] { Spacing(lead) });
                 add.Invoke(preNotes, new[] { signature });
                 add.Invoke(preNotes, new[] { Spacing(TrailStaffSpaces * space) });
             }

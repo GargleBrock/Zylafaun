@@ -27,9 +27,20 @@ namespace Zylafaun.Services.Generators.Counterpoint
     {
         public static MelodicProfile Melodic { get; } = PalestrinaCorpusProfiles.Melodic with
         {
-            PeakPositionShares = PalestrinaCorpusProfiles.Melodic.PeakPositionShares.ToArray(),
+            // C207 first amendment (2026-12-26): his high points, measured in 48 of his four-voice
+            // pieces of four phrases or more (25 Mass movements, 23 others; 527 phrases).
+            // The high point of a phrase, by tenths of its time.
+            PeakPositionShares = new[] { 28.7, 10.6, 8.6, 11.0, 10.8, 7.9, 7.2, 5.1, 4.0, 6.1 },
             HighestPhraseFirstShares = PalestrinaCorpusProfiles.Melodic.HighestPhraseFirstShares.ToArray(),
             HighestPhraseLastShares = PalestrinaCorpusProfiles.Melodic.HighestPhraseLastShares.ToArray(),
+            OtherPhrasesStepsBelowTheHighestShares = new[] { 36.2, 23.8, 22.0, 11.7, 5.8, 0.5 },
+            // One phrase alone reaches the highest note in 42% of the pieces, two in 19, three in 17,
+            // four or more in 23; early and late in the piece no oftener than chance gives.
+            TopVoiceCeilingOnceShare = 0.42,
+            HighestNoteInMorePhrasesShares = new[] { 19.0, 17, 2, 8, 4, 6, 2 },
+            HighestNoteEarlyAndLate = false,
+            // His phrases begin on their high point in 21% of them (Palestrina 22, Gesualdo 33).
+            PhraseBeginsOnItsHighPointShare = 0.21,
             // Ruling C206 (2026-12-26): his top voice strikes its highest note a median 3 times
             // in his 30 movements, once only in 27%; the program's 7 times and 4% before, 3 and
             // 17% at 50, 3 and 26% here.

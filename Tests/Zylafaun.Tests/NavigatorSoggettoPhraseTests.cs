@@ -38,7 +38,7 @@ public class NavigatorSoggettoPhraseTests
             {
                 DoubleClick(navigator, section);
                 PumpUntil(() => navigator.PhraseShownOn(section) is not null, $"{section.Name} shows no phrase");
-                // Only sections show one, and the neighbours theirs as near as they stand.
+                // Only sections show one where there is no score, and the neighbours theirs as near as they stand.
                 Assert.All(navigator.RenderedBoxes().Select(b => b.Node).Where(n => !sections.Contains(n)),
                     n => Assert.Null(navigator.PhraseShownOn(n)));
                 WritePictureWhenAsked(navigator, "phrase on " + section.Name);
@@ -143,8 +143,8 @@ public class NavigatorSoggettoPhraseTests
         WithNavigator(root, navigator =>
         {
             navigator.Focusable = false;   // a press would give this window the keyboard
-            var asked = new List<(SoggettoPhraseRecord? Phrase, ulong Start)>();
-            navigator.PhraseSoundRequested += (_, e) => asked.Add((e.Phrase, e.SectionStart));
+            var asked = new List<(INotatedPhrase? Phrase, ulong Start)>();
+            navigator.PhraseSoundRequested += (_, e) => asked.Add((e.Phrase, e.Start));
             var mouse = new SyntheticMouse(navigator);
             void Click(Point place, int afterMilliseconds = 2000)
             {
@@ -160,7 +160,7 @@ public class NavigatorSoggettoPhraseTests
             var toView = navigator.modelContainer.TransformToAncestor(navigator.viewport);
             var box = navigator.RenderedBoxes().Single(b => ReferenceEquals(b.Node, section)).Bounds;
             Click(toView.Transform(new Point3D(box.X + box.SizeX / 2, box.Y + box.SizeY / 2, box.Z + box.SizeZ)));
-            Assert.Equal(new[] { ((SoggettoPhraseRecord?)null, 0UL) }, asked);
+            Assert.Equal(new[] { ((INotatedPhrase?)null, 0UL) }, asked);
 
             DoubleClick(navigator, section);
             PumpUntil(() => navigator.PhraseShownOn(section) is not null, "no phrase");
@@ -173,7 +173,7 @@ public class NavigatorSoggettoPhraseTests
             {
                 asked.Clear();
                 Click(On(along));
-                Assert.Equal((record.SoggettoPhrase, record.Start), Assert.Single(asked));
+                Assert.Equal(((INotatedPhrase?)record.SoggettoPhrase, record.Start), Assert.Single(asked));
                 Assert.NotNull(navigator.PhraseShownOn(section));
             }
             asked.Clear();
@@ -184,7 +184,7 @@ public class NavigatorSoggettoPhraseTests
             asked.Clear();
             Click(On(0.5));
             Click(On(0.5), afterMilliseconds: 120);
-            Assert.Equal((record.SoggettoPhrase, record.Start), Assert.Single(asked));
+            Assert.Equal(((INotatedPhrase?)record.SoggettoPhrase, record.Start), Assert.Single(asked));
             Settle(navigator);
 
             asked.Clear();
@@ -322,7 +322,7 @@ public class NavigatorSoggettoPhraseTests
             Assert.Null(HelpCard.Hovering);
 
             // A press, which plays the phrase, takes the card away; it does not open again under it.
-            var asked = new List<SoggettoPhraseRecord?>();
+            var asked = new List<INotatedPhrase?>();
             navigator.PhraseSoundRequested += (_, e) => asked.Add(e.Phrase);
             PointAt((from + to) / 2);
             PumpUntil(() => HelpCard.Hovering is not null, "no card");
@@ -334,6 +334,171 @@ public class NavigatorSoggettoPhraseTests
             Wait(HelpCard.ShowDelayMilliseconds + 150);
             Assert.Null(HelpCard.Hovering);
         }, ownPlace: true);
+    }
+
+    /// <summary>
+    /// D508 fifteenth amendment (2026-12-26, his "yes, show the voices' phrases in notation too"): a
+    /// voice's phrase brought forward shows its own notes; so do that voice's other phrases as near
+    /// as they stand, and the other voices, which turn faint, do not.
+    /// </summary>
+    [Fact]
+    public void A_voices_phrase_brought_forward_shows_its_own_notes()
+    {
+        var (root, score) = VoicePhraseNotesTests.Piece();
+        WithNavigator(root, navigator =>
+        {
+            Settle(navigator);
+            AssertNoPhrase(navigator, "the whole tree in view");
+            foreach (string name in new[] { "Alto 1", "Soprano 2", "Alto 2" })
+            {
+                var phrase = VoicePhraseNotesTests.Phrase(root, name);
+                DoubleClick(navigator, phrase);
+                PumpUntil(() => navigator.PhraseShownOn(phrase) is not null, $"{name} shows no notes");
+                Settle(navigator);
+                Assert.All(navigator.RenderedBoxes().Select(b => b.Node).Where(n => n.BranchIndex != phrase.BranchIndex),
+                    n => Assert.Null(navigator.PhraseShownOn(n)));
+                WritePictureWhenAsked(navigator, "voice, " + name);
+            }
+        }, score: score);
+    }
+
+    /// <summary>A tree the score being worked on does not belong to has no notes to show.</summary>
+    [Fact]
+    public void Without_its_score_a_voices_phrase_shows_its_name()
+    {
+        var (root, _) = VoicePhraseNotesTests.Piece();
+        WithNavigator(root, navigator =>
+        {
+            DoubleClick(navigator, VoicePhraseNotesTests.Phrase(root, "Alto 1"));
+            Settle(navigator);
+            AssertNoPhrase(navigator, "no score");
+        });
+    }
+
+    /// <summary>An edit of the score shows on the face, the notes before standing there until the
+    /// new ones are engraved; a phrase whose notes are all gone shows its name.</summary>
+    [Fact]
+    public void A_voices_phrase_follows_the_score()
+    {
+        var (root, score) = VoicePhraseNotesTests.Piece();
+        WithNavigator(root, navigator =>
+        {
+            var alto = VoicePhraseNotesTests.Phrase(root, "Alto 1");
+            DoubleClick(navigator, alto);
+            PumpUntil(() => navigator.PhraseShownOn(alto) is not null, "no notes");
+            Settle(navigator);
+            var before = navigator.PhraseShownOn(alto);
+            var notes = score.Measures.SelectMany(m => m.GetAllEvents()).OfType<ZyNote>()
+                .Where(n => VoiceBranchNames.StaffName(score, n.Channel) == "Alto").ToList();
+
+            // A change that is not one of notes leaves the picture; one of a note's pitch does not.
+            notes[0].Velocity = 33;
+            Settle(navigator);
+            Assert.Same(before, navigator.PhraseShownOn(alto));
+            notes[0].MidiNoteNum -= 3;
+            PumpUntil(() =>
+            {
+                Assert.NotNull(navigator.PhraseShownOn(alto));
+                return !ReferenceEquals(before, navigator.PhraseShownOn(alto));
+            }, "the edit does not show");
+            WritePictureWhenAsked(navigator, "voice, edited");
+
+            foreach (var note in notes) ((ChannelBar_Voice)note.OwningBar!).RemoveEvent(note);
+            PumpUntil(() => navigator.PhraseShownOn(alto) is null, "notes no longer in the score are shown");
+        }, score: score);
+    }
+
+    /// <summary>A click on the notes asks for the voice's own phrase, on its own staff, from its first
+    /// note's place; the note that sounds is marked; and each statement of the soggetto has the help
+    /// card beside it, the free note between two statements none.</summary>
+    [Fact]
+    public void A_voices_phrase_is_played_marked_and_explained_as_a_sections_is()
+    {
+        var (root, score) = VoicePhraseNotesTests.Piece();
+        WithNavigator(root, navigator =>
+        {
+            navigator.Focusable = false;   // a press would give this window the keyboard
+            HelpCard.CardPlaceInTests = new Point(-4000, -4000);
+            var alto = VoicePhraseNotesTests.Phrase(root, "Alto 2");
+            DoubleClick(navigator, alto);
+            PumpUntil(() => navigator.PhraseShownOn(alto) is not null, "no notes");
+            Settle(navigator);
+
+            var asked = new List<(INotatedPhrase? Phrase, ulong Start)>();
+            navigator.PhraseSoundRequested += (_, e) => asked.Add((e.Phrase, e.Start));
+            var mouse = new SyntheticMouse(navigator);
+            var (left, right) = navigator.LabelPlateOnScreen(alto);
+            void PointAt(double along)
+            {
+                var place = new Point(left + (right - left) * along, navigator.viewport.ActualHeight / 2);
+                navigator.PointerPlaceInTests = place;
+                mouse.MoveTo(navigator.viewport, place);
+                Pump();
+            }
+            PointAt(0.5);
+            mouse.Click(2000);
+            Pump();
+            var (played, start) = Assert.Single(asked);
+            var phrase = Assert.IsType<VoicePhraseNotation>(played);
+            Assert.Equal(("Alto 2", phrase.Notes[0].Start), (phrase.Title, start));
+            Assert.Equal(new[] { 0, 1, 2, 4, 5 }, phrase.SoggettoNotes.Order());
+            PointAt(0.6);
+            mouse.Click(2000);
+            Pump();
+            Assert.Same(phrase, asked[1].Phrase);   // the same object, so that the second click ends it
+
+            (double Left, double Right) Place(int note)
+            {
+                navigator.MarkSoundingNote((phrase, note));
+                var marks = navigator.MarkedOn(alto);
+                Assert.NotEmpty(marks);
+                return (marks[0].Left, marks[^1].Right);
+            }
+            var places = Enumerable.Range(0, phrase.Notes.Count).Select(Place).ToList();
+            navigator.MarkSoundingNote(null);
+            Assert.All(places.Zip(places.Skip(1)), p => Assert.True(p.Second.Left > p.First.Left));
+
+            var blue = navigator.soggettoNotesOfAVoice;
+            Assert.True(HelpCard.IsEditable(blue));
+            foreach (int note in new[] { 1, 4 })
+            {
+                PointAt((places[note].Left + places[note].Right) / 2);
+                PumpUntil(() => HelpCard.Hovering is not null, $"no card on note {note + 1}");
+                var (card, of) = HelpCard.Hovering!.Value;
+                Assert.Same(blue, of);
+                Assert.Equal("Soggetto", card.TitleText.Text);
+                Assert.Equal(left + (right - left) * places[note == 1 ? 0 : 4].Left, of.TranslatePoint(new Point(0, 0), navigator.viewport).X, 0.6);
+                WritePictureWhenAsked((FrameworkElement)card.Content, "card of a voice's blue notes");
+                PointAt((places[3].Left + places[3].Right) / 2);
+                Assert.False(HelpCard.GetPointerIsOnDrawn(blue));
+                PumpUntil(() => HelpCard.Hovering is null, "the card stayed");
+            }
+            // Straight from one statement to the other, the card goes with the pointer.
+            PointAt((places[1].Left + places[1].Right) / 2);
+            PointAt((places[4].Left + places[4].Right) / 2);
+            Assert.True(HelpCard.GetPointerIsOnDrawn(blue));
+            Assert.Equal(left + (right - left) * places[4].Left, blue.TranslatePoint(new Point(0, 0), navigator.viewport).X, 0.6);
+        }, ownPlace: true, score: score);
+    }
+
+    // Not a check: with ZZ_NAVIGATOR_FILE set to a piece, writes what the Navigator shows of it.
+    [Fact]
+    public void Pictures_of_a_piece_when_asked()
+    {
+        if (Environment.GetEnvironmentVariable("ZZ_NAVIGATOR_FILE") is not { Length: > 0 } file) return;
+        var score = Zylafaun.Services.Serialization.CompositionFileService.Load(file).Composition;
+        var root = score.GenerativeTree!;
+        WithNavigator(root, navigator =>
+        {
+            foreach (string name in Environment.GetEnvironmentVariable("ZZ_NAVIGATOR_NODES")!.Split(','))
+            {
+                var node = root.SelfAndDescendants().First(n => n.Name == name);
+                DoubleClick(navigator, node);
+                PumpUntil(() => navigator.PhraseShownOn(node) is not null, $"{name} shows no notes");
+                Settle(navigator);
+                WritePictureWhenAsked(navigator, "of the piece, " + name);
+            }
+        }, width: 1700, score: score);
     }
 
     /// <summary>A piece from before the phrases were recorded shows the names alone.</summary>
@@ -362,6 +527,24 @@ public class NavigatorSoggettoPhraseTests
         arrival.GetAwaiter().GetResult();
     }
 
+    /// <summary>D508 sixteenth amendment: the Contents of a voice's phrase, in the node's menu, are
+    /// read from the score as it stands when the menu opens.</summary>
+    [Fact]
+    public void The_contents_of_a_voices_phrase_follow_the_score()
+    {
+        var (root, score) = VoicePhraseNotesTests.Piece();
+        score.GenerativeTree = root;
+        var phrase = VoicePhraseNotesTests.Phrase(root, "Alto 1");
+        phrase.PhraseRecord = new VoicePhraseRecord { Section = 1 };
+        WithNavigator(root, navigator =>
+        {
+            string Said() => string.Join("|", navigator.BuildContentsSubmenu(phrase)!.Items.OfType<MenuItem>().Select(i => (string)i.Header));
+            Assert.Contains("Enters with the soggetto at bar 2", Said());
+            foreach (var note in score.Measures.SelectMany(m => m.GetAllEvents()).OfType<ZyNote>()) note.Role = NoteRoleRecord.Untagged;
+            Assert.Contains("Free in this phrase", Said());
+        }, score: score);
+    }
+
     /// <summary>Long enough for the drawing that follows a camera's rest, and for an engraving.</summary>
     private static void Settle(DeepStructureControl navigator)
     {
@@ -369,7 +552,7 @@ public class NavigatorSoggettoPhraseTests
         while (DateTime.UtcNow < end) { Pump(); Thread.Sleep(5); }
     }
 
-    private static void WithNavigator(DeepStructureNode root, Action<DeepStructureControl> check, double width = 1100, bool ownPlace = false)
+    private static void WithNavigator(DeepStructureNode root, Action<DeepStructureControl> check, double width = 1100, bool ownPlace = false, Composition? score = null)
     {
         Exception? error = null;
         var t = new Thread(() =>
@@ -389,6 +572,7 @@ public class NavigatorSoggettoPhraseTests
                 try
                 {
                     Pump();
+                    navigator.ScoreOfTree = shown => ReferenceEquals(shown, score?.GenerativeTree) ? score : null;
                     navigator.TreeRoot = new CompositionFormTreeRoot("A piece", root);
                     Pump();
                     check(navigator);

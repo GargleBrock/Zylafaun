@@ -4861,11 +4861,12 @@ namespace Zylafaun.Views
         /// records (<see cref="Services.Composing.TreeNodeContents"/>) — as the entries of
         /// the "Contents" submenu, one line each. The entries do nothing when clicked; a
         /// blank line of the text becomes a separator. No box opens.
+        /// D508 sixteenth amendment: a voice's phrase is described by the notes it has in the score.
         /// </summary>
-        private MenuItem? BuildContentsSubmenu(DeepStructureNode node)
+        internal MenuItem? BuildContentsSubmenu(DeepStructureNode node)
         {
             if (_rootNode is null) return null;
-            string text = Services.Composing.TreeNodeContents.Describe(_rootNode, node, _composition);
+            string text = Services.Composing.TreeNodeContents.Describe(_rootNode, node, _composition ?? ScoreOfTree?.Invoke(_rootNode));
             var contents = new MenuItem { Header = "Contents", ToolTip = "What this node holds; changes nothing" };
             foreach (var raw in text.Split('\n'))
             {

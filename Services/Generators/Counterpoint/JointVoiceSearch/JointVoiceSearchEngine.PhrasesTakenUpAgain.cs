@@ -88,11 +88,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 {
                     bool last = StopOf(groups.Count - 1, groups.Count, reach) >= end;
                     _reportAtCommit = last;
+                    if (reach > BarsAtATime && states[0] is { } top) HandOnTheHighestNote(top, StopOf(0, groups.Count, reach - BarsAtATime));
                     foreach (var standing in states) if (standing is not null) StandNoLonger(standing);
                     for (int k = 0; k < groups.Count;)
                     {
                         _windowStop = StopOf(k, groups.Count, reach);
                         var (dead, st) = GoOnWith(phaseIndex++, groups[k], _committed.Any(c => c is not null), states[k]);
+                        if (k == 0) dead = WrittenByItsPlan(ref st, dead, groups, ref phaseIndex);
                         states[k] = st;
                         if (dead is null) { k++; continue; }
                         if (dead.Cause is not (DeadEndCause.PhraseWorkBudgetExhausted or DeadEndCause.SearchSpaceExhausted or DeadEndCause.VisitCapExhausted))
@@ -128,6 +130,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         private (JointVoiceSearchDeadEnd? Dead, PhaseState State) GoOnWith(int phaseIndex, List<int> voices, bool priorComposed, PhaseState? st)
         {
             _stuckAtAStatement = false;
+            _asBegun = (_jitterSalt, _movable?.Select(s => s.At).ToArray() ?? Array.Empty<int>());
             _windowFrom = st is { Trail.Count: > 0 } ? st.Frontier.Min() : 0;
             if (st is null) return RunPhase(phaseIndex, voices, priorComposed);
             FitStatementsOf(voices, st.Trail.Count > 0 ? st.HighWater + 1 : 0);
@@ -240,7 +243,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             }
             if (all) LayStatementsAnew(first, asPlanned: tries[key] / GoingBackInTurn.Length % 2 == 0);
 
-            // The cadences and suspensions that begin after it have their chance again.
+            GiveTheirChanceAgain(first, groups, from);
+            return from;
+        }
+
+        /// <summary>The cadences and suspensions that begin after the column have their chance again.</summary>
+        private void GiveTheirChanceAgain(int first, List<List<int>> groups, int from)
+        {
             long time = _columns[first].Start;
             for (int zone = 0; zone < _planAbandoned[0].Length; zone++)
             {
@@ -262,7 +271,6 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             _figureFailures.Clear();
             _pinFailures.Clear(); _parallelOnlyWayArrivals.Clear(); _lineCloseGateFailures.Clear(); _requiredToneFailures.Clear();
             _entryPinFailures.Clear();
-            return from;
         }
 
         /// <summary>Takes back every decision from the column <paramref name="from"/> on, and every

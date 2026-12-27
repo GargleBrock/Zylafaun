@@ -126,18 +126,15 @@ namespace Zylafaun.Services.Composing
             {
                 text.AppendLine();
                 text.AppendLine($"Made from section {part.Section} of the Cantus");
-                string entry = (part.EntryStart is ulong at ? $" at {Place(at)}" : "")
-                    + (part.EntryIntervalSemitones is int by ? $", {IntervalName(by)} the first statement" : "");
-                // D508 seventh amendment: an entry or a close that was given up says so on its
-                // own line. Eighth amendment: so does one written with some of its planned notes
-                // not at their planned pitch.
-                text.AppendLine(!part.EntersWithSoggetto
-                    ? "Free in this phrase: no entry with the soggetto was planned for this voice"
-                    : part.EntryDropped
-                        ? $"An entry with the soggetto was planned{entry}; it was given up, and the voice is free there"
-                        : part.EntryNotAllAtPlannedPitch
-                            ? $"Enters with the soggetto{entry}; some of its planned notes were not written at their planned pitch"
-                            : $"Enters with the soggetto{entry}");
+                // D508 sixteenth amendment: the notes say whether the voice enters with the soggetto.
+                // Only where they cannot be read does the record, which holds what was planned.
+                var entries = (composition is null ? null : VoicePhraseNotes.EntriesIn(composition, root, node))
+                    ?? (part.EntersWithSoggetto && (part.EntryDropped || part.EntryIntervalSemitones is not null)
+                        ? new[] { new SoggettoEntry(part.EntryStart ?? 0, part.EntryDropped ? 0 : 1, part.EntryIntervalSemitones,
+                            GivenUp: part.EntryDropped, NotAllAtPlannedPitch: part.EntryNotAllAtPlannedPitch) }
+                        : Array.Empty<SoggettoEntry>());
+                foreach (var entry in entries) text.AppendLine(EntryLine(entry));
+                if (entries.Count == 0) text.AppendLine("Free in this phrase: the voice does not state the soggetto");
                 int planned = part.CloseNotesPlanned, written = part.CloseNotesAtPlannedPitch;
                 text.AppendLine(part.PartInClose is not { } close ? "Part in the close: none planned"
                     : planned > 0 && written == 0
@@ -148,6 +145,18 @@ namespace Zylafaun.Services.Composing
                             : $"Part in the close: {close}");
             }
             return text.ToString().TrimEnd();
+        }
+
+        /// <summary>One entry with the soggetto in words. D508 seventh amendment: one that was given up
+        /// says so; eighth: so does one with some of its planned notes not at their planned pitch.
+        /// Sixteenth: where the voice began it in an earlier phrase, the line names that phrase.</summary>
+        private static string EntryLine(SoggettoEntry entry)
+        {
+            string where = $" at {Place(entry.Start)}" + (entry.IntervalSemitones is int by ? $", {IntervalName(by)} the first statement" : "");
+            return entry.GivenUp ? $"An entry with the soggetto was planned{where}; it was given up, and the voice is free there"
+                : entry.SoggettoNotes == 0 ? $"An entry with the soggetto was planned{where}; none of its notes was written at its planned pitch"
+                : (entry.BeganIn is { } phrase ? $"Goes on with the soggetto it began in {phrase}" : $"Enters with the soggetto{where}")
+                  + (entry.NotAllAtPlannedPitch ? "; some of its planned notes were not written at their planned pitch" : "");
         }
 
         /// <summary>"the top voice", "the inner voices", "the bottom voice".</summary>

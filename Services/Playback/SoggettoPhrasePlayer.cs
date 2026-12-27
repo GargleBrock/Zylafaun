@@ -11,7 +11,8 @@ namespace Zylafaun.Services.Playback
     /// have it play"): sounds a phrase of the Cantus, as a section of it recorded it, in its own
     /// note values. It has the tempo in force where the section begins, and the voice of the piece
     /// whose notes lie nearest to it in pitch, at that voice's loudness, so it sounds as the piece
-    /// does. One phrase at a time. UI thread only; the notes are struck on the scheduler's.
+    /// does. A voice's own phrase (fifteenth amendment) sounds with that voice. One phrase at a
+    /// time. UI thread only; the notes are struck on the scheduler's.
     /// </summary>
     internal sealed class SoggettoPhrasePlayer
     {
@@ -19,33 +20,34 @@ namespace Zylafaun.Services.Playback
         private const double TempoWithoutAPiece = 120;
 
         private PlaybackNoteScheduler? _playing;
-        private SoggettoPhraseRecord? _phrase;
+        private INotatedPhrase? _phrase;
 
         /// <summary>True from the first note of this phrase to the end of its last, or until it is stopped.</summary>
-        public bool IsPlaying(SoggettoPhraseRecord phrase) => ReferenceEquals(_phrase, phrase) && IsPlayingAny;
+        public bool IsPlaying(INotatedPhrase phrase) => ReferenceEquals(_phrase, phrase) && IsPlayingAny;
 
         /// <summary>True while any phrase plays, its rests included.</summary>
         public bool IsPlayingAny => _playing is { Finished: false };
 
         /// <summary>The phrase playing, and which of its notes sounds now, counted from 0; null in a
         /// rest, and where no phrase plays.</summary>
-        public (SoggettoPhraseRecord Phrase, int Note)? Sounding
+        public (INotatedPhrase Phrase, int Note)? Sounding
         {
             get
             {
                 if (_phrase is not { } phrase || _playing is not { Finished: false } playing) return null;
                 ulong now = phrase.Notes.Min(n => n.Start) + (ulong)playing.CurrentTicks;
-                int note = phrase.Notes.FindIndex(n => n.Start <= now && now < n.Start + n.Length);
-                return note < 0 ? null : (phrase, note);
+                for (int note = 0; note < phrase.Notes.Count; note++)
+                    if (phrase.Notes[note] is var n && n.Start <= now && now < n.Start + n.Length) return (phrase, note);
+                return null;
             }
         }
 
         /// <summary>Plays the phrase from its first note; one still sounding ends first.</summary>
-        /// <param name="place">Where in the piece the section begins.</param>
-        /// <param name="piece">The piece the section belongs to; null for none.</param>
+        /// <param name="place">Where in the piece the section or the voice's phrase begins.</param>
+        /// <param name="piece">The piece it belongs to; null for none.</param>
         /// <param name="sinks">The destinations in effect; with none it runs silently, as playback does.</param>
         /// <param name="passing">Finds the instrument of a note outside its own one's range; null passes none.</param>
-        public void Play(SoggettoPhraseRecord phrase, ulong place, Composition? piece,
+        public void Play(INotatedPhrase phrase, ulong place, Composition? piece,
             IReadOnlyCollection<IPlaybackNoteSink> sinks, OutOfRangeNotePassing? passing = null)
         {
             Stop();
@@ -78,7 +80,7 @@ namespace Zylafaun.Services.Playback
 
         /// <summary>The phrase's notes as they are struck, the first at 0.</summary>
         internal static PlaybackNoteScheduler.NoteEvent[] NotesOf(
-            SoggettoPhraseRecord phrase, Composition? piece, OutOfRangeNotePassing? passing = null)
+            INotatedPhrase phrase, Composition? piece, OutOfRangeNotePassing? passing = null)
         {
             var notes = phrase.Notes.Where(n => n.Length > 0).OrderBy(n => n.Start).ToList();
             if (notes.Count == 0) return Array.Empty<PlaybackNoteScheduler.NoteEvent>();
@@ -93,16 +95,17 @@ namespace Zylafaun.Services.Playback
                     if (piece.GetChannelMetadata(channel) is { ChannelKind: ChannelKind.MetricPitchSurface or ChannelKind.AmetricPitchSurface } pitched)
                         voiceOn.TryAdd(on, pitched);
                 double middle = notes.Average(n => n.Pitch);
-                var nearest = piece.Measures.SelectMany(m => m.GetAllEvents()).SoundingNotes()
+                var itsVoice = piece.Measures.SelectMany(m => m.GetAllEvents()).SoundingNotes()
                     .Where(n => sounding.TryGetValue(n.Channel, out int on) && voiceOn.ContainsKey(on))
                     .GroupBy(n => sounding[n.Channel])
-                    .OrderBy(v => Math.Abs(v.Average(n => n.MidiNoteNum) - middle)).ThenBy(v => v.Key)
+                    .OrderBy(v => phrase.Channel is { } its && sounding.TryGetValue(its, out int itsOwn) && itsOwn == v.Key ? 0 : 1)
+                    .ThenBy(v => Math.Abs(v.Average(n => n.MidiNoteNum) - middle)).ThenBy(v => v.Key)
                     .FirstOrDefault();
-                if (nearest != null)
+                if (itsVoice != null)
                 {
-                    own = nearest.Key;
+                    own = itsVoice.Key;
                     voice = voiceOn[own];
-                    velocity = Math.Clamp((int)Math.Round(nearest.Average(n => n.EffectiveVelocity)), 1, 127);
+                    velocity = Math.Clamp((int)Math.Round(itsVoice.Average(n => n.EffectiveVelocity)), 1, 127);
                 }
             }
 

@@ -95,6 +95,10 @@ public class LassusStyleTests
             ["CadenceProfile/SupplementumShare"] = 0.45,
             // C206: the top voice where a cadence's goal is its highest note, and its returns there.
             ["MelodicProfile/TopCeilingRetouchPrice"] = 200,
+            // C207 first amendment: his high points.
+            ["MelodicProfile/TopVoiceCeilingOnceShare"] = 0.42,
+            ["MelodicProfile/HighestNoteEarlyAndLate"] = 0,
+            ["MelodicProfile/PhraseBeginsOnItsHighPointShare"] = 0.21,
             ["CadenceProfile/TopVoiceClosesOnItsHighestNoteShare"] = 0.07,
             ["CadenceProfile/TopVoiceRisesToTheLowerOctaveShare"] = 0.12,
             ["CadenceProfile/TopVoiceClosesOnTheLowerGoalWeight"] = 7.2,
@@ -118,6 +122,14 @@ public class LassusStyleTests
         // The tables of C203: every figure is counted in his music, and one that is the same
         // as Palestrina's is no difference.
         var before = new StyleLibrary().ValuesOf(StyleLibrary.Palestrina).ToDictionary(v => v.Path, v => Convert.ToDouble(v.Shipped is string ? 0 : v.Shipped));
+        void Share(string path, params double[] figures)
+        {
+            for (int i = 0; i < figures.Length; i++)
+                if (before[$"MelodicProfile/{path}/{i + 1}"] != figures[i]) fitted[$"MelodicProfile/{path}/{i + 1}"] = figures[i];
+        }
+        Share("PeakPositionShares", 28.7, 10.6, 8.6, 11, 10.8, 7.9, 7.2, 5.1, 4, 6.1);
+        Share("OtherPhrasesStepsBelowTheHighestShares", 36.2, 23.8, 22, 11.7, 5.8, 0.5);
+        Share("HighestNoteInMorePhrasesShares", 19, 17, 2, 8, 4, 6, 2);
         void Table(string path, params int[] figures)
         {
             for (int i = 0; i < figures.Length; i++)

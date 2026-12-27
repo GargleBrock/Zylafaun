@@ -92,6 +92,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// <summary>A fresh attempt: every statement on its planned pitch again.</summary>
         private void StatementsAsPlanned()
         {
+            HeightsAsPlanned();
             if (_movable is null) return;
             RhythmsAsPlanned();
             foreach (var s in _movable) PutOn(s, 0);
@@ -142,6 +143,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 double cost = ClashesOf(s, s.Pitches[k], beside) + 0.02 * k;
                 if (before is not null && Math.Abs(s.Pitches[k][0] - before.Now[0]) % 12 is not (0 or 5 or 7)) cost += OtherIntervalCost;
                 if (after is not null && Math.Abs(s.Pitches[k][0] - after.Now[0]) % 12 is not (0 or 5 or 7)) cost += OtherIntervalCost;
+                int phrase = _columns[s.Cols[0]].Phrase, highest = s.Pitches[k].Max();
+                if (highest > HeightOf(s.Slot, phrase)) cost += AboveThePlannedHeightCost;
+                else if (highest < HeightOf(s.Slot, phrase) && ReachesItsHighestNote(s.Slot, phrase)) cost += ShortOfTheHighestNoteCost;
+                if (_heights?[s.Slot] is not null && BeginsOnItsHighPoint(phrase) && s.Pitches[k][0] < HeightOf(s.Slot, phrase)
+                    && !ContiguousWithPrev(s.Slot, s.Cols[0])) cost += BeginsShortOfItsHighPointCost;
                 turn.Add((k, cost));
             }
             turn.Sort((a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.At.CompareTo(b.At));
@@ -151,6 +157,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// <summary>What a distance other than a fourth, a fifth or an octave from a neighbouring entry
         /// weighs against a clash (1).</summary>
         internal static double OtherIntervalCost = 1.2;
+
+        /// <summary>What a statement that goes above its phrase's planned height (ruling C207) weighs
+        /// against a clash (1).</summary>
+        internal static double AboveThePlannedHeightCost = 0.8;
+
+        /// <summary>What a statement that stops short of the voice's highest note weighs against a clash
+        /// (1), in a phrase planned to reach that note (ruling C207).</summary>
+        internal static double ShortOfTheHighestNoteCost = 0.6;
+
+        /// <summary>What a statement that begins lower than its phrase's height weighs against a clash (1),
+        /// in a phrase that is to begin on its high point.</summary>
+        internal static double BeginsShortOfItsHighPointCost = 0.6;
 
         /// <summary>The share of the statements that may begin at another interval than a fourth, a fifth or
         /// an octave from the statement before; the others wait for one of those.</summary>

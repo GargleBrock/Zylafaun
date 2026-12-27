@@ -1483,7 +1483,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                 for (int i = 0; i < order.Count; i++)
                                 {
                                     var trial = BuildEntry(
-                                        cf, freeSlots[order[i]], order[i], soggetto, headRhythm, soggettoScale, gFirst, gLastExt,
+                                        cf, freeSlots[order[i]].In(p), order[i], soggetto, headRhythm, soggettoScale, gFirst, gLastExt,
                                         gFirst + bars[i], leads: false, cantusSounds, stated,
                                         preferredInterval: i == 1 ? 7 : 0, cantusSideFree: cantusSideFree);
                                     if (trial is null) continue;
@@ -1575,7 +1575,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                 int voice = pointOrder[k];
                                 if (busyUntil.ContainsKey(voice)) continue;
                                 var trial = BuildEntry(
-                                    cf, freeSlots[voice], voice, soggetto, headRhythm, soggettoScale, gFirst, gLastExt,
+                                    cf, freeSlots[voice].In(p), voice, soggetto, headRhythm, soggettoScale, gFirst, gLastExt,
                                     gFirst, leads: false, cantusSounds, earlierPins,
                                     preferredInterval: design.EntryIntervalSemitones,
                                     cantusSideFree: cantusSideFree, atBarMiddle: atBarMiddle, sourceFirst: soggettoSource,
@@ -1619,7 +1619,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                     int freeUntil = FreeUntil(voice);
                                     if (bar + needed > freeUntil) continue;
                                     var trial = BuildEntry(
-                                        cf, freeSlots[voice], voice, soggetto, answerRhythm, soggettoScale, gFirst, freeUntil + 2,
+                                        cf, freeSlots[voice].In(p), voice, soggetto, answerRhythm, soggettoScale, gFirst, freeUntil + 2,
                                         bar, leads: false, cantusSounds,
                                         ownCadence is not null && bar + needed > cadenceZoneStart
                                             ? earlierPins.Concat(CadenceSpansOf(ownCadence, voice, cf, cadenceZoneStart, gLast)).ToList() : earlierPins,
@@ -1742,7 +1742,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         foreach (int[] rhythm in rhythmsOverTheCadence)
                         {
                             early = BuildEntry(
-                                cf, freeSlots[slot], slot, soggetto, rhythm, soggettoScale, gFirst, gLastExt,
+                                cf, freeSlots[slot].In(p), slot, soggetto, rhythm, soggettoScale, gFirst, gLastExt,
                                 entryGiven, leads,
                                 cantusSounds, earlierPins.Concat(cadenceSpans).ToList(),
                                 preferredInterval: design.EntryIntervalSemitones,
@@ -1754,7 +1754,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         }
                     }
                     ImitationEntry? EntryOf(int[] rhythm) => BuildEntry(
-                        cf, freeSlots[slot], slot, soggetto, rhythm, soggettoScale, gFirst, gLastExt,
+                        cf, freeSlots[slot].In(p), slot, soggetto, rhythm, soggettoScale, gFirst, gLastExt,
                         entryGiven, leads,
                         cantusSounds, ownCadence is not null && carries
                             ? earlierPins.Concat(CadenceSpansOf(ownCadence, slot, cf, cadenceZoneStart, gLast)).ToList() : earlierPins,
@@ -1805,7 +1805,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         && !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1))
                     {
                         var plain = BuildEntry(
-                            cf, freeSlots[slot], slot, soggetto, headRhythm, soggettoScale,
+                            cf, freeSlots[slot].In(p), slot, soggetto, headRhythm, soggettoScale,
                             gFirst, gLast, entryGiven, leads: false,
                             cantusSounds, earlierPins,
                             preferredInterval: design.EntryIntervalSemitones,

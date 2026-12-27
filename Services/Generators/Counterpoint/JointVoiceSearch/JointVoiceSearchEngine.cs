@@ -11553,14 +11553,17 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // Ruling C206: with the notes there that its soggetti and cadences still bring.
             if (_topCeilingRetouchPrice != 0 && _registerRank[slot] == 0)
             {
-                for (int c = 0; c < col; c++)
+                // Ruling C207: in a phrase planned to reach it, the notes of that phrase alone.
+                bool here = ReachesItsHighestNote(slot, colInfo.Phrase);
+                long until = here ? _columns[_phraseLastCol[colInfo.Phrase]].Start : long.MaxValue;
+                for (int c = here ? _phraseFirstCol[colInfo.Phrase] : 0; c < col; c++)
                     if (_startsHere[slot][c] && st.Assignment[local][c] is int sung && sung >= drawnCeiling)
                         ceilingTouches++;
                 foreach (var planned in _futurePinSpans[slot])
-                    if (planned.Start > colInfo.Start && planned.Pitch >= drawnCeiling && !EntryGivenUp(slot, planned.Phrase))
+                    if (planned.Start > colInfo.Start && planned.Start <= until && planned.Pitch >= drawnCeiling && !EntryGivenUp(slot, planned.Phrase))
                         ceilingTouches++;
                 foreach (var planned in _futureCadencePinSpans[slot])
-                    if (planned.Start > colInfo.Start && planned.Pitch >= drawnCeiling
+                    if (planned.Start > colInfo.Start && planned.Start <= until && planned.Pitch >= drawnCeiling
                         && !(planned.Phrase >= 0 && planned.Phrase < _planAbandoned[slot].Length && _planAbandoned[slot][planned.Phrase]))
                         ceilingTouches++;
             }

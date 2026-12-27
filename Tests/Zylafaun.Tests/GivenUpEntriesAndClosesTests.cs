@@ -78,13 +78,13 @@ public class GivenUpEntriesAndClosesTests
             },
             (ulong)(12 * W), cantusSections: sections);
 
-        Imitation.ImitationEntry Planned(int slot, int enteringOn) =>
+        Imitation.ImitationEntry Planned(int slot, int enteringOn, int pitch) =>
             new(slot, false, Array.Empty<Imitation.BreathTone>(), enteringOn,
-                Array.Empty<Cadences.PlannedShape>(), Array.Empty<Cadences.PlannedPitch>());
+                Array.Empty<Cadences.PlannedShape>(), new[] { new Cadences.PlannedPitch(enteringOn, -1, pitch) });
         var imitation = new List<Imitation.ImitationPlanEntry>
         {
-            new(0, 0, new[] { Planned(0, 0), Planned(1, 1) }),
-            new(2, 6, new[] { Planned(0, 6) }),
+            new(0, 0, new[] { Planned(0, 0, 72), Planned(1, 1, 65) }),
+            new(2, 6, new[] { Planned(0, 6, 72) }),
         };
         Cadences.CadenceVoicePlan Part(int slot, Cadences.CadenceRole role, params (int Given, int Pitch)[] pins) =>
             new(slot, role, Cadences.CadenceDevice.None, Array.Empty<Cadences.PlannedShape>(),
@@ -171,7 +171,7 @@ public class GivenUpEntriesAndClosesTests
         Assert.Contains("Part in the close: Basizans was planned; none of its notes was written", alto);
 
         string soprano3 = TreeNodeContents.Describe(root, Phrases(root, "Soprano")[2], null);
-        Assert.Contains("Enters with the soggetto at bar 7; some of its planned notes were not written at their planned pitch", soprano3);
+        Assert.Contains("Enters with the soggetto at bar 7, at the pitch of the first statement; some of its planned notes were not written at their planned pitch", soprano3);
         Assert.Contains("Part in the close: Cantizans; 1 of its 2 planned notes was written at its planned pitch", soprano3);
 
         string altoSilent = TreeNodeContents.Describe(root, Phrases(root, "Alto")[1], null);

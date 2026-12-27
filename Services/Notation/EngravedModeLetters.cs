@@ -63,8 +63,8 @@ namespace Zylafaun.Services.Notation
         private static readonly ConditionalWeakTable<AtBar, object> KeyFifths = new();
 
         // Where a bar's signature was drawn, a mode's letter or a key's sharps or flats: the
-        // key-signature glyph's left edge from the bar's own left edge, and its width, in the
-        // layout's units.
+        // key-signature glyph's left edge from the bar's own left edge, and its width, in the units
+        // of the bounds tables.
         private static readonly ConditionalWeakTable<AtBar, DrawnPlace> Places = new();
 
         /// <summary>Where a bar's key signature stands, a mode's letter or sharps or flats: its
@@ -165,14 +165,23 @@ namespace Zylafaun.Services.Notation
             return made;
         }
 
-        // The key-signature glyph's left edge from the bar renderer's own, and its width.
+        /// <summary>
+        /// The size the engraving is drawn at (the Notation's Size slider; 1 is 100%). A glyph's
+        /// place and width are in the engine's own units; the bounds tables, and a press on the
+        /// drawing, are in those times this size.
+        /// </summary>
+        internal static double SizeOf(object barRenderer)
+            => (barRenderer.GetType().GetProperty("Settings", Any)?.GetValue(barRenderer) as AlphaTab.Settings)?.Display.Scale ?? 1.0;
+
+        // The key-signature glyph's left edge from the bar renderer's own, and its width, as drawn.
         private static DrawnPlace? PlaceOf(object barRenderer, object keyGlyph)
         {
             var pre = FindField(barRenderer.GetType(), "_preBeatGlyphs")?.GetValue(barRenderer);
             if (pre == null) return null;
             double X(object o) => Convert.ToDouble(o.GetType().GetProperty("X", Any)?.GetValue(o) ?? 0.0);
             double width = Convert.ToDouble(keyGlyph.GetType().GetProperty("Width", Any)?.GetValue(keyGlyph) ?? 0.0);
-            return width > 0 ? new DrawnPlace(X(pre) + X(keyGlyph), width) : null;
+            double size = SizeOf(barRenderer);
+            return width > 0 ? new DrawnPlace((X(pre) + X(keyGlyph)) * size, width * size) : null;
         }
 
         /// <summary>Registers a bar in C right after a chant bar: alphaTab's naturals cancelling the placeholder are emptied.</summary>

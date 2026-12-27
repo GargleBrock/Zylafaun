@@ -193,7 +193,7 @@ namespace Zylafaun.Models
     /// on the surface of the node when it is brought forward"): the phrase of the Cantus a
     /// section's soggetto was taken from, with its notes, and which of them are the soggetto.
     /// </summary>
-    public sealed class SoggettoPhraseRecord
+    public sealed class SoggettoPhraseRecord : INotatedPhrase
     {
         /// <summary>The phrase's number in the Cantus, from 1.</summary>
         public int Phrase { get; set; }
@@ -206,6 +206,10 @@ namespace Zylafaun.Models
         public int SoggettoFirstNote { get; set; }
         /// <summary>How many notes the soggetto has.</summary>
         public int SoggettoNoteCount { get; set; }
+
+        string INotatedPhrase.Title => $"Phrase {Phrase} of the Cantus";
+        IReadOnlyList<NotatedNote> INotatedPhrase.Notes => Notes.ConvertAll(n => new NotatedNote(n.Start, n.Length, n.Pitch));
+        bool INotatedPhrase.IsOfTheSoggetto(int note) => note >= SoggettoFirstNote - 1 && note < SoggettoFirstNote - 1 + SoggettoNoteCount;
     }
 
     /// <summary>One note of the Cantus, at its place in the Cantus as the composer read it.</summary>
@@ -221,8 +225,9 @@ namespace Zylafaun.Models
     {
         /// <summary>The number of the section of the Cantus this phrase was made from, from 1.</summary>
         public int Section { get; set; }
-        /// <summary>True where the voice enters with the section's soggetto; false where
-        /// it is free in this phrase.</summary>
+        /// <summary>True where an entry with the section's soggetto was planned for the voice; false
+        /// where it was planned free. What its notes hold is read from the score (D508 sixteenth
+        /// amendment, <c>VoicePhraseNotes.EntriesIn</c>).</summary>
         public bool EntersWithSoggetto { get; set; }
         /// <summary>Where its statement of the soggetto begins; null when it is free.</summary>
         public ulong? EntryStart { get; set; }

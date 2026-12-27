@@ -68,7 +68,7 @@ namespace Zylafaun.Views
             _drawnNodes.Clear();
             _drawnShapeOf.Clear();
             _drawnRoot = null;
-            if (_rootNode is null) ForgetPhrasePictures();
+            ForgetPhrasesOfAnotherTree();
         }
 
         /// <summary>Notes a shape the full drawing has made and puts it in its layer's list.</summary>

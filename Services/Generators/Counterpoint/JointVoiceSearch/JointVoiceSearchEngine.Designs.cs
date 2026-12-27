@@ -101,10 +101,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (c > _phraseLastCol[p]) _phraseLastCol[p] = c;
             }
             IReadOnlyList<VoiceDesignGoal>? goals = _req.VoiceDesigns;
-            // C121 first amendment: the style's soprano ceiling plan (the two
-            // Palestrina presets), planned here where the windows, the register
-            // ranks and the pinned tones are known.
-            double topCeiling = ProbeTopCeilingStrength ?? _req.MelodicProfile?.TopVoiceCeilingStrength ?? 0.0;
+            // Ruling C207: the top voice's high points, chosen before the cadences and the
+            // statements were laid, are its goals here.
+            HeightsAsPlanned();
+            if (goals is null || goals.Count == 0) goals = GoalsOfTheHighPoints();
+            // C121 first amendment: the soprano ceiling plan made here, after the cadences and
+            // the statements; since C207 a test's only.
+            double topCeiling = ProbeTopCeilingStrength ?? 0.0;
             double topOnce = ProbeTopCeilingOnceShare ?? _req.MelodicProfile?.TopVoiceCeilingOnceShare ?? 0.5;
             if ((goals is null || goals.Count == 0) && (ProbeDesignStrength > 0 || topCeiling > 0))
             {
@@ -133,6 +136,25 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (g.Slot >= 0 && g.Slot < bySlot.Length) bySlot[g.Slot].Add(g);
             _designBySlot = bySlot;
             _designHasPairs = goals.Any(g => g.Kind == DesignGoalKind.PairedMotion);
+        }
+
+        /// <summary>Ruling C207: one goal for each phrase of the voice whose high points are planned.
+        /// Null where none are.</summary>
+        private List<VoiceDesignGoal>? GoalsOfTheHighPoints()
+        {
+            double strength = _req.MelodicProfile?.TopVoiceCeilingStrength ?? 0.0;
+            if (strength <= 0) return null;
+            var goals = new List<VoiceDesignGoal>();
+            for (int s = 0; s < _req.FreeSlots.Count; s++)
+            {
+                if (_req.FreeSlots[s].HighestByPhrase is null) continue;
+                for (int p = 0; p < _phraseCount; p++)
+                    goals.Add(new VoiceDesignGoal(s, p, DesignGoalKind.OwnContour, strength,
+                        PeakFraction: VoiceDesignPlanner.DrawFromShares(_req.MelodicProfile!.PeakPositionShares, TopVoiceHighPoints.Roll(_req.Seed, p, 6)),
+                        PeakPitch: HeightOf(s, p),
+                        PeakTol: ReachesItsHighestNote(s, p) ? 0 : VoiceDesignPlanner.PeakTolerance));
+            }
+            return goals;
         }
 
         /// <summary>The plans' pinned tones as planner facts: the static pins
@@ -250,6 +272,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             };
         }
 
+        /// <summary>The latest place in a phrase planned to reach the voice's highest note at which the
+        /// rise to it begins (ruling C207).</summary>
+        internal static double LatestStartOfTheRise = 0.5;
+
         /// <summary>The summed price of the voice's goals for one candidate.
         /// Pure arithmetic over the candidate, the voice's own history in the
         /// phrase and the standing partners.</summary>
@@ -258,6 +284,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             if (_designBySlot is null) return 0;
             int slot = st.Voices[local];
             int phrase = _columns[col].Phrase;
+            // Ruling C207: the pitch a statement of the soggetto begins on is settled by what it answers.
+            if (_heights?[slot] is not null && StatementBeginningAt(slot, col) is not null) return 0;
             double total = 0;
             foreach (var g in _designBySlot[slot])
             {
@@ -269,6 +297,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     double f = span > 0 ? (double)(_columns[col].Start - _columns[first].Start) / span : 0;
                     bool inWindow = Math.Abs(f - g.PeakFraction) <= VoiceDesignPlanner.PeakWindowHalfWidth;
                     bool afterWindow = f > g.PeakFraction + VoiceDesignPlanner.PeakWindowHalfWidth;
+                    // Ruling C207: a phrase planned to reach the voice's highest note goes on
+                    // wanting it until it is sung.
+                    if (ReachesItsHighestNote(slot, phrase))
+                    {
+                        bool sung = RunningMaxInPhrase(st, local, col) is int highestSung && highestSung >= g.PeakPitch;
+                        inWindow = !sung && f >= Math.Min(g.PeakFraction, LatestStartOfTheRise) - VoiceDesignPlanner.PeakWindowHalfWidth;
+                        afterWindow = sung;
+                        // The highest note is left by step rather than by leap.
+                        if (ownPrev == g.PeakPitch && g.PeakPitch - pitch > 2 && ContiguousWithPrev(slot, col))
+                            total += _req.MelodicProfile!.HighestNoteLeftByLeapPrice * (g.PeakPitch - pitch - 2);
+                    }
+                    // C207 first amendment: a phrase that is to begin on its high point, the voice
+                    // coming in after a rest.
+                    if (BeginsOnItsHighPoint(phrase) && pitch < g.PeakPitch && !ContiguousWithPrev(slot, col)
+                        && !(RunningMaxInPhrase(st, local, col) >= g.PeakPitch))
+                        total += g.Strength * (1 + (g.PeakPitch - pitch) / 2.0);
                     // Above the planned ceiling pays, by distance (two
                     // semitones = one strength).
                     if (pitch > g.PeakPitch)
@@ -277,7 +321,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     // voice has not yet reached it, a candidate short of it pays
                     // by the distance; once reached, nothing.
                     int target = g.PeakPitch - g.PeakTol;
-                    if (inWindow && pitch < target)
+                    if (inWindow && pitch < target && (_heights?[slot] is null || ReachesItsHighestNote(slot, phrase)))
                     {
                         int? reached = RunningMaxInPhrase(st, local, col);
                         if (reached is null || reached < target)

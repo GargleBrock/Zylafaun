@@ -299,6 +299,8 @@ namespace Zylafaun.Services.Styles
                     "PeakUniqueShare", "PeakMedianPosition", "PeakLeftByStepShare", "PeakDepartureStepPreference",
                     "PeakRetouchPrice", "TopVoiceCeilingStrength", "TopVoiceCeilingOnceShare", "TopCeilingRetouchPrice",
                     "PeakPositionShares", "HighestPhraseFirstShares", "HighestPhraseLastShares",
+                    "OtherPhrasesStepsBelowTheHighestShares", "HighestNoteInMorePhrasesShares",
+                    "HighestNoteEarlyAndLate", "HighestNoteLeftByLeapPrice", "PhraseBeginsOnItsHighPointShare",
                 }),
                 ("Steps, skips and leaps", new[]
                 {
