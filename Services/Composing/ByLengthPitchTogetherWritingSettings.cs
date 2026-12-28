@@ -575,6 +575,11 @@ namespace Zylafaun.Services.Composing
         /// a weight for each; at 0 none is altered there.</summary>
         public IReadOnlyDictionary<string, double> ChromaticWritingByPaceWeights { get; init; } = AlteredTriads.PacesAlike;
 
+        /// <summary>Ruling C204 eighteenth amendment (2026-12-28). The share of the cadences at which triads may be altered in
+        /// the second measure before the cadence's chord, in the measure before it, at the chord and in the measure
+        /// after it. 1: at every cadence, as elsewhere; 0: at none.</summary>
+        public IReadOnlyDictionary<string, double> ChromaticWritingNearCadenceShares { get; init; } = AlteredTriads.NearCadencesAsElsewhere;
+
         /// <summary>Ruling C204 seventeenth amendment (2026-12-27). How often, in 100 crotchets, two voices slide a semitone
         /// together into a triad outside the mode, one of them staying in the mode. 0: they are neither sought nor avoided.
         /// Gesualdo's Books V and VI: 0.8 into the triads named in <see cref="HalfStepSlideWeights"/>.</summary>
@@ -1099,6 +1104,7 @@ namespace Zylafaun.Services.Composing
                 FirstTriadLengthWeights = AlteredTriads.GesualdosFirstLengths,
                 SecondTriadLengthWeights = AlteredTriads.GesualdosSecondLengths,
                 ChromaticWritingByPaceWeights = AlteredTriads.GesualdosByPace,
+                ChromaticWritingNearCadenceShares = AlteredTriads.GesualdosNearCadences,
 
                 // His voices rest at the joins as Palestrina's do: all five sound 42% of the
                 // time (Lassus's five 45, Palestrina's 27). Lassus's four-voice value was 0.2.

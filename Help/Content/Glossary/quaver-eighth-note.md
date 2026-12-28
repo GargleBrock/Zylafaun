@@ -1,6 +1,3 @@
-<!-- FOR-CLAUDE: The glossary window, like all its subwindows and all the windows in Zylafaun, should use our dark mode, narrow, vertical scroll bars. Also, if horizontal scroll bars are required, again, our narrow dark mode bars -->
-
-
 # Quaver / Eighth note
 
 **Kind:** Musical term (note value)

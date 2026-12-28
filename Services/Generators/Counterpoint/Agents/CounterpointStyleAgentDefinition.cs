@@ -385,11 +385,38 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 ? null : PresetOfTheNamedStyle?.OrganumProfile;
 
         /// <summary>
-        /// The plan settings as deployment reads them: the agent's own, except in early organum
-        /// (ruling C210), where the melody always sounds as the chant and nothing is searched for,
-        /// so the writing technique and the Soggetto source the agent carries are not read.
+        /// Ruling C211 (2026-12-28): how the drone is sung, where this agent's style is the chant
+        /// over a drone; null for every other style, whatever its texture. Read by the style's name
+        /// alone, as <see cref="OrganumInForce"/> is and for the same reason. The realization manner
+        /// is not asked: there is no voice to compose in it.
         /// </summary>
-        public CounterpointPlanSettings.Values? PlanInForce => OrganumInForce is null
+        public DroneProfile? DroneInForce => PresetOfTheNamedStyle?.DroneProfile;
+
+        /// <summary>
+        /// Where the piece's drone sounds; null where it has none. The texture's own drone; in the
+        /// style that is the chant over a drone (<see cref="DroneInForce"/>) there always is one, a
+        /// continuous one where the texture names none.
+        /// </summary>
+        public DronePlan? DronePlanInForce
+        {
+            get
+            {
+                var unit = TextureSection.Count > 0 ? TextureSection[0] : null;
+                return (unit is null ? null : TextureNatures.DronePlanFor(unit))
+                    ?? (DroneInForce is null ? null : new DronePlan(Intermittent: false, Extent: null, Percent: null));
+            }
+        }
+
+        /// <summary>True where the style's own rule gives the added voices (early organum, C210; the
+        /// drone, C211): the melody always sounds as the chant, and nothing is searched for.</summary>
+        public bool AddedVoicesFollowTheStylesRule => OrganumInForce is not null || DroneInForce is not null;
+
+        /// <summary>
+        /// The plan settings as deployment reads them: the agent's own, except where the style's own
+        /// rule gives the added voices (<see cref="AddedVoicesFollowTheStylesRule"/>), so that the
+        /// writing technique and the Soggetto source the agent carries are not read.
+        /// </summary>
+        public CounterpointPlanSettings.Values? PlanInForce => !AddedVoicesFollowTheStylesRule
             ? PlanSettings
             : (PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault) with
             {

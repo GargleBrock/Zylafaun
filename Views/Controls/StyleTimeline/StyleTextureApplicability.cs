@@ -11,7 +11,10 @@ namespace Zylafaun.Views.Controls.StyleTimeline;
 /// filter applies.
 ///
 /// ── Mapping content (corrected pass, 2026-07-07; drone rulings 2026-07-09) ──
-/// - EVERY drone-bearing texture → Early organum ONLY. The governing principle
+/// - The chant over a drone and nothing else (cf-drone, cf-intermittent-drone) → the
+///   style Drone (contended), whose own texture it is (ruling C211, 2026-12-28), and
+///   Early organum, as before.
+/// - EVERY drone-bearing texture → Early organum ONLY (until C211). The governing principle
 ///   (user ruling, 2026-07-09): an added voice holding a tone beneath an intact
 ///   MOVING chant is the enchiriadis oblique practice — the vox organalis holds
 ///   below while the chant moves, converging at the cadence. The sustained-
@@ -55,6 +58,11 @@ public static class StyleTextureApplicability
     private static readonly string[] EarlyOrganumOnly =
         { "Early organum" };
 
+    private const string Drone = "Drone (contended)";
+
+    private static readonly string[] ChantOverADrone =
+        { Drone, "Early organum" };
+
     private static readonly string[] CfUpperTradition =
     {
         "Aquitanian polyphony", "Notre Dame polyphony", "Ars antiqua", "Ars nova",
@@ -84,8 +92,8 @@ public static class StyleTextureApplicability
     private static readonly IReadOnlyDictionary<string, string[]> ByTextureKey =
         new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
-            ["cf-drone"] = EarlyOrganumOnly,
-            ["cf-intermittent-drone"] = EarlyOrganumOnly,
+            ["cf-drone"] = ChantOverADrone,
+            ["cf-intermittent-drone"] = ChantOverADrone,
             ["organum-a"] = NoteAgainstNoteOrganum,
             ["organum-b"] = NoteAgainstNoteOrganum,
             ["organum-a-drone"] = EarlyOrganumOnly,
@@ -106,6 +114,11 @@ public static class StyleTextureApplicability
         => textureKey != null && ByTextureKey.TryGetValue(textureKey, out var labels)
             ? labels
             : Array.Empty<string>();
+
+    /// <summary>The style whose own texture this is, or null: the chant over a drone and nothing
+    /// else is the style Drone's (ruling C211).</summary>
+    public static string? OwnStyleLabel(string? textureKey) =>
+        textureKey is "cf-drone" or "cf-intermittent-drone" ? Drone : null;
 
     /// <summary>
     /// The style labels to GRAY for the given placed textures: every catalog

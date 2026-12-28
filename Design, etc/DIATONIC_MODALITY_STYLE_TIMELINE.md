@@ -43,6 +43,7 @@ Dates are conventional scholarly bracketings, all "c."; boundaries are gradients
 | Span | Style name (wheel label) | Provenance of the name | Anchors |
 |---|---|---|---|
 | 750–900 → (practice continues throughout) | **Plainchant** (Frankish–Roman synthesis; "Gregorian") | "Gregorian" is traditional, its papal attribution legendary; academically standard (Hiley) | Carolingian chant standardization; the CF source for everything rightward |
+| 750–900 | **Drone (contended)** (added 2026-12-28, ruling C211) | Modern label; the mark "contended" is his order | The *Scolica enchiriadis* (late ninth century) describes a melody over "a drone on the final of the mode" (Taruskin, vol. 1, ch. 5). That it was sung before organum is conjecture: no Western source before the ninth century shows it |
 | 890–1080 | **Early organum** (parallel & oblique) | Contemporary term (*organum*) | *Musica enchiriadis* c. 890s; Guido, *Micrologus* c. 1026; Winchester Troper c. 1000 |
 | 1080–1160 | **Aquitanian polyphony** (florid organum, *versus*) | Modern term — **preferred over "St. Martial school,"** which Fuller (1979) showed to be a library's collection, not a school | Aquitanian MS layers c. 1100–1150s; Codex Calixtinus c. 1170 |
 | 1160–1250 | **Notre Dame polyphony** (Parisian organum & discant) | Modern label, universal in the literature; near-contemporary witness is Anonymous IV (c. 1275) | Léonin fl. 1160s–80s, Pérotin fl. c. 1200; *Magnus liber organi*; rhythmic modes |

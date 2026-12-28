@@ -182,7 +182,7 @@ namespace Zylafaun.Views.Controls
         /// A read-only text box is included: it still takes selection and caret keys, and
         /// swallowing its input would be as wrong there as in an editable one.
         /// </summary>
-        private static bool IsTextEntry(IInputElement? focused) => focused switch
+        internal static bool IsTextEntry(IInputElement? focused) => focused switch
         {
             TextBoxBase => true,
             PasswordBox => true,

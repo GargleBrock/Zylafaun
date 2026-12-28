@@ -174,6 +174,59 @@ public static class HelpCard
     public interface IHelpCardHost
     {
         bool HelpCardsHidden { get; }
+
+        /// <summary>Turns its cards off when they are on, and on when they are off.</summary>
+        void ToggleHelpCards();
+    }
+
+    /// <summary>
+    /// What answers for a card that stands in no <see cref="IHelpCardHost"/>: the main window's
+    /// menus and side panels (the Navigator, the Inspector), and a window with no ⊝ button.
+    /// Only Z reaches it (D603). Nothing on the screen shows that these cards are off, so the
+    /// choice is not saved: they are on again when the program starts.
+    /// </summary>
+    private sealed class OtherPlaces : IHelpCardHost
+    {
+        public bool HelpCardsHidden { get; private set; }
+
+        public void ToggleHelpCards()
+        {
+            HelpCardsHidden = !HelpCardsHidden;
+            if (HelpCardsHidden) CloseCardsFor(this);
+            TraceLogger.LogInspectorEvent("HelpCard", $"The places with no ⊝ button: help cards {(HelpCardsHidden ? "hidden" : "shown")}");
+        }
+    }
+
+    // One for each window thread, as the cards themselves are (see the live state below).
+    [ThreadStatic] private static OtherPlaces? _otherPlaces;
+
+    /// <summary>What turns the cards of <paramref name="node"/> off and on; null for no node.</summary>
+    internal static IHelpCardHost? SwitchFor(DependencyObject? node)
+        => node == null ? null : HostOf(node) ?? (_otherPlaces ??= new OtherPlaces());
+
+    /// <summary>
+    /// Z pressed with the pointer over <paramref name="place"/> (D603). On a card, the place is
+    /// the control the card explains. Turned on, the card of the control under the pointer comes
+    /// at once, as if the pointer had just come to it.
+    /// </summary>
+    internal static void ToggleAt(DependencyObject place)
+    {
+        if (Window.GetWindow(place) is HelpCardWindow card)
+            place = ReferenceEquals(card, _hoverTip) ? _hoverTarget ?? place
+                  : ReferenceEquals(card, _pinnedTip) ? _pinnedTarget ?? place : place;
+
+        IHelpCardHost host = SwitchFor(place)!;
+        host.ToggleHelpCards();
+        if (!host.HelpCardsHidden && ExplainedAt(place) is { } control) PointerCame(control);
+    }
+
+    /// <summary>The control with a card that <paramref name="node"/> is, or stands in; the nearest one.</summary>
+    private static FrameworkElement? ExplainedAt(DependencyObject? node)
+    {
+        for (; node != null; node = (node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(node) : null)
+                                    ?? LogicalTreeHelper.GetParent(node))
+            if (node is FrameworkElement element && !string.IsNullOrWhiteSpace(GetText(element))) return element;
+        return null;
     }
 
     /// <summary>
@@ -215,17 +268,18 @@ public static class HelpCard
     {
         if (host == null) return;
 
-        if (ReferenceEquals(HostOf(_pendingTarget), host))
+        if (ReferenceEquals(SwitchFor(_pendingTarget), host))
         {
             _showTimer?.Stop();
             _pendingTarget = null;
         }
-        if (_hoverTip != null && ReferenceEquals(HostOf(_hoverTarget), host))
+        if (_hoverTip != null && ReferenceEquals(SwitchFor(_hoverTarget), host))
         {
             StopLeaveTimer();
             _hoverTip.CloseOnce("this dialog's help cards were turned off");
         }
-        if (_pinnedTip != null && ReferenceEquals(HostOf(_pinnedTarget), host))
+        // A card whose words are being edited stays: closing it would lose what was typed.
+        if (_pinnedTip is { IsEditing: false } && ReferenceEquals(SwitchFor(_pinnedTarget), host))
             _pinnedTip.CloseOnce("this dialog's help cards were turned off");
     }
 
@@ -361,9 +415,9 @@ public static class HelpCard
 
     private static void ShowFor(FrameworkElement target)
     {
-        // Silenced only when the dialog this control belongs to has turned its own
-        // cards off. A control in no such dialog is never silenced by this.
-        if (HostOf(target) is { HelpCardsHidden: true }) return;
+        // Silenced only when the dialog this control belongs to has turned its own cards
+        // off, or, for a control in no such dialog, when Z was pressed over one (D603).
+        if (SwitchFor(target) is { HelpCardsHidden: true }) return;
 
         // A card of parts is put together now, so it says what its page and its window
         // say at this moment (the words may have been edited on another control's card).

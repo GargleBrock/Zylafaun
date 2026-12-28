@@ -134,6 +134,8 @@ namespace Zylafaun.Services.Composing
             CounterpointStyleAgentDefinition agent, (int Above, int Below)? countsOverride = null)
         {
             if (agent is null) throw new ArgumentNullException(nameof(agent));
+            // Ruling C211: the style Drone is the chant and its drone, whatever is asked for.
+            if (agent.DroneInForce is not null) return (0, 1);
             var unit = agent.TextureSection.FirstOrDefault();
             var stylePreset = agent.PresetOfTheNamedStyle;
             var nature = unit is null ? null : TextureNatures.ByTextureKey(unit.TextureKey);
@@ -217,7 +219,7 @@ namespace Zylafaun.Services.Composing
             // A drone texture's drone is realized as a pedal, never composed
             // ("the texture produced must match the texture given" — user,
             // 2026-07-08). Null for the non-drone textures.
-            var dronePlan = unit is null ? null : TextureNatures.DronePlanFor(unit);
+            var dronePlan = _agent.DronePlanInForce;
 
             // The realization manner (RULINGS C10-5/10/11/13, 2026-08-01): the
             // agent's manner + style + the unit's PER-VOICE species picks +
@@ -242,7 +244,7 @@ namespace Zylafaun.Services.Composing
             else if (RealizationMannerPolicy.ParseManner(_agent.RealizationManner)
                      == RealizationManner.StyleApproximation
                      && _agent.StyleLabel is not null
-                     && _agent.OrganumInForce is null
+                     && !_agent.AddedVoicesFollowTheStylesRule
                      && species != SpeciesLevel.Florid)
             {
                 TraceLogger.LogInspectorEvent("CounterpointAgents",
@@ -297,7 +299,9 @@ namespace Zylafaun.Services.Composing
                     standingMaterial: _standingMaterial,
                     spanChronons: _spanChronons,
                     // C210: early organum's rule for its added voices.
-                    organumProfile: _agent.OrganumInForce);
+                    organumProfile: _agent.OrganumInForce,
+                    // C211: how the drone is sung in the style Drone.
+                    droneProfile: _agent.DroneInForce);
             }
             catch (Generators.Counterpoint.JointVoiceSearch.CounterpointDeadEndException)
             {

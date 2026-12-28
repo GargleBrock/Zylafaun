@@ -119,6 +119,14 @@ namespace Zylafaun.Views.Controls
             foreach (string line in EventPropertiesDialog.CadenceLines(cadence))
                 lines.Children.Add(InformationCard.Line(line, title: lines.Children.Count == 0, linked,
                     slug => OpenGlossaryBeside(lines, slug)));
+            // C50 ninth amendment: the two beats before the cadence's chord, the chord, and the beat after it.
+            foreach (var (heading, text) in CadencePassageWords.Lines(Composition, cadence))
+            {
+                var told = InformationCard.Line(text, title: false, linked, slug => OpenGlossaryBeside(lines, slug));
+                if (heading) { told.FontWeight = FontWeights.Bold; told.Margin = new Thickness(0, 7, 0, 0); }
+                else told.Margin = new Thickness(12, 0, 0, 0);
+                lines.Children.Add(told);
+            }
             // The help card's look (D567 second amendment), the box's colour a thin line round it.
             // The plate stands 4 above the box, its left edge on the box's.
             _cadenceName = new Popup

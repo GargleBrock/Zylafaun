@@ -1785,12 +1785,26 @@ what matters to ISSUES.md/memory and delete the row.
    Apply, compose. Not reached: in 40 of 100 full stops the next section begins with a measure (Gesualdo 3 of 100).
    Pieces 65 to 68 were made before this change. Remove this row at his word.
 0las19. **Gesualdo's style: half-step slides of two voices** (built 2026-12-27, branch wip/lassus, ruling C204 seventeenth
-   amendment; merged at the full merge of 2026-12-28; the pieces open in any copy). To check: (1) LISTEN, checks 71 to 73, in
+   amendment; merged at the full merge of 2026-12-28; the pieces open in any copy). Checks 72 and 73 answered 2026-12-28 ("not too distant. Even more distant would be okay"; "also good"); 71 waits. To check: (1) LISTEN, checks 71 to 73, in
    E:\ZylaphonX\ZyComps\Half-step slides in Gesualdo 2026-12-27, with Guide.txt beside them: 71 as shipped, a slide into B major
    in measure 49; 72 with the number three times as large, a slide into C sharp major in measure 15; 73 the same piece as 72
    without slides sought. (2) In a copy built from this tree, Style Library, Gesualdo in the list of styles, the bar
    "Chromatic writing" at the top: "Half step slides per hundred crotchets" and "Half step slide weights". Set one, press
    Apply, compose. Not reached: C minor, F minor and B flat major are slid into less often than in Gesualdo (3 places each there).
+0las20. **The text of a cadence marker: the two beats before, the cadence chord, the beat after** (built 2026-12-28, branch
+   wip/lassus, ruling C50 ninth and tenth amendments; needs a copy built from this tree). To check: open piece 72 (E:\ZylaphonX\ZyComps\
+   Half-step slides in Gesualdo 2026-12-27) and look at the text of the cadence marker at measure 17, in the Annotations lane
+   of the piano roll: under the lines it had stand three parts, "The two beats before", "The cadence chord" and "The beat
+   after". Pieces saved earlier have them too. Then change a note at the cadence
+   chord and click the square again: the text, the name and the colour fit the new notes. With his own alteration of beat 1
+   (the Alto G, not C) it says "It makes an authentic cadence on C instead; no voice rises by step to C". Remove this row at his word.
+0las21. **Gesualdo's style: fewer altered chords near cadences** (built 2026-12-28, branch wip/lassus, ruling C204 eighteenth
+   amendment; the pieces open in any copy). To check: (1) LISTEN, checks 74 to 77, in E:\ZylaphonX\ZyComps\Fewer altered chords
+   near cadences 2026-12-28, with Guide.txt beside them: 74 and 76 as shipped, 75 and 77 the same two pieces with as many
+   altered chords near the cadences as elsewhere. (2) In a copy built from this tree, Style Library, Gesualdo in the list of
+   styles, the bar "Chromatic writing" at the top: "Chromatic writing near cadence shares", four numbers from 0 to 1. Set one,
+   press Apply, compose. Not reached: in the last two beats before the chord 12 altered triads in 100 crotchets (Gesualdo
+   4.4), most of them composed with the cadence. Remove this row at his word.
 
 0mv1. **Pieces for five voices: names and ranges** (built 2026-12-27, branch wip/more-voices, ruling C209 stages 1 to 3;
    the pieces open in any copy). To check: LISTEN: three pieces in E:\ZylaphonX\ZyComps\Five voices 2026-12-27, checks
@@ -2520,6 +2534,15 @@ what matters to ISSUES.md/memory and delete the row.
    shows in the Global Composition Attributes list.
    (6) Rest the pointer on the Name box: the card is two short paragraphs.
    Remove this row when he confirms.
+
+0kb. **The style Drone (contended)** (built 2026-12-28, branch wip/organum; ruling C211). His words:
+   "Use this research to guide your implementation of Drone and place it in our list of styles
+   before Organum, but it needs to be marked clearly that it's contended". AUDITION: checks 291 to
+   294 in `E:\ZylaphonX\ZyComps\Drone 2026-12-28\Guide.txt`: the chant of 287 over a held drone,
+   a drone that breathes with the chant, a drone sung again with every note, a drone that stops and
+   begins again; and 295, the style's place and name in the Counterpoint Agent Studio. HIS TO
+   CHANGE: the name with "(contended)" in it, the years 750 to 900, Held as shipped. Remove this row
+   when he confirms.
 
 0ka. **Early organum by the rules of Musica enchiriadis** (built 2026-12-27, branch wip/organum;
    ruling C210 and its first amendment). He heard 282 and 283: the major seconds were too long and
@@ -4383,7 +4406,7 @@ what matters to ISSUES.md/memory and delete the row.
    flats from that marker on, each altered note carrying its own sign; (3) Edit a marker and
    choose Dorian — the Mode letter list ("Chant letter" until 2026-12-11) offers only
    "Authentic (subscript A)" and "Plagal (subscript P)", no longer "None"; (4) choose Locrian
-   or PhrygianDominant (Ionian and Aeolian have letters since 2026-12-11, row 0gt21) —
+   or PhrygianDominant (Ionian and Aeolian have letters since 2026-12-11, D408 eighth amendment) —
    Mode letter greys and the Notation tab draws the scale's sharps and flats; (5) on a voice
    given the alto clef (right-click the measure-number lane, click that voice's staff, Clef
    list) under a Dorian marker, the Notation tab draws the chant letter with a small G and the
@@ -4404,7 +4427,7 @@ what matters to ISSUES.md/memory and delete the row.
    first amendment: (1) on the piano roll, Edit a key-signature marker — the dialog has a
    third box, "Mode letter" ("Chant letter" until 2026-12-11), greyed until the mode is Dorian, Phrygian, Lydian or
    Mixolydian (since D414's fourteenth amendment, 2026-10-29, the eight Gregorian modes
-   only; Aeolian and Ionian too since 2026-12-11, row 0gt21); (2) choose tonic D, mode Dorian, Mode letter
+   only; Aeolian and Ionian too since 2026-12-11, D408 eighth amendment); (2) choose tonic D, mode Dorian, Mode letter
    "Authentic (subscript A)", green check — the marker lane reads "D Dorian (authentic)";
    (3) View, Notation — each line of that voice starts with a cursive D and a small A
    after the clef, before the time signature, and no sharps or flats; (4) set the marker
@@ -4889,34 +4912,6 @@ what matters to ISSUES.md/memory and delete the row.
    the Type list is gone from the editor (D394 fifth amendment) and the Name and
    the attribute's symbol stand in the top lane (D531 sixth amendment); steps (6) and
    (7) stand, with the attribute's symbol box now the Sememe box.
-
-0gt41. **The part of the score a clicked tree node covers is tinted in the Notation**
-   (built 2026-12-27, branch wip/alphatab-integration; D515 fifth amendment; his order
-   "the expanse of score that is covered by that node should have a slight highlighting in
-   its background", and "have that highlighting feature be an option in settings"). HE
-   CONFIRMED CHECKS 80 TO 88 on 2026-12-27; with them: "I think it's too strong in both.
-   Dial it back just a bit, and I'll let you know how it is." The tint was lowered from 22
-   per cent of the highlight color to 16, which he passed on the black ground and found
-   still too strong on the light: the light ground has 10 now. What is left: (90) on the
-   light ground the tint has the right strength (any section clicked in the Navigator, on
-   `E:\ZylaphonX\ZyComps\Notation checks 2026-12-27\Aeolian seed 3, tree highlight.zycomp`).
-   Remove this row at his word.
-
-0gt21. **Aeolian and Ionian are drawn as the letters A and I, each with a small A or P**
-   (built 2026-12-11, branch wip/alphatab-integration; ruling D408 eighth amendment; his
-   order "yes, give them the letters A and I"). The key-signature window's third box is now
-   named "Mode letter" and serves Dorian, Phrygian, Lydian, Mixolydian, Aeolian and Ionian;
-   the Sketch's Key list has Hypoaeolian. Verified by the suite and by pictures drawn from
-   the Notation's engine. NOT tried in the running app. The letter needs a key-signature
-   marker on the staves; no piece saved before 2026-12-11 has one. AUDITION, on the four
-   copies in `E:\ZylaphonX\ZyComps\Mode letters A and I 2026-12-11`: (1) "Mode letter
-   Aeolian seed 1", View, Notation: every line of all four staves opens with the clef, then
-   A with a small A; (2) "Mode letter Hypoaeolian seed 1": A with a small P; (3) "Mode letter
-   Ionian seed 1": I with a small A; (4) "Mode letter Hypoionian seed 1": I with a small P;
-   (5) on the third, in the piano roll, click the key marker's triangle at bar 1 in the
-   marker lane at the top, press Edit in the strip under it, and pick "Plagal (subscript P)"
-   in the Mode letter list: all four staves change to I with a small P. Remove this row at
-   his word.
 
 0gt8. **The Notation offers the piano roll's Delete key, right-click menus, moving and
    copying notes onto another voice, Ctrl+click to make a note, a tuplet's removal by its
@@ -5851,6 +5846,13 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr110. **Z turns the help cards off and on** (built 2026-12-28, branch wip/piano-roll,
+   D603). AUDITION, any piece: (1) rest the pointer on a button of the piano roll's
+   toolbar until its card comes, press Z: the card goes, and no other comes there; (2)
+   press Z again: the card under the pointer comes; (3) the same over a dialog: only that
+   dialog's cards go; (4) click in the Name box and press Z: it types a z; (5) Ctrl+Z
+   still undoes.
 
 0pr109. **The button left of the voices' circles reads S or A, and a solo stays through the
    change** (built 2026-12-27, branch wip/piano-roll, D183 first amendment). AUDITION, any

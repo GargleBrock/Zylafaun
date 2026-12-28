@@ -143,6 +143,8 @@ namespace Zylafaun
             Views.Controls.PointerPlaceKeys.Register();
             // D384 ninth amendment: Ctrl+C and Ctrl+V in the piano roll, heard the same way.
             Views.Controls.RollCopyKeys.Register();
+            // D603: Z turns the help cards off and on for what is under the pointer.
+            Views.Controls.HelpCardsKey.Register();
             // First amendment: the pointer brought back over the lanes or the score takes the
             // keyboard back from another program; a test copy never takes it (D417).
             if (!IsTestCopy) Views.Controls.PointerTakesKeyboard.Register(this);

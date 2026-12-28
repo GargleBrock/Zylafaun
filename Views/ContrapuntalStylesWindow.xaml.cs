@@ -981,7 +981,8 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         var (start, end) = clusters
             .OrderBy(c => Math.Abs(Math.Clamp(year, c.Start, c.End) - year))
             .First();
-        StyleTimeline.CurrentYear = (start + end) / 2.0;
+        StyleTimeline.CurrentYear = MiddleYear(start, end,
+            TexturePanel.GetTextureSection().FirstOrDefault()?.TextureKey);
 
         // The year change rebuilt the combo's list for the new reticle position.
         if (StyleLabel is null && StyleCombo.Items.Count > 0)
@@ -1016,12 +1017,22 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         // Only jump when the reticle is OUTSIDE this texture's era; if it already
         // sits within, its period is already on screen.
         if (year < start || year >= end)
-            StyleTimeline.CurrentYear = (start + end) / 2.0;
+            StyleTimeline.CurrentYear = MiddleYear(start, end, textureKey);
 
         // The scrub rebuilt the combo for the new reticle position; pick a style
         // there so the selection follows the texture the user just focused.
         if (StyleLabel is null && StyleCombo.Items.Count > 0)
             PickFirstStyle();
+    }
+
+    /// <summary>The year the wheel goes to for a texture: the middle of the years it suits, or,
+    /// for a texture that is one style's own (the chant over a drone, ruling C211), the middle of
+    /// that style's years.</summary>
+    private double MiddleYear(double start, double end, string? textureKey)
+    {
+        string? own = Controls.StyleTimeline.StyleTextureApplicability.OwnStyleLabel(textureKey);
+        var span = own is null ? null : StyleTimeline.Spans.FirstOrDefault(s => s.Label == own);
+        return span is null ? (start + end) / 2.0 : (span.StartYear + span.EndYear) / 2.0;
     }
 
     /// <summary>
@@ -2696,7 +2707,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                 var planBeforeAudit = Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Current;
                 result = await System.Threading.Tasks.Task.Run(() =>
                     CounterpointAgentDeployment.Deploy(board, request));
-                if (ByLengthPitchTogetherWriting.IsAskedFor(request) || agent.OrganumInForce is not null)
+                if (ByLengthPitchTogetherWriting.IsAskedFor(request) || agent.AddedVoicesFollowTheStylesRule)
                     Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Current = planBeforeAudit;
             }
             // C12 fourth amendment: the time of the removed short notes he chose to fill

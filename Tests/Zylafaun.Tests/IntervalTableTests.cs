@@ -166,6 +166,7 @@ public class IntervalTableTests
     // ── Every style names its method and its table ───────────────────────────
 
     [Theory]
+    [InlineData("Drone (contended)", null, "enchiriadis")]
     [InlineData("Early organum", null, "enchiriadis")]
     [InlineData("Aquitanian polyphony", null, "medieval")]
     [InlineData("Notre Dame polyphony", null, "medieval")]

@@ -114,7 +114,7 @@ namespace Zylafaun.Views.Controls
         /// <summary>
         /// Diatonic Modal's registered styles are NOT re-typed here — they are
         /// read straight from <see cref="DiatonicModalityStyleCatalog"/>, the
-        /// same 19-name vocabulary the Contrapuntal Styles window already uses
+        /// same vocabulary the Contrapuntal Styles window already uses
         /// (his order 2026-08-11, after finding that catalog already existed:
         /// "be sure it's wired into this registry"), so the two lists cannot
         /// drift apart. Composer entries (StyleSpanKind.Composer), if any are

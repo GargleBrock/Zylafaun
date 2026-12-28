@@ -79,7 +79,7 @@ namespace Zylafaun.Services.Composing
     }
 
     /// <summary>Resolves an intermittent drone's segment/solo/re-intro settings
-    /// against a generator-backed cantus firmus into concrete sounding spans and
+    /// against a cantus firmus and its phrases into concrete sounding spans and
     /// a displacement map. Pure: no UI, no blackboard, no asset mutation.</summary>
     public static class IntermittentDronePlanner
     {
@@ -177,9 +177,15 @@ namespace Zylafaun.Services.Composing
         {
             var breaks = new List<StructuralBreak>();
 
-            var suite = cfAsset.Recipe!.Suite;
-            var (nodeToUnit, unitRestOverrides) = BuildUnitMaps(suite);
-            var suiteRestLengths = (suite.RestLengths ?? RestLengthControls.Default).Clamped();
+            // A melody without a recipe (read from the score, or written out for the counterpoint
+            // with its phrases beside it) tells of no chant units: every rest between two of its
+            // phrases is a phrase's end, and the rests inside a phrase are told apart by the
+            // lengths the chant generator starts with.
+            var suite = cfAsset.Recipe?.Suite;
+            var (nodeToUnit, unitRestOverrides) = suite is null
+                ? (new Dictionary<Guid, Guid>(), new Dictionary<Guid, RestLengthOverrides?>())
+                : BuildUnitMaps(suite);
+            var suiteRestLengths = (suite?.RestLengths ?? RestLengthControls.Default).Clamped();
 
             Guid UnitOf(PhraseLeaf run) =>
                 nodeToUnit.TryGetValue(run.PhraseNodeId, out var unit) ? unit : Guid.Empty;

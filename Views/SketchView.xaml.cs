@@ -1090,6 +1090,10 @@ namespace Zylafaun.Views
         /// way it was last left.
         /// </summary>
         private void HelpCardsButton_Click(object sender, RoutedEventArgs e)
+            => ToggleHelpCards();
+
+        /// <summary>Turns this tab's help cards off or on: the ⊝ button's click, and Z over it (D603).</summary>
+        public void ToggleHelpCards()
         {
             HelpCardsHidden = !HelpCardsHidden;
             Services.Settings.HelpCardVisibility.SetHiddenFor(HelpCardSettingKey, HelpCardsHidden);

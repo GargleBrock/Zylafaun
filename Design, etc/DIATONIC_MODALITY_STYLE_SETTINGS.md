@@ -9,7 +9,7 @@ correction** — the same standing the FloridProfile draft has. Value provenance
 - **[DESIGNER]** — a hand-set default informed by the sources' stated contrasts but not
   numerically derivable from them (the ISS-093 honesty convention).
 
-**Companions:** `DIATONIC_MODALITY_STYLE_TIMELINE.md` (the 19 labels and their
+**Companions:** `DIATONIC_MODALITY_STYLE_TIMELINE.md` (the 20 labels and their
 provenance), `PostChant_to_PreFranco-Flemish_Theory.md` (the theory survey this document
 draws on), `IDIOM_DIMENSION_FOUR_SLOT_MODEL.md` (where a style setting lives: slots 2+3,
 bundled by slot 4), `FLORID_ORGANUM_CALLER_DESIGN.md` (caller parameters are style
@@ -39,7 +39,7 @@ exists right now:
    cap, tolerance, climax range). Currently one global draft; the design doc anticipates
    per-style profiles.
 5. **Texture applicability** — `StyleTextureApplicability` (which textures light the
-   label). Already authored for all 19 labels; a filter, not a valuation.
+   label). Already authored for all 20 labels; a filter, not a valuation.
 6. **Free-voice counts** — per texture unit, up to 4 free voices + the CF (5 total).
 7. **Persisted identity** — `StyleLabel` / `StyleYear` / `BaseIdiomName` on the agent.
 
@@ -109,7 +109,7 @@ be the same data**.
 
 ---
 
-## 3. Per-style settings profiles (all 19 labels)
+## 3. Per-style settings profiles (all 20 labels)
 
 Each profile: judge / species / textures (as already authored in
 `StyleTextureApplicability`) / default free voices / bag deltas / what it needs that does
@@ -120,6 +120,17 @@ not exist (→ §4 references N1–N13) / sources.
 Monophony. The agent always adds voices, so this label correctly grays for every texture
 and **has no counterpoint settings profile**. Its generative content is the chant
 generator itself. No work.
+
+### 3.1a Drone (contended) (750–900) — built 2026-12-28, ruling C211
+
+- **What it is:** the chant over the mode's final, and nothing else. No voice is searched
+  for, so the style has no judge at work and no bag; the chant is not changed.
+- **Textures:** cf-drone and cf-intermittent-drone (its own); they suit Early organum too.
+- **Free voices:** 0 above / 1 below (the drone).
+- **Value:** `DroneProfile/Sounding`: Held (shipped), Breathing, Reiterated [DESIGNER].
+- **Status of the practice:** described in the *Scolica enchiriadis* (Taruskin's reading);
+  its use before organum is contended, and the label says so.
+- **Not built:** a drone that moves between degrees of the mode.
 
 ### 3.2 Early organum (890–1080)
 

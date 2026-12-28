@@ -32,9 +32,9 @@ public static class AlteredTriads
     public static IReadOnlyDictionary<string, double> GesualdosSlides { get; } = new Dictionary<string, double>(StringComparer.Ordinal)
     {
         ["E major"] = 3,   // 3.59
-        ["A major"] = 4.2,   // 1.93
-        ["B major"] = 3,   // 1.14
-        ["C sharp major"] = 1.2,   // 0.44
+        ["A major"] = 5,   // 1.93
+        ["B major"] = 3.3,   // 1.14
+        ["C sharp major"] = 2.2,   // 0.44
         ["C minor"] = 0.1,   // 0.26
         ["F minor"] = 0.1,   // 0.26
         ["B flat major"] = 1.6,   // 0.26
@@ -78,6 +78,18 @@ public static class AlteredTriads
     /// <summary>Every music alike.</summary>
     public static IReadOnlyDictionary<string, double> PacesAlike { get; } = ByPace(1, 1, 1);
 
+    /// <summary>The music near a cadence, by where a triad begins: in the second measure before the cadence's chord,
+    /// in the measure before it, with it, or in the measure after it. A measure is four crotchets as they sound.</summary>
+    public static IReadOnlyList<string> NearCadences { get; } = new[] { "Second measure before", "Measure before", "Cadence chord", "Measure after" };
+
+    /// <summary>Gesualdo's (ruling C204 eighteenth amendment): the shares of the cadences at which triads may be altered
+    /// there. Fitted: in Books V and VI the triads outside the mode, the cadence's own two chords left out, fill 27 of
+    /// 100 crotchets away from cadences, then 19 and 13, then 6 and 4 in the last measure, 6.5 at the chord, 21 after it.</summary>
+    public static IReadOnlyDictionary<string, double> GesualdosNearCadences { get; } = NearCadence(0.7, 0.2, 0.15, 0.2);
+    /// <summary>At every cadence, as elsewhere.</summary>
+    public static IReadOnlyDictionary<string, double> NearCadencesAsElsewhere { get; } = NearCadence(1, 1, 1, 1);
+
+    private static IReadOnlyDictionary<string, double> NearCadence(params double[] shares) => Table(NearCadences, shares);
     private static IReadOnlyDictionary<string, double> ByLength(params double[] weights) => Table(Lengths, weights);
     private static IReadOnlyDictionary<string, double> ByPace(params double[] weights) => Table(Paces, weights);
     private static IReadOnlyDictionary<string, double> Table(IReadOnlyList<string> names, double[] weights)

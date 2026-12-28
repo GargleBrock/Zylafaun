@@ -80,7 +80,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         IReadOnlySet<string>? RefusedDevices = null,
         // Ruling C210 (2026-12-27): how early organum's added voices follow the chant.
         // Null = the style writes no such organum.
-        OrganumProfile? OrganumProfile = null);
+        OrganumProfile? OrganumProfile = null,
+        // Ruling C211 (2026-12-28): the style is the chant over a drone, and how the drone is
+        // sung. Null = the style is not that.
+        DroneProfile? DroneProfile = null);
 
     /// <summary>
     /// The style-preset registry over the diatonic-modality timeline labels.
@@ -92,6 +95,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // Wheel labels (must match DiatonicModalityStyleCatalog literally; the
         // Gombert–Willaert dash is an EN DASH, written escaped so no encoding
         // accident can corrupt it).
+        /// <summary>The chant over the mode's final (ruling C211). That it was sung before organum
+        /// is contended, and by his order the style says so: in its name, everywhere the name
+        /// stands.</summary>
+        public const string Drone = "Drone (contended)";
         public const string EarlyOrganum = "Early organum";
         public const string Aquitanian = "Aquitanian polyphony";
         public const string NotreDame = "Notre Dame polyphony";
@@ -305,6 +312,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
         {
             var presets = new Dictionary<string, StyleSettingsPreset>(StringComparer.Ordinal);
             void Add(StyleSettingsPreset p) => presets[p.StyleLabel] = p;
+
+            // §3.1a Drone (contended): the chant over the mode's final, sung by DroneWriter
+            // (ruling C211). No interval over a drone is judged and nothing is searched for,
+            // so the style has no rule weights, and its interval table is read by nothing.
+            Add(new StyleSettingsPreset(Drone,
+                GrammarParser.Id, IntervalTables.Enchiriadis.Id,
+                new Dictionary<string, double>(StringComparer.Ordinal),
+                FreeVoicesAbove: 0, FreeVoicesBelow: 1,
+                DroneProfile: new DroneProfile(DroneSounding.Held)));   // [DESIGNER] one long note, the plainest reading of a drone on the final
 
             // §3.2 Early organum: the vox organalis BELOW the chant [TREATISE], written
             // by EarlyOrganumWriter as Musica enchiriadis teaches it (ruling C210,

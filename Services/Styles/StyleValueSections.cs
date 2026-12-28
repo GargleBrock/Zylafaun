@@ -82,7 +82,7 @@ namespace Zylafaun.Services.Styles
                 }),
                 (ChromaticWriting, new[]
                 {
-                    "ChromaticSuccessionsPerHundredCrotchets", "HalfStepSlidesPerHundredCrotchets", "HalfStepSlideWeights", "ChromaticWritingByPaceWeights", "AlteredTriadWeights",
+                    "ChromaticSuccessionsPerHundredCrotchets", "HalfStepSlidesPerHundredCrotchets", "HalfStepSlideWeights", "ChromaticWritingNearCadenceShares", "ChromaticWritingByPaceWeights", "AlteredTriadWeights",
                     "FirstTriadLengthWeights", "SecondTriadLengthWeights", "ChromaticSuccessionWeights", "ChromaticTurnAtFullStopShare",
                 }),
                 ("Melodic moves", new[]

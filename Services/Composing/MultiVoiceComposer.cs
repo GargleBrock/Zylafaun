@@ -204,7 +204,10 @@ namespace Zylafaun.Services.Composing
             // voices, written by EarlyOrganumWriter and not searched for. Null = no organum;
             // every style without one composes as before. A realization plan (the Fux manner)
             // goes before it.
-            OrganumProfile? organumProfile = null)
+            OrganumProfile? organumProfile = null,
+            // The style Drone (ruling C211, 2026-12-28): how the drone is sung. Null = as one
+            // long note, as in every other style.
+            DroneProfile? droneProfile = null)
         {
             if (cfAsset is null) throw new ArgumentNullException(nameof(cfAsset));
 
@@ -3559,10 +3562,11 @@ namespace Zylafaun.Services.Composing
                             checked((long)span.Start), checked((long)(span.End - span.Start)), pitch));
                     }
 
+                    var intermittent = AsSung(events);
                     var intermittentPhrases = FreeVoicePhrasePlanner.Plan(
-                        events, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans));
+                        intermittent, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans));
                     return new ComposedVoice(
-                        "Drone", Above: false, StackIndex: 1, events, intermittentPhrases,
+                        "Drone", Above: false, StackIndex: 1, intermittent, intermittentPhrases,
                         Array.Empty<RuleViolation>());
                 }
 
@@ -3612,11 +3616,15 @@ namespace Zylafaun.Services.Composing
                     events.Add(new VoiceEvent(0, checked((long)extentEnd), pitch));
                 }
 
+                var sung = AsSung(events);
                 var phrases = FreeVoicePhrasePlanner.Plan(
-                    events, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans));
+                    sung, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans));
                 return new ComposedVoice(
-                    "Drone", Above: false, StackIndex: 1, events, phrases,
+                    "Drone", Above: false, StackIndex: 1, sung, phrases,
                     Array.Empty<RuleViolation>());
+
+                IReadOnlyList<VoiceEvent> AsSung(IReadOnlyList<VoiceEvent> held) =>
+                    droneProfile is null ? held : DroneWriter.Sung(held, cfEvents, droneProfile.Sounding);
             }
 
             // The STRUCTURAL gaps between consecutive phrase runs whose start

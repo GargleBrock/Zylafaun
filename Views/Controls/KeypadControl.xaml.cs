@@ -95,7 +95,10 @@ namespace Zylafaun.Views.Controls
         /// first, popup or not).</summary>
         bool Help.HelpCard.IHelpCardHost.HelpCardsHidden => TooltipsHidden;
 
-        private void KeypadTooltipsButton_Click(object sender, RoutedEventArgs e)
+        private void KeypadTooltipsButton_Click(object sender, RoutedEventArgs e) => ToggleHelpCards();
+
+        /// <summary>Turns the keypad's tooltips and help cards off or on: the ⊝ button's click, and Z over the pad (D603).</summary>
+        public void ToggleHelpCards()
         {
             TooltipsHidden = !TooltipsHidden;
             ApplyTooltipsButtonState();

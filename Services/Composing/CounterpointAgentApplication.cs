@@ -320,8 +320,7 @@ namespace Zylafaun.Services.Composing
             if (agent is null) throw new ArgumentNullException(nameof(agent));
             var (asked, askedBelow) = CounterpointPieceAbstraction.FreeVoiceCountsOf(agent);
             var (above, below) = FreeVoiceLimits.Clamp(asked, askedBelow);
-            var unit = agent.TextureSection.FirstOrDefault();
-            bool drone = unit is not null && TextureNatures.DronePlanFor(unit) is not null;
+            bool drone = agent.DronePlanInForce is not null;
             if (drone && below == 0) below = 1;
             if (above + below == 0) above = 1;
             var plan = agent.PlanInForce ?? CounterpointPlanSettings.Values.PracticeDefault;

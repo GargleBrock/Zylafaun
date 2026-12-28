@@ -34,13 +34,16 @@ public class CadenceBoxTests
             new NoteCadenceRecord(number, NoteCadencePlace.Arrival, kind, true, false, true, evaded, false, false, goal, 0,
                 NoteCadenceVoicePart.ReachesTheGoal, 0, false, 0));
 
+    /// <summary>C sharp to D over A to D, then G sharp to A over B to A.</summary>
+    private static readonly int[][] Sung = { new[] { 64, 61, 62, 68, 69, 69, 67, 65 }, new[] { 45, 45, 50, 47, 45, 45, 48, 50 } };
+
     /// <summary>Two voices over two bars; both strike the arrivals, at bar 1 beat 3 and bar 2 beat 1.</summary>
     private static Composition Piece()
     {
         var c = new Composition(surfaceChannelCount: 2, initialMeasureCount: 2);
         foreach (int ch in new[] { 1, 2 })
             for (int i = 0; i < 8; i++)
-                NotePlacement.PlaceNote(c.Measures.ToList(), c.ChannelCount, (ulong)i * Q, 60 + ch, new MetricLength(4), 90, ch);
+                NotePlacement.PlaceNote(c.Measures.ToList(), c.ChannelCount, (ulong)i * Q, Sung[ch - 1][i], new MetricLength(4), 90, ch);
         foreach (var n in Notes(c))
         {
             if (n.AbsoluteStartTime == 2 * Q) n.Annotation = Arrives(1, NoteCadenceKind.LowestFromTheFifth);
@@ -86,7 +89,12 @@ public class CadenceBoxTests
             Assert.NotEqual(((SolidColorBrush)boxes[0].BorderBrush).Color, ((SolidColorBrush)boxes[1].BorderBrush).Color);
             Assert.All(boxes, b => Assert.Null(b.Background));   // outlines: the bar shows through
             var popup = lane.ShowCadenceName((CompositionCadence)boxes[1].Tag);
-            var lines = ((StackPanel)((Border)popup.Child).Child).Children.OfType<TextBlock>().ToList();
+            var told = ((StackPanel)((Border)popup.Child).Child).Children.OfType<TextBlock>().ToList();
+            // The cadence's name and place, then its three parts (C50 ninth amendment), each under a bold heading.
+            var lines = told.Take(3).ToList();
+            Assert.Equal(CadencePassageWords.Lines(lane.Composition, (CompositionCadence)boxes[1].Tag).Select(l => (l.Heading ? FontWeights.Bold : FontWeights.SemiBold, GlossaryLinkedText.WithoutLinks(l.Text))),
+                told.Skip(3).Select(t => (t.FontWeight, Words(t))));
+            Assert.Equal(3, told.Skip(3).Count(t => t.FontWeight == FontWeights.Bold));
             Assert.Equal(new[] { "Stepwise cadence (clausula vera) on A, measure 2", "Inside the piece, at the end of a phrase", "A is the mode's final" },
                 lines.Select(Words));
             // D567 second amendment: the word "cadence" by itself is no link. A Glossary word is
@@ -125,7 +133,10 @@ public class CadenceBoxTests
     {
         var c = Piece();
         foreach (var n in Notes(c).Where(n => n.AbsoluteStartTime == 2 * Q))
+        {
             n.Annotation = Arrives(1, NoteCadenceKind.LowestGoesElsewhere, evaded: true);
+            if (n.Channel == 2) n.MidiNoteNum = 46;   // B flat, not D
+        }
         string name = EventPropertiesDialog.CadenceLines(CompositionCadences.Read(c).First())[0];
         Assert.Equal("[Evaded cadence](glossary:evaded-cadence), directed to D, measure 1", name);
         Assert.NotNull(Zylafaun.Services.Help.GlossaryService.FindBySlug("evaded-cadence"));
@@ -207,9 +218,10 @@ public class CadenceBoxTests
         string folder = Environment.GetEnvironmentVariable("CADENCE_LINES_FOLDER") ?? "";
         if (folder.Length == 0) return;
         File.WriteAllLines(Environment.GetEnvironmentVariable("CADENCE_LINES_OUT")!, Directory.GetFiles(folder, "*.zycomp")
-            .SelectMany(f => CompositionCadences.Read(CompositionFileService.Load(f).Composition)
-                .Select(c => string.Join(" | ", EventPropertiesDialog.CadenceLines(c).Select(GlossaryLinkedText.WithoutLinks)))
-                .Prepend("== " + Path.GetFileNameWithoutExtension(f))));
+            .SelectMany(f => CompositionFileService.Load(f).Composition is var piece ? CompositionCadences.Read(piece)
+                .Select(c => string.Join(" | ", EventPropertiesDialog.CadenceLines(c).Select(GlossaryLinkedText.WithoutLinks))
+                    + string.Concat(CadencePassageWords.Lines(piece, c).Select(l => (l.Heading ? "\n  " : "\n    ") + GlossaryLinkedText.WithoutLinks(l.Text))))
+                .Prepend("== " + Path.GetFileNameWithoutExtension(f)) : Array.Empty<string>()));
     }
 
     /// <summary>In the piano roll itself (called from its one window test): a click on a box puts
@@ -273,6 +285,23 @@ public class CadenceBoxTests
             if (child is T found) yield return found;
             foreach (var deeper in Find<T>(child)) yield return deeper;
         }
+    }
+
+    /// <summary>Draws the text of the cadence that arrives in a measure of a piece on disk: CADENCE_BOX_FILE,
+    /// CADENCE_TEXT_MEASURE, CADENCE_TEXT_PICTURE.</summary>
+    [Fact]
+    public void Writes_a_picture_of_one_cadences_text()
+    {
+        if (!int.TryParse(Environment.GetEnvironmentVariable("CADENCE_TEXT_MEASURE"), out int measure)) return;
+        TestApplication.RunOnApplicationThread(() =>
+        {
+            var lane = new AnnotationChannelLane { Composition = CompositionFileService.Load(Environment.GetEnvironmentVariable("CADENCE_BOX_FILE")!).Composition, PixelsPerUnit = 6, Width = 1400 };
+            lane.Measure(new Size(1400, 90));
+            lane.Arrange(new Rect(0, 0, 1400, 90));
+            lane.RenderContent();
+            var popup = lane.ShowCadenceName(CompositionCadences.Read(lane.Composition).First(c => c.MeasureNumber == measure));
+            WritePicture((Border)popup.Child, popup);
+        });
     }
 
     /// <summary>Draws the lane for a piece on disk: CADENCE_BOX_FILE, CADENCE_BOX_PICTURE.</summary>

@@ -18,6 +18,11 @@ public static class DiatonicModalityStyleCatalog
     {
         // ── the mainline spine ──
         new(750,  900,  "Plainchant",                    "mainline", ProvenanceClass.Retrospective, StationRef: "Chant"),
+        // The chant over a drone (ruling C211, his order 2026-12-28: "place it in our list of
+        // styles before Organum, but it needs to be marked clearly that it's contended"). The
+        // mark is in the name, so it stands wherever the name does. The years run to 900, the
+        // Scolica enchiriadis, which describes it; that it was sung before is conjecture.
+        new(750,  900,  "Drone (contended)",             "mainline", ProvenanceClass.Modern),
         new(890,  1080, "Early organum",                 "mainline", ProvenanceClass.Contemporary,  StationRef: "ParallelOrganum"),
         new(1080, 1160, "Aquitanian polyphony",          "mainline", ProvenanceClass.Modern),
         new(1160, 1250, "Notre Dame polyphony",          "mainline", ProvenanceClass.Modern,        StationRef: "NotreDameDiscant"),

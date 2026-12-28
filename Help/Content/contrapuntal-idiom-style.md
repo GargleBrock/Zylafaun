@@ -56,7 +56,7 @@ page (the "?" at the top left of that window).
 
 ## The schools and composers on the style wheel
 
-The wheel carries nineteen names, c. 750–1750. A year usually sits under several
+The wheel carries twenty names, c. 750–1750. A year usually sits under several
 names at once — overlapping spans are historical fact, not an error. Some names
 were used in their own time (organum, ars nova, stile antico), some are later
 retrospection (ars antiqua), and some are modern scholars' constructions
@@ -83,6 +83,21 @@ wheel. The papal attribution behind the name "Gregorian" is legendary.
 
 - **In the program:** the agent always adds voices, so this label stays grayed for every texture. It is context, not a polyphonic setting.
 - **Sources:** Hiley, Western Plainchant (1993).
+
+### Drone (contended) (750–900)
+
+The chant sung over one low note, the final of its mode.
+
+**What is contended:** that this was sung before organum. The opinion is widely
+held, but no Western source from before the ninth century shows it, and the name
+in the program says so. **What is documented:** the Scolica enchiriadis, late in
+the ninth century, describes organum and, beside it, a melody accompanied by a
+drone on the final of its mode (so Taruskin reads it). The earliest treatises
+call singing in parts familiar and do not say how old it is. The Byzantine drone,
+the ison, is first documented centuries later.
+
+- **In the program:** the drone is sung an octave below the final, and there is no other added voice. With the texture "C.F. with drone" it sounds from beginning to end; with "C.F. with intermittent drone" it stops and begins again. The Style Library's value Sounding, under Drone profile, says how it is sung: one long note, a long note for each breath of the chant, or a note with every note of the chant. The writing technique and the Soggetto source are not used in this style. Not written yet: a drone that moves from one degree of the mode to another.
+- **Sources:** Taruskin, Oxford History of Western Music, vol. 1 (2005), chapter 5; Fuller, "Early Polyphony" (New Oxford History of Music II, 1990); Conomos, "Experimental Polyphony" (Early Music History 2, 1982).
 
 ### Early organum (890–1080)
 

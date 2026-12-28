@@ -280,8 +280,10 @@ public class DialogLiteWindow : Window, Zylafaun.Views.Help.HelpCard.IHelpCardHo
         finally { _loadingHelpCardSetting = false; }
     }
 
-    private void OnHelpCardsButtonClick(object sender, RoutedEventArgs e)
-        => HelpCardsHidden = !HelpCardsHidden;
+    private void OnHelpCardsButtonClick(object sender, RoutedEventArgs e) => ToggleHelpCards();
+
+    /// <summary>Turns this dialog's help cards off or on: the ⊝ button's click, and Z over it (D603).</summary>
+    public void ToggleHelpCards() => HelpCardsHidden = !HelpCardsHidden;
 
     /// <summary>
     /// Invoked when the chrome "?" help button is clicked. The default raises

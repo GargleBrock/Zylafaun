@@ -473,7 +473,8 @@ ground with black notation and a black ground with light notation; on the black 
 the **Gray** slider sets how light the notation is drawn, and on the white ground it
 sets how light the ground is; it starts at 78% (ruling D568) and keeps where you leave it
 between sessions. The lane's **?** opens this page, and the **⊝** beside it
-turns the tab's help cards off and on.
+turns the tab's help cards off and on, as the **Z** key does while the mouse pointer is
+over the Notation.
 
 When the Notation is narrow, the bottom lane puts its controls on two or more rows
 instead of one: the **⊝** and **?** with the **Size** slider, then the **Gray** slider

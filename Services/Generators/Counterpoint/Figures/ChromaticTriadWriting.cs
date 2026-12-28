@@ -45,6 +45,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // each wanted as often. A triad may become another one for the sake of a slide even where its tones change their
 // letters: E minor becomes B major (E to D sharp, G to F sharp), F major C sharp major (A to G sharp, C to C sharp).
 //
+// NEAR A CADENCE (eighteenth amendment, 2026-12-28, his words: "within a measure or two of a cadence, we want
+// to reduce the chromatic excursions. But that does not mean eliminate them"). In Books V and VI the triads
+// outside the mode grow fewer over the last two measures before a cadence and are fewest in the last one; there
+// are some even there. At each cadence it is drawn, for each of the four places near it, whether triads may be
+// altered there. The cadence's own chords are free of it: the major triad on its goal, and the one on the fifth.
+//
 // What is refused: altering a note of a cadence's plan (but for the third of the triad it closes
 // on) or with a dissonance role; dividing a note into parts shorter than a crotchet; the two
 // forms of a degree (F and F sharp) sounding together; an augmented or a diminished interval in
@@ -65,9 +71,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 /// <param name="ByPace">The weights of slow, moderate and quick music.</param>
 /// <param name="SlidesPer100Crotchets">The half-step slides of two voices in 100 crotchets; 0: they are neither sought nor avoided.</param>
 /// <param name="Slides">The triads slid into by name, each with its weight.</param>
+/// <param name="NearCadences">The shares of the cadences at which triads may be altered near them, by <see cref="AlteredTriads.NearCadences"/>; none given: at every cadence.</param>
 public sealed record ChromaticShares(double Per100Crotchets, IReadOnlyDictionary<string, double> Kinds, IReadOnlyDictionary<string, double>? Triads = null,
     IReadOnlyDictionary<string, double>? FirstLengths = null, IReadOnlyDictionary<string, double>? SecondLengths = null, IReadOnlyDictionary<string, double>? ByPace = null,
-    double SlidesPer100Crotchets = 0, IReadOnlyDictionary<string, double>? Slides = null)
+    double SlidesPer100Crotchets = 0, IReadOnlyDictionary<string, double>? Slides = null, IReadOnlyDictionary<string, double>? NearCadences = null)
 {
     public bool Any => Per100Crotchets > 0 && Kinds.Values.Any(w => w > 0) && (Triads is null || Triads.Values.Any(w => w > 0));
 }
@@ -152,11 +159,12 @@ public static class ChromaticTriadWriting
 
     // Not every place that is wanted is found, and the quick notes written afterwards hide some. Wanted
     // at about twice the number asked for, the finished pieces hold as many as before the twelfth amendment,
-    // which leaves fewer places (1.28 times before it).
-    private const double WantedForOneFound = 2.05;
+    // which leaves fewer places (1.28 times before it, 2.05 times before the eighteenth amendment, which takes
+    // places near the cadences away).
+    private const double WantedForOneFound = 2.636;
 
     // Fitted likewise: the slides the search has composed count among those wanted.
-    private const double SlidesWantedForOneFound = 1.65;
+    private const double SlidesWantedForOneFound = 2.166;
 
     // Fitted to the lengths of his triads outside the signature, and of the two triads of a chromatic
     // succession, together with the rule that an altered triad lasts a minim or longer.
@@ -194,6 +202,11 @@ public static class ChromaticTriadWriting
         private readonly Dictionary<(int Root, bool Major), double> _wantedSlides = new();
         private Dictionary<(int Root, bool Major), int> _heldSlides = new();
         private ulong _state;
+        // The arrivals of the cadences as they sound, in crotchets, with the root of the chord there; the shares near them, in the order of
+        // AlteredTriads.NearCadences; null: a cadence changes nothing.
+        private List<(double At, int Root, ulong Place)> _arrivals = new();
+        private double[]? _nearCadences;
+        private readonly ulong _seed;
 
         public Writer(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> also, int tonic, long seed, long semibreve, IReadOnlyList<SoundingPart> sounding)
         {
@@ -203,6 +216,7 @@ public static class ChromaticTriadWriting
             // numbers one place apart.
             _ranges = voices.Select(v => v.Count == 0 ? (0, 0) : (v.Min(e => e.Pitch), v.Max(e => e.Pitch))).ToArray();
             _state = Mixed(unchecked((ulong)seed * 0xD6E8FEB86659FD93UL + 0x204C9UL));
+            _seed = _state;
         }
 
         // ── Letters and accidentals ─────────────────────────────────────────────
@@ -261,6 +275,12 @@ public static class ChromaticTriadWriting
             _firstLasts = Weights(AlteredTriads.Lengths, shares.FirstLengths ?? AlteredTriads.GesualdosFirstLengths);
             _secondLasts = Weights(AlteredTriads.Lengths, shares.SecondLengths ?? AlteredTriads.GesualdosSecondLengths);
             _byPace = Weights(AlteredTriads.Paces, shares.ByPace ?? AlteredTriads.GesualdosByPace);
+            if (shares.NearCadences is { } near && AlteredTriads.NearCadences.Any(place => near.GetValueOrDefault(place, 1) < 1))
+            {
+                _nearCadences = AlteredTriads.NearCadences.Select(place => near.GetValueOrDefault(place, 1)).ToArray();
+                _arrivals = _lines.Take(_own).SelectMany(l => l).Where(n => CounterpointNoteRole.Read(n.From.Role) is { ClosesTheCadence: true }).Select(n => n.Start).Distinct().OrderBy(t => t)
+                    .Select(at => (Sounding(at), _harmonies.FirstOrDefault(h => h.Start <= at && h.End > at)?.Root ?? -1, (ulong)at)).ToList();
+            }
             static double[] Weights(IReadOnlyList<string> names, IReadOnlyDictionary<string, double> given) => names.Select(n => Math.Max(0, given.GetValueOrDefault(n))).ToArray();
 
             double Whole(double number) => Math.Floor(number) + (Draw() < number - Math.Floor(number) ? 1 : 0);
@@ -287,6 +307,29 @@ public static class ChromaticTriadWriting
             if (_wantedSlides.Count > 0)
                 _heldSlides = _harmonies.Where(h => h.IsTriad && !InTheSignature(h)).GroupBy(Above).ToDictionary(g => g.Key, g => g.Sum(SlidesWithin));
         }
+
+        // ── Near a cadence ──────────────────────────────────────────────────────
+
+        /// <summary>Whether a triad may be altered from that moment on: every cadence near it lets it. A cadence's own
+        /// chords may always be made: the major triad on its fifth before it, and at the arrival the major triad on its goal.</summary>
+        private bool LetByTheCadences(long start, Harmony form)
+        {
+            if (_nearCadences is null) return true;
+            double here = Sounding(start);
+            foreach (var (at, root, arrival) in _arrivals)
+            {
+                double crotchets = at - here;
+                if (crotchets > 8 || crotchets < -4) continue;
+                int place = crotchets > 4 ? 0 : crotchets > 0 ? 1 : crotchets == 0 ? 2 : 3;
+                if (form.IsMajor && root >= 0 && (place == 2 && form.Root == root || place < 2 && form.Root == (root + 7) % 12)) continue;
+                double draw = (Mixed(unchecked(_seed ^ arrival * 0x9E3779B97F4A7C15UL + (ulong)place)) >> 11) / (double)(1UL << 53);
+                if (draw >= _nearCadences[place]) return false;
+            }
+            return true;
+        }
+
+        /// <summary>A moment as it will sound, in crotchets.</summary>
+        private double Sounding(long at) => SoundingTime.Mapped(at, _sounding) / (_semibreve / 4.0);
 
         // ── Half-step slides ────────────────────────────────────────────────────
 
@@ -618,6 +661,7 @@ public static class ChromaticTriadWriting
         private void Consider(ref Choice? best, Harmony here, Harmony? after, long start, long end, Harmony form, int[] raised, double gain, double also, int[]? letters = null)
         {
             if (gain + Math.Max(0, WorthOfASlide(form)) < 0.05 || (!InTheSignature(form) && !_wantedTriads.ContainsKey(Above(form)))) return;
+            if (!LetByTheCadences(start, form)) return;
             // A length or a pace at weight 0 is refused.
             if (double.IsNegativeInfinity(also) || _byPace[Pace(here) switch { < 1.5 => 0, < 3 => 1, _ => 2 }] is not (> 0 and var pace)) return;
             double score = also + (HoldsAQuickNote(start, end) ? Math.Log(WithQuickNotesWeight) : 0);

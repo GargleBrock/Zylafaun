@@ -307,6 +307,10 @@ In the writing technique:
 - **Altered triad weights**, **First triad length weights**, **Second triad length
   weights**, **Chromatic writing by pace weights**: which triads outside the mode
   are made, how long they last, and in what music, as in Books V and VI.
+- **Chromatic writing near cadence shares**: 0.7 in the second measure before a
+  cadence's chord, 0.2 in the measure before it, 0.15 at the chord, 0.2 in the
+  measure after it. Fewer chords are altered there, but not none, as in Books V
+  and VI.
 - **Move prices by voice**: a third is cheaper in every voice, a larger leap
   cheaper in the top voice, a repeated note a little dearer.
 - **Seam rest rate**: 0.6. **Voice crossing price**: 300. **Minor triad

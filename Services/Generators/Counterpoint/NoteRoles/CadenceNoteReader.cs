@@ -25,7 +25,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
 
         /// <summary>A voice at an arrival: what it sounds there, whether it struck it there, and
         /// the note that led straight to it.</summary>
-        private readonly record struct AtArrival(int? Pitch, bool Struck, int? Before);
+        internal readonly record struct AtArrival(int? Pitch, bool Struck, int? Before);
 
         /// <summary>The voices with every note's record completed; the same list where nothing
         /// was recorded on the notes.</summary>
@@ -181,10 +181,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
 
         /// <summary>The semitones by which a voice moves onto the goal note at the arrival, or
         /// null where it does not move onto it.</summary>
-        private static int? MovesTo(AtArrival a, int goal)
+        internal static int? MovesTo(AtArrival a, int goal)
             => a is { Pitch: int p, Before: int b } && Mod12(p - goal) == 0 ? p - b : null;
 
-        private static NoteCadenceKind KindOf(List<AtArrival> all, int goal)
+        internal static NoteCadenceKind KindOf(IReadOnlyList<AtArrival> all, int goal)
         {
             // Where two voices share the lowest note, the lower of them is the one that came to it
             // from the lower note.

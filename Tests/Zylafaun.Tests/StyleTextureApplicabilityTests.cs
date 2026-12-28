@@ -25,12 +25,13 @@ public class StyleTextureApplicabilityTests
     }
 
     [Fact]
-    public void Continuous_drone_is_early_organum_only()
+    public void Continuous_drone_is_the_drone_style_and_early_organum_only()
     {
         // User ruling 2026-07-09: an intact moving chant over a held tone below
         // is the enchiriadis OBLIQUE practice (Early organum). The sustained-
         // tenor repertories invert the roles (the held voice IS the chant), so
-        // Aquitanian and Notre Dame are excluded outright.
+        // Aquitanian and Notre Dame are excluded outright. Ruling C211
+        // (2026-12-28) gave the drone a style of its own, before organum.
         var disabled = StyleTextureApplicability.DisabledStyleLabels(new[] { "cf-drone" });
 
         Assert.Contains("Late Renaissance polyphony", disabled);
@@ -39,10 +40,21 @@ public class StyleTextureApplicabilityTests
         Assert.Contains("Aquitanian polyphony", disabled);
         Assert.Contains("Notre Dame polyphony", disabled);
         Assert.DoesNotContain("Early organum", disabled);
+        Assert.DoesNotContain("Drone (contended)", disabled);
     }
 
     [Fact]
-    public void Every_drone_bearing_texture_is_early_organum_only()
+    public void The_drone_style_suits_the_chant_over_a_drone_and_no_other_texture()
+    {
+        // Ruling C211: the style is the chant and its drone. A texture with an
+        // organal voice as well, or with none but free voices, is not it.
+        Assert.DoesNotContain("Drone (contended)", StyleTextureApplicability.DisabledStyleLabels(new[] { "cf-intermittent-drone" }));
+        foreach (var key in new[] { "organum-a", "organum-a-drone", "organum-b-drone", "cf-upper-free" })
+            Assert.Contains("Drone (contended)", StyleTextureApplicability.DisabledStyleLabels(new[] { key }));
+    }
+
+    [Fact]
+    public void Every_drone_bearing_texture_suits_early_organum()
     {
         // User rulings 2026-07-09: an added voice holding beneath a MOVING
         // chant is the enchiriadis oblique practice; the sustained-tenor

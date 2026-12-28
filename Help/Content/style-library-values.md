@@ -369,6 +369,22 @@ The earliest place of the phrase's climax, as a fraction of the phrase counted i
 
 The latest place of the phrase's climax, as a fraction of the phrase counted in tenor notes (0 = the first, 1 = the last); the climax falls at random between the earliest place and this. Set by hand: 0.75. Larger, with the earliest: the climax comes later in the phrase.
 
+## Drone profile
+`DroneProfile`
+
+How the drone is sung in the style Drone (contended). Where it sounds is set in the texture: throughout, or stopping and beginning again.
+
+### Sounding
+`DroneProfile/Sounding`
+
+How the drone is sung while it sounds.
+
+"Held": one long note.
+
+"Breathing": a long note for each breath of the chant, silent while the chant breathes. A breath is a rest of a crotchet or longer.
+
+"Reiterated": a note with every note of the chant.
+
 ## Organum profile
 `OrganumProfile`
 
@@ -2236,6 +2252,11 @@ The same for the second of the two triads.
 `ByLengthPitchTogether/ChromaticWritingByPaceWeights`
 
 How readily a triad is altered in slow, moderate and quick music: a larger weight, more readily; 0, never there. Slow is fewer than three notes struck in two crotchets, all voices together; quick is three or more in one crotchet. In Gesualdo's Books V and VI, 27.5, 18.5 and 4.7 in 100 successions of triads are chromatic there.
+
+### Chromatic writing near cadence shares
+`ByLengthPitchTogether/ChromaticWritingNearCadenceShares`
+
+At how many of the cadences chords may be altered in the second measure before the cadence's chord, in the measure before it, at the chord itself and in the measure after it. 1: at every cadence, as elsewhere in the piece; 0.2: at one in five; 0: at none. The cadence's own chords are not counted: the major triads on its goal note and on the fifth above it. In Gesualdo's Books V and VI chords outside the mode grow fewer over the last two measures before a cadence, but some stand even there.
 
 ### Leading entry rests through the cadence share
 `ByLengthPitchTogether/LeadingEntryRestsThroughTheCadenceShare`

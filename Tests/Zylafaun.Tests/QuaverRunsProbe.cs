@@ -96,7 +96,7 @@ public class QuaverRunsProbe
             List<AlteredTriad> altered = new();
             var chromatic = new ChromaticShares(s.ChromaticSuccessionsPerHundredCrotchets, s.ChromaticSuccessionWeights,
                 s.AlteredTriadWeights, s.FirstTriadLengthWeights, s.SecondTriadLengthWeights, s.ChromaticWritingByPaceWeights,
-                s.HalfStepSlidesPerHundredCrotchets, s.HalfStepSlideWeights);
+                s.HalfStepSlidesPerHundredCrotchets, s.HalfStepSlideWeights, s.ChromaticWritingNearCadenceShares);
             if (chromatic.Any) (voices, altered) = ChromaticTriadWriting.Write(voices, also, kept.Mode, chromatic, kept.Seed, semibreve, Sounding()) is var (c, a) ? (c, a) : default;
             List<WrittenRun>? runs = null;
             if (runShares.Any && quick.Count + quickHalved.Count > 0)

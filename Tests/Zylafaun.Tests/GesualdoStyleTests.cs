@@ -110,6 +110,7 @@ public class GesualdoStyleTests
         {
             ("AlteredTriadWeights", AlteredTriads.Gesualdos), ("FirstTriadLengthWeights", AlteredTriads.GesualdosFirstLengths),
             ("SecondTriadLengthWeights", AlteredTriads.GesualdosSecondLengths), ("ChromaticWritingByPaceWeights", AlteredTriads.GesualdosByPace),
+            ("ChromaticWritingNearCadenceShares", AlteredTriads.GesualdosNearCadences),   // eighteenth amendment
         })
             foreach (var (entry, weight) in table)
                 if (weight != 1) fitted[all + name + "/" + entry] = weight;

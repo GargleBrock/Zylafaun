@@ -1241,7 +1241,7 @@ namespace Zylafaun.Services.Composing
         internal static Generators.Counterpoint.Figures.ChromaticShares? ChromaticShares
             => _inForce is { ChromaticSuccessionsPerHundredCrotchets: > 0 } s ? new(s.ChromaticSuccessionsPerHundredCrotchets, s.ChromaticSuccessionWeights,
                 s.AlteredTriadWeights, s.FirstTriadLengthWeights, s.SecondTriadLengthWeights, s.ChromaticWritingByPaceWeights,
-                s.HalfStepSlidesPerHundredCrotchets, s.HalfStepSlideWeights) : null;
+                s.HalfStepSlidesPerHundredCrotchets, s.HalfStepSlideWeights, s.ChromaticWritingNearCadenceShares) : null;
 
         private sealed class Scope : IDisposable
         {

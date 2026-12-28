@@ -41,10 +41,34 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
                 if (found.Any(c => c.Cadence.Number == group.Key.Number
                     && (c.Arrival > at ? c.Arrival - at : at - c.Arrival) <= near)) continue;
                 var cadence = group.First().Annotation!.Cadence!;
-                found.Add(new CompositionCadence(at, group.First().MeasureNumber, cadence,
+                found.Add(new CompositionCadence(at, group.First().MeasureNumber, AsItStands(notes, at, cadence),
                     cadence.Suspension ? SuspensionOf(notes, at, cadence) : null));
             }
             return found.OrderBy(c => c.Arrival).ToList();
+        }
+
+        /// <summary>The kind of cadence the notes make now, and whether a voice still rises by step to the goal. The
+        /// record beside a note tells it as composed; an edit does not touch it (C50 tenth amendment).</summary>
+        internal static NoteCadenceRecord AsItStands(List<ZyNote> notes, ulong arrival, NoteCadenceRecord cadence)
+        {
+            // Where only one voice's line ends, the voices are those whose notes belong to the cadence.
+            var voices = notes.GroupBy(n => n.Channel)
+                .Where(staff => !cadence.AtALineEnding || staff.Any(n => n.Annotation?.Cadence?.Number == cadence.Number))
+                .Select(staff => AtTheArrival(staff, arrival)).ToList();
+            var kind = CadenceNoteReader.KindOf(voices, cadence.GoalPitchClass);
+            bool rises = voices.Any(v => CadenceNoteReader.MovesTo(v, cadence.GoalPitchClass) is 1 or 2);
+            bool completed = rises && kind is NoteCadenceKind.LowestFromTheFifth or NoteCadenceKind.LowestFromTheFourth
+                or NoteCadenceKind.LowestStepsDownAWholeTone or NoteCadenceKind.LowestStepsDownASemitone;
+            bool turnedAway = cadence.Evaded && cadence.Kind != NoteCadenceKind.LowestGoesElsewhere;
+            return cadence with { Kind = kind, AVoiceRisesByStep = rises, Evaded = kind == NoteCadenceKind.LowestGoesElsewhere || turnedAway && !completed };
+        }
+
+        private static CadenceNoteReader.AtArrival AtTheArrival(IEnumerable<ZyNote> staff, ulong arrival)
+        {
+            static ulong End(ZyNote n) => n.AbsoluteStartTime + (n.MetricChronons ?? 0);
+            if (staff.FirstOrDefault(n => n.AbsoluteStartTime <= arrival && End(n) > arrival) is not { } note) return new(null, false, null);
+            bool struck = note.AbsoluteStartTime == arrival && !note.Tie.HasFlag(TieFlags.Left);
+            return new(note.MidiNoteNum, struck, struck ? staff.FirstOrDefault(n => End(n) == arrival)?.MidiNoteNum : null);
         }
 
         /// <summary>The goal note held as a suspension in the voice that then rises onto it, read

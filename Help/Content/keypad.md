@@ -13,7 +13,8 @@ the keypad shows — the keys' own and the help cards of its buttons — and tur
 on again; its own tooltip names what a click will do, **Turn off tooltips** or
 **Turn on tooltips**, and stays on so the switch can always be found. The ⊝ is teal
 while the tooltips show and white while they are off; the choice is one for every
-keypad and is kept from one run to the next. **?** opens this page.
+keypad and is kept from one run to the next. The **Z** key does the same as **⊝** while the
+mouse pointer is over the keypad. **?** opens this page.
 
 ## Opening it
 

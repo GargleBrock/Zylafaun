@@ -451,6 +451,10 @@ namespace Zylafaun.Views
         /// closing any card now showing; the next click turns them back on. The choice
         /// persists, so the tab opens the way it was last left.</summary>
         private void HelpCardsButton_Click(object sender, System.Windows.RoutedEventArgs e)
+            => ToggleHelpCards();
+
+        /// <summary>Turns this tab's help cards off or on: the ⊝ button's click, and Z over it (D603).</summary>
+        public void ToggleHelpCards()
         {
             HelpCardsHidden = !HelpCardsHidden;
             Zylafaun.Services.Settings.HelpCardVisibility.SetHiddenFor(HelpCardSettingKey, HelpCardsHidden);

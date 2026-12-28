@@ -63,6 +63,70 @@ public class ChromaticTriadWritingTests
     public void ANameThatIsNoChromaticSuccession_IsRefused(string name)
         => Assert.Throws<ArgumentException>(() => ChromaticSuccession.Read(name));
 
+    // ── Near a cadence (eighteenth amendment) ────────────────────────────────────
+
+    /// <summary>Thirteen semibreves: G major, which gives the voices their highest notes, then D minor and A minor in turn,
+    /// each of which can become major in its second half; a cadence closes on the ninth.</summary>
+    private static List<IReadOnlyList<VoiceEvent>> WithACadenceAtTheNinth()
+    {
+        var closes = CounterpointNoteRole.Make(DissonanceRole.None, CadenceRole.Basizans, closesTheCadence: true);
+        return Chords(Enumerable.Range(0, 13).Select(i => (Semibreve, i == 0 ? new[] { 79, 74, 71, 55 } : i % 2 == 0 ? new[] { 76, 72, 69, 57 } : new[] { 77, 74, 69, 50 }, i == 8 ? closes : default(NoteRoleRecord))).ToArray());
+    }
+
+    [Fact]
+    public void NearACadence_TriadsAreAlteredAtThatShareOfTheCadences_AndElsewhereAsBefore()
+    {
+        var voices = WithACadenceAtTheNinth();
+        // Where the altered triads begin, in semibreves, in forty seeds.
+        List<double> Where(double second, double before, double chord, double after)
+        {
+            var shares = Shares(40, "minor, then major on the same root") with { NearCadences = new Dictionary<string, double>
+                { ["Second measure before"] = second, ["Measure before"] = before, ["Cadence chord"] = chord, ["Measure after"] = after } };
+            return Enumerable.Range(1, 40).SelectMany(seed => ChromaticTriadWriting.Write(voices, None, Plain, shares, seed, Semibreve).Altered)
+                .Select(a => (double)a.Start / Semibreve).ToList();
+        }
+        // The cadence's chord begins at 8: 6 to 7 is the second measure before it, 7 to 8 the measure before, 8 to 9 the measure after.
+        static int In(List<double> places, int measure) => places.Count(at => (measure == 8 ? at > measure : at >= measure) && at < measure + 1);
+        var open = Where(1, 1, 1, 1);
+        foreach (int measure in new[] { 6, 7, 8 }) Assert.True(In(open, measure) >= 20, $"measure {measure}: {In(open, measure)}");
+
+        var none = Where(0, 0, 0, 0);
+        foreach (int measure in new[] { 6, 7, 8 }) Assert.Equal(0, In(none, measure));
+        Assert.True(none.Count(at => at < 6) >= open.Count(at => at < 6) * 0.8);
+
+        // Each place by itself, and a share between none and all.
+        var places = new[] { (6, Where(0, 1, 1, 1)), (7, Where(1, 0, 1, 1)), (8, Where(1, 1, 1, 0)) };
+        foreach (var (closed, at) in places)
+            foreach (int measure in new[] { 6, 7, 8 })
+                if (measure == closed) Assert.Equal(0, In(at, measure)); else Assert.True(In(at, measure) >= 20);
+        var half = Where(0.5, 0.5, 0.5, 0.5);
+        foreach (int measure in new[] { 6, 7, 8 }) Assert.InRange(In(half, measure), In(open, measure) / 5, In(open, measure) * 4 / 5);
+    }
+
+    /// <summary>At the arrival the major triad on the goal, and before it the major triad on the fifth above it, may always be made.</summary>
+    [Fact]
+    public void NearACadence_ItsOwnTwoChordsAreLetThrough()
+    {
+        var closes = CounterpointNoteRole.Make(DissonanceRole.None, CadenceRole.Basizans, closesTheCadence: true);
+        var row = new[] { new[] { 77, 74, 69, 50 }, new[] { 76, 72, 69, 57 }, new[] { 77, 74, 69, 50 }, new[] { 76, 72, 69, 57 } };
+        var voices = Chords(row.Select((chord, i) => (Semibreve, chord, i == 2 ? closes : default(NoteRoleRecord))).ToArray());
+        var shares = Shares(60, "minor, then major on the same root") with { NearCadences = AlteredTriads.NearCadences.ToDictionary(p => p, _ => 0.0) };
+        // A minor before D: A major is the chord on the fifth. D minor in the second measure before is not one of the two.
+        var made = Enumerable.Range(1, 20).SelectMany(seed => ChromaticTriadWriting.Write(voices, None, Plain, shares, seed, Semibreve).Altered).ToList();
+        Assert.Contains(made, a => a is { RootAfter: 9, MajorAfter: true } && a.Start > Semibreve && a.Start < 2 * Semibreve);
+        Assert.DoesNotContain(made, a => a.Start < Semibreve || a.Start > 2 * Semibreve && a.Start < 3 * Semibreve);
+    }
+
+    [Fact]
+    public void WithEveryShareAtOne_NothingChanges()
+    {
+        var voices = WithACadenceAtTheNinth();
+        var shares = new ChromaticShares(30, ChromaticSuccessions.Gesualdos);
+        for (int seed = 1; seed <= 10; seed++)
+            Assert.Equal(ChromaticTriadWriting.Write(voices, None, Plain, shares, seed, Semibreve).Voices.Select(Sung),
+                ChromaticTriadWriting.Write(voices, None, Plain, shares with { NearCadences = AlteredTriads.NearCadencesAsElsewhere }, seed, Semibreve).Voices.Select(Sung));
+    }
+
     // ── What is altered ──────────────────────────────────────────────────────────
 
     [Fact]

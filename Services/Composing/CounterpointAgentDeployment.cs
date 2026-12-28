@@ -433,6 +433,8 @@ namespace Zylafaun.Services.Composing
                         // The Fux manner goes before the style's organum (C210).
                         : agent.OrganumInForce is { } organum
                         ? $"organum at the {organum.Interval.ToString().ToLowerInvariant()}, "
+                        : agent.DroneInForce is { } drone
+                        ? $"the chant over a {drone.Sounding.ToString().ToLowerInvariant()} drone, "
                         : string.Empty;
 
                 return new DeploymentResult(

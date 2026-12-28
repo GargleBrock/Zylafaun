@@ -2795,6 +2795,10 @@ public partial class MotivicToneRowView : UserControl, Help.HelpCard.IHelpCardHo
     /// control (see LOOSE_ENDS).
     /// </summary>
     private void HelpCardsButton_Click(object sender, RoutedEventArgs e)
+        => ToggleHelpCards();
+
+    /// <summary>Turns this tab's help cards off or on: the ⊝ button's click, and Z over it (D603).</summary>
+    public void ToggleHelpCards()
     {
         HelpCardsHidden = !HelpCardsHidden;
         HelpCardVisibility.SetHiddenFor(HelpCardSettingKey, HelpCardsHidden);
