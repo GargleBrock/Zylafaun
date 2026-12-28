@@ -395,9 +395,23 @@ How the added voices of early organum follow the chant. A rule gives each note, 
 
 The interval at which the added voice is sung below the chant.
 
-"Fourth": a perfect fourth. Where there is none, as under E and B, the added voice stays on C or G. Where that would sound a second, the voices sing in unison, unless the chant only passes by step through a note no longer than a crotchet. They meet in unison at every breath of the chant.
+"Fifth": a perfect fifth below every note, strictly parallel from beginning to end. With more voices, the chant and the added voice are doubled at the octave, and voices next to each other are always a fifth or a fourth apart. As shipped.
 
-"Fifth": a perfect fifth below every note.
+"Fourth": a perfect fourth. Where there is none, as under E and B, or where it would go below C or G, the added voice stays on C or G. The voices meet in unison at every breath of the chant.
+
+### Perfect intervals only
+`OrganumProfile/PerfectIntervalsOnly`
+
+Yes: only the unison, the fourth, the fifth and the octave are sung. No: where the added voice stays on C or G, the chant's E and B sound a third above it, and a short passing note a second, as in Musica enchiriadis. Read only when Interval is Fourth: at the fifth no other interval arises. Shipped yes.
+
+### Where an interval is rejected
+`OrganumProfile/WhereAnIntervalIsRejected`
+
+What the added voice sings in place of an interval that is not sung. Read only when Interval is Fourth.
+
+"Unison": the chant's own note.
+
+"FourthOrFifth": the perfect fourth below, A under D and E under A; under E and B, where the fourth is a tritone, the perfect fifth. The treatise does not go below C or G there.
 
 ## Melodic profile
 `MelodicProfile`

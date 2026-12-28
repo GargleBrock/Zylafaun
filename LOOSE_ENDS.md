@@ -2535,6 +2535,22 @@ what matters to ISSUES.md/memory and delete the row.
    (6) Rest the pointer on the Name box: the card is two short paragraphs.
    Remove this row when he confirms.
 
+0kd. **Early organum in strict parallels** (built 2026-12-28, branch wip/organum; ruling C213). His
+   words: "implement its descriptions of this kind of counterpoint". AUDITION: checks 303 to 305 in
+   `E:\ZylaphonX\ZyComps\Early organum, strict parallels 2026-12-28\Guide.txt`: the treatise's own
+   example in four voices, the chant of 297 in two voices, and in four (men and boys). HIS TO CHANGE:
+   the fifth as shipped. The pieces open only in the program of this branch. Remove this row when he
+   confirms.
+
+0kc. **Longer last notes, cadence squares and no leap of a seventh in early organum and the drone**
+   (built 2026-12-28, branch wip/organum; rulings C212, C50 eleventh amendment, C210 third amendment).
+   His report of piece 296: the A of measure 79 cut off by the rest after it, and no cadence marker in
+   the annotations lane. AUDITION: checks 297 to 302 in
+   `E:\ZylaphonX\ZyComps\Early organum and drone 2026-12-28\Guide.txt`. They take the place of 287, 296
+   and 291 to 294. The choice between 297 (unison) and 298 (A under D) no longer decides the shipped
+   style: since C213 that is the fifth. It matters only for the style's value Interval set to Fourth.
+   The six pieces open only in the program of this branch. Remove this row when he confirms.
+
 0kb. **The style Drone (contended)** (built 2026-12-28, branch wip/organum; ruling C211). His words:
    "Use this research to guide your implementation of Drone and place it in our list of styles
    before Organum, but it needs to be marked clearly that it's contended". AUDITION: checks 291 to
@@ -2548,8 +2564,11 @@ what matters to ISSUES.md/memory and delete the row.
    ruling C210 and its first amendment). He heard 282 and 283: the major seconds were too long and
    too many; they are gone since the first amendment. AUDITION: checks 286 to 290 in
    `E:\ZylaphonX\ZyComps\Early organum 2026-12-27\Guide.txt`: 287 to 290 are the pieces 282 to 285
-   made again without held seconds; 286, at the fifth, did not change. The pieces open in
-   any copy. Remove this row when he confirms.
+   made again without held seconds; 286, at the fifth, did not change. And 296
+   (made 2026-12-28 at his "make a version of 287 with A under D", C210 second amendment): the
+   chant of 287 with the fourth below in place of the held unisons. All but 286 are at the fourth,
+   which the style no longer ships with (C213); they need his ear only if he wants the fourth. The
+   pieces open in any copy. Remove this row when he confirms.
 
 0jz. **The first section's key is the whole composition's, and an agent is saved under its
    style's own name** (built 2026-12-26, branch wip/sketch; rulings D589 fourth amendment and
@@ -2823,35 +2842,38 @@ what matters to ISSUES.md/memory and delete the row.
    and the 4/4 is back. (10) Save, close, reopen — the settings are still there. Remove
    this row at his word.
 
-0nv19. **The root shows the mode; the Cantus shows the order the voices were composed in and
-   the voices' preferences; each voice shows its range and its place** (D508 tenth amendment,
-   2026-12-22; his "Yes, build it with that placement and then run it."). Audition, Navigator
-   tab in the right-hand window, on "Aeolian seed 7, what the nodes hold" in
-   "E:\ZylaphonX\ZyComps\What the nodes hold 2026-12-22", checks 1 to 5 of its Guide.txt:
-   right-click each node and point at Contents — (1) the root: "Mode: Aeolian, final A";
-   (2) the Cantus: Soprano and Bass together, then Alto and Tenor together; (3) the same
-   list: three groups of preferences, for the top voice, the inner voices and the bottom
-   voice; (4) the Alto: Range G3 to G4, an inner voice just above the Tenor, composed by the
-   preferences for the inner voices; (5) the Bass: Range F2 to F3, the bottom voice. Then his
-   word on whether the placement is clear to him. Remove this row at his word.
+0nv19. **The root shows the mode; the Cantus shows the voices, each with its range and its place,
+   the order they were composed in and their preferences** (D508 tenth amendment, 2026-12-22; his
+   "Yes, build it with that placement and then run it."; since D597 first amendment the ranges and
+   places stand on the Cantus, not on nodes of the voices). A new piece was generated at his
+   "generate the new piece for those two Navigator checks" (2026-12-28), the older one being in the
+   Recycle Bin. Audition, Navigator tab in the right-hand window, on "38 to 47 What the nodes hold"
+   in "E:\ZylaphonX\ZyComps\What the nodes hold 2026-12-28" (Dorian seed 12, in Gesualdo's style):
+   right-click each node and point at Contents — (38) the root: "Mode: Dorian, final D"; (39) the
+   Cantus: Soprano the top voice, D4 to E5; Alto G3 to G4 and Tenor F3 to F4, inner voices; Bass
+   the bottom voice, B2 to C4; (40) the same list: Soprano, then Bass, then Alto and Tenor
+   together; (41) the same list: three groups of preferences, for the top voice, the inner voices
+   and the bottom voice. Then his word on whether the placement is clear to him. Remove this row at
+   his word.
 
 0nv18. **A voice's phrase also says when its entry was written with some planned notes not
    at their planned pitch, and how many of its close's planned notes were written at their
    planned pitch** (D508 eighth amendment, 2026-12-22; his "Yes, implement that and then
-   run it."). Audition, Navigator tab in the right-hand window, on "Aeolian seed 5, not all
-   as planned" in "E:\ZylaphonX\ZyComps\Entries and closes not as planned 2026-12-22",
-   checks 1 to 6 of its Guide.txt: click Section 5, then point at Contents on each voice's
-   teal phrase — (1) the Tenor's entry at bar 27 says some of its planned notes were not
-   written at their planned pitch; (2) the Soprano's close says 1 of its 2 planned notes
-   was written at its planned pitch; (3) the Bass's, Basizans planned, none written; (4) the
-   Alto's, both lines plain; click Section 13 — (5) the Soprano's entry at bar 87 given up
-   and its Cantizans none written; (6) the Bass's, "Part in the close: Basizans" plain.
-   Checks 3 and 5 are row 0nv17's. Remove this row at his word.
+   run it."). A new piece was generated 2026-12-28, the one of row 0nv19; the case of (46), an entry
+   with only some of its planned notes changed, is now rare in Palestrina's style (1 piece in about
+   25) and common in Gesualdo's, so the piece is in Gesualdo's. Audition, on that piece: click
+   Section 11, then point at Contents on each voice's teal phrase — (42) Alto 11: an entry planned
+   at bar 44, none of its notes written at its planned pitch (the line of D508 sixteenth
+   amendment); (43) Soprano 11: Cantizans planned, none of its notes written; (44) Bass 11:
+   Basizans, 1 of its 2 planned notes written at its planned pitch; (45) Tenor 11: enters at bar 42
+   beat 4, nothing more said; click Section 17 — (46) Alto 17: enters at bar 70, some of its
+   planned notes not at their planned pitch; (47) Tenor 17: the entry planned at bar 72 given up.
+   Checks 43 and 47 are row 0nv17's. Remove this row at his word.
 
 0nv17. **A voice's phrase says whether its planned entry was given up, and whether none of
    its planned notes of the close was written** (D508 seventh amendment, 2026-12-22; his
-   "It needs to do that. Implement that."). Its audition is now checks 3 and 5 of row
-   0nv18's piece. The piece made for it first was composed before the eighth amendment and
+   "It needs to do that. Implement that."). Its audition is now checks 43 and 47,
+   on row 0nv18's piece. The piece made for it first was composed before the eighth amendment and
    no longer showed its close lines; its folder was deleted at his word, 2026-12-22. A
    piece composed before these builds says nothing of either. Remove this row at his word.
 
@@ -2958,8 +2980,8 @@ what matters to ISSUES.md/memory and delete the row.
 
 0nv23. **The lines from a section to its outermost voices meet at a right angle** (D597
    fifth amendment, 2026-12-24; his "What I think we want to maintain is the angle ... At
-   present, that angle is too oblique."). Audition, Navigator tab, on "Aeolian seed 7,
-   phrases on the sections" in "E:\ZylaphonX\ZyComps\Phrases on the sections 2026-12-23":
+   present, that angle is too oblique."). Audition, Navigator tab, on "271 evaded cadence, Glossary entry (D Dorian,
+   seed 5)" in "E:\ZylaphonX\ZyComps\Audit 2026-12-21":
    (1) press the button with three upright bars, at the top left of the Navigator, right of
    the sliders — the tree is seen from its end, and the lines from the sections to the two
    outermost voices make a right angle; (2) press the button with the cross in a circle,
@@ -2976,8 +2998,8 @@ what matters to ISSUES.md/memory and delete the row.
 
 0nv22. **The Navigator's ground is pure black and its highlight bright blue** (D509 third
    amendment, 2026-12-24; his "Change the navigator background to pure black and make the
-   highlight color bright blue."). Audition, Navigator tab, on "Aeolian seed 7, phrases on
-   the sections" in "E:\ZylaphonX\ZyComps\Phrases on the sections 2026-12-23": (1) the ground
+   highlight color bright blue."). Audition, Navigator tab, on "271 evaded cadence, Glossary entry (D Dorian,
+   seed 5)" in "E:\ZylaphonX\ZyComps\Audit 2026-12-21": (1) the ground
    behind the tree is black; (2) click a note in the piano roll — its ball, its phrase, its
    section, the Cantus, the root and the lines between them are bright blue, and the names
    on them are easy to read; (3) with the tree-link button on, play — the blue path moves
@@ -2990,8 +3012,8 @@ what matters to ISSUES.md/memory and delete the row.
    was selected before** (D19 fifth and sixth amendments, 2026-12-23). His reports: "Double
    Clicking on a node, it no longer brings it forward"; then "The node shouldn't have to be
    selected before the double-click brings it forward." Audition, Navigator tab in the
-   right-hand window, on the piece in "E:\ZylaphonX\ZyComps\What the nodes hold
-   2026-12-22", selecting nothing first: (1) double-click the name on the Alto's long bar —
+   right-hand window, on "271 evaded cadence, Glossary entry (D Dorian,
+   seed 5)" in "E:\ZylaphonX\ZyComps\Audit 2026-12-21", selecting nothing first: (1) double-click the name on the Alto's long bar —
    it comes near; (2) click empty space — the whole tree is back and nothing is blue; (3)
    double-click the name of a section — it comes near and is seen whole; (4) click empty
    space, turn the tree by dragging with the left button, double-click the Bass's long bar —
@@ -3000,8 +3022,8 @@ what matters to ISSUES.md/memory and delete the row.
 0nv15. **In every Navigator view a click selects, a double-click brings the node to the
    middle, and only a right-click opens the menu** (D19 fourth amendment, 2026-12-21). His
    report: a click on a section only opened its menu. Audition, Navigator tab in the
-   right-hand window, on the piece in "E:\ZylaphonX\ZyComps\Cantus as the trunk
-   2026-12-20", checks 4, 9, 10 and 11 of its Guide.txt: (4) click Section 3 — bright blue, one
+   right-hand window, on "271 evaded cadence, Glossary entry (D Dorian,
+   seed 5)" in "E:\ZylaphonX\ZyComps\Audit 2026-12-21": (4) click Section 3 — bright blue, one
    phrase in each voice teal, no menu; (9) double-click Section 3 — it comes to the middle,
    whole and facing you; (10) click empty space — the view goes back; (11) press the
    edge-on view's button (three upright bars, tooltip "Orthographic"), click a box —
@@ -3012,8 +3034,9 @@ what matters to ISSUES.md/memory and delete the row.
    influence is really from the root up. The tree does not show this relationship." That
    the Cantus stands on the root, its eighteen sections on it, and the voices above them,
    joined to it by orange lines, he confirmed 2026-12-21. Left to audition, Navigator tab
-   in the right-hand window, on the piece in "E:\ZylaphonX\ZyComps\Cantus as the trunk
-   2026-12-20", checks 4 to 8 of its Guide.txt: (4) click a section — it turns bright blue and
+   in the right-hand window, on "271 evaded cadence, Glossary entry (D Dorian,
+   seed 5)" in "E:\ZylaphonX\ZyComps\Audit 2026-12-21" (the
+   piece it was built with went to the Recycle Bin at his order, 2026-12-28): (4) click a section — it turns bright blue and
    the phrase each voice made from it turns teal (it failed 2026-12-21; mended under row
    0nv15); (5) click a phrase of a voice — the section it was made from turns teal; (6)
    right-click a section and point at Contents — its place in the plan and "Phrases made
@@ -3025,8 +3048,9 @@ what matters to ISSUES.md/memory and delete the row.
 
 0nv9. **Each voice's branch is named after its staff; its role says what the voice is**
    (D581, 2026-12-15; the Cantus's place and one role changed by D597). Audition,
-   Navigator tab in the right-hand window: (1) open the piece in
-   "E:\ZylaphonX\ZyComps\Cantus as the trunk 2026-12-20" — the four voices' branches read
+   Navigator tab in the right-hand window: (1) open
+   "271 evaded cadence, Glossary entry (D Dorian,
+   seed 5)" in "E:\ZylaphonX\ZyComps\Audit 2026-12-21" — the four voices' branches read
    Soprano, Alto, Tenor and Bass; (2) right-click a voice's branch and point at Contents
    — the Role line reads "Free voice 1 (above)" or the like, and on the Tenor "Free
    voice (in the Cantus's place)"; (3) with the piano roll's
@@ -3039,9 +3063,9 @@ what matters to ISSUES.md/memory and delete the row.
    his word.
 
 0nv8. **A piece generated by the Counterpoint agent and saved anywhere opens with its
-   whole tree** (D503 first amendment, 2026-12-15). Audition: the four files in
-   "E:\ZylaphonX\ZyComps\Held notes at the cadence 2026-12-15" were generated again at his
-   word the same day, note for note as before, now with their trees: (1) open one — the Navigator
+   whole tree** (D503 first amendment, 2026-12-15). Audition: (1) open
+   "271 evaded cadence, Glossary entry (D Dorian,
+   seed 5)" in "E:\ZylaphonX\ZyComps\Audit 2026-12-21" — the Navigator
    tab, right-hand window, shows the root at the bottom and every voice's branch above
    it; (2) generate a piece in the Counterpoint Agent Studio, save it, close it and open
    it again — the same tree comes back. Remove this row at his word.

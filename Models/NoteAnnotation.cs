@@ -45,6 +45,11 @@ namespace Zylafaun.Models
         /// (ruling C188): the plan named the note, and the search chose its octave or its
         /// rhythm.</summary>
         CadenceFormula = 3,
+        /// <summary>C50 eleventh amendment: the style's own rule gives the note (Early organum);
+        /// nothing was searched for.</summary>
+        StylesRule = 4,
+        /// <summary>C50 eleventh amendment: a note of the chant itself.</summary>
+        Chant = 5,
     }
 
     // Ruling C50 fifth amendment (2026-12-15; his "The attributes should say something about
@@ -67,7 +72,8 @@ namespace Zylafaun.Models
         AfterArrival = 5,
     }
 
-    /// <summary>The kind of cadence, by how the lowest voice comes to the arrival.
+    /// <summary>The kind of cadence, by how the lowest voice comes to the arrival; the last two
+    /// by whether an added voice meets the chant there.
     /// Persisted: append-only.</summary>
     public enum NoteCadenceKind : byte
     {
@@ -87,6 +93,12 @@ namespace Zylafaun.Models
         LowestGoesElsewhere = 6,
         /// <summary>The lowest voice comes to the goal note in some other way.</summary>
         LowestByAnotherWay = 7,
+        /// <summary>Early organum: an added voice and the chant come together in unison (C50
+        /// eleventh amendment).</summary>
+        Occursus = 8,
+        /// <summary>The chant alone comes to its close, over a drone or over an added voice that
+        /// does not meet it (C50 eleventh amendment).</summary>
+        Clausula = 9,
     }
 
     /// <summary>What the note's voice does at the arrival. Persisted: append-only.</summary>
@@ -116,7 +128,8 @@ namespace Zylafaun.Models
         bool AVoiceRisesByStep,
         /// <summary>Whether the rising voice's goal note was first held as a suspension.</summary>
         bool Suspension,
-        /// <summary>Whether the cadence was planned as a full one.</summary>
+        /// <summary>Whether the cadence was planned as a full one; of an occursus and a clausula,
+        /// whether it ends a phrase and does not stand inside one.</summary>
         bool Full,
         /// <summary>Whether the cadence is turned away from its goal.</summary>
         bool Evaded,

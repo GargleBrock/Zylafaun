@@ -324,7 +324,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
 
             // §3.2 Early organum: the vox organalis BELOW the chant [TREATISE], written
             // by EarlyOrganumWriter as Musica enchiriadis teaches it (ruling C210,
-            // 2026-12-27): parallel, with the boundary tone and the meeting in unison.
+            // 2026-12-27): a perfect fifth below every note, strictly parallel (ruling C213,
+            // 2026-12-28); at the fourth, with the boundary tone and the meeting in unison.
             // The table and the weights below are read only when the agent's manner is
             // Fux, which goes before the organum.
             Add(new StyleSettingsPreset(EarlyOrganum,
@@ -340,7 +341,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
                     // output) — parallel octaves ARE the doubled texture.
                     (ModalRuleKeys.NoParallelOctaves, 0)),
                 FreeVoicesAbove: 0, FreeVoicesBelow: 1,
-                OrganumProfile: new OrganumProfile(OrganumInterval.Fourth)));   // [TREATISE] the fourth is the form its chapters 17 and 18 work out
+                OrganumProfile: new OrganumProfile(OrganumInterval.Fifth)));   // [TREATISE] chapter 15: the fifth alone can be kept throughout
 
             // §3.3 Aquitanian polyphony — the style the global florid draft was
             // written from: Baseline M with the parallel-perfect rows FREED

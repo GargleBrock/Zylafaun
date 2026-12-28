@@ -3506,6 +3506,17 @@ namespace Zylafaun.Services.Composing
             for (int j = belowFrom; j <= belowCount; j++)
                 voices.Add(ComposeOne(above: false, stackIndex: j, voiceOrdinal++));
 
+            // C50 eleventh amendment: where the style's own rule gives the voices, their
+            // cadences are the chant's.
+            if (captureAnnotations && (organumProfile is not null || droneProfile is not null))
+            {
+                (cfEvents, voices) = Generators.Counterpoint.NoteRoles.ChantCadenceRecords.Write(cfEvents, voices, mode.Finalis);
+                voices = voices.Select(v => v with
+                {
+                    Phrases = FreeVoicePhrasePlanner.Plan(v.Events, FreeVoicePhrasePlanner.MirrorBoundaries(cfPhraseSpans)),
+                }).ToList();
+            }
+
             // The judging pass: inter-voice obligations between the FREE voices,
             // idiom-supplied, reported blackboard-side (never enforced inside a run).
             var strains = InterVoiceJudge.Judge(voices, idiom, weights, mode);
@@ -3707,7 +3718,8 @@ namespace Zylafaun.Services.Composing
                         {
                             var organal = EarlyOrganumWriter.Write(part.Select(n => n.Pitch).ToList(),
                                 organumProfile.Interval, aboveTheTreatise,
-                                lengths: part.Select(n => n.LengthChronons).ToList());
+                                lengths: part.Select(n => n.LengthChronons).ToList(),
+                                whereRejected: organumProfile.WhereAnIntervalIsRejected, perfectOnly: organumProfile.PerfectIntervalsOnly);
                             events.AddRange(EarlyOrganumWriter.Voice(part, organal, above, place));
                         }
                         continue;

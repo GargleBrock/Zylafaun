@@ -185,6 +185,8 @@ namespace Zylafaun.Services.Composing
             // drawn from (Soggetto source other than Cantus firmus), it is still read in
             // semibreves, as the soggetto derivation was built and measured on.
             IReadOnlyList<ChrononSpan>? probeLengthenedPhrases = null;
+            // Keeping the chant as written takes its recipe off, so what it is is read first.
+            bool generatedChant = cf.Recipe is not null || cf.GeneratorProvenance == MelodyAsset.GeneratorGregorian;
             bool soundsAsCantus = (agent.PlanInForce ?? CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
                 == SoggettoSourceApproach.CantusFirmus;
             if (!soundsAsCantus)
@@ -264,6 +266,24 @@ namespace Zylafaun.Services.Composing
                             : "")
                         + $"; the piece is {lengthening.AddedChronons / (double)ChrononTime.CHRONONS_PER_WHOLE_NOTE:0.##} "
                         + "semibreve(s) longer.");
+                }
+            }
+
+            // Ruling C212 (2026-12-28): in Early organum and the Drone a generated chant's last
+            // note before a breath is long enough to be heard as its close. A melody he drew
+            // keeps his lengths, and a span in a score is fixed, so nothing may grow there.
+            if (agent.AddedVoicesFollowTheStylesRule && generatedChant
+                && request.Span is not { Duration: > 0 } && melodyPhrases is not null)
+            {
+                var closes = Generators.Counterpoint.Cadences.ChantLastNoteLengthening.Apply(
+                    cf, melodyPhrases, Generators.GregorianChant.Structure.PseudoMetricRhythmAllocator.Parameters);
+                if (closes.LengthenedAt.Count > 0)
+                {
+                    Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("CounterpointAgents",
+                        $"C212: {closes.LengthenedAt.Count} last notes of the chant lengthened, in measures "
+                        + string.Join(", ", closes.LengthenedAt.Select(at => at / (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE + 1))
+                        + $"; the chant is {(closes.Melody.TotalChronons - cf.TotalChronons) / (double)ChrononTime.CHRONONS_PER_QUARTER_NOTE:0.##} crotchets longer.");
+                    (cf, melodyPhrases) = (closes.Melody, closes.Phrases);
                 }
             }
 

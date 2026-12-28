@@ -48,13 +48,59 @@ public class EarlyOrganumPiecesTests
 
     private static readonly PolyphonyModeSignature Dorian = new(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic);
 
+    /// <summary>Composes with one of the style's organum values changed.</summary>
+    private static CounterpointAgentDeployment.DeploymentResult ComposeWith(int above, int below, params (string Value, object Is)[] changes)
+    {
+        try
+        {
+            foreach (var (value, to) in changes)
+                Assert.Null(StyleLibrary.Current.Change(StyleSettingsPresets.EarlyOrganum, "OrganumProfile/" + value, to));
+            return Compose(Agent(above, below), Dorian, 1);
+        }
+        finally { StyleLibrary.Current.RestoreDefaults(StyleSettingsPresets.EarlyOrganum); }
+    }
+
+    /// <summary>Ruling C213: as shipped every added voice keeps one distance from the chant from the
+    /// first note to the last, and only unisons, fourths, fifths and octaves sound.</summary>
     [Theory]
-    [InlineData(0, 1)]
-    [InlineData(1, 2)] // composite: the added voice doubled above, the chant doubled below
-    public void AnEarlyOrganumPiece_IsWrittenByTheTreatisesRule(int above, int below)
+    [InlineData(0, 1, new[] { -7 })]
+    [InlineData(1, 2, new[] { -12, -7, 5 })] // the order of the treatise's own example
+    [InlineData(2, 1, new[] { -7, 5, 12 })]  // the men's two voices, doubled by the boys an octave higher
+    public void AsShipped_EveryVoiceIsStrictlyParallelToTheChant(int above, int below, int[] distances)
     {
         if (StoreCfTestSource.FirstWellFormedMetricCf() is null) return;
         var result = Compose(Agent(above, below), Dorian, 1);
+        Assert.True(result.Success, result.Message);
+        Assert.Contains("organum at the fifth", result.Message);
+        var chant = result.Piece!.CantusFirmus.OrderBy(n => n.StartChronons).ToList();
+        Assert.True(chant.Count > 100);
+        var found = new List<int>();
+        foreach (var voice in result.Piece.Voices)
+        {
+            var notes = voice.Events.OrderBy(n => n.StartChronons).ToList();
+            Assert.Equal(chant.Select(n => (n.StartChronons, n.LengthChronons)), notes.Select(n => (n.StartChronons, n.LengthChronons)));
+            found.Add(Assert.Single(notes.Zip(chant, (n, c) => n.Pitch - c.Pitch).Distinct()));
+        }
+        Assert.Equal(distances, found.OrderBy(d => d));
+        // The voices do not meet: every breath of the chant closes with a clausula.
+        var squares = Zylafaun.Services.Generators.Counterpoint.NoteRoles.CompositionCadences.Read(result.Assembled!.Composition);
+        Assert.Equal(EarlyOrganumWriter.Parts(chant).Count, squares.Count);
+        Assert.All(squares, s => Assert.Equal(NoteCadenceKind.Clausula, s.Cadence.Kind));
+        // No interval of a tension of 2.55 or more: what he first asked for follows from the intervals.
+        if (above + below == 1)
+            Assert.All(Tensions(result), t => Assert.True(t < 2.55, $"tension {t}"));
+    }
+
+    private static List<double> Tensions(CounterpointAgentDeployment.DeploymentResult result) =>
+        result.Assembled!.Composition.Measures.SelectMany(m => m.GetAllEvents()).OfType<ZyHarmonicTension>().Select(t => t.Tension).ToList();
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 2)] // composite: the added voice doubled above, the chant doubled below
+    public void AtTheFourth_APieceIsWrittenByTheTreatisesRule(int above, int below)
+    {
+        if (StoreCfTestSource.FirstWellFormedMetricCf() is null) return;
+        var result = ComposeWith(above, below, ("Interval", "Fourth"));
         Assert.True(result.Success, result.Message);
         Assert.Contains("organum at the fourth", result.Message);
 
@@ -78,6 +124,32 @@ public class EarlyOrganumPiecesTests
         Assert.True(parts.Count > 1);
         foreach (var last in parts.Select(part => part[^1]).Where(last => sung.ContainsKey(last.StartChronons)))
             Assert.Equal(last.Pitch, sung[last.StartChronons]);
+        // C212: the chant's last note before each breath stands out from the notes before it.
+        var rule = Zylafaun.Services.Generators.GregorianChant.Structure.PseudoMetricRhythmAllocator.Parameters;
+        Assert.All(parts.SkipLast(1), part => Assert.Equal(0, Zylafaun.Services.Generators.Counterpoint.Cadences.ChantLastNoteLengthening.Needs(part, rule)));
+        // C50 eleventh amendment: a square at each, an occursus where an added voice sings there.
+        var squares = Zylafaun.Services.Generators.Counterpoint.NoteRoles.CompositionCadences.Read(result.Assembled!.Composition);
+        Assert.Equal(parts.Select(part => (ulong)part[^1].StartChronons), squares.Select(s => s.Arrival));
+        Assert.All(squares, s => Assert.Equal(
+            sung.ContainsKey((long)s.Arrival) ? NoteCadenceKind.Occursus : NoteCadenceKind.Clausula, s.Cadence.Kind));
+        Assert.Contains(squares, s => s.Cadence.Kind == NoteCadenceKind.Occursus);
+        Assert.True(squares[^1].Cadence.EndsThePiece);
+    }
+
+    /// <summary>Ruling C213: at the fourth only perfect intervals are sung, unless the style says otherwise.</summary>
+    [Theory]
+    [InlineData("Unison")]
+    [InlineData("FourthOrFifth")]
+    public void AtTheFourth_OnlyPerfectIntervalsAreSung_UnlessTheStyleSaysOtherwise(string instead)
+    {
+        if (StoreCfTestSource.FirstWellFormedMetricCf() is null) return;
+        var sung = Tensions(ComposeWith(0, 1, ("Interval", "Fourth"), ("WhereAnIntervalIsRejected", instead)));
+        Assert.True(sung.Count > 100);
+        Assert.All(sung, t => Assert.True(t < 2.55, $"tension {t}"));
+        Assert.Contains(sung, t => t > 2.4); // the fourth
+        // The treatise's own thirds come back.
+        Assert.Contains(Tensions(ComposeWith(0, 1, ("Interval", "Fourth"), ("WhereAnIntervalIsRejected", instead), ("PerfectIntervalsOnly", false))),
+            t => t >= 2.55);
     }
 
     [Fact]
@@ -105,7 +177,7 @@ public class EarlyOrganumPiecesTests
                     Assert.True(prepared.Request is not null, prepared.Message);
                     var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), prepared.Request!);
                     Assert.True(result.Success, result.Message);
-                    Assert.Equal(new[] { 57, 60, 62, 62, 62, 62, 62, 64, 60, 60, 62, 67, 67, 67, 67, 67, 67, 67, 69, 67, 69, 67 },
+                    Assert.Equal(new[] { 55, 58, 60, 60, 60, 60, 60, 62, 58, 57, 55, 60, 64, 65, 65, 65, 65, 65, 67, 64, 62, 60 },
                         result.Piece!.Voices.Single().Events.Select(e => e.Pitch));
                 }
                 finally { CounterpointPlanSettings.Current = before; }
@@ -130,14 +202,14 @@ public class EarlyOrganumPiecesTests
         }
         PolyphonyModeSignature On(int step, PolyphonyMode mode) => new(step, 0, mode, ModeAmbitus.Authentic);
 
-        // The treatise's own lines: "Rex caeli", then "Tu patris" on D and on G, an octave higher.
+        // The treatise's own example at the fifth (chapter 15), "Sit gloria Domini in saecula" and
+        // "Laetabitur Dominus in operibus suis", an octave higher.
         long half = (long)(ChrononTime.CHRONONS_PER_WHOLE_NOTE / 2), at = 0;
         var chant = new List<VoiceEvent>();
         foreach (var line in new[]
                  {
-                     new[] { 60, 62, 64, 65, 67, 67, 69, 69, 67, 65, 62, 64 },
-                     new[] { 62, 65, 67, 67, 67, 67, 67, 69, 65, 64, 62 },
-                     new[] { 67, 71, 72, 72, 72, 72, 72, 74, 71, 69, 67 },
+                     new[] { 65, 64, 65, 65, 65, 69, 67, 67, 65, 64, 65, 65 },
+                     new[] { 62, 64, 65, 65, 65, 65, 65, 65, 65, 67, 65, 64, 67, 65 },
                  })
         {
             foreach (int pitch in line) { chant.Add(new VoiceEvent(at, half, pitch)); at += half; }
@@ -146,17 +218,10 @@ public class EarlyOrganumPiecesTests
             at += (4 * half - at % (4 * half)) % (4 * half);
         }
         var treatise = CounterpointAgentApplication.MelodyAssetOf(chant, (ulong)(chant[^1].StartChronons + chant[^1].LengthChronons),
-            On(1, PolyphonyMode.Dorian), "Musica enchiriadis, three lines");
-        Save("288 the treatise's three lines, no held second", Compose(Agent(0, 1), On(1, PolyphonyMode.Dorian), 1, treatise));
-        Save("287 the chant of 283, no held second", Compose(Agent(0, 1), On(1, PolyphonyMode.Dorian), 1));
-        Save("289 the chant of 284, no held second", Compose(Agent(0, 1), On(4, PolyphonyMode.Mixolydian), 1));
-        Save("290 the chant of 285 in four voices, no held second", Compose(Agent(1, 2), On(1, PolyphonyMode.Dorian), 1));
-        try
-        {
-            Assert.Null(StyleLibrary.Current.Change(StyleSettingsPresets.EarlyOrganum, "OrganumProfile/Interval", "Fifth"));
-            Save("286 D Dorian, two voices at the fifth", Compose(Agent(0, 1), On(1, PolyphonyMode.Dorian), 1));
-        }
-        finally { StyleLibrary.Current.RestoreDefaults(StyleSettingsPresets.EarlyOrganum); }
+            On(3, PolyphonyMode.Lydian), "Musica enchiriadis, chapter 15");
+        Save("303 the treatise's own example at the fifth, four voices", Compose(Agent(1, 2), On(3, PolyphonyMode.Lydian), 1, treatise));
+        Save("304 the chant of 297, strict fifths, two voices", Compose(Agent(0, 1), On(1, PolyphonyMode.Dorian), 1));
+        Save("305 the chant of 297, strict parallels, men and boys", Compose(Agent(2, 1), On(1, PolyphonyMode.Dorian), 1));
     }
 
     /// <summary>
@@ -174,6 +239,12 @@ public class EarlyOrganumPiecesTests
         string Name(int pitch) => names[pitch % 12] + (pitch / 12 - 1).ToString(CultureInfo.InvariantCulture);
         var report = new List<string>();
         var phrasesOut = new List<string>();
+        // ORGANUM_WHERE: at the fourth, with this choice for where an interval is rejected.
+        if (Environment.GetEnvironmentVariable("ORGANUM_WHERE") is { Length: > 0 } where)
+        {
+            Assert.Null(StyleLibrary.Current.Change(StyleSettingsPresets.EarlyOrganum, "OrganumProfile/Interval", "Fourth"));
+            Assert.Null(StyleLibrary.Current.Change(StyleSettingsPresets.EarlyOrganum, "OrganumProfile/WhereAnIntervalIsRejected", where));
+        }
         var clock = System.Diagnostics.Stopwatch.StartNew();
         foreach (var (mode, onStep) in new[] { (PolyphonyMode.Dorian, 1), (PolyphonyMode.Phrygian, 2), (PolyphonyMode.Lydian, 3), (PolyphonyMode.Mixolydian, 4) })
             foreach (var ambitus in new[] { ModeAmbitus.Authentic, ModeAmbitus.Plagal })
@@ -184,6 +255,8 @@ public class EarlyOrganumPiecesTests
                 // Lengths in crotchets: all the time sung, the time in unison and in seconds, the longest
                 // second (seconds that follow one another counted as one).
                 double time = 0, unisonTime = 0, secondTime = 0, longestSecond = 0;
+                // The added voice's own moves inside a part: their sum in semitones, those of a fifth, those wider.
+                int moves = 0, moved = 0, fifths = 0, wider = 0, turns = 0;
                 for (long seed = 1; seed <= seeds; seed++)
                 {
                     var signature = new PolyphonyModeSignature(onStep, 0, mode, ambitus);
@@ -197,6 +270,7 @@ public class EarlyOrganumPiecesTests
                     {
                         phrases++;
                         unison = 0;
+                        int? from = null, lastMove = null;
                         double second = 0;
                         notes += chant.Count;
                         flats += chant.Count(e => e.Pitch % 12 == 10);
@@ -205,6 +279,16 @@ public class EarlyOrganumPiecesTests
                         {
                             if (!organal.TryGetValue(e.StartChronons, out int o)) continue;
                             int d = e.Pitch - o;
+                            if (from is int f)
+                            {
+                                int move = o - f;
+                                moves++; moved += Math.Abs(move);
+                                if (Math.Abs(move) == 7) fifths++;
+                                if (Math.Abs(move) > 7) wider++;
+                                if (lastMove is int l && Math.Abs(l) >= 5 && Math.Abs(move) >= 5 && Math.Sign(l) != Math.Sign(move)) turns++;
+                                lastMove = move;
+                            }
+                            from = o;
                             intervals[d] = intervals.GetValueOrDefault(d) + 1;
                             unison = d == 0 ? unison + 1 : 0;
                             longestUnison = Math.Max(longestUnison, unison);
@@ -223,9 +307,11 @@ public class EarlyOrganumPiecesTests
                 int sung = intervals.Values.Sum();
                 report.Add($"{ambitus} {mode}: {composed} pieces in {modeClock.Elapsed.TotalSeconds:0.0} s, {phrases} parts, {notes} notes, {silent} parts without organum, "
                     + $"B flats {flats}, longest unison {longestUnison}; time in unison {100 * unisonTime / Math.Max(1, time):0.0}%, in seconds {100 * secondTime / Math.Max(1, time):0.0}%, "
+                    + $"added voice: {(double)moved / Math.Max(1, moves):0.00} semitones a move, leaps of a fifth {100.0 * fifths / Math.Max(1, moves):0.0}%, wider {wider}, a leap of a fourth or more turned back at once by another {turns}; "
                     + $"seconds longer than a crotchet {heldSeconds}, the longest {longestSecond:0.00} crotchets; "
                     + string.Join(", ", intervals.Select(i => $"{i.Key}: {100.0 * i.Value / Math.Max(1, sung):0.0}%")));
             }
+        StyleLibrary.Current.RestoreDefaults(StyleSettingsPresets.EarlyOrganum);
         report.Add($"{clock.Elapsed.TotalSeconds:0} s");
         File.WriteAllLines(Path.Combine(folder, "report.txt"), report);
         File.WriteAllLines(Path.Combine(folder, "phrases.txt"), phrasesOut);

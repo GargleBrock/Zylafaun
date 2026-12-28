@@ -35,6 +35,7 @@ namespace Zylafaun.Tests;
 ///   LASSUS_FIT_VOICES   voices above and below the tenor (default 2,1: a piece of four)
 ///   LASSUS_FIT_TECHNIQUE  ByLengthPitchTogether (default) or ByRhythmFigureFirst
 ///   LASSUS_FIT_AGENT    a stored agent whose settings are used (default: a new agent's)
+///   LASSUS_FIT_AGENT_NAME  the name the pieces record for their agent, for a piece handed over (default Lassus fit agent)
 ///   LASSUS_FIT_TRACE    a folder for the search's decisions, one file a piece, one line a decision
 ///   LASSUS_FIT_TRIADS   name=value;name=value, other costs of the look ahead for complete triads
 ///   LASSUS_FIT_ENTRIES  a file: what each piece's planned entries came to, one line a piece
@@ -104,7 +105,7 @@ public class LassusFitProbe
             }
 
             int[] free = Env("LASSUS_FIT_VOICES") is { Length: > 0 } voices ? voices.Split(',').Select(int.Parse).ToArray() : new[] { 2, 1 };
-            var agent = CounterpointStyleAgentDefinition.CreateNew("Lassus fit agent",
+            var agent = CounterpointStyleAgentDefinition.CreateNew(Env("LASSUS_FIT_AGENT_NAME") is { Length: > 0 } called ? called : "Lassus fit agent",
                 new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: int.TryParse(Env("LASSUS_FIT_ABOVE"), out int above) ? above : free[0], FreeVoicesBelow: int.TryParse(Env("LASSUS_FIT_BELOW"), out int below) ? below : free[1]) })
             with
             {

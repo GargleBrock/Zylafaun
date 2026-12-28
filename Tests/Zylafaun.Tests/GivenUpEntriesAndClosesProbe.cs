@@ -116,17 +116,39 @@ public class GivenUpEntriesAndClosesProbe
         File.WriteAllLines(outPath, rows);
     }
 
-    /// <summary>Run by hand (GIVEN_UP_LIST_FILE a saved piece, GIVEN_UP_LIST_OUT the list):
-    /// every voice's phrase of the piece's tree with its Contents lines about the plan.</summary>
+    /// <summary>Run by hand (GIVEN_UP_LIST_FILE a saved piece, or a folder of them, read at the same
+    /// time; GIVEN_UP_LIST_OUT the list): every voice's phrase of the piece's tree with its Contents
+    /// lines about the plan, read with the score as the Navigator reads them (D508 sixteenth
+    /// amendment). A folder's list holds every phrase, and begins each piece with the Contents of
+    /// its root and of its Cantus.</summary>
     [Fact]
     public void List()
     {
         string? file = Environment.GetEnvironmentVariable("GIVEN_UP_LIST_FILE");
         string? outPath = Environment.GetEnvironmentVariable("GIVEN_UP_LIST_OUT");
         if (string.IsNullOrEmpty(file) || string.IsNullOrEmpty(outPath)) return;
-        var root = new CompositionFormTreeRoot("piece",
-            Zylafaun.Services.Serialization.CompositionFileService.Load(file).Composition.GenerativeTree!).RootNode;
+        string[] pieces = Directory.Exists(file)
+            ? Directory.GetFiles(file, "*.zycomp").OrderBy(f => f, StringComparer.Ordinal).ToArray() : new[] { file };
+        var lists = new List<string>[pieces.Length];
+        System.Threading.Tasks.Parallel.For(0, pieces.Length,
+            new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 16 },
+            i => lists[i] = ListOf(pieces[i], everyPhrase: Directory.Exists(file)));
+        File.WriteAllLines(outPath, lists.SelectMany(l => l));
+    }
+
+    private static List<string> ListOf(string file, bool everyPhrase)
+    {
+        var score = Zylafaun.Services.Serialization.CompositionFileService.Load(file).Composition;
         var lines = new List<string>();
+        if (everyPhrase) lines.Add("=== " + Path.GetFileNameWithoutExtension(file));
+        if (score.GenerativeTree is null) { lines.Add("no tree"); return lines; }
+        var root = new CompositionFormTreeRoot("piece", score.GenerativeTree).RootNode;
+        if (CantusTrunk.Of(root) is not { } cantus) { lines.Add("no Cantus in its tree"); return lines; }
+        if (everyPhrase)
+        {
+            lines.Add(TreeNodeContents.Describe(root, root, score));
+            lines.Add(TreeNodeContents.Describe(root, cantus, score));
+        }
         foreach (var voice in CantusTrunk.VoicesOf(root))
             foreach (var phrase in voice.PhraseNodes.Where(p => p.PhraseRecord is not null))
             {
@@ -135,17 +157,18 @@ public class GivenUpEntriesAndClosesProbe
                 bool closeShort = r.CloseNotesAtPlannedPitch < r.CloseNotesPlanned;
                 bool listed = int.TryParse(Environment.GetEnvironmentVariable("GIVEN_UP_LIST_SECTION"), out int only)
                     ? r.Section == only
-                    : r.EntryDropped || r.EntryNotAllAtPlannedPitch || closeShort;
+                    : everyPhrase || r.EntryDropped || r.EntryNotAllAtPlannedPitch || closeShort;
                 if (!listed) continue;
                 lines.Add($"{voice.Name} / {phrase.Name}: section {r.Section}"
                     + (r.EntryDropped ? ", ENTRY GIVEN UP" : "") + (r.EntryNotAllAtPlannedPitch ? ", ENTRY NOT ALL AT PLANNED PITCH" : "")
                     + (closeShort ? $", CLOSE ({r.PartInClose}) {r.CloseNotesAtPlannedPitch} OF {r.CloseNotesPlanned}" : ""));
-                foreach (var line in TreeNodeContents.Describe(root, phrase, null).Split('\n'))
+                foreach (var line in TreeNodeContents.Describe(root, phrase, score).Split('\n'))
                     if (line.Contains("entry", StringComparison.OrdinalIgnoreCase) || line.Contains("close", StringComparison.OrdinalIgnoreCase)
-                        || line.StartsWith("Made from", StringComparison.Ordinal) || line.StartsWith("Enters", StringComparison.Ordinal))
+                        || line.Contains("soggetto", StringComparison.Ordinal)
+                        || line.StartsWith("Made from", StringComparison.Ordinal))
                         lines.Add("    " + line.TrimEnd());
             }
-        File.WriteAllLines(outPath, lines);
+        return lines;
     }
 
     private static IEnumerable<VoicePhraseRecord> Records(DeepStructureNode node)

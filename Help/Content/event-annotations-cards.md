@@ -249,6 +249,16 @@ The voice that rises by step onto the goal note is the lowest.
 
 The lowest voice reaches the goal note, but not by one of the usual motions.
 
+## Kind of cadence: occursus
+`KindOfCadence/Occursus`
+
+The added voice and the chant come together in [unison](glossary:unison).
+
+## Kind of cadence: clausula
+`KindOfCadence/Clausula`
+
+The chant closes, and no added voice meets it there.
+
 ## Kind of cadence: planned, but not completed
 `KindOfCadence/NotCompleted`
 
@@ -326,6 +336,11 @@ The note keeps its source tone's pitch; it was lengthened to a semibreve so that
 
 The note keeps its source tone's pitch; it was lengthened to a minim or a semibreve so that the next note, which the cadence's suspension is sung against, begins a bar.
 
+## Relation to source: lengthened before a breath
+`RelationToSource/LengthenedAtABreath`
+
+The note keeps its source tone's pitch; it was lengthened because it is the chant's last note before a breath.
+
 ## Source tone
 `SourceTone`
 
@@ -362,6 +377,16 @@ The pitch was fixed in advance by the imitation plan; the search could not choos
 `PitchBinding/FreeDraw`
 
 The pitch was the engine's own choice among the admissible candidates.
+
+## Pitch binding: given by the style's rule
+`PitchBinding/StylesRule`
+
+The style's own rule gave the pitch. Nothing was searched for.
+
+## Pitch binding: a note of the chant
+`PitchBinding/Chant`
+
+The note is the chant's own.
 
 ## Written against
 `WrittenAgainst`

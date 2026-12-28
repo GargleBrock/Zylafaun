@@ -7,7 +7,7 @@
 - **Parallel imperfects** — chains of parallel thirds or sixths. These are permitted but conventionally limited in the strict style (Fux caps the run's length); in Trecento music long imperfect chains are characteristic.
 - **Parallel organum** — the earliest organum texture: the added voice tracking the chant in strict parallel fourths, fifths, or octaves.
 
-**In Zylafaun:** In the Counterpoint Agent Studio, the rules against parallels have settings in the Configure Style Refinement drawer, set for each period by the style presets; that drawer's help explains them. The style Early organum writes parallel organum; with its value Interval, in the Style Library, set to Fifth, the added voice is parallel throughout.
+**In Zylafaun:** In the Counterpoint Agent Studio, the rules against parallels have settings in the Configure Style Refinement drawer, set for each period by the style presets; that drawer's help explains them. The style Early organum writes parallel organum: the added voice sings a perfect fifth below every note of the chant.
 
 **See also:** Contrary motion, Perfect (interval) / Perfect fifth / Perfect fourth, Organum / Organum purum / Vox organalis, Hidden (direct) perfects
 

@@ -144,12 +144,29 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             }
             if (adds.Count == 0) return unchanged;
 
-            long Map(long x)
-            {
-                long shift = 0;
-                foreach (var a in adds) if (a.At <= x) shift += a.Add;
-                return x + shift;
-            }
+            var (result, newPhrases, startsOf) = WithNotesLengthened(melody, phrases, events,
+                adds.Select(a => (a.Index, a.Add, a.Add, a.Relation)).ToList());
+            return new Result(result, newPhrases, startsOf(SourceRelationKind.LengthenedForCadence), adds.Sum(a => a.Add),
+                startsOf(SourceRelationKind.LengthenedBeforeCadence));
+        }
+
+        /// <summary>
+        /// The melody with some of its notes held longer and every later note moved later, its
+        /// phrases in the new times, and the new starts of the notes lengthened under a relation.
+        /// </summary>
+        /// <param name="events">The melody's notes in order of time.</param>
+        /// <param name="adds">For each lengthened note, in order: its index, the time added to it,
+        /// and the time by which the notes after it move. Where the two differ, the rest after the
+        /// note takes the difference.</param>
+        internal static (MelodyAsset Melody, IReadOnlyList<ChrononSpan> Phrases, Func<SourceRelationKind, List<long>> StartsOf)
+            WithNotesLengthened(MelodyAsset melody, IReadOnlyList<ChrononSpan> phrases, IReadOnlyList<VoiceEvent> events,
+                IReadOnlyList<(int Index, long Add, long Shift, SourceRelationKind Relation)> adds)
+        {
+            // A moment moves with every lengthened note that ends at it or before it.
+            long EndOf(int index) => events[index].StartChronons + events[index].LengthChronons;
+            long Map(long x) => x + adds.Where(a => EndOf(a.Index) <= x).Sum(a => a.Shift);
+            // Where a phrase ends with a lengthened note, it ends with it still.
+            long MapEnd(long x) => x + adds.Where(a => EndOf(a.Index) <= x).Sum(a => EndOf(a.Index) == x ? a.Add : a.Shift);
             var lengthened = adds.ToDictionary(a => a.Index);
             var moved = new List<VoiceEvent>(events.Count);
             for (int i = 0; i < events.Count; i++)
@@ -167,9 +184,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                     moved.Add(e with { StartChronons = start });
             }
             var newPhrases = phrases
-                .Select(s => { long a = Map((long)s.Start), b = Map((long)s.End); return new ChrononSpan((ulong)a, (ulong)(b - a)); })
+                .Select(s => { long a = Map((long)s.Start), b = MapEnd((long)s.End); return new ChrononSpan((ulong)a, (ulong)(b - a)); })
                 .ToList();
-            long added = adds.Sum(a => a.Add);
+            long added = MapEnd((long)melody.TotalChronons) - (long)melody.TotalChronons;
 
             // One bar holds the whole line, as CantusFirmusAsWritten.Keep writes it.
             var bar = new ChannelBar_Voice(channelIndex: 0, measureNumber: 1);
@@ -195,8 +212,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             };
             List<long> StartsOf(SourceRelationKind relation) => adds.Where(a => a.Relation == relation)
                 .Select(a => Map(events[a.Index].StartChronons)).ToList();
-            return new Result(result, newPhrases, StartsOf(SourceRelationKind.LengthenedForCadence), added,
-                StartsOf(SourceRelationKind.LengthenedBeforeCadence));
+            return (result, newPhrases, StartsOf);
         }
 
         /// <summary>

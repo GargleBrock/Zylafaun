@@ -50,6 +50,7 @@ namespace Zylafaun.Views.Controls
                 NoteCadenceKind.LowestStepsDownASemitone => Color.FromRgb(0xFF, 0x4B, 0x3A),            // red
                 NoteCadenceKind.LowestRisesByStep => Color.FromRgb(0xFF, 0x95, 0x2B),                   // orange
                 NoteCadenceKind.LowestByAnotherWay => Color.FromRgb(0xF2, 0xF2, 0xF2),                  // white
+                NoteCadenceKind.Occursus or NoteCadenceKind.Clausula => Color.FromRgb(0xFF, 0x9A, 0xC2), // pink
                 _ => Color.FromRgb(0x8A, 0x8A, 0x8A),                                                   // gray
             };
 

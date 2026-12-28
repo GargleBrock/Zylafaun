@@ -124,6 +124,9 @@ namespace Zylafaun.Models
         /// so that the note the cadence's suspension is sung against begins a semibreve
         /// (ruling C156 tenth amendment; an experiment on a switch).</summary>
         LengthenedBeforeCadence = 8,
+        /// <summary>The source tone at its pitch, held longer: the chant's last note before a
+        /// breath, lengthened to stand out from the notes before it (ruling C212).</summary>
+        LengthenedAtABreath = 9,
     }
 
     /// <summary>

@@ -77,6 +77,7 @@ These annotations sit on the note itself, and are a different thing from the com
 - **orange**: the rising step in the lowest voice
 - **white**: of no standard kind
 - **gray**: planned, but not completed
+- **pink**: in the styles Early organum and Drone (contended), a cadence of the chant. It is named occursus where the added voice meets the chant in unison, clausula everywhere else
 
 Click a square to move the cursor to that event and to see the name of the cadence, its goal note and its measure, where in the piece it stands, the goal note's place in the mode, and the suspension that prepares it, with the measure the suspension is in. Below that the text tells what happens there in three parts: the two beats before the cadence's chord, the chord, and the beat after it. Each part names what sounds. Of the two beats before, it tells which voice sings the step below the goal note, holds a suspension, leaves the mode or rests; at the chord, whether the chord has its fifth, how every voice comes to its note, what an evaded cadence lacks, and which cadence it makes instead; after it, which voices go on and which rest. A word in blue opens its entry in the Glossary. When you edit the notes, the squares, their colours and the text follow.
 

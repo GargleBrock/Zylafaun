@@ -69,7 +69,10 @@ public class CadenceBoxTests
     [Fact]
     public void The_kinds_of_cadence_have_colours_of_their_own()
     {
-        var all = Enum.GetValues<NoteCadenceKind>().Where(k => k != NoteCadenceKind.LowestGoesElsewhere)
+        // C50 eleventh amendment: the two cadences of the chant share one colour.
+        Assert.Equal(AnnotationChannelLane.CadenceColor(Arrives(1, NoteCadenceKind.Occursus).Cadence!),
+            AnnotationChannelLane.CadenceColor(Arrives(1, NoteCadenceKind.Clausula).Cadence!));
+        var all = Enum.GetValues<NoteCadenceKind>().Where(k => k is not (NoteCadenceKind.LowestGoesElsewhere or NoteCadenceKind.Clausula))
             .Select(k => AnnotationChannelLane.CadenceColor(Arrives(1, k).Cadence!))
             .Append(AnnotationChannelLane.CadenceColor(Arrives(1, NoteCadenceKind.LowestGoesElsewhere, evaded: true).Cadence!)).ToList();
         Assert.Equal(all.Count, all.Distinct().Count());

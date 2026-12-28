@@ -146,8 +146,22 @@ public class DroneStyleTests
     public void TheChant_IsTheOneTheSeedGivesWithoutTheDrone()
     {
         if (StoreCfTestSource.FirstWellFormedMetricCf() is null) return;
-        Assert.Equal(Compose(Agent(FreeVoices, StyleSettingsPresets.EarlyOrganum), 1).Piece!.CantusFirmus,
-            Compose(Agent(Continuous), 1).Piece!.CantusFirmus);
+        // Note for note; only the names of its cadences differ (C50 eleventh amendment).
+        static IEnumerable<VoiceEvent> NotesOf(CounterpointAgentDeployment.DeploymentResult result) =>
+            result.Piece!.CantusFirmus.Select(n => n with { Annotation = null });
+        Assert.Equal(NotesOf(Compose(Agent(FreeVoices, StyleSettingsPresets.EarlyOrganum), 1)), NotesOf(Compose(Agent(Continuous), 1)));
+    }
+
+    [Fact]
+    public void EveryBreathOfTheChant_HasItsSquare_NamedClausula()
+    {
+        if (StoreCfTestSource.FirstWellFormedMetricCf() is null) return;
+        var result = Compose(Agent(Continuous), 1);
+        var parts = EarlyOrganumWriter.Parts(result.Piece!.CantusFirmus.OrderBy(n => n.StartChronons).ToList());
+        var squares = Zylafaun.Services.Generators.Counterpoint.NoteRoles.CompositionCadences.Read(result.Assembled!.Composition);
+        Assert.Equal(parts.Select(p => (ulong)p[^1].StartChronons), squares.Select(s => s.Arrival));
+        Assert.All(squares, s => Assert.Equal(NoteCadenceKind.Clausula, s.Cadence.Kind));
+        Assert.True(squares[^1].Cadence is { EndsThePiece: true, GoalAboveFinal: 0 });
     }
 
     [Fact]
@@ -276,9 +290,9 @@ public class DroneStyleTests
             if (score.Definition is { } definition) score.RestoreDefinition(definition with { Title = title });
             CompositionFileService.Save(score, Path.Combine(folder, title + ".zycomp"), storeDerivedAnnotations: true, storeGenerativeTree: true);
         }
-        Save("291 the chant of 287 over a held drone", Compose(Agent(Continuous), 1));
-        Save("292 the chant of 287, the drone breathes with the chant", With(DroneSounding.Breathing, () => Compose(Agent(Continuous), 1)));
-        Save("293 the chant of 287, the drone sung again with every note", With(DroneSounding.Reiterated, () => Compose(Agent(Continuous), 1)));
+        Save("299 the chant of 297 over a held drone", Compose(Agent(Continuous), 1));
+        Save("300 the chant of 297, the drone breathes with the chant", With(DroneSounding.Breathing, () => Compose(Agent(Continuous), 1)));
+        Save("301 the chant of 297, the drone sung again with every note", With(DroneSounding.Reiterated, () => Compose(Agent(Continuous), 1)));
         // The texture's own settings: silent for one stretch after every two, sounding at the end.
         var stops = Agent(Intermittent);
         stops = stops with
@@ -293,6 +307,6 @@ public class DroneStyleTests
                 },
             },
         };
-        Save("294 the chant of 287, the drone stops and begins again", Compose(stops, 1));
+        Save("302 the chant of 297, the drone stops and begins again", Compose(stops, 1));
     }
 }

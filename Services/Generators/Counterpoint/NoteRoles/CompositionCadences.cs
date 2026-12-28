@@ -51,6 +51,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
         /// record beside a note tells it as composed; an edit does not touch it (C50 tenth amendment).</summary>
         internal static NoteCadenceRecord AsItStands(List<ZyNote> notes, ulong arrival, NoteCadenceRecord cadence)
         {
+            if (cadence.Kind is NoteCadenceKind.Occursus or NoteCadenceKind.Clausula) return ChantCadenceAsItStands(notes, arrival, cadence);
             // Where only one voice's line ends, the voices are those whose notes belong to the cadence.
             var voices = notes.GroupBy(n => n.Channel)
                 .Where(staff => !cadence.AtALineEnding || staff.Any(n => n.Annotation?.Cadence?.Number == cadence.Number))
@@ -61,6 +62,27 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
                 or NoteCadenceKind.LowestStepsDownAWholeTone or NoteCadenceKind.LowestStepsDownASemitone;
             bool turnedAway = cadence.Evaded && cadence.Kind != NoteCadenceKind.LowestGoesElsewhere;
             return cadence with { Kind = kind, AVoiceRisesByStep = rises, Evaded = kind == NoteCadenceKind.LowestGoesElsewhere || turnedAway && !completed };
+        }
+
+        /// <summary>The same for a cadence of the chant (C50 eleventh amendment): on the note the chant has at the
+        /// arrival now, an occursus where an added voice sings that very note, otherwise a clausula. As composed
+        /// where the chant is not sung there.</summary>
+        private static NoteCadenceRecord ChantCadenceAsItStands(List<ZyNote> notes, ulong arrival, NoteCadenceRecord cadence)
+        {
+            List<CadenceNoteReader.AtArrival> SungBy(NoteBindingKind binding) => notes.GroupBy(n => n.Channel)
+                .Where(staff => staff.Any(n => n.Annotation?.Binding == binding))
+                .Select(staff => AtTheArrival(staff, arrival)).ToList();
+            var chant = SungBy(NoteBindingKind.Chant);
+            if (chant.FirstOrDefault(v => v.Pitch is not null).Pitch is not int last) return cadence;
+            var added = SungBy(NoteBindingKind.StylesRule);
+            int goal = last % 12;
+            return cadence with
+            {
+                Kind = added.Any(v => v.Struck && v.Pitch == last) ? NoteCadenceKind.Occursus : NoteCadenceKind.Clausula,
+                AVoiceRisesByStep = chant.Concat(added).Any(v => CadenceNoteReader.MovesTo(v, goal) is 1 or 2),
+                GoalPitchClass = goal,
+                GoalAboveFinal = (cadence.GoalAboveFinal + goal - cadence.GoalPitchClass + 12) % 12,
+            };
         }
 
         private static CadenceNoteReader.AtArrival AtTheArrival(IEnumerable<ZyNote> staff, ulong arrival)

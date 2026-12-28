@@ -14,9 +14,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
     // principalis). So this writer has no seed, and the same chant always has the
     // same organum.
     //
-    // AT THE FIFTH (chapter 15): a perfect fifth below every note, throughout.
+    // AT THE FIFTH (chapter 15): a perfect fifth below every note, throughout: strict
+    // parallel organum, the form the style ships with (ruling C213). With either voice
+    // doubled at the octave every two voices next to each other are a fifth or a fourth apart.
     //
-    // AT THE FOURTH (chapters 13, 17 and 18): a perfect fourth below, wherever a
+    // AT THE FOURTH (chapters 13, 17 and 18), which cannot be strictly parallel: "one cannot
+    // make symphonious song in as absolute a sense as with the others". A perfect fourth below, wherever a
     // correct fourth is to be had. The treatise's scale is built of like
     // tetrachords (tone, semitone, tone) whose fourth sound, the TETRARDUS, is C,
     // G, d and a. The fourth below a DEUTERUS (E, B) is a tritone, so the added
@@ -36,15 +39,33 @@ namespace Zylafaun.Services.Generators.Counterpoint
     /// <summary>The interval at which the added voice of early organum follows the chant.</summary>
     public enum OrganumInterval
     {
+        /// <summary>A fifth below, strictly parallel throughout.</summary>
+        Fifth,
         /// <summary>A fourth below, with the boundary tone and the meeting in unison.</summary>
         Fourth,
-        /// <summary>A fifth below, parallel throughout.</summary>
-        Fifth,
+    }
+
+    /// <summary>What the added voice sings at the fourth where the interval of the treatise's rule is
+    /// not permitted: it is not a perfect one (ruling C213), or it is a held second.</summary>
+    public enum OrganumWhereRejected
+    {
+        /// <summary>The chant's own note.</summary>
+        Unison,
+        /// <summary>The perfect fourth below, under the boundary: A under D, E under A; where the fourth
+        /// is a tritone, the perfect fifth: A under E, E under B.</summary>
+        FourthOrFifth,
     }
 
     /// <summary>What a style says of its early organum. A style that holds one has its
     /// added voices written by <see cref="EarlyOrganumWriter"/>.</summary>
-    public sealed record OrganumProfile(OrganumInterval Interval = OrganumInterval.Fourth);
+    /// <param name="PerfectIntervalsOnly">Whether only the unison, the fourth, the fifth and the octave are
+    /// sung (ruling C213). Read at the fourth only: at the fifth no other interval arises.</param>
+    /// <param name="WhereAnIntervalIsRejected">What is sung there instead. Read at the fourth only (ruling C210,
+    /// second amendment).</param>
+    public sealed record OrganumProfile(
+        OrganumInterval Interval = OrganumInterval.Fifth,
+        bool PerfectIntervalsOnly = true,
+        OrganumWhereRejected WhereAnIntervalIsRejected = OrganumWhereRejected.Unison);
 
     /// <summary>Writes the added voice of early organum, one part of the chant at a time.</summary>
     public static class EarlyOrganumWriter
@@ -133,19 +154,27 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// then do not meet on its last note.</param>
         /// <param name="lengths">The chant's note lengths in chronons. Null = every note is short,
         /// as the treatise's examples, which show no lengths, are read.</param>
+        /// <param name="whereRejected">What is sung in place of a rejected interval.</param>
+        /// <param name="perfectOnly">Whether every interval but the unison, the fourth, the fifth and the
+        /// octave is rejected (ruling C213). False = a held second alone is, as the treatise sings.</param>
         public static IReadOnlyList<int?> Write(
             IReadOnlyList<int> principal, OrganumInterval interval, int aboveTheTreatise, bool closes = true,
-            IReadOnlyList<long>? lengths = null)
+            IReadOnlyList<long>? lengths = null,
+            OrganumWhereRejected whereRejected = OrganumWhereRejected.Unison, bool perfectOnly = false)
         {
             if (principal is null) throw new ArgumentNullException(nameof(principal));
             if (interval == OrganumInterval.Fifth)
                 return principal.Select(p => (int?)(p - PerfectFifth)).ToList();
 
             var chant = principal.Select(p => p - aboveTheTreatise).ToList();
-            return AtTheFourth(chant, closes, lengths).Select(o => o + aboveTheTreatise).ToList();
+            return AtTheFourth(chant, closes, lengths, whereRejected, perfectOnly).Select(o => o + aboveTheTreatise).ToList();
         }
 
-        private static int?[] AtTheFourth(IReadOnlyList<int> chant, bool closes, IReadOnlyList<long>? lengths)
+        /// <summary>The unison, the fourth, the fifth, and their octaves.</summary>
+        private static bool IsPerfect(int semitones) => semitones % Octave is 0 or PerfectFourth or PerfectFifth;
+
+        private static int?[] AtTheFourth(
+            IReadOnlyList<int> chant, bool closes, IReadOnlyList<long>? lengths, OrganumWhereRejected whereRejected, bool perfectOnly)
         {
             var organal = new int?[chant.Count];
             if (chant.Count == 0 || TakesNoOrganum(chant)) return organal;
@@ -183,7 +212,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 organal[^1] = chant[^1];
                 if (chant.Count >= 2 && chant[^2] < boundary[^1]) organal[^2] = chant[^2];
             }
-            MeetWhereASecondWouldStand(chant, organal, lengths);
+            ReplaceRejected(chant, organal, closes, lengths, whereRejected, perfectOnly);
             return organal;
         }
 
@@ -194,23 +223,67 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// on G: B, A, G). Every other such note of the examples is sung in unison ("undisoni" and
         /// "piis" F, D, E). A passing note longer than a crotchet is sung in unison too (the
         /// program's choice; the examples show no lengths).
+        /// <para>With <paramref name="perfectOnly"/> no interval but a perfect one is sung: the passing second
+        /// and the treatise's own third under E and B are not (ruling C213).</para>
+        /// <para><see cref="OrganumWhereRejected.FourthOrFifth"/> departs from the treatise: the added
+        /// voice goes under its boundary. The last note, with its repetitions before it, is in unison
+        /// either way: there the voices come together. So is a note from which the added voice would then
+        /// leap more than a fifth (<see cref="LeapTooFar"/>).</para>
         /// </summary>
-        private static void MeetWhereASecondWouldStand(
-            IReadOnlyList<int> chant, int?[] organal, IReadOnlyList<long>? lengths)
+        private static void ReplaceRejected(
+            IReadOnlyList<int> chant, int?[] organal, bool closes, IReadOnlyList<long>? lengths, OrganumWhereRejected whereRejected, bool perfectOnly)
         {
             var before = (int?[])organal.Clone();
+            int close = chant.Count;
+            while (closes && close > 0 && chant[close - 1] == chant[^1]) close--;
+            var below = new bool[chant.Count];
             for (int i = 0; i < chant.Count; i++)
             {
-                if (chant[i] - before[i] is not (1 or 2)) continue;
+                if (chant[i] - before[i] is not int interval) continue;
+                bool rejected = perfectOnly && !IsPerfect(interval);
+                if (!rejected && interval is not (1 or 2)) continue;
                 bool passes = i > 0 && i < chant.Count - 1
                     && before[i - 1] == before[i] && before[i + 1] == before[i]
                     && chant[i - 1] != chant[i]
                     && Math.Sign(chant[i + 1] - chant[i]) == Math.Sign(chant[i] - chant[i - 1])
                     && Math.Abs(chant[i + 1] - chant[i - 1]) <= 4
                     && (lengths is null || lengths[i] <= LongestPassingSecond);
-                if (!passes) organal[i] = chant[i];
+                if (passes && !rejected) continue;
+                int? consonance = whereRejected == OrganumWhereRejected.FourthOrFifth && i < close
+                    ? ConsonanceBelow(chant[i]) : null;
+                below[i] = consonance is not null;
+                organal[i] = consonance ?? chant[i];
+            }
+
+            // One note given up may make the leap to its neighbour too wide in turn.
+            for (int i = 0; i < chant.Count; i++)
+            {
+                if (!below[i] || !(LeapTooFar(organal, i - 1) || LeapTooFar(organal, i))) continue;
+                int first = i, last = i;
+                while (first > 0 && below[first - 1] && chant[first - 1] == chant[i]) first--;
+                while (last < chant.Count - 1 && below[last + 1] && chant[last + 1] == chant[i]) last++;
+                for (int n = first; n <= last; n++) (below[n], organal[n]) = (false, chant[n]);
+                i = -1;
             }
         }
+
+        /// <summary>The perfect fourth below a sound, or the perfect fifth where the fourth is a tritone;
+        /// null where the treatise's scale has neither.</summary>
+        private static int? ConsonanceBelow(int sound)
+        {
+            foreach (int down in new[] { PerfectFourth, PerfectFifth })
+                if (sound - down >= LowestSound && IsNatural(sound - down)
+                    // The tritus under C is B flat in the treatise's scale: no fourth under E.
+                    && sound - down != LowestTetrardus - 1)
+                    return sound - down;
+            return null;
+        }
+
+        /// <summary>Whether the added voice leaps more than a fifth from a note to the next (the
+        /// program's choice: in the treatise's examples it never leaps as far as that).</summary>
+        private static bool LeapTooFar(IReadOnlyList<int?> organal, int note) =>
+            note >= 0 && note < organal.Count - 1 && organal[note] is int from && organal[note + 1] is int to
+            && Math.Abs(to - from) > PerfectFifth;
 
         /// <summary>
         /// The boundary under each note: the tetrardus the part ends on, or the nearest one under

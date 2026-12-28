@@ -1139,7 +1139,9 @@ namespace Zylafaun.Views
             AppendNoteAnnotationHeading(inlines, "Cadence", "Cadence");
             AppendNoteAnnotationLine(inlines, "This note", CadencePlaceText(cadence), $"ThisNote/{cadence.Place}");
             AppendNoteAnnotationLine(inlines, "Kind of cadence", CadenceKindText(cadence), CadenceKindKey(cadence));
-            AppendNoteAnnotationLine(inlines, "Lowest voice", cadence.Kind switch
+            // An occursus and a clausula are not told by the lowest voice, and no plan stood behind them.
+            bool planned = cadence.Kind is not (NoteCadenceKind.Occursus or NoteCadenceKind.Clausula);
+            if (planned) AppendNoteAnnotationLine(inlines, "Lowest voice", cadence.Kind switch
             {
                 NoteCadenceKind.LowestFromTheFifth => $"comes to {goal} from its fifth",
                 NoteCadenceKind.LowestFromTheFourth => $"comes to {goal} from its fourth",
@@ -1155,11 +1157,12 @@ namespace Zylafaun.Views
                 "GoalNote");
             string where = cadence.EndsThePiece ? "the piece's last cadence"
                 : cadence.AtALineEnding ? "where a voice's line ends, inside the piece"
+                : StandsInsideAPhrase(cadence) ? "inside a phrase"
                 : "at the end of a phrase, inside the piece";
             AppendNoteAnnotationLine(inlines, "Where",
                 ArrivalMeasure(note, cadence) is int measure ? $"arrives in measure {measure}, {where}" : where,
                 "Where");
-            AppendNoteAnnotationLine(inlines, "Planned as",
+            if (planned) AppendNoteAnnotationLine(inlines, "Planned as",
                 cadence.AtALineEnding ? "the close of one line" : cadence.Full ? "a full cadence" : "a light cadence",
                 "PlannedAs");
             AppendNoteAnnotationLine(inlines, "This voice", CadenceVoicePartText(cadence, goal)
@@ -1183,6 +1186,10 @@ namespace Zylafaun.Views
             _ => $"the approach, {cadence.NotesBeforeArrival} notes before the arrival",
         };
 
+        /// <summary>Whether an occursus or a clausula stands inside a phrase, not at its end.</summary>
+        private static bool StandsInsideAPhrase(NoteCadenceRecord cadence)
+            => cadence.Kind is NoteCadenceKind.Occursus or NoteCadenceKind.Clausula && !cadence.Full;
+
         /// <summary>The kind of cadence by its name alone.</summary>
         internal static string CadenceKindName(NoteCadenceRecord cadence)
             => cadence.Evaded ? "evaded cadence" : cadence.Kind switch
@@ -1193,6 +1200,8 @@ namespace Zylafaun.Views
                 NoteCadenceKind.LowestStepsDownASemitone => "Phrygian cadence",
                 NoteCadenceKind.LowestRisesByStep => "cadence with the rising step lowest",
                 NoteCadenceKind.LowestByAnotherWay => "of no standard kind",
+                NoteCadenceKind.Occursus => "occursus",
+                NoteCadenceKind.Clausula => "clausula",
                 _ => "planned, but not completed",
             };
 
@@ -1222,6 +1231,10 @@ namespace Zylafaun.Views
                 return $"[{name}](glossary:phrygian-phrygian-dominant-phrygian-close)";
             if (!cadence.Evaded && cadence.Kind == NoteCadenceKind.LowestFromTheFourth)
                 return $"[{name}](glossary:plagal)";
+            if (cadence.Kind == NoteCadenceKind.Occursus)
+                return $"[{name}](glossary:occursus)";
+            if (cadence.Kind == NoteCadenceKind.Clausula)
+                return $"[{name}](glossary:clausula-clausula-vera)";
             return name.Replace("clausula vera", "[clausula vera](glossary:clausula-clausula-vera)");
         }
 
@@ -1241,6 +1254,7 @@ namespace Zylafaun.Views
                 $"{LinkedCadenceName(cadence, char.ToUpperInvariant(name[0]) + name[1..])}{(reached ? " on " : ", directed to ")}{goal}, measure {found.MeasureNumber}",
                 cadence.EndsThePiece ? "The piece's last cadence"
                     : cadence.AtALineEnding ? "Inside the piece, where a voice's line ends"
+                    : StandsInsideAPhrase(cadence) ? "Inside a [phrase](glossary:phrase)"
                     : "Inside the piece, at the end of a [phrase](glossary:phrase)",
                 cadence.GoalAboveFinal == 0 ? $"{goal} is the mode's [final](glossary:final-finalis)"
                     : $"{goal} is {IntervalName(cadence.GoalAboveFinal)} above the mode's [final](glossary:final-finalis), "
@@ -1328,6 +1342,8 @@ namespace Zylafaun.Views
                 NoteBindingKind.CadencePin => "fixed by the cadence plan",
                 NoteBindingKind.CadenceFormula => "a note of the cadence's formula",
                 NoteBindingKind.ImitationPin => "fixed by the imitation plan",
+                NoteBindingKind.StylesRule => "given by the style's rule",
+                NoteBindingKind.Chant => "a note of the chant",
                 _ => "chosen freely by the search",
             }, $"PitchBinding/{annotation.Binding}");
             if (annotation.WrittenAgainstGiven >= 0)
@@ -1339,23 +1355,27 @@ namespace Zylafaun.Views
                     RhythmShapeName(annotation.ShapeDrawn),
                     "RhythmShape");
 
-            inlines.Add(new LineBreak());
-            AppendNoteAnnotationHeading(inlines, "Debugging", "Debugging");
-            AppendNoteAnnotationLine(inlines, "Tension at admission",
-                $"{annotation.TensionAtAdmission:F2} (ceiling {annotation.TensionCeiling:F2})",
-                "TensionAtAdmission");
-            if (annotation.Charges.Count == 0)
+            // Nothing weighed a note of the chant, or one the style's rule gave.
+            if (annotation.Binding is not (NoteBindingKind.StylesRule or NoteBindingKind.Chant))
             {
-                AppendNoteAnnotationLine(inlines, "Grammar charges", "none", "GrammarCharges/None");
-            }
-            else
-            {
-                AppendNoteAnnotationLine(inlines, "Grammar charges",
-                    string.Join("; ", annotation.Charges
-                        .Select(c => c.AgainstHeldTone
-                            ? $"{c.RuleId} {c.Penalty:F2} (this note's strike against another voice's held tone — that tone's suspension, priced here)"
-                            : $"{c.RuleId} {c.Penalty:F2}")),
-                    "GrammarCharges");
+                inlines.Add(new LineBreak());
+                AppendNoteAnnotationHeading(inlines, "Debugging", "Debugging");
+                AppendNoteAnnotationLine(inlines, "Tension at admission",
+                    $"{annotation.TensionAtAdmission:F2} (ceiling {annotation.TensionCeiling:F2})",
+                    "TensionAtAdmission");
+                if (annotation.Charges.Count == 0)
+                {
+                    AppendNoteAnnotationLine(inlines, "Grammar charges", "none", "GrammarCharges/None");
+                }
+                else
+                {
+                    AppendNoteAnnotationLine(inlines, "Grammar charges",
+                        string.Join("; ", annotation.Charges
+                            .Select(c => c.AgainstHeldTone
+                                ? $"{c.RuleId} {c.Penalty:F2} (this note's strike against another voice's held tone — that tone's suspension, priced here)"
+                                : $"{c.RuleId} {c.Penalty:F2}")),
+                        "GrammarCharges");
+                }
             }
             long currentStart = checked((long)note.AbsoluteStartTime);
             // Only a note the user has altered (2026-12-15): the later parts of a note tied over
@@ -1698,6 +1718,7 @@ namespace Zylafaun.Views
             SourceRelationKind.Merged => "merged run of repeated tones",
             SourceRelationKind.LengthenedForCadence => "lengthened for the cadence's suspension",
             SourceRelationKind.LengthenedBeforeCadence => "lengthened to bring the cadence's suspension to a bar's start",
+            SourceRelationKind.LengthenedAtABreath => "lengthened before a breath",
             _ => "none",
         };
 
