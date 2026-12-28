@@ -28,6 +28,16 @@ Hold Shift while you click to keep the other open categories open.
 
 The values of this category that belong together. The bar says how many there are, how many of them you changed, and how many you typed and have not applied.
 
+### The bar "Slow and quick sections"
+`StyleLibraryWindow/SlowAndQuickSections`
+
+How much of a piece is slow, how much goes in crotchets and how much has quavers, and how these follow one another.
+
+### The bar "Chromatic writing"
+`StyleLibraryWindow/ChromaticWriting`
+
+How often triads are altered, which ones, how long they last, and in what music.
+
 ### A value's box
 `StyleLibraryWindow/ValueBox`
 
@@ -359,6 +369,20 @@ The earliest place of the phrase's climax, as a fraction of the phrase counted i
 
 The latest place of the phrase's climax, as a fraction of the phrase counted in tenor notes (0 = the first, 1 = the last); the climax falls at random between the earliest place and this. Set by hand: 0.75. Larger, with the earliest: the climax comes later in the phrase.
 
+## Organum profile
+`OrganumProfile`
+
+How the added voices of early organum follow the chant. A rule gives each note, so the same chant always has the same organum. The style's other values are read only when the agent's realization manner is Fux.
+
+### Interval
+`OrganumProfile/Interval`
+
+The interval at which the added voice is sung below the chant.
+
+"Fourth": a perfect fourth. Where there is none, as under E and B, the added voice stays on C or G. Where that would sound a second, the voices sing in unison, unless the chant only passes by step through a note no longer than a crotchet. They meet in unison at every breath of the chant.
+
+"Fifth": a perfect fifth below every note.
+
 ## Melodic profile
 `MelodicProfile`
 
@@ -442,7 +466,7 @@ The price added to a note a third (minor or major) from the voice's previous not
 ### Top voice ceiling strength
 `MelodicProfile/TopVoiceCeilingStrength`
 
-How firmly the top voice keeps to the high points planned for it. Before the cadences and the soggetti are laid, each phrase of the top voice is given its highest note: in one phrase or more the highest note of the voice's range; in the others a note some steps lower. Read by the writing technique By length pitch together, where the melody given does not sound. Larger: fewer departures from the plan. 0: no high points are planned. 100 as shipped, in all three styles.
+How firmly the top voice keeps to the high points planned for it. Before the cadences and the soggetti are laid, each phrase of the top voice is given its highest note: in one phrase or more the highest note of the voice's range; in the others a note some steps lower. Read by the writing technique By length pitch together, where the melody given does not sound. Larger: fewer departures from the plan. 0: no high points are planned. Where a piece cannot be continued, the high points still to come are chosen again: the same pitches, each in the phrase before or after its own. 100 as shipped, in all three styles.
 
 ### Top voice ceiling once share
 `MelodicProfile/TopVoiceCeilingOnceShare`
@@ -1448,11 +1472,6 @@ The rhythm of a soggetto's first four notes where its first voice enters with th
 
 The same weights where the first voice enters at the middle of a measure. Counted in 5,358 of Palestrina's phrases in imitation, those that begin there. In many of them a note is held over the bar line. All 0: the weights of "Head rhythm weights" are used there too, and no note of a soggetto is held over a bar line. All 0 for Lassus and Gesualdo. Read only where "Point enters at bar middle share" is above 0.
 
-### Soggetto notes
-`ImitationProfile/SoggettoNotes`
-
-How many notes of a soggetto every voice of the point sings alike. 0: as many as the agent's own setting says. 5 as shipped. More notes: a longer likeness between the voices, but fewer places where a voice can sing them all.
-
 ### Soggetto carried on share
 `ImitationProfile/SoggettoCarriedOnShare`
 
@@ -1532,6 +1551,15 @@ The distance from a voice's lowest note to its highest, in semitones (12 is an o
 `VoiceRangeProfile/MiddleAgainstTheTenorsHalfSemitones`
 
 Read where a given melody is the tenor. The middle of each voice's range against the middle of the tenor's, in half semitones (24 is an octave; below 0: lower than the tenor). Nine figures a voice, from the smallest to the largest; the program draws one between the first and the last. Measured in 329 of Palestrina's four-voice movements.
+
+### Ranges by place
+`VoiceRangeProfile/RangesByPlace`
+
+The range of each voice in a piece of five or six voices, by the voice's place from the top. The tenor is the voice second from the bottom. Nine figures each, from the smallest to the largest; the program draws one between the first and the last.
+
+  **Lowest note against the tenors:** the voice's lowest note, in semitones from the tenor's lowest note.
+  **Span:** from the voice's lowest note to its highest, in semitones.
+  **Middle against the tenors half semitones:** read where a given melody is the tenor. The middle of the voice's range against the middle of the tenor's.
 
 ## Form profile
 `FormProfile`
@@ -2053,57 +2081,91 @@ Read only where "Close planned at a line ending share" is above 0. The share of 
 ### Full stop at section end share
 `ByLengthPitchTogether/FullStopAtSectionEndShare`
 
-An experiment of 2026-12-12, off as shipped. 0: every section runs into the next. Above 0 (1 = wherever it can be done): at that share of the section ends inside the piece there is a full stop. Every voice comes to one chord, holds it for two measures, and all end together; every voice rests for one measure; the next section begins with one voice, and the others enter after it. The cadence before the chord is a full cadence, and the chord is the major triad on its arrival note where the voices can reach it. Only after a section of five measures or more that closes on the mode's final, its fifth or its fourth, where the next section has six measures or more, and never at two section ends in a row. Palestrina: in 100 semibreves of his Masses every voice holds one chord a breve or longer and all end together 0.33 times (in a Kyrie 0.98: Kyrie, Christe, Kyrie); the value 0.03 gives about that many, the value 0.1 about a Kyrie's.
+An experiment of 2026-12-12, off as shipped. 0: every section runs into the next. Above 0 (1 = wherever it can be done): at that share of the section ends inside the piece there is a full stop. Every voice comes to one chord, holds it for two measures, and all end together; every voice rests for one measure (other lengths: "Full stop length weights" and "Rest after full stop weights"); the next section begins with one voice, and the others enter after it. The cadence before the chord is a full cadence, and the chord is the major triad on its arrival note where the voices can reach it. Only after a section of five measures or more that closes on the mode's final, its fifth or its fourth, where the next section has six measures or more, and never at two section ends in a row. Palestrina: in 100 semibreves of his Masses every voice holds one chord a breve or longer and all end together 0.33 times (in a Kyrie 0.98: Kyrie, Christe, Kyrie); the value 0.03 gives about that many, the value 0.1 about a Kyrie's.
 
 ### Chromatic turn at full stop share
 `ByLengthPitchTogether/ChromaticTurnAtFullStopShare`
 
-Gesualdo's; 0 for Palestrina and Lassus. Read only where "Full stop at section end share" is above 0. The share of the full stops that are given the chromatic turn. At such a full stop the voices sing two triads, each one measure long, in place of one held for two: the triad the cadence arrives on, then the major triad a major third below it (A major, then F major). The two triads have one note in common. The voice on the first triad's major third falls a chromatic semitone (C sharp to C), the voice on its fifth rises a semitone, and the lowest voice falls to the second triad's root. A full stop can take the turn only where the given melody's note is the note the cadence arrives on, and where that note is G, D, A, E or B.
+Gesualdo's; 0 for Palestrina and Lassus. Read only where "Full stop at section end share" is above 0. The share of the full stops that are given the chromatic turn. At such a full stop the voices sing two triads, each for half the time, in place of one held chord: the triad the cadence arrives on, then the major triad a major third below it (A major, then F major). The two triads have one note in common. The voice on the first triad's major third falls a chromatic semitone (C sharp to C), the voice on its fifth rises a semitone, and the lowest voice falls to the second triad's root. A full stop can take the turn only where the given melody's note is the note the cadence arrives on, and where that note is G, D, A, E or B.
 
-### Quick section share
-`ByLengthPitchTogether/QuickSectionShare`
+### Tempo
+`ByLengthPitchTogether/Tempo`
 
-Gesualdo's; 0 for Palestrina and Lassus. The share of the piece's sections that are quick. The technique composes in crotchets and longer notes; in a quick section quavers are then written into the finished music, at the five shares that follow. Every composed note keeps its place and its pitch, except where a run stands ("Quaver runs per hundred crotchets"): the end of a note is sung as quavers that lead to the next note. In the other sections no quaver is written. 0: no section is quick. Gesualdo: 26 in 100 of his notes are quavers or shorter (Lassus 2, Palestrina 1).
+The tempo a new piece is given, in crotchets a minute. A piece written into a score you have open keeps that score's tempo.
+
+### Full stop length weights
+`ByLengthPitchTogether/FullStopLengthWeights`
+
+How long every voice holds the chord before a rest of all voices: a weight for each length. Only one above 0: always that length. The piece's last chord lasts a semibreve or to the end of its measure; with "A breve", a breve. Where the chord changes while it is held, it lasts a semibreve at the least. Gesualdo's Books V and VI: a minim in 76 of 100, a semibreve in 10, never a breve.
+
+### Rest after full stop weights
+`ByLengthPitchTogether/RestAfterFullStopWeights`
+
+How long every voice rests after that chord. With "A minim", the rest is a crotchet where the next section begins with a crotchet's rest of its own. Gesualdo's Books V and VI: a minim in 56 of 100, a crotchet in 40.
+
+### Section pace weights
+`ByLengthPitchTogether/SectionPaceWeights`
+
+How a piece's time is divided among three paces. The three weights are read against one another: 35, 29 and 36 ask for 35 measures in 100 slow. Only "Slow" above 0: the whole piece is slow.
+
+**Slow**
+  Mostly minims and longer notes, with some crotchets.
+**In crotchets**
+  Twice as fast, with almost no quavers.
+**With quavers**
+  Twice as fast, with quavers and semiquavers.
+
+The held triads between sections count as slow: with "Full stop at section end share" at 0.8 at least 24 measures in 100 are slow, whatever the weights. A section has one pace, so a piece comes near the weights and seldom meets them exactly. Gesualdo's Books V and VI: 35, 29 and 36.
+
+### Pace change share
+`ByLengthPitchTogether/PaceChangeShare`
+
+How often the pace changes where one section ends and the next begins. 1: at every such place. A small number gives long stretches at one pace.
+
+### Piece begins slow share
+`ByLengthPitchTogether/PieceBeginsSlowShare`
+
+The share of the pieces that begin slow. 1: every piece. 0: none. With 0.8 the first measure is slow in 59 pieces of 100; in Gesualdo's Books V and VI in 61.
+
+### Slow measures at the end
+`ByLengthPitchTogether/SlowMeasuresAtTheEnd`
+
+How many measures at the end of a piece are always slow.
 
 ### One quaver share
 `ByLengthPitchTogether/OneQuaverShare`
 
-Read only where "Quick section share" is above 0. In a quick section, where a voice goes from a minim or a longer note to its next note, the share of the places at which the last quaver of the first note is sung as a note of its own; a minim becomes a dotted crotchet and a quaver. The quaver is the note between where the voice moves a third, the note beside where it sings the same note again, and the next note sung early where it steps down. Gesualdo: 26 in 100 of his groups of quick notes are one note.
+Read only where "With quavers" is above 0 in "Section pace weights". In a section with quavers, where a voice goes from a minim or a longer note to its next note, the share of the places at which the last quaver of the first note is sung as a note of its own; a minim becomes a dotted crotchet and a quaver. The quaver is the note between where the voice moves a third, the note beside where it sings the same note again, and the next note sung early where it steps down. Gesualdo: 26 in 100 of his groups of quick notes are one note.
 
 ### Two quavers share
 `ByLengthPitchTogether/TwoQuaversShare`
 
-Read only where "Quick section share" is above 0. In a quick section, the share of the places at which a voice sings two quavers before its next note. A crotchet is sung as two quavers, the first on its own pitch and the second leading to the next note; of a longer note the last crotchet is sung as two quavers that lead by step to the next note. Gesualdo: 38 in 100 of his groups of quick notes are two notes.
+Read only where "With quavers" is above 0 in "Section pace weights". In a section with quavers, the share of the places at which a voice sings two quavers before its next note. A crotchet is sung as two quavers, the first on its own pitch and the second leading to the next note; of a longer note the last crotchet is sung as two quavers that lead by step to the next note. Gesualdo: 38 in 100 of his groups of quick notes are two notes.
 
 ### Four quavers share
 `ByLengthPitchTogether/FourQuaversShare`
 
-Read only where "Quick section share" is above 0. In a quick section, the share of the places at which the last minim of a note is sung as four quavers that lead by step to the next note. A minim keeps its own pitch as the first of the four. Where "Quaver runs per hundred crotchets" is above 0 this value has no effect: four quavers are then a run. Gesualdo: 16 in 100 of his groups of quick notes are four notes.
+Read only where "With quavers" is above 0 in "Section pace weights". In a section with quavers, the share of the places at which the last minim of a note is sung as four quavers that lead by step to the next note. A minim keeps its own pitch as the first of the four. Where "Quaver runs per hundred crotchets" is above 0 this value has no effect: four quavers are then a run. Gesualdo: 16 in 100 of his groups of quick notes are four notes.
 
 ### Repeated quaver share
 `ByLengthPitchTogether/RepeatedQuaverShare`
 
-Read only where "Quick section share" is above 0. In a quick section, the share of the crotchet places at which a crotchet that takes no other quavers is sung as two quavers on its own pitch. The draw is made for the place and not for the voice, so the voices that strike a crotchet there are divided together. Gesualdo: 23 in 100 of his groups of two or more quick notes are one note repeated.
+Read only where "With quavers" is above 0 in "Section pace weights". In a section with quavers, the share of the crotchet places at which a crotchet that takes no other quavers is sung as two quavers on its own pitch. The draw is made for the place and not for the voice, so the voices that strike a crotchet there are divided together. Gesualdo: 23 in 100 of his groups of two or more quick notes are one note repeated.
 
 ### Dissonant quaver share
 `ByLengthPitchTogether/DissonantQuaverShare`
 
-Read only where "Quick section share" is above 0. Of the groups of quavers that hold a quaver dissonant with a note another voice holds, the share that is written. A group that agrees with every sounding voice is always written. A dissonant quaver stands off the crotchet's place and is reached and left by step. 0: every quaver agrees with the voices sounding with it. Gesualdo: 35 in 100 of his quick notes off the crotchet's place are dissonant with a sounding voice.
-
-### Halved section share
-`ByLengthPitchTogether/HalvedSectionShare`
-
-Gesualdo's; 0 for Palestrina and Lassus. The share of the piece's sections, of those that admit it, sung at half the note values: every note of the section, in every voice, lasts half as long, so a crotchet becomes a quaver and a minim a crotchet, and the section is half as long. The notes are the ones the piece was composed with; only their lengths change. Of a section the part from its start is halved, an even number of measures and four or more as composed. The held triad of a full stop, a chromatic turn and the close of the piece stay at the composed values. 0: no section is halved. Gesualdo: 38 in 100 of his notes are crotchets and 22 quavers; of the program's composed notes 51 in 100 are minims and 21 crotchets.
+Read only where "With quavers" is above 0 in "Section pace weights". Of the groups of quavers that hold a quaver dissonant with a note another voice holds, the share that is written. A group that agrees with every sounding voice is always written. A dissonant quaver stands off the crotchet's place and is reached and left by step. 0: every quaver agrees with the voices sounding with it. Gesualdo: 35 in 100 of his quick notes off the crotchet's place are dissonant with a sounding voice.
 
 ### Semiquaver share
 `ByLengthPitchTogether/SemiquaverShare`
 
-Read only where "Halved section share" is above 0. In a section sung at half the note values, the part of "One quaver share", "Two quavers share" and "Four quavers share" at which their groups are written; there they sound as semiquavers. At 0.5 half as many groups are written there as in a quick section. No crotchet is sung as two notes on its own pitch there. 0: no semiquavers. Gesualdo: 4 in 100 of his notes are shorter than a quaver.
+Read only where "With quavers" is above 0 in "Section pace weights". How often a section with quavers has small groups of semiquavers: the part of "One quaver share", "Two quavers share" and "Four quavers share" at which they are written. 0: none. The runs may have semiquavers of their own. Gesualdo: 4 in 100 of his notes are shorter than a quaver.
 
 ### Quaver runs per hundred crotchets
 `ByLengthPitchTogether/QuaverRunsPerHundredCrotchets`
 
-Gesualdo's; 0 for Palestrina and Lassus. A run is three or more notes shorter than a crotchet, sung by one voice with no rest between them. The value is how many runs a piece holds in 100 crotchets, all voices together. They are written in the quick sections and in the sections sung at half the note values, in the shapes under "Quaver run shape weights". A run takes the place of the notes the voice was composed with there. 0: no run is written. Gesualdo: 8.6.
+Gesualdo's; 0 for Palestrina and Lassus. A run is three or more notes shorter than a crotchet, sung by one voice with no rest between them. The value is how many runs a piece holds in 100 crotchets, all voices together. They are written in the sections with quavers, in the shapes under "Quaver run shape weights". A run takes the place of the notes the voice was composed with there. 0: no run is written. Gesualdo: 8.6.
 
 ### Answered run share
 `ByLengthPitchTogether/AnsweredRunShare`
@@ -2128,12 +2190,12 @@ Read only where "Answered run share" is above 0. How long after one voice begins
 ### Back and forth beside run weight
 `ByLengthPitchTogether/BackAndForthBesideRunWeight`
 
-Read only where "Quaver runs per hundred crotchets" is above 0. Four notes in a row can go back and forth between two pitches (G A G A) where a run meets the longer note before it or after it. The value is how a place that makes this figure is weighed against one that does not. 1: both alike. 0: the figure is never made there. At 0.2, the value as shipped for Gesualdo, it stands beside 8.6 of 100 runs, as in Gesualdo's madrigals. Inside a run the figure comes from the shapes that hold it, under "Quaver run shape weights".
+Read only where "Quaver runs per hundred crotchets" is above 0. Four notes in a row can go back and forth between two pitches (G A G A) where a run meets the longer note before it or after it. The value is how a place that makes this figure is weighed against one that does not. 1: both alike. 0: the figure is never made there. At 0.2, the value as shipped for Gesualdo, it stands beside 8.6 of 100 runs, as in Gesualdo's madrigals. This is for two pitches a step apart; with a third or more between them (A F A F) the figure is never made. Inside a run the figure comes from the shapes that hold it, under "Quaver run shape weights".
 
 ### Quaver run shape weights
 `ByLengthPitchTogether/QuaverRunShapeWeights`
 
-Read only where "Quaver runs per hundred crotchets" is above 0. The shapes a run can have, each with a weight; a larger weight makes the shape more frequent, and a shape at 0 is not sung. A shape's name gives its notes and then the moves from each note to the next: "3 quavers: down a third, up" is three quavers, the second a third below the first and the third a step above the second. "Down" and "up" alone are a step, "same" is the same note again. The shapes are those that stand in two or more of Gesualdo's five-voice madrigals. The weights are not his counts: they were adjusted until the program's runs were as he divides his among scales, turns, leaps and repeated notes. Three shapes go back and forth between two pitches (G A G A): "4 quavers: up, down, up", "4 semiquavers and 2 quavers: up, up, down, up, same" and "2 quavers and 4 semiquavers: up, up, up, down, up". Three begin with a note, its neighbour, the note again and a leap (A B A F): "4 quavers: down, up, down a third", "4 quavers: up, down, down a third" and "4 semiquavers: down, up, down a third".
+Read only where "Quaver runs per hundred crotchets" is above 0. The shapes a run can have, each with a weight; a larger weight makes the shape more frequent, and a shape at 0 is not sung. In a passage of quick notes of six crotchets or less, shapes with a leap are sung less often, as in Gesualdo's madrigals. A shape's name gives its notes and then the moves from each note to the next: "3 quavers: down a third, up" is three quavers, the second a third below the first and the third a step above the second. "Down" and "up" alone are a step, "same" is the same note again. The shapes are those that stand in two or more of Gesualdo's five-voice madrigals. The weights are not his counts: they were adjusted until the program's runs were as he divides his among scales, turns, leaps and repeated notes. Three shapes go back and forth between two pitches (G A G A): "4 quavers: up, down, up", "4 semiquavers and 2 quavers: up, up, down, up, same" and "2 quavers and 4 semiquavers: up, up, up, down, up". Three begin with a note, its neighbour, the note again and a leap (A B A F): "4 quavers: down, up, down a third", "4 quavers: up, down, down a third" and "4 semiquavers: down, up, down a third".
 
 ### Chromatic successions per hundred crotchets
 `ByLengthPitchTogether/ChromaticSuccessionsPerHundredCrotchets`
@@ -2144,6 +2206,36 @@ Gesualdo's; 0 for Palestrina and Lassus. A chromatic succession is two major or 
 `ByLengthPitchTogether/ChromaticSuccessionWeights`
 
 Read only where "Chromatic successions per hundred crotchets" is above 0. The kinds of chromatic succession, each with a weight; a larger weight makes the kind more frequent, and a kind at 0 is not made. A name gives the first triad, the second, and how far the root moves: "major, then major a major third up" is C major and E major; "minor, then major on the same root" is D minor and D major. The weights are not the numbers counted in Gesualdo's Books V and VI: they were adjusted until the program's pieces held nearly every kind as often as those books do.
+
+### Half step slides per hundred crotchets
+`ByLengthPitchTogether/HalfStepSlidesPerHundredCrotchets`
+
+Gesualdo's; 0 for Palestrina and Lassus. In a half-step slide two voices move a half step in the same direction at the same moment; one arrives on a note of the mode, the other on a note outside it. A minor to B major is one: E falls to D sharp while C falls to B. The value is how many a piece is to hold in 100 crotchets. A larger value gives more, but not in proportion: at 2.4 a piece holds about a third more than at 0.8, Gesualdo's. 0: the slides are left to chance. It is read only where "Chromatic successions per hundred crotchets" is above 0.
+
+### Half step slide weights
+`ByLengthPitchTogether/HalfStepSlideWeights`
+
+The chords the two voices slide into, each with a weight: a larger weight, more slides into that chord. At 0 slides into it are avoided. E major and A major are common in Lassus and Palestrina too; B major and C sharp major are Gesualdo's own.
+
+### Altered triad weights
+`ByLengthPitchTogether/AlteredTriadWeights`
+
+The triads with a sharp or a flat outside the mode, each with a weight. A larger weight makes the triad more frequent, and a triad at 0 is not made. The names are those of a piece without a flat in its signature; with one flat each triad stands a fourth higher. As shipped each weight is how many Gesualdo has in 100 crotchets in his Books V and VI.
+
+### First triad length weights
+`ByLengthPitchTogether/FirstTriadLengthWeights`
+
+How long the first of the two triads of a chromatic succession lasts, as it sounds: a weight for each length. A larger weight makes the length more frequent, and a length at 0 is not made. A triad that has itself been altered always lasts a minim or longer. The weights are not counts: they were adjusted until the lengths were as in Gesualdo's Books V and VI.
+
+### Second triad length weights
+`ByLengthPitchTogether/SecondTriadLengthWeights`
+
+The same for the second of the two triads.
+
+### Chromatic writing by pace weights
+`ByLengthPitchTogether/ChromaticWritingByPaceWeights`
+
+How readily a triad is altered in slow, moderate and quick music: a larger weight, more readily; 0, never there. Slow is fewer than three notes struck in two crotchets, all voices together; quick is three or more in one crotchet. In Gesualdo's Books V and VI, 27.5, 18.5 and 4.7 in 100 successions of triads are chromatic there.
 
 ### Leading entry rests through the cadence share
 `ByLengthPitchTogether/LeadingEntryRestsThroughTheCadenceShare`

@@ -220,9 +220,10 @@ vertical row-height scale · Export MIDI from the timeline's right-click menu.
    the same day, is copying and moving material by dragging it — **ruling D219**. Ctrl
    held at the press makes a drag a COPY: the selection stays where it stands and fresh
    copies are written where it is let go. The Velocity / Aftertouch lane's circle
-   channel buttons, in their ⊂ state, name the DESTINATION channels a drag writes to
-   (a fourth meaning on those buttons, beside solo in ∀, show/hide in ⊂, and Alt+Click
-   volume); the ∀ state names none. Source and destination channels pair off by count —
+   channel buttons, in their A (aftertouch) state with no voice soloed, name the
+   DESTINATION channels a drag writes to (a fourth meaning on those buttons, beside solo,
+   show/hide in A, and the Shift+Click and Alt+Click sliders); in the S (solo) state, and
+   in A while a solo runs, they name none (D183 first amendment, 2026-12-27). Source and destination channels pair off by count —
    equal counts pair in channel order, one source maps to every destination, several
    sources merge onto one, anything else refuses and names both counts
    (`Services/Editing/ChannelTransfer.cs`, covered by

@@ -113,6 +113,8 @@ public partial class ImportedVoicesDialog : DialogLiteWindow
         return starts;
     }
 
+    private static Help.HelpCardPart Words(string key) => Help.HelpPageCardWords.Part(ImportedKeyChoiceDialog.CardPage, key);
+
     private void BuildTable()
     {
         string[] headers = { "MIDI channel", "Gen MIDI", "Instrument", "Key" };
@@ -143,18 +145,17 @@ public partial class ImportedVoicesDialog : DialogLiteWindow
             Place(program, row, 1);
 
             var instrumentBox = new TextBox { Text = starts[i], Width = 200, Height = 22, FontSize = 12, AcceptsReturn = false };
+            string startsAs = starts[i].Length == 0 ? "Instrument/StartsEmpty"
+                : MidiFileImporter.NamesAStaff(voice.TrackName) ? "Instrument/StartsAsTheTrackName"
+                : "Instrument/StartsAsTheSound";
             Help.HelpCard.SetTitle(instrumentBox, $"Instrument — MIDI channel {voice.MidiChannel}");
-            Help.HelpCard.SetText(instrumentBox,
-                "The instrument this voice is written for, for example Corno 1. It becomes the voice's name — on the roll, in the Notation tab, and as its track's name when the piece is exported — and is kept with the voice as its instrument, together with the key in the Key list on this row.\n\n" +
-                (starts[i].Length == 0
-                    ? "It starts empty: the file gives this track no name, or only a number. "
-                    : MidiFileImporter.NamesAStaff(voice.TrackName)
-                        ? $"It starts as the file's track name, “{voice.TrackName!.Trim()}”. "
-                        : $"It starts as the name of the General MIDI sound the file selects for it, “{voice.ProgramName}”: the file gives this track no name. ") +
-                "It is written when the green check at the top right is clicked; the red X keeps the names the import made and gives no voice an instrument. " +
-                $"A box left empty keeps the name the import made, {voice.Name}, and gives the instrument no name.");
-            Help.HelpCard.SetIsGenerated(instrumentBox, true);
             Help.HelpCard.SetSuppressionKey(instrumentBox, "ImportedVoicesDialog.Instrument");
+            Help.HelpCard.SetParts(instrumentBox, () => new[]
+            {
+                Words("Instrument"),
+                Words(startsAs).With(("track name", voice.TrackName?.Trim() ?? ""), ("sound", voice.ProgramName ?? "")),
+                Words("Instrument/WhenWritten").With(("voice", voice.Name)).InTheSameParagraph(),
+            });
             _instrumentBoxes.Add(instrumentBox);
             Place(instrumentBox, row, 2);
 
@@ -166,15 +167,15 @@ public partial class ImportedVoicesDialog : DialogLiteWindow
                 : 0;
             keyList.SelectedIndex = Math.Max(0, start);
             Help.HelpCard.SetTitle(keyList, $"Key — MIDI channel {voice.MidiChannel}");
-            Help.HelpCard.SetText(keyList,
-                "The key this voice's instrument is in: the note it sounds when it plays a written C. B♭ for a clarinet in B♭, G for a horn in G, C for an instrument that sounds as written.\n\n" +
-                (voice.KeyFromName is VoiceInstrument fromName
-                    ? $"It starts at {fromName.KeyName}, read from the track's name in the file, “{voice.TrackName}”. "
-                    : "It starts at C: the track's name in the file says no key. ") +
-                "It is kept with the voice when the green check at the top right is clicked; the red X gives no voice an instrument. " +
-                "The voice's notes are not changed by it: they stay at the pitch the file gives.");
-            Help.HelpCard.SetIsGenerated(keyList, true);
             Help.HelpCard.SetSuppressionKey(keyList, "ImportedVoicesDialog.Key");
+            Help.HelpCard.SetParts(keyList, () => new[]
+            {
+                Words("Key"),
+                voice.KeyFromName is VoiceInstrument fromName
+                    ? Words("Key/FromTheTrackName").With(("key", fromName.KeyName), ("track name", voice.TrackName ?? ""))
+                    : Words("Key/StartsAtC"),
+                Words("Key/WhenKept").InTheSameParagraph(),
+            });
             _keyLists.Add(keyList);
             Place(keyList, row, 3);
         }

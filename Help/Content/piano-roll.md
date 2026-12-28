@@ -137,7 +137,7 @@ Every delete — the Delete key, the right-click Delete items, and deleting a ch
 - **Space** — play or stop, while the mouse pointer is over the lanes (the scrolling area of note lanes and function lanes, right of the keyboard and below the measure numbers) and only then — whichever of the program's windows has the keyboard, and even when it is in the Name box. Two things keep Space for themselves: a text box in another window, and a window that must be answered before you can go on. With the pointer anywhere else Space goes to what has the keyboard: in the Name box it types a space.
 - **Delete** — delete the selected events, through the delete menu above. A note tied across bars deletes as one whole chain here.
 - **Left / Right arrows** — step the selection to the previous or next event in time, seeking the playhead and auditioning it. With nothing selected, Right takes the first event and Left the last. A note tied from the note before it is selected without a sound, from either side: a tied note is struck once, at its first note. (A click on it does sound it.)
-- **Up / Down arrows** — move every selected note up or down a semitone, whether the roll shows one channel or several (Viewing: All Channels). Each note stays in its own voice; a note tied to another carries it along. Chords keep their pitches. With **no key signature** in force on the channel (neither its own nor the master channel's), a note moved up is written with a sharp and one moved down with a flat — C up is C♯, D down is D♭; under a key signature the key spells it, as before (ruling D539 first amendment). To move notes to another voice, drag them onto the voices picked with ⊂ (see *Copying and moving between channels* below).
+- **Up / Down arrows** — move every selected note up or down a semitone, whether the roll shows one channel or several (Viewing: All Channels). Each note stays in its own voice; a note tied to another carries it along. Chords keep their pitches. With **no key signature** in force on the channel (neither its own nor the master channel's), a note moved up is written with a sharp and one moved down with a flat — C up is C♯, D down is D♭; under a key signature the key spells it, as before (ruling D539 first amendment). To move notes to another voice, drag them onto the voices picked in the Velocity / Aftertouch bar (see *Copying and moving between channels* below).
 - **Shift+Down / Shift+Up** — move the selection down or up one channel: the event (note, chord, rest or artifact) in the next channel whose start is nearest the start of the note selected when you began; of two as near, the earlier. Further presses keep that starting time, so the selection walks straight down or up through the voices. The cursor moves to it and a note sounds, as with the Left and Right arrows. The channels are taken in the roll's order, top to bottom; a channel holding nothing is passed over, and at the first or last channel nothing happens (ruling D539 first amendment).
 - **Ctrl+Z** undo, **Ctrl+Shift+Z** redo. These cover the note editing done on the grid: creating a note, deleting, dragging in time and pitch, changing a note's length, copying and moving events between channels, the arrow-key transposition, and transposing with the numbers above the keyboard. They also cover the markers: a marker placed with the keypad, a marker deleted in the marker lane, and a key changed there with its **Edit** button. An undo takes back everything the gesture caused, not only the note you touched — undoing a deletion also takes back what the deletion left behind (its rests or artifacts, or the leftward shift that closed the gap), and undoing a stretch that wrote over the note after it restores that note too. The selection is cleared by an undo; an open Event Data dialog follows its event through it. Opening different material empties the history. Nothing on screen lists what can be undone; each undo and redo writes a line naming itself in the Inspector log, and so does a press with nothing left to undo. Edits made in the Event Data dialog are covered too. Editing done anywhere else — the other lanes, the sketch surface, the studios — is not covered by these keys yet.
 - **Ctrl+R** — switch between Composition and Asset mode. Leaving an asset that holds notes not yet saved — by Ctrl+R, by the mode list, or by beginning another asset — first asks whether to save it, leave and discard it, or keep editing. Leaving an asset that holds notes not yet saved — by Ctrl+R, by the mode list, or by beginning another asset — first asks whether to save it, leave and discard it, or keep editing.
@@ -203,13 +203,16 @@ A drag on the note area normally leaves every event on the channel it started on
 events to **other** channels, name those channels first on the **Velocity / Aftertouch**
 lane below the roll.
 
-**Naming the destination channels.** That lane's footer carries a **∀ / ⊂** button and, to
-its right, one small circle button per voice. Click the ∀ / ⊂ button until it reads **⊂**.
-In that state the circle buttons pick channels, and the channels picked there are the
-destinations a drag writes to. Nothing is picked when you first enter ⊂, so click the
-circle of each channel you want the material to land on. Returning the button to ∀ names
-no destinations at all, and a drag then behaves as it always did — in ∀ a click on a
-circle solos a voice instead.
+**Naming the destination channels.** That lane's bottom bar carries a button that reads
+**S** or **A** and, to its right, one small circle button per voice.
+
+1. If any voice is soloed, end the solo: with the button on **S**, click each soloed
+   voice's circle.
+2. Click **S**, so that it reads **A**.
+3. Click the circle of each channel you want the material to land on.
+
+While the button reads **S**, or while a voice is soloed, no destinations are named and a
+drag stays on its own channels.
 
 **Making the transfer.** Select the events on the note area, then drag them. Where you let
 go decides their time and their pitch exactly as an ordinary drag does; the picked

@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Zylafaun.Services.Generators.Counterpoint;
 using Zylafaun.Views.Controls.UniversalTimeline;
+using Zylafaun.Views.Help;
 
 namespace Zylafaun.Views.Controls.ContrapuntalStyleSelector;
 
@@ -247,19 +248,15 @@ public partial class ContrapuntalTexturePanel : UserControl
     // the palette, the clear lane, and any open detail control roll away. The
     // palette comes back when the Auditing Textures bar is closed and reopened, or on a
     // double-click on any spot not occupied by a control; while rolled up,
-    // hovering the section shows a tooltip saying exactly that.
-
-    private const string RolledUpTooltip =
-        "The texture palette is rolled up. Close and reopen the Auditing Textures bar, "
-        + "or double-click an empty spot here, to bring it back.";
+    // hovering the section shows a help card saying exactly that.
 
     /// <summary>True while the palette (and clear lane) are hidden and only the
     /// timeline shows.</summary>
     public bool IsPaletteRolledUp { get; private set; }
 
     /// <summary>Compresses the section to just the timeline (palette, clear
-    /// lane, and any open detail control hidden) and arms the how-to-reopen
-    /// tooltip.</summary>
+    /// lane, and any open detail control hidden) and gives the frame the card on
+    /// how to bring it back.</summary>
     public void RollUpPalette()
     {
         if (IsPaletteRolledUp) return;
@@ -278,10 +275,10 @@ public partial class ContrapuntalTexturePanel : UserControl
         // 6px above and below the timeline strip in the compressed presentation
         // (user, 2026-07-10).
         TimelineScroller.Margin = new Thickness(6, 6, 6, 6);
-        FrameBorder.ToolTip = RolledUpTooltip;
+        HelpPageCardWords.GiveCard(FrameBorder, "The textures", OrganumTextureCatalog.CardPage, "PicturesRolledUp");
     }
 
-    /// <summary>Brings the palette (and clear lane) back and disarms the tooltip.</summary>
+    /// <summary>Brings the palette (and clear lane) back and takes the frame's card away.</summary>
     public void ReopenPalette()
     {
         if (!IsPaletteRolledUp) return;
@@ -290,7 +287,7 @@ public partial class ContrapuntalTexturePanel : UserControl
         PaletteGrid.Visibility = Visibility.Visible;
         ClearLane.Visibility = Visibility.Visible;
         TimelineScroller.Margin = new Thickness(6, 8, 6, 8);
-        FrameBorder.ToolTip = null;
+        FrameBorder.ClearValue(HelpCard.PartsProperty);
     }
 
     private void Frame_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -824,8 +821,8 @@ public partial class ContrapuntalTexturePanel : UserControl
             HorizontalAlignment = HorizontalAlignment.Left,
             Margin = new Thickness(5, 0, 0, 0),
             Visibility = Visibility.Collapsed,
-            ToolTip = "Not applicable: the species pick is read only under the Fux (pedagogical) realization manner.",
         };
+        HelpPageCardWords.GiveCard(row.NotApplicable, "Not applicable", OrganumTextureCatalog.CardPage, "SpeciesNotApplicable");
         var comboHost = new Grid();
         comboHost.Children.Add(row.Combo);
         comboHost.Children.Add(row.NotApplicable);
@@ -949,7 +946,7 @@ public partial class ContrapuntalTexturePanel : UserControl
                 Label = entry.DisplayName,
                 Image = OrganumTextureCatalog.LoadImage(entry),
                 Payload = entry,
-                Help = entry.Help + OnlyTheFirst,
+                HelpParts = () => CardOnTheTimeline(entry),
                 Weight = stored.Weight,
             };
             TextureTimeline.Units.Add(unit);
@@ -988,9 +985,14 @@ public partial class ContrapuntalTexturePanel : UserControl
         Touched = false;
     }
 
-    /// <summary>Said on the card of every texture on the timeline: the deployment reads the first
-    /// unit alone (CounterpointPieceAbstraction.FreeVoiceCountsOf).</summary>
-    private const string OnlyTheFirst = "\n\nWhere the timeline holds several textures, only the first is used so far.";
+    /// <summary>The card of a texture that stands on the timeline: its words, then what holds for
+    /// every texture there, that the deployment reads the first unit alone
+    /// (CounterpointPieceAbstraction.FreeVoiceCountsOf).</summary>
+    private static IReadOnlyList<HelpCardPart> CardOnTheTimeline(OrganumTextureCatalog.Entry entry) => new[]
+    {
+        OrganumTextureCatalog.CardWords(entry),
+        HelpPageCardWords.Part(OrganumTextureCatalog.CardPage, "OnTheTimeline"),
+    };
 
     private void BuildPalette()
     {
@@ -1001,7 +1003,7 @@ public partial class ContrapuntalTexturePanel : UserControl
                 Label = entry.DisplayName,
                 Image = OrganumTextureCatalog.LoadImage(entry),
                 Payload = entry,
-                Help = entry.Help + OnlyTheFirst,
+                HelpParts = () => CardOnTheTimeline(entry),
             };
 
             var panel = new StackPanel { Orientation = Orientation.Vertical };
@@ -1038,8 +1040,8 @@ public partial class ContrapuntalTexturePanel : UserControl
                 Tag = "Interactive",
                 Cursor = Cursors.Hand,
             };
-            Zylafaun.Views.Help.HelpCard.SetTitle(item, entry.DisplayName);
-            Zylafaun.Views.Help.HelpCard.SetText(item, entry.Help);
+            HelpCard.SetTitle(item, entry.DisplayName);
+            HelpCard.SetParts(item, () => new[] { OrganumTextureCatalog.CardWords(entry) });
             item.MouseEnter += (s, _) => ((Border)s).BorderBrush = HoverBrush;
             item.MouseLeave += (s, _) => ((Border)s).BorderBrush = NormalBrush;
             item.MouseLeftButtonDown += PaletteItem_MouseDown;

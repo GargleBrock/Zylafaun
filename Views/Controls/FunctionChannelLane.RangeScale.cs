@@ -109,7 +109,7 @@ namespace Zylafaun.Views.Controls
                 Padding = new Thickness(6),
                 // D520 sixth amendment: Δ at the top names the range-scale slider.
                 Child = SliderPurposeGlyph.Over(slider, SliderPurposeGlyph.RangeScale, Brushes.White,
-                    SliderPurposeGlyph.LaneRangeScaleTitle, SliderPurposeGlyph.LaneRangeScaleText, "function-lane-range-scale-slider"),
+                    SliderPurposeGlyph.LaneRangeScaleTitle, "LaneRangeScale", "function-lane-range-scale-slider"),
                 SnapsToDevicePixels = true,
             };
             slider.ValueChanged += (_, e) =>
@@ -202,7 +202,7 @@ namespace Zylafaun.Views.Controls
                 Padding = new Thickness(6),
                 // D520 sixth amendment: ↕ at the top names the level slider.
                 Child = SliderPurposeGlyph.Over(slider, SliderPurposeGlyph.Level, Brushes.White,
-                    SliderPurposeGlyph.LaneLevelTitle, SliderPurposeGlyph.LaneLevelText, "function-lane-level-slider"),
+                    SliderPurposeGlyph.LaneLevelTitle, "LaneLevel", "function-lane-level-slider"),
                 SnapsToDevicePixels = true,
             };
             slider.ValueChanged += (_, e) =>

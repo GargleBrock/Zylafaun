@@ -67,6 +67,7 @@ namespace Zylafaun.Views.Dialogs
 
             // D552 sixth amendment: whether an alto voice opens in the alto clef.
             AltoVoiceInAltoClefCheck.IsChecked = _settings.AltoVoiceInAltoClef;
+            HighlightClickedTreeNodeCheck.IsChecked = _settings.HighlightClickedTreeNode;   // D515 fifth amendment
 
             MonophonicMovePromptCheck.IsChecked = _settings.MonophonicMoveAlwaysPrompt;
             KeepEmptyBarsAfterLastNoteCheck.IsChecked = _settings.KeepEmptyBarsAfterLastNoteOnSave;
@@ -124,6 +125,7 @@ namespace Zylafaun.Views.Dialogs
                 _settings.BarNumberInterval = pickedInterval;
             _settings.BarNumbersInPianoRoll = BarNumbersInPianoRollCheck.IsChecked == true;
             _settings.AltoVoiceInAltoClef = AltoVoiceInAltoClefCheck.IsChecked == true;   // D552 sixth amendment
+            _settings.HighlightClickedTreeNode = HighlightClickedTreeNodeCheck.IsChecked == true;   // D515 fifth amendment
 
             _settings.MonophonicMoveAlwaysPrompt = MonophonicMovePromptCheck.IsChecked == true;
             _settings.KeepEmptyBarsAfterLastNoteOnSave = KeepEmptyBarsAfterLastNoteCheck.IsChecked == true;
@@ -264,6 +266,8 @@ namespace Zylafaun.Views.Dialogs
                 BarNumbering.Set(BarNumbering.Read(_settings), _settings.BarNumbersInPianoRoll);
                 // D552 sixth amendment: the open Notation chooses its voices' clefs again.
                 AltoClefChoice.Set(_settings.AltoVoiceInAltoClef);
+                // D515 fifth amendment: the open Notation draws or removes the tint.
+                HighlightClickedTreeNode.Set(_settings.HighlightClickedTreeNode);
                 DialogResult = true;
             }
             catch (Exception ex)

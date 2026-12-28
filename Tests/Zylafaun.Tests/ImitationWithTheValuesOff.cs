@@ -9,7 +9,6 @@ internal static class ImitationWithTheValuesOff
 {
     internal static readonly ImitationProfile Palestrinas = PalestrinaCorpusProfiles.Imitation with
     {
-        SoggettoNotes = 0,
         SoggettoNotesKeptClear = false,
         StatementsMovedToAnotherPitch = false,
         StatementsRunPastTheCadence = false,

@@ -993,11 +993,8 @@ namespace Zylafaun.Views
         /// </summary>
         private static void SetFrozenTip(DependencyObject control, string laneName)
         {
-            Help.HelpCard.SetTitle(control, $"{laneName} — fixed");
-            // One sentence (D291 first amendment, his notes of 2026-12-06: a card is for
-            // the user and is not a treatise). The reasons it once gave are not card text.
-            Help.HelpCard.SetText(control,
-                $"The {laneName} was set when this composition was initialized and cannot be changed.");
+            Help.HelpPageCardWords.GiveCard(control, $"{laneName} — fixed", "composition-initialization-cards.md", "Fixed",
+                ("value", laneName));
         }
 
         /// <summary>

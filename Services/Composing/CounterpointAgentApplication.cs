@@ -324,7 +324,7 @@ namespace Zylafaun.Services.Composing
             bool drone = unit is not null && TextureNatures.DronePlanFor(unit) is not null;
             if (drone && below == 0) below = 1;
             if (above + below == 0) above = 1;
-            var plan = agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault;
+            var plan = agent.PlanInForce ?? CounterpointPlanSettings.Values.PracticeDefault;
             bool cantusVoice = plan.WritingTechnique != WritingTechnique.ByLengthPitchTogether
                 && plan.SoggettoSource != SoggettoSourceApproach.CantusFirmus;
 
@@ -471,7 +471,7 @@ namespace Zylafaun.Services.Composing
             // the source of the soggetti is not read (the plan and the soggetti are cut from
             // the span's melody). Until this ruling the technique wrote nothing over a span
             // (C154 item (3)(e)).
-            bool byLengthPitchTogether = (agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault)
+            bool byLengthPitchTogether = (agent.PlanInForce ?? CounterpointPlanSettings.Values.PracticeDefault)
                 .WritingTechnique == WritingTechnique.ByLengthPitchTogether;
             if (byLengthPitchTogether) soggettoAsset = null;
 
@@ -499,7 +499,7 @@ namespace Zylafaun.Services.Composing
             // other Soggetto source it is ALSO standing material, heard and judged by every
             // new voice, so the new voices are written against it.
             bool melodyIsCantus = byLengthPitchTogether
-                || (agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault)
+                || (agent.PlanInForce ?? CounterpointPlanSettings.Values.PracticeDefault)
                     .SoggettoSource == SoggettoSourceApproach.CantusFirmus;
             // C126 second amendment (his "we want to be able to specify a melody asset to be
             // used as the source of soggetti, as an alternative"): with a melody asset named

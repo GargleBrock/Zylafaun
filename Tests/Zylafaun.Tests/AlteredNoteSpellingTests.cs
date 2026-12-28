@@ -24,7 +24,7 @@ public class AlteredNoteSpellingTests
     private static List<VoiceEvent> Line(params (long Start, long Length, int Pitch)[] notes)
         => notes.Select(n => new VoiceEvent(n.Start, n.Length, n.Pitch)).ToList();
 
-    /// <summary>The names the notes of each voice are written with, from the Audit's own assembly.</summary>
+    /// <summary>The names the notes of each voice are written with, from the Audit's own assembly, as its saved file holds them.</summary>
     private static List<(int Letter, int Sign)>[] WrittenNames(ModeContext mode, params List<VoiceEvent>[] voices)
     {
         var piece = new MultiVoicePiece(
@@ -33,6 +33,7 @@ public class AlteredNoteSpellingTests
                 new List<IReadOnlyList<VoiceEvent>>(), new List<RuleViolation>())).ToList(),
             mode, new DeepStructureNode(), new List<InterVoiceStrain>());
         var assembled = PieceAssembler.Assemble(piece, "spelling");
+        Zylafaun.Services.Editing.NotatedValueFill.FillAndSpellByKey(assembled.Composition);
         return assembled.VoiceChannelIndices
             .Select(c => assembled.Composition.Measures
                 .SelectMany(m => m.GetChannelBar(c)!.Events.OfType<ZyNote>())
@@ -114,6 +115,25 @@ public class AlteredNoteSpellingTests
     {
         var names = WrittenNames(Dorian, Line((0, 2 * W, 68)), Line((0, W, 72), (W, W, 71)), Line((0, W, 65), (W, W, 64)));
         Assert.Equal(new[] { (5, -1), (5, -1) }, names[0]);
+    }
+
+    /// <summary>Ruling C204 seventeenth amendment (2026-12-27): E minor, C sharp major, D minor. E rises to an E sharp, held
+    /// over the bar line, and the F of D minor after it is an F. Where the mode holds one flat, the third of F sharp major
+    /// is an A sharp.</summary>
+    [Fact]
+    public void TheThirdOfCSharpMajor_IsAnESharp()
+    {
+        var names = WrittenNames(Dorian, Line((0, W, 71), (W, 2 * W, 73), (3 * W, W, 74)), Line((0, W, 67), (W, 2 * W, 68), (3 * W, W, 69)), Line((0, W, 64), (W, 2 * W, 65), (3 * W, W, 65)));
+        Assert.Equal(new[] { (6, 0), (0, 1), (0, 1), (1, 0) }, names[0]);
+        Assert.Equal(new[] { (4, 0), (4, 1), (4, 1), (5, 0) }, names[1]);
+        Assert.Equal(new[] { (2, 0), (2, 1), (2, 1), (3, 0) }, names[2]);
+        var oneFlat = WrittenNames(DorianOnG, Line((0, W, 73), (W, W, 74)), Line((0, W, 70), (W, W, 70)), Line((0, W, 66), (W, W, 67)));
+        Assert.Equal(new[] { (5, 1), (6, -1) }, oneFlat[1]);
+        // F and A flat with no C; E and G sharp with no B.
+        Assert.Equal((5, -1), WrittenNames(Dorian, Line((0, W, 68), (W, W, 67)), Line((0, W, 53), (W, W, 52)))[0][0]);
+        Assert.Equal((4, 1), WrittenNames(Dorian, Line((0, W, 68), (W, W, 69)), Line((0, W, 52), (W, W, 53)))[0][0]);
+        // F over C sharp alone is an F.
+        Assert.Equal((3, 0), WrittenNames(Dorian, Line((0, W, 65)), Line((0, W, 61)), Line((0, W, 57)))[0][0]);
     }
 
     /// <summary>The rise is read past a repetition of the note, and not across a rest.</summary>

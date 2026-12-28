@@ -22,7 +22,7 @@
              SILENT (solo) — the same 8px disc and channel-colored border, but the
                              interior BLACK: a voice outside a running solo, silent
                              and drawn semi-transparent, told apart from a voice
-                             merely not picked in the ⊂ state, whose interior is gray.
+                             merely not picked in the A state, whose interior is gray.
              The BUTTON stays 10px in every state, so the circle centers keep their
              19px spacing and the click target never shrinks; only the drawn ellipse
              changes size. (This replaced the earlier white ring: "the border is
@@ -128,8 +128,8 @@
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
                            Margin="0,0,12,0" />
-                <!-- Mode toggle: ∀ (all channels) vs ⊂ (user-picked subset). Borderless;
-                     the active state's glyph is what shows, and it is ALWAYS lit
+                <!-- The S / A button: S (solo) or A (aftertouch), his order 2026-12-27
+                     (D183 first amendment). Borderless; the active state's letter is what shows, and it is ALWAYS lit
                      (LightTeal, the house lit-label color) because one state or the
                      other is always on. Its gap to the first circle button equals the
                      circle-to-circle gap (right margin 4.5 + circle's 4.5 = 9).
@@ -139,20 +139,20 @@
                 <ToggleButton x:Name="VelocityModeToggle"
                               Grid.Column="2"
                               Width="12"
-                              Height="12"
+                              Height="14"
                               Margin="0,0,4.5,0"
                               Padding="0"
                               VerticalAlignment="Center"
                               Foreground="#FF5EFCFF"
-                              FontSize="9"
-                              FontFamily="Segoe UI Symbol"
-                              IsChecked="{Binding VelocitySubsetMode, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
-                              help:HelpCard.Title="∀ / ⊂ — all voices or a picked subset"
+                              FontSize="10"
+                              FontWeight="SemiBold"
+                              IsChecked="{Binding AftertouchMode, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
+                              help:HelpCard.Title="S / A"
                               help:HelpCard.SuppressionKey="velocity-lane-mode-toggle"
-                              help:HelpCard.Text="Acts on the velocity plot above this bar: chooses which voice channels' velocity diamonds are drawn there, and decides what a plain click on the circle buttons to the right does.&#10;&#10;Showing ∀, a plain click on a circle button SOLOS that voice — the soloed voices are the only ones that sound, and in the piano roll above, every other voice's notes are drawn semi-transparent while the soloed voice's stay at full strength. The velocity plot itself is not changed by soloing.&#10;&#10;In ∀ the plot shows every voice's velocity diamonds and no aftertouch. Grabbing a diamond shows that voice's plot alone while the drag lasts — its aftertouch shape, or its fixed velocity where a note has none — and the bar shows only the value being moved. Aftertouch cannot be adjusted in ∀.&#10;&#10;Clicking this button changes it to ⊂, where only the channels picked with the circle buttons are drawn, with their aftertouch, and there the aftertouch can be adjusted — and none are picked at first, so the plot is empty of diamonds until a circle button is clicked. Clicking again returns to ∀.&#10;&#10;The channels picked in the ⊂ state are also the destination channels a drag in the piano roll above writes its events to; in ∀ no destinations are named and a drag stays on its own channels.&#10;&#10;Changing between ∀ and ⊂ in either direction ends any running solo, so every voice sounds again.">
+                              help:HelpCard.Text="S is for soloing voices, A for shaping their aftertouch. The voices soloed in one stay soloed in the other.">
                     <ToggleButton.Style>
                         <Style TargetType="ToggleButton">
-                            <Setter Property="Content" Value="∀" />
+                            <Setter Property="Content" Value="S" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ToggleButton">
@@ -165,7 +165,7 @@
                             </Setter>
                             <Style.Triggers>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter Property="Content" Value="⊂" />
+                                    <Setter Property="Content" Value="A" />
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -188,7 +188,7 @@
                                     Tag="{Binding}"
                                     help:HelpCard.Title="{Binding ChannelName}"
                                     help:HelpCard.SuppressionKey="velocity-lane-channel-button"
-                                    help:HelpCard.Text="Acts on this one voice: on its notes in the piano roll above, and on what sounds when the piece is played. It never changes a note, and it never changes the velocity plot directly above this bar.&#10;&#10;While the button to the left shows ∀, a plain click SOLOS this voice. It goes on sounding and its notes in the piano roll stay at full strength; every voice outside the solo falls silent and has its notes in the roll drawn semi-transparent, and its circle button turns black inside its channel-colored border. The velocity diamonds, aftertouch lines and aftertouch circles in the plot above are NOT changed by this — they hold their values whether a solo is running or not.&#10;&#10;With a solo already running, a plain click on another voice's circle ADDS that voice to the sounding set, so the solo can be any subset of the voices. A plain click on a soloed voice's circle takes it back out, and taking the last one out ends the solo: every voice sounds again and every voice's notes return to full strength.&#10;&#10;A faint voice's notes are still there and still editable — nothing is removed from the roll.&#10;&#10;While the button to the left shows ⊂ instead, a plain click shows or hides this voice's diamonds in the plot above. Hidden, the circle shrinks, turns gray, keeps a 1px border in the channel color, and the voice's diamonds are removed from the plot.&#10;&#10;The voices picked in the ⊂ state are ALSO the destination channels for a drag in the piano roll above. Drag a selection of events there and they are written to the picked voices instead of staying on the voices they came from: hold Ctrl while dragging and the events are copied, leaving the originals in place, and drag without Ctrl and they are moved, leaving artifacts behind them. Whatever already stood in the span the arriving events cover on a picked voice is written over. The voices pair off by channel order when as many are picked as the selection spans; one voice dragged onto several is written to each of them; several dragged onto one are merged there; any other combination of counts is refused and nothing is written. In the ∀ state no destinations are named and a drag stays on its own voices.&#10;&#10;Shift+Click, on a circle whose voice is currently drawn, opens that voice's vertical velocity slider centered above the circle buttons: moving it (drag, or mouse wheel while the pointer is over it) raises or lowers the velocity of EVERY note of that voice by the same amount. While Shift stays held, Shift+Click on further circles adds their sliders; the open sliders stand side by side in channel order and keep themselves centered, as a row, above the shift-clicked circles, and Shift+Click on a circle whose slider is already up takes that slider back down. While more than one slider is open, the mouse wheel scales all their voices' velocities by one common proportion — wheeling back to the starting point restores the exact values from before the wheeling began. The sliders stay until you click somewhere else in the main window; that click closes them all and keeps the values.&#10;&#10;Alt+Click, on a circle whose voice is currently drawn, opens that voice's velocity range scale slider at the pointer. It leaves each note's set velocity as it is and changes the velocity that is played: at the bottom every note of the voice plays at 0, in the middle each plays at its set velocity, at the top the voice's quietest set velocity plays at 0 and its loudest at 127 with the others in proportion between. A click outside the slider closes it. In an asset being edited this click does nothing.">
+                                    help:HelpCard.Text="With S at the left, solos this voice, together with any others soloed. With A, shows its aftertouch, to be shaped; while voices are soloed, it is soloed too.&#10;&#10;With A and no voice soloed, events dragged in the piano roll are written to the voices picked here.&#10;&#10;Shift+Click raises or lowers all of the voice's velocities. Alt+Click widens or narrows their range.">
                                 <Button.Background>
                                     <MultiBinding Converter="{StaticResource SelectedToChannelColorConverter}">
                                         <Binding Path="ChannelIndex" />

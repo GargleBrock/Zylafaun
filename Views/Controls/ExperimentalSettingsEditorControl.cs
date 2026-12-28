@@ -17,16 +17,10 @@ public sealed class ExperimentalSettingsEditorControl : UserControl
 {
     public const string VaryModeTitle = "Vary mode between chant units";
 
-    public const string VaryModeHelp =
-        "When ticked, Generate All gives each chant unit a mode drawn at random: never the same mode in two units in a row, and the last unit in the first unit's mode.\n\n" +
-        "The first unit takes the mode chosen in the Mode box. A repeated unit keeps the mode of the unit it repeats.\n\n" +
-        "Saved in the melody's recipe.";
-
     public const string WithoutBFlatTitle = "Some antiphons without B-flat";
 
-    public const string WithoutBFlatHelp =
-        "When ticked, some antiphons in modes 1, 5 and 6 are generated with B natural where the mode's own B-flat would stand, about as often as the manuscripts leave an antiphon without a flat. A B with an F close by stays flat.\n\n" +
-        "Saved in the melody's recipe.";
+    /// <summary>The page the tab's cards are written in.</summary>
+    internal const string CardPage = "mode-features-settings-cards.md";
 
     private readonly CheckBox _varyMode;
     private readonly CheckBox _withoutBFlat;
@@ -36,9 +30,9 @@ public sealed class ExperimentalSettingsEditorControl : UserControl
     public ExperimentalSettingsEditorControl()
     {
         var stack = new StackPanel { Margin = new Thickness(10, 6, 10, 10) };
-        _varyMode = Box(VaryModeTitle, VaryModeHelp);
+        _varyMode = Box(VaryModeTitle, "VaryMode");
         stack.Children.Add(_varyMode);
-        _withoutBFlat = Box(WithoutBFlatTitle, WithoutBFlatHelp);
+        _withoutBFlat = Box(WithoutBFlatTitle, "WithoutBFlat");
         stack.Children.Add(_withoutBFlat);
 
         Content = stack;
@@ -46,7 +40,7 @@ public sealed class ExperimentalSettingsEditorControl : UserControl
         RefreshFromTarget();
     }
 
-    private CheckBox Box(string title, string help)
+    private CheckBox Box(string title, string cardKey)
     {
         var box = new CheckBox
         {
@@ -56,10 +50,9 @@ public sealed class ExperimentalSettingsEditorControl : UserControl
             Margin = new Thickness(0, 10, 0, 0),
             VerticalContentAlignment = VerticalAlignment.Center,
         };
-        HelpCard.SetTitle(box, title);
-        HelpCard.SetText(box, help);
+        HelpPageCardWords.GiveCard(box, title, CardPage, cardKey);
         ElementExplanation.SetLabel(box, title);
-        ElementExplanation.SetText(box, help);
+        ElementExplanation.SetText(box, HelpCard.GetText(box));
         box.Checked += (_, _) => Write();
         box.Unchecked += (_, _) => Write();
         return box;

@@ -7,6 +7,8 @@
              xmlns:controls="clr-namespace:Zylafaun.Views.Controls">
 
     <UserControl.Resources>
+        <!-- D554: the house dark scroll bars. -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
         <!-- Note-length items: NOTATION glyphs render large (they are notation,
              not text — user, 2026-07-09); the parenthesized prose options keep
              the field-label size. The converter keys on the leading "(". -->
@@ -25,7 +27,7 @@
          under both, so rolling the detail open pushes the Clear button down.
          The transparent background makes the frame's whole rectangle hit-testable:
          while the palette is rolled up (user, 2026-07-10), hovering any
-         unoccupied spot shows the how-to-reopen tooltip and double-clicking one
+         unoccupied spot shows the help card on bringing it back and double-clicking one
          reopens the palette. -->
     <Border x:Name="FrameBorder" BorderBrush="Gray" BorderThickness="1" VerticalAlignment="Top"
             Background="Transparent" MouseLeftButtonDown="Frame_MouseLeftButtonDown">
@@ -138,12 +140,14 @@
                                 help:ElementExplanation.Label="Segment Termination"
                                 help:ElementExplanation.Text="Intermittent-drone texture only: where a drone segment ends — at a structural break of the chosen level, reached either by counting that many such breaks or at the such break nearest a typed percent point (before or after it, whichever is nearer).">
                         <TextBlock Foreground="#FFB0B0B0" Text="Segment Termination:" VerticalAlignment="Center" Margin="0,0,8,0"
-                                   ToolTip="Where a drone segment ends: at a structural break of the chosen level"/>
+                                   help:HelpCard.Title="Segment Termination"
+                                   help:HelpCard.Text="Where a drone segment ends: at a structural break of the chosen level"/>
                         <controls:DropList x:Name="SegmentBreakLevelPicker" Width="164" Height="22" VerticalAlignment="Center"
                                   ToolTip="The structural level whose breaks can end a drone segment"
                                   SelectionChanged="BreakBoundPicker_SelectionChanged"/>
                         <controls:DropList x:Name="SegmentBreakModePicker" Width="110" Height="22" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  ToolTip="After counting: run through this many breaks of the level, ending at the last. Nearest to: end at the level's break nearest this percent point — before or after it, whichever is nearer."
+                                  help:HelpCard.Title="How the segment ends"
+                                  help:HelpCard.Text="After counting: run through this many breaks of the level, ending at the last. Nearest to: end at the level's break nearest this percent point — before or after it, whichever is nearer."
                                   SelectionChanged="BreakBoundModePicker_SelectionChanged"/>
                         <TextBox x:Name="SegmentBreakValueBox" Width="44" Height="22" Margin="8,0,2,0"
                                  VerticalContentAlignment="Center"
@@ -157,12 +161,14 @@
                                 help:ElementExplanation.Label="Solo Length"
                                 help:ElementExplanation.Text="Intermittent-drone texture only: how long the drone stays silent before retaking, bounded the same two ways as a segment — by counting structural breaks of the chosen level or by the break nearest a percent point.">
                         <TextBlock Foreground="#FFB0B0B0" Text="Solo Length:" VerticalAlignment="Center" Margin="0,0,8,0"
-                                   ToolTip="How long the drone stays silent before retaking — bounded the same way as a segment"/>
+                                   help:HelpCard.Title="Solo Length"
+                                   help:HelpCard.Text="How long the drone stays silent before retaking — bounded the same way as a segment"/>
                         <controls:DropList x:Name="SoloBreakLevelPicker" Width="164" Height="22" VerticalAlignment="Center"
                                   ToolTip="The structural level whose breaks can end a solo period"
                                   SelectionChanged="BreakBoundPicker_SelectionChanged"/>
                         <controls:DropList x:Name="SoloBreakModePicker" Width="110" Height="22" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  ToolTip="After counting: the solo runs through this many breaks of the level. Nearest to: the solo ends at the level's break nearest this percent point — before or after it, whichever is nearer."
+                                  help:HelpCard.Title="How the solo ends"
+                                  help:HelpCard.Text="After counting: the solo runs through this many breaks of the level. Nearest to: the solo ends at the level's break nearest this percent point — before or after it, whichever is nearer."
                                   SelectionChanged="BreakBoundModePicker_SelectionChanged"/>
                         <TextBox x:Name="SoloBreakValueBox" Width="44" Height="22" Margin="8,0,2,0"
                                  VerticalContentAlignment="Center"
@@ -180,7 +186,8 @@
                                 help:ElementExplanation.Label="Drone pitch"
                                 help:ElementExplanation.Text="Drone textures: the drone sounds the mode's final; this picks how many octaves below the final's own register it sounds, down to a low organ pedal.">
                         <TextBlock Foreground="#FFB0B0B0" Text="Drone pitch:" VerticalAlignment="Center" Margin="0,0,8,0"
-                                   ToolTip="The drone sounds the mode's final; this sets its octave relative to the melody's register"/>
+                                   help:HelpCard.Title="Drone pitch"
+                                   help:HelpCard.Text="The drone sounds the mode's final; this sets its octave relative to the melody's register"/>
                         <controls:DropList x:Name="DroneOctavePicker" Width="190" Height="22" VerticalAlignment="Center"
                                   SelectionChanged="DroneOctavePicker_SelectionChanged"/>
                     </StackPanel>
@@ -194,7 +201,8 @@
                                   help:ElementExplanation.Label="Rest during the C.F.'s longest structural rests"
                                   help:ElementExplanation.Text="Continuous-drone texture: the drone holds through ordinary breaths but releases during the deepest structural rests, retaking after each."
                                   Content="Rest during the C.F.'s longest structural rests"
-                                  ToolTip="The drone holds through ordinary breaths but releases during the deepest structural rests, retaking after the set rest length"
+                                  help:HelpCard.Title="Rest during the C.F.'s longest structural rests"
+                                  help:HelpCard.Text="The drone holds through ordinary breaths but releases during the deepest structural rests, retaking after the set rest length"
                                   Checked="DroneStructuralRest_Changed"
                                   Unchecked="DroneStructuralRest_Changed"/>
                     </StackPanel>
@@ -229,7 +237,8 @@
                                 help:ElementExplanation.Label="Re-intro"
                                 help:ElementExplanation.Text="Intermittent texture only: at each drone re-entry after a solo, the drone sounds alone this long before the melody resumes. This time is inserted, so the piece and every other voice lengthen by it. Besides the fixed note lengths there is a percent option — a percent of the actual rest at the structural seam where the re-entry lands (deeper break = longer re-intro; decimals allowed, values over 100 allowed).">
                         <TextBlock Foreground="#FFB0B0B0" Text="Re-intro:" VerticalAlignment="Center" Margin="0,0,8,0"
-                                   ToolTip="At each re-entry the drone sounds alone this long before the melody resumes — this time is inserted, lengthening the piece"/>
+                                   help:HelpCard.Title="Re-intro"
+                                   help:HelpCard.Text="At each re-entry the drone sounds alone this long before the melody resumes — this time is inserted, lengthening the piece"/>
                         <controls:DropList x:Name="DroneReintroPicker" Width="150" Height="26" VerticalAlignment="Center"
                                   FontFamily="Segoe UI, Segoe UI Symbol"
                                   ItemTemplate="{StaticResource NoteLengthItemTemplate}"
@@ -238,7 +247,8 @@
                                  VerticalContentAlignment="Center" Visibility="Collapsed"
                                  Background="#2D2D30" Foreground="#FFE6E6E6" CaretBrush="#FFE6E6E6"
                                  BorderBrush="#3F3F46" BorderThickness="1"
-                                 ToolTip="Percent of the rest at the re-entry's structural seam; decimals allowed, values over 100 allowed"
+                                 help:HelpCard.Title="Re-intro, percent"
+                                 help:HelpCard.Text="Percent of the rest at the re-entry's structural seam; decimals allowed, values over 100 allowed"
                                  TextChanged="ReintroPercent_Changed"/>
                         <TextBlock x:Name="ReintroPercentLabel" Text="%" Foreground="#FFB0B0B0"
                                    VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -256,7 +266,8 @@
                                   help:ElementExplanation.Label="End with the drone sounding"
                                   help:ElementExplanation.Text="Intermittent texture only. Unchecked: the piece ends however the alternation lands, with or without a drone. Checked: when the alternation would end without a drone, the drone segment that released into the final stretch is instead held to the end of the cantus firmus, uninterrupted."
                                   Content="End with the drone sounding"
-                                  ToolTip="When the alternation pattern would end the piece without a drone, the last drone segment is instead held to the end of the cantus firmus, uninterrupted"
+                                  help:HelpCard.Title="End with the drone sounding"
+                                  help:HelpCard.Text="When the alternation pattern would end the piece without a drone, the last drone segment is instead held to the end of the cantus firmus, uninterrupted"
                                   Checked="DroneEndWithDrone_Changed"
                                   Unchecked="DroneEndWithDrone_Changed"/>
                     </StackPanel>
@@ -269,7 +280,8 @@
                                 help:ElementExplanation.Label="Break rests"
                                 help:ElementExplanation.Text="Continuous-drone texture only: at each structural break the drone rests exactly this long from the seam, then retakes — before the chant when shorter than the chant's own rest.">
                         <TextBlock Foreground="#FFB0B0B0" Text="Break rests:" VerticalAlignment="Center" Margin="0,0,8,0"
-                                   ToolTip="At each structural break the drone rests exactly this long from the seam, then retakes — before the chant when shorter than the chant's own rest"/>
+                                   help:HelpCard.Title="Break rests"
+                                   help:HelpCard.Text="At each structural break the drone rests exactly this long from the seam, then retakes — before the chant when shorter than the chant's own rest"/>
                         <controls:DropList x:Name="DroneInternalRestPicker" Width="150" Height="26" VerticalAlignment="Center"
                                   FontFamily="Segoe UI, Segoe UI Symbol"
                                   ItemTemplate="{StaticResource NoteLengthItemTemplate}"

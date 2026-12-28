@@ -158,9 +158,9 @@ public class ChromaticTriadWritingTests
         Assert.True(altered > 0, "no triad was altered before a silence");
 
         // D minor held for a breve becomes D major at first, one change being wanted: what is left of it as composed lasts a
-        // minim or longer before the silence, and where music follows at once a crotchet too. In both it is a minim most often,
-        // as the second triad of Gesualdo's chromatic successions is (thirteenth amendment).
-        kinds = Shares(4, "major, then minor on the same root");
+        // minim or longer before the silence, and where music follows at once a crotchet too. In both it is most often a
+        // minim where the weights ask for minims (thirteenth amendment).
+        kinds = Shares(4, "major, then minor on the same root") with { SecondLengths = AlteredTriads.Lengths.Zip(new[] { 0.55, 1, 0.05, 0.3, 0.01 }).ToDictionary(p => p.First, p => p.Second) };
         foreach (long rest in new[] { silence, 0 })
         {
             int crotchets = 0;
@@ -312,12 +312,157 @@ public class ChromaticTriadWritingTests
         Assert.Equal(altered, again.Altered);
     }
 
+    // ── Half-step slides (ruling C204 seventeenth amendment, 2026-12-27) ─────────
+
+    /// <summary>Slides into that triad alone, and the chromatic successions they make.</summary>
+    private static ChromaticShares Sliding(string into, params string[] kinds)
+        => Shares(20, kinds) with { SlidesPer100Crotchets = 12, Slides = new Dictionary<string, double> { [into] = 1 } };
+
+    /// <summary>The same with no slides asked for: the places stay as composed.</summary>
+    private static void WithoutSlidesNothingIsAltered(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, ChromaticShares shares)
+        => Assert.Empty(ChromaticTriadWriting.Write(voices, None, Plain, shares with { SlidesPer100Crotchets = 0 }, 1, Semibreve).Altered);
+
+    /// <summary>His definition, counted from the notes: two voices move a semitone the same way at one moment from tones
+    /// of the mode, and one of them alone leaves it.</summary>
+    private static List<(long At, int[] Arrived)> Slides(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices)
+    {
+        var found = new List<(long, int[])>();
+        foreach (long at in voices.SelectMany(v => v).Select(e => e.StartChronons).Distinct().Where(t => t > 0).OrderBy(t => t))
+        {
+            var moves = voices.Select(v => (Was: v.Where(e => e.StartChronons + e.LengthChronons == at).Select(e => (int?)e.Pitch).LastOrDefault(), Is: v.Where(e => e.StartChronons == at).Select(e => (int?)e.Pitch).FirstOrDefault()))
+                .Where(m => m.Was is int was && m.Is is int now && Math.Abs(now - was) == 1 && Plain.Contains(was % 12)).Select(m => (By: m.Is!.Value - m.Was!.Value, Stays: Plain.Contains(m.Is!.Value % 12))).ToList();
+            if (moves.Any(a => a.Stays && moves.Any(b => !b.Stays && b.By == a.By)))
+                found.Add((at, voices.Select(v => v.Last(e => e.StartChronons <= at).Pitch % 12).Distinct().Order().ToArray()));
+        }
+        return found;
+    }
+
+    /// <summary>A minor, G major, E minor: G major becomes B major, E falling to D sharp while C falls to B.</summary>
+    [Fact]
+    public void TwoVoicesSlideIntoBMajor_ThoughTheTriadComposedThereIsAnother()
+    {
+        var voices = Chords(Chord(Semibreve, 72, 69, 64, 45), Chord(Semibreve, 71, 67, 62, 47), Chord(Semibreve, 71, 67, 64, 52));
+        var shares = Sliding("B major", "minor, then major a whole tone up", "major, then minor a fourth up");
+        WithoutSlidesNothingIsAltered(voices, shares);
+        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, shares, 1, Semibreve);
+        var one = Assert.Single(altered);
+        Assert.Equal((7, 11, true), (one.RootBefore, one.RootAfter, one.MajorAfter));
+        Assert.Equal(new[] { 72, 71, 71 }, made[0].Select(e => e.Pitch));
+        Assert.Equal(new[] { 69, 66, 67 }, made[1].Select(e => e.Pitch));
+        Assert.Equal(new[] { 64, 63, 64 }, made[2].Select(e => e.Pitch));
+        Assert.Equal(new[] { 45, 47, 52 }, made[3].Select(e => e.Pitch));
+        Assert.Equal(new[] { 3, 6, 11 }, Assert.Single(Slides(made)).Arrived);
+    }
+
+    /// <summary>E minor, F major, D minor: F major becomes C sharp major, G rising to G sharp while E rises to E sharp,
+    /// which is the F of the mode.</summary>
+    [Fact]
+    public void TwoVoicesSlideIntoCSharpMajor_TheESharpBeingTheFOfTheMode()
+    {
+        var voices = Chords(Chord(Semibreve, 71, 67, 64), Chord(Semibreve, 72, 69, 65), Chord(Semibreve, 74, 69, 62));
+        var shares = Sliding("C sharp major", "minor, then major a minor third down", "major, then minor a semitone up");
+        WithoutSlidesNothingIsAltered(voices, shares);
+        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, shares, 1, Semibreve);
+        Assert.Equal((1, true), (Assert.Single(altered).RootAfter, altered[0].MajorAfter));
+        Assert.Equal(new[] { 71, 73, 74 }, made[0].Select(e => e.Pitch));
+        Assert.Equal(new[] { 67, 68, 69 }, made[1].Select(e => e.Pitch));
+        Assert.Equal(new[] { 64, 65, 62 }, made[2].Select(e => e.Pitch));
+        Assert.Equal(new[] { 1, 5, 8 }, Assert.Single(Slides(made)).Arrived);
+    }
+
+    /// <summary>A held A minor becomes B major while it is held: the third voice leaves A by a whole tone or a third.</summary>
+    [Fact]
+    public void AHeldTriad_SlidesIntoAnotherWhileItIsHeld()
+    {
+        var voices = Chords(Chord(2 * Semibreve, 72, 64, 57), Chord(Semibreve, 71, 64, 52));
+        var shares = Sliding("B major", "minor, then major a whole tone up", "major, then minor a fourth up");
+        WithoutSlidesNothingIsAltered(voices, shares);
+        for (int seed = 1; seed <= 10; seed++)
+        {
+            var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, shares, seed, Semibreve);
+            Assert.Equal((9, 11, true), (Assert.Single(altered).RootBefore, altered[0].RootAfter, altered[0].MajorAfter));
+            Assert.True(altered[0].End - altered[0].Start >= Minim);
+            Assert.Equal(new[] { 72, 71, 71 }, made[0].Select(e => e.Pitch));
+            Assert.Equal(new[] { 64, 63, 64 }, made[1].Select(e => e.Pitch));
+            Assert.Contains(made[2][1].Pitch, new[] { 59, 54 });
+            Assert.Single(Slides(made));
+        }
+    }
+
+    /// <summary>F major, E minor, A minor: the G sharp that makes E major also makes a slide (A to G sharp, F to E). Where
+    /// slides are sought and none into E major is wanted, it is not written.</summary>
+    [Fact]
+    public void ASlideThatIsNotWanted_IsAvoided()
+    {
+        var voices = Chords(Chord(Semibreve, 72, 69, 65), Chord(Semibreve, 71, 67, 64), Chord(Semibreve, 72, 69, 64));
+        var kinds = Shares(9, "major, then major a semitone down");
+        var plain = ChromaticTriadWriting.Write(voices, None, Plain, kinds, 1, Semibreve);
+        Assert.Equal((4, true), (Assert.Single(plain.Altered).RootAfter, plain.Altered[0].MajorAfter));
+        Assert.Single(Slides(plain.Voices));
+        Assert.Empty(ChromaticTriadWriting.Write(voices, None, Plain, kinds with { SlidesPer100Crotchets = 5, Slides = new Dictionary<string, double> { ["B major"] = 1 } }, 1, Semibreve).Altered);
+        Assert.Single(ChromaticTriadWriting.Write(voices, None, Plain, kinds with { SlidesPer100Crotchets = 12, Slides = new Dictionary<string, double> { ["E major"] = 1 } }, 1, Semibreve).Altered);
+    }
+
+    [Fact]
+    public void WithNoSlidesAskedFor_ThePieceIsAsItIsWithoutThem()
+    {
+        for (int seed = 1; seed <= 6; seed++)
+        {
+            var voices = Piece(seed, 60);
+            var shares = new ChromaticShares(7, ChromaticSuccessions.Gesualdos);
+            var without = ChromaticTriadWriting.Write(voices, None, Plain, shares, seed, Semibreve);
+            foreach (var none in new[] { shares with { Slides = AlteredTriads.GesualdosSlides }, shares with { SlidesPer100Crotchets = 0.8, Slides = AlteredTriads.NoSlides } })
+            {
+                var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, none, seed, Semibreve);
+                Assert.Equal(without.Altered, altered);
+                Assert.Equal(without.Voices.SelectMany(v => v), made.SelectMany(v => v));
+            }
+        }
+    }
+
+    [Fact]
+    public void ALongerPiece_HoldsMoreSlidesIntoDistantTriads_EveryTriadStillATriad_AndNoNewParallels()
+    {
+        int with = 0, without = 0;
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            var voices = Piece(seed, 60);
+            var shares = new ChromaticShares(7, ChromaticSuccessions.Gesualdos);
+            var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, shares with { SlidesPer100Crotchets = 3, Slides = new Dictionary<string, double> { ["B major"] = 1, ["C sharp major"] = 1 } }, seed, Semibreve);
+            static int Distant(IReadOnlyList<IReadOnlyList<VoiceEvent>> lines) => Slides(lines).Count(s => s.Arrived.SequenceEqual(new[] { 3, 6, 11 }) || s.Arrived.SequenceEqual(new[] { 1, 5, 8 }));
+            with += Distant(made); without += Distant(ChromaticTriadWriting.Write(voices, None, Plain, shares, seed, Semibreve).Voices);
+
+            Assert.All(altered, a => Assert.True(a.End - a.Start >= Minim));
+            Assert.True(Parallels(made) <= Parallels(voices), $"seed {seed}: {Parallels(made)} parallels, {Parallels(voices)} as composed");
+            for (int v = 0; v < 4; v++)
+            {
+                Assert.Equal(voices[v].Sum(e => e.LengthChronons), made[v].Sum(e => e.LengthChronons));
+                for (int i = 1; i < made[v].Count; i++) Assert.Equal(made[v][i - 1].StartChronons + made[v][i - 1].LengthChronons, made[v][i].StartChronons);
+                Assert.True(made[v].Min(e => e.Pitch) >= voices[v].Min(e => e.Pitch) - 1 && made[v].Max(e => e.Pitch) <= voices[v].Max(e => e.Pitch));
+            }
+            foreach (long at in made.SelectMany(v => v).Select(e => e.StartChronons).Distinct())
+            {
+                var tones = made.Select(v => v.Last(e => e.StartChronons <= at).Pitch % 12).Distinct().ToList();
+                Assert.Contains(Enumerable.Range(0, 24), k => tones.All(t => (t - k % 12 + 12) % 12 is var up && (up == 0 || up == 7 || up == (k < 12 ? 4 : 3))));
+            }
+        }
+        Assert.True(with >= without + 12, $"{with} slides into B major and C sharp major where they are asked for, {without} where they are not");
+    }
+
+    [Fact]
+    public void EveryTriadSlidInto_IsAmongTheTriadsThatAreMade()
+    {
+        Assert.Equal(7, AlteredTriads.GesualdosSlides.Count);
+        Assert.All(AlteredTriads.GesualdosSlides.Keys, k => { AlteredTriads.Read(k); Assert.True(AlteredTriads.Gesualdos[k] > 0, k); });
+        Assert.All(AlteredTriads.NoSlides.Values, w => Assert.Equal(0, w));
+    }
+
     [Fact]
     public void WhereTheNoteValuesWillBeHalved_NoPartOfADividedNoteIsShorterThanAMinimAsComposed()
     {
         var voices = Piece(9, 60);
         long end = voices[0].Sum(e => e.LengthChronons);
-        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, new ChromaticShares(12, ChromaticSuccessions.Gesualdos), 9, Semibreve, new[] { (0L, end) });
+        var (made, altered) = ChromaticTriadWriting.Write(voices, None, Plain, new ChromaticShares(12, ChromaticSuccessions.Gesualdos), 9, Semibreve, new[] { new SoundingPart(0, end, end / 2) });
         Assert.NotEmpty(altered);
         Assert.All(made.SelectMany(v => v), e => Assert.True(e.LengthChronons >= Minim, Sung(new[] { e })));
     }

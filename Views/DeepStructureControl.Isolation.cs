@@ -75,6 +75,7 @@ namespace Zylafaun.Views
         {
             _isolatedNode = null;
             _isolatedNodeId = null;
+            ForgetClickedNodes();   // D515 fifth amendment
             if (_selectedNode != null || _selectedNodes.Count > 0 || _selectedNodeId != null)
             {
                 _selectedNode = null;

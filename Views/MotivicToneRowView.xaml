@@ -13,6 +13,8 @@
              Loaded="UserControl_Loaded">
 
     <UserControl.Resources>
+        <!-- D554: the house dark scroll bars. -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
         <!-- Turns the row display's rendered rectangle width into the spans
              display's left margin, with the 8px gap as the parameter (D122). -->
         <converters:LeftInsetFromWidthConverter x:Key="LeftInsetFromWidth"/>

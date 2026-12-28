@@ -54,6 +54,10 @@
                     </Style>
                 </ScrollViewer.Resources>
                 <Grid x:Name="NotationContent" Margin="12" VerticalAlignment="Top">
+                    <!-- D515 fifth amendment (his order 2026-12-27): the part of the score covered by
+                         the node clicked in the Navigator, tinted in the highlight color; under the
+                         engraving, whose tiles have no ground, so the notes stand on the tint. -->
+                    <Canvas x:Name="TreeNodeHighlight" IsHitTestVisible="False"/>
                     <!-- The engraving: one tile per system, rasterized as it comes into view. -->
                     <controls:AlphaTabEngineHost x:Name="NotationHost"/>
                     <!-- The hot spot (C118): a translucent amber band across every staff at

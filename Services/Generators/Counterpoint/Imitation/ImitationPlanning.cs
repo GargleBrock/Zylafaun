@@ -188,10 +188,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         // recommended Form B — the first entry pre-states the soggetto in the
         // phrase-breath measure and the chant answers.
         bool PreImitation = true,
-        // Corpus §12.A: a CONCISE soggetto — the phrase head's tone count.
-        // [CORPUS]-consistent (C25): the measured imitation detection used
-        // 4-interval phrase heads and found 59% of entries participating.
-        int SoggettoToneCount = 4,
+        // Ruling C208 (2026-12-27): how many notes a soggetto has, the one number for all of
+        // it: the notes cut from the given melody, the notes every voice of the point states,
+        // the soggetto of the figure vocabulary, and the notes the Navigator shows in blue.
+        // Until then the style held a second number (the notes stated, 5) and the figure
+        // vocabulary a third (4). [CORPUS] Palestrina's soggetti: half have 6 to 9 notes, the
+        // median 7, 95 in 100 at most 12 (6,494 soggetti). 5 as shipped: the longest with which
+        // the program's phrases open in imitation about as often as his (measured side by side,
+        // 48 pieces each: 4 notes 41 in 100 phrases, 5 notes 63, 6 notes 58, 7 notes 53; his 66).
+        int SoggettoToneCount = 5,
         // SUPERSEDED by ruling C72 (2026-08-28): the entry delay is no longer
         // a fixed value — it is drawn per soggetto, JOINTLY with the head
         // rhythm and the entry interval (SoggettoImitationDesign below), per
@@ -266,6 +271,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         bool PointsAfterFullStops = false)
     {
         public static ImitationPlannerOptions PracticeDefault { get; } = new();
+
+        /// <summary>The fewest and the most notes the setting offers a soggetto (C208).</summary>
+        public const int FewestSoggettoTones = 2, MostSoggettoTones = 12;
     }
 
     /// <summary>Ruling C71 (2026-08-28): a soggetto's RHYTHM is part of its
@@ -970,14 +978,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // Ruling C203: every phrase a point of its own whose late statements run on through
             // its cadence (ImitationProfile.StatementsRunPastTheCadence). Read where no
             // <paramref name="pointLayout"/> is given.
-            bool statementsRunPastTheCadence = false)
+            bool statementsRunPastTheCadence = false,
+            // Ruling C208: each phrase's soggetto, note for note, as the piece's plan names it
+            // (null, or no entry for a phrase: its first given notes, as many as the options say).
+            // The given line of a plan holds one note a bar, and past a soggetto cut shorter only
+            // the mode's final: the soggetto is not read from it.
+            IReadOnlyList<IReadOnlyList<int>?>? soggetti = null)
         {
             if (cf is null) throw new ArgumentNullException(nameof(cf));
             if (phrases is null) throw new ArgumentNullException(nameof(phrases));
             if (freeSlots is null) throw new ArgumentNullException(nameof(freeSlots));
             if (!options.PlanImitation || cf.Count == 0) return Array.Empty<ImitationPlanEntry>();
             style ??= PalestrinaCorpusProfiles.Imitation;
-            int soggettoNotes = style.SoggettoNotes > 0 ? style.SoggettoNotes : options.SoggettoToneCount;
             EveryNoteJudged = style.SoggettoNotesKeptClear;
             // Probe (2026-11-14): the sounding melody is itself one entry of each point.
             if (ProbeChantIsAnEntry) cantusSounds = true;
@@ -1095,10 +1107,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     ? Math.Min(options.MinPhraseGivenNotes, ElidedMinPhraseGivenNotes)
                     : options.MinPhraseGivenNotes;
                 if (given < floorP) return false;
-                int k = Math.Min(Math.Max(2, soggettoNotes), given);
-                for (int i = 0; i < k; i++)
+                var tones = soggetti is not null && p < soggetti.Count && soggetti[p] is { Count: > 0 } named ? named
+                    : cf.Skip(gFirstP).Take(Math.Min(Math.Max(2, options.SoggettoToneCount), given)).Select(e => e.Pitch).ToList();
+                foreach (int pitch in tones)
                 {
-                    int pitch = cf[gFirstP + i].Pitch;
                     if (Array.IndexOf(scale, ((pitch % 12) + 12) % 12) < 0) break;
                     soggettoP.Add(pitch);
                 }
@@ -1774,6 +1786,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                             entry = EntryOf(rhythm);
                             if (entry is null || entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1) && (!held || entry.Pins.Count == soggetto.Count)) break;
                         }
+                    // C208: the opening stated by its first voice alone: the others are silent until
+                    // their own bars, as before, and enter with notes of their own.
+                    if (openingBars is not null && i > 0 && OpeningStatedByTheFirstVoiceAlone && entry is not null)
+                        entry = entry with
+                        {
+                            BreathTones = Array.Empty<BreathTone>(),
+                            Shapes = Array.Empty<PlannedShape>(),
+                            Pins = Array.Empty<PlannedPitch>(),
+                        };
                     // C205: over a cadence the whole soggetto is stated, by the first voice that can;
                     // where none can, the point begins after the cadence.
                     if (held && elidesHere && entry is not null
@@ -2560,6 +2581,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// At <see cref="LeastBarsOfAnOpening"/> or more the piece's first point is laid as an
         /// opening (see <see cref="Plan"/>).</summary>
         [ThreadStatic] internal static int BarsBeforeTheGivenMelody;
+
+        /// <summary>Ruling C208, per thread; false in every other case: in the opening before a
+        /// given melody the first voice alone states the soggetto, and the others come in with
+        /// notes of their own. Set where the piece could not be finished with a statement in
+        /// every voice.</summary>
+        [ThreadStatic] internal static bool OpeningStatedByTheFirstVoiceAlone;
 
         // C195: true while the piece's first point is laid as an opening.
         [ThreadStatic] private static bool OpeningJudgesEveryTone;

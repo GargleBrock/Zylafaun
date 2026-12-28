@@ -183,6 +183,17 @@ To choose how often bar numbers appear (ruling D568):
 A **double-click** on a bar's number above the lane opens the bar signatures window for
 that bar. A single click there changes nothing.
 
+## The part of the score a tree node covers
+
+1. **Click a node in the Navigator's tree.** The part of the score it covers is tinted,
+   behind the notes. A voice's phrase, or a note, is tinted on that voice's staff; a
+   section, on every staff.
+2. **Ctrl+click more nodes** to tint the part each of them covers.
+3. **Click empty space in the Navigator**, or press Escape there, to take the tint away.
+
+To have no tint, untick **Highlight clicked tree node** in the Notation part of the
+Settings window.
+
 ## The score follows your edits
 
 The tab draws the score again whenever the shown content changes, wherever the change is

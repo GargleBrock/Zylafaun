@@ -67,11 +67,16 @@ namespace Zylafaun.Services.Styles
     /// this one's began as copies of (Lassus from Palestrina's; C155 tenth
     /// amendment): a value still the same as shipped in both follows that style,
     /// his change of it there included, until it is given a value of its own.
+    /// <paramref name="ReadForVoices"/> is the number of voices for which this style is read in
+    /// the place of the one it started from (Palestrina, five voices; ruling C209 first
+    /// amendment). Such a style is picked nowhere: a piece in the style it started from reads it
+    /// when it has that many voices. Null for every other style.
     /// </summary>
     public sealed record StyleLibraryEntry(
         string Name, string Idiom, StyleVoiceKind Kind,
         string? HeldBy = null, bool HoldsStyles = false, bool HasSettings = true,
-        string? School = null, string? SameSettingsAs = null, string? StartsFrom = null);
+        string? School = null, string? SameSettingsAs = null, string? StartsFrom = null,
+        int? ReadForVoices = null);
 
     /// <summary>One value of a style as the library holds it: the value shipped
     /// with the program and the value in force (his, where he changed it). For a
@@ -105,6 +110,8 @@ namespace Zylafaun.Services.Styles
 
         public const string DiatonicModality = "Diatonic Modality";
         public const string Palestrina = StyleSettingsPresets.Palestrina;
+        public const string PalestrinaFiveVoices = StyleSettingsPresets.PalestrinaFiveVoices;
+        public const string PalestrinaSixVoices = StyleSettingsPresets.PalestrinaSixVoices;
         public const string Byrd = "Byrd";
         public const string Lassus = StyleSettingsPresets.Lassus;
         public const string Gesualdo = StyleSettingsPresets.Gesualdo;
@@ -261,6 +268,11 @@ namespace Zylafaun.Services.Styles
                     const string collection = StyleSettingsPresets.LateRenaissancePolyphony;
                     entries.Add(new(collection, DiatonicModality, StyleVoiceKind.Polyphony, HoldsStyles: true, HasSettings: false));
                     entries.Add(new(Palestrina, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Roman school"));
+                    // His pieces for five and for six voices (ruling C209 first amendment): read
+                    // by the number of voices, so held by no entry of the lists styles are
+                    // picked from. A value not fitted to them is the one in force in Palestrina.
+                    entries.Add(new(PalestrinaFiveVoices, DiatonicModality, StyleVoiceKind.Polyphony, StartsFrom: Palestrina, ReadForVoices: 5));
+                    entries.Add(new(PalestrinaSixVoices, DiatonicModality, StyleVoiceKind.Polyphony, StartsFrom: Palestrina, ReadForVoices: 6));
                     entries.Add(new(Byrd, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, HasSettings: false, School: "English school"));
                     entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Franco-Flemish school", StartsFrom: Palestrina));
                     // Gesualdo (ruling C204, 2026-12-24): settings of his own, begun as
@@ -295,6 +307,19 @@ namespace Zylafaun.Services.Styles
             if (entry is null) return null;
             if (entry.SameSettingsAs is not null) return entry.SameSettingsAs;
             return entry.HasSettings ? entry.Name : null;
+        }
+
+        /// <summary>
+        /// The style whose values a piece of <paramref name="voices"/> voices in that style reads
+        /// (ruling C209 first amendment): "Palestrina, five voices" for a piece of five voices in
+        /// the style Palestrina or in Roman school, which reads Palestrina's values. The name
+        /// itself where the library has no style for that number of voices.
+        /// </summary>
+        public string? NameForVoices(string? styleName, int voices)
+        {
+            string? owner = SettingsOwnerOf(styleName);
+            return owner is null ? styleName
+                : Index.FirstOrDefault(e => e.ReadForVoices == voices && e.StartsFrom == owner)?.Name ?? styleName;
         }
 
         private static StyleSettingsPreset ShippedPresetOf(string owner) =>
@@ -345,8 +370,8 @@ namespace Zylafaun.Services.Styles
                     .Select(WithItsChoices).ToList();
                 // The writing technique's settings were fitted to Palestrina and
                 // are his style's; every style written by that technique reads
-                // them, but Lassus and Gesualdo, who have tables of their own.
-                if (owner is Palestrina or Lassus or Gesualdo) values.AddRange(ShippedTechniqueValues(owner));
+                // them, but those that have a table of their own.
+                if (ByLengthPitchTogetherWritingSettings.HasATableOf(owner)) values.AddRange(ShippedTechniqueValues(owner));
                 return _shipped[owner] = values;
             }
         }
@@ -615,7 +640,7 @@ namespace Zylafaun.Services.Styles
         /// otherwise a copy that holds his values, those for all modes and those
         /// for this mode. Read by <see cref="ByLengthPitchTogetherWritingSettings.For"/>.
         /// <paramref name="owner"/> is the style whose table <paramref name="shipped"/>
-        /// stands in: Palestrina, or Lassus.
+        /// stands in.
         /// </summary>
         public ByLengthPitchTogetherWritingSettings Effective(
             string modeName, ByLengthPitchTogetherWritingSettings shipped, string owner = Palestrina)

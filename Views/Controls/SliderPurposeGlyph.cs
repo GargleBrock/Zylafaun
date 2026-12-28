@@ -52,50 +52,27 @@ namespace Zylafaun.Views.Controls
         /// <paramref name="slider"/> with the band holding <paramref name="glyph"/> above it.
         /// D520 sixth amendment, his word 2026-11-18 ("Both forms need standard tooltips"): the
         /// house help card (D95; a tooltip over twelve words is a help card) on the whole column,
-        /// so it answers over the character and over the track alike.
+        /// so it answers over the character and over the track alike. Its words stand under
+        /// <paramref name="cardKey"/> in the help page of the lanes' sliders.
         /// </summary>
         public static FrameworkElement Over(UIElement slider, string glyph, Brush foreground,
-            string helpTitle, string helpText, string suppressionKey)
+            string helpTitle, string cardKey, string suppressionKey)
         {
             var column = new StackPanel { Orientation = Orientation.Vertical, Background = Brushes.Transparent };
             column.Children.Add(Band(glyph, foreground));
             column.Children.Add(slider);
-            Help.HelpCard.SetTitle(column, helpTitle);
             Help.HelpCard.SetSuppressionKey(column, suppressionKey);
-            Help.HelpCard.SetText(column, helpText);
+            Help.HelpPageCardWords.GiveCard(column, helpTitle, "lane-slider-cards.md", cardKey);
             return column;
         }
 
         /// <summary>The help card of a line lane's range-scale slider (Δ, Alt+click).</summary>
         public const string LaneRangeScaleTitle = "Range scale (Δ)";
-        public const string LaneRangeScaleText =
-            "Squeezes or spreads every point of this lane about the average of all its points. " +
-            "A point that was higher than another stays higher.\n\n" +
-            "**Bottom**\n  every point at the average.\n" +
-            "**Middle**\n  every point as it was set.\n" +
-            "**Top**\n  spread until the first point reaches the top or the bottom of the lane.\n\n" +
-            "The border is green at the middle, red toward the bottom, violet toward the top. " +
-            "The white triangle beside the rail marks where the slider opened; a drag that comes near it settles on it. " +
-            "Click outside the slider to close it; its whole stay on screen is one undo step.";
 
         /// <summary>The help card of a line lane's level slider (↕, Shift+click).</summary>
         public const string LaneLevelTitle = "Level (↕)";
-        public const string LaneLevelText =
-            "Moves every point of this lane up or down by the same amount, so the line keeps its shape. " +
-            "It stops when the highest point reaches the top of the lane or the lowest reaches the bottom.\n\n" +
-            "The white triangle beside the rail marks where the slider opened; a drag that comes near it settles on it. " +
-            "Click outside the slider to close it; its whole stay on screen is one undo step.";
 
         /// <summary>The help card of a voice's velocity range-scale slider (Δ, Alt+click on its circle).</summary>
         public const string VelocityRangeScaleTitle = "Velocity range scale (Δ)";
-        public const string VelocityRangeScaleText =
-            "Squeezes or spreads the velocities of every note of this voice about the voice's average. " +
-            "A note that was louder than another stays louder.\n\n" +
-            "**Bottom**\n  every note at the voice's average velocity.\n" +
-            "**Middle**\n  every note at the velocity it was set to.\n" +
-            "**Top**\n  spread until the first note reaches 0 or 127.\n\n" +
-            "The white triangle beside the rail marks where the slider opened; a drag that comes near it settles on it. " +
-            "The setting is saved with the composition or the asset. Click outside the slider to close it; " +
-            "its whole stay on screen is one undo step.";
     }
 }

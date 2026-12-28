@@ -1033,14 +1033,10 @@ namespace Zylafaun.Models
             // Create default surface channels (if count > 0)
             if (surfaceChannelCount > 0)
             {
-                string[] defaultVoices = { "Soprano", "Alto", "Tenor", "Bass" };
-                for (int i = 0; i < Math.Min(surfaceChannelCount, defaultVoices.Length); i++)
+                var names = VoiceStaffNames.For(surfaceChannelCount);
+                for (int i = 0; i < names.Count; i++)
                 {
-                    CreateSurfaceChannel(defaultVoices[i], i);
-                }
-                for (int i = defaultVoices.Length; i < surfaceChannelCount; i++)
-                {
-                    CreateSurfaceChannel($"Voice {i + 1}", i);
+                    CreateSurfaceChannel(names[i], i);
                 }
             }
 

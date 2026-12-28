@@ -7,7 +7,7 @@ namespace Zylafaun.Services.Editing
     /// <summary>
     /// The channel arithmetic behind a drag that carries events from one set of
     /// channels onto another (ruling D219). The velocity lane's circle buttons, in
-    /// their ⊂ state, name the DESTINATION channels; the events the drag is carrying
+    /// their A state with no solo running, name the DESTINATION channels; the events the drag is carrying
     /// name the SOURCE channels. This class answers the one question that is neither
     /// drawing nor pointer handling: which source channel's material lands on which
     /// destination channel.

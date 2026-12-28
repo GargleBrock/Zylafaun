@@ -290,6 +290,12 @@ namespace Zylafaun.Services.Styles
         /// <summary>The key of the words on every section's bar.</summary>
         public const string SectionBarKey = "StyleLibraryWindow/SectionBar";
 
+        /// <summary>The key of the words on a section's bar that stands at the very top of the list
+        /// (<see cref="StyleValueSections.AtTheTopIn"/>): "Chromatic writing" is under
+        /// "StyleLibraryWindow/ChromaticWriting".</summary>
+        public static string TopBarKey(string section) =>
+            "StyleLibraryWindow/" + string.Concat(section.Split(' ').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+
         /// <summary>The key of the words that stand last on every value's box.</summary>
         public const string ValueBoxKey = "StyleLibraryWindow/ValueBox";
 

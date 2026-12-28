@@ -24,8 +24,8 @@ public class HalvedSectionsTests
     }
 
     private static List<(long Start, long End)> Chosen(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices,
-        IReadOnlyList<(long Start, long End)> sections, int measures, double share = 1)
-        => HalvedSections.Choose(voices, sections, Plain, share, 5, Bar, measures * Bar);
+        IReadOnlyList<(long Start, long End)> sections, int measures)
+        => sections.Select(s => HalvedSections.Halvable(voices, s, Plain, Bar, measures * Bar, 14)).OfType<(long Start, long End)>().ToList();
 
     [Fact]
     public void ASectionOfAnEvenNumberOfMeasures_IsHalvedWhole_AndOfAnOddNumberButItsLastMeasure()
@@ -35,8 +35,6 @@ public class HalvedSectionsTests
         Assert.Equal(new[] { (0L, 6 * Bar) }, Chosen(voices, new[] { (0L, 7 * Bar) }, 40));
         // Under four measures: none.
         Assert.Empty(Chosen(voices, new[] { (0L, 3 * Bar) }, 40));
-        // At share 0: none.
-        Assert.Empty(Chosen(voices, new[] { (0L, 6 * Bar) }, 40, share: 0));
     }
 
     [Fact]

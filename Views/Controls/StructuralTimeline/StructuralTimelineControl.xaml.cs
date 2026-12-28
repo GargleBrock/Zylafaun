@@ -2963,10 +2963,7 @@ public partial class StructuralTimelineControl : UserControl
                     IsCheckable = true,
                     IsChecked = unitNode.ContrafactumRepeat,
                 };
-                Zylafaun.Views.Help.HelpCard.SetTitle(contrafactumItem, "Contrafactum");
-                Zylafaun.Views.Help.HelpCard.SetText(contrafactumItem,
-                    "On: this repeat keeps the pitches of the unit it repeats, with new rhythm and accents.\n\n"
-                    + "Off: the same pitches and the same rhythm.");
+                Zylafaun.Views.Help.HelpPageCardWords.GiveCard(contrafactumItem, "Contrafactum", "chant-form-cards.md", "Contrafactum");
                 contrafactumItem.Click += (_, _) =>
                 {
                     unitNode.ContrafactumRepeat = contrafactumItem.IsChecked;

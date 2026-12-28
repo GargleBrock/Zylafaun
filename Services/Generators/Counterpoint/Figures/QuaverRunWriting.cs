@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Zylafaun.Models;
 using Zylafaun.Services.Generators.Counterpoint.NoteRoles;
 
 namespace Zylafaun.Services.Generators.Counterpoint.Figures;
@@ -47,6 +48,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // A note, its neighbour, the note again and then a leap (A, B, A, F) is sung only where a run's shape holds all
 // four notes, never made by a run together with the notes beside it, and is seldom reached by a leap (eleventh
 // amendment): so the figure is a little rarer than Gesualdo has it.
+//
+// Leaps that turn back (fourteenth amendment, 2026-12-27, his "too jagged to fit musically within the context"):
+// four notes on two pitches a third or more apart (A, F, A, F) are never made by a run together with the notes
+// beside it; and three leaps in a row, each turning back on the one before (A, F, A, C), counted with the notes
+// beside the run, are sung only in a passage of quick notes longer than six crotchets. In Gesualdo's shorter
+// passages, which stand alone among longer notes, 2 in 100 runs have them, and in those of three crotchets or
+// less none of 109; in his longer passages 5 in 100.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// <summary>What the runs of a piece are to be.</summary>
@@ -122,7 +130,7 @@ public static class QuaverRunWriting
     {
         var runs = new List<WrittenRun>();
         if (!shares.Any || modePitchClasses.Count == 0 || stretches.Count == 0) return (voices.ToList(), runs);
-        var writer = new Writer(voices, alsoSounding, modePitchClasses, shares, seed, runs);
+        var writer = new Writer(voices, alsoSounding, modePitchClasses, shares, seed, runs, stretches);
         foreach (var stretch in stretches) writer.JoinRepeatedNotes(stretch);
         double wanted = shares.Per100Crotchets * soundingCrotchets / 100;
         var shapes = shares.Shapes.Where(s => s.Value > 0).Select(s => (Shape: RunShape.Read(s.Key), Weight: s.Value)).ToList();
@@ -134,6 +142,7 @@ public static class QuaverRunWriting
         for (int round = 0; round < 6; round++)
         {
             bool any = false;
+            writer.PassedOver = false;
             foreach (int at in order)
             {
                 int composed = stretches.Sum(s => writer.ComposedRuns(s, runs));
@@ -150,17 +159,16 @@ public static class QuaverRunWriting
                 runs.AddRange(written);
                 if (!sungThere[at].Contains(written[0].Shape)) sungThere[at].Add(written[0].Shape);
             }
-            if (!any) break;
+            if (!any && !writer.PassedOver) break;
         }
         return (writer.Lines, runs);
     }
 
-    /// <summary>The parts of the piece in which runs are written: those to be sung at half the note
-    /// values, where a composed crotchet will sound as a quaver, and the other quick sections.</summary>
-    public static List<QuickStretch> Stretches(IReadOnlyList<(long Start, long End)> sections, IReadOnlyList<(long Start, long End)> halved,
-        double quickShare, long seed, long semibreve)
+    /// <summary>The parts of the piece in which runs are written: the halved ones, where a composed crotchet
+    /// will sound as a quaver, and the quick sections at the composed values.</summary>
+    public static List<QuickStretch> Stretches(IReadOnlyList<(long Start, long End)> halved, IReadOnlyList<(long Start, long End)> quick, long semibreve)
         => halved.Select(h => new QuickStretch(h.Start, h.End, semibreve / 4))
-            .Concat(QuaverWriting.QuickSections(sections, halved, quickShare, seed).Select(q => new QuickStretch(q.Start, q.End, semibreve / 8)))
+            .Concat(quick.Select(q => new QuickStretch(q.Start, q.End, semibreve / 8)))
             .OrderBy(s => s.Start).ToList();
 
     private const int ShapesTried = 24, FirstStatementsTried = 6, AnswerableShapesCompared = 5;
@@ -179,11 +187,13 @@ public static class QuaverRunWriting
         private readonly HashSet<int>[] _scales;
         private readonly (int Low, int High)[] _ranges;
         private readonly int _flat;
+        private readonly List<QuickStretch> _halved;   // those whose notes will sound at half their length
         private ulong _state;
 
         public Writer(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> also,
-            IReadOnlyCollection<int> mode, QuaverRunShares shares, long seed, List<WrittenRun> runs)
+            IReadOnlyCollection<int> mode, QuaverRunShares shares, long seed, List<WrittenRun> runs, IReadOnlyList<QuickStretch> stretches)
         {
+            _halved = stretches.Where(s => s.Quaver > TrueQuaver).ToList();
             _runs = runs;
             Lines = voices.ToList(); _composed = voices; _also = also; _shares = shares;
             _mode = mode.Select(Mod12).ToHashSet();
@@ -280,6 +290,7 @@ public static class QuaverRunWriting
                         lines = With(lines, next, shape, stretch.Quaver);
                         sung.Add(next);
                     }
+                    if (TooManyLeapsForAShortPassage(lines, sung)) continue;
                     if (best is null || sung.Count > best.Value.Sung.Count) best = (lines, sung);
                     if (sung.Count >= statements) break;
                 }
@@ -292,6 +303,63 @@ public static class QuaverRunWriting
             if (most is not { } chosen) return null;
             Lines = chosen.Lines;
             return chosen.Sung.Select(p => new WrittenRun(p.Voice, p.Start, p.End, chosen.Shape, passing)).ToList();
+        }
+
+        /// <summary>A place was passed over by the draw below: another round may take it.</summary>
+        public bool PassedOver { get; set; }
+
+        /// <summary>Whether these statements leap too much for the passage of quick notes they stand in, one
+        /// of six crotchets or less, all voices counted: three leaps in a row or more, each turning back
+        /// on the one before, the notes beside the run counted, are refused there; and a share of the runs
+        /// with any leap is passed over.</summary>
+        private bool TooManyLeapsForAShortPassage(List<IReadOnlyList<VoiceEvent>> lines, List<Placed> sung)
+        {
+            var jagged = sung.Where(p => LeapsTurningBack(lines[p.Voice], p.Start, p.End) >= LeapsTurningBackInALongPassageOnly).ToList();
+            if (jagged.Count == 0)
+            {
+                if (!sung.Any(p => LeapsTurningBack(lines[p.Voice], p.Start, p.End) > 0) || Draw() >= LeapInAShortPassagePassedOver) return false;
+                PassedOver = true;
+                jagged = sung;
+            }
+            var quick = lines.Concat(_also).SelectMany(l => l).Select(e => (Start: Heard(e.StartChronons), End: Heard(End(e))))
+                .Where(n => n.End - n.Start < 0.99).OrderBy(n => n.Start).ToList();
+            var passages = new List<(double Start, double End)>();
+            foreach (var note in quick)
+                if (passages.Count > 0 && note.Start - passages[^1].End < CrotchetsBetweenPassages) passages[^1] = (passages[^1].Start, Math.Max(passages[^1].End, note.End));
+                else passages.Add(note);
+            return jagged.Any(p => passages.Any(q => q.Start <= Heard(p.Start) + 0.01 && Heard(p.Start) < q.End && q.End - q.Start <= ShortPassage + 0.01));
+        }
+
+        // Fitted: his short passages have 23 leaps in 100 moves of a run; without it the program's had 28.
+        private const double LeapInAShortPassagePassedOver = 0.75;
+        private const int LeapsTurningBackInALongPassageOnly = 3;
+        private const double ShortPassage = 6, CrotchetsBetweenPassages = 3;   // in crotchets as they sound
+        private const long TrueQuaver = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 8;
+
+        /// <summary>A place in the composed piece as it will sound, in crotchets.</summary>
+        private double Heard(long at)
+        {
+            double heard = at;
+            foreach (var s in _halved) heard -= Math.Clamp(at - s.Start, 0, s.End - s.Start) * (1 - TrueQuaver / (double)s.Quaver);
+            return heard / (2 * TrueQuaver);
+        }
+
+        /// <summary>The most leaps in a row, each in the other direction than the one before, that hold a
+        /// note of the line between the two places.</summary>
+        private static int LeapsTurningBack(IReadOnlyList<VoiceEvent> line, long from, long to)
+        {
+            int most = 0, row = 0, before = 0; bool within = false;
+            for (int k = 1; k < line.Count; k++)
+            {
+                int move = End(line[k - 1]) == line[k].StartChronons ? line[k].Pitch - line[k - 1].Pitch : 0;
+                bool leap = Math.Abs(move) > 2;
+                if (!leap || row == 0 || Math.Sign(move) == Math.Sign(before)) { row = 0; within = false; }
+                if (leap) { row++; within |= End(line[k]) > from && line[k - 1].StartChronons < to; }
+                if (within) most = Math.Max(most, row);
+                else if (line[k].StartChronons >= to) break;
+                before = move;
+            }
+            return most;
         }
 
         /// <summary>The next statement of a shape: in another voice than the one before it, struck
@@ -424,6 +492,7 @@ public static class QuaverRunWriting
                     if (TritoneOutlined(before?.Pitch, pitches, next.Pitch)) continue;
                     // G, A, G, A made with the notes beside the run: at its weight; never where the run holds the figure already.
                     var around = lead.Concat(pitches).Concat(follow).ToList();
+                    if (QuaverWriting.BackAndForthByLeap(around)) continue;
                     double beside = !QuaverWriting.BackAndForth(around, lead.Count, pitches.Length) ? 0
                         : QuaverWriting.BackAndForth(pitches) ? double.NegativeInfinity : Log(_shares.BackAndForthBesideRunWeight);
                     if (double.IsNegativeInfinity(beside)) continue;

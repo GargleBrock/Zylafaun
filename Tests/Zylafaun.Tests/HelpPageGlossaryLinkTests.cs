@@ -13,6 +13,7 @@ using System.Windows.Threading;
 using Xunit;
 using Zylafaun.Services.Help;
 using Zylafaun.Views;
+using Zylafaun.Views.Controls.ContrapuntalStyleSelector;
 
 namespace Zylafaun.Tests
 {
@@ -45,11 +46,15 @@ namespace Zylafaun.Tests
             Assert.True(broken.Count == 0, string.Join("\n", broken));
         }
 
+        /// <summary>The pages behind the Annotations tab's card and the textures' cards are left out:
+        /// each of their entries is shown on a card without most of the others, and a card links an
+        /// entry once.</summary>
         [Fact]
         public void A_help_page_links_each_Glossary_entry_once_only()
         {
             var twice = new List<string>();
-            foreach (string path in Directory.EnumerateFiles(SourceContentFolder(), "*.md"))
+            foreach (string path in Directory.EnumerateFiles(SourceContentFolder(), "*.md")
+                         .Where(p => Path.GetFileName(p) is not (EventPropertiesDialog.CardPage or OrganumTextureCatalog.CardPage)))
             {
                 twice.AddRange(GlossaryLink.Matches(File.ReadAllText(path))
                     .Select(m => m.Groups["slug"].Value.ToLowerInvariant())

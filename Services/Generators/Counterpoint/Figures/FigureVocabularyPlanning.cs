@@ -98,8 +98,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures
 
     /// <summary>The planner's user-facing values — practice-supported
     /// defaults, all data (ruling C20.6, the playground philosophy). The
-    /// soggetto tone count matches the imitation planner's soggetto so the
-    /// exposition and the vocabulary state the SAME object.</summary>
+    /// soggetto tone count is the agent's own (ruling C208: the composer hands
+    /// it over), so the exposition and the vocabulary state the SAME object.</summary>
     public sealed record FigureVocabularyOptions(
         bool PlanVocabulary = true,
         int SoggettoToneCount = 4,

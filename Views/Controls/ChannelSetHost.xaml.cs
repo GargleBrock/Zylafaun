@@ -453,7 +453,7 @@ namespace Zylafaun.Views.Controls
                 lanesAdded++;
 
                 // 1b. Velocity / Aftertouch lane — a view of the voice channels' notes
-                // (D104): one diamond per note, channel-colored, with the ∀/⊂ channel
+                // (D104): one diamond per note, channel-colored, with the S / A button and channel
                 // filter in its header bar.
                 var velLane = new VelocityAftertouchLane
                 {

@@ -64,11 +64,13 @@ public class LassusImitationTests
             new[] { Of(0, CadenceRole.Cantizans, 73, 74), Of(3, CadenceRole.Basizans, 57, 50) });
     }).ToList();
 
+    private const int SoggettoTones = 5;
+
     private static IReadOnlyList<ImitationPlanEntry> Plan(ImitationProfile style, long seed, bool runPast = false, bool cadences = false) =>
         ImitationPlanner.Plan(Bars(),
             Enumerable.Range(0, Line.Length / SectionBars)
                 .Select(s => ((ulong)(s * SectionBars * W), (ulong)((s + 1) * SectionBars * W))).ToList(),
-            Voices(), DDorian(), ImitationPlannerOptions.PracticeDefault with { EntryRestsOfWholeBars = true },
+            Voices(), DDorian(), ImitationPlannerOptions.PracticeDefault with { EntryRestsOfWholeBars = true, SoggettoToneCount = SoggettoTones },
             seed, cantusSounds: false, cadencePlans: cadences ? Cadences() : null, style: style, statementsRunPastTheCadence: runPast);
 
     /// <summary>The notes a statement plans: start and length in crotchets from the piece's start.</summary>
@@ -111,8 +113,8 @@ public class LassusImitationTests
     {
         // C203 first amendment: counted in his 7,330 points, and fitted to them.
         var palestrina = PalestrinaCorpusProfiles.Imitation;
-        Assert.Equal((5, true, true, true, 0.4, 0.75, 143, 0.16),
-            (palestrina.SoggettoNotes, palestrina.SoggettoNotesKeptClear, palestrina.StatementsRunPastTheCadence, palestrina.RoomForASecondStatement,
+        Assert.Equal((true, true, true, 0.4, 0.75, 143, 0.16),
+            (palestrina.SoggettoNotesKeptClear, palestrina.StatementsRunPastTheCadence, palestrina.RoomForASecondStatement,
              palestrina.SoggettoCarriedOnShare, palestrina.PointEntersAtBarMiddleShare, palestrina.EntryOtherIntervalWeight, palestrina.AnswerFirstNoteChangedShare));
         Assert.Equal(new[] { 492, 675, 610, 607, 523, 375 }, palestrina.EntryHalfLagWeights);
         Assert.Equal(new[] { 0, 500, 1500 }, palestrina.VoicesStatingWeights.FourVoices);
@@ -146,7 +148,7 @@ public class LassusImitationTests
             {
                 foreach (var answer in point.Entries.Skip(1))
                 {
-                    Assert.Equal(His.SoggettoNotes, answer.Pins.Count);
+                    Assert.Equal(SoggettoTones, answer.Pins.Count);
                     Assert.Equal(Steps(Notes(point.Entries[0]).Select(n => n.Pitch)), Steps(Notes(answer).Select(n => n.Pitch)));
                     answers++;
                 }

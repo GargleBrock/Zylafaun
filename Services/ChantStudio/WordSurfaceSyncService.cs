@@ -158,6 +158,40 @@ public sealed class WordSurfaceSyncService
     }
 
     /// <summary>
+    /// D515 fifth amendment (2026-12-27): from the start of the first note to the end of the last
+    /// of the given words, each named by its id and its place among the words of that id (from 0,
+    /// told apart as <see cref="FirstEventTickForWordOccurrence"/> tells them, and like there held
+    /// to the last one the notes have). Null when none of them has a note.
+    /// </summary>
+    public static (ulong Start, ulong End)? SpanOfWordOccurrences(
+        IEnumerable<ZyNote> sourceNotes, IReadOnlyCollection<(string WordId, int Occurrence)> words)
+    {
+        if (sourceNotes is null || words is null || words.Count == 0) return null;
+
+        var spans = new Dictionary<string, List<(ulong Start, ulong End)>>(System.StringComparer.OrdinalIgnoreCase);
+        string? running = null;
+        foreach (var n in sourceNotes.Where(n => n is not null && n.ProgenitorLink.HasValue).OrderBy(n => n.AbsoluteStartTime))
+        {
+            string? id = n.ProgenitorLink!.Value.SourceWordId;
+            if (string.IsNullOrEmpty(id)) { running = null; continue; }
+            if (!spans.TryGetValue(id, out var ofWord)) spans[id] = ofWord = new List<(ulong, ulong)>();
+            ulong end = n.AbsoluteStartTime + (n.MetricChronons ?? 0UL);
+            if (!string.Equals(id, running, System.StringComparison.OrdinalIgnoreCase)) ofWord.Add((n.AbsoluteStartTime, end));
+            else ofWord[^1] = (ofWord[^1].Start, System.Math.Max(ofWord[^1].End, end));
+            running = id;
+        }
+
+        (ulong Start, ulong End)? all = null;
+        foreach (var (wordId, occurrence) in words)
+        {
+            if (!spans.TryGetValue(wordId, out var ofWord)) continue;
+            var one = ofWord[System.Math.Clamp(occurrence, 0, ofWord.Count - 1)];
+            all = all is { } a ? (System.Math.Min(a.Start, one.Start), System.Math.Max(a.End, one.End)) : one;
+        }
+        return all;
+    }
+
+    /// <summary>
     /// "Clean" means: every note in the span is system-generated (no manual
     /// edits) AND the span is 1:1 with the cached schematic's entry count.
     /// Anything else is "dirty" and forces a stale flag rather than an

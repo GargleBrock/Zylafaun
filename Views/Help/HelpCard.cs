@@ -95,33 +95,15 @@ public static class HelpCard
     public static void SetSuppressionKey(DependencyObject element, string value) => element.SetValue(SuppressionKeyProperty, value);
 
     /// <summary>
-    /// Marks a card whose text the code REGENERATES from what its surface is
-    /// showing (a context-specific card, D292 — the Annotations tab is the
-    /// first). Such a card offers no ✎ edit button: its words live in the
-    /// code that builds them, not in any XAML attribute an edit could be
-    /// written into, and the next regeneration would overwrite an edit anyway.
-    /// A generated card should also carry an explicit SuppressionKey, since
-    /// its varying text would otherwise derive a different key per showing.
-    ///
-    /// Not for a new card: every help card is to be editable (his order 2026-12-19).
-    /// A card the code puts together takes <see cref="PartsProperty"/> instead, its
-    /// words written in a help page; the cards still marked so are converted when
-    /// their window is worked on (the list is in HelpCardsAreEditableTests).
-    /// </summary>
-    public static readonly DependencyProperty IsGeneratedProperty =
-        DependencyProperty.RegisterAttached("IsGenerated", typeof(bool), typeof(HelpCard),
-            new PropertyMetadata(false));
-
-    public static bool GetIsGenerated(DependencyObject element) => (bool)element.GetValue(IsGeneratedProperty);
-    public static void SetIsGenerated(DependencyObject element, bool value) => element.SetValue(IsGeneratedProperty, value);
-
-    /// <summary>
     /// What makes the parts of a card the code puts together (his order 2026-12-19:
     /// every help card is to be editable). It is asked when it is set and again each
     /// time the card is shown, so a card always says what its help page and its window
     /// say now; it also sets <see cref="TextProperty"/>. The card offers its ✎ button
-    /// when at least one part is written in a file. Such a card needs an explicit
-    /// SuppressionKey, as a generated one does.
+    /// when at least one part is written in a file. A card whose words change with what the
+    /// window shows needs an explicit SuppressionKey, for a key made from its words changes
+    /// with them. The code gives a card its words in no other way
+    /// (HelpCardsAreEditableTests); <see cref="HelpPageCardWords.GiveCard"/> does it for a
+    /// card whose words stand under one name of a page.
     /// </summary>
     public static readonly DependencyProperty PartsProperty =
         DependencyProperty.RegisterAttached("Parts", typeof(Func<IReadOnlyList<HelpCardPart>>), typeof(HelpCard),
@@ -134,13 +116,14 @@ public static class HelpCard
 
     private static void OnPartsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (e.NewValue is Func<IReadOnlyList<HelpCardPart>> makeParts) SetText(d, HelpCardPart.Text(makeParts()));
+        // Its parts taken away, an element has no card.
+        SetText(d, e.NewValue is Func<IReadOnlyList<HelpCardPart>> makeParts ? HelpCardPart.Text(makeParts()) : string.Empty);
     }
 
     /// <summary>True when the words of the element's card can be edited where they are
     /// written: the card is authored in XAML, or at least one of its parts is written.</summary>
     internal static bool IsEditable(DependencyObject element) =>
-        GetParts(element) is { } makeParts ? makeParts().Any(p => p.Save != null) : !GetIsGenerated(element);
+        GetParts(element) is not { } makeParts || makeParts().Any(p => p.Save != null);
 
     // ── A thing drawn, not a control ───────────────────────────────────────
 
@@ -386,6 +369,7 @@ public static class HelpCard
         // say at this moment (the words may have been edited on another control's card).
         var makeParts = GetParts(target);
         if (makeParts != null) SetText(target, HelpCardPart.Text(makeParts()));
+        else PutEditedWordsOn(target);
 
         string text = GetText(target);
         if (string.IsNullOrWhiteSpace(text)) return;
@@ -464,6 +448,18 @@ public static class HelpCard
         tip.BeginFade(HelpCardWindow.InitialHoldSeconds);
         TraceLogger.LogInspectorEvent("HelpCard",
             $"{tip.TraceName}: shown at {tip.Left:F0},{tip.Top:F0} size {tip.ActualWidth:F0}x{tip.ActualHeight:F0}");
+    }
+
+    /// <summary>
+    /// A card written in XAML carries the words the program was built with. When they have
+    /// been edited since, on this control's card or on another's with the same words, the
+    /// control takes the new ones.
+    /// </summary>
+    internal static void PutEditedWordsOn(FrameworkElement target)
+    {
+        if (HelpCardSource.EditedSinceTheBuild(GetTitle(target), GetText(target)) is not { } edited) return;
+        SetTitle(target, edited.Title);
+        SetText(target, edited.Text);
     }
 
     /// <summary>True when the element is drawn in a popup's own window rather than in an ordinary one.</summary>

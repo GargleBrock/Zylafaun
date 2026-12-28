@@ -165,45 +165,30 @@ public partial class RhythmTuningDialog : DialogLiteWindow
     /// </summary>
     private void NameWrittenValues()
     {
-        static void Name(System.Windows.Controls.Label label, string name, string help)
+        const string cardPage = "rhythm-tuning-cards.md";
+        static void Name(System.Windows.Controls.Label label, string name, string cardKey)
         {
             label.Content = name;
-            Help.HelpCard.SetTitle(label, name);
-            Help.HelpCard.SetText(label, help);
+            Help.HelpPageCardWords.GiveCard(label, name, cardPage, cardKey);
         }
 
-        Name(CrotchetLabel, "Crotchet",
-            "How long a crotchet, Pseudo-metric's ordinary note, lasts: 290 to 800 milliseconds, 400 at start. "
-            + "Under the milliseconds, the same tempo in crotchets a minute (207 to 75).\n\n"
-            + "With Arsis / Thesis tempo on, the chant's crotchets last this long on average, quicker in the arsis and slower into each cadence. "
-            + "With it off, every crotchet lasts this long.\n\n"
-            + "One value for every rhythm: the Free Metric, Solesmes and Semiological pages show the same slider.");
+        Name(CrotchetLabel, "Crotchet", "Crotchet");
 
         NoteValueWeightsHeader.Text = "Note-Value Weights";
-        Help.HelpCard.SetTitle(NoteValueWeightsHeader, "Note-Value Weights");
-        Help.HelpCard.SetText(NoteValueWeightsHeader,
-            "Relative chance of each note value as Pseudo-metric writes it (the rhythm draws each at half this length; the chant is written at twice). "
-            + "The same anywhere in the phrase. Tempo across the phrase (slowing into a cadence, a slow start that quickens) is set in the Arsis / Thesis drawer of Chant Suite Properties. "
-            + "The quarter is the floor — nothing shorter unless the eighth sprinkle below is dialed in.");
+        Help.HelpPageCardWords.GiveCard(NoteValueWeightsHeader, "Note-Value Weights", cardPage, "NoteValueWeights");
 
-        Name(WeightDuplexLabel, "Quarter", "Weight of the quarter note — the short value, Pseudo-metric's ordinary note.");
+        Name(WeightDuplexLabel, "Quarter", "Quarter");
         WeightQuadruplexLabel.Content = "Half";
         WeightQuadruplexLabel.ToolTip = "Weight of the half note — the neutral mid value.";
-        Name(WeightOctuplumLabel, "Whole", "Weight of the whole note — the long value.");
-        Name(WeightSedecuplumLabel, "Breve (final only)",
-            "Chance that the last note of each chant of the suite (each antiphon, verse and so on) is lengthened to a breve (a double whole note).\n\n"
-            + "It never acts at the end of a phrase inside a chant, nor at a mediatio: those notes keep the length the rhythm draws for them. At 0 no note is lengthened this way.");
+        Name(WeightOctuplumLabel, "Whole", "Whole");
+        Name(WeightSedecuplumLabel, "Breve (final only)", "Breve");
 
         SprinkleHeader.Text = "Eighth Sprinkle (non-liturgical)";
-        Name(SprinkleAmountLabel, "8th amount",
-            "Sparse eighths dropped in 'here and there' as grid-safe long–short flicks.\n"
-            + "0 = none (pure quarter-and-larger vocabulary). Thins toward the cadence; never on accents/cadences. A deliberate non-liturgical experimental.");
+        Name(SprinkleAmountLabel, "8th amount", "EighthAmount");
         MinSpacingLabel.Content = "Min 8th spacing";
         MinSpacingLabel.ToolTip = "Minimum number of notes between two sprinkled eighths.\nPrevents eighths from clustering.";
 
-        Help.HelpCard.SetText(RedistributionLabel,
-            "How many of the long notes in a dense cluster are randomly broken down into shorter values (quarter/half/whole). "
-            + "0 = leave them; 1 = break down every eligible long note. Accents and cadences are left long.");
+        Help.HelpPageCardWords.GiveCard(RedistributionLabel, Help.HelpCard.GetTitle(RedistributionLabel), cardPage, "Redistribution");
     }
 
     /// <summary>

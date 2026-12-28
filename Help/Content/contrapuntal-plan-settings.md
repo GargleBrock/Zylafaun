@@ -315,8 +315,9 @@ chant answers. Unchecked, the chant leads and the free voices follow inside
 the phrase. A phrase without the one-semibreve breath before it always has
 the chant lead, whatever this box says. The default is checked.
 
-**Soggetto tones**: how many of the chant phrase's opening tones make the
-soggetto each entering voice states. 4 is the practice value.
+**Soggetto tones**: how many notes each section's soggetto has, from 2 to 12.
+They are taken from the given melody, and every voice that enters with the
+soggetto sings them all. Half of Palestrina's soggetti have 6 to 9 notes.
 
 The delay between one entry and the next has no control any more (ruling
 C72; it was the "Entry delay (semibreves)" drop list): it is computed per

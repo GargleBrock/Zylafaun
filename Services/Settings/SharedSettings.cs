@@ -518,6 +518,13 @@ namespace Zylafaun.Services.Settings
         public bool AltoVoiceInAltoClef { get; set; }
 
         /// <summary>
+        /// True, as shipped, when the Notation tints the part of the score covered by a node
+        /// clicked in the Navigator's tree: the Settings window's box "Highlight clicked tree
+        /// node" (D515 fifth amendment).
+        /// </summary>
+        public bool HighlightClickedTreeNode { get; set; } = true;
+
+        /// <summary>
         /// How the Notation moves on during playback (D564, ISS-231), chosen in the Advance
         /// list of the Notation's control lane: <see cref="Settings.NotationAdvance.PageTurn"/>
         /// (D299: a still page, then the next page) or <see cref="Settings.NotationAdvance.Zip"/>

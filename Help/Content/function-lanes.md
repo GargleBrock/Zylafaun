@@ -147,11 +147,21 @@ Every note is struck at its own velocity; the ceiling has no part here. The shap
 
 ### Choosing which voices are shown, and soloing a voice
 
-The bottom bar of the lane carries a **∀ / ⊂** button and one **circle button per voice**, each in that voice's colour. Which of the two states that button shows decides what a plain click on a circle does.
+The bottom bar of the lane carries a button that reads **S** (solo) or **A** (aftertouch) and, to its right, one **circle button per voice**, each in that voice's colour. Click the letter to change it.
 
-- **∀** — every voice is drawn, and a plain click on a circle **solos** that voice. Clicking the ∀ / ⊂ button changes it to **⊂**.
-- **⊂** — only the voices you pick are drawn, and none are picked at first, so the plot starts empty. Click a circle to add its voice, click it again to take it away. A voice on show is a full-size disc filled solid with its colour; a voice not shown is a slightly smaller grey disc inside a thin ring of that same colour.
-- **The ⊂ picks are also the piano roll's destination channels.** A drag of selected events in the roll above writes them to the voices picked here instead of leaving them on the voices they came from — moved by a plain drag, copied by a Ctrl-held drag. In **∀** no destinations are named and a drag stays where it was. The whole gesture is set out under *Copying and moving between channels* in [The Piano Roll](piano-roll.md).
+- **S** — every voice's diamonds are drawn, and a click on a circle **solos** that voice (see *Solo* below).
+- **A** — the voices whose circles are lit are drawn, with their aftertouch, and only here can aftertouch be shaped.
+
+To shape the aftertouch of one voice or several:
+
+1. With the button on **S**, click the circle of each voice you want.
+2. Click **S**. It becomes **A**, the same voices stay soloed, and their aftertouch is drawn.
+3. Shape it with the cyan circles.
+4. Click **A** to go back to **S**. The voices are still soloed; click their circles to hear every voice again.
+
+To shape aftertouch while every voice sounds, change to **A** with no voice soloed, then click the circles of the voices you want drawn. None is drawn at first.
+
+- **The voices picked in A with no voice soloed are also the piano roll's destination channels.** A drag of selected events in the roll above writes them to the voices picked here instead of leaving them on the voices they came from — moved by a plain drag, copied by a Ctrl-held drag. In **S**, and in **A** while voices are soloed, a drag stays on its own voices. The whole gesture is set out under *Copying and moving between channels* in [The Piano Roll](piano-roll.md).
 - **Shift+click a circle whose voice is shown** to open that voice's vertical velocity slider, centred above the circle buttons and marked ↕ at its top. It looks like the range-scale slider: a dark plate, a black rail lit teal below the magenta pointer. Moving it — by pressing anywhere on the rail and dragging, or with the mouse wheel while the pointer is over it — raises or lowers **every note of that voice by the same amount**, measured from where they stood when it opened, so the voice's shape never changes: the pointer stops when the loudest note reaches 127 or the softest reaches 0. The rail runs from velocity 0 at the bottom to 127 at the top. Each slider wears a 2-pixel border in its voice's colour.
 - **Shift+click on the lane's dark area**, away from any diamond, does the same for the voice whose diamond is nearest the pointer; **Alt+click anywhere on the dark area** opens that voice's range-scale slider (below). A Shift+press on a diamond still drags it.
 - **Shift+click further circles to add their sliders.** The open sliders stand side by side in channel order, each separated from its neighbour by a 2-pixel black line, in one row that keeps itself centred above the shift-clicked circles — adding a voice whose circle lies between two already-open ones eases the standing sliders apart and its slider pops into the gap. Shift+click a circle whose slider is already up to take that slider back down.
@@ -161,13 +171,13 @@ The bottom bar of the lane carries a **∀ / ⊂** button and one **circle butto
 
 ### Solo
 
-While the bar shows **∀**, a plain click on a voice's circle solos that voice. The soloed voice is the only one that **sounds** when you play, and in the **piano roll above** its notes stay at full strength while every other voice's notes are drawn **semi-transparent**, so the soloed voice is the prominent one there. While a solo runs, a selection box dragged in the piano roll selects events of the soloed voices only.
+While the button reads **S**, a plain click on a voice's circle solos that voice. The soloed voice is the only one that **sounds** when you play, and in the **piano roll above** its notes stay at full strength while every other voice's notes are drawn **semi-transparent**, so the soloed voice is the prominent one there. While a solo runs, a selection box dragged in the piano roll selects events of the soloed voices only.
 
 - **The velocity lane's own marks do not change.** Diamonds, aftertouch lines, cyan circles and end-of-sound squares hold their values and their appearance whether a solo is running or not — soloing and muting do not reach them.
-- **Nothing is removed and nothing is edited.** A faint voice's notes are still drawn in the roll and can still be clicked, dragged and edited. This is what tells solo apart from **⊂**, which removes voices from the velocity plot altogether.
-- The circle buttons say who is sounding: a soloed voice's circle is a full-size disc in its own colour, and a silenced voice's circle turns **black inside a thin ring of its colour**. Black therefore means silenced by a solo; grey means not drawn in the ⊂ state.
+- **Nothing is removed and nothing is edited.** A faint voice's notes are still drawn in the roll and can still be clicked, dragged and edited. In **A**, the velocity plot draws the soloed voices only.
+- The circle buttons say who is sounding: a soloed voice's circle is a full-size disc in its own colour, and a silenced voice's circle turns **black inside a thin ring of its colour**. Black therefore means silenced by a solo; grey, in **A**, means not drawn, though it sounds.
 - **A solo can be any number of voices.** With one voice soloed, clicking another voice's circle adds it, so the two sound together and both stand at full strength in the roll. Clicking a soloed voice's circle takes it back out.
 - **Taking the last soloed voice out ends the solo**: every voice returns to full strength and every voice sounds again.
-- Clicking the **∀ / ⊂** button in either direction also ends a running solo.
+- **A solo stays when the button is changed from S to A or back.** In **A**, while voices are soloed, a click on a circle adds its voice to the solo or takes it out, as in **S**.
 
 For the notes these functions govern, see [The Piano Roll and its Note Lanes](piano-roll.md).

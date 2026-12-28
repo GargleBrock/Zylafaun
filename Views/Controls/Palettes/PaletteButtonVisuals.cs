@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Zylafaun.Models;
 using Zylafaun.Models.Resources.Rhythms;
 using Zylafaun.Models.Sketch;
 using Zylafaun.Services.Colors;
 using Zylafaun.Services;
+using Zylafaun.Views.Help;
 
 namespace Zylafaun.Views.Controls.Palettes
 {
@@ -129,9 +132,8 @@ namespace Zylafaun.Views.Controls.Palettes
 
                     var button = OutlinedAndScaled(stack, context.ButtonHeight, SememeOutline(attribute.PrimarySymbol));
 
-                    Help.HelpCard.SetTitle(button, attribute.DisplayName);
-                    Help.HelpCard.SetText(button,
-                        $"The rhythmic cell {cell.Name}: event lengths {cell.DescribeLengths()}.");
+                    HelpPageCardWords.GiveCard(button, attribute.DisplayName, CardPage, "RhythmicCell",
+                        ("cell", cell.Name), ("lengths", cell.DescribeLengths()));
                     return button;
                 });
         }
@@ -169,10 +171,11 @@ namespace Zylafaun.Views.Controls.Palettes
                             Window.GetWindow((System.Windows.DependencyObject)sender!), current);
                     };
 
-                    Help.HelpCard.SetTitle(button, attribute.DisplayName);
-                    Help.HelpCard.SetText(button,
-                        $"The rhythm {rhythm.ResourceNameId}: {rhythm.Signature.Numerator}/{rhythm.Signature.Denominator}, " +
-                        $"{rhythm.BarCount} bar{(rhythm.BarCount == 1 ? "" : "s")}, {rhythm.Onsets.Length} attacks.");
+                    HelpPageCardWords.GiveCard(button, attribute.DisplayName, CardPage, "Rhythm",
+                        ("rhythm", rhythm.ResourceNameId),
+                        ("time signature", $"{rhythm.Signature.Numerator}/{rhythm.Signature.Denominator}"),
+                        ("bars", $"{rhythm.BarCount} bar{(rhythm.BarCount == 1 ? "" : "s")}"),
+                        ("attacks", $"{rhythm.Onsets.Length}"));
                     return button;
                 });
         }
@@ -213,10 +216,30 @@ namespace Zylafaun.Views.Controls.Palettes
                         Child = label,
                     };
 
-                    Help.HelpCard.SetTitle(plate, attribute.DisplayName);
-                    Help.HelpCard.SetText(plate, attribute.Description);
+                    HelpCard.SetTitle(plate, attribute.DisplayName);
+                    HelpCard.SetParts(plate, () => AttributeCard(attribute));
                     return plate;
                 });
+        }
+
+        /// <summary>The page the cards of a palette's buttons are written in.</summary>
+        private const string CardPage = "palette-button-cards.md";
+
+        /// <summary>The card of any other attribute: its description (<see cref="ZyAttribute.Description"/>),
+        /// line by line, the words before each value written in the page.</summary>
+        private static IReadOnlyList<HelpCardPart> AttributeCard(ZyAttribute attribute)
+        {
+            var lines = new List<HelpCardPart>
+            {
+                HelpCardPart.Made(attribute.DisplayName),
+                HelpPageCardWords.Part(CardPage, "TimeShape").With(("time shape", attribute.TimeShapeText)),
+            };
+            if (attribute.PrimarySymbol != ZySymbol.Undefined)
+                lines.Add(HelpPageCardWords.Part(CardPage, "Symbol").With(("symbol", attribute.PrimarySymbol.ToString())));
+            if (attribute.CarriesValue)
+                lines.Add(HelpPageCardWords.Part(CardPage, "Value").With(("value", attribute.ValueText)));
+            lines.AddRange(attribute.Atoms.Select(a => HelpCardPart.Made(a.DisplayText)));
+            return lines.Select(l => l.OnTheNextLine()).ToList();
         }
 
         /// <summary>

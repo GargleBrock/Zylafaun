@@ -24,6 +24,7 @@ namespace Zylafaun.Tests;
 ///   QUAVER_RUNS_OUT    the folder of the set
 ///   QUAVER_RUNS_SET    value=number;value=number, of the technique's settings (a shape: its name=number)
 ///   QUAVER_RUNS_SHAPES a file of shapes, name, tab, weight, in place of the shipped ones
+///   QUAVER_RUNS_PACES  "kept": the sections halved as they were when the piece was composed, no pace chosen anew
 ///   QUAVER_RUNS_SEED   a number added to each piece's seed: the same pieces with their runs drawn again
 /// The closing passage sung again and the extension after the last cadence are not in these pieces.
 /// </summary>
@@ -56,7 +57,7 @@ public class QuaverRunsProbe
         var s = (ByLengthPitchTogetherWritingSettings)his;
         if (Environment.GetEnvironmentVariable("QUAVER_RUNS_SHAPES") is { Length: > 0 } file)
             s = s with { QuaverRunShapeWeights = File.ReadAllLines(file).Where(l => l.Contains('\t')).ToDictionary(l => l.Split('\t')[0], l => double.Parse(l.Split('\t')[1], CultureInfo.InvariantCulture)) };
-        var shares = new QuaverShares(s.QuickSectionShare, s.OneQuaverShare, s.TwoQuaversShare, s.FourQuaversShare, s.RepeatedQuaverShare, s.DissonantQuaverShare);
+        var shares = new QuaverShares(s.OneQuaverShare, s.TwoQuaversShare, s.FourQuaversShare, s.RepeatedQuaverShare, s.DissonantQuaverShare);
         var runShares = new QuaverRunShares(s.QuaverRunsPerHundredCrotchets, s.AnsweredRunShare, s.RunAnswersTogetherShare,
             s.RunAnswerCountWeights, s.RunAnswerDelayWeights, s.QuaverRunShapeWeights, s.BackAndForthBesideRunWeight);
         long semibreve = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE; double crotchet = semibreve / 4.0;
@@ -73,27 +74,51 @@ public class QuaverRunsProbe
             var also = kept.Also.Select(v => (IReadOnlyList<VoiceEvent>)v.Select(Of).ToList()).ToList();
             var sections = kept.Sections.Select(p => (Start: p[0], End: p[1])).ToList();
             var halved = kept.Halved.Select(p => (Start: p[0], End: p[1])).ToList();
+            // QUAVER_RUNS_PACES=kept: the sections halved when the piece was composed, and quavers in all the others.
+            List<(long Start, long End)> quick = sections.Where(p => !halved.Any(h => p.Start >= h.Start && p.Start < h.End)).ToList(), quickHalved = halved;
+            string told2 = "";
+            var stops = new List<SoundingPart>();
+            var fullStops = FullStopLengths.Find(voices, sections, semibreve).ToList();
+            List<SoundingPart> StopsWith(IReadOnlyList<(long Start, long End)> at) => FullStopLengths.Choose(voices, fullStops, at, s.FullStopLengthWeights, s.RestAfterFullStopWeights, kept.Seed, semibreve);
+            if (Environment.GetEnvironmentVariable("QUAVER_RUNS_PACES") != "kept")
+            {
+                double Of3(int pace) => s.SectionPaceWeights[SectionPaces.Names[pace]];
+                var paces = SectionPaces.Choose(voices, sections, kept.Mode, new SectionPaceShares(Of3(0), Of3(1), Of3(2), s.PaceChangeShare, s.PieceBeginsSlowShare, s.SlowMeasuresAtTheEnd),
+                    kept.Seed, semibreve, sections.Max(p => p.End), mayBeHalved: true, fullStops: StopsWith(Array.Empty<(long, long)>()));
+                halved = paces.Where(p => p.Halved is not null).Select(p => p.Halved!.Value).ToList();
+                quick = paces.Where(p => p.Pace == SectionPace.WithQuavers && p.Halved is null).Select(p => (p.Start, p.End)).ToList();
+                quickHalved = paces.Where(p => p.Pace == SectionPace.WithQuavers && p.Halved is not null).Select(p => p.Halved!.Value).ToList();
+                (voices, int joined) = PassingNotesJoined.Write(voices, also, paces.Where(p => p.Pace == SectionPace.InCrotchets && p.Halved is not null).Select(p => p.Halved!.Value).ToList(), semibreve);
+                stops = StopsWith(halved);
+                told2 = " | paces " + string.Concat(paces.Select(p => "SCQ"[(int)p.Pace])) + $", joined {joined}";
+            }
+            List<SoundingPart> Sounding() => SoundingTime.AtHalf(halved).Concat(stops).OrderBy(p => p.Start).ToList();
             List<AlteredTriad> altered = new();
-            var chromatic = new ChromaticShares(s.ChromaticSuccessionsPerHundredCrotchets, s.ChromaticSuccessionWeights);
-            if (chromatic.Any) (voices, altered) = ChromaticTriadWriting.Write(voices, also, kept.Mode, chromatic, kept.Seed, semibreve, halved) is var (c, a) ? (c, a) : default;
+            var chromatic = new ChromaticShares(s.ChromaticSuccessionsPerHundredCrotchets, s.ChromaticSuccessionWeights,
+                s.AlteredTriadWeights, s.FirstTriadLengthWeights, s.SecondTriadLengthWeights, s.ChromaticWritingByPaceWeights,
+                s.HalfStepSlidesPerHundredCrotchets, s.HalfStepSlideWeights);
+            if (chromatic.Any) (voices, altered) = ChromaticTriadWriting.Write(voices, also, kept.Mode, chromatic, kept.Seed, semibreve, Sounding()) is var (c, a) ? (c, a) : default;
             List<WrittenRun>? runs = null;
-            if (runShares.Any)
+            if (runShares.Any && quick.Count + quickHalved.Count > 0)
                 (voices, runs) = QuaverRunWriting.Write(voices, also, kept.Mode, runShares, kept.Seed,
-                    QuaverRunWriting.Stretches(sections, halved, shares.QuickSections, kept.Seed, semibreve),
-                    HalvedSections.Mapped(voices.SelectMany(v => v).Max(e => e.StartChronons + e.LengthChronons), halved) / crotchet);
-            var (made, tally) = QuaverWriting.Write(voices, also, kept.Mode, shares, kept.Seed, semibreve, sections, halved, s.SemiquaverShare, runs);
+                    QuaverRunWriting.Stretches(quickHalved, quick, semibreve),
+                    SoundingTime.Mapped(voices.SelectMany(v => v).Max(e => e.StartChronons + e.LengthChronons), Sounding()) / crotchet);
+            var (made, tally) = QuaverWriting.WriteAsItSounds(voices, also, kept.Mode, shares, kept.Seed, semibreve, sections, quickHalved, s.SemiquaverShare, runs, quick);
+            if (stops.Count > 0) { voices = made; stops = StopsWith(halved); }
+            var sounding = Sounding();
+            if (FullStopLengths.LastChord(made, sounding, s.FullStopLengthWeights, kept.Seed, semibreve) is { } lastChord) sounding.Add(lastChord);
             var text = new StringBuilder();
             for (int v = 0; v < made.Count; v++)
-                foreach (var e in HalvedSections.Mapped(made[v], halved))
+                foreach (var e in SoundingTime.Mapped(made[v], sounding))
                     text.AppendLine(string.Create(CultureInfo.InvariantCulture, $"voice {v + 1}|{e.StartChronons / crotchet:0.######}|{e.LengthChronons / crotchet:0.######}|{e.Pitch}"));
             string name = Path.GetFileNameWithoutExtension(files[i]); int cut = name.IndexOf(" seed ", StringComparison.Ordinal);
             string folder = Path.Combine(to, name[..cut]);
             Directory.CreateDirectory(folder);
             File.WriteAllText(Path.Combine(folder, name[(cut + 1)..] + ".txt"), text.ToString());
             var passings = (runs ?? new()).GroupBy(r => r.Passing).ToList();
-            written[i] = string.Join("\n", (runs ?? new()).Select(r => $"{name}\t{r.Passing}\t{r.Voice + 1}\t{HalvedSections.Mapped(r.Start, halved) / crotchet:0.##}\t{r.Shape.Name}"));
+            written[i] = string.Join("\n", (runs ?? new()).Select(r => $"{name}\t{r.Passing}\t{r.Voice + 1}\t{SoundingTime.Mapped(r.Start, sounding) / crotchet:0.##}\t{r.Shape.Name}"));
             told[i] = $"{name}: {clock.Elapsed.TotalSeconds:0.0} s | triads altered {altered.Count}, notes {altered.Sum(a => a.NotesAltered)} | runs {runs?.Count ?? 0}, in answered shapes {passings.Where(p => p.Count() > 1).Sum(p => p.Count())} | "
-                + $"groups: {tally.One} single, {tally.Two} of two, {tally.Four} of four, {tally.Repeated} repeated";
+                + $"groups: {tally.One} single, {tally.Two} of two, {tally.Four} of four, {tally.Repeated} repeated" + told2;
         });
         File.WriteAllLines(Path.Combine(to, "report.txt"), told);
         File.WriteAllLines(Path.Combine(to, "runs written.tsv"), written.Where(w => w.Length > 0));

@@ -337,7 +337,10 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             FillLeapIntervalName(plan.Cadence.FillLeapLimitInterval);
         PlanImitationCheck.IsChecked = plan.Imitation.PlanImitation;
         PreImitationCheck.IsChecked = plan.Imitation.PreImitation;
-        SoggettoToneCountList.ItemsSource = System.Linq.Enumerable.Range(2, 5);
+        SoggettoToneCountList.ItemsSource = System.Linq.Enumerable.Range(
+            Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.FewestSoggettoTones,
+            Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.MostSoggettoTones
+                - Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.FewestSoggettoTones + 1);
         SoggettoToneCountList.SelectedItem = plan.Imitation.SoggettoToneCount;
         MinPhraseList.ItemsSource = System.Linq.Enumerable.Range(4, 13);
         MinPhraseList.SelectedItem = plan.Imitation.MinPhraseGivenNotes;
@@ -829,9 +832,21 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
 
     /// <summary>Ruling C155 first amendment: the Style Library button under the
     /// style wheel opens the library's window on the style the Style box shows (ninth
-    /// amendment: Palestrina, where it was picked in Late Renaissance polyphony's list).</summary>
+    /// amendment: Palestrina, where it was picked in Late Renaissance polyphony's list); of a
+    /// style that has values for the number of voices the texture timeline sets, on those
+    /// (ruling C209 first amendment).</summary>
     private void StyleLibraryButton_Click(object sender, RoutedEventArgs e) =>
-        StyleLibraryWindow.ShowFor(StyleShown ?? StyleLabel);
+        StyleLibraryWindow.ShowFor(StyleReadForTheVoicesSet());
+
+    /// <summary>The style whose values a piece composed with the settings shown here reads: the
+    /// style of the Style box, by the number of voices the texture timeline sets.</summary>
+    internal string? StyleReadForTheVoicesSet()
+    {
+        string? style = StyleShown ?? StyleLabel;
+        int voices = (CounterpointStyleAgentDefinition.CreateNew("", TexturePanel.GetTextureSection())
+            with { StyleLabel = style, StyleYear = (int)Math.Round(StyleTimeline.CurrentYear), UsesStylePresets = true }).NumberOfVoices;
+        return Services.Styles.StyleLibrary.Current.NameForVoices(style, voices);
+    }
 
     /// <summary>
     /// Ruling C155: a value of the style picked here was changed in the style
@@ -1713,7 +1728,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             // melody itself and changes none of its notes, so a melody holding notes shorter
             // than a quaver is handed over as it stands and this question is not put.
             bool scoutedByTheAgent = shortNotes > 0
-                && (agent.PlanSettings ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault)
+                && (agent.PlanInForce ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault)
                     .WritingTechnique == Zylafaun.Services.Generators.Counterpoint.WritingTechnique.ByLengthPitchTogether;
             if (shortNotes > 0 && !scoutedByTheAgent)
             {
@@ -1993,7 +2008,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         // as the source of soggetti, as an alternative"): a melody asset named in the Cantus
         // firmus row, with the Soggetto source not Cantus firmus, is the source of the
         // soggetti; then no channel of the span is the melody and none is asked for.
-        bool sourceIsCantusFirmus = (agent.PlanSettings
+        bool sourceIsCantusFirmus = (agent.PlanInForce
                 ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
             == Zylafaun.Services.Generators.Counterpoint.SoggettoSourceApproach.CantusFirmus;
         if (sourceIsCantusFirmus) soggettoAsset = null;     // ignored under Cantus firmus (C126 second amendment)
@@ -2001,7 +2016,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         // melody standing in the span is the given melody and sounds; a melody asset named
         // in the Cantus firmus row is not read, so with several staves holding notes the
         // melody is asked for as under Cantus firmus.
-        bool byLengthPitchTogether = (agent.PlanSettings
+        bool byLengthPitchTogether = (agent.PlanInForce
                 ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).WritingTechnique
             == Zylafaun.Services.Generators.Counterpoint.WritingTechnique.ByLengthPitchTogether;
         if (byLengthPitchTogether) soggettoAsset = null;
@@ -2362,10 +2377,10 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         // his changes to its tones on the working piece are read there too. They are taken
         // into the request's own melody (the plan and the soggetti are cut from it again), not
         // sent as given-tone changes, which number the notes as the first technique reads them.
-        bool byLengthPitchTogether = (agent.PlanSettings ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).WritingTechnique
+        bool byLengthPitchTogether = (agent.PlanInForce ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).WritingTechnique
             == Zylafaun.Services.Generators.Counterpoint.WritingTechnique.ByLengthPitchTogether;
         bool cantusGiven = byLengthPitchTogether
-            || (agent.PlanSettings ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
+            || (agent.PlanInForce ?? Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
                 == Zylafaun.Services.Generators.Counterpoint.SoggettoSourceApproach.CantusFirmus;
         void TakeMelodyChange(Zylafaun.Services.Generators.Counterpoint.CantusToneSuggestion change)
         {
@@ -2681,7 +2696,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                 var planBeforeAudit = Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Current;
                 result = await System.Threading.Tasks.Task.Run(() =>
                     CounterpointAgentDeployment.Deploy(board, request));
-                if (ByLengthPitchTogetherWriting.IsAskedFor(request))
+                if (ByLengthPitchTogetherWriting.IsAskedFor(request) || agent.OrganumInForce is not null)
                     Zylafaun.Services.Generators.Counterpoint.CounterpointPlanSettings.Current = planBeforeAudit;
             }
             // C12 fourth amendment: the time of the removed short notes he chose to fill

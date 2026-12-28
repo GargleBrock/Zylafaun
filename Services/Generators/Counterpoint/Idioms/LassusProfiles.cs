@@ -149,7 +149,6 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 SixVoices: new[] { 48, 9, 17, 5, 16, 3, 3, 7, 3, 2, 3, 2, 1, 1, 1, 0, 0, 0, 0, 1, 2, 0, 0, 0 }),
             // How the statements are planned and kept (C203). 41% of his four-voice phrases begin in
             // imitation; the program's before, without the paired opening, 4 to 5 in 100, now 39.
-            SoggettoNotes = 5,
             SoggettoNotesKeptClear = true,
             // His rate of imitation is reached without it (C203 first amendment).
             StatementsMovedToAnotherPitch = false,

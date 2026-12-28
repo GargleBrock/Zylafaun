@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows.Media;
+using Zylafaun.Views.Help;
 
 namespace Zylafaun.Views.Controls.UniversalTimeline;
 
@@ -21,8 +22,8 @@ public sealed class TimelineUnit : INotifyPropertyChanged
     /// <summary>Consumer-owned payload identifying what the unit means.</summary>
     public object? Payload { get; init; }
 
-    /// <summary>What the unit is, for its help card; null = the name alone, as a tooltip.</summary>
-    public string? Help { get; init; }
+    /// <summary>What makes the parts of the unit's help card, which says what the unit is; null = the name alone, as a tooltip.</summary>
+    public Func<IReadOnlyList<HelpCardPart>>? HelpParts { get; init; }
 
     private double _weight = 1.0;
 
@@ -44,7 +45,7 @@ public sealed class TimelineUnit : INotifyPropertyChanged
         Label = Label,
         Image = Image,
         Payload = Payload,
-        Help = Help,
+        HelpParts = HelpParts,
         Weight = _weight,
     };
 

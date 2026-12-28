@@ -118,7 +118,7 @@ namespace Zylafaun.Views
 
             _suppressBarCountRebuild = true;
             for (int i = 1; i <= MaxBars; i++)
-                BarCountCombo.Items.Add(new ComboBoxItem { Content = i.ToString() });
+                BarCountCombo.Items.Add(i.ToString());
             BarCountCombo.SelectedIndex = 0;
             _suppressBarCountRebuild = false;
 
@@ -1035,60 +1035,53 @@ namespace Zylafaun.Views
         /// <summary>One field of a step row: control name, on-screen label, kind, starting text, tooltip.</summary>
         private sealed record PipelineField(string Name, string Label, string Kind, string Initial, string Tip);
 
+        /// <summary>The page the cards of the steps and of the cells are written in.</summary>
+        private const string CardPage = "rhythm-studio-cards.md";
+
         /// <summary>
         /// One operation as the editor offers it. The KEYS mirror the closed table in
-        /// RhythmTransforms.cs; the editor is a view of that table, never a wider one.
+        /// RhythmTransforms.cs; the editor is a view of that table, never a wider one. What a
+        /// step does stands under "Step/" and its key in <see cref="CardPage"/>.
         /// </summary>
-        private sealed record PipelineOp(string Key, string Display, string Tip, PipelineField[] Fields);
+        private sealed record PipelineOp(string Key, string Display, PipelineField[] Fields);
 
         private static readonly PipelineField[] NoFields = Array.Empty<PipelineField>();
 
         private static readonly PipelineOp[] PipelineOps =
         {
             new("rotate", "Rotate",
-                "Acts on the rhythm arriving from the step above. Moves every event left by the offset, the ones pushed off the front rejoining at the back; a negative offset moves them right. Durations and accents travel together.",
                 new[] { new PipelineField("offset", "offset", "int", "1", "Events to move by; negative moves the other way.") }),
             new("displace", "Displace",
-                "Moves the whole arriving rhythm this many grid positions LATER against the meter, silence opening before its first attack — the events themselves are unchanged. A negative offset moves it back toward the grid start, and fails if it would pass it. Rotate, above, is different: it reorders the events and opens no silence.",
                 new[] { new PipelineField("offset", "offset", "int", "1", "Grid positions to move by; negative moves earlier.") }),
             new("retrograde", "Retrograde",
-                "Reverses the event order of the rhythm arriving from the step above. With the box checked each accent reverses with its event; unchecked, the durations reverse but each position keeps the accent it had.",
                 new[] { new PipelineField("reverse", "accents move too", "bool", "1", "Checked: accents reverse with their events.") }),
             new("mirror", "Mirror",
-                "Appends the arriving rhythm's own retrograde to its end, so the result reads the same forward and backward — a rhythmic palindrome (a non-retrogradable rhythm). With the box checked the final event is stated again as the reflection begins; unchecked, the final event is the shared middle and sounds once. Accents mirror with their events.",
                 new[] { new PipelineField("repeatAxis", "repeat the middle", "bool", "0", "Checked: the final event sounds twice at the turn.") }),
             new("permute", "Permute by order",
-                "Reorders the events of the arriving rhythm by the order box: a comma-separated list naming, for each new position, which old event (counted from 0) lands there. The list must name every event exactly once, or the run fails.",
                 new[] { new PipelineField("order", "order", "list", "", "Comma-separated old indices, one per new position, from 0.") }),
             new("randomPermute", "Permute by seed",
-                "Reorders the arriving rhythm's events by the recipe's stored seed. The same seed always gives the same order, so a saved recipe regenerates exactly.",
                 NoFields),
             new("split", "Split an event",
-                "Replaces one event of the arriving rhythm — the one at 'event', counted from 0 — with the parts listed, which must each be at least 1 and sum exactly to that event's length, or the run fails. The first part keeps the event's accent; the added attacks are unaccented.",
                 new[]
                 {
                     new PipelineField("index", "event", "int", "0", "Which event to split, counted from 0."),
                     new PipelineField("parts", "parts", "list", "", "Comma-separated lengths summing to that event's length.")
                 }),
             new("syncopate", "Syncopate",
-                "Ties across the listed grid positions (comma-separated, counted from 0): at each one, the event starting exactly there is merged into the event before it, so the earlier attack is held through that beat and the on-beat attack disappears into its length. A listed position where nothing starts, or where the starting event is the first, is left alone; if no listed position ties anything, the run fails. Name the meter's strong positions to syncopate the beats.",
                 new[] { new PipelineField("positions", "beats at", "list", "", "Comma-separated grid positions to tie across, from 0.") }),
             new("merge", "Merge events",
-                "Replaces a run of adjacent events — 'count' of them, starting at 'from' (counted from 0) — with one event as long as all of them together. The run must lie inside the rhythm, or this fails. The first event's accent survives; the later attacks disappear into its length.",
                 new[]
                 {
                     new PipelineField("start", "from", "int", "0", "First event of the run, counted from 0."),
                     new PipelineField("count", "count", "int", "2", "How many events the run merges.")
                 }),
             new("scale", "Scale all",
-                "Multiplies every duration of the arriving rhythm by numerator over denominator — augmentation above 1, diminution below it. Every result must come out a whole count of grid steps, or the run fails; nothing is rounded.",
                 new[]
                 {
                     new PipelineField("num", "×", "int", "2", "Multiplies every duration."),
                     new PipelineField("den", "÷", "int", "1", "Divides after multiplying; results must stay whole.")
                 }),
             new("scaleSelected", "Scale selected",
-                "Scales only selected events of the arriving rhythm: those at the listed indices (counted from 0), every event whose duration equals the 'equals' box, or both. At least one selector must be filled, and every scaled duration must come out whole, or the run fails.",
                 new[]
                 {
                     new PipelineField("num", "×", "int", "2", "Multiplies every selected duration."),
@@ -1097,20 +1090,16 @@ namespace Zylafaun.Views
                     new PipelineField("equals", "equals", "optint", "", "Also scale every event of exactly this length.")
                 }),
             new("repeat", "Repeat",
-                "Concatenates this many copies of the arriving rhythm, end to end.",
                 new[] { new PipelineField("count", "copies", "int", "2", "How many copies, end to end.") }),
             new("repeatToDuration", "Repeat to length",
-                "Appends whole copies of the arriving rhythm until its total reaches at least this many grid steps. Add a Truncate step after it to cut the excess.",
                 new[] { new PipelineField("target", "steps", "int", "16", "Append copies until the total reaches this.") }),
             new("phase", "Phase copies",
-                "Concatenates this many statements of the arriving rhythm, each one shifted 'shift by' more grid positions than the last around its own cycle — a phase rhythm written out. Silence a shift opens before a copy's first attack is held through by the previous copy's final event. With a shift of 0 this is Repeat.",
                 new[]
                 {
                     new PipelineField("increment", "shift by", "int", "1", "Extra grid positions each copy is shifted."),
                     new PipelineField("copies", "copies", "int", "2", "How many statements, end to end.")
                 }),
             new("truncate", "Truncate",
-                "Cuts the arriving rhythm to at most 'events' events and at most 'steps' total grid steps; at least one must be filled. When an event would CROSS the step limit the policy box decides: blank or Fail fails the run, Shorten final event trims that event to land exactly on the limit, Allow overshoot keeps it whole.",
                 new[]
                 {
                     new PipelineField("maxEvents", "events", "optint", "", "Keep at most this many events."),
@@ -1118,23 +1107,18 @@ namespace Zylafaun.Views
                     new PipelineField("policy", "crossing", "policy", "", "What happens when an event crosses the step limit; blank fails.")
                 }),
             new("subsequence", "Keep a run",
-                "Keeps the run of 'count' events starting at 'from' (counted from 0) and drops the rest of the arriving rhythm. The run must lie inside the rhythm, or this fails.",
                 new[]
                 {
                     new PipelineField("start", "from", "int", "0", "First kept event, counted from 0."),
                     new PipelineField("count", "count", "int", "1", "How many events are kept.")
                 }),
             new("selectEvents", "Keep listed events",
-                "Keeps only the events of the arriving rhythm at the listed indices, counted from 0, in rising order — this selects, it does not reorder (Permute by order reorders). An index out of range or out of order fails the run.",
                 new[] { new PipelineField("indices", "keep", "list", "", "Comma-separated indices to keep, rising, from 0.") }),
             new("concatenate", "Append the seed",
-                "Appends the clocks' seed resultant — the untransformed interference pattern — to the end of the arriving rhythm. The source box names which clock set; this drawer has only set 0.",
                 new[] { new PipelineField("source", "source", "int", "0", "Which clock set's seed to append; here only 0.") }),
             new("setAccents", "Set accents",
-                "Writes the whole accent layer of the arriving rhythm from the list: one value per event, 0 meaning unaccented, in order — exactly as many values as the rhythm has events, or the run fails. Durations are untouched.",
                 new[] { new PipelineField("accents", "accents", "list", "", "Comma-separated accents, one per event; 0 is unaccented.") }),
             new("accentEvery", "Accent every Nth",
-                "Gives every Nth attack of the arriving rhythm the accent 'level', counting attacks (not grid steps) and starting from attack 'from'. Other attacks keep the accents they had; add Clear accents first for a clean layer.",
                 new[]
                 {
                     new PipelineField("period", "every", "int", "2", "Every Nth attack takes the accent."),
@@ -1142,7 +1126,6 @@ namespace Zylafaun.Views
                     new PipelineField("level", "level", "int", "1", "The accent value those attacks take.")
                 }),
             new("regroup", "Regroup accents",
-                "Gives the accent 'level' to every event whose attack FALLS ON a multiple of 'group' grid positions (offset by 'from'), counting positions where Accent every Nth counts attacks. This is the hemiola: six units regrouped 3+3 against a meter's 2+2+2, or 2+2+2 against 3+3, with the meter itself untouched. Other events keep the accents they had; add Clear accents first for a clean layer.",
                 new[]
                 {
                     new PipelineField("group", "group", "int", "3", "Grid positions per group; attacks on group boundaries take the accent."),
@@ -1150,10 +1133,8 @@ namespace Zylafaun.Views
                     new PipelineField("level", "level", "int", "2", "The accent value those attacks take.")
                 }),
             new("rotateAccents", "Rotate accents",
-                "Moves the accent layer of the arriving rhythm by the offset while the durations stay put — the same timing under a shifted stress pattern.",
                 new[] { new PipelineField("offset", "offset", "int", "1", "Events to move the accents by.") }),
             new("clearAccents", "Clear accents",
-                "Sets every accent of the arriving rhythm to 0, leaving the durations untouched.",
                 NoFields),
         };
 
@@ -1214,8 +1195,7 @@ namespace Zylafaun.Views
                 Margin = new Thickness(0, 2, 0, 0),
                 Child = grid
             };
-            Help.HelpCard.SetTitle(root, op.Display);
-            Help.HelpCard.SetText(root, op.Tip);
+            Help.HelpPageCardWords.GiveCard(root, op.Display, CardPage, "Step/" + op.Key);
 
             var row = new StepRow { OpKey = op.Key, Root = root, Header = header };
 
@@ -3497,13 +3477,8 @@ namespace Zylafaun.Views
                 Cursor = Cursors.Hand,
                 Child = stack
             };
-            Help.HelpCard.SetTitle(plate, cell.Name);
-            Help.HelpCard.SetText(plate,
-                $"The {cell.Name} cell: event lengths {cell.DescribeLengths()}. " +
-                "Clicking it appends a copy to the cell line in the panel below the palette; " +
-                "dragging it onto that line inserts the copy at a boundary between two plates or at either end — " +
-                "the boundary widens to make room when the drag comes near it, and a release anywhere else drops nothing. " +
-                "The palette entry itself never changes, and nothing on the cell line reaches back into it.");
+            Help.HelpPageCardWords.GiveCard(plate, cell.Name, CardPage, "PaletteCell",
+                ("cell", cell.Name), ("lengths", cell.DescribeLengths()));
 
             plate.MouseLeftButtonDown += (_, e) =>
             {
@@ -3680,22 +3655,8 @@ namespace Zylafaun.Views
                 // without this it stretches to the cell line's MinHeight.
                 VerticalAlignment = VerticalAlignment.Center
             };
-            Help.HelpCard.SetTitle(plate, placed.Cell.Name);
-            Help.HelpCard.SetText(plate,
-                $"The {placed.Cell.Name} cell placed on the cell line: event lengths {placed.Cell.DescribeLengths()}, " +
-                "drawn in the accent colors the meter gives the positions it stands on. " +
-                "The fraction drop list at its top-left corner, sitting on the plate's outline, says what one of this cell's length units is worth as a note value; it belongs to this plate only." +
-                "\n\nHold the mouse button on the plate and the pointer becomes the left-right arrow: the plate can then " +
-                "be dragged along the line to another position. Carry it to a boundary between two plates (or to either " +
-                "end of the line) — the boundary widens to accept it and the pointer shows the drop marker; releasing " +
-                "anywhere else drops nothing. Where it lands, its accents are recomputed and recolored, and the display " +
-                "lane at the top of the window shows the change. " +
-                "Click the plate to select it — its outline lights, and on the display lane at the top of the window " +
-                "the notes this cell put there light in their own accent colors, so it is plain which part of the line " +
-                "the cell is. The Delete key then removes this plate only; " +
-                "a cell placed twice keeps its other plate. Clicking a selected plate deselects it and takes that " +
-                "lighting away. While Play is running the sounding strikes hold the lane's lighting, and the " +
-                "selected cell's returns when the run ends.");
+            Help.HelpPageCardWords.GiveCard(plate, placed.Cell.Name, CardPage, "PlacedCell",
+                ("cell", placed.Cell.Name), ("lengths", placed.Cell.DescribeLengths()));
 
             plate.PreviewMouseLeftButtonDown += (_, e) =>
             {

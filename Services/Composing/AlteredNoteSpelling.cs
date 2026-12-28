@@ -32,6 +32,9 @@ namespace Zylafaun.Services.Composing
     /// A mode that holds B flat beside B holds that A sharp by its pitch, so its B flat is named by this rule
     /// too, and is a B flat in every other place. A note tied over a bar line has the name it was struck with,
     /// and one struck again in no triad the name it has in the nearest one along the row.</item>
+    /// <item>Ruling C204 seventeenth amendment (2026-12-27): the third of C sharp major, where the collection is the white
+    /// keys, is an E sharp, though its pitch is the F of the mode; in a collection with one flat the third of
+    /// F sharp major is an A sharp. And the third of F minor without its fifth is an A flat: F sounds with it, and no E.</item>
     /// </list>
     /// <para>Counted in Palestrina's 1,318 written scores (669,400 notes; 399,916 with no
     /// signature, 269,484 with one flat): C sharp, F sharp, G sharp, B flat and E flat are the
@@ -85,14 +88,19 @@ namespace Zylafaun.Services.Composing
                     if (note.AbsoluteStartTime < from || note.AbsoluteStartTime >= until) continue;
                     // In a mode that holds B flat beside B, the B flat is named here too.
                     bool inTheMode = mode.IsInMode(note.MidiNoteNum);
-                    if (note.IsSpellingManual || inTheMode && MajorSteps.Contains(Mod12(note.MidiNoteNum - tonic))) continue;
-                    bool blackKey = !MajorSteps.Contains(Mod12(note.MidiNoteNum));
+                    if (note.IsSpellingManual) continue;
                     // A note tied over a bar line is named by the note it is tied from.
                     int struck = i;
                     while (struck > 0 && (notes[struck].Tie & TieFlags.Left) == TieFlags.Left && Repeats(notes[struck - 1], notes[struck])) struck--;
+                    if (inTheMode && MajorSteps.Contains(Mod12(note.MidiNoteNum - tonic)))
+                    {
+                        if (IsARaisedThird(notes[struck]) && WriteAsTheLetterBelow(note)) count++;
+                        continue;
+                    }
+                    bool blackKey = !MajorSteps.Contains(Mod12(note.MidiNoteNum));
                     note.Accidental = !blackKey ? Accidental.Natural
                         : NameInItsTriad(notes, struck) is { } named ? named
-                        : inTheMode ? Accidental.Flat
+                        : inTheMode || Mod12(note.MidiNoteNum - tonic) == 8 && SoundsWith(notes[struck], -3) && !SoundsWith(notes[struck], -4) ? Accidental.Flat
                         : SoundsWith(notes[struck], -4) && !SoundsWith(notes[struck], 4) ? Accidental.Sharp
                         : AccidentalOf(note.MidiNoteNum, NextTone(notes, i), tonic);
                     NotePitchSpeller.SpellWhereItStands(note);
@@ -103,6 +111,23 @@ namespace Zylafaun.Services.Composing
 
             bool SoundsWith(ZyNote note, int above) => sounding.Any(o =>
                 o.Start <= note.AbsoluteStartTime && note.AbsoluteStartTime < o.End && Mod12(o.Pitch - note.MidiNoteNum - above) == 0);
+
+            // The E sharp of C sharp, E sharp, G sharp.
+            bool IsARaisedThird(ZyNote note)
+                => Mod12(note.MidiNoteNum - tonic) == 5 && SoundsWith(note, -4) && Enumerable.Range(0, 12).All(up => up is 0 or 3 or 8 || !SoundsWith(note, up));
+
+            // E sharp for F: the letter of the tone of the collection a semitone below, raised. The key would name the note F
+            // again wherever it is drawn or saved, so it is marked as a note whose letters stand until its pitch is changed.
+            static bool WriteAsTheLetterBelow(ZyNote note)
+            {
+                var bar = note.OwningBar ?? note.OwningChord?.OwningBar;
+                if (bar?.OwningMeasure is not { Composition: { } composition } measure) return false;
+                note.Accidental = Accidental.Sharp;
+                var (letter, octave, raised) = StaffLetterMap.Resolve(composition, bar.ChannelIndex, measure.StartTime).Place(note.MidiNoteNum - 1, Accidental.Natural);
+                note.Notated = note.Notated.WithPitch(letter, raised + 1, octave);
+                note.IsSpellingManual = true;
+                return true;
+            }
 
             // The name a note has in the complete triad it is struck in; where it is struck in none, the name
             // the same pitch has where the voice strikes it again after it, then before it. Null: in no triad.

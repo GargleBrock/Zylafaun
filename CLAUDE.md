@@ -165,6 +165,8 @@ to its thread" at the end of this section.
 | `E:\ZylaphonX\Branches\Zylafaun-byzantine` | `wip/byzantine-chant-studio` | the Byzantine chant generator and the Byzantine side of the monophony studio — `Services\Generators\ByzantineChant\`; its formula library is private and lives outside every tree, in `E:\ZylaphonX\Corpora\Byzantine` (since 2026-12-14) |
 | `E:\ZylaphonX\Branches\Zylafaun-lassus` | `wip/lassus` | the style of Orlando di Lassus for the counterpoint generator: his own values in the style library, and measuring his scores beside Palestrina's; the scores and measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial` (since 2026-12-22) |
 | `E:\ZylaphonX\Branches\Zylafaun-gesualdo` | `wip/gesualdo` | the style of Carlo Gesualdo for the counterpoint generator: his own values in the style library, and measuring his encoded scores; the scores, the studies and the measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial` (since 2026-12-24) |
+| `E:\ZylaphonX\Branches\Zylafaun-more-voices` | `wip/more-voices` | more than four staves and more than four voices: the names and clefs of the fifth staff and those after it, and the counterpoint generator in five and six voices (their ranges, values, cadences, and the measuring behind them); the plan stands outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial\reports\More than four voices` (since 2026-12-27) |
+| `E:\ZylaphonX\Branches\Zylafaun-organum` | `wip/organum` | the counterpoint generator's styles before late Renaissance polyphony, begun with early organum: their rules from the treatises, their values, and measuring the music; editions and measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial` (since 2026-12-27) |
 
 Since 2026-07-31 the main folder `E:\ZylaphonX\Zylafaun` is the TRUNK: checked out
 on `master`, it receives the periodic merges and hosts no thread. No session commits
@@ -417,8 +419,8 @@ argued with.
   content, the card is CONTEXT-SPECIFIC: the code that fills the surface also
   gives the card its parts with `HelpCard.SetParts` (the next rule) and an
   explicit `SuppressionKey`. The Annotations tab in
-  `EventPropertiesDialog.xaml`/`.xaml.cs` is the worked example of the card's
-  form; it still builds its words in the code and is to be converted. Before finishing any card, apply the test: every sentence either
+  `EventPropertiesDialog.xaml`/`.xaml.cs` is the worked example: its words stand in
+  `event-annotations-cards.md`, and `HelpCardPart.AsEntry` gives the form. Before finishing any card, apply the test: every sentence either
   tells the user what something on the surface means, or what she can do, or
   what will happen — a sentence doing none of those is deleted.
   **A card is short** (D291 first amendment, his notes of 2026-12-06 on the
@@ -458,18 +460,21 @@ argued with.
   be. That's something that needs to be checked every time a dialog is opened until we're
   sure everything is corrected on that front"). Editable means: the card shows its ✎
   button, and a saved edit is kept in a file of the project. A card authored in XAML is
-  editable. A card whose words stand in the code is not: either it has no ✎
-  (`IsGenerated`), or it has one and the edit is lost when the program closes
-  (`HelpCard.SetText` from code). Never write a new card that way. Put the words in a
-  page under `Help/Content`, each under a key, and give the control its parts:
-  `HelpCard.SetParts(control, () => parts)`, where `HelpCardPart.Written(words, save)` is
-  a part he can edit and `HelpCardPart.Made(words)` one the program makes from what the
-  window shows (a value in force, a count). The Style Library window is the worked example
-  (`StyleLibraryWindow.xaml.cs`, `StyleValueCardWords`, `style-library-values.md`).
-  **The files not yet converted are listed in `HelpCardsAreEditableTests`** (`NotYetEditable`).
-  A session that edits a window, dialog or control whose file is on that list converts its
-  cards and strikes the line in the same commit, and says in its report which windows
-  were done. The test fails when a file outside the list holds such a card.
+  editable. A card whose words stand in the code is not (`HelpCard.SetText` from code):
+  the edit could be kept nowhere. Never write a card that way. Put the words in a page
+  under `Help/Content` whose name ends in `-cards.md`, each under a key, and give the
+  control its card: `HelpPageCardWords.GiveCard(control, title, page, key)` for words under
+  one key, or `HelpCard.SetParts(control, () => parts)` for a card put together from
+  several, where `HelpCardPart.Written(words, save)` is a part he can edit and
+  `HelpCardPart.Made(words)` one the program makes from what the window shows. A value of
+  the window that stands in the words is written in braces, `{section}`, and given with
+  the card. The Style Library window and the motivic tone row window are the worked
+  examples (`StyleValueCardWords`, `motivic-tone-row-cards.md`). A card whose words change
+  with what the window shows takes an explicit `SuppressionKey`.
+  **Every card was converted by 2026-12-27** (D595 second amendment).
+  `HelpCardsAreEditableTests` fails when a file puts a card's words in the code, and
+  `HelpCardsMadeInTheCodeTests` when a card made there has no words or a page's entry is
+  used by none; a window that gets its first such card is added to that test.
 - **Drop-down bar help is required and must stay true.** Every `DropdownBar` shows a
   "?" at its right end (the button is part of the control and cannot be turned off)
   and MUST declare a `HelpTopic` naming a markdown file under `Help/Content` —

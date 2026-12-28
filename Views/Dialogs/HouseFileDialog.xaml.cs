@@ -198,19 +198,13 @@ public partial class HouseFileDialog : DialogLiteWindow
         bool open = Kind == HouseFileDialogKind.Open;
         string word = open ? "Open" : "Save";
         AcceptButton.Content = word;
-        Help.HelpCard.SetTitle(AcceptButton, word);
-        Help.HelpCard.SetText(AcceptButton, open
-            ? "Chooses the file named in the File name box, in the row above this button, in the folder named in the Folder box at the top, as the file to open, and closes this window.\n\n"
-              + "A name must be entered there and a file of that name must be in that folder, or a message says so and this window stays open.\n\n"
-              + "With the File name box empty and a folder highlighted in the list, the click shows that folder instead."
-            : "Chooses the name in the File name box, in the row above this button, in the folder named in the Folder box at the top, as the file to write, and closes this window. A name with no extension takes the extension of the kind chosen in the file type list.\n\n"
-              + "A name must be entered there, or a message says so and this window stays open.\n\n"
-              + "When a file of that name is already in that folder, a box asks first whether to replace it. Cancel there leaves that file as it is and this window open.");
-        Help.HelpCard.SetText(FileNameBox, (open
-            ? "The name of the file to open, in the folder named in the Folder box at the top."
-            : "The name of the file to write, in the folder named in the Folder box at the top.")
-            + " A click on a file in the list above puts that file's name here. A full path may be entered instead of a name.\n\n"
-            + $"The Enter key does nothing here: click {word}, at the bottom right.");
+        const string cardPage = "file-window-cards.md";
+        Help.HelpPageCardWords.GiveCard(AcceptButton, word, cardPage, word);
+        Help.HelpCard.SetParts(FileNameBox, () => new[]
+        {
+            Help.HelpPageCardWords.Part(cardPage, open ? "FileToOpen" : "FileToWrite"),
+            Help.HelpPageCardWords.Part(cardPage, "FileName").With(("button", word)).InTheSameParagraph(),
+        });
 
         string start = string.Empty;
         string name = FileName ?? string.Empty;

@@ -240,6 +240,10 @@ namespace Zylafaun.Models.Sketch
             : Atoms.Count > 0 ? Atoms[0].SymbolName
             : "(unnamed)";
 
+        /// <summary>How the attribute acts over time, in the words its description shows.</summary>
+        public string TimeShapeText =>
+            TimeShapeTarget == TimeShapeTarget.Atoms ? "on its atoms" : TimeShapeTarget == TimeShapeTarget.Both ? (TimeCurve != null ? "on its atoms, modulated by its own curve, drawn" : "on its atoms, modulated by its own curve, drawn when applied") : TimeCurve != null ? "Curve, drawn" : ShapeDefinedWhenApplied ? "Curve, drawn when applied" : TimeShape.ToString();
+
         /// <summary>
         /// Tooltip text: the attribute's name, its time shape, then one line per
         /// atom. This is where the atoms are readable without opening the attribute
@@ -249,7 +253,7 @@ namespace Zylafaun.Models.Sketch
             new[]
             {
                 DisplayName,
-                $"Time shape: {(TimeShapeTarget == TimeShapeTarget.Atoms ? "on its atoms" : TimeShapeTarget == TimeShapeTarget.Both ? (TimeCurve != null ? "on its atoms, modulated by its own curve, drawn" : "on its atoms, modulated by its own curve, drawn when applied") : TimeCurve != null ? "Curve, drawn" : ShapeDefinedWhenApplied ? "Curve, drawn when applied" : TimeShape.ToString())}",
+                $"Time shape: {TimeShapeText}",
             }.Concat(PrimarySymbol != ZySymbol.Undefined ? new[] { $"Symbol: {PrimarySymbol}" } : Array.Empty<string>())
              .Concat(CarriesValue ? new[] { $"Value: {ValueText}" } : Array.Empty<string>())
              .Concat(Atoms.Select(a => a.DisplayText)));

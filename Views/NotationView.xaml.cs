@@ -349,6 +349,7 @@ namespace Zylafaun.Views
 
             PlaybackPositionFeed.Instance.PositionChanged += OnPlaybackPosition;
             HookSpanLane();   // D566: the edit span drawn in the lanes whenever it changes
+            HookClickedTreeNodes();   // D515 fifth amendment
         }
 
         /// <summary>
@@ -415,6 +416,7 @@ namespace Zylafaun.Views
             ClearHotSpot();
             PlaybackPositionFeed.Instance.PositionChanged -= OnPlaybackPosition;
             UnhookSpanLane();   // D566
+            UnhookClickedTreeNodes();   // D515 fifth amendment
             EndZip(keepRoom: false);   // D564: lets go of the drawn-frame event a slide holds
             _pitchEdit?.Abandon();
             _pitchEdit = null;
@@ -669,6 +671,7 @@ namespace Zylafaun.Views
             PlaceCursor();
             NotationHost.Clear();
             NotationHost.Visibility = System.Windows.Visibility.Hidden;
+            DrawClickedTreeNodes();   // D515 fifth amendment: nothing to tint
             SetStatus(status);
         }
 
@@ -716,6 +719,7 @@ namespace Zylafaun.Views
             NotationGround.Background = brush;
             ZipCover.Fill = brush;   // D564: the zip's cover is the ground
             ShadeMeasureLanes();     // D566 fifth amendment: a shade off the ground
+            TintTreeNodesForGround();   // D515 fifth amendment
         }
 
         /// <summary>
@@ -794,6 +798,7 @@ namespace Zylafaun.Views
             SetStatus(_statusBase);
             RestoreReflowAnchor();
             DrawSpanLanes();   // D566; its bar numbers too (D566 first amendment)
+            DrawClickedTreeNodes();   // D515 fifth amendment; after the lanes, whose lines it uses
             PlaceCursor();
             FollowZip();   // D564: a new layout during zip playback, the view placed again
             PlaceHotSpot();

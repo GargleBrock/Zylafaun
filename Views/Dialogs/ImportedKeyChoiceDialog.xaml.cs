@@ -66,6 +66,9 @@ public partial class ImportedKeyChoiceDialog : DialogLiteWindow
     protected override void OnHelpRequested() =>
         Zylafaun.Views.Help.HelpService.Show("midi-import-keys", this);
 
+    /// <summary>The page the cards of the two MIDI import windows are written in.</summary>
+    internal const string CardPage = "midi-import-cards.md";
+
     private static readonly Brush TextBrush = new SolidColorBrush(Color.FromRgb(0xD4, 0xD4, 0xD4));
     private static readonly Brush CountBrush = new SolidColorBrush(Color.FromRgb(0xAA, 0xAA, 0xAA));
 
@@ -95,14 +98,10 @@ public partial class ImportedKeyChoiceDialog : DialogLiteWindow
             list.Items.Add(FileKeysEntry);
             list.Items.Add(TrackKeysEntry);
             list.SelectedIndex = choice.FileKeysApplied ? 0 : 1;
-            Help.HelpCard.SetTitle(list, $"Keys to use — {choice.VoiceName}");
-            Help.HelpCard.SetText(list,
-                $"Which keys the voice {choice.VoiceName} is given, as key-signature markers in its own channel, when the green check at the top right is clicked.\n\n" +
-                $"{FileKeysEntry}: the keys in the column The file's keys on this row. {TrackKeysEntry}: the keys in the column Its track's keys on this row.\n\n" +
-                $"The list starts at the import's choice: the keys more of this voice's notes fit ({(choice.FileKeysApplied ? FileKeysEntry : TrackKeysEntry)} here). " +
-                "The red X keeps the import's choice on every row. A key other than these two is set after the piece opens, by editing the voice's key-signature marker.");
-            Help.HelpCard.SetIsGenerated(list, true);
             Help.HelpCard.SetSuppressionKey(list, "ImportedKeyChoiceDialog.KeysToUse");
+            Help.HelpPageCardWords.GiveCard(list, $"Keys to use — {choice.VoiceName}", CardPage, "KeysToUse",
+                ("voice", choice.VoiceName), ("file keys", FileKeysEntry), ("track keys", TrackKeysEntry),
+                ("chosen", choice.FileKeysApplied ? FileKeysEntry : TrackKeysEntry));
             _lists.Add(list);
             Place(list, row, 5);
         }

@@ -1755,6 +1755,54 @@ what matters to ISSUES.md/memory and delete the row.
    "Phrase begins on its high point share", each with its card. Not reached: Lassus's Soprano leaves its highest note
    by leap at 31% of its strikes, he at 12%; the cause is not found. Remove this row at his word.
 
+0las16. **The jagged quick notes, and high points chosen again** (built 2026-12-27, branch wip/lassus, rulings
+   C204 fourteenth amendment and C207 second amendment; merged at the full merge of 2026-12-28; the
+   pieces open in any copy). To check: (1) LISTEN: five pieces in E:\ZylaphonX\ZyComps\Quick runs and high
+   points 2026-12-27, with Guide.txt beside them, which names the measures. 60 (Gesualdo) is his piece 58 with
+   the jagged run of measures 34 and 35 cured. 61 and 62 (Lassus), 63 and 64 (Gesualdo) are pairs: in the first
+   of each the planned high points were dropped where the search got stuck, in the second they were chosen
+   again. (2) In a copy built from this tree, generate a few pieces in Lassus's or Gesualdo's style: where the
+   search gets stuck (about one piece in five, or in four) the Inspector Log says "High points of ... chosen
+   again (1 of 3)". Not reached: more than half of the pieces that get stuck still end without planned high
+   points.
+   HIS VERDICT on 60, 2026-12-27: "they fit there well enough"; 61 to 64 wait. Remove this row at his word.
+
+0las17. **Slow and quick sections, and the chromatic writing, at the top of the Style Library** (built 2026-12-27,
+   branch wip/lassus, ruling C204 fifteenth amendment; merged at the full merge of 2026-12-28; the pieces open in any copy). To check: (1)
+   LISTEN: one piece in Gesualdo's style in four versions, checks 65 to 68, in E:\ZylaphonX\ZyComps\Slow and quick
+   sections 2026-12-27, with Guide.txt beside them, which names the measures: as set, no quavers, more quavers, sharp
+   triads only. (2) In a copy built from this tree, Style Library, Gesualdo in the list of styles: two bars stand at
+   the top, "Slow and quick sections" and "Chromatic writing". Open one, change a number, press Apply, compose. Not
+   reached: slow music under 24 measures in 100, or quavers in more than 63, while "Full stop at section end share"
+   is 0.8 (since the sixteenth amendment); pieces as unlike one another as his madrigals are. Remove this row at his word.
+
+0las18. **Gesualdo's style: tempo 90, shorter held chords and rests** (built 2026-12-27, branch wip/lassus, ruling
+   C204 sixteenth amendment; merged at the full merge of 2026-12-28; the pieces open in any copy). To check: (1) LISTEN: one piece in Gesualdo's
+   style twice, checks 69 and 70, in E:\ZylaphonX\ZyComps\Slower Gesualdo 2026-12-27, with Guide.txt beside them, which
+   names the measures: held chords of a semibreve, as he ordered; held chords of a minim, as Gesualdo mostly has them.
+   (2) In a copy built from this tree, Style Library, Gesualdo in the list of styles, the bar "Slow and quick
+   sections" at the top: "Tempo", "Full stop length weights" and "Rest after full stop weights". Set one, press
+   Apply, compose. Not reached: in 40 of 100 full stops the next section begins with a measure (Gesualdo 3 of 100).
+   Pieces 65 to 68 were made before this change. Remove this row at his word.
+0las19. **Gesualdo's style: half-step slides of two voices** (built 2026-12-27, branch wip/lassus, ruling C204 seventeenth
+   amendment; merged at the full merge of 2026-12-28; the pieces open in any copy). To check: (1) LISTEN, checks 71 to 73, in
+   E:\ZylaphonX\ZyComps\Half-step slides in Gesualdo 2026-12-27, with Guide.txt beside them: 71 as shipped, a slide into B major
+   in measure 49; 72 with the number three times as large, a slide into C sharp major in measure 15; 73 the same piece as 72
+   without slides sought. (2) In a copy built from this tree, Style Library, Gesualdo in the list of styles, the bar
+   "Chromatic writing" at the top: "Half step slides per hundred crotchets" and "Half step slide weights". Set one, press
+   Apply, compose. Not reached: C minor, F minor and B flat major are slid into less often than in Gesualdo (3 places each there).
+
+0mv1. **Pieces for five voices: names and ranges** (built 2026-12-27, branch wip/more-voices, ruling C209 stages 1 to 3;
+   the pieces open in any copy). To check: LISTEN: three pieces in E:\ZylaphonX\ZyComps\Five voices 2026-12-27, checks
+   1 to 3 of its Guide.txt: 1 is five voices with the new ranges, 2 the same seed before them, 3 four voices round a
+   melody. NOT YET FITTED, told in the guide: all five voices sound 12% of the time (Palestrina 36), neighbours stand
+   on one pitch 15% (he 6). Remove this row at his word.
+
+0mv2. **Palestrina's styles for five and for six voices** (built 2026-12-27, branch wip/more-voices, ruling C209
+   first amendment; needs a copy built from this tree). To check: menu Asset Creation, Counterpoint Agents, the bar
+   "Idiom/Style", the button Style Library under the style wheel. In the list at the left, under Palestrina, stand
+   "Palestrina, five voices" and "Palestrina, six voices". Remove this row at his word.
+
 0spd1. **The switch "Speeded-up code"** (built 2026-12-24, branch wip/lassus, ruling D600; needs a copy
    built from this tree). To check: (1) Inspector, the part "Program Speed" under "Annotations": click
    "Speeded-up code"; its words turn teal. (2) Save your work, close Zylafaun and start it again: the
@@ -1859,6 +1907,23 @@ what matters to ISSUES.md/memory and delete the row.
    LISTEN: checks 48 and 49, in `E:\ZylaphonX\ZyComps\Gesualdo, chord lengths as his 2026-12-26`, with
    `Guide.txt` beside them. They take the place of 45 and 46; 44 and 47 of row 0ges9 stand. Remove this
    row at his word.
+
+0ctp52. **One number says how many notes a soggetto has, and the user sets it** (built
+   2026-12-27, branch wip/counterpoint-agent-studio, ruling C208; his "make that one number, but
+   make it a parameter the user can set"). Three pieces of his agent "Friday the 13th, #1", D
+   Dorian, seed 5, in "E:\ZylaphonX\ZyComps\The soggetto's length 2026-12-27", with the same
+   steps in its Guide.txt. Navigator tab in the right-hand window: (276) the file with 4 notes:
+   double-click Section 7, its first four notes are blue; play measures 42 to 46, the Tenor sings
+   them; (277) 5 notes: Section 6, five blue notes; measures 42 to 47, Alto, Tenor and Bass sing
+   five; double-click Alto 6, its first five notes are blue; (278) 7 notes: Section 5, seven blue
+   notes; measures 34 to 38, the Soprano sings seven; which of the pieces he prefers; (279) menu
+   Asset Creation, Counterpoint Agents, the bar "Cadence & Imitation Plans": the list "Soggetto
+   tones" shows 5, offers 2 to 12, and shows 4 when "Friday the 13th, #1" is loaded; (280) the
+   file with 5 notes: Section 13's blue notes are C G D E D, but at measure 94 the voices sing
+   Section 11's soggetto: should the blue notes say so? (281) "opening begun by one voice
+   alone": measures 1 to 8, the first staff alone sings D C D F G in slow notes, the others enter
+   with notes of their own; is it a good opening? HIS TO ANSWER: whether his three saved agents,
+   which hold 4, are set to 5. Remove this row at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the
@@ -2456,6 +2521,13 @@ what matters to ISSUES.md/memory and delete the row.
    (6) Rest the pointer on the Name box: the card is two short paragraphs.
    Remove this row when he confirms.
 
+0ka. **Early organum by the rules of Musica enchiriadis** (built 2026-12-27, branch wip/organum;
+   ruling C210 and its first amendment). He heard 282 and 283: the major seconds were too long and
+   too many; they are gone since the first amendment. AUDITION: checks 286 to 290 in
+   `E:\ZylaphonX\ZyComps\Early organum 2026-12-27\Guide.txt`: 287 to 290 are the pieces 282 to 285
+   made again without held seconds; 286, at the fifth, did not change. The pieces open in
+   any copy. Remove this row when he confirms.
+
 0jz. **The first section's key is the whole composition's, and an agent is saved under its
    style's own name** (built 2026-12-26, branch wip/sketch; rulings D589 fourth amendment and
    D599 third amendment). His words: "a key set for the first section belongs to the whole
@@ -2759,6 +2831,26 @@ what matters to ISSUES.md/memory and delete the row.
    0nv18's piece. The piece made for it first was composed before the eighth amendment and
    no longer showed its close lines; its folder was deleted at his word, 2026-12-22. A
    piece composed before these builds says nothing of either. Remove this row at his word.
+
+0nv32. **The Annotations tab's help card can be edited, and a card too tall for the screen
+   scrolls** (D595 first amendment, 2026-12-27; his "Fix that"). On wip/navigator, not merged
+   when written. Audition, piano roll, on any generated piece of "E:\ZylaphonX\ZyComps": (29)
+   double-click a note near a cadence, click the Annotations tab, rest the pointer on the tab's
+   name — the card opens; it scrolls with the mouse wheel, and its pencil is at the lower
+   right; (30) click the pencil — a box stands under each entry's name; add a word to one and
+   click Save — the card shows it; (31) turn to another note with the same entry — the word is
+   there; (32) close the program, start it again — it is still there. Remove this row at his word.
+
+0nv33. **Every other help card can be edited too, and an edit is kept** (D595 second amendment,
+   2026-12-27; his "yes, repair all the remaining help cards in one pass"). On wip/navigator, not
+   merged when written. Audition: (33) menu Settings, Audio/MIDI: rest the pointer on the words
+   "MIDI in device", click the pencil, add a word, click Save, then rest the pointer on the list
+   beside those words: its card has the word too; (34) close that window and open it again: the
+   word is still there; (35) menu Tools, Harmonic Flow Analysis: rest the pointer on the button
+   "Prospect" under the plot: the card has its pencil, and a word added and saved stays; (36)
+   Rhythm Studio: the list beside "Bars" and the two lists beside "Accent" look like the other
+   lists and open at a click; (37) close the program, start it again: the words added are still
+   there. Remove this row at his word.
 
 0nv31. **The Contents of a voice's phrase say what its notes hold of the soggetto** (D508 sixteenth
    amendment, 2026-12-26; his "correct the phrases that still say 'enters' with the soggetto").
@@ -4798,6 +4890,18 @@ what matters to ISSUES.md/memory and delete the row.
    the attribute's symbol stand in the top lane (D531 sixth amendment); steps (6) and
    (7) stand, with the attribute's symbol box now the Sememe box.
 
+0gt41. **The part of the score a clicked tree node covers is tinted in the Notation**
+   (built 2026-12-27, branch wip/alphatab-integration; D515 fifth amendment; his order
+   "the expanse of score that is covered by that node should have a slight highlighting in
+   its background", and "have that highlighting feature be an option in settings"). HE
+   CONFIRMED CHECKS 80 TO 88 on 2026-12-27; with them: "I think it's too strong in both.
+   Dial it back just a bit, and I'll let you know how it is." The tint was lowered from 22
+   per cent of the highlight color to 16, which he passed on the black ground and found
+   still too strong on the light: the light ground has 10 now. What is left: (90) on the
+   light ground the tint has the right strength (any section clicked in the Navigator, on
+   `E:\ZylaphonX\ZyComps\Notation checks 2026-12-27\Aeolian seed 3, tree highlight.zycomp`).
+   Remove this row at his word.
+
 0gt21. **Aeolian and Ionian are drawn as the letters A and I, each with a small A or P**
    (built 2026-12-11, branch wip/alphatab-integration; ruling D408 eighth amendment; his
    order "yes, give them the letters A and I"). The key-signature window's third box is now
@@ -5748,23 +5852,16 @@ what matters to ISSUES.md/memory and delete the row.
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
 
-0pr108. **A click on the first note of a line in the Notation selects the note** (repaired
-   2026-12-26, branch wip/piano-roll, record under D408 eleventh amendment). AUDITION, piece
-   271 in the Notation, Size at 75%: (1) click the first note of the second line, top staff:
-   the note is selected and no mode name shows; (2) the same on the first notes of three or
-   four other lines; (3) hold the left button down on a mode's symbol: the mode's name shows
-   above the staff until the button is let go; (4) Size at about 50%, then (1) and (3) again.
-
-0pr107. **The choir's aftertouch settings and mod wheel positions hold for every piece** (built
-   2026-12-25, branch wip/piano-roll, D281 fifteenth and sixteenth amendments). AUDITION, with Kontakt open and the choir
-   loaded: (1) open any piece, draw a rising shape on a long note in the Velocity /
-   Aftertouch lane and press Play: the voice grows louder and its tone stays; (2) give two
-   notes of one voice velocities of 40 and 110: the second is louder, in the same tone; (3)
-   right-click a note, Channel Properties: Aftertouch message reads Expression without having
-   been set there; (4) in the same window lower one voice's Expression to 60, OK, Play: only
-   that voice is softer, in this piece only; (5) Settings, Audio/MIDI, the MIDI bar: MIDI
-   number 1 shows Mod wheel position 15, numbers 2, 3 and 4 show 13; (6) move number 1's to
-   60, OK, Play: the sopranos' tone is brighter and stronger; put it back to 15, OK, Play.
+0pr109. **The button left of the voices' circles reads S or A, and a solo stays through the
+   change** (built 2026-12-27, branch wip/piano-roll, D183 first amendment). AUDITION, any
+   piece in several voices, the bar under the velocity diamonds: (1) the button reads S;
+   click two circles: those two voices alone sound; (2) click S: it reads A, the same two
+   circles are lit, only their diamonds and aftertouch are drawn; Play: those two alone
+   sound; (3) in A click a third circle: it joins them; click it again: it leaves; (4) click
+   A: it reads S and the two are still soloed; click both circles: every voice sounds; (5)
+   with nothing soloed click S: nothing is drawn; click one circle: its aftertouch is drawn,
+   and Play sounds every voice; (6) with two voices soloed and the button on A, drag a note
+   of one of them: it stays in its own voice.
 
 0pr106. **A length key turns every selected rest or artifact into a note** (built 2026-12-25,
    branch wip/piano-roll, D439 seventh amendment). AUDITION, any piece; the list at the

@@ -24,6 +24,8 @@
         the code-behind from the import's result.
     -->
     <dialogs:DialogLiteWindow.Resources>
+        <!-- D554: the house dark scroll bars. -->
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="Black"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>

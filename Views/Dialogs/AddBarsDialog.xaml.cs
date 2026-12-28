@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Zylafaun.Services.Editing;
+using Zylafaun.Views.Help;
 
 namespace Zylafaun.Views.Dialogs;
 
@@ -31,13 +32,14 @@ public partial class AddBarsDialog : DialogLiteWindow
         {
             BeginningText.Text = $"new bar(s) at the beginning of {sectionName}.";
             EndText.Text = $"new bar(s) at the end of {sectionName}.";
-            Zylafaun.Views.Help.HelpCard.SetText(BeginningBox,
-                $"How many new, empty bars go in before the first bar of {sectionName}, the section of the sketch " +
-                "holding the bar you right-clicked. 0 adds none. They belong to that section. The key, clef, time " +
-                "signature and tempo at its start move to its new first bar.\n\nWhole numbers only, up to 999.");
-            Zylafaun.Views.Help.HelpCard.SetText(EndBox,
-                $"How many new, empty bars go in after the last bar of {sectionName}, the section of the sketch " +
-                "holding the bar you right-clicked. 0 adds none. They belong to that section.\n\nWhole numbers only, up to 999.");
+            GiveSectionCard(BeginningBox, "BeginningOfTheSection");
+            GiveSectionCard(EndBox, "EndOfTheSection");
+
+            void GiveSectionCard(TextBox box, string key)
+            {
+                HelpCard.SetSuppressionKey(box, "add-bars-" + key);
+                HelpPageCardWords.GiveCard(box, HelpCard.GetTitle(box), "add-bars-cards.md", key, ("section", sectionName));
+            }
         }
         foreach (var box in Boxes)
         {

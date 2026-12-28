@@ -151,13 +151,7 @@ namespace Zylafaun.Views.Dialogs
             // the box's right margin.
             Label("Tag", 0);
             _tagBox = Field(0, tag, WideFieldWidth);
-            _tagBox.ToolTip =
-                "The span's name tag, shown on its button's card and in the rhythm staff's readout. "
-                + "Type a new tag here, or empty the field for none. It is applied when this box "
-                + "closes — click anywhere outside the box; Esc closes it without applying. A tag "
-                + "another span already carries is refused and the old tag kept; the Inspector says so.";
-            Help.HelpCard.SetTitle(_tagBox, "Tag");
-            Help.HelpCard.SetText(_tagBox, (string)_tagBox.ToolTip);
+            Help.HelpPageCardWords.GiveCard(_tagBox, "Tag", MotivicToneRowView.CardPage, "SpanBox/Tag");
 
             // Lane 2: Repetitions (labelled Reps until his change the same morning: "There's
             // enough room to give the labels their full length").
@@ -165,27 +159,14 @@ namespace Zylafaun.Views.Dialogs
             _repsBox = Field(1, repetitions.ToString(), 44);
             _repsBox.MaxLength = 2;
             _repsBox.PreviewTextInput += (_, e) => e.Handled = !e.Text.All(char.IsAsciiDigit);
-            _repsBox.ToolTip =
-                $"How many row repetitions the span holds, 1 to {MotivicSpanRules.MaxRepetitions}. Applied when this box "
-                + "closes by a click outside it; Esc discards it. A number smaller than the times a motif "
-                + "already stands in the span is refused and the old value kept; the Inspector says which. "
-                + "Changing it can complete the span or reopen it.";
-            Help.HelpCard.SetTitle(_repsBox, "Repetitions");
-            Help.HelpCard.SetText(_repsBox, (string)_repsBox.ToolTip);
+            Help.HelpPageCardWords.GiveCard(_repsBox, "Repetitions", MotivicToneRowView.CardPage, "SpanBox/Repetitions", ("highest", $"{MotivicSpanRules.MaxRepetitions}"));
 
             // Lane 3: Transposition (labelled Trans until the same change).
             Label("Transposition", 2);
             _transBox = Field(2, TransGlyph(transposition), 44);
             _transBox.MaxLength = 2;
             _transBox.PreviewTextInput += (_, e) => e.Handled = !e.Text.All(c => char.IsAsciiDigit(c) || c == '+' || c == '-');
-            _transBox.ToolTip =
-                "The span's transposition in semitones: one digit with an optional sign. +3 plays "
-                + "and writes the span a minor third higher, -2 a tone lower, 0 as it stands. The "
-                + "motifs' own notes are not changed: the transposition is applied when the span "
-                + "plays and when Apply Rhythm writes it out. Applied when this box closes by a click "
-                + "outside it; Esc discards it. Anything else here is refused and the old value kept.";
-            Help.HelpCard.SetTitle(_transBox, "Transposition");
-            Help.HelpCard.SetText(_transBox, (string)_transBox.ToolTip);
+            Help.HelpPageCardWords.GiveCard(_transBox, "Transposition", MotivicToneRowView.CardPage, "SpanBox/Transposition");
 
             // Lane 4: Direction of Play.
             Label("Direction of Play", 3);
@@ -205,13 +186,7 @@ namespace Zylafaun.Views.Dialogs
                 Padding = new Thickness(0),
                 Focusable = false,
             };
-            _directionToggle.ToolTip =
-                "The span's direction of play: → its notes in their order, ← from the last to the "
-                + "first. Pressing it turns the span round at once — when it plays, and when Apply "
-                + "Rhythm writes it out; Ctrl+Z in the tab takes it back. The motifs' own arrows are "
-                + "not touched.";
-            Help.HelpCard.SetTitle(_directionToggle, "Direction of Play");
-            Help.HelpCard.SetText(_directionToggle, (string)_directionToggle.ToolTip);
+            Help.HelpPageCardWords.GiveCard(_directionToggle, "Direction of Play", MotivicToneRowView.CardPage, "SpanBox/DirectionOfPlay");
             _directionToggle.Click += (_, __) =>
             {
                 _directionToggle.Content = DirectionGlyph(IsPlayReversed);
@@ -234,15 +209,7 @@ namespace Zylafaun.Views.Dialogs
             };
             foreach (var action in new[] { SpanBoxAction.Copy, SpanBoxAction.Delete, SpanBoxAction.ApplyRhythm })
                 _actions.Items.Add(new ActionEntry(action));
-            _actions.ToolTip =
-                "What to do with the span. Copy puts a copy of it — its parts, repetitions, "
-                + "transposition and direction — right after it in the lane under a new letter. "
-                + "Delete removes it with its parts, asking first when it holds any. Apply Rhythm "
-                + "writes its notes out on the rhythm staff as even quarters, in its direction of "
-                + "play and transposed. The list drops when clicked; picking an entry closes this "
-                + "box, applies the fields above, then acts.";
-            Help.HelpCard.SetTitle(_actions, "Actions");
-            Help.HelpCard.SetText(_actions, (string)_actions.ToolTip);
+            Help.HelpPageCardWords.GiveCard(_actions, "Actions", MotivicToneRowView.CardPage, "SpanBox/Actions");
             _actions.SelectedItemChanged += (_, __) =>
             {
                 if (_actions.SelectedItem is ActionEntry entry) Pick(entry.Action);

@@ -70,22 +70,10 @@ namespace Zylafaun.Views.Controls
             IsTabStop = false;
             FocusVisualStyle = null;
 
-            const string arrowsHelp =
-                "Acts on the list above this button, not on anything else in the window.\n\n"
-                + "Moves the highlighted row one place {0}, so it exchanges numbers with the row it passes. Click a "
-                + "row first to highlight it; the {1} arrow key on the keyboard does the same. A row whose checkbox "
-                + "is unchecked has no number and does not move.\n\n"
-                + "Dimmed while no checked row is highlighted.";
-            HelpCard.SetTitle(_upButton, "Move Up");
-            HelpCard.SetText(_upButton, string.Format(arrowsHelp, "up", "up"));
-            HelpCard.SetTitle(_downButton, "Move Down");
-            HelpCard.SetText(_downButton, string.Format(arrowsHelp, "down", "down"));
-            HelpCard.SetTitle(_doneButton, "Done");
-            HelpCard.SetText(_doneButton,
-                "Acts on the list above this button, not on anything else in the window.\n\n"
-                + "Says you are finished with the list, as an OK button does: the drawer holding the list rolls "
-                + "shut. Click the bar to open it again; nothing is locked.\n\n"
-                + "Always available. The list is saved with the agent when the agent is saved.");
+            const string cardPage = "order-list-cards.md";
+            HelpPageCardWords.GiveCard(_upButton, "Move Up", cardPage, "ArrowButton", ("direction", "up"));
+            HelpPageCardWords.GiveCard(_downButton, "Move Down", cardPage, "ArrowButton", ("direction", "down"));
+            HelpPageCardWords.GiveCard(_doneButton, "Done", cardPage, "Done");
             _upButton.Click += (_, _) => MoveSelected(-1);
             _downButton.Click += (_, _) => MoveSelected(+1);
             _doneButton.Click += (_, _) =>

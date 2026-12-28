@@ -44,6 +44,9 @@ each line" the roll, which has no lines, numbers every bar, and zoomed out to it
 the roll keeps its own numbering (bar 1 and every 10th bar) either way. Both take
 effect on OK (ruling D568).
 
+*Highlight clicked tree node*, ticked, the default, tints the part of the score covered by
+the node clicked in the Navigator's tree.
+
 ## Editing
 
 Whether moving notes onto other notes on a monophonic channel asks first. When

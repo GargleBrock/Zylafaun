@@ -883,40 +883,36 @@ public partial class MotivicToneRowView : UserControl, Help.HelpCard.IHelpCardHo
             VerticalAlignment = VerticalAlignment.Center,
         };
 
+        Help.HelpCard.SetTitle(head, DisplayName(span));
+        Help.HelpCard.SetSuppressionKey(head, "motivic-tone-row-span");
+        Help.HelpCard.SetParts(head, () => SpanCard(span));
+    }
+
+    /// <summary>The page the cards of this view, and of the small windows it opens, are written in.</summary>
+    internal const string CardPage = "motivic-tone-row-cards.md";
+
+    private static Help.HelpCardPart Words(string key) => Help.HelpPageCardWords.Part(CardPage, key);
+
+    /// <summary>A span button's card: one paragraph that says what holds of the span now, a
+    /// sentence for each thing, and one that says what can be done with it.</summary>
+    private IReadOnlyList<Help.HelpCardPart> SpanCard(SpanSequenceRecord span)
+    {
         int motifs = MotifMarkersOf(span).Count();
         int rows = span.Buttons.Count - motifs;
-        Help.HelpCard.SetTitle(head, DisplayName(span));
-        Help.HelpCard.SetText(head,
-            (string.IsNullOrWhiteSpace(span.Name) ? "A span with no name tag" : $"The span tagged \"{span.Name}\"")
-            + $", standing at position {_spanSequences.IndexOf(span) + 1} in the lane"
-            + (string.IsNullOrEmpty(span.Letter) ? ". " : $", its identification letter {span.Letter} — the "
-                + "position number changes as the span moves, the letter stays with it. ")
-            + (span.Composition is _12ToneCompositionSet set
-                ? $"It was defined under the 12 Tone Composition Set {set.Label} and takes that set's motifs only. "
-                : "It carries no 12 Tone Composition Set (it was saved before a span carried one). ")
-            + "It holds "
-            + $"{span.Repetitions} row repetition(s) and now {motifs} motif(s)"
-            + (rows > 0 ? $" and {rows} row(s)" : "") + ". "
-            + (span.IsClosed
-                ? "It is COMPLETE: every motif on the spans staff stands in it as many times as its repetitions, and it takes no more. Deleting one of its motifs or rows reopens it."
-                : "It is UNFINISHED, its border red: it is complete when every motif on the spans staff stands in it as many times as its repetitions. A whole row counts once for every motif.")
-            + $" Its direction of play reads {(span.IsPlayReversed ? "← reversed" : "→ forward")}"
-            + (span.Transposition == 0 ? "" : $", and it is transposed by {Dialogs.SpanEditBox.TransGlyph(span.Transposition)} semitone(s) when it plays and is written out")
-            + ".\n\n"
-            + "Clicking selects it and opens it, showing the motifs it holds in order; clicking again "
-            + "releases and closes it, hiding them — the click is how its motifs are shown and hidden. "
-            + "Selecting it lights its 12 Tone Composition Set's button and puts its constraints in "
-            + "force: pressing another set asks to clear it and start it over. A span that has just "
-            + "completed puts the set out; selecting it again later lights it again. "
-            + "A motif dragged onto the selected span goes where it is let "
-            + "go among its motifs. While the spans staff shows anything but its composition, its "
-            + "motifs stand gray and it takes no drops; pressing its composition's button puts that "
-            + "composition back. "
-            + "Holding the left button down on it and moving sideways moves it among the spans. "
-            + "Right-clicking opens its box at the pointer: its Tag, its Repetitions, its Transposition "
-            + "in semitones (one signed digit), a Direction of Play toggle, and an Actions list of "
-            + "Copy, Delete and Apply Rhythm. The toggle and the list act at once; the fields are "
-            + "applied when the box closes — click anywhere outside it (Esc discards them).");
+        var now = new List<Help.HelpCardPart>
+        {
+            Words(string.IsNullOrWhiteSpace(span.Name) ? "Span/NoNameTag" : "Span/NameTag")
+                .With(("name tag", span.Name), ("position", $"{_spanSequences.IndexOf(span) + 1}")),
+        };
+        if (!string.IsNullOrEmpty(span.Letter)) now.Add(Words("Span/Letter").With(("letter", span.Letter)));
+        now.Add(span.Composition is _12ToneCompositionSet set ? Words("Span/Set").With(("set", set.Label)) : Words("Span/NoSet"));
+        now.Add(Words(rows > 0 ? "Span/HoldsRows" : "Span/Holds")
+            .With(("repetitions", $"{span.Repetitions}"), ("motifs", $"{motifs}"), ("rows", $"{rows}")));
+        now.Add(Words(span.IsClosed ? "Span/Complete" : "Span/Unfinished"));
+        now.Add(Words(span.IsPlayReversed ? "Span/Reversed" : "Span/Forward"));
+        if (span.Transposition != 0)
+            now.Add(Words("Span/Transposed").With(("semitones", Dialogs.SpanEditBox.TransGlyph(span.Transposition))));
+        return now.Select(sentence => sentence.InTheSameParagraph()).Append(Words("Span/WhatCanBeDone")).ToList();
     }
 
     /// <summary>The red of an unfinished span's border (D406 eleventh amendment, his word
@@ -1275,28 +1271,20 @@ public partial class MotivicToneRowView : UserControl, Help.HelpCard.IHelpCardHo
         }
 
         Help.HelpCard.SetTitle(button, "Motif");
-        Help.HelpCard.SetText(button,
-            $"A copy of the motif {copy.Span.TextId}, frozen as it stood when you dropped it into this "
-            + $"span, and drawn in that motif's own colour. It carries {copy.Pitches.Length} note(s).\n\n"
-            + $"The two arrows at the left, {copy.RowTransformArrows}, name the row transformation "
-            + "that was in force when you dragged it: the horizontal arrow the reading order, the "
-            + $"vertical arrow the intervals. After the line, {copy.FlowArrow} names this motif's own "
-            + "direction of flow.\n\n"
-            + "Clicking selects it — its background turns black and its arrows take the motif's "
-            + "colour — and clicking it again releases it. While it is selected, clicking that "
-            + "same motif's direction arrow over the spans staff turns this copy's own notes "
-            + "round with it. Nothing else you do on the staff reaches it.\n\n"
-            + "Holding the left button down on it and moving sideways slides it left or right "
-            + "within its span; it cannot leave the span. Right-clicking it opens a menu that can "
-            + "reverse this motif's direction or delete it. With it selected, the Delete key "
-            + "deletes it at once; Ctrl+Z brings it back. In a COMPLETE span the motifs can be "
-            + "moved, reversed and deleted too, and deleting one makes the span unfinished again."
-            + (IsGrayMotif(button)
-                ? "\n\nIt is GRAY because the spans staff does not show the 12 Tone Composition Set "
-                  + "its span was defined under, so it counts toward nothing. A span holds the motifs "
-                  + "of one composition only: it takes no drops and cannot complete until the spans "
-                  + "staff shows that set again — press its button."
-                : ""));
+        Help.HelpCard.SetSuppressionKey(button, "motivic-tone-row-motif");
+        Help.HelpCard.SetParts(button, () => MotifCard(button, copy));
+    }
+
+    /// <summary>A motif button's card; a gray motif's says why it is gray.</summary>
+    private IReadOnlyList<Help.HelpCardPart> MotifCard(Button button, DroppedSpanCopy copy)
+    {
+        var card = new List<Help.HelpCardPart>
+        {
+            Words("Motif").With(("motif", copy.Span.TextId), ("notes", $"{copy.Pitches.Length}"),
+                ("row arrows", copy.RowTransformArrows), ("direction arrow", copy.FlowArrow)),
+        };
+        if (IsGrayMotif(button)) card.Add(Words("Motif/Gray"));
+        return card;
     }
 
     /// <summary>
@@ -2499,16 +2487,15 @@ public partial class MotivicToneRowView : UserControl, Help.HelpCard.IHelpCardHo
         button.MouseRightButtonUp += SpanButton_MouseRightButtonUp;
 
         Help.HelpCard.SetTitle(button, "Dropped row");
-        Help.HelpCard.SetText(button,
-            $"The row, dropped here from the row display above, in the form {arrows}: the "
-            + (isReversed ? "left arrow means it reads backward" : "right arrow means it reads in its own order")
-            + ", and the "
-            + (isInverted ? "down arrow means its intervals are inverted" : "up arrow means its intervals are its own")
-            + $". It carries {pitches.Count} note(s), and counts once for every motif of the span's composition.\n\n"
-            + "Clicking selects it — its plate turns black — and clicking it again releases it. Holding the "
-            + "left button down on it and moving sideways slides it within its span. Right-clicking it opens "
-            + "a menu that deletes it; with it selected, the Delete key deletes it at once, and Ctrl+Z brings "
-            + "it back. Deleting it from a complete span makes the span unfinished again.");
+        Help.HelpCard.SetSuppressionKey(button, "motivic-tone-row-dropped-row");
+        Help.HelpCard.SetParts(button, () => new[]
+        {
+            Words("DroppedRow").With(("arrows", arrows)),
+            Words(isReversed ? "DroppedRow/Backward" : "DroppedRow/Forward").InTheSameParagraph(),
+            Words(isInverted ? "DroppedRow/Inverted" : "DroppedRow/OwnIntervals").InTheSameParagraph(),
+            Words("DroppedRow/Holds").With(("notes", $"{pitches.Count}")).InTheSameParagraph(),
+            Words("DroppedRow/WhatCanBeDone"),
+        });
 
         return button;
     }
@@ -2547,25 +2534,8 @@ public partial class MotivicToneRowView : UserControl, Help.HelpCard.IHelpCardHo
                 FontSize = 12,
             };
 
-            Help.HelpCard.SetTitle(button, set.Label);
-            Help.HelpCard.SetText(button,
-                $"The 12 Tone Composition Set {set.Label}. Pressing it clears the spans staff at "
-                + $"the right and writes this set's {set.PartCount} spans out on it — spans of "
-                + $"{set.Label} notes, in that order, laid end to end over the row shown on the "
-                + "staff at the left — and SELECTS it: its border lights. A row must be loaded from "
-                + "the Row list above or this button does nothing.\n\n"
-                + "A set must be selected before New Span defines a span, and the span takes this "
-                + "set's motifs only. The set stays selected until that span is complete; until "
-                + "then pressing another set asks first, because the span is cleared and started "
-                + "over under the new set — unless the span is empty, when it simply takes the new "
-                + "set. Pressing the selected set again puts its spans back on the staff and "
-                + "changes nothing else. Ctrl+Z takes a press back.\n\n"
-                + "The order is part of the set: 3, 3, 6 and 6, 3, 3 are two different sets, and "
-                + "both are on this grid.\n\n"
-                + "These spans are NOT SAVED with the row. They are a reading of the row on screen "
-                + "and nothing more: they are not written to the row, the Edit button carries the "
-                + "row's own saved spans and not these, and picking the row again in the Row "
-                + "list brings its saved spans back.");
+            Help.HelpPageCardWords.GiveCard(button, set.Label, CardPage, "CompositionSet",
+                ("set", set.Label), ("spans", $"{set.PartCount}"));
 
             button.Click += (_, __) => CompositionSetButton_Click(set);
 

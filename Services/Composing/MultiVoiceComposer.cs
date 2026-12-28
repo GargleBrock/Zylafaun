@@ -199,7 +199,12 @@ namespace Zylafaun.Services.Composing
             // inside (C37.2; null = the point count as set).
             IReadOnlyList<ChrononSpan>? phraseSpans = null,
             IReadOnlyList<FixedVoiceSpec>? standingMaterial = null,
-            ulong? spanChronons = null)
+            ulong? spanChronons = null,
+            // Early organum (ruling C210, 2026-12-27): the style's own rule for its added
+            // voices, written by EarlyOrganumWriter and not searched for. Null = no organum;
+            // every style without one composes as before. A realization plan (the Fux manner)
+            // goes before it.
+            OrganumProfile? organumProfile = null)
         {
             if (cfAsset is null) throw new ArgumentNullException(nameof(cfAsset));
 
@@ -315,9 +320,10 @@ namespace Zylafaun.Services.Composing
             // null for first species precisely so this dispatch cannot move a
             // legacy run onto a different path).
             int composedCount = aboveCount + belowCount - (dronePlan is not null ? 1 : 0);
+            if (realization is not null) organumProfile = null;
             bool jointPath = realization is not null
                 ? composedCount >= 1
-                : species == SpeciesLevel.OneToOne && composedCount >= 2;
+                : organumProfile is null && species == SpeciesLevel.OneToOne && composedCount >= 2;
             if (jointPath)
             {
                 // Ruling C119 (2026-11-06, his "without that, it's a rather bizarre
@@ -498,6 +504,10 @@ namespace Zylafaun.Services.Composing
                 Generators.Counterpoint.Form.FormPlan? intentFormPlan = null;
                 // Ruling C109: the form's grouping of phrases into points.
                 Generators.Counterpoint.Imitation.ImitationPointLayout? pointLayout = null;
+                // Ruling C208: each phrase's soggetto as the plan names it, note for note; null
+                // where the piece follows the Cantus's own phrases (each phrase's first notes).
+                IReadOnlyList<IReadOnlyList<int>?>? soggetti = null;
+                int soggettoTones = Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SoggettoToneCount;
                 // D508 eleventh amendment: the Cantus before the plan's line takes its place, for
                 // the tree: each section records the phrase its soggetto was taken from.
                 // (C164: a Cantus heard at a fraction of its lengths has its rests at that fraction.)
@@ -511,6 +521,7 @@ namespace Zylafaun.Services.Composing
                         cfEvents, sourceTuples, mode,
                         Generators.Counterpoint.Figures.FigureVocabularyOptions.PracticeDefault with
                         {
+                            SoggettoToneCount = soggettoTones,   // C208: one number for every plan of the piece
                             MinPhraseGivenNotes = 5,    // C42.4
                             DipMinPhraseGivenNotes = 4, // "occasionally dipping to four"
                             // [DESIGNER]: the ruling gives no rate for
@@ -534,7 +545,6 @@ namespace Zylafaun.Services.Composing
                             : Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault)
                         // Ruling C202: the points' lengths and the rest of the layout, the style's.
                         with { Form = formProfile, Imitation = imitationProfile };
-                    int soggettoTones = Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SoggettoToneCount;
                     Generators.Counterpoint.Form.FormPlan? PlanPoints(int count) =>
                         Generators.Counterpoint.Form.FormPlanner.Plan(
                             count, cfEvents, sourceVocabulary, mode, formOptions, baseSeed,
@@ -648,6 +658,16 @@ namespace Zylafaun.Services.Composing
                                 formPlan.Points.Select(pt => pt.Design).ToList(),
                                 formPlan.Points.Select(pt => pt.EntryGaps).ToList());
                         intentFormPlan = formPlan;
+                        // C208: a plan cut from the melody names the melody's own notes; a drawn one
+                        // has its soggetto's tones at the head of the scaffold's phrase.
+                        var melodyNotes = cfEvents.OrderBy(e => e.StartChronons).ToList();
+                        soggetti = pointOfPhrase.Select((point, phrase) =>
+                        {
+                            var named = formPlan.Points[point].Soggetto;
+                            var from = chantLed is not null ? melodyNotes.Skip(named.FirstGivenIndex)
+                                : scaffold.Events.Where(e => (ulong)e.StartChronons >= scaffold.Phrases[phrase].Start);
+                            return (IReadOnlyList<int>?)from.Take(named.ToneCount).Select(e => e.Pitch).ToList();
+                        }).ToList();
                         cfEvents = scaffold.Events.ToList();
                         if (ProbeScaffoldRewrite is { } rewriteScaffold) cfEvents = rewriteScaffold(cfEvents).ToList();
                         ProbeScaffoldEmitted?.Invoke(cfEvents);
@@ -757,13 +777,14 @@ namespace Zylafaun.Services.Composing
                     {
                         if (freeSlots[s].Species != SpeciesLevel.Florid) continue;
                         var position = positions[s];
+                        var ofPlace = RangeOfPlace(ranges, freeSlots, soundingChant is not null, s);
                         Ambitus DrawOne()
                         {
                             var drawn = partDraw is null
                                 ? PartWindow(partMode, position, partFinal, PartWindows, ranges)
-                                : soundingChantIsTenor && FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position) is not null
-                                    ? MiddlePlacedWindow(position, drawnTenor, partDraw, ranges)
-                                : DrawnPartWindow(position, drawnTenor, partDraw, PartWindows, ranges);
+                                : soundingChantIsTenor && (ofPlace is not null || FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position) is not null)
+                                    ? MiddlePlacedWindow(position, drawnTenor, partDraw, ranges, ofPlace)
+                                : DrawnPartWindow(position, drawnTenor, partDraw, PartWindows, ranges, ofPlace);
                             if (partDraw is not null && PartWindowEdgesOnMode && position != PartPosition.Tenor)
                             {
                                 var (low, high) = EdgesOnMode((drawn.Lowest, drawn.Highest), mode, partDraw);
@@ -843,6 +864,7 @@ namespace Zylafaun.Services.Composing
                     {
                         if (freeSlots[s].Species != SpeciesLevel.Florid) continue;
                         var position = positions[s + 1];
+                        var ofPlace = RangeOfPlace(ranges, freeSlots, true, s);
                         Ambitus DrawOne()
                         {
                             var drawn = partDraw is null
@@ -851,9 +873,10 @@ namespace Zylafaun.Services.Composing
                                     ? DrawnPartWindow(position, drawnTenor, partDraw, PartWindowKind.Drawn, ranges)
                                 // C120 second amendment: each part's range centred against
                                 // the chant's, at Palestrina's distances from his tenor.
-                                : chantIsTenor && ProbeGivenChantPlacement != "lowest" && FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position) is not null
-                                    ? MiddlePlacedWindow(position, drawnTenor, partDraw, ranges)
-                                : DrawnPartWindow(position, drawnTenor, partDraw, PartWindows, ranges);
+                                : chantIsTenor && ProbeGivenChantPlacement != "lowest"
+                                    && (ofPlace is not null || FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position) is not null)
+                                    ? MiddlePlacedWindow(position, drawnTenor, partDraw, ranges, ofPlace)
+                                : DrawnPartWindow(position, drawnTenor, partDraw, PartWindows, ranges, ofPlace);
                             if (partDraw is not null && PartWindowEdgesOnMode && position != PartPosition.Tenor)
                             {
                                 var (low, high) = EdgesOnMode((drawn.Lowest, drawn.Highest), mode, partDraw);
@@ -1056,7 +1079,7 @@ namespace Zylafaun.Services.Composing
                     figureVocabulary = freeFabricVocabulary
                         ?? Generators.Counterpoint.Figures.FigureVocabularyPlanner.Plan(
                         cfEvents, phraseTuples, mode,
-                        Generators.Counterpoint.Figures.FigureVocabularyOptions.PracticeDefault,
+                        Generators.Counterpoint.Figures.FigureVocabularyOptions.PracticeDefault with { SoggettoToneCount = soggettoTones },
                         baseSeed);
                     foreach (string line in Generators.Counterpoint.Figures
                         .FigureVocabularyPlanner.DescribeByPhrase(figureVocabulary))
@@ -1135,7 +1158,7 @@ namespace Zylafaun.Services.Composing
                             var imi = Generators.Counterpoint.Imitation.ImitationPlanner.Plan(
                                 c, ph, fitSlots, mode, fitSettings.Imitation, baseSeed,
                                 cantusSounds: fitSounds, cantusVoice: fitRole,
-                                cadencePlans: cad, pointLayout: fitLayout, cantusSideFree: cantusSideFree, style: pointsStyle);
+                                cadencePlans: cad, pointLayout: fitLayout, cantusSideFree: cantusSideFree, style: pointsStyle, soggetti: soggetti);
                             var rel = Generators.Counterpoint.Imitation.InteriorCadenceRelease.Release(
                                 cad, imi, c, ph, fitLayout, fitSlots.Count, out _, out _);
                             return (rel, imi);
@@ -1174,12 +1197,12 @@ namespace Zylafaun.Services.Composing
                 {
                     long firstSectionEnds = (long)phraseTuples[1].Start;
                     var firstSection = cfEvents.Where(e => e.StartChronons < firstSectionEnds).ToList();
-                    int tones = Math.Min(firstSection.Count - 1,
-                        Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SoggettoToneCount);
+                    var soggetto = soggetti is { Count: > 0 } && soggetti[0] is { } named ? named
+                        : firstSection.Take(Math.Min(firstSection.Count - 1, soggettoTones)).Select(e => e.Pitch).ToList();
                     int duosAsked = 0, goingOnAsked = 0;
                     Generators.Counterpoint.Imitation.PairedOpening.ProbeTold = ProbePairedOpeningTold;
                     opening = firstSection.Count < 4 ? null : Generators.Counterpoint.Imitation.PairedOpening.Write(
-                        firstSection.Take(tones).Select(e => e.Pitch).ToList(), firstSection[^1].Pitch, freeSlots, mode,
+                        soggetto, firstSection[^1].Pitch, freeSlots, mode,
                         baseSeed,
                         task =>
                         {
@@ -1223,10 +1246,15 @@ namespace Zylafaun.Services.Composing
                             $"The piece was to open in two pairs, and none could be written ({duosAsked} duo(s) and {goingOnAsked} way(s) of going on over the lower pair tried); it opens as planned.");
                     ProbePairedOpening?.Invoke(opening);
                     ProbePairedOpeningTold?.Invoke(opening is { } o
-                        ? $"laid: duo {o.DuoBars} bars, entries {o.EntryBars} apart, interval {o.Interval}, close {o.CloseTone}, leader {freeSlots[o.Upper[0]].Name}" : $"none laid; soggetto {string.Join(" ", firstSection.Take(tones).Select(e => e.Pitch))}, close {firstSection[^1].Pitch}, ranges {string.Join(" ", freeSlots.Select(f => f.Window.Lowest + "-" + f.Window.Highest))}");
+                        ? $"laid: duo {o.DuoBars} bars, entries {o.EntryBars} apart, interval {o.Interval}, close {o.CloseTone}, leader {freeSlots[o.Upper[0]].Name}" : $"none laid; soggetto {string.Join(" ", soggetto)}, close {firstSection[^1].Pitch}, ranges {string.Join(" ", freeSlots.Select(f => f.Window.Lowest + "-" + f.Window.Highest))}");
                 }
                 // Ruling C207: the top voice's high points, chosen before the cadences and the
                 // statements of the soggetto, which are laid under them.
+                // C207 second amendment (2026-12-27): the voice they were chosen for, the plan as first
+                // chosen, how often they have been chosen again, and where the search was first stuck.
+                int highPointVoice = -1, highPointChoices = 0;
+                IReadOnlyList<int>? highPointsAsFirstChosen = null;
+                JointVoiceSearchDeadEnd? firstStuck = null;
                 if (composedCantus && soundingChant is null && ByLengthPitchTogetherWriting.InForce is not null
                     && melodicProfile is { TopVoiceCeilingStrength: > 0 } && freeSlots.Count > 1)
                 {
@@ -1235,15 +1263,11 @@ namespace Zylafaun.Services.Composing
                     if (freeSlots[top].Above)
                     {
                         var range = freeSlots[top].Window with { Highest = Generators.Counterpoint.Designs.TopVoiceHighPoints.HighestNote(freeSlots[top].Window, mode) };
-                        freeSlots[top] = freeSlots[top] with
-                        {
-                            Window = range,
-                            HighestByPhrase = Generators.Counterpoint.Designs.TopVoiceHighPoints.Draw(
-                                baseSeed, phraseTuples.Select(p => p.End - p.Start).ToArray(), range, mode, melodicProfile),
-                        };
-                        TraceLogger.LogInspectorEvent("CounterpointAgents",
-                            $"High points of {freeSlots[top].Name}, phrase by phrase: "
-                            + string.Join(", ", freeSlots[top].HighestByPhrase!.Select(h => h == freeSlots[top].Window.Highest ? $"{h} (its highest)" : $"{h}")) + ".");
+                        highPointVoice = top;
+                        highPointsAsFirstChosen = Generators.Counterpoint.Designs.TopVoiceHighPoints.Draw(
+                            baseSeed, phraseTuples.Select(p => p.End - p.Start).ToArray(), range, mode, melodicProfile);
+                        freeSlots[top] = freeSlots[top] with { Window = range, HighestByPhrase = highPointsAsFirstChosen };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents", $"High points of {freeSlots[top].Name}, phrase by phrase: {HighPointsTold(freeSlots[top])}.");
                     }
                 }
                 ProbeHighPoints?.Invoke(freeSlots, phraseTuples);
@@ -1470,7 +1494,7 @@ namespace Zylafaun.Services.Composing
                             cadencePlans: cadencePlans,
                             pointLayout: pointLayout, cantusSideFree: cantusSideFree,
                             style: pointsStyle,
-                            statementsRunPastTheCadence: ownLayout is not null)
+                            statementsRunPastTheCadence: ownLayout is not null, soggetti: soggetti)
                         : null;
                     // Ruling C169 first amendment (2026-12-05, his "the use of blocks should be
                     // at the discretion of the user"): where he chose a chordal block at a phrase
@@ -1523,7 +1547,7 @@ namespace Zylafaun.Services.Composing
                                     var imi = Generators.Counterpoint.Imitation.ImitationPlanner.Plan(
                                         c, ph, probeSlots, mode, probeSettings.Imitation, drawSeed,
                                         cantusSounds: probeSounds, cantusVoice: probeRole,
-                                        cadencePlans: cad, pointLayout: probeLayout, cantusSideFree: cantusSideFree, style: pointsStyle);
+                                        cadencePlans: cad, pointLayout: probeLayout, cantusSideFree: cantusSideFree, style: pointsStyle, soggetti: soggetti);
                                     var rel = Generators.Counterpoint.Imitation.InteriorCadenceRelease.Release(
                                         cad, imi, c, ph, probeLayout, probeSlots.Count, out _, out _);
                                     return (rel, imi);
@@ -1819,6 +1843,8 @@ namespace Zylafaun.Services.Composing
                     if (blockOpenings is { Count: > 0 } && seamPlans is { Count: > 0 })
                         seamPlans = seamPlans.Select(s => s.RestingSlots.Count > 0 && blockOpenings.Any(o => o.Phrase == s.Boundary + 1)
                             ? s with { RestingSlots = Array.Empty<int>() } : s).ToList();
+                    // Test tap (2026-12-27): the seam plans of this attempt as they stand, with the joins drawn as evaded.
+                    ProbeSeamPlans?.Invoke(seamPlans);
                     // Ruling C105: the planned suspension figures — the FLORID
                     // path only, planned last so they keep clear of every
                     // other plan's voices and given notes. C140 sixth
@@ -2565,15 +2591,21 @@ namespace Zylafaun.Services.Composing
                     }
 
                     var dead = (JointVoiceSearchDeadEnd)outcome;
-                    // C207 first amendment (2026-12-26): no piece is lost to the plan of the top voice's
-                    // high points. Where the search cannot go on, the rest is written without it.
-                    if (dead.Cause != DeadEndCause.TimeAllotmentDeclined
-                        && freeSlots.FindIndex(v => v.HighestByPhrase is not null) is >= 0 and int plannedVoice)
+                    // C207 (first amendment 2026-12-26, second 2026-12-27): no piece is lost to the plan of
+                    // the top voice's high points. Where the search cannot go on, the seed's increments
+                    // below choose anew those still to come; where these choices are spent, the piece goes
+                    // on from the place it was first stuck at, without a plan; and so it does at once
+                    // where no increment follows.
+                    bool planInForce = highPointVoice >= 0 && freeSlots[highPointVoice].HighestByPhrase is not null
+                        && dead.Cause != DeadEndCause.TimeAllotmentDeclined;
+                    void WithoutHighPoints()
                     {
-                        freeSlots[plannedVoice] = freeSlots[plannedVoice] with { HighestByPhrase = null };
+                        freeSlots[highPointVoice] = freeSlots[highPointVoice] with { HighestByPhrase = null };
                         TraceLogger.LogInspectorEvent("CounterpointAgents",
                             $"The search could not go on at {dead.VoiceName} (phrase {dead.PhraseIndex + 1}); what is written from here on has no planned high points.");
                     }
+                    if (planInForce && (incrementManner == SeedIncrementManner.None || seedIncrementsSpent || continueAfterChange is not null))
+                        WithoutHighPoints();
                     // Ruling C123: a continuation that dies near the changed note
                     // — before the end of the bar after it — backs up one more
                     // bar (the kept bars, or what follows them, could not be
@@ -2623,28 +2655,50 @@ namespace Zylafaun.Services.Composing
                         && dead.Cause != DeadEndCause.TimeAllotmentDeclined)
                     {
                         int labouredIn = dead.HotSpot?.Phrase ?? dead.PhraseIndex;
-                        // C201: the piece cannot go on from its opening: it opens as it otherwise
-                        // would, from its plan as first cut.
-                        if (opening is not null && labouredIn <= 1 && seedIncrements >= PairedOpeningIncrements)
+                        bool stuckInTheOpening = opening is not null && labouredIn <= 1;
+                        // C207 second amendment: the high points of the music that is kept stay; those to come
+                        // are chosen again, each highest note in a phrase beside its own. Stuck in the opening,
+                        // where few of them fall, once only.
+                        string highPointsTold = "";
+                        bool chosenAgain = false;
+                        if (planInForce)
                         {
-                            TraceLogger.LogInspectorEvent("CounterpointAgents",
-                                $"The opening in two pairs could not be continued ({dead.VoiceName}, {dead.Cause}); the piece opens as planned.");
-                            opening = null;
-                            ProbePairedOpening?.Invoke(null);
-                            ProbePairedOpeningTold?.Invoke($"given up: {dead.VoiceName}, onset {dead.OnsetIndex + 1}, {dead.Cause}; {dead.HotSpot?.Describe()}");
-                            (cfEvents, phraseTuples, cfPhraseSpans, freeFabricTotal) = beforeTheOpening;
-                            workingCf = cfEvents;
-                            incrementKept = null; keptBeforePhrase = -1; seedIncrements = 0;
-                            attempt = -1;
-                            continue;
+                            firstStuck ??= dead;
+                            IReadOnlyList<int>? otherHeights = null;
+                            if (highPointChoices < (stuckInTheOpening ? 1 : HighPointsChosenAgainAtMost))
+                            {
+                                KeepTheMusicBefore(labouredIn);
+                                otherHeights = Generators.Counterpoint.Designs.TopVoiceHighPoints.ChosenAgain(highPointsAsFirstChosen!, freeSlots[highPointVoice].HighestByPhrase!,
+                                    Math.Max(0, keptBeforePhrase), labouredIn, highPointChoices + 1, baseSeed, phraseTuples.Select(p => p.End - p.Start).ToArray(), freeSlots[highPointVoice].Window, melodicProfile!);
+                            }
+                            chosenAgain = otherHeights is not null;
+                            if (chosenAgain)
+                            {
+                                highPointChoices++;
+                                freeSlots[highPointVoice] = freeSlots[highPointVoice] with { HighestByPhrase = otherHeights };
+                                highPointsTold = $"; high points chosen again, {highPointChoices}";
+                                TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                    $"High points of {freeSlots[highPointVoice].Name} chosen again ({highPointChoices} of {HighPointsChosenAgainAtMost}): {HighPointsTold(freeSlots[highPointVoice])}.");
+                            }
+                            else
+                            {
+                                // From where it was first stuck, as though no other choice had been tried.
+                                dead = firstStuck;
+                                labouredIn = dead.HotSpot?.Phrase ?? dead.PhraseIndex;
+                                stuckInTheOpening = opening is not null && labouredIn <= 1;
+                                incrementKept = null; keptBeforePhrase = -1; seedIncrements = 0;
+                                WithoutHighPoints();
+                                highPointsTold = "; no high points from here";
+                            }
+                            ProbeHighPoints?.Invoke(freeSlots, phraseTuples);
                         }
-                        if (seedIncrements < incrementLimit)
+                        // Ruling C203 first amendment: a search that goes back by itself has tried
+                        // every way on from there; the music is kept from a phrase further back
+                        // at each increment.
+                        void KeepTheMusicBefore(int laboured)
                         {
-                            // Ruling C203 first amendment: a search that goes back by itself has tried
-                            // every way on from there; the music is kept from a phrase further back
-                            // at each increment.
                             bool wentBack = composedCantus && pointsStyle.StatementsMovedToAnotherPitch && imitationPlans is { Count: > 0 };
-                            int keepBefore = Math.Clamp(labouredIn - ProbeSeedIncrementBackPhrases - (wentBack ? 1 + seedIncrements : 0), 0, phraseTuples.Count - 1);
+                            int keepBefore = Math.Clamp(laboured - ProbeSeedIncrementBackPhrases - (wentBack ? 1 + seedIncrements : 0), 0, phraseTuples.Count - 1);
                             if (wentBack && keepBefore == 0) { incrementKept = null; keptBeforePhrase = -1; }
                             else if ((keepBefore > keptBeforePhrase || wentBack) && dead.KeptVoices is { } stood)
                             {
@@ -2657,6 +2711,25 @@ namespace Zylafaun.Services.Composing
                                     keptBeforePhrase = keepBefore;
                                 }
                             }
+                        }
+                        // C201: the piece cannot go on from its opening: it opens as it otherwise
+                        // would, from its plan as first cut.
+                        if (stuckInTheOpening && seedIncrements >= PairedOpeningIncrements)
+                        {
+                            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                $"The opening in two pairs could not be continued ({dead.VoiceName}, {dead.Cause}); the piece opens as planned.");
+                            opening = null;
+                            ProbePairedOpening?.Invoke(null);
+                            ProbePairedOpeningTold?.Invoke($"given up: {dead.VoiceName}, onset {dead.OnsetIndex + 1}, {dead.Cause}; {dead.HotSpot?.Describe()}");
+                            (cfEvents, phraseTuples, cfPhraseSpans, freeFabricTotal) = beforeTheOpening;
+                            workingCf = cfEvents;
+                            incrementKept = null; keptBeforePhrase = -1; seedIncrements = 0;
+                            attempt = -1;
+                            continue;
+                        }
+                        if (chosenAgain || seedIncrements < incrementLimit)
+                        {
+                            if (!chosenAgain) KeepTheMusicBefore(labouredIn);
                             seedIncrements++;
                             bool nextDrawsPlans = incrementManner == SeedIncrementManner.PlansAsWell
                                 || (incrementManner == SeedIncrementManner.NotesThenPlans && seedIncrements > incrementLimit / 2);
@@ -2671,7 +2744,7 @@ namespace Zylafaun.Services.Composing
                             ProbeSeedIncrementTrace?.Invoke(
                                 $"increment {seedIncrements}: ended at {dead.VoiceName} in phrase {dead.PhraseIndex} ({dead.Cause}), "
                                 + $"laboured in phrase {labouredIn}; "
-                                + (keptBeforePhrase > 0 ? $"the music before phrase {keptBeforePhrase} (bar {keptBeforeBar}) kept" : "nothing kept"));
+                                + (keptBeforePhrase > 0 ? $"the music before phrase {keptBeforePhrase} (bar {keptBeforeBar}) kept" : "nothing kept") + highPointsTold);
                             TraceLogger.LogInspectorEvent("CounterpointAgents",
                                 $"Seed increment {seedIncrements} of {incrementLimit}: the search could not go on at {dead.VoiceName} "
                                 + $"(it laboured at {labouredTold}); {keptTold}, the rest is written again with "
@@ -2827,22 +2900,51 @@ namespace Zylafaun.Services.Composing
                 // piece at the technique's shares (Gesualdo's; 0 in every other style). Not after
                 // a change of the user's: the music then stands as the user left it.
                 //
-                // Ruling C204 third amendment (2026-12-24): first the sections that will be sung at
-                // half the note values are chosen (Gesualdo's; none in every other style); the
-                // halving itself comes last, below, when the piece has its last note. Only a
-                // whole piece composed at one go from its own plan, every voice composed.
-                var halvedSections = new List<(long Start, long End)>();
-                if (ByLengthPitchTogetherWriting.HalvedSectionShare > 0 && continueAfterChange is null
-                    && freeFabricTotal is ulong endBeforeHalving && soundingChant is null && composedCantus && drone is null
-                    && standingMaterial is null && success.WrittenUntilGivenIndex < 0)
-                    halvedSections = Generators.Counterpoint.Figures.HalvedSections.Choose(
+                // Ruling C204 fifteenth amendment (2026-12-27): first the pace of every section is chosen
+                // (Gesualdo's; in every other style the piece stays as composed): slow, in crotchets, or
+                // with quavers. The last two are sung at half the note values (third amendment) where the
+                // section admits it; the halving itself comes last, below, when the piece has its last
+                // note. Only a whole piece composed at one go from its own plan, every voice composed, is halved.
+                //
+                // Ruling C204 sixteenth amendment (2026-12-27): the held chord and the rest of every full stop are
+                // given the technique's own lengths (Gesualdo's: a semibreve and a minim), in the same step
+                // as the halving and under the same conditions.
+                bool lengthsMayChange = continueAfterChange is null && freeFabricTotal is not null && soundingChant is null && composedCantus && drone is null
+                    && standingMaterial is null && success.WrittenUntilGivenIndex < 0;
+                var fullStops = lengthsMayChange && ByLengthPitchTogetherWriting.FullStopWeights is not null
+                    ? Generators.Counterpoint.Figures.FullStopLengths.Find(success.Voices.Select(v => v.Events).ToList(),
+                        phraseTuples.Select(p => ((long)p.Start, (long)p.End)).ToList(), checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE)).ToList()
+                    : new();
+                List<Generators.Counterpoint.Figures.SoundingPart> FullStopParts(IReadOnlyList<(long Start, long End)> halved)
+                    => fullStops.Count > 0 && ByLengthPitchTogetherWriting.FullStopWeights is { } stopWeights
+                        ? Generators.Counterpoint.Figures.FullStopLengths.Choose(success.Voices.Select(v => v.Events).ToList(), fullStops, halved,
+                            stopWeights.ChordLengths, stopWeights.RestLengths, baseSeed, checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE))
+                        : new();
+                var paces = new List<Generators.Counterpoint.Figures.PacedSection>();
+                if (ByLengthPitchTogetherWriting.SectionPaceShares is { Any: true } paceShares && continueAfterChange is null)
+                    paces = Generators.Counterpoint.Figures.SectionPaces.Choose(
                         success.Voices.Select(v => v.Events).ToList(),
                         phraseTuples.Select(p => ((long)p.Start, (long)p.End)).ToList(),
                         mode.PitchClasses.IsDefaultOrEmpty ? Array.Empty<int>() : mode.PitchClasses.ToArray(),
-                        ByLengthPitchTogetherWriting.HalvedSectionShare, baseSeed,
-                        checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE), checked((long)endBeforeHalving));
+                        paceShares, baseSeed, checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE),
+                        checked((long)(freeFabricTotal ?? phraseTuples.Max(p => p.End))),
+                        mayBeHalved: lengthsMayChange, fullStops: FullStopParts(Array.Empty<(long, long)>()));
+                var halvedSections = paces.Where(p => p.Halved is not null).Select(p => p.Halved!.Value).ToList();
+                var quickSections = paces.Where(p => p.Pace == Generators.Counterpoint.Figures.SectionPace.WithQuavers && p.Halved is null).Select(p => (p.Start, p.End)).ToList();
+                var quickHalved = paces.Where(p => p.Pace == Generators.Counterpoint.Figures.SectionPace.WithQuavers && p.Halved is not null).Select(p => p.Halved!.Value).ToList();
+                bool withQuavers = quickSections.Count > 0 || quickHalved.Count > 0;
+                if (paces.Count > 0)
+                    TraceLogger.LogInspectorEvent("CounterpointAgents", "Pace of the sections: " + string.Join(", ", paces.Select(p => p.Pace switch
+                    {
+                        Generators.Counterpoint.Figures.SectionPace.Slow => "slow",
+                        Generators.Counterpoint.Figures.SectionPace.InCrotchets => "in crotchets",
+                        _ => "with quavers",
+                    })) + ".");
+                ProbeSectionPaces?.Invoke(paces);
+                List<Generators.Counterpoint.Figures.SoundingPart> SoundingParts()
+                    => Generators.Counterpoint.Figures.SoundingTime.AtHalf(halvedSections).Concat(FullStopParts(halvedSections)).OrderBy(p => p.Start).ToList();
                 var chromaticShares = ByLengthPitchTogetherWriting.ChromaticShares is { Any: true } chromatic ? chromatic : null;
-                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (quaverShares.Any || halvedSections.Count > 0 || chromaticShares is not null)
+                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (withQuavers || halvedSections.Count > 0 || chromaticShares is not null)
                     && continueAfterChange is null)
                 {
                     long whole = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
@@ -2856,13 +2958,25 @@ namespace Zylafaun.Services.Composing
                     IReadOnlyList<IReadOnlyList<VoiceEvent>> composedLines = success.Voices.Select(v => v.Events).ToList();
                     ProbeBeforeQuavers?.Invoke(composedLines, alsoSounding, modePitches, pieceSections, halvedSections, baseSeed);
 
-                    // Ruling C204 ninth amendment (2026-12-25): first of all the chromatic successions of
+                    // Ruling C204 fifteenth amendment: the passing notes of the sections in crotchets.
+                    if (paces.Any(p => p.Pace == Generators.Counterpoint.Figures.SectionPace.InCrotchets))
+                    {
+                        (var joinedLines, int joined) = Generators.Counterpoint.Figures.PassingNotesJoined.Write(composedLines, alsoSounding,
+                            paces.Where(p => p.Pace == Generators.Counterpoint.Figures.SectionPace.InCrotchets && p.Halved is not null).Select(p => p.Halved!.Value).ToList(), whole);
+                        if (joined > 0)
+                        {
+                            composedLines = joinedLines;
+                            success = success with { Voices = success.Voices.Select((v, i) => v with { Events = joinedLines[i] }).ToList() };
+                        }
+                    }
+
+                    // Ruling C204 ninth amendment (2026-12-25): then the chromatic successions of
                     // triads (Gesualdo's; none in every other style). The notes altered are left alone by
                     // the quick notes written after them, as every note outside the mode is.
                     if (chromaticShares is not null)
                     {
                         var (withChromatic, triads) = Generators.Counterpoint.Figures.ChromaticTriadWriting.Write(
-                            composedLines, alsoSounding, modePitches, chromaticShares, baseSeed, whole, halvedSections);
+                            composedLines, alsoSounding, modePitches, chromaticShares, baseSeed, whole, SoundingParts());
                         if (triads.Count > 0)
                         {
                             composedLines = withChromatic;
@@ -2877,12 +2991,11 @@ namespace Zylafaun.Services.Composing
                     // notes, in the style's own shapes and answered by other voices (Gesualdo's; none
                     // in every other style). They leave the smaller groups their places.
                     List<Generators.Counterpoint.Figures.WrittenRun>? runs = null;
-                    if (ByLengthPitchTogetherWriting.QuaverRunShares is { Any: true } runShares)
+                    if (withQuavers && ByLengthPitchTogetherWriting.QuaverRunShares is { Any: true } runShares)
                     {
                         (var withRuns, runs) = Generators.Counterpoint.Figures.QuaverRunWriting.Write(composedLines, alsoSounding, modePitches,
-                            runShares, baseSeed, Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(
-                                pieceSections, halvedSections, quaverShares.QuickSections, baseSeed, whole),
-                            Generators.Counterpoint.Figures.HalvedSections.Mapped(composedLines.SelectMany(l => l).Max(e => e.StartChronons + e.LengthChronons), halvedSections)
+                            runShares, baseSeed, Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(quickHalved, quickSections, whole),
+                            Generators.Counterpoint.Figures.SoundingTime.Mapped(composedLines.SelectMany(l => l).Max(e => e.StartChronons + e.LengthChronons), SoundingParts())
                                 / (whole / 4.0));
                         composedLines = withRuns;
                         if (runs.Count > 0)
@@ -2895,11 +3008,11 @@ namespace Zylafaun.Services.Composing
                         }
                     }
                     ProbeQuaverRuns?.Invoke(runs ?? new());
-                    if (quaverShares.Any || halvedSections.Count > 0)
+                    if (withQuavers && (quaverShares.Any || runs is not null))
                     {
-                        var (divided, tally) = Generators.Counterpoint.Figures.QuaverWriting.Write(
+                        var (divided, tally) = Generators.Counterpoint.Figures.QuaverWriting.WriteAsItSounds(
                             composedLines, alsoSounding, modePitches, quaverShares, baseSeed, whole, pieceSections,
-                            halvedSections, ByLengthPitchTogetherWriting.SemiquaverShare, runs);
+                            quickHalved, ByLengthPitchTogetherWriting.SemiquaverShare, runs, quickSections);
                         if (tally.Groups > 0)
                         {
                             success = success with { Voices = success.Voices.Select((v, i) => v with { Events = divided[i] }).ToList() };
@@ -2991,26 +3104,37 @@ namespace Zylafaun.Services.Composing
 
                 // Ruling C204 third amendment (2026-12-24): the chosen sections are sung at half the
                 // note values. Every time of the piece is mapped: the voices, the given melody's
-                // notes, the sections and the piece's end.
-                if (halvedSections.Count > 0)
+                // notes, the sections and the piece's end. With them the full stops (sixteenth amendment).
+                var soundingParts = SoundingParts();
+                if (lengthsMayChange && ByLengthPitchTogetherWriting.LastChordWeights is { } endWeights
+                    && Generators.Counterpoint.Figures.FullStopLengths.LastChord(success.Voices.Select(v => v.Events).ToList(), soundingParts,
+                        endWeights, baseSeed, checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE)) is { } lastChord)
+                    soundingParts.Add(lastChord);
+                if (soundingParts.Count > 0)
                 {
                     long bar = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
-                    ulong At(ulong time) => (ulong)Generators.Counterpoint.Figures.HalvedSections.Mapped(checked((long)time), halvedSections);
+                    ulong At(ulong time) => (ulong)Generators.Counterpoint.Figures.SoundingTime.Mapped(checked((long)time), soundingParts);
                     int sectionsBefore = phraseTuples.Count;
                     string where = string.Join(", ", halvedSections.Select(h => $"{h.Start / bar + 1} to {h.End / bar}"));
                     phraseTuples = phraseTuples.Select(p => (Start: At(p.Start), End: At(p.End))).ToList();
                     cfPhraseSpans = phraseTuples.Select(p => new FreeVoicePhrasePlanner.PhraseBoundary(p.Start, p.End)).ToList();
                     if (freeFabricTotal is ulong endAsComposed) freeFabricTotal = At(endAsComposed);
-                    workingCf = Generators.Counterpoint.Figures.HalvedSections.Mapped(workingCf, halvedSections);
+                    workingCf = Generators.Counterpoint.Figures.SoundingTime.Mapped(workingCf, soundingParts);
                     success = success with
                     {
                         Voices = success.Voices.Select(v => v with
                         {
-                            Events = Generators.Counterpoint.Figures.HalvedSections.Mapped(v.Events, halvedSections),
+                            Events = Generators.Counterpoint.Figures.SoundingTime.Mapped(v.Events, soundingParts),
                         }).ToList(),
                     };
-                    TraceLogger.LogInspectorEvent("CounterpointAgents",
+                    if (halvedSections.Count > 0) TraceLogger.LogInspectorEvent("CounterpointAgents",
                         $"{halvedSections.Count} of the piece's {sectionsBefore} section(s) sung at half the note values: bars {where} as composed.");
+                    if (fullStops.Count > 0)
+                    {
+                        string Crotchets(long from, long to) => ((At((ulong)to) - At((ulong)from)) / (bar / 4.0)).ToString("0.##");
+                        TraceLogger.LogInspectorEvent("CounterpointAgents", "The piece's full stops, chord and rest in crotchets: "
+                            + string.Join(", ", fullStops.Select(s => $"{Crotchets(s.Chord, s.Silence)} and {Crotchets(s.Silence, s.Next)}")) + ".");
+                    }
                 }
                 ProbeHalvedSections?.Invoke(halvedSections.Count);
 
@@ -3565,6 +3689,22 @@ namespace Zylafaun.Services.Composing
                         .ToList();
                     if (slice.Count == 0) continue;
 
+                    if (organumProfile is not null)
+                    {
+                        // The drone, where there is one, holds the first place below.
+                        int place = !above && dronePlan is not null ? stackIndex - 1 : stackIndex;
+                        int finalis = mode.Finalis != 0 ? mode.Finalis : cfEvents[^1].Pitch;
+                        int aboveTheTreatise = EarlyOrganumWriter.SemitonesAboveTheTreatise(finalis, mode);
+                        foreach (var part in EarlyOrganumWriter.Parts(slice))
+                        {
+                            var organal = EarlyOrganumWriter.Write(part.Select(n => n.Pitch).ToList(),
+                                organumProfile.Interval, aboveTheTreatise,
+                                lengths: part.Select(n => n.LengthChronons).ToList());
+                            events.AddRange(EarlyOrganumWriter.Voice(part, organal, above, place));
+                        }
+                        continue;
+                    }
+
                     var topology = PlacementTopology(idiom, mode, slice, above, stackIndex, species);
                     long leafSeed = unchecked(voiceSeed * 31 + leafIndex);
                     var outcome = floridCaller is not null
@@ -3762,6 +3902,15 @@ namespace Zylafaun.Services.Composing
         /// <summary>Ruling C201: the increments of the seed after an opening in two pairs that the
         /// next section cannot be written after, before the piece opens as planned instead.</summary>
         internal const int PairedOpeningIncrements = 3;
+
+        /// <summary>Ruling C207 second amendment: how often, where the search cannot go on, the top voice's
+        /// high points still to come are chosen again before the rest is written without a plan.</summary>
+        internal static int HighPointsChosenAgainAtMost = 3;
+
+        /// <summary>The highest pitch planned for each phrase, as the Inspector tells it.</summary>
+        private static string HighPointsTold(FreeVoiceSlotSpec voice)
+            => string.Join(", ", voice.HighestByPhrase!.Select(h => h == voice.Window.Highest ? $"{h} (its highest)" : $"{h}"));
+
         /// <summary>Ruling C151: the manner of the seed's increments. NotesThenPlans is the
         /// ruling's (measured best: 274 of 288 pieces finished against 250 before it).</summary>
         internal enum SeedIncrementManner
@@ -3787,6 +3936,9 @@ namespace Zylafaun.Services.Composing
         /// <summary>Test tap: one line per increment of the seed, and one when a piece is finished
         /// after increments or its increments are spent. Per thread.</summary>
         [ThreadStatic] internal static Action<string>? ProbeSeedIncrementTrace;
+        /// <summary>Test tap (2026-12-27, the cadences beside Palestrina's), per thread; null in the app: the seam
+        /// plans of each attempt, among them the joins whose cadence was drawn as evaded.</summary>
+        [ThreadStatic] internal static Action<IReadOnlyList<Generators.Counterpoint.Texture.SeamPlanEntry>?>? ProbeSeamPlans;
         /// <summary>Test tap (ruling C182): what the full-stop pass made of the plans of a
         /// piece's first attempt. Per thread.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.FullStopPlanner.Tally>? ProbeFullStops;
@@ -3805,6 +3957,8 @@ namespace Zylafaun.Services.Composing
             IReadOnlyList<(long Start, long End)>, IReadOnlyList<(long Start, long End)>, long>? ProbeBeforeQuavers;
         /// <summary>Ruling C204 third amendment: how many sections of the piece are sung at half the note values, for a probe.</summary>
         [ThreadStatic] internal static Action<int>? ProbeHalvedSections;
+        /// <summary>Ruling C204 fifteenth amendment: the pace of every section of the piece, for a probe.</summary>
+        [ThreadStatic] internal static Action<IReadOnlyList<Generators.Counterpoint.Figures.PacedSection>>? ProbeSectionPaces;
         /// <summary>Test tap (ruling C188): what the cadence-formula pass made of the plans of
         /// a piece's first attempt. Per thread.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Cadences.CadenceFormulaPlanner.Tally>? ProbeCadenceFormulas;
@@ -4338,6 +4492,12 @@ namespace Zylafaun.Services.Composing
             _ => table.LowestVoice,
         };
 
+        /// <summary>One part's nine figures as they are read: the style's, or Palestrina's where
+        /// the style's table leaves the part out (the styles for five and six voices, whose
+        /// voices take their ranges by place).</summary>
+        private static IReadOnlyList<int> FiguresRead(VoiceRangeProfile ranges, Func<VoiceRangeProfile, FiguresByPart> table, PartPosition position) =>
+            FiguresOf(table(ranges), position) ?? FiguresOf(table(PalestrinaCorpusProfiles.VoiceRanges), position)!;
+
         /// <summary>One part's range in the named mode; null where the style's table holds no
         /// line for the mode.</summary>
         private static PartRange? RangeOf(VoiceRangeProfile ranges, string corpusMode, PartPosition position) =>
@@ -4374,6 +4534,30 @@ namespace Zylafaun.Services.Composing
                     : place < tenorPlace ? PartPosition.InternalAbove
                     : PartPosition.InternalBelow;
             return positions;
+        }
+
+        /// <summary>Each voice's place from the top of the texture (0 = the highest), the
+        /// voices given as for <see cref="PartPositionsByPlace"/>.</summary>
+        internal static int[] PlacesFromTheTop(IReadOnlyList<(bool Above, int StackIndex)> voices)
+        {
+            var places = new int[voices.Count];
+            int place = 0;
+            foreach (int i in Enumerable.Range(0, voices.Count)
+                .OrderByDescending(i => voices[i].Above ? voices[i].StackIndex : -voices[i].StackIndex))
+                places[i] = place++;
+            return places;
+        }
+
+        /// <summary>Ruling C209, stage 2: the figures of a generated voice's place where the
+        /// texture is of five or six voices, the sounding melody (above, at distance 0) counted
+        /// among them; null in other textures, where the part's figures are read. A style with no
+        /// ranges by place of its own (Lassus, Gesualdo) reads Palestrina's.</summary>
+        private static PlaceRange? RangeOfPlace(VoiceRangeProfile ranges, IReadOnlyList<FreeVoiceSlotSpec> freeSlots, bool withAMelody, int slot)
+        {
+            var voices = freeSlots.Select(f => (f.Above, f.StackIndex)).ToList();
+            if (withAMelody) voices.Add((true, 0));
+            var byPlace = ranges.RangesByPlace ?? PalestrinaByNumberOfVoices.RangesByPlaceFor(voices.Count);
+            return byPlace?.Of(voices.Count, PlacesFromTheTop(voices)[slot]);
         }
 
         /// <summary>Probe: true = the Cantus line is the tenor whatever its
@@ -4467,15 +4651,16 @@ namespace Zylafaun.Services.Composing
         /// rank of its own. DrawnLowestThenSpan: the highest note is the
         /// lowest plus a span drawn from the style's spans.</summary>
         internal static Ambitus DrawnPartWindow(
-            PartPosition position, (int Low, int High) tenor, Random draw, PartWindowKind kind = PartWindowKind.Drawn, VoiceRangeProfile? style = null)
+            PartPosition position, (int Low, int High) tenor, Random draw, PartWindowKind kind = PartWindowKind.Drawn, VoiceRangeProfile? style = null,
+            PlaceRange? ofPlace = null)
         {
             if (position == PartPosition.Tenor) return new Ambitus(tenor.Low, tenor.High);
             var ranges = style ?? PalestrinaCorpusProfiles.VoiceRanges;
             double lowRank = draw.NextDouble();
-            int low = tenor.Low + BetweenDeciles(FiguresOf(ranges.LowestNoteAgainstTheTenors, position)!, lowRank);
+            int low = tenor.Low + BetweenDeciles(ofPlace?.LowestNoteAgainstTheTenors ?? FiguresRead(ranges, r => r.LowestNoteAgainstTheTenors, position), lowRank);
             int high = kind switch
             {
-                PartWindowKind.DrawnLowestThenSpan => low + BetweenDeciles(FiguresOf(ranges.Spans, position)!, draw.NextDouble()),
+                PartWindowKind.DrawnLowestThenSpan => low + BetweenDeciles(ofPlace?.Span ?? FiguresRead(ranges, r => r.Spans, position), draw.NextDouble()),
                 PartWindowKind.DrawnEdgesSeparately => tenor.High + BetweenDeciles(ProbeHighestAgainstTenorDeciles[position], draw.NextDouble()),
                 _ => tenor.High + BetweenDeciles(ProbeHighestAgainstTenorDeciles[position], lowRank),
             };
@@ -4611,11 +4796,13 @@ namespace Zylafaun.Services.Composing
         internal static string? ProbeGivenChantPlacement;
 
         /// <summary>The "middle" placement (<see cref="ProbeGivenChantPlacement"/>).</summary>
-        private static Ambitus MiddlePlacedWindow(PartPosition position, (int Low, int High) tenor, Random draw, VoiceRangeProfile ranges)
+        private static Ambitus MiddlePlacedWindow(PartPosition position, (int Low, int High) tenor, Random draw, VoiceRangeProfile ranges,
+            PlaceRange? ofPlace = null)
         {
             double middle = (tenor.Low + tenor.High) / 2.0
-                + BetweenDeciles(FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position)!, draw.NextDouble()) / 2.0;
-            int span = BetweenDeciles(FiguresOf(ranges.Spans, position)!, draw.NextDouble());
+                + BetweenDeciles(ofPlace?.MiddleAgainstTheTenorsHalfSemitones
+                    ?? FiguresOf(ranges.MiddleAgainstTheTenorsHalfSemitones, position)!, draw.NextDouble()) / 2.0;
+            int span = BetweenDeciles(ofPlace?.Span ?? FiguresRead(ranges, r => r.Spans, position), draw.NextDouble());
             int low = (int)Math.Round(middle - span / 2.0, MidpointRounding.AwayFromZero);
             return new Ambitus(low, low + span);
         }

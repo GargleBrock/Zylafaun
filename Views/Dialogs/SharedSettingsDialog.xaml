@@ -14,7 +14,7 @@
     <dialogs:DialogLiteWindow.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Styles/ScrollBarStyles.xaml"/>
+                <ResourceDictionary Source="/Zylafaun;component/Styles/ScrollBarStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         <Style TargetType="Label">
             <Setter Property="Foreground" Value="#D4D4D4"/>
@@ -268,6 +268,13 @@
                           Content="Alto voices in the alto clef"
                           help:HelpCard.Title="Alto voices in the alto clef"
                           help:HelpCard.Text="Checked: in the Notation, a part named Alto, Contralto, Altus or Countertenor begins in the alto clef. Unchecked, the default: it begins in the treble clef, or the treble clef with an 8 below if its range needs that.&#10;&#10;Takes effect on OK and is kept between sessions."
+                          Foreground="#D4D4D4" Margin="0,0,0,10"/>
+                <!-- D515 fifth amendment (his words 2026-12-27: "have that highlighting feature be
+                     an option in settings"). On as shipped. -->
+                <CheckBox x:Name="HighlightClickedTreeNodeCheck"
+                          Content="Highlight clicked tree node"
+                          help:HelpCard.Title="Highlight clicked tree node"
+                          help:HelpCard.Text="Checked, the default: the Notation tints the part of the score covered by the node clicked in the Navigator's tree."
                           Foreground="#D4D4D4" Margin="0,0,0,10"/>
 
                 <Separator Background="#3F3F46" Margin="0,0,0,10"/>

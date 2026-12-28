@@ -186,7 +186,7 @@ public class CounterpointAgentLibraryTests : IDisposable
                 PlanCadences: false, PieceFinalIsFull: false,
                 SuspensionsAtFullGrades: false, FillLeapLimitInterval: 4),
             Imitation = new Zylafaun.Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions(
-                PlanImitation: false, PreImitation: false, SoggettoToneCount: 5,
+                PlanImitation: false, PreImitation: false, SoggettoToneCount: 7,
                 EntryDelayGivenNotes: 3, MinPhraseGivenNotes: 10, EveryPhrase: false),
             SoggettoSource = SoggettoSourceApproach.CantusFirmus,
             VoiceWindowReachSemitones = 9,

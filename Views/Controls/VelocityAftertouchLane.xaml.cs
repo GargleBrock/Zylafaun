@@ -36,10 +36,10 @@ namespace Zylafaun.Views.Controls
         }
 
         /// <summary>
-        /// True while a solo is running in the ∀ state and this channel is NOT in it
+        /// True while a solo is running and this channel is NOT in it
         /// (D183). It gives the circle button its third appearance: a BLACK interior
         /// inside the 1px border in the channel's own color, telling a channel that
-        /// is silent under a solo apart from one that is merely undrawn in the ⊂
+        /// is silent under a solo apart from one that is merely undrawn in the A
         /// state, whose interior is gray.
         /// </summary>
         public bool IsDimmedBySolo
@@ -81,7 +81,7 @@ namespace Zylafaun.Views.Controls
     /// <summary>
     /// The circle button's interior, in its three states (D183): the channel's own
     /// color when the button is lit, BLACK when a solo is running and this channel
-    /// is outside it, and gray otherwise (an unpicked channel in the ⊂ state).
+    /// is outside it, and gray otherwise (an unpicked channel in the A state).
     /// Values in order: ChannelIndex, IsSelected, IsDimmedBySolo.
     /// </summary>
     public class SelectedToChannelColorConverter : IMultiValueConverter
@@ -112,8 +112,8 @@ namespace Zylafaun.Views.Controls
     /// filled with the channel's color; dragging a diamond writes that one note.
     /// A note's aftertouch shape (its <see cref="ZyNote.AftertouchAnchors"/>) draws
     /// inside the note's sounding span: Ctrl+Click inserts an anchor, drag moves it,
-    /// right-click sets sub-segment kinds, Delete removes it. The header's ∀/⊂
-    /// toggle and per-channel circle buttons choose which channels are drawn.
+    /// right-click sets sub-segment kinds, Delete removes it. The header's S / A
+    /// button and per-channel circle buttons choose what sounds and what is drawn.
     /// </summary>
     public partial class VelocityAftertouchLane : UserControl, ITimelineChannel
     {
@@ -423,31 +423,30 @@ namespace Zylafaun.Views.Controls
 
         // ─────────────────────────── channel visibility ───────────────────────────
 
-        // True while the ⊂ (subset) state is active: only user-picked channels show.
-        // False is the ∀ (all) state: every voice channel shows. The header toggle's
-        // IsChecked binds here TWO-WAY and this callback is the ONLY reaction to a
-        // change — deliberately no Checked/Unchecked handlers (the first build's
-        // handlers fought the binding into a StackOverflowException on load).
-        public static readonly DependencyProperty VelocitySubsetModeProperty = DependencyProperty.Register(
-            nameof(VelocitySubsetMode), typeof(bool), typeof(VelocityAftertouchLane),
-            new PropertyMetadata(false, OnVelocitySubsetModeChanged));
-        public bool VelocitySubsetMode
+        // The bar's S / A button (D183 first amendment, his order 2026-12-27). False is the
+        // S (solo) state: every voice channel is drawn, and a click on a circle solos. True
+        // is the A (aftertouch) state: the channels whose circles are lit are drawn, with
+        // their aftertouch, and it can be shaped. The button's IsChecked binds here TWO-WAY
+        // and this callback is the ONLY reaction to a change — deliberately no
+        // Checked/Unchecked handlers (the first build's handlers fought the binding into a
+        // StackOverflowException on load).
+        public static readonly DependencyProperty AftertouchModeProperty = DependencyProperty.Register(
+            nameof(AftertouchMode), typeof(bool), typeof(VelocityAftertouchLane),
+            new PropertyMetadata(false, OnAftertouchModeChanged));
+        public bool AftertouchMode
         {
-            get => (bool)GetValue(VelocitySubsetModeProperty);
-            set => SetValue(VelocitySubsetModeProperty, value);
+            get => (bool)GetValue(AftertouchModeProperty);
+            set => SetValue(AftertouchModeProperty, value);
         }
-        private static void OnVelocitySubsetModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OnAftertouchModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not VelocityAftertouchLane lane) return;
-            // Solo (D183) belongs to the ∀ state alone, so either direction of this
-            // switch ends any running solo. Leaving ∀ would otherwise carry a solo
-            // into ⊂, where the buttons mean something else and it could not be seen
-            // or undone; entering ∀ starts clean, with every channel fully opaque.
-            lane.SoloChannelIndices.Clear();
+            // The soloed voices stay soloed through the change, in both directions (D183
+            // first amendment). Until then either direction ended the solo.
             if ((bool)e.NewValue)
             {
-                // Entering subset: nothing picked yet — every button gray, lane
-                // empty of diamonds until the user picks channels.
+                // Entering A: the soloed voices are the ones drawn. With no solo running
+                // nothing is picked yet: every circle gray, no diamonds until one is clicked.
                 lane.VisibleChannelIndices.Clear();
                 foreach (var ch in lane.VelocityChannels) ch.IsSelected = false;
             }
@@ -456,7 +455,7 @@ namespace Zylafaun.Views.Controls
                 lane.SelectAllChannels();
             }
             lane.ApplySoloState();
-            // D219: leaving or entering ⊂ changes what the buttons name, so the note
+            // D219: the change of state changes what the circles name, so the note
             // area's destination list changes with it.
             lane.PublishTransferDestinations();
             lane.Redraw();
@@ -477,9 +476,9 @@ namespace Zylafaun.Views.Controls
 
         /// <summary>
         /// The channels drawn in the plot, and so the ones that can be grabbed (his
-        /// orders 2026-10-16). In ∀ every channel's diamonds are drawn, except while a
+        /// orders 2026-10-16). In S every channel's diamonds are drawn, except while a
         /// diamond is being dragged: then only the dragged note's channel is drawn, so
-        /// its plot stands alone. In ⊂ the picked channels are drawn.
+        /// its plot stands alone. In A the picked channels are drawn.
         /// </summary>
         private HashSet<int> PlottedChannelIndices()
         {
@@ -488,49 +487,46 @@ namespace Zylafaun.Views.Controls
             return VisibleChannelIndices;
         }
 
-        /// <summary>A diamond is being dragged in ∀, so only its channel is drawn.</summary>
-        private bool IsolatingDraggedChannel => !VelocitySubsetMode && _isDragging && !_dragRef.IsNone;
+        /// <summary>A diamond is being dragged in S, so only its channel is drawn.</summary>
+        private bool IsolatingDraggedChannel => !AftertouchMode && _isDragging && !_dragRef.IsNone;
 
         /// <summary>
-        /// Whether the aftertouch shapes are drawn (his order 2026-10-16): in ⊂, where
-        /// aftertouch is edited, and in ∀ only for the channel isolated by a drag, where
+        /// Whether the aftertouch shapes are drawn (his order 2026-10-16): in A, where
+        /// aftertouch is edited, and in S only for the channel isolated by a drag, where
         /// it is shown and cannot be adjusted.
         /// </summary>
-        private bool ShowsAftertouch => VelocitySubsetMode || IsolatingDraggedChannel;
+        private bool ShowsAftertouch => AftertouchMode || IsolatingDraggedChannel;
 
-        // The soloed channels (D183), a concept of the ∀ state only. EMPTY means no
-        // solo is running and every drawn channel is fully opaque. Non-empty means
-        // the channels in it draw fully opaque and every OTHER drawn channel draws
-        // at DimmedChannelOpacity. This is separate from VisibleChannelIndices and
-        // never removes a channel from the plot: solo changes how a channel is
-        // drawn, never whether it is drawn. Mutated in place; Redraw is called at
-        // each mutation site.
+        // The soloed channels (D183). EMPTY means no solo is running. The set stands
+        // through a change between S and A (D183 first amendment). In S it is separate
+        // from VisibleChannelIndices and never removes a channel from the plot; in A,
+        // while a solo runs, the soloed channels are the ones drawn. Mutated in place;
+        // Redraw is called at each mutation site.
         public HashSet<int> SoloChannelIndices { get; } = new();
 
         /// <summary>
         /// Brings the circle buttons and the composition into step with the solo set
-        /// (D183). In the ∀ state, with no solo running every button is lit, and with
-        /// a solo running only the soloed channels' buttons are lit while the rest
-        /// take the black interior. The button states are left alone in the ⊂ state,
-        /// where a lit button means "this channel is drawn" instead. Either way the
-        /// soloed set is written onto the composition's channel metadata, which is
-        /// what playback reads.
+        /// (D183). While a solo runs, in S and in A alike, the soloed channels' circles
+        /// are lit and the rest take the black interior; in A the soloed channels are
+        /// also the ones drawn (D183 first amendment). With no solo running every circle
+        /// is lit in S, and in A a lit circle means only "this channel is drawn", which
+        /// this leaves alone. Either way the soloed set is written onto the composition's
+        /// channel metadata, which is what playback reads.
         /// </summary>
         private void ApplySoloState()
         {
-            if (!VelocitySubsetMode)
+            bool soloRunning = SoloChannelIndices.Count > 0;
+            if (AftertouchMode && soloRunning)
             {
-                bool soloRunning = SoloChannelIndices.Count > 0;
-                foreach (var ch in VelocityChannels)
-                {
-                    bool inSolo = SoloChannelIndices.Contains(ch.ChannelIndex);
-                    ch.IsSelected = !soloRunning || inSolo;
-                    ch.IsDimmedBySolo = soloRunning && !inSolo;
-                }
+                VisibleChannelIndices.Clear();
+                VisibleChannelIndices.UnionWith(SoloChannelIndices);
             }
-            else
+            foreach (var ch in VelocityChannels)
             {
-                foreach (var ch in VelocityChannels) ch.IsDimmedBySolo = false;
+                bool inSolo = SoloChannelIndices.Contains(ch.ChannelIndex);
+                ch.IsSelected = soloRunning ? inSolo
+                    : !AftertouchMode || VisibleChannelIndices.Contains(ch.ChannelIndex);
+                ch.IsDimmedBySolo = soloRunning && !inSolo;
             }
 
             // What sounds. Solo is held on the composition's channel metadata rather
@@ -541,16 +537,18 @@ namespace Zylafaun.Views.Controls
 
         /// <summary>
         /// Publishes the picked channels to the view model as the note area's transfer
-        /// destinations (ruling D219). Only the ⊂ (subset) state names destinations:
-        /// the channels picked there are the channels a drag on the note area writes
-        /// to. The ∀ state names none — a click there solos (D183) — so this writes an
-        /// empty list and a drag reverts to the ordinary in-place move or copy.
+        /// destinations (ruling D219). Only the A state with no solo running names
+        /// destinations: the channels picked there are the channels a drag on the note
+        /// area writes to. Wherever a click on a circle solos (S, and A while a solo
+        /// runs) none are named, so a drag is the ordinary in-place move or copy:
+        /// otherwise, with two voices soloed, a note dragged in one of them would be
+        /// written to both (D183 first amendment).
         /// </summary>
         private void PublishTransferDestinations()
         {
             var vm = FindPianoRollViewModel();
             if (vm == null) return;
-            vm.TransferDestinationChannels = VelocitySubsetMode
+            vm.TransferDestinationChannels = AftertouchMode && SoloChannelIndices.Count == 0
                 ? VisibleChannelIndices.OrderBy(c => c).ToList()
                 : (IReadOnlyList<int>)Array.Empty<int>();
         }
@@ -583,14 +581,18 @@ namespace Zylafaun.Views.Controls
         /// </summary>
         public void TakeSoloFromComposition()
         {
+            bool wasSoloed = SoloChannelIndices.Count > 0;
             SoloChannelIndices.Clear();
-            if (!VelocitySubsetMode && Composition != null)
+            if (Composition != null)
             {
                 var listed = VelocityChannels.Select(c => c.ChannelIndex).ToHashSet();
                 foreach (int ch in Composition.SoloedChannelIndices())
                     if (listed.Contains(ch)) SoloChannelIndices.Add(ch);
             }
+            // In A the soloed voices were the ones drawn; with the solo gone none is picked.
+            if (AftertouchMode && wasSoloed) VisibleChannelIndices.Clear();
             ApplySoloState();
+            PublishTransferDestinations();
             Redraw();
         }
 
@@ -622,9 +624,9 @@ namespace Zylafaun.Views.Controls
                 {
                     ChannelIndex = chIdx,
                     ChannelName = $"Voice {chIdx + 1}",
-                    IsSelected = !VelocitySubsetMode
+                    IsSelected = !AftertouchMode
                 });
-                if (!VelocitySubsetMode)
+                if (!AftertouchMode)
                     VisibleChannelIndices.Add(chIdx);
             }
 
@@ -635,7 +637,7 @@ namespace Zylafaun.Views.Controls
             // with the solo it had read at its start. The solo is the composition's (D183):
             // the rebuilt list now takes it from there, keeping the voices still listed.
             // Opening a different piece ends it (PianoRollView.LoadComposition).
-            if (!VelocitySubsetMode && Composition != null)
+            if (Composition != null)
                 foreach (int ch in Composition.SoloedChannelIndices())
                     if (listed.Contains(ch)) SoloChannelIndices.Add(ch);
 
@@ -653,7 +655,7 @@ namespace Zylafaun.Views.Controls
             // Shift+Click on a drawn voice's circle: open the per-voice volume slider, which
             // moves every note of the voice together. It was Alt+Click until D520 first
             // amendment (his order 2026-11-16) gave Alt+Click to the range-scale slider.
-            // Works in both ∀ and ⊂ — the condition is that the voice is drawn.
+            // Works in both S and A — the condition is that the voice is drawn.
             if ((Keyboard.Modifiers & ModifierKeys.Shift) != 0)
             {
                 if (VisibleChannelIndices.Contains(chInfo.ChannelIndex))
@@ -670,22 +672,24 @@ namespace Zylafaun.Views.Controls
                 return;
             }
 
-            // ∀ state: a plain click SOLOS (D183). The soloed channels keep drawing
-            // at full opacity and every other channel goes semi-transparent; nothing
-            // leaves the plot. Clicking a channel that is already soloed takes it
-            // back out, and emptying the set ends the solo, returning every channel
-            // to full opacity. So the first click on one button solos that channel
-            // alone, a click on a second button adds it to the sounding subset, and
-            // clicking a soloed button again drops it back out.
-            if (!VelocitySubsetMode)
+            // A plain click SOLOS (D183) in S, and in A while a solo runs (D183 first
+            // amendment). The first click solos that channel alone, a click on a second
+            // circle adds it to the sounding set, and a click on a soloed one takes it
+            // back out; emptying the set ends the solo. In A the channel leaves the plot
+            // or joins it with the solo; in S nothing leaves the plot.
+            if (!AftertouchMode || SoloChannelIndices.Count > 0)
             {
                 if (!SoloChannelIndices.Remove(chInfo.ChannelIndex))
                     SoloChannelIndices.Add(chInfo.ChannelIndex);
+                if (AftertouchMode && SoloChannelIndices.Count == 0) VisibleChannelIndices.Clear();
                 ApplySoloState();
+                PublishTransferDestinations();
                 Redraw();
                 return;
             }
 
+            // A with no solo running: the click picks whose aftertouch is drawn, and
+            // every voice goes on sounding.
             if (VisibleChannelIndices.Contains(chInfo.ChannelIndex))
             {
                 VisibleChannelIndices.Remove(chInfo.ChannelIndex);
@@ -696,7 +700,7 @@ namespace Zylafaun.Views.Controls
                 VisibleChannelIndices.Add(chInfo.ChannelIndex);
                 chInfo.IsSelected = true;
             }
-            // D219: in the ⊂ state the picked channels ARE the note area's transfer
+            // D219: in the A state, with no solo running, the picked channels ARE the note area's transfer
             // destinations, so every pick and unpick republishes them.
             PublishTransferDestinations();
             Redraw();
@@ -786,7 +790,7 @@ namespace Zylafaun.Views.Controls
                 Padding = new Thickness(6),
                 // D520 sixth amendment: Δ at the top names the range-scale slider.
                 Child = SliderPurposeGlyph.Over(slider, SliderPurposeGlyph.RangeScale, Brushes.White,
-                    SliderPurposeGlyph.VelocityRangeScaleTitle, SliderPurposeGlyph.VelocityRangeScaleText, "velocity-lane-range-scale-slider"),
+                    SliderPurposeGlyph.VelocityRangeScaleTitle, "VelocityRangeScale", "velocity-lane-range-scale-slider"),
                 SnapsToDevicePixels = true,
             };
             slider.ValueChanged += (_, e) =>
@@ -993,28 +997,6 @@ namespace Zylafaun.Views.Controls
             };
             // D520 sixth amendment: the help card stands on the whole unit (the ↕ and the
             // slider), set by SliderPurposeGlyph.Over below.
-            const string helpText =
-                "The ↕ at the top marks the level slider. " +
-                "Acts on every note of the voice whose circle button opened this slider: all their velocities " +
-                "move together, up or down, by the same amount the magenta pointer is moved. The rail runs from " +
-                "MIDI velocity 0 at the bottom to 127 at the top, and the pointer stands at " +
-                "the voice's current mean when the slider opens. Press anywhere on the rail and drag, or roll the " +
-                "mouse wheel while the pointer is over the " +
-                "slider, to move it. Every note moves by the same amount, so the voice's shape never changes: " +
-                "the pointer stops when the loudest note reaches 127 or the softest reaches 0. The white triangle " +
-                "beside the rail marks where the pointer stood when the slider opened; a drag that comes near it " +
-                "settles on it, and there every note has the velocity it had at the opening. The border around " +
-                "the slider is in the voice's color.\n\n" +
-                "Shift+Click on further circle buttons adds their voices' sliders to this row, in channel order, " +
-                "and the row keeps itself centered above the shift-clicked circles; Shift+Click on a circle whose " +
-                "slider is up takes that slider back down. While more than one slider is open, the mouse wheel " +
-                "scales ALL the open voices' velocities by one common proportion, and stops them all as soon " +
-                "as any one note reaches 0 or 127 — wheeling back to the " +
-                "starting point restores the exact values from before the wheeling began, and dragging any one " +
-                "slider still moves only its own voice.\n\n" +
-                "The sliders stay until you click somewhere else in the main window; that click closes them all and " +
-                "keeps the values. Shift may be released while they are open.";
-
             // D520 eighth amendment: the range-scale slider's frame, one 2-unit line round the
             // house background with 6 units of room inside it; the line is in the voice's
             // channel color (the white plate and the double line of D290 are gone).
@@ -1027,7 +1009,7 @@ namespace Zylafaun.Views.Controls
                 SnapsToDevicePixels = true,
                 // D520 sixth amendment: ↕ at the top names the level slider.
                 Child = SliderPurposeGlyph.Over(slider, SliderPurposeGlyph.Level, Brushes.White,
-                    "Voice level (↕)", helpText, "velocity-lane-voice-volume"),
+                    "Voice level (↕)", "VelocityLevel", "velocity-lane-voice-volume"),
             };
             var container = new Border
             {
@@ -1621,7 +1603,7 @@ namespace Zylafaun.Views.Controls
 
                     if (!showAftertouch)
                     {
-                        // ∀ at rest: the velocity diamonds alone.
+                        // S at rest: the velocity diamonds alone.
                         bool onlyDiamondSel = _selected.Kind == AnchorKind.Velocity && ReferenceEquals(_selected.Note, note);
                         PlotCanvas.Children.Add(MakeDiamond(p0, DiamondRadius, fill, onlyDiamondSel));
                         continue;
@@ -2221,7 +2203,7 @@ namespace Zylafaun.Views.Controls
             _isDragging = false;
             _dragRef = AnchorRef.None;
             PlotCanvas.ReleaseMouseCapture();
-            // The drag in ∀ drew its channel alone; bring every channel back.
+            // The drag in S drew its channel alone; bring every channel back.
             if (wasIsolating) Redraw();
             UpdateValueDisplay();
         }
@@ -2230,8 +2212,8 @@ namespace Zylafaun.Views.Controls
         // for the adjacent sub-segments of the OWNING NOTE's shape.
         private void OnRightDown(object sender, MouseButtonEventArgs e)
         {
-            // The menu shapes the aftertouch, which is edited only in ⊂ (his order 2026-10-16).
-            if (!VelocitySubsetMode) return;
+            // The menu shapes the aftertouch, which is edited only in A (his order 2026-10-16).
+            if (!AftertouchMode) return;
             var pos = e.GetPosition(PlotCanvas);
             var hit = HitTestAnchor(pos);
             if (hit.IsNone || hit.Note is not ZyNote note) return;
@@ -2343,7 +2325,7 @@ namespace Zylafaun.Views.Controls
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != Key.Delete || !VelocitySubsetMode) return;
+            if (e.Key != Key.Delete || !AftertouchMode) return;
             if (_selected.Kind != AnchorKind.Aftertouch || _selected.Note is not ZyNote note) return;
             BeginNoteEdit("Delete an aftertouch point", note);
             note.RemoveAftertouchAnchorAt(_selected.Index);
@@ -2356,8 +2338,8 @@ namespace Zylafaun.Views.Controls
 
         private bool TryInsertAftertouchAt(Point pos)
         {
-            // Aftertouch is edited only in ⊂ (his order 2026-10-16).
-            if (!VelocitySubsetMode) return false;
+            // Aftertouch is edited only in A (his order 2026-10-16).
+            if (!AftertouchMode) return false;
             double pixelsPerQuarter = Math.Max(0.0001, PixelsPerUnit);
             double cpq = (double)ChrononTime.CHRONONS_PER_QUARTER_NOTE;
             double h = PlotCanvas.ActualHeight > 0 ? PlotCanvas.ActualHeight : BaseContentHeight;
@@ -2433,9 +2415,9 @@ namespace Zylafaun.Views.Controls
                 {
                     ulong onset = ev.AbsoluteStartTime;
 
-                    // Aftertouch anchors first (smaller, easier to miss). Only in ⊂:
-                    // in ∀ aftertouch cannot be adjusted (his order 2026-10-16).
-                    if (VelocitySubsetMode && ev is ZyNote note && note.AftertouchAnchors.Count > 0)
+                    // Aftertouch anchors first (smaller, easier to miss). Only in A:
+                    // in S aftertouch cannot be adjusted (his order 2026-10-16).
+                    if (AftertouchMode && ev is ZyNote note && note.AftertouchAnchors.Count > 0)
                     {
                         for (int j = 0; j < note.AftertouchAnchors.Count; j++)
                         {

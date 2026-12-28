@@ -140,7 +140,7 @@ public sealed class StyleLibraryTests : IDisposable
         // Renaissance polyphony, a name to find its four by (D546; D599 third amendment).
         Assert.Equal(
             StyleSettingsPresets.PresetLabels,
-            library.Index.Where(e => e.HeldBy is null && !e.HoldsStyles).Select(e => e.Name));
+            library.Index.Where(e => e.HeldBy is null && !e.HoldsStyles && e.ReadForVoices is null).Select(e => e.Name));
         Assert.Equal(new[] { Collection }, library.Index.Where(e => e.HoldsStyles).Select(e => e.Name));
         Assert.Equal(
             new[] { StyleLibrary.Palestrina, StyleLibrary.Byrd, StyleLibrary.Lassus, StyleLibrary.Gesualdo },

@@ -188,10 +188,12 @@
                                 ToolTip="Orders the list below by name; a second click reverses the order."/>
                         <Button x:Name="ModifiedHeading" Grid.Column="1" Content="Date modified" Tag="Modified"
                                 Style="{StaticResource ColumnHeadingButton}" Click="ColumnHeading_Click"
-                                ToolTip="Orders the list below by date, newest first; a second click reverses it."/>
+                                help:HelpCard.Title="Date modified"
+                                help:HelpCard.Text="Orders the list below by date, newest first; a second click reverses it."/>
                         <Button x:Name="SizeHeading" Grid.Column="2" Content="Size" Tag="Size"
                                 Style="{StaticResource ColumnHeadingButton}" Click="ColumnHeading_Click"
-                                ToolTip="Orders the files below by size, largest first; a second click reverses it."/>
+                                help:HelpCard.Title="Size"
+                                help:HelpCard.Text="Orders the files below by size, largest first; a second click reverses it."/>
                     </Grid>
                     <ListBox x:Name="FileList" Grid.Row="1"
                              Background="Transparent" Foreground="{StaticResource ListText}"

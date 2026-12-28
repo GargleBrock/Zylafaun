@@ -149,7 +149,8 @@ namespace Zylafaun.Views.Dialogs
 
         private ListBoxItem EntryItem(StyleLibraryEntry entry)
         {
-            double indent = entry.HeldBy is null ? 14 : 30;
+            // A style read for a number of voices stands under the style it is of (C209).
+            double indent = entry.ReadForVoices is not null ? 46 : entry.HeldBy is null ? 14 : 30;
             // The entry that holds other styles, and a style with no values yet, are
             // shown and cannot be chosen (D546: Byrd shows but cannot be picked).
             if (entry.HoldsStyles)
@@ -244,9 +245,26 @@ namespace Zylafaun.Views.Dialogs
                 WriteHeading(entry, values);
                 if (entry is null || values.Count == 0) return;
 
+                var atTheTop = new HashSet<StyleLibraryValue>();
+                foreach (string section in StyleValueSections.AtTheTopIn(_style))
+                {
+                    var held = InSections(StyleLibrary.TechniquePrefix,
+                        values.Where(v => v.Path.StartsWith(StyleLibrary.TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal)).ToList(),
+                        v => SettingOf(v.Path).Split(StyleValueTree.Separator)[0]).FirstOrDefault(s => s.Section == section).Values;
+                    if (held is null) continue;
+                    AddGroup(SectionKey(StyleLibrary.TechniquePrefix, section), held);
+                    atTheTop.UnionWith(held);
+                }
+                bool first = atTheTop.Count > 0;
                 foreach (var value in values.Where(v => !v.Path.Contains(StyleValueTree.Separator)))
-                    ParametersPanel.Children.Add(ValueRow(value, Words(value.Path), Words(value.Path), indent: 0));
-                foreach (var group in values.Where(v => v.Path.Contains(StyleValueTree.Separator))
+                {
+                    var row = ValueRow(value, Words(value.Path), Words(value.Path), indent: 0);
+                    row.Tag = OwnValuesCategory;
+                    if (first) row.Margin = new Thickness(0, 12, 0, 2);
+                    first = false;
+                    ParametersPanel.Children.Add(row);
+                }
+                foreach (var group in values.Where(v => v.Path.Contains(StyleValueTree.Separator) && !atTheTop.Contains(v))
                              .GroupBy(v => v.Path.Substring(0, v.Path.IndexOf(StyleValueTree.Separator))))
                     AddGroup(group.Key, group.ToList());
             }
@@ -279,7 +297,9 @@ namespace Zylafaun.Views.Dialogs
                     entry.SameSettingsAs is { } owner
                         ? $"{entry.Name} reads {owner}'s values: a change made here is a change of {owner}'s."
                     : entry.Name == StyleLibrary.Palestrina
-                        ? "Roman school reads these values too. The last group, the writing technique's, is read by every style written by that technique except Lassus and Gesualdo."
+                        ? "Read for four voices and fewer. Roman school reads these values too. The last group, the writing technique's, is read by every style written by that technique except Lassus and Gesualdo."
+                    : entry.ReadForVoices is { } voices
+                        ? $"Read for pieces of {(voices == 5 ? "five" : "six")} voices in the style {entry.StartsFrom}. Every value not fitted to his music for {(voices == 5 ? "five" : "six")} voices is the one in force in {entry.StartsFrom}, your changes there included, until you change it here."
                     : entry.StartsFrom is { } start
                         ? $"Some values here are fitted to {entry.Name}'s music, provisionally. Every other value is the one in force in {start}, your changes there included, until you change it here. A change made here is {entry.Name}'s alone."
                         : "";
@@ -329,6 +349,7 @@ namespace Zylafaun.Views.Dialogs
                     try
                     {
                         if (name == StyleLibrary.TechniquePrefix) FillTechnique(body, values);
+                        else if (TopSection(name) is not null) FillTechniqueRows(body, values);
                         else FillGroup(body, name, values);
                     }
                     finally
@@ -352,7 +373,7 @@ namespace Zylafaun.Views.Dialogs
                 UpdateCategoryLane();
             };
             HelpCard.SetTitle(bar, GroupName(name));
-            HelpCard.SetParts(bar, () => WrittenUnder(name, StyleValueMeanings.CategoryBarKey));
+            HelpCard.SetParts(bar, () => WrittenUnder(TopSection(name) is { } section ? StyleValueMeanings.TopBarKey(section) : name, StyleValueMeanings.CategoryBarKey));
             HelpCard.SetSuppressionKey(bar, "StyleLibrary.GroupBar");
 
             Title();
@@ -387,11 +408,11 @@ namespace Zylafaun.Views.Dialogs
         internal const string OwnValuesCategory = "The style's own values";
 
         /// <summary>The category of the values at the top of the scrolling list: the group
-        /// whose bar or rows cross the list's top edge, or
-        /// <see cref="OwnValuesCategory"/> above the first group.</summary>
+        /// whose bar or rows cross the list's top edge, or <see cref="OwnValuesCategory"/>
+        /// where the values of no group stand there.</summary>
         internal string CategoryInView()
         {
-            string category = OwnValuesCategory;
+            string category = ParametersPanel.Children.Count > 0 && ParametersPanel.Children[0] is ToggleButton { Tag: string first } ? GroupName(first) : OwnValuesCategory;
             if (!ParametersPanel.IsDescendantOf(ParametersScroll)) return category;
             foreach (FrameworkElement child in ParametersPanel.Children)
             {
@@ -400,6 +421,7 @@ namespace Zylafaun.Views.Dialogs
                 // A bar counts from the moment its upper edge reaches the list's top.
                 if (top > 0.5) break;
                 if (child is ToggleButton bar && bar.Tag is string name) category = GroupName(name);
+                else if (child.Tag is OwnValuesCategory) category = OwnValuesCategory;
             }
             return category;
         }
@@ -418,7 +440,13 @@ namespace Zylafaun.Views.Dialogs
         }
 
         private static string GroupName(string name) =>
-            name == StyleLibrary.TechniquePrefix ? "Writing technique: " + Words(name) : Words(name);
+            name == StyleLibrary.TechniquePrefix ? "Writing technique: " + Words(name) : TopSection(name) ?? Words(name);
+
+        /// <summary>The section a bar at the very top of the list holds
+        /// (<see cref="StyleValueSections.AtTheTopIn"/>); null for a category's name.</summary>
+        private static string? TopSection(string name) =>
+            name.StartsWith(StyleLibrary.TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal)
+                ? name.Substring(StyleLibrary.TechniquePrefix.Length + 1) : null;
 
         /// <summary>For the tests and the picture probe: opens the group of that name
         /// (the first name of its values' paths) as a click on its bar does.</summary>
@@ -1098,7 +1126,8 @@ namespace Zylafaun.Views.Dialogs
                 + " in this style will take the shipped values again. Other styles are not touched.";
             if (owner == StyleLibrary.Palestrina)
                 message += "\n\nRoman school reads the same values, so it is restored with it. Lassus follows Palestrina "
-                    + "in every value that is not fitted to Lassus and that you have not changed in Lassus, so those are restored too. Gesualdo follows Lassus in the same way.";
+                    + "in every value that is not fitted to Lassus and that you have not changed in Lassus, so those are restored too. Gesualdo follows Lassus in the same way, "
+                    + $"and {StyleLibrary.PalestrinaFiveVoices} and {StyleLibrary.PalestrinaSixVoices} follow Palestrina.";
             if (_typed.Count > 0)
                 message += $"\n\nThe {_typed.Count} value(s) typed here and not applied are given up too.";
             if (!MessageBoxLite.ShowConfirmOverride(message, "Restore Defaults", this, "Restore Defaults")) return;

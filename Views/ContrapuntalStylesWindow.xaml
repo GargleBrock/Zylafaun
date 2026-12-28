@@ -447,13 +447,13 @@
                           help:HelpCard.Text="Acts on the [imitation](glossary:imitation-point-of-imitation-subject-fugal) planner. Checked, the first entry of a point sounds IN the silent breath measure before the [phrase](glossary:phrase), so a free voice leads and the chant answers; unchecked, the chant leads and the free voices follow inside the phrase. A phrase without the one-[semibreve](glossary:semibreve-whole-note) breath before it always has the chant lead.&#10;&#10;It changes nothing unless 'Plan points of imitation' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6"
                             help:ElementExplanation.Label="Soggetto tones"
-                            help:ElementExplanation.Text="How many of the chant phrase's opening tones make the soggetto each entering voice states. 4 is the practice value. Does nothing unless Plan points of imitation is checked.">
+                            help:ElementExplanation.Text="How many notes each section's soggetto has. They are taken from the given melody, and every voice that enters with the soggetto sings them all. Half of Palestrina's soggetti have 6 to 9 notes. Does nothing unless Plan points of imitation is checked.">
                     <TextBlock Text="Soggetto tones" Style="{StaticResource FieldLabel}"
                                Margin="0,0,8,0"/>
                     <controls:DropList x:Name="SoggettoToneCountList" Width="52" Height="22"
                                        VerticalAlignment="Center"
                                        help:HelpCard.Title="Soggetto tones"
-                                       help:HelpCard.Text="Acts on the [imitation](glossary:imitation-point-of-imitation-subject-fugal) planner: how many of the chant phrase's opening tones make the [soggetto](glossary:soggetto) each entering voice states. 4 is the practice value.&#10;&#10;Click the box to open the list; a click outside leaves the value unchanged. It changes nothing unless 'Plan points of imitation' is checked above. Takes effect on the next Audit; saved and restored with the agent (ruling C67)."/>
+                                       help:HelpCard.Text="How many notes each section's [soggetto](glossary:soggetto) has. They are taken from the given melody, and every voice that enters with the soggetto sings them all.&#10;&#10;Half of Palestrina's soggetti have 6 to 9 notes.&#10;&#10;It changes nothing unless 'Plan points of imitation' is checked above. It is saved with the agent."/>
                 </StackPanel>
                 <!-- Ruling C72 (2026-08-28): the "Entry delay (semibreves)"
                      drop list that stood here is REMOVED — the delay between

@@ -166,15 +166,14 @@
   </TabItem>
 
   <!-- ═══ Annotations tab: the D124 role record and provenance, read-only ═══ -->
-  <!-- The tab's help card is CONTEXT-SPECIFIC (D292): its text is generated in
-       PopulateNoteAnnotationsTab from the entries the current event actually
-       shows — one bold heading per entry, an indented description of the
-       displayed value under each — so no Text is authored here, and
-       IsGenerated turns the card's ✎ editor off. -->
+  <!-- The tab's help card is CONTEXT-SPECIFIC (D292): PopulateNoteAnnotationsTab
+       gives it a part for each entry the current event shows — one bold heading per
+       entry, an indented description of the displayed value under each — so no Text
+       is authored here. The words stand in Help/Content/event-annotations-cards.md,
+       where an edit made on the card goes. -->
   <TabItem x:Name="NoteAnnotationsTab" Header="Annotations"
    help:HelpCard.Title="Annotations"
-   help:HelpCard.SuppressionKey="event-annotations-tab"
-   help:HelpCard.IsGenerated="True">
+   help:HelpCard.SuppressionKey="event-annotations-tab">
   <!-- NoWrap is deliberate: a wrapped line changes the block's height from event
        to event, which moves every value's screen position and resizes the window
        (his reading order, 2026-09-06). The window is sized so the longest written

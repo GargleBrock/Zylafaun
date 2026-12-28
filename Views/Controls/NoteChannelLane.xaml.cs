@@ -4985,7 +4985,7 @@ namespace Zylafaun.Views.Controls
         /// <summary>
         /// The destination channels a drag on this lane writes its events to
         /// (ruling D219) — the channels picked on the Velocity / Aftertouch lane's
-        /// circle buttons while that lane stands in its ⊂ (subset) state, narrowed to
+        /// circle buttons while that lane stands in its A state with no solo running, narrowed to
         /// the channels THIS lane draws. A picked channel the lane does not draw is
         /// dropped rather than refused: it is a pitch-surface channel outside the
         /// current view set, and material written there would land where nothing shows
@@ -7765,7 +7765,7 @@ namespace Zylafaun.Views.Controls
         /// next channel, done by changing each event's channel number only — the event stayed
         /// stored in its own voice's bar, so a tuplet member turned the next voice's colour
         /// inside its own voice's tuplet (his report the same day). Moving material to another
-        /// voice is the drag onto the voices picked with ⊂ (D219).
+        /// voice is the drag onto the voices picked in the lane's A state (D219).
         ///
         /// <para>The notes are the selection as data (<c>_selectedEvents</c>), so a selected
         /// note drawn nowhere near the screen (a tuplet member selected whole by Shift+click)

@@ -95,6 +95,7 @@ namespace Zylafaun.Tests
             foreach (string key in new[]
             {
                 "StyleLibraryWindow", StyleValueMeanings.CategoryBarKey, StyleValueMeanings.SectionBarKey, StyleValueMeanings.ValueBoxKey,
+                StyleValueMeanings.TopBarKey(StyleValueSections.SlowAndQuickSections), StyleValueMeanings.TopBarKey(StyleValueSections.ChromaticWriting),
             })
             {
                 Assert.NotNull(page.Under(key));

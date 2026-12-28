@@ -1283,11 +1283,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // gives them Palestrina's figures, [CORPUS] counted in the same 1,319 movements, 26,494
         // imitative entries in 7,330 points, by the same rules.
 
-        /// <summary>Ruling C203 (2026-12-24): the notes of a soggetto every voice of the point
-        /// states; 0 = as many as the agent's own setting says. Consumer: ImitationPlanner.</summary>
-        public int SoggettoNotes { get; init; } = 5;
-
-        /// <summary>Ruling C203: the voices generated before a voice that is to state the
+        /// <summary>Ruling C203 (2026-12-24): the voices generated before a voice that is to state the
         /// soggetto keep clear of its notes: no second, seventh, tritone or fourth against any of
         /// them while it sounds, but for a crotchet that passes by step inside the soggetto's
         /// note and a note held over the bar line, which the pair rules judge as a suspension;

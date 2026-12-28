@@ -77,7 +77,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // charge whose base reaches 1.0 before the slider). A property of the
         // preset, never of a shared baseline bag, so a derived preset inherits
         // none. Null = nothing refused.
-        IReadOnlySet<string>? RefusedDevices = null);
+        IReadOnlySet<string>? RefusedDevices = null,
+        // Ruling C210 (2026-12-27): how early organum's added voices follow the chant.
+        // Null = the style writes no such organum.
+        OrganumProfile? OrganumProfile = null);
 
     /// <summary>
     /// The style-preset registry over the diatonic-modality timeline labels.
@@ -118,6 +121,13 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public const string Palestrina = "Palestrina";
         public const string RomanSchool = "Roman school";
 
+        /// <summary>Palestrina's styles for a piece of five and of six voices (ruling C209 first
+        /// amendment). No list offers them to be picked and no agent is saved under them: a piece
+        /// in the style Palestrina reads the one for its number of voices
+        /// (<see cref="PalestrinaByNumberOfVoices"/>).</summary>
+        public const string PalestrinaFiveVoices = "Palestrina, five voices";
+        public const string PalestrinaSixVoices = "Palestrina, six voices";
+
         /// <summary>Lassus (C155 tenth amendment, 2026-12-22): a style of the category
         /// Late Renaissance polyphony, with a preset of its own. It is no label of the
         /// wheel: it is reached through its category, and an agent written in it is saved
@@ -150,6 +160,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
             return shipped is null ? null : Styles.StyleLibrary.Current.Effective(shipped);
         }
 
+        /// <summary>The preset in force for a piece of <paramref name="voices"/> voices in that
+        /// style (ruling C209 first amendment): that of the style for its number of voices where
+        /// there is one, otherwise the style's one preset.</summary>
+        public static StyleSettingsPreset? For(string? styleLabel, int? styleYear, int voices)
+        {
+            string? name = Styles.StyleLibrary.Current.NameForVoices(ShippedFor(styleLabel, styleYear)?.StyleLabel, voices);
+            return name is null ? null : For(name);
+        }
+
         /// <summary>
         /// The preset as the program ships it, whatever he changed in the style
         /// library: the library's defaults (ruling C155 second amendment, "the
@@ -168,7 +187,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 };
             }
             if (!ByLabel.TryGetValue(styleLabel, out var preset)) return null;
-            return styleLabel is Palestrina or RomanSchool
+            return styleLabel is Palestrina or RomanSchool or PalestrinaFiveVoices or PalestrinaSixVoices
                 ? PalestrinaValueReads.Of(preset, "style preset") : preset;
         }
 
@@ -287,10 +306,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
             var presets = new Dictionary<string, StyleSettingsPreset>(StringComparer.Ordinal);
             void Add(StyleSettingsPreset p) => presets[p.StyleLabel] = p;
 
-            // §3.2 Early organum: the Enchiriadis table (N1); the vox organalis
-            // BELOW the chant [TREATISE]. A 0 on no-parallel-fifths only PERMITS
-            // parallels — strict parallel organum is the ISS-094 transform (N10),
-            // out of scope here; the occursus cadence form is N3, unbuilt.
+            // §3.2 Early organum: the vox organalis BELOW the chant [TREATISE], written
+            // by EarlyOrganumWriter as Musica enchiriadis teaches it (ruling C210,
+            // 2026-12-27): parallel, with the boundary tone and the meeting in unison.
+            // The table and the weights below are read only when the agent's manner is
+            // Fux, which goes before the organum.
             Add(new StyleSettingsPreset(EarlyOrganum,
                 GrammarParser.Id, IntervalTables.Enchiriadis.Id,
                 Derive(BaselineM,
@@ -303,7 +323,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
                     // (audit §2.1 [T], the one correction affecting generative
                     // output) — parallel octaves ARE the doubled texture.
                     (ModalRuleKeys.NoParallelOctaves, 0)),
-                FreeVoicesAbove: 0, FreeVoicesBelow: 1));
+                FreeVoicesAbove: 0, FreeVoicesBelow: 1,
+                OrganumProfile: new OrganumProfile(OrganumInterval.Fourth)));   // [TREATISE] the fourth is the form its chapters 17 and 18 work out
 
             // §3.3 Aquitanian polyphony — the style the global florid draft was
             // written from: Baseline M with the parallel-perfect rows FREED
@@ -495,6 +516,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 RunProfile: PalestrinaCorpusProfiles.Run,
                 RefusedDevices: PalestrinaRefusedDevices));
 
+            // Palestrina in five and in six voices (C209 first amendment, 2026-12-27).
+            Add(PalestrinaByNumberOfVoices.Preset(presets[Palestrina], PalestrinaFiveVoices, 5));
+            Add(PalestrinaByNumberOfVoices.Preset(presets[Palestrina], PalestrinaSixVoices, 6));
+
             // Lassus (C155 tenth amendment, 2026-12-22): every value stated, in objects
             // of his own (LassusProfiles): copies of Palestrina's, with the values
             // fitted to Lassus so far. A value measured on Lassus replaces its copy
@@ -574,8 +599,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
 
         /// <summary>Every label of the wheel that is a style with a preset (umbrella excluded — it
         /// resolves to a generation rather than carrying its own; Palestrina, Lassus and Gesualdo
-        /// excluded — they are reached through their category, not labels of the wheel).</summary>
+        /// excluded — they are reached through their category, not labels of the wheel; and
+        /// Palestrina's for five and six voices, read by the number of voices).</summary>
         public static IReadOnlyCollection<string> PresetLabels { get; } =
-            new List<string>(System.Linq.Enumerable.Where(ByLabel.Keys, label => label is not (Palestrina or Lassus or Gesualdo)));
+            new List<string>(System.Linq.Enumerable.Where(ByLabel.Keys, label => label is not
+                (Palestrina or PalestrinaFiveVoices or PalestrinaSixVoices or Lassus or Gesualdo)));
     }
 }

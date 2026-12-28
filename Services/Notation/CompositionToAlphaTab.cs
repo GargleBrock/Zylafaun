@@ -141,6 +141,9 @@ namespace Zylafaun.Services.Notation
             foreach (var ch in channelIndices)
             {
                 var track = new AtTrack { Name = nameOf?.Invoke(ch) ?? $"Voice {ch}" };
+                // alphaTab writes a staff's name cut at ten letters ("Second Ten"); names as long as the
+                // longest of VoiceStaffNames, "Second Soprano", stand whole beside their staff (C209).
+                if (track.Name.Length is > 10 and <= 14) track.ShortName = track.Name;
                 track.EnsureStaveCount(1);
                 var staff = track.Staves[0];
                 var registerClef = ChooseClef(measures, ch) == AtClef.F4 ? ClefType.BassF : ClefType.TrebleG;

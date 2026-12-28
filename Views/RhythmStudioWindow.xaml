@@ -26,8 +26,6 @@
             <Setter Property="Padding" Value="4" />
             <Setter Property="FontSize" Value="13" />
         </Style>
-        <!-- No local ComboBox styles: the app-wide dark ComboBox template
-             (Styles/ComboBoxStyles.xaml, same as the piano roll's Mode: box) applies. -->
         <Style TargetType="Button">
             <Setter Property="Background" Value="#FF000000" />
             <Setter Property="Foreground" Value="White" />
@@ -186,7 +184,7 @@
 
                 <TextBlock x:Name="BarsLabel" Text="Bars" FontWeight="SemiBold" FontSize="12"
                            VerticalAlignment="Center" Margin="28,0,0,0" />
-                <ComboBox x:Name="BarCountCombo" Width="56" Margin="8,0,0,0"
+                <controls:DropList x:Name="BarCountCombo" Width="56" Margin="8,0,0,0"
                           VerticalAlignment="Center" IsEnabled="False"
                           SelectionChanged="BarCountCombo_SelectionChanged" />
 
@@ -353,9 +351,8 @@
                                 help:ElementExplanation.Text="Which rule gives the events their accents. A rhythm is its timing and its accents, and the second does not follow from the first — the clocks settle when the strikes fall, this settles how hard. Metric takes the accents from the assigned meter's accent map, strongest on each measure's downbeat and falling away by a fixed number of decibels per level of that map, so they repeat with the barline whatever the clocks are doing. A-metric gives the barline no stress of its own, so no position is accented above another and every event sounds alike. Coincidence depth sounds an instant in proportion to how many clocks strike together there, so the weight falls where the clocks agree rather than where the measure begins. Each is named for what its rule does and claims nothing about which music uses it; which idioms accent which way is an open question and is not settled here.">
                         <TextBlock Text="Accent" FontWeight="SemiBold" FontSize="12"
                                    VerticalAlignment="Center" />
-                        <ComboBox x:Name="AccentPatternCombo" Width="146" Margin="10,0,0,0"
+                        <controls:DropList x:Name="AccentPatternCombo" Width="146" Margin="10,0,0,0"
                                   VerticalAlignment="Center"
-                                  Style="{StaticResource ChevronComboBox}"
                                   SelectionChanged="AccentPatternCombo_SelectionChanged"
                                   help:HelpCard.Title="Accent rule"
                                   help:HelpCard.Text="Which rule gives the rhythm's events their accents, acting on the resultant row below and on Play. Metric takes them from the assigned meter's accent map, strongest on each measure's downbeat. A-metric gives the barline no stress of its own, so no position is accented above another. Coincidence depth sounds each event in proportion to its own accent value — before any accent transform runs, that is how many impulse clocks struck together there. Each is named for what it does; which music accents which way is not decided here." />
@@ -612,9 +609,8 @@
                              second one coined: the same words the Rhythm Generator's
                              Accent list uses. -->
                         <TextBlock Text="Accent" FontSize="11" VerticalAlignment="Center" />
-                        <ComboBox x:Name="TemplateAccentCombo" Width="146" Margin="6,0,0,0"
+                        <controls:DropList x:Name="TemplateAccentCombo" Width="146" Margin="6,0,0,0"
                                   VerticalAlignment="Center"
-                                  Style="{StaticResource ChevronComboBox}"
                                   SelectionChanged="TemplateAccentCombo_SelectionChanged"
                                   help:HelpCard.Title="Accent rule"
                                   help:HelpCard.Text="Which rule gives the realized events their accents. It acts on the realization now standing — the events on the lane below and on the display lane at the top of the window, and what Play sounds. It changes nothing about WHERE the events fall: picking a different rule re-realizes on the same take, so only the accents move.&#10;&#10;Metric: each event takes the level the template's own meter gives its position, strongest on the downbeat and falling away by that meter's accent map. A template's meter is its own, so a Waltz 3/4 accents in 3/4 whatever meter the window is set to.&#10;&#10;Coincidence depth: a template builds its rhythm out of several streams of onsets, and this sounds each event in proportion to how many of them struck there — the weight falls where the streams agree rather than where the measure begins. Where the streams never agree, every event comes out alike.&#10;&#10;A template says nothing about what would play its events; these rules decide how hard each is struck, not by what." />

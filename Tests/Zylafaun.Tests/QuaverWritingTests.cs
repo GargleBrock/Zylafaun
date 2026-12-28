@@ -29,7 +29,7 @@ public class QuaverWritingTests
     }
 
     private static QuaverShares Only(double one = 0, double two = 0, double four = 0, double repeated = 0, double dissonant = 1)
-        => new(1, one, two, four, repeated, dissonant);
+        => new(one, two, four, repeated, dissonant);
 
     [Fact]
     public void ACrotchetBeforeAThird_IsSungAsTwoQuavers_TheSecondTheNoteBetween()
@@ -200,11 +200,11 @@ public class QuaverWritingTests
         var whole = new[] { (0L, 4 * Semibreve) };
         IReadOnlyList<VoiceEvent> Halved(IReadOnlyList<VoiceEvent> line, double rate, QuaverShares shares)
             => QuaverWriting.Write(new[] { line }, System.Array.Empty<IReadOnlyList<VoiceEvent>>(), Plain, shares, 7, Semibreve, whole, whole, rate).Voices[0];
-        // The group is written whatever the share of quick sections, at rate 1; not at rate 0.
-        Assert.Equal(3, Halved(third, 1, new QuaverShares(0, 0, 1, 0, 0, 1)).Count);
-        Assert.Equal(2, Halved(third, 0, new QuaverShares(1, 0, 1, 0, 0, 1)).Count);
+        // The group is written at rate 1; not at rate 0.
+        Assert.Equal(3, Halved(third, 1, new QuaverShares(0, 1, 0, 0, 1)).Count);
+        Assert.Equal(2, Halved(third, 0, new QuaverShares(0, 1, 0, 0, 1)).Count);
         // A crotchet before a fourth takes no group; on its own pitch it is not divided there.
-        Assert.Equal(2, Halved(fourth, 1, new QuaverShares(1, 0, 1, 0, 1, 1)).Count);
+        Assert.Equal(2, Halved(fourth, 1, new QuaverShares(0, 1, 0, 1, 1)).Count);
     }
 
     [Fact]
@@ -212,8 +212,10 @@ public class QuaverWritingTests
     {
         var line = new[] { Note(0, Crotchet, C4), Note(Crotchet, Minim, E4) };
         var plain = line.Select(e => (e.StartChronons, e.LengthChronons, e.Pitch)).ToList();
-        Assert.Equal(plain, Written(new QuaverShares(0, 1, 1, 1, 1, 1), line));
-        Assert.Equal(plain, Written(new QuaverShares(1, 0, 0, 0, 0, 1), line));
+        var (voices, _) = QuaverWriting.Write(new[] { line }, System.Array.Empty<IReadOnlyList<VoiceEvent>>(), Plain, new QuaverShares(1, 1, 1, 1, 1), 7, Semibreve,
+            quick: System.Array.Empty<(long Start, long End)>());
+        Assert.Equal(plain, voices[0].Select(e => (e.StartChronons, e.LengthChronons, e.Pitch)));
+        Assert.Equal(plain, Written(new QuaverShares(0, 0, 0, 0, 1), line));
         Assert.False(default(QuaverShares).Any);
     }
 }

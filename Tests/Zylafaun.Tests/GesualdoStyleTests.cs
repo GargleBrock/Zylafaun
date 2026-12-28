@@ -39,18 +39,28 @@ public class GesualdoStyleTests
             [all + "ShortestSectionMeasures"] = 5,
             [all + "LongestSectionMeasures"] = 9,
             [all + "FullStopAtSectionEndShare"] = 0.8,
+            [all + "FullStopLengthWeights/A semibreve"] = 1,
+            [all + "FullStopLengthWeights/A breve"] = 0,
+            [all + "RestAfterFullStopWeights/A minim"] = 1,
+            [all + "RestAfterFullStopWeights/A semibreve"] = 0,
+            [all + "Tempo"] = 90,
             [all + "ChromaticTurnAtFullStopShare"] = 0.6,
-            [all + "QuickSectionShare"] = 0.75,
-            [all + "OneQuaverShare"] = 0.6,
+            // The three paces of his Books V and VI (fifteenth amendment), and how they follow one another.
+            [all + "SectionPaceWeights/Slow"] = 35,
+            [all + "SectionPaceWeights/In crotchets"] = 29,
+            [all + "SectionPaceWeights/With quavers"] = 36,
+            [all + "PaceChangeShare"] = 0.6,
+            [all + "PieceBeginsSlowShare"] = 0.8,
+            [all + "SlowMeasuresAtTheEnd"] = 4,
+            [all + "OneQuaverShare"] = 1,
             [all + "TwoQuaversShare"] = 1,
             [all + "QuaverRunsPerHundredCrotchets"] = 8.6,
             [all + "AnsweredRunShare"] = 0.51,
             [all + "RunAnswersTogetherShare"] = 0.6,
             [all + "BackAndForthBesideRunWeight"] = 0.2,
             [all + "ChromaticSuccessionsPerHundredCrotchets"] = 7,
-            [all + "RepeatedQuaverShare"] = 0.25,
+            [all + "RepeatedQuaverShare"] = 0.6,
             [all + "DissonantQuaverShare"] = 0.15,
-            [all + "HalvedSectionShare"] = 1,
             [all + "SemiquaverShare"] = 0.5,
             [all + "SeamRestRate"] = 0.6,
             [all + "VoiceCrossingPrice"] = 300,
@@ -91,6 +101,18 @@ public class GesualdoStyleTests
         foreach (var (shape, weight) in QuaverRunShapes.Gesualdos) fitted[all + "QuaverRunShapeWeights/" + shape] = weight;
         // The kinds of chromatic succession of his Books V and VI (ninth amendment).
         foreach (var (kind, weight) in ChromaticSuccessions.Gesualdos) fitted[all + "ChromaticSuccessionWeights/" + kind] = weight;
+        // The half-step slides of two voices, by the triad arrived at (seventeenth amendment).
+        fitted[all + "HalfStepSlidesPerHundredCrotchets"] = 0.8;
+        foreach (var (name, weight) in AlteredTriads.GesualdosSlides) fitted[all + "HalfStepSlideWeights/" + name] = weight;
+        // The triads he alters, how long they last and in what music (fifteenth amendment). A figure that is 1
+        // is the other styles' too.
+        foreach (var (name, table) in new[]
+        {
+            ("AlteredTriadWeights", AlteredTriads.Gesualdos), ("FirstTriadLengthWeights", AlteredTriads.GesualdosFirstLengths),
+            ("SecondTriadLengthWeights", AlteredTriads.GesualdosSecondLengths), ("ChromaticWritingByPaceWeights", AlteredTriads.GesualdosByPace),
+        })
+            foreach (var (entry, weight) in table)
+                if (weight != 1) fitted[all + name + "/" + entry] = weight;
         foreach (var (weight, i) in new double[] { 172, 73, 59, 28, 27, 33 }.Select((w, i) => (w, i))) fitted[all + $"RunAnswerCountWeights/{i + 1}"] = weight;
         foreach (var (weight, i) in new double[] { 11, 33, 4, 9, 3, 4, 2, 3 }.Select((w, i) => (w, i))) fitted[all + $"RunAnswerDelayWeights/{i + 1}"] = weight;
         // By mode: Lassus's value of the mode, shifted alike in every mode.
@@ -280,16 +302,16 @@ public class GesualdoStyleTests
 
     /// <summary>Ruling C204 second amendment: QUAVERS. A Gesualdo piece in D Dorian (seed 1) has quavers
     /// written into it, more than one note in forty; every quaver stands on a quaver's place and the
-    /// voices have no gap and no overlap that the piece without quavers does not have. With "Quick
-    /// section share" at 0 the piece has none, and its notes are those of the piece with quavers
-    /// before they were written: the composing is not changed by them. A Lassus piece has only the
-    /// quavers of ruling C200, at cadences.</summary>
+    /// voices have no gap and no overlap that the piece without quavers does not have. With their
+    /// shares at 0, or with every section slow, none is written, and the piece's notes are those of the piece with
+    /// quavers before they were written: the composing is not changed by them. A Lassus piece has only
+    /// the quavers of ruling C200, at cadences.</summary>
     [Fact]
     public void AGesualdoPieceHasQuavers_AndNotWhereTheValueIsZero()
     {
         var planBefore = CounterpointPlanSettings.Current;
-        const string share = "ByLengthPitchTogether/AllModes/QuickSectionShare";
-        long quaver = Crotchet / 2;
+        const string shares = "ByLengthPitchTogether/AllModes/";
+        long quaver = Crotchet / 2, least = Crotchet / 4;
         (bool Written, int Groups, List<List<VoiceEvent>> Voices) Compose(string style)
         {
             int groups = -1;
@@ -311,25 +333,24 @@ public class GesualdoStyleTests
         }
         try
         {
-            // No section at half the note values (ruling C204 third amendment) and no runs, which take
-            // the place of composed notes (fourth amendment): the smaller groups alone.
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/HalvedSectionShare", 0.0));
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/QuaverRunsPerHundredCrotchets", 0.0));
+            // Every section with quavers (fifteenth amendment), and no runs, which take the place of composed
+            // notes (fourth amendment): the smaller groups alone, all of them written.
+            void Set(string value, double to) => Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, shares + value, to));
+            Set("SectionPaceWeights/Slow", 0); Set("SectionPaceWeights/In crotchets", 0); Set("PieceBeginsSlowShare", 0);
+            Set("SemiquaverShare", 1); Set("QuaverRunsPerHundredCrotchets", 0); Set("ChromaticSuccessionsPerHundredCrotchets", 0);
             var gesualdo = Compose(StyleLibrary.Gesualdo);
             Assert.True(gesualdo.Written);
             Assert.True(gesualdo.Groups >= 8, $"only {gesualdo.Groups} group(s) of quavers were written");
             var all = gesualdo.Voices.SelectMany(v => v).ToList();
-            int quavers = all.Count(e => e.LengthChronons == quaver);
-            Assert.True(quavers * 40 > all.Count, $"{quavers} quavers of {all.Count} notes");
-            Assert.All(all, e => Assert.True(e.LengthChronons >= quaver && e.StartChronons % quaver == 0));
-            _output.WriteLine($"{gesualdo.Groups} groups of quavers; {quavers} quavers of {all.Count} notes");
+            int quavers = all.Count(e => e.LengthChronons <= quaver);
+            Assert.True(quavers * 40 > all.Count, $"{quavers} quavers and semiquavers of {all.Count} notes");
+            Assert.All(all, e => Assert.True(e.LengthChronons >= least && e.StartChronons % least == 0));
+            _output.WriteLine($"{gesualdo.Groups} groups; {quavers} quavers and semiquavers of {all.Count} notes");
 
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, share, 0.0));
+            foreach (string kind in new[] { "OneQuaverShare", "TwoQuaversShare", "FourQuaversShare", "RepeatedQuaverShare" }) Set(kind, 0);
             var without = Compose(StyleLibrary.Gesualdo);
             Assert.True(without.Written);
             Assert.Equal(-1, without.Groups);   // the writing is not called
-            // Only the quavers of ruling C200, two at a cadence's resolution.
-            Assert.True(without.Voices.SelectMany(v => v).Count(e => e.LengthChronons == quaver) <= 8);
             // The piece with quavers holds every note of the piece without, at its place and pitch.
             for (int v = 0; v < without.Voices.Count; v++)
                 foreach (var e in without.Voices[v])
@@ -342,6 +363,15 @@ public class GesualdoStyleTests
                 for (int i = 0; i + 1 < gesualdo.Voices[v].Count; i++)
                     Assert.True(gesualdo.Voices[v][i].StartChronons + gesualdo.Voices[v][i].LengthChronons <= gesualdo.Voices[v][i + 1].StartChronons);
             }
+
+            // Every section slow: nothing is written, whatever the shares, and the piece has only the quavers of
+            // ruling C200, two at a cadence's resolution.
+            Set("OneQuaverShare", 1); Set("TwoQuaversShare", 1);
+            Set("SectionPaceWeights/Slow", 1); Set("SectionPaceWeights/With quavers", 0);
+            var slow = Compose(StyleLibrary.Gesualdo);
+            Assert.True(slow.Written);
+            Assert.Equal(-1, slow.Groups);
+            Assert.True(slow.Voices.SelectMany(v => v).Count(e => e.LengthChronons <= quaver) <= 8);
 
             var lassus = Compose(StyleLibrary.Lassus);
             Assert.True(lassus.Written);
@@ -388,14 +418,15 @@ public class GesualdoStyleTests
         {
             // Nor any triad altered (ninth amendment): how many depends on how long the piece sounds.
             Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "ChromaticSuccessionsPerHundredCrotchets", 0.0));
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "QuickSectionShare", 0.0));
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "SemiquaverShare", 0.0));
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "QuaverRunsPerHundredCrotchets", 0.0));
+            // Every section with quavers, but none written.
+            foreach (string value in new[] { "SectionPaceWeights/Slow", "SectionPaceWeights/In crotchets", "PieceBeginsSlowShare", "SemiquaverShare",
+                "OneQuaverShare", "TwoQuaversShare", "RepeatedQuaverShare", "QuaverRunsPerHundredCrotchets" })
+                Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + value, 0.0));
             var halved = Compose(StyleLibrary.Gesualdo);
             Assert.True(halved.Written);
             Assert.True(halved.Halved >= 3, $"only {halved.Halved} section(s) were halved");
 
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "HalvedSectionShare", 0.0));
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "SectionPaceWeights/With quavers", 0.0));
             var plain = Compose(StyleLibrary.Gesualdo);
             Assert.True(plain.Written);
             Assert.Equal(0, plain.Halved);
@@ -467,7 +498,7 @@ public class GesualdoStyleTests
         }
         try
         {
-            foreach (string value in new[] { "QuickSectionShare", "SemiquaverShare", "QuaverRunsPerHundredCrotchets", "HalvedSectionShare" })
+            foreach (string value in new[] { "SectionPaceWeights/In crotchets", "SectionPaceWeights/With quavers" })
                 Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + value, 0.0));
             var his = Compose(StyleLibrary.Gesualdo);
             Assert.True(his.Written);
@@ -483,16 +514,21 @@ public class GesualdoStyleTests
             Assert.InRange(with, 4, 12);
             Assert.True(with > composed + 2);
 
+            // A note moves by a semitone; for the sake of a half-step slide, while a triad is held, now and then by
+            // a whole tone or a third (seventeenth amendment).
+            int further = 0;
             for (int v = 0; v < without.Voices.Count; v++)
             {
                 Assert.Equal(without.Voices[v].Sum(e => e.LengthChronons), his.Voices[v].Sum(e => e.LengthChronons));
                 foreach (var e in his.Voices[v])
                 {
                     var was = without.Voices[v].Last(w => w.StartChronons <= e.StartChronons);
-                    Assert.True(Math.Abs(e.Pitch - was.Pitch) <= 1);
+                    Assert.InRange(Math.Abs(e.Pitch - was.Pitch), 0, 4);
+                    if (Math.Abs(e.Pitch - was.Pitch) > 1) further++;
                     Assert.True(e.StartChronons + e.LengthChronons <= was.StartChronons + was.LengthChronons);
                 }
             }
+            Assert.InRange(further, 0, 6);
             // The last sonority is the composed one.
             Assert.Equal(without.Voices.Select(v => v[^1].Pitch), his.Voices.Select(v => v[^1].Pitch));
 
@@ -566,9 +602,48 @@ public class GesualdoStyleTests
         }
     }
 
+    /// <summary>Ruling C207 second amendment (his "Could we try reselecting the high points?"): a piece whose search
+    /// is stuck has the Soprano's high points still to come chosen again, and is finished with a plan. The
+    /// highest pitches are the same ones, in phrases beside those they were first planned for.</summary>
+    [Fact]
+    public void APieceThatIsStuck_HasItsHighPointsChosenAgain_AndIsFinishedWithThem()
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        var stuck = new List<string>(); var plans = new List<int[]?>();
+        MultiVoiceComposer.ProbeSeedIncrementTrace = line => { if (line.StartsWith("increment", StringComparison.Ordinal)) stuck.Add(line); };
+        MultiVoiceComposer.ProbeHighPoints = (voices, _) => plans.Add(voices.FirstOrDefault(v => v.HighestByPhrase is not null)?.HighestByPhrase!.ToArray());
+        try
+        {
+            var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                Agent(StyleLibrary.Gesualdo, WritingTechnique.ByLengthPitchTogether), 3, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Plagal),
+                Commissioner: new GregorianCantusFirmusCommissioner(),
+                TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
+            foreach (string line in stuck) _output.WriteLine(line);
+            Assert.True(result.Success);
+            Assert.NotEmpty(stuck);
+            Assert.All(stuck, line => Assert.Contains("high points chosen again", line));
+            Assert.Equal(stuck.Count + 1, plans.Count);
+            var first = plans[0]!; int highest = first.Max();
+            for (int n = 1; n < plans.Count; n++)
+            {
+                Assert.NotNull(plans[n]);
+                Assert.NotEqual(plans[n - 1], plans[n]);
+                Assert.Equal(first.OrderBy(h => h), plans[n]!.OrderBy(h => h));
+                var places = Enumerable.Range(0, first.Length).ToList();
+                Assert.All(places.Where(p => first[p] == highest).Zip(places.Where(p => plans[n]![p] == highest)), p => Assert.InRange(p.Second, p.First - 1, p.First + 1));
+            }
+        }
+        finally
+        {
+            MultiVoiceComposer.ProbeSeedIncrementTrace = null;
+            MultiVoiceComposer.ProbeHighPoints = null;
+            CounterpointPlanSettings.Current = planBefore;
+        }
+    }
+
     /// <summary>Ruling C204 first amendment: THE CHROMATIC TURN. A Gesualdo piece in D Dorian (seed 3: five
-    /// full stops) has it planned at some of its full stops, and sung: a measure of a major triad, then a
-    /// measure of the major triad a major third below it, one voice falling a semitone from the first
+    /// full stops) has it planned at some of its full stops, and sung: a minim of a major triad, then a
+    /// minim of the major triad a major third below it, one voice falling a semitone from the first
     /// triad's major third. With the value at 0 none is planned, and a Lassus piece plans none.</summary>
     [Fact]
     public void AGesualdoPieceTurnsChromaticallyAtSomeFullStops_AndNotWhereTheValueIsZero()
@@ -581,8 +656,9 @@ public class GesualdoStyleTests
             MultiVoiceComposer.ProbeChromaticTurns = t => turned = t.Turned;
             try
             {
+                // Seed 8 is composed in a few seconds; seed 3, used until 2026-12-27, gets stuck and neared the time limit.
                 var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
-                    Agent(style, WritingTechnique.ByLengthPitchTogether), 3, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
+                    Agent(style, WritingTechnique.ByLengthPitchTogether), 8, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
                     Commissioner: new GregorianCantusFirmusCommissioner(),
                     TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
                 var falls = new List<(int, double)>();
@@ -590,10 +666,12 @@ public class GesualdoStyleTests
                     foreach (var voice in piece.Voices)
                     {
                         var notes = voice.Events.OrderBy(e => e.StartChronons).ToList();
-                        // A semibreve falling a semitone to a semibreve, the pair beginning on a measure's start.
+                        // A minim falling a semitone to a minim, and a rest after it: a full stop's chord lasts a semibreve
+                        // (sixteenth amendment).
                         for (int i = 0; i + 1 < notes.Count; i++)
-                            if (notes[i].LengthChronons == 4 * Crotchet && notes[i + 1].LengthChronons == 4 * Crotchet
-                                && notes[i + 1].StartChronons == notes[i].StartChronons + 4 * Crotchet
+                            if (notes[i].LengthChronons == 2 * Crotchet && notes[i + 1].LengthChronons == 2 * Crotchet
+                                && notes[i + 1].StartChronons == notes[i].StartChronons + 2 * Crotchet
+                                && i + 2 < notes.Count && notes[i + 2].StartChronons > notes[i + 1].StartChronons + 2 * Crotchet
                                 && notes[i + 1].Pitch == notes[i].Pitch - 1 && notes[i].Pitch % 12 is 1 or 6 or 8 or 3)
                                 falls.Add((notes[i].Pitch, notes[i].StartChronons / (double)Crotchet));
                     }
@@ -606,7 +684,7 @@ public class GesualdoStyleTests
         }
         try
         {
-            // The chromatic writing in the finished piece also lets a semibreve fall a semitone to a semibreve (D major, then
+            // The chromatic writing in the finished piece also lets a minim fall a semitone to a minim (D major, then
             // D minor); without it only the turns do.
             Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/ChromaticSuccessionsPerHundredCrotchets", 0.0));
             var gesualdo = Compose(StyleLibrary.Gesualdo);

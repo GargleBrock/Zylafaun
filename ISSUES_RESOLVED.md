@@ -8,6 +8,15 @@ closes them.
 
 ## Resolved issues
 
+### ISS-275 — Help cards that still cannot be edited on the card: 20 windows and controls, and 41 cards more that refuse a save
+**Closed:** 2026-12-27 in the Navigator tab, by D595 second amendment (his "yes, repair all the remaining help cards in one pass"): both kinds are repaired, no file is left on the list, and the test that counted them now allows none.
+**Status:** 🟡 OPEN, counted 2026-12-27 on the Navigator thread at his "determine if it's an isolated problem or more widespread" (D595 first amendment). Whether the rest are converted in one pass or as each window is worked on (D595's rule) is his to say; asked 2026-12-27.
+**Priority:** Medium (the session's setting, his to change).
+
+**Kind 1: the card's words stand in the code.** 21 files, 20 windows and controls; the list is `NotYetEditable` in `HelpCardsAreEditableTests`. Three windows show NO pencil: Harmonic Flow Analysis, and the two MIDI import windows (voices, keys). The other 17 show the pencil, and Save says that the edit shows in this run only: the textures list, the texture timeline and the order lists of the Counterpoint Agent Studio; the fixed lanes of the Composition Initialization window; the two settings lists of the mode features editor; the palettes' buttons; the sliders beside the velocity and function lanes; the chant form timeline's Contrafactum; Add bars; the open and save window; New span, the span box and the sequence name box; Rhythm Tuning; the motivic tone row window; the Rhythm Studio. THE REPAIR: the words go into a help page under keys and the control gets `HelpCard.SetParts`, as in this window and the Style Library.
+
+**Kind 2: the card's very words stand on another card too.** 41 cards in 7 files, of the 472 written in XAML: Audio Settings 16, Shared Settings 18, Sketch 2, the bar's signature window 2, the new asset's name box 1, the two rhythm tuning windows 1 each. Mostly a row's name and the control beside it. They show the pencil; Save finds the words twice and writes nothing. The other 431 were each saved once in a copy of the project, by the program's own writer. Until 2026-12-27 no test counted these; `CardsSharingTheirWords` in the same test file now does. THE REPAIR PROPOSED: Save writes the edit onto every card that holds the same title and words, in one change to `HelpCardSource.WriteBack`; the two cards of a row then stay alike.
+
 ### ISS-268 — A saved Counterpoint agent holds no seed: it is to hold the seed of the last audit made before it was saved (ordered 2026-12-15, D583 third amendment)
 **Closed:** 2026-12-17 in the counterpoint tab, built by D583 fourth amendment (that entry names the choices made on the two points left open below).
 

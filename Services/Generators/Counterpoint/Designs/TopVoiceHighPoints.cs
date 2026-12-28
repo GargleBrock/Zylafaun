@@ -100,6 +100,48 @@ namespace Zylafaun.Services.Generators.Counterpoint.Designs
             }
         }
 
+        /// <summary>The plan chosen again, where a piece could not go on with it (ruling C207 second
+        /// amendment): the phrases of the music that is kept keep their heights; every highest note still
+        /// to come goes to a phrase beside the one it was first planned for, or back to that one, and the
+        /// two phrases trade heights; and the phrase the search was stuck in trades with one beside it. The
+        /// pitches are the plan's own, only their places move, for of a high point the pitch matters and
+        /// the place only roughly (his ruling C94, fourth amendment). Null where nothing can move.</summary>
+        /// <param name="first">The heights as first chosen.</param>
+        /// <param name="now">The heights the search had.</param>
+        /// <param name="keptBefore">The phrases before this one are kept music.</param>
+        /// <param name="stuckIn">The phrase the search was stuck in.</param>
+        /// <param name="choice">1 for the first time the plan is chosen again, 2 for the second, and so on.</param>
+        public static IReadOnlyList<int>? ChosenAgain(IReadOnlyList<int> first, IReadOnlyList<int> now, int keptBefore, int stuckIn, int choice,
+            long seed, IReadOnlyList<ulong> phraseLengths, Ambitus range, MelodicProfile style)
+        {
+            ArgumentNullException.ThrowIfNull(first); ArgumentNullException.ThrowIfNull(now);
+            ArgumentNullException.ThrowIfNull(phraseLengths); ArgumentNullException.ThrowIfNull(style);
+            seed = unchecked(seed * 31 + range.Lowest * 131L + range.Highest);
+            var heights = now.ToArray();
+            var moved = new HashSet<int>();
+            var planned = Reaching(first); var standing = Reaching(now);
+            for (int n = 0; n < standing.Count && n < planned.Count; n++)
+                if (standing[n] >= keptBefore) Trade(standing[n], planned[n], p => heights[p] != range.Highest, n);
+            if (stuckIn >= keptBefore && stuckIn < heights.Length && !moved.Contains(stuckIn) && heights[stuckIn] != range.Highest)
+                Trade(stuckIn, stuckIn, p => heights[p] != range.Highest && heights[p] != heights[stuckIn], standing.Count);
+            return moved.Count > 0 ? heights : null;
+
+            List<int> Reaching(IReadOnlyList<int> plan) => Enumerable.Range(0, plan.Count).Where(p => plan[p] == range.Highest).ToList();
+
+            // The phrase's height goes to one beside the phrase it was planned for, a longer one the rather.
+            void Trade(int from, int plannedFor, Func<int, bool> admits, int stream)
+            {
+                var places = new[] { plannedFor - 1, plannedFor, plannedFor + 1 }.Where(p => p != from && p >= keptBefore && p < heights.Length
+                    && !moved.Contains(p) && admits(p)
+                    // Early and late: a highest note stays in its half of the piece.
+                    && (!style.HighestNoteEarlyAndLate || p < heights.Length / 2 == plannedFor < heights.Length / 2)).ToList();
+                if (places.Count == 0) return;
+                int to = places[Weighted(places.Select(p => (double)phraseLengths[p]).ToArray(), Roll(seed, stream, 200 + choice))];
+                (heights[from], heights[to]) = (heights[to], heights[from]);
+                moved.Add(from); moved.Add(to);
+            }
+        }
+
         private static int Weighted(IReadOnlyList<double> weights, double roll)
         {
             double r = roll * weights.Sum();

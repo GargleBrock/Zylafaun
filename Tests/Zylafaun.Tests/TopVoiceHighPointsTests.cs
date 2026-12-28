@@ -115,6 +115,48 @@ public class TopVoiceHighPointsTests
         }
     }
 
+    /// <summary>Second amendment, his "Could we try reselecting the high points? ... They could be shuffled in time
+    /// just a bit": where a piece is stuck, the kept music's heights stay, and each highest note to come goes to
+    /// a phrase beside the one it was first planned for. No pitch of the plan is lost or added.</summary>
+    [Fact]
+    public void ChosenAgain_TheKeptPhrasesStay_AndTheHighestNotesToComeMoveByOnePhraseAtMost()
+    {
+        int differ = 0;
+        foreach (var style in new[] { PalestrinaCorpusProfiles.Melodic, LassusProfiles.Melodic, GesualdoProfiles.Melodic })
+            for (long seed = 1; seed <= 200; seed++)
+            {
+                var first = TopVoiceHighPoints.Draw(seed, Twelve, Range, Dorian, style);
+                IReadOnlyList<int> now = first;
+                for (int choice = 1; choice <= 3; choice++)
+                {
+                    int stuckIn = 4 + choice, kept = stuckIn - 2;
+                    var again = TopVoiceHighPoints.ChosenAgain(first, now, kept, stuckIn, choice, seed, Twelve, Range, style);
+                    Assert.Equal(again, TopVoiceHighPoints.ChosenAgain(first, now, kept, stuckIn, choice, seed, Twelve, Range, style));
+                    if (again is null) continue;
+                    Assert.NotEqual(now, again);
+                    Assert.Equal(now.Take(kept), again.Take(kept));
+                    Assert.Equal(first.OrderBy(h => h), again.OrderBy(h => h));
+                    var (planned, moved) = (Reaching(first), Reaching(again));
+                    for (int n = 0; n < planned.Count; n++)
+                    {
+                        Assert.InRange(moved[n], planned[n] - 1, planned[n] + 1);
+                        if (style.HighestNoteEarlyAndLate) Assert.Equal(planned[n] < 6, moved[n] < 6);
+                    }
+                    if (choice == 2) differ++;
+                    now = again;
+                }
+            }
+        Assert.True(differ > 400, $"{differ} plans changed a second time");
+    }
+
+    [Fact]
+    public void ChosenAgain_WhereEveryPhraseIsKept_ThereIsNoOtherPlan()
+    {
+        var first = TopVoiceHighPoints.Draw(1, Twelve, Range, Dorian, Style(once: 0));
+        Assert.Null(TopVoiceHighPoints.ChosenAgain(first, first, 12, 11, 1, 1, Twelve, Range, Style(once: 0)));
+        Assert.Null(TopVoiceHighPoints.ChosenAgain(new[] { 76 }, new[] { 76 }, 0, 0, 1, 1, new[] { 1000UL }, Range, Style(once: 0)));
+    }
+
     /// <summary>The plans of the three styles, 12 phrases, against the counts they were made from: in one
     /// phrase alone, and in four or more.</summary>
     [Fact]

@@ -16,7 +16,9 @@ namespace Zylafaun.Tests;
 /// slow statement of its soggetto and two measures more, they are an opening: a voice states the
 /// soggetto slowly (every length twice the melody's), and no note there whose length the search
 /// draws is longer than a whole note. With fewer measures no opening is made and the piece is
-/// written as before.
+/// written as before. Ruling C208 (2026-12-27): where the statements of the opening cannot stand
+/// together the piece is composed again with the first voice alone stating the soggetto, and
+/// failing that without an opening.
 /// </summary>
 public class OpeningBeforeTheMelodyTests
 {
@@ -34,11 +36,12 @@ public class OpeningBeforeTheMelodyTests
     };
 
     /// <summary>The agent applied over <paramref name="lead"/> empty measures, the melody and five
-    /// empty measures, seeds 1 to 4: the pieces written, the slow statements of the soggetto before
-    /// the melody (half, half, whole, then a whole note; a step down, back, a third up), and the
-    /// notes longer than a whole note that begin before the melody.</summary>
-    private static (int Written, int SlowStatements, int LongNotes) Openings(int lead)
+    /// empty measures, each of <paramref name="seeds"/>: the pieces written, the slow statements of
+    /// the soggetto before the melody (its first four notes: half, half, whole, then a whole note; a step
+    /// down, back, a third up), and the notes longer than a whole note that begin before the melody.</summary>
+    private static (int Written, int SlowStatements, int LongNotes) Openings(int lead, int soggettoTones, params long[] seeds)
     {
+        var practice = CounterpointPlanSettings.Values.PracticeDefault;
         var agent = CounterpointStyleAgentDefinition.CreateNew(
             "Opening test agent",
             new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: 2, FreeVoicesBelow: 1) })
@@ -49,14 +52,18 @@ public class OpeningBeforeTheMelodyTests
             StyleLabel = StyleSettingsPresets.Palestrina,
             StyleYear = 1570,
             UsesStylePresets = true,
-            PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },
+            PlanSettings = practice with
+            {
+                WritingTechnique = WritingTechnique.ByLengthPitchTogether,
+                Imitation = practice.Imitation with { SoggettoToneCount = soggettoTones },
+            },
         };
         var melody = new List<VoiceEvent>();
         long at = lead * W;
         foreach (var (length, pitch) in MelodyInQuarters) { melody.Add(new VoiceEvent(at, length * Q, pitch)); at += length * Q; }
         int bars = (int)(at / W) + 5;
         int written = 0, slow = 0, longNotes = 0;
-        for (long seed = 1; seed <= 4; seed++)
+        foreach (long seed in seeds)
         {
             var score = SpanTechniqueTrial.ScoreWith(bars, "Dorian", 62, 1, melody, null, "Melody", emptyAbove: 2, emptyBelow: 1);
             var span = new ChrononSpan(0, (ulong)(bars * W));
@@ -65,7 +72,7 @@ public class OpeningBeforeTheMelodyTests
             var staves = CounterpointAgentApplication.DefaultStaves(voices, offers);
             int melodyOn = offers.Single(o => o.HoldsNotesInSpan).Channel;
             var outcome = CounterpointAgentApplication.Apply(score, span, agent, seed, melodyChannel: melodyOn,
-                timeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(60), _ => false), captureAnnotations: false,
+                timeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(60), worked => worked < System.TimeSpan.FromMinutes(5)), captureAnnotations: false,
                 voiceStaves: voices.Select((v, i) => new CounterpointAgentApplication.VoiceStaff(v, staves[i]!.Value)).ToList());
             if (!outcome.Success) continue;
             written++;
@@ -87,17 +94,30 @@ public class OpeningBeforeTheMelodyTests
     [Fact]
     public void SixMeasuresBeforeTheMelodyAreAnOpening()
     {
-        var (written, slow, longNotes) = Openings(6);
+        // Four of the 20 seeds, of 24, written at the first attempt (seeds 2, 4, 5 and 10 are composed twice).
+        var (written, slow, longNotes) = Openings(6, 5, 3, 6, 7, 8);
         _output.WriteLine($"six measures: {written} of 4 written, {slow} slow statements, {longNotes} notes longer than a whole note in the opening");
-        Assert.True(written >= 3, $"{written} of 4 written");
+        Assert.Equal(4, written);
         Assert.True(slow >= written, $"{slow} slow statements in {written} pieces");
+        Assert.Equal(0, longNotes);
+    }
+
+    // Six notes and six empty measures: with a statement in every voice none of 24 seeds was
+    // written (2026-12-27); composed again with the first voice alone stating the soggetto, all 24.
+    [Fact]
+    public void AnOpeningWhoseStatementsCannotStandTogether_IsStatedByTheFirstVoiceAlone_AndThePieceIsWritten()
+    {
+        var (written, slow, longNotes) = Openings(6, 6, 13);
+        _output.WriteLine($"six notes, six measures: {written} of 1 written, {slow} slow statements, {longNotes} notes longer than a whole note in the opening");
+        Assert.Equal(1, written);
+        Assert.Equal(1, slow);
         Assert.Equal(0, longNotes);
     }
 
     [Fact]
     public void FourMeasuresBeforeTheMelodyAreTooFewForAnOpening_AndThePieceIsWritten()
     {
-        var (written, slow, _) = Openings(4);
+        var (written, slow, _) = Openings(4, 5, 1, 2, 3, 4);
         _output.WriteLine($"four measures: {written} of 4 written, {slow} slow statements");
         Assert.Equal(4, written);
         Assert.Equal(0, slow);

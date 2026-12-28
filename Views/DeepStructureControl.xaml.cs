@@ -329,6 +329,7 @@ namespace Zylafaun.Views
 
             // Selection belongs to the outgoing tree — clear it so stale references
             // don't cause the new tree's nodes to render as "different branch" (translucent).
+            ForgetClickedNodes();      // D515 fifth amendment: they belong to the outgoing tree
             _selectedNode = null;
             _selectedNodes.Clear();
             _isolatedNode = null;      // isolation (D492) belongs to the outgoing tree too
@@ -4183,6 +4184,7 @@ namespace Zylafaun.Views
             }
 
             // Clicked on empty background — deselect all
+            ForgetClickedNodes();   // D515 fifth amendment
             if (_selectedNode != null || _selectedNodes.Count > 0)
             {
                 _selectedNode = null;
@@ -4313,6 +4315,7 @@ namespace Zylafaun.Views
             if (isolate) ApplyIsolationClick(hitNode);
 
             UpdateSelectionHighlighting();
+            NoteClickedNodes(hitNode, multi);   // D515 fifth amendment: the Notation tints its part of the score
             TrySeekPianoRollToNodeHead(hitNode);
             // Click highlights in place — it deliberately does NOT pan the
             // camera to center the node. It does, however, square the view
@@ -5080,6 +5083,7 @@ namespace Zylafaun.Views
                 var showAllBranches = new MenuItem { Header = "Show All Branches" };
                 showAllBranches.Click += (_, __) =>
                 {
+                    ForgetClickedNodes();   // D515 fifth amendment
                     // Clear selection so every branch renders at full opacity.
                     _selectedNode = null;
                     _selectedNodes.Clear();
@@ -5246,6 +5250,7 @@ namespace Zylafaun.Views
                 // Update UI - ONLY change selection highlighting, don't re-render entire scene
                 UpdateSelectedNodeDisplay();
                 UpdateSelectionHighlighting();  // Fast: just updates box colors
+                NoteClickedNodes(newSelection, multi: false);   // D515 fifth amendment
                 TrackCameraToNode(newSelection, CameraTrackDurationMs); // glide the camera to follow the selection
             }
 

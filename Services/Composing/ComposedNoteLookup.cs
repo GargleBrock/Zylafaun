@@ -53,10 +53,7 @@ namespace Zylafaun.Services.Composing
             foreach (var step in path) start += step.Offset;
             ulong end = start + Math.Max(1UL, leaf.Length);
 
-            int? channel = null;
-            if (voice is not null)
-                foreach (var pair in composition.ChannelMetadata)
-                    if (string.Equals(pair.Value.Name, voice.Name, StringComparison.OrdinalIgnoreCase)) { channel = pair.Key; break; }
+            int? channel = voice is null ? null : ChannelOf(composition, voice);
 
             return NotesOf(composition)
                 .Where(n => n.AbsoluteStartTime >= start && n.AbsoluteStartTime < end
@@ -105,7 +102,16 @@ namespace Zylafaun.Services.Composing
             return ChannelOf(NotesOf(composition), voice);
         }
 
-        private static List<ZyNote> NotesOf(Composition composition) =>
+        /// <summary>The channel of a tree's voice, whose name is its channel's name; null when
+        /// no channel has that name.</summary>
+        internal static int? ChannelOf(Composition composition, TreeVoice voice)
+        {
+            foreach (var pair in composition.ChannelMetadata)
+                if (string.Equals(pair.Value.Name, voice.Name, StringComparison.OrdinalIgnoreCase)) return pair.Key;
+            return null;
+        }
+
+        internal static List<ZyNote> NotesOf(Composition composition) =>
             composition.Measures.SelectMany(m => m.GetAllEvents()).OfType<ZyNote>().ToList();
 
         private static int? ChannelOf(List<ZyNote> notes, IEnumerable<VoiceEvent> voice)

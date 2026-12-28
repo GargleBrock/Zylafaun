@@ -149,23 +149,20 @@
      <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
 
-    <!-- The plot's and the value column's help cards are GENERATED (D292): their
-         texts are built in the code-behind from the same wording table the
-         Annotations tab's card uses (AnalysisRowDescription — the single wording
-         source), so no Text is authored here, and IsGenerated turns the ✎ off.
+    <!-- The words of the plot's and the value column's help cards stand in
+         harmonic-flow-cards.md and, for the rows the Annotations tab has too, in
+         event-annotations-cards.md; the code-behind gives the cards their parts.
          Tag="Interactive" keeps the DialogLite frame from taking a press on the plot
          as a window drag, which swallowed the scale-column clicks (C91 eleventh
          amendment's first amendment). -->
     <controls:CogencyPlotControl x:Name="Plot" Grid.Column="0" Height="300" Tag="Interactive"
      help:HelpCard.Title="Flow plot"
-     help:HelpCard.SuppressionKey="harmonic-cogency-plot"
-     help:HelpCard.IsGenerated="True" />
+     help:HelpCard.SuppressionKey="harmonic-cogency-plot" />
 
     <Border x:Name="ReadoutBorder" Grid.Column="1" Width="264" Margin="8,0,0,0"
      Background="#FF2A2A2A" BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1"
      help:HelpCard.Title="Event values"
-     help:HelpCard.SuppressionKey="harmonic-cogency-readout"
-     help:HelpCard.IsGenerated="True">
+     help:HelpCard.SuppressionKey="harmonic-cogency-readout">
      <TextBlock x:Name="ReadoutBlock" Margin="8,6"
       TextWrapping="NoWrap"
       FontFamily="Consolas"

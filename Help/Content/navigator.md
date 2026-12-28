@@ -153,7 +153,11 @@ from to that node. Which surface that is comes from the tree in front:
 - A **Byzantine chant's tree** chooses the clicked formula in the Byzantine Chant Studio,
   or scrolls to the clicked phrase. When the Piano Roll shows that saved chant, its
   cursor goes to the node's first note.
-- Any **other tree** moves nothing — the click selects the node and no more.
+- Any **other tree** moves nothing in the window it was made in.
+
+When the tree belongs to the piece or chant in the Piano Roll, the Notation tints the
+part of the score the node covers — see *The part of the score a tree node covers* on the
+Notation's help page.
 
 Nothing about this edits anything. It moves a surface to a place and highlights it.
 

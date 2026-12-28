@@ -4,6 +4,8 @@ using System.Linq;
 using Zylafaun.Models;
 using Zylafaun.Services.Generators.Counterpoint;
 using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
+using FullStopLengths = Zylafaun.Services.Generators.Counterpoint.Figures.FullStopLengths;
+using SectionPaces = Zylafaun.Services.Generators.Counterpoint.Figures.SectionPaces;
 
 namespace Zylafaun.Services.Composing
 {
@@ -434,14 +436,41 @@ namespace Zylafaun.Services.Composing
         /// join two a third apart with one note in common; Lassus 0.1, Palestrina 0.</summary>
         public double ChromaticTurnAtFullStopShare { get; init; }
 
-        /// <summary>Ruling C204 second amendment (2026-12-24), Gesualdo's; 0 for Palestrina
-        /// and Lassus. QUAVERS are written into the finished piece (<c>QuaverWriting</c>);
-        /// every composed note keeps its place and pitch. This one: the share of the piece's
-        /// sections that are quick. Only in a quick section are quavers written, at the
-        /// five shares that follow. His madrigals: 26 in 100 notes are quavers or shorter
-        /// (Lassus 2, Palestrina 1); in 35 of 100 breves three or more notes are struck in a
-        /// crotchet, in 17 fewer than one and a half.</summary>
-        public double QuickSectionShare { get; init; }
+        /// <summary>Ruling C204 sixteenth amendment (2026-12-27), Gesualdo's; a breve for Palestrina and Lassus. Read only
+        /// where <see cref="FullStopAtSectionEndShare"/> is above 0. How long every voice holds the chord of a
+        /// full stop: a weight for each length (<c>FullStopLengths</c>). A chord that changes while it is held (the
+        /// chromatic turn) lasts a semibreve at the least. Gesualdo's Books V and VI, before a silence
+        /// of every voice: a minim in 76 of 100, a semibreve in 10, a breve never; the semibreve is his
+        /// word.</summary>
+        public IReadOnlyDictionary<string, double> FullStopLengthWeights { get; init; } = FullStopLengths.ChordAsComposed;
+
+        /// <summary>Ruling C204 sixteenth amendment. How long every voice rests after that chord: a weight for each length.
+        /// Gesualdo's Books V and VI: a minim in 56 of 100, a crotchet in 40.</summary>
+        public IReadOnlyDictionary<string, double> RestAfterFullStopWeights { get; init; } = FullStopLengths.RestAsComposed;
+
+        /// <summary>Ruling C204 sixteenth amendment. The tempo a finished piece is given, in crotchets a minute; 132 as
+        /// shipped (ruling C44), 90 for Gesualdo, his word. A piece written into an open score keeps that score's
+        /// tempo.</summary>
+        public int Tempo { get; init; } = PieceAssembler.Tempo;
+
+        /// <summary>Ruling C204 fifteenth amendment (2026-12-27), Gesualdo's; the piece as composed ("Slow" alone) for
+        /// Palestrina and Lassus. How the piece's time is divided among slow music (as composed), music in
+        /// crotchets (at half the note values, the passing notes joined), and music with quavers (at half the
+        /// note values, quick notes written into it): three weights, read against one another
+        /// (<c>SectionPaces</c>). Only a section with quavers has quavers written, at the five shares of the
+        /// quavers. His Books V and VI, bar by bar: 35, 29 and 36.</summary>
+        public IReadOnlyDictionary<string, double> SectionPaceWeights { get; init; } = SectionPaces.AsComposed;
+
+        /// <summary>Ruling C204 fifteenth amendment. Of the places where one section ends and the next begins,
+        /// the share at which the pace changes.</summary>
+        public double PaceChangeShare { get; init; }
+
+        /// <summary>Ruling C204 fifteenth amendment. The share of the pieces whose first section is slow. His Books
+        /// V and VI: 0.61.</summary>
+        public double PieceBeginsSlowShare { get; init; }
+
+        /// <summary>Ruling C204 fifteenth amendment. The last measures of the piece, all of them slow.</summary>
+        public int SlowMeasuresAtTheEnd { get; init; }
 
         /// <summary>Ruling C204 second amendment. In a quick section, where a voice goes from
         /// a minim or a longer note to its next note, the share of the places at which the
@@ -477,19 +506,7 @@ namespace Zylafaun.Services.Composing
         /// dissonant with a sounding voice in 35 of 100.</summary>
         public double DissonantQuaverShare { get; init; }
 
-        /// <summary>Ruling C204 third amendment (2026-12-24), Gesualdo's; 0 for Palestrina and
-        /// Lassus. The share of the piece's sections, of those that admit it, sung at HALF THE
-        /// NOTE VALUES (<c>HalvedSections</c>): every note of the section, in every voice,
-        /// lasts half as long (a crotchet becomes a quaver) and the section half as long; the
-        /// music is as composed, note for note. A section admits it where it lasts an even
-        /// number of measures, holds no full stop, no chromatic turn and no note of a breve,
-        /// and ends well before the piece's close. His madrigals: in 35 of 100 breves three or
-        /// more notes are struck in a crotchet, and there a quick note is struck with a quick
-        /// note of another voice in 68 of 100.</summary>
-        public double HalvedSectionShare { get; init; }
-
-        /// <summary>Ruling C204 third amendment. Read only where
-        /// <see cref="HalvedSectionShare"/> is above 0. In a section sung at half the note
+        /// <summary>Ruling C204 third amendment. In a section with quavers sung at half the note
         /// values, the part of "One quaver share", "Two quavers share" and "Four quavers
         /// share" at which their groups are written; they sound there as SEMIQUAVERS. No
         /// crotchet is divided on its own pitch there. His madrigals: 4 in 100 notes are
@@ -544,6 +561,28 @@ namespace Zylafaun.Services.Composing
         /// kind at 0 is not made.</summary>
         public IReadOnlyDictionary<string, double> ChromaticSuccessionWeights { get; init; } = ChromaticSuccessions.NoneCounted;
 
+        /// <summary>Ruling C204 fifteenth amendment (2026-12-27). The triads outside the signature that the chromatic
+        /// writing makes, named as where nothing is in the signature, each with how many 100 crotchets are to
+        /// hold at seven chromatic successions; a triad at 0 is not made.</summary>
+        public IReadOnlyDictionary<string, double> AlteredTriadWeights { get; init; } = AlteredTriads.NoneCounted;
+
+        /// <summary>Ruling C204 fifteenth amendment. How long the first triad of a chromatic succession lasts, and the
+        /// second: a weight for each length; a length at 0 is not made.</summary>
+        public IReadOnlyDictionary<string, double> FirstTriadLengthWeights { get; init; } = AlteredTriads.LengthsAlike;
+        public IReadOnlyDictionary<string, double> SecondTriadLengthWeights { get; init; } = AlteredTriads.LengthsAlike;
+
+        /// <summary>Ruling C204 fifteenth amendment. How readily a triad is altered in slow, moderate and quick music:
+        /// a weight for each; at 0 none is altered there.</summary>
+        public IReadOnlyDictionary<string, double> ChromaticWritingByPaceWeights { get; init; } = AlteredTriads.PacesAlike;
+
+        /// <summary>Ruling C204 seventeenth amendment (2026-12-27). How often, in 100 crotchets, two voices slide a semitone
+        /// together into a triad outside the mode, one of them staying in the mode. 0: they are neither sought nor avoided.
+        /// Gesualdo's Books V and VI: 0.8 into the triads named in <see cref="HalfStepSlideWeights"/>.</summary>
+        public double HalfStepSlidesPerHundredCrotchets { get; init; }
+
+        /// <summary>Ruling C204 seventeenth amendment. The triads those voices slide into, each with its weight.</summary>
+        public IReadOnlyDictionary<string, double> HalfStepSlideWeights { get; init; } = AlteredTriads.NoSlides;
+
         /// <summary>Ruling C177 second amendment (2026-12-09), an experiment: 0 as shipped;
         /// read only while <see cref="EntryRestsOfWholeBars"/> is yes and
         /// <see cref="VoicesRestUntilTheirEntry"/> is no. The share of a voice's rests
@@ -574,7 +613,7 @@ namespace Zylafaun.Services.Composing
         internal string FittedMode { get; init; } = "";
 
         /// <summary>The style whose table these values stand in (C155 tenth amendment):
-        /// Palestrina, Lassus or Gesualdo. Not a value of the style library, as
+        /// Palestrina (his styles for five and six voices among them), Lassus or Gesualdo. Not a value of the style library, as
         /// <see cref="FittedMode"/> is none.</summary>
         internal string FittedStyle { get; init; } = Styles.StyleLibrary.Palestrina;
 
@@ -752,11 +791,14 @@ namespace Zylafaun.Services.Composing
         {
             string name = ModeName(mode, ambitus);
             if (!ByMode.ContainsKey(name)) name = "Dorian";
-            string owner = style == Styles.StyleLibrary.Lassus ? Styles.StyleLibrary.Lassus
-                : style == Styles.StyleLibrary.Gesualdo ? Styles.StyleLibrary.Gesualdo
-                : Styles.StyleLibrary.Palestrina;
+            string owner = style is not null && HasATableOf(style) ? style : Styles.StyleLibrary.Palestrina;
             return Styles.StyleLibrary.Current.Effective(name, ShippedFor(name, owner), owner);
         }
+
+        /// <summary>True for a style with a table of its own: Palestrina, the styles for his
+        /// pieces of five and of six voices, Lassus and Gesualdo. Every other style written by
+        /// this technique reads Palestrina's.</summary>
+        internal static bool HasATableOf(string style) => ByStyle.ContainsKey(style);
 
         /// <summary>The same for one of the chant idiom's four modes.</summary>
         public static ByLengthPitchTogetherWritingSettings For(ChantMode mode, ModeAmbitus ambitus)
@@ -764,10 +806,9 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>The settings of one of the <see cref="FittedModes"/> as the program
         /// ships them, whatever he changed in the style library: the library's defaults.
-        /// Lassus's where <paramref name="style"/> is Lassus, otherwise Palestrina's.</summary>
+        /// Those of <paramref name="style"/> where it has a table of its own, otherwise Palestrina's.</summary>
         public static ByLengthPitchTogetherWritingSettings ShippedFor(string modeName, string? style = null)
-            => style == Styles.StyleLibrary.Lassus ? LassusByMode[modeName]
-                : style == Styles.StyleLibrary.Gesualdo ? GesualdoByMode[modeName]
+            => style is not null and not Styles.StyleLibrary.Palestrina && ByStyle.TryGetValue(style, out var table) ? table[modeName]
                 : PalestrinaValueReads.Of(ByMode[modeName], "writing technique's settings");
 
         /// <summary>The mode's name as the mode symbols spell it (D477 first amendment): the
@@ -931,6 +972,29 @@ namespace Zylafaun.Services.Composing
         private static readonly IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings> GesualdoByMode
             = LassusByMode.ToDictionary(m => m.Key, m => FittedToGesualdo(m.Value), StringComparer.Ordinal);
 
+        /// <summary>The styles that have a table of their own, each with it.</summary>
+        private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings>> ByStyle
+            = new Dictionary<string, IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings>>(StringComparer.Ordinal)
+            {
+                [Styles.StyleLibrary.Palestrina] = ByMode,
+                [Styles.StyleLibrary.PalestrinaFiveVoices] = ByMode.ToDictionary(m => m.Key, m => FittedToFiveVoices(m.Value), StringComparer.Ordinal),
+                [Styles.StyleLibrary.PalestrinaSixVoices] = ByMode.ToDictionary(m => m.Key, m => FittedToSixVoices(m.Value), StringComparer.Ordinal),
+                [Styles.StyleLibrary.Lassus] = LassusByMode,
+                [Styles.StyleLibrary.Gesualdo] = GesualdoByMode,
+            };
+
+        /// <summary>One mode's values for a piece of five voices in Palestrina's style (ruling
+        /// C209 first amendment, 2026-12-27): his values of the mode for four voices, with the
+        /// values fitted to his 477 movements for five in their places. None is fitted yet: that
+        /// is the ruling's stage 4.</summary>
+        private static ByLengthPitchTogetherWritingSettings FittedToFiveVoices(ByLengthPitchTogetherWritingSettings palestrinas)
+            => palestrinas with { FittedStyle = Styles.StyleLibrary.PalestrinaFiveVoices };
+
+        /// <summary>The same for six voices, his 215 movements for six. None is fitted yet: that
+        /// is the ruling's stage 6.</summary>
+        private static ByLengthPitchTogetherWritingSettings FittedToSixVoices(ByLengthPitchTogetherWritingSettings palestrinas)
+            => palestrinas with { FittedStyle = Styles.StyleLibrary.PalestrinaSixVoices };
+
         /// <summary>
         /// PROVISIONAL (ruling C204, 2026-12-24). One mode's values for Gesualdo: Lassus's
         /// values of the mode, with the values below fitted to 107 of Gesualdo's five-voice
@@ -970,31 +1034,42 @@ namespace Zylafaun.Services.Composing
                 // voice holds the arrival, all rest a bar, the next section begins anew.
                 FullStopAtSectionEndShare = 0.8,
 
+                // Ruling C204 sixteenth amendment: his held chord before a rest is a minim, never a breve; at the
+                // user's word a semibreve, then a minim's rest, at a tempo of 90.
+                FullStopLengthWeights = FullStopLengths.Chord(minim: 0, semibreve: 1, breve: 0),
+                RestAfterFullStopWeights = FullStopLengths.Rest(minim: 1, semibreve: 0),
+                Tempo = 90,
+
                 // Ruling C204 first amendment: the chromatic turn at six in ten of the full
                 // stops that admit it. Two triads a third apart with one note in common, one
                 // voice moving by a chromatic semitone: 3.1 in 100 of his successions of triads.
                 ChromaticTurnAtFullStopShare = 0.6,
 
-                // Ruling C204 second amendment: quavers written into three in four of the
-                // sections. A quarter of his notes are quavers or shorter; his groups of quick
-                // notes are two notes in 38 of 100, one in 26, four in 16; 35 in 100 of his
-                // quick notes off the beat are dissonant with a sounding voice. Groups of four
-                // are runs since the fourth amendment, below, and are written there. With all
-                // of these values the program's groups are 25 in 100 crotchets (his 25), two
-                // notes in 36, one in 28, four in 18; 41 in 100 off the beat are dissonant.
-                QuickSectionShare = 0.75,
-                OneQuaverShare = 0.6,
+                // Ruling C204 fifteenth amendment: his three paces in Books V and VI, bar by bar. The other
+                // three are set so that the first bar is slow as often as his (61 in 100) and the slow close as long.
+                SectionPaceWeights = SectionPaces.Table(35, 29, 36),
+                PaceChangeShare = 0.6,
+                PieceBeginsSlowShare = 0.8,
+                SlowMeasuresAtTheEnd = 4,
+
+                // Ruling C204 second amendment: quavers written into the quick sections. A quarter of his
+                // notes are quavers or shorter; his groups of quick notes are two notes in 38 of 100,
+                // one in 26, four in 16; 35 in 100 of his quick notes off the beat are dissonant with a
+                // sounding voice. Groups of four are runs since the fourth amendment, below, and are
+                // written there. One and Repeated were raised with the fifteenth amendment, whose
+                // sections with quavers are fewer: with all of these values 25 in 100 of the program's
+                // notes are quavers or shorter (his 26); its groups are 20 in 100 crotchets (his 24),
+                // two notes in 36, one in 21; 38 in 100 off the beat are dissonant.
+                OneQuaverShare = 1.0,
                 TwoQuaversShare = 1.0,
                 FourQuaversShare = 0,
-                RepeatedQuaverShare = 0.25,
+                RepeatedQuaverShare = 0.6,
                 DissonantQuaverShare = 0.15,
 
-                // Ruling C204 third amendment: every section that admits it is sung at half the note
-                // values, and half the groups of quavers are written there, as semiquavers. The
-                // composed notes are his SLOW music (51 in 100 are minims, 21 crotchets); at half
-                // values they are his ordinary music. With the runs below 38 in 100 of the program's
-                // notes are crotchets (his 38), 24 minims (28), 23 quavers (22), 5 shorter (4).
-                HalvedSectionShare = 1.0,
+                // Ruling C204 third amendment: in a section with quavers sung at half the note values
+                // semiquavers are written at half the shares of the quavers. With the runs below 40 in 100
+                // of the program's notes are crotchets (his 38), 25 minims (28), 19 quavers (22), 6
+                // shorter (4; in Books V and VI 8).
                 SemiquaverShare = 0.5,
 
                 // Ruling C204 fourth amendment: his runs of quick notes, in his own shapes and
@@ -1018,6 +1093,12 @@ namespace Zylafaun.Services.Composing
                 // (ChromaticSuccessions).
                 ChromaticSuccessionsPerHundredCrotchets = 7.0,
                 ChromaticSuccessionWeights = ChromaticSuccessions.Gesualdos,
+                AlteredTriadWeights = AlteredTriads.Gesualdos,
+                HalfStepSlidesPerHundredCrotchets = 0.8,
+                HalfStepSlideWeights = AlteredTriads.GesualdosSlides,
+                FirstTriadLengthWeights = AlteredTriads.GesualdosFirstLengths,
+                SecondTriadLengthWeights = AlteredTriads.GesualdosSecondLengths,
+                ChromaticWritingByPaceWeights = AlteredTriads.GesualdosByPace,
 
                 // His voices rest at the joins as Palestrina's do: all five sound 42% of the
                 // time (Lassus's five 45, Palestrina's 27). Lassus's four-voice value was 0.2.

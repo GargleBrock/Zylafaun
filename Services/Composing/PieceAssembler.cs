@@ -335,6 +335,13 @@ namespace Zylafaun.Services.Composing
                 title);
         }
 
+        /// <summary>Ruling C44 (2026-08-12): audit playback follows CONTEMPORARY performance practice for this
+        /// repertoire: minim 60 to 80 a minute, centre 66, so 132 crotchets. His choice over the
+        /// period-tactus calculation (a semibreve about one second, which would be 240 to 320).
+        /// Presentation only: the generation itself is measured in note values and unchanged. A style can have
+        /// its own (<see cref="ByLengthPitchTogetherWritingSettings.Tempo"/>: Gesualdo's 90).</summary>
+        internal const int Tempo = 132;
+
         internal static AssembledMultiPiece AssembleVoices(
             IReadOnlyList<VoiceEvent> cantusFirmus,
             IReadOnlyList<(string Name, IReadOnlyList<VoiceEvent> Events)> voices,
@@ -357,13 +364,7 @@ namespace Zylafaun.Services.Composing
                 initialMeasureCount: measureCount)
             {
                 Title = title,
-                // Ruling C44 (2026-08-12): audit playback follows CONTEMPORARY
-                // performance practice for this repertoire — minim 60–80 per
-                // minute, center 66 → 132 quarter-note beats per minute. His
-                // choice over the period-tactus calculation (semibreve ≈ one
-                // second, which would be 240–320); presentation only — the
-                // generation itself is measured in note values and unchanged.
-                Tempo = 132,
+                Tempo = Tempo,
             };
 
             var surface = composition.GetSurfaceChannelsByScoreOrder().ToList();

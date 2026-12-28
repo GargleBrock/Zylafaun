@@ -38,6 +38,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // voice sings quick notes, and for one where the two triads of the chromatic succession last as his do
 // (thirteenth amendment: the second lasts a minim in 43 of 100, a crotchet in 22, a semibreve in 19).
 //
+// HALF-STEP SLIDES (seventeenth amendment, 2026-12-27, his words: "two voices slide half step together into a
+// distant chord where one of voices remains in mode while the other half steps onto an altered tone violates
+// it"). A minor, B major: E falls to D sharp while C falls to B. E minor, C sharp major: G rises to G sharp while
+// E rises to E sharp, which sounds as the F of the mode. Counted by the triad arrived at, in Books V and VI, and
+// each wanted as often. A triad may become another one for the sake of a slide even where its tones change their
+// letters: E minor becomes B major (E to D sharp, G to F sharp), F major C sharp major (A to G sharp, C to C sharp).
+//
 // What is refused: altering a note of a cadence's plan (but for the third of the triad it closes
 // on) or with a dissonance role; dividing a note into parts shorter than a crotchet; the two
 // forms of a degree (F and F sharp) sounding together; an augmented or a diminished interval in
@@ -52,9 +59,17 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 /// <summary>How chromatic the piece is to be.</summary>
 /// <param name="Per100Crotchets">The chromatic successions in 100 crotchets of the piece as it sounds; 0: nothing is altered.</param>
 /// <param name="Kinds">The kinds of chromatic succession by name (<see cref="ChromaticSuccession"/>), each with its weight.</param>
-public sealed record ChromaticShares(double Per100Crotchets, IReadOnlyDictionary<string, double> Kinds)
+/// <param name="Triads">The triads outside the signature by name (<see cref="AlteredTriads"/>), each with how many 100 crotchets are to hold; none given: Gesualdo's.</param>
+/// <param name="FirstLengths">The weights of the length of the first triad of a succession; none given: Gesualdo's.</param>
+/// <param name="SecondLengths">The weights of the length of the second.</param>
+/// <param name="ByPace">The weights of slow, moderate and quick music.</param>
+/// <param name="SlidesPer100Crotchets">The half-step slides of two voices in 100 crotchets; 0: they are neither sought nor avoided.</param>
+/// <param name="Slides">The triads slid into by name, each with its weight.</param>
+public sealed record ChromaticShares(double Per100Crotchets, IReadOnlyDictionary<string, double> Kinds, IReadOnlyDictionary<string, double>? Triads = null,
+    IReadOnlyDictionary<string, double>? FirstLengths = null, IReadOnlyDictionary<string, double>? SecondLengths = null, IReadOnlyDictionary<string, double>? ByPace = null,
+    double SlidesPer100Crotchets = 0, IReadOnlyDictionary<string, double>? Slides = null)
 {
-    public bool Any => Per100Crotchets > 0 && Kinds.Values.Any(w => w > 0);
+    public bool Any => Per100Crotchets > 0 && Kinds.Values.Any(w => w > 0) && (Triads is null || Triads.Values.Any(w => w > 0));
 }
 
 /// <summary>A kind of chromatic succession: whether each triad is major, and the movement of the
@@ -97,17 +112,17 @@ public sealed record AlteredTriad(long Start, long End, int RootBefore, int Root
 public static class ChromaticTriadWriting
 {
     /// <summary>The voices with the triads altered, and what was altered. <paramref name="alsoSounding"/>:
-    /// the lines that sound with them and are not changed. <paramref name="halved"/>: the sections that
-    /// will be sung at half the note values.</summary>
+    /// the lines that sound with them and are not changed. <paramref name="sounding"/>: the parts of
+    /// the piece that will last another time than they were composed.</summary>
     public static (List<IReadOnlyList<VoiceEvent>> Voices, List<AlteredTriad> Altered) Write(
         IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
         IReadOnlyCollection<int> modePitchClasses, ChromaticShares shares, long seed, long semibreve,
-        IReadOnlyList<(long Start, long End)>? halved = null)
+        IReadOnlyList<SoundingPart>? sounding = null)
     {
         var altered = new List<AlteredTriad>();
         int tonic = CollectionTonic(modePitchClasses);
         if (!shares.Any || tonic < 0) return (voices.ToList(), altered);
-        var writer = new Writer(voices, alsoSounding, tonic, seed, semibreve, halved ?? Array.Empty<(long, long)>());
+        var writer = new Writer(voices, alsoSounding, tonic, seed, semibreve, sounding ?? Array.Empty<SoundingPart>());
         writer.Plan(shares);
         while (altered.Count < MostAltered && writer.AlterOne() is { } one) altered.Add(one);
         return (altered.Count == 0 ? voices.ToList() : writer.Lines(), altered);
@@ -118,7 +133,7 @@ public static class ChromaticTriadWriting
     internal static List<(long Start, long End, int Root, bool Major, bool Follows)> Triads(
         IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyCollection<int> modePitchClasses)
         => CollectionTonic(modePitchClasses) is >= 0 and var tonic
-            ? new Writer(voices, Array.Empty<IReadOnlyList<VoiceEvent>>(), tonic, 0, 0, Array.Empty<(long, long)>()).Read() : new();
+            ? new Writer(voices, Array.Empty<IReadOnlyList<VoiceEvent>>(), tonic, 0, 0, Array.Empty<SoundingPart>()).Read() : new();
 
     private const int MostAltered = 400;
 
@@ -131,17 +146,6 @@ public static class ChromaticTriadWriting
         return -1;
     }
 
-    // The triads of Books V and VI that hold a tone outside the signature, in 100 crotchets, by the
-    // root above C where nothing is in the signature: D, A and E major, B and G minor, B flat and B
-    // major, F sharp minor and major, C minor, C sharp minor, E flat major, F minor. A triad not named
-    // here is not made: C sharp major (0.32; its third is an E sharp, which the program's spelling does
-    // not write) and what stands under 0.18.
-    private static readonly Dictionary<(int Root, bool Major), double> TriadsOutsideTheSignature = new()
-    {
-        [(2, true)] = 2.35, [(9, true)] = 2.08, [(4, true)] = 1.85, [(11, false)] = 1.59, [(7, false)] = 1.38, [(10, true)] = 1.30, [(11, true)] = 0.92,
-        [(6, false)] = 0.55, [(6, true)] = 0.43, [(0, false)] = 0.35, [(1, false)] = 0.32, [(3, true)] = 0.32, [(5, false)] = 0.18,
-    };
-
     // The chromatic successions of Books V and VI in 100 crotchets. Where fewer are asked for, fewer
     // triads outside the signature are wanted too, in proportion.
     private const double SuccessionsCounted = 7.0;
@@ -151,17 +155,12 @@ public static class ChromaticTriadWriting
     // which leaves fewer places (1.28 times before it).
     private const double WantedForOneFound = 2.05;
 
+    // Fitted likewise: the slides the search has composed count among those wanted.
+    private const double SlidesWantedForOneFound = 1.65;
+
     // Fitted to the lengths of his triads outside the signature, and of the two triads of a chromatic
     // succession, together with the rule that an altered triad lasts a minim or longer.
     private const double WithQuickNotesWeight = 0.1;
-
-    // The same by how long the first triad of a chromatic succession lasts, and the second: under a minim,
-    // a minim, a dotted minim, a semibreve, longer.
-    private static readonly double[] FirstLasts = { 24, 1, 3, 0.4, 0.4 }, SecondLasts = { 0.55, 1, 0.05, 0.3, 0.01 };
-
-    // In 100 successions of Books V and VI, how many are chromatic by another movement than the
-    // fifth: fewer than 1.5 notes struck in a crotchet, 1.5 to 3, more.
-    private const double InSlow = 27.5, InMiddling = 18.5, InQuick = 4.7;
 
     /// <summary>A note as this pass sees it: its degree counted in letters from the bottom of the
     /// pitch range, and how far it is raised or lowered from the signature's form of it.</summary>
@@ -183,17 +182,22 @@ public static class ChromaticTriadWriting
         private readonly int _own, _tonic;
         private readonly (int Low, int High)[] _ranges;
         private readonly long _semibreve;
-        private readonly IReadOnlyList<(long Start, long End)> _halved;
+        private readonly IReadOnlyList<SoundingPart> _sounding;
         private readonly Dictionary<ChromaticSuccession, double> _wanted = new();
         private readonly Dictionary<(int Root, bool Major), double> _wantedTriads = new();
+        // The weights by length and by pace, in the order of AlteredTriads.Lengths and AlteredTriads.Paces.
+        private double[] _firstLasts = { 1, 1, 1, 1, 1 }, _secondLasts = { 1, 1, 1, 1, 1 }, _byPace = { 1, 1, 1 };
         private List<Harmony> _harmonies = new();
         private Dictionary<ChromaticSuccession, int> _held = new();
         private Dictionary<(int Root, bool Major), int> _heldTriads = new();
+        // The half-step slides by the triad arrived at; none wanted: they are not read.
+        private readonly Dictionary<(int Root, bool Major), double> _wantedSlides = new();
+        private Dictionary<(int Root, bool Major), int> _heldSlides = new();
         private ulong _state;
 
-        public Writer(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> also, int tonic, long seed, long semibreve, IReadOnlyList<(long Start, long End)> halved)
+        public Writer(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> also, int tonic, long seed, long semibreve, IReadOnlyList<SoundingPart> sounding)
         {
-            _own = voices.Count; _tonic = tonic; _semibreve = semibreve; _halved = halved;
+            _own = voices.Count; _tonic = tonic; _semibreve = semibreve; _sounding = sounding;
             _lines = voices.Concat(also).Select(l => l.Select(Read).ToList()).ToArray();
             // The seed is mixed first: seeds that follow one another would otherwise draw the same
             // numbers one place apart.
@@ -236,16 +240,28 @@ public static class ChromaticTriadWriting
         /// outside the signature, by its length as it will sound; a part of one is drawn for.</summary>
         public void Plan(ChromaticShares shares)
         {
-            Reread();
-            double crotchets = WantedForOneFound * HalvedSections.Mapped(_lines.SelectMany(l => l).Select(n => n.End).DefaultIfEmpty(0).Max(), _halved) / (_semibreve / 4.0);
+            double length = SoundingTime.Mapped(_lines.SelectMany(l => l).Select(n => n.End).DefaultIfEmpty(0).Max(), _sounding) / (_semibreve / 4.0);
+            double crotchets = WantedForOneFound * length;
             double all = shares.Kinds.Values.Where(w => w > 0).Sum();
             foreach (var (name, weight) in shares.Kinds.OrderBy(k => k.Key, StringComparer.Ordinal))
             {
                 if (weight <= 0) continue;
                 _wanted[ChromaticSuccession.Read(name)] = Whole(crotchets * shares.Per100Crotchets / 100 * weight / all);
             }
-            foreach (var (triad, counted) in TriadsOutsideTheSignature)
-                _wantedTriads[triad] = Whole(crotchets * counted / 100 * shares.Per100Crotchets / SuccessionsCounted);
+            // A triad at weight 0 is not made. The drawing goes through all of them in one order.
+            foreach (string name in AlteredTriads.Gesualdos.Keys)
+            {
+                double counted = (shares.Triads ?? AlteredTriads.Gesualdos).GetValueOrDefault(name), whole = Whole(crotchets * counted / 100 * shares.Per100Crotchets / SuccessionsCounted);
+                if (counted > 0) _wantedTriads[AlteredTriads.Read(name)] = whole;
+            }
+            if (shares.SlidesPer100Crotchets > 0 && shares.Slides is { } slides && slides.Values.Where(w => w > 0).Sum() is > 0 and var together)
+                foreach (string name in AlteredTriads.GesualdosSlides.Keys)
+                    _wantedSlides[AlteredTriads.Read(name)] = Whole(length * SlidesWantedForOneFound * shares.SlidesPer100Crotchets / 100 * Math.Max(0, slides.GetValueOrDefault(name)) / together);
+            Reread();
+            _firstLasts = Weights(AlteredTriads.Lengths, shares.FirstLengths ?? AlteredTriads.GesualdosFirstLengths);
+            _secondLasts = Weights(AlteredTriads.Lengths, shares.SecondLengths ?? AlteredTriads.GesualdosSecondLengths);
+            _byPace = Weights(AlteredTriads.Paces, shares.ByPace ?? AlteredTriads.GesualdosByPace);
+            static double[] Weights(IReadOnlyList<string> names, IReadOnlyDictionary<string, double> given) => names.Select(n => Math.Max(0, given.GetValueOrDefault(n))).ToArray();
 
             double Whole(double number) => Math.Floor(number) + (Draw() < number - Math.Floor(number) ? 1 : 0);
         }
@@ -268,7 +284,125 @@ public static class ChromaticTriadWriting
             for (int i = 1; i < _harmonies.Count; i++)
                 if (Follows(i) && Kind(_harmonies[i - 1], _harmonies[i]) is { } kind) _held[kind] = _held.GetValueOrDefault(kind) + 1;
             _heldTriads = _harmonies.Where(h => h.IsTriad && !InTheSignature(h)).GroupBy(Above).ToDictionary(g => g.Key, g => g.Count());
+            if (_wantedSlides.Count > 0)
+                _heldSlides = _harmonies.Where(h => h.IsTriad && !InTheSignature(h)).GroupBy(Above).ToDictionary(g => g.Key, g => g.Sum(SlidesWithin));
         }
+
+        // ── Half-step slides ────────────────────────────────────────────────────
+
+        private const double SlideWorth = 1;
+
+        /// <summary>At that moment two voices move a semitone in one direction, one from a tone of the mode to a
+        /// tone of the mode, the other from one to a tone outside it, and both stay there for a crotchet or longer.</summary>
+        private bool SlidesInto(long at, List<Note>?[]? changed)
+        {
+            bool upWithin = false, upOut = false, downWithin = false, downOut = false;
+            long crotchet = CrotchetAt(at);
+            for (int v = 0; v < _lines.Length; v++)
+            {
+                var line = v < _own && changed?[v] is { } made ? made : _lines[v];
+                int i = FirstEndingAfter(line, at);
+                if (i == 0 || i >= line.Count || line[i].Start != at || line[i - 1].End != at || line[i].End - at < crotchet) continue;
+                int by = line[i].Pitch - line[i - 1].Pitch;
+                if (Math.Abs(by) != 1 || !OfTheSignature(line[i - 1].Pitch)) continue;
+                bool within = OfTheSignature(line[i].Pitch);
+                if (by > 0) { upWithin |= within; upOut |= !within; }
+                else { downWithin |= within; downOut |= !within; }
+            }
+            return upWithin && upOut || downWithin && downOut;
+        }
+
+        /// <summary>The slides that arrive while the triad sounds: one, as a rule, where it begins.</summary>
+        private int SlidesWithin(Harmony triad)
+            => _lines.SelectMany(line => Enumerable.Range(FirstEndingAfter(line, triad.Start), line.Count - FirstEndingAfter(line, triad.Start)).Select(i => line[i])
+                .TakeWhile(n => n.Start < triad.End)).Where(n => n.Start >= triad.Start && !OfTheSignature(n.Pitch)).Select(n => n.Start).Distinct().Count(at => SlidesInto(at, null));
+
+        private bool OfTheSignature(int pitch) => Named[Mod12(pitch - _tonic)].Raised == 0;
+
+        /// <summary>What one more slide into that triad is worth: the part of the wanted number that is missing; less
+        /// than nothing where the piece has enough.</summary>
+        private double WorthOfASlide(Harmony into)
+        {
+            if (!_wantedSlides.TryGetValue(Above(into), out double wanted)) return 0;
+            double held = _heldSlides.GetValueOrDefault(Above(into));
+            return held < wanted ? SlideWorth * (wanted - held) / wanted : -2 * SlideWorth;
+        }
+
+        /// <summary>What is lost with a slide the piece holds: nothing, and even a gain, where it has too many.</summary>
+        private double LostWithASlide(Harmony into)
+            => !_wantedSlides.TryGetValue(Above(into), out double wanted) ? 0 : _heldSlides.GetValueOrDefault(Above(into)) > wanted ? -SlideWorth : SlideWorth;
+
+        /// <summary>What the slides gain by an alteration: those into the altered triad, and those out of it into the
+        /// triad after it.</summary>
+        private double GainedBySlides(Harmony here, Harmony? after, long start, long end, Harmony form, List<Note>?[] changed)
+        {
+            double gained = SlidesInto(start, changed) ? WorthOfASlide(form) : 0;
+            if (start == here.Start && SlidesInto(start, null)) gained -= LostWithASlide(here);
+            if (end == here.End && after is { IsTriad: true })
+                gained += (SlidesInto(end, changed), SlidesInto(end, null)) switch { (true, false) => WorthOfASlide(after), (false, true) => -LostWithASlide(after), _ => 0 };
+            return gained;
+        }
+
+        /// <summary>The triads this one can become for the sake of a slide, no tone moving by more than a semitone, where
+        /// a tone changes its letter (E minor: B major, with E to D sharp and G to F sharp).
+        /// <para>While a triad is held, the tone that does not slide may also go a whole tone or a third, to the
+        /// tone of the new triad next to it (A minor, then B major: C to B, E to D sharp, and A to B or to F sharp).</para></summary>
+        private IEnumerable<(int Root, bool Major, int[] Raised, int[] Letters, bool OnlyWhileHeld)> FormsForASlide(Harmony here)
+        {
+            if (_wantedSlides.Count == 0 || !here.IsTriad) yield break;
+            int[] now = { here.Root, (here.Root + here.Third) % 12, (here.Root + here.Fifth) % 12 };
+            var from = now.Select(tone => Named[Mod12(tone - _tonic)].Degree).ToArray();
+            if (from.Distinct().Count() < 3) yield break;
+            foreach (var ((above, major), wanted) in _wantedSlides)
+            {
+                if (_heldSlides.GetValueOrDefault((above, major)) >= wanted) continue;
+                int root = (above + _tonic) % 12;
+                var tones = new[] { root, (root + (major ? 4 : 3)) % 12, (root + 7) % 12 };
+                int first = DegreeOfTheRoot(above, major);
+                var near = Enumerable.Range(0, 3).Select(Near).ToArray();
+                // Every tone a semitone away or the same, each going to another tone of the new triad.
+                if (near.All(n => n is not null) && near.Select(n => n!.Value.To).Distinct().Count() == 3 && near.Any(n => n!.Value.Letter != 0))
+                {
+                    var (raised, letters) = (new int[7], new int[7]);
+                    for (int k = 0; k < 3; k++) (raised[from[k]], letters[from[k]]) = (near[k]!.Value.By, near[k]!.Value.Letter);
+                    yield return (root, major, raised, letters, false);
+                }
+                for (int far = 0; far < 3; far++)
+                {
+                    if (Enumerable.Range(0, 3).Any(k => k != far && near[k] is null)) continue;
+                    var (raised, letters, reached) = (new int[7], new int[7], new bool[3]);
+                    for (int k = 0; k < 3; k++) if (k != far) (raised[from[k]], letters[from[k]], reached[near[k]!.Value.To]) = (near[k]!.Value.By, near[k]!.Value.Letter, true);
+                    for (int to = 0; to < 3; to++)
+                    {
+                        // The new triad has its root and its third.
+                        if (!(reached[0] || to == 0) || !(reached[1] || to == 1)) continue;
+                        int by = Mod12(tones[to] - now[far] + 5) - 5, letter = Mod7(first + 2 * to - from[far] + 3) - 3;
+                        if ((Math.Abs(by), Math.Abs(letter)) is not ((2, 1) or (3, 2) or (4, 2)) || Math.Sign(by) != Math.Sign(letter)) continue;
+                        var alsoRaised = (int[])raised.Clone(); var alsoLetters = (int[])letters.Clone();
+                        alsoRaised[from[far]] = by; alsoLetters[from[far]] = letter;
+                        yield return (root, major, alsoRaised, alsoLetters, true);
+                    }
+                }
+
+                // The tone of the new triad a semitone away from the old one's, or the same.
+                (int To, int By, int Letter)? Near(int k)
+                {
+                    for (int to = 0; to < 3; to++)
+                    {
+                        int by = Mod12(tones[to] - now[k] + 1) - 1, letter = Mod7(first + 2 * to - from[k] + 3) - 3;
+                        if (Math.Abs(by) <= 1 && Math.Abs(letter) <= 1) return (to, by, by == 0 ? 0 : letter);
+                    }
+                    return null;
+                }
+            }
+        }
+
+        private static int Mod7(int value) => ((value % 7) + 7) % 7;
+
+        /// <summary>The degree that names the root of a triad outside the signature: E flat and B flat major and the
+        /// minor triads with a flat, all others with sharps.</summary>
+        private static int DegreeOfTheRoot(int above, bool major)
+            => Named[above] is { Raised: -1 } flat && !(major && above is 3 or 10 || !major && above == 10) ? (flat.Degree + 6) % 7 : Named[above].Degree;
 
         private static ChromaticSuccession? Kind(Harmony one, Harmony two)
             => one.IsTriad && two.IsTriad && new ChromaticSuccession(one.IsMajor, Mod12(two.Root - one.Root), two.IsMajor) is { IsChromatic: true } kind ? kind : null;
@@ -346,11 +480,26 @@ public static class ChromaticTriadWriting
                 // and before a silence of every voice a minim: the triad a chromatic succession ends on there
                 // lasts a minim or longer in 131 of Gesualdo's 135, and in all 20 where only the third changes.
                 long atLeast = after is null ? minim : crotchet;
+                foreach (var (root, major, raised, letters, onlyWhileHeld) in FormsForASlide(here))
+                {
+                    if (HoldsAnAlteredNote(here)) break;
+                    var form = Triad(here.Start, here.End, root, major);
+                    double gain = Worth(form) + Worth(before, form) + Worth(form, after) - Lost(before, here) - Lost(here, after) - Lost(here);
+                    if (!onlyWhileHeld) Consider(ref best, here, after, here.Start, here.End, form, raised, gain, Lengths(before, form) + Lengths(form, after), letters);
+                    // The second part of a held triad: A minor, then C sharp major.
+                    for (long t = (here.Start / crotchet + 1) * crotchet; t <= here.End - minim; t += crotchet)
+                    {
+                        if (t - here.Start < crotchet) continue;
+                        var second = form with { Start = t };
+                        Consider(ref best, here, after, t, here.End, form, raised, Worth(form) + Worth(here, form) + Worth(form, after) - Lost(here, after),
+                            0.4 * Math.Log((double)Math.Min(t - here.Start, here.End - t) / crotchet) + Lengths(here with { End = t }, second) + Lengths(second, after), letters);
+                    }
+                }
                 foreach (var (root, major, raised) in Forms(here))
                 {
                     var form = Triad(here.Start, here.End, root, major);
                     double was = Lost(before, here) + Lost(here, after), triad = Worth(form);
-                    Consider(ref best, here, here.Start, here.End, form, raised, triad + Worth(before, form) + Worth(form, after) - was - Lost(here), Lengths(before, form) + Lengths(form, after));
+                    Consider(ref best, here, after, here.Start, here.End, form, raised, triad + Worth(before, form) + Worth(form, after) - was - Lost(here), Lengths(before, form) + Lengths(form, after));
                     // A held triad changes its form while it is held. One altered before keeps its length.
                     if (!here.IsTriad || HoldsAnAlteredNote(here)) continue;
                     for (long t = (here.Start / crotchet + 1) * crotchet; t <= here.End - atLeast; t += crotchet)
@@ -359,9 +508,9 @@ public static class ChromaticTriadWriting
                         double even = 0.4 * Math.Log((double)Math.Min(t - here.Start, here.End - t) / crotchet);
                         Harmony first = here with { End = t }, second = here with { Start = t };
                         if (here.End - t >= minim)
-                            Consider(ref best, here, t, here.End, form, raised, triad + Worth(before, here) + Worth(here, form) + Worth(form, after) - was, even + Lengths(first, form with { Start = t }) + Lengths(form with { Start = t }, after));
+                            Consider(ref best, here, after, t, here.End, form, raised, triad + Worth(before, here) + Worth(here, form) + Worth(form, after) - was, even + Lengths(first, form with { Start = t }) + Lengths(form with { Start = t }, after));
                         if (t - here.Start >= minim)
-                            Consider(ref best, here, here.Start, t, form, raised, triad + Worth(before, form) + Worth(form, here) + Worth(here, after) - was, even + Lengths(before, form with { End = t }) + Lengths(form with { End = t }, second));
+                            Consider(ref best, here, after, here.Start, t, form, raised, triad + Worth(before, form) + Worth(form, here) + Worth(here, after) - was, even + Lengths(before, form with { End = t }) + Lengths(form with { End = t }, second));
                     }
                 }
             }
@@ -389,7 +538,7 @@ public static class ChromaticTriadWriting
 
         /// <summary>What a chromatic succession gains or loses by how long its two triads last.</summary>
         private double Lengths(Harmony? one, Harmony? two)
-            => one is not null && two is not null && Kind(one, two) is not null ? Math.Log(FirstLasts[Lasts(one)] * SecondLasts[Lasts(two)]) : 0;
+            => one is not null && two is not null && Kind(one, two) is not null ? Math.Log(_firstLasts[Lasts(one)] * _secondLasts[Lasts(two)]) : 0;
 
         /// <summary>Under a minim as it will sound 0, under a dotted minim 1, under a semibreve 2, a semibreve 3, longer 4.</summary>
         private int Lasts(Harmony one)
@@ -463,19 +612,30 @@ public static class ChromaticTriadWriting
                     }
         }
 
-        /// <summary>Judges one alteration and keeps it where it is better than the best before it.</summary>
-        private void Consider(ref Choice? best, Harmony here, long start, long end, Harmony form, int[] raised, double gain, double also)
+        /// <summary>Judges one alteration and keeps it where it is better than the best before it.
+        /// <paramref name="letters"/>: how many letters each degree moves; given only where the triad is altered for
+        /// the sake of a half-step slide, and then refused without one.</summary>
+        private void Consider(ref Choice? best, Harmony here, Harmony? after, long start, long end, Harmony form, int[] raised, double gain, double also, int[]? letters = null)
         {
-            if (gain < 0.05 || (!InTheSignature(form) && !TriadsOutsideTheSignature.ContainsKey(Above(form)))) return;
-            double score = Math.Log(gain) + also + (HoldsAQuickNote(start, end) ? Math.Log(WithQuickNotesWeight) : 0);
+            if (gain + Math.Max(0, WorthOfASlide(form)) < 0.05 || (!InTheSignature(form) && !_wantedTriads.ContainsKey(Above(form)))) return;
+            // A length or a pace at weight 0 is refused.
+            if (double.IsNegativeInfinity(also) || _byPace[Pace(here) switch { < 1.5 => 0, < 3 => 1, _ => 2 }] is not (> 0 and var pace)) return;
+            double score = also + (HoldsAQuickNote(start, end) ? Math.Log(WithQuickNotesWeight) : 0);
 
             var changed = new List<Note>?[_own];
             var where = new List<(int Degree, long Start, long End)>();
             for (int v = 0; v < _lines.Length; v++)
-                if (!Altered(v, here, start, end, raised, where, out var line)) return;
+                if (!Altered(v, here, start, end, raised, letters, where, out var line)) return;
                 else if (line is not null) changed[v] = line;
             if (where.Count == 0) return;
-            score += Math.Log(Pace(here) switch { < 1.5 => InSlow, < 3 => InMiddling, _ => InQuick }) - 0.5 * (where.Count - 1);
+            if (_wantedSlides.Count > 0)
+            {
+                if (letters is not null && !SlidesInto(start, changed)) return;
+                gain += GainedBySlides(here, after, start, end, form, changed);
+                if (gain < 0.05) return;
+            }
+            score += Math.Log(gain);
+            score += Math.Log(pace) - 0.5 * (where.Count - 1);
             foreach (var line in changed)
             {
                 if (line is null) continue;
@@ -490,7 +650,7 @@ public static class ChromaticTriadWriting
         /// <summary>One voice with those degrees raised or lowered from <paramref name="start"/> to
         /// <paramref name="end"/>, a note that reaches beyond them divided there; null where it sings none of
         /// them. False where the alteration is refused.</summary>
-        private bool Altered(int v, Harmony here, long start, long end, int[] raised, List<(int Degree, long Start, long End)> where, out List<Note>? made)
+        private bool Altered(int v, Harmony here, long start, long end, int[] raised, int[]? letters, List<(int Degree, long Start, long End)> where, out List<Note>? made)
         {
             var line = _lines[v];
             made = null;
@@ -499,16 +659,19 @@ public static class ChromaticTriadWriting
             {
                 var note = line[i];
                 int by = raised[note.Letter % 7];
+                // Where letters change, every note must belong to the triad: a passing note would lose its step.
+                if (letters is not null && Mod12(note.Pitch - here.Root) is var tone && tone != 0 && tone != here.Third && tone != here.Fifth) return false;
                 if (by == 0) { made?.Add(note); continue; }
+                int letter = note.Letter + (letters?[note.Letter % 7] ?? 0);
                 // The degree is altered in every voice that sings it: its two forms never sound at once.
-                if (v >= _own || !Alterable(note, here) || note.Pitch + by < _ranges[v].Low || note.Pitch + by > _ranges[v].High) return false;
+                if (v >= _own || !Alterable(note, here) || note.Pitch + by < _ranges[v].Low - (letters is null ? 0 : 1) || note.Pitch + by > _ranges[v].High) return false;
                 long from = Math.Max(note.Start, start), to = Math.Min(note.End, end);
                 // A note is divided into parts of a crotchet or longer; an altered note that is not divided is a quaver or longer.
                 bool divided = from > note.Start || note.End > to;
                 if (to - from < CrotchetAt(from) / (divided ? 1 : 2) || (from > note.Start && from - note.Start < CrotchetAt(note.Start)) || (note.End > to && note.End - to < CrotchetAt(to))) return false;
                 made ??= line.GetRange(0, i);
                 if (from > note.Start) made.Add(note with { End = from });
-                made.Add(note with { Start = from, End = to, Pitch = note.Pitch + by, Raised = note.Raised + by, Written = true });
+                made.Add(note with { Start = from, End = to, Pitch = note.Pitch + by, Letter = letter, Raised = note.Pitch + by - _tonic + 120 - 12 * (letter / 7) - MajorSteps[letter % 7], Written = true });
                 if (note.End > to) made.Add(note with { Start = to });
                 where.Add((note.Letter % 7, from, to));
             }
@@ -529,7 +692,12 @@ public static class ChromaticTriadWriting
                 || (role.Dissonance == DissonanceRole.None && (role.Cadence is null || role.ClosesTheCadence && Mod12(note.Pitch - here.Root) == here.Third)));
 
         /// <summary>What sounds as a crotchet at that place of the composed piece.</summary>
-        private long CrotchetAt(long at) => _halved.Any(h => at >= h.Start && at < h.End) ? _semibreve / 2 : _semibreve / 4;
+        private long CrotchetAt(long at)
+        {
+            foreach (var part in _sounding)
+                if (at >= part.Start && at < part.End && part.Length > 0) return (long)((Int128)(_semibreve / 4) * (part.End - part.Start) / part.Length);
+            return _semibreve / 4;
+        }
 
         /// <summary>The notes struck in a crotchet, as it will sound, in a stretch of a semibreve around
         /// the triad or in the triad where it is longer.</summary>

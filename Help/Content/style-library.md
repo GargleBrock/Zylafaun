@@ -13,7 +13,8 @@ brings the shipped values back.
 **Where it opens from:** the **Style Library** button in the Counterpoint Agent
 Studio (menu Asset Creation, Counterpoint Agents), in the drawer of the second
 bar, "Idiom/Style", under the style wheel at the right. It opens on the style
-picked in that drawer's Style list.
+picked in that drawer's Style list; for Palestrina, on the one for the number
+of voices set in the Studio.
 
 ## The Styles list (left side)
 
@@ -25,6 +26,13 @@ Every style that has values, under its idiom and kind.
   values are the ones fitted to his
   music. Byrd is grey and cannot be chosen: it has no values yet. Late
   Renaissance polyphony itself has no values.
+- **Palestrina, five voices** and **Palestrina, six voices** stand under
+  Palestrina. A piece of five voices in Palestrina's style reads the first, a
+  piece of six the second; a piece of any other number of voices reads
+  **Palestrina**. You never pick them for an agent: pick Palestrina, and the
+  number of voices decides. Every value not fitted to his music for five or six
+  voices is the one in force in Palestrina, your changes there included, until
+  you change it there.
 - **Lassus** has a set of values of its own. Some are fitted to Lassus's music,
   provisionally, from thirty movements of six Masses; they are listed below,
   under "The values fitted to Lassus". Every other value is the one in force in
@@ -34,7 +42,6 @@ Every style that has values, under its idiom and kind.
   music, provisionally, from 107 of his five-voice madrigals; they are listed
   below, under "The values fitted to Gesualdo". Every other value is the one in
   force in Lassus, your changes there included, until you change it in Gesualdo.
-  Of his chromatic writing the program has the chromatic turn at a full stop.
 - **Roman school** reads Palestrina's values. A change made under either name
   is one and the same change.
 - **Diatonic Modality · Monophony** has no style yet. The chant styles will be
@@ -49,7 +56,26 @@ Click a style to show its values on the Parameters tab.
 At the top: the style's name, its idiom and kind, how many values it holds and
 how many of them you have changed.
 
-Below that, the style's values. The first few stand by themselves:
+Below that, the style's values.
+
+**In Gesualdo's style** two bars stand at the top of the list, above everything
+else. They open and close as a category's bar does:
+
+- **Slow and quick sections**: the tempo, how much of a piece is slow, how much
+  goes in crotchets and how much has quavers, how often the pace changes, how a
+  piece begins and ends, and how long the chord and the rest of a full stop last.
+- **Chromatic writing**: how often triads are altered, which triads, how long
+  they last, whether in slow or quick music, and how often two voices slide a
+  half step together.
+
+To hear a change:
+
+1. Click the bar.
+2. Type the new number in its box.
+3. Press **Apply**.
+4. Compose a piece in Gesualdo's style.
+
+Then the values that stand by themselves:
 
 - **Dissonance method id** and **Interval table id**: drop lists.
 - **Free voices above**, **Free voices below**: whole numbers.
@@ -154,6 +180,16 @@ how many of your values will be replaced. Other styles are not touched.
 Restoring Palestrina restores Roman school with it, since they are one set of
 values.
 
+### Changing a value for one number of voices only
+
+1. Click **Palestrina, five voices** or **Palestrina, six voices** in the Styles
+   list.
+2. Change the value there and press **Apply**.
+
+The change holds for pieces of that many voices. A value changed in
+**Palestrina** itself holds for all three, except where one of the two has a
+value of its own.
+
 ## What a change reaches
 
 - **Every agent of that style** that has not changed that value itself. A saved
@@ -243,26 +279,34 @@ In the writing technique:
   the voices sing two triads of one measure each in place of the one held: the
   triad the cadence arrives on, then the major triad a major third below it
   (A major, then F major). One voice falls a chromatic semitone.
-- **Quick section share**: 0.75. In three of four sections quavers are written
-  into the finished music: the end of a note is sung as one or two quavers
-  that lead to the next note. **One quaver share** 0.6, **Two quavers share**
-  1, **Repeated quaver share** 0.25, **Dissonant quaver share** 0.15.
-- **Halved section share**: 1. Every section that admits it is sung at half the
-  note values: a crotchet becomes a quaver in every voice. The full stops, the
-  chromatic turns and the close stay slow. **Semiquaver share** 0.5: half the
-  groups of quavers are written in such a section, where they sound as
-  semiquavers.
-- **Quaver runs per hundred crotchets**: 8.6. In the quick sections and the halved
-  ones three or more quick notes in a row are written, in the shapes of
+- **Section pace weights**: slow 35, in crotchets 29, with quavers 36, as in his
+  Books V and VI. A section in crotchets or with quavers goes twice as fast as
+  it was composed. **Pace change share** 0.6, **Piece begins slow share** 0.8,
+  **Slow measures at the end** 4.
+- **Tempo** 90. **Full stop length weights**: a semibreve. **Rest after full stop
+  weights**: a minim. In Books V and VI the chord before a rest of all voices is a
+  minim in 76 of 100, a semibreve in 10 and never a breve. The last chord of the
+  piece is held to the end of its measure.
+- **One quaver share** 1, **Two quavers share** 1, **Repeated quaver share**
+  0.6, **Dissonant quaver share** 0.15, **Semiquaver share** 0.5: the smaller
+  groups of quick notes in the sections with quavers.
+- **Quaver runs per hundred crotchets**: 8.6. In the sections with quavers
+  three or more quick notes in a row are written, in the shapes of
   Gesualdo's own runs (**Quaver run shape weights**). They take the place of the
   notes composed there. **Answered run share** 0.51: about half of them are
   answered by another voice with the same shape. **Back and forth beside run weight**
-  0.2: a run seldom makes G A G A with the note beside it. With all of these, 38 in 100 of
-  the notes are crotchets (his 38), 23 quavers (his 22) and 5 shorter (his 4).
+  0.2: a run seldom makes G A G A with the note beside it. With all of these, 36 in 100 of
+  the notes are crotchets (his 38), 18 quavers (his 22) and 6 shorter (his 4).
 - **Chromatic successions per hundred crotchets**: 7. Triads such as C major and
   E major, or D minor and D major, stand one after the other as often as in
   Gesualdo's Books V and VI, each kind by its weight (**Chromatic succession
   weights**).
+- **Half step slides per hundred crotchets**: 0.8. Two voices move a half step in
+  the same direction at the same moment, and one of the two leaves the mode (A minor to B
+  major), into the chords of his Books V and VI (**Half step slide weights**).
+- **Altered triad weights**, **First triad length weights**, **Second triad length
+  weights**, **Chromatic writing by pace weights**: which triads outside the mode
+  are made, how long they last, and in what music, as in Books V and VI.
 - **Move prices by voice**: a third is cheaper in every voice, a larger leap
   cheaper in the top voice, a repeated note a little dearer.
 - **Seam rest rate**: 0.6. **Voice crossing price**: 300. **Minor triad

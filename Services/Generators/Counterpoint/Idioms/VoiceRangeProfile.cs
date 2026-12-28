@@ -47,6 +47,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// note.</summary>
         public FiguresByPart MiddleAgainstTheTenorsHalfSemitones { get; init; } = PalestrinasMiddles;
 
+        /// <summary>Ruling C209: the ranges by each voice's place from the top, in the style of
+        /// a piece of five or of six voices; null in a style for four voices and fewer, whose
+        /// voices take the ranges of their parts (above).</summary>
+        public RangesByPlace? RangesByPlace { get; init; }
+
         /// <summary>The ranges of the named mode; null for a mode no line names.</summary>
         public RangesOfMode? RangesOf(string mode)
         {
@@ -100,6 +105,51 @@ namespace Zylafaun.Services.Generators.Counterpoint
             LowestVoice = LowestVoice with { },
         };
     }
+
+    /// <summary>
+    /// Ruling C209, stage 2 (2026-12-27): the ranges of the voices in a texture of five or six,
+    /// by each voice's place from the top. The parts' figures give every voice between the top
+    /// and the tenor one list, counted over Palestrina's movements for three to eight voices
+    /// together; with two such voices both drew from it, and stood in one range or an octave
+    /// apart by chance. In his 477 movements for five voices the third voice from the top is a
+    /// second tenor (its middle pitch within a whole tone of the tenor's in 58 of 100) and the
+    /// second an alto a fifth above; in his 215 for six the fourth is the second tenor and the
+    /// second oftenest a second soprano. The outer voices stand farther apart than in four
+    /// (their middles 19 semitones, against 15).
+    /// <para>The tenor is the voice second from the bottom, as in ruling C62 (seventh
+    /// amendment); its range is drawn against the final, so it has no figures here.</para>
+    /// </summary>
+    /// <param name="FourthVoiceFromTheTop">Null in the ranges of five voices, whose fourth voice
+    /// is the tenor.</param>
+    public sealed record RangesByPlace(
+        PlaceRange HighestVoice, PlaceRange SecondVoiceFromTheTop, PlaceRange ThirdVoiceFromTheTop,
+        PlaceRange? FourthVoiceFromTheTop, PlaceRange LowestVoice)
+    {
+        /// <summary>How many voices the ranges are for: five or six.</summary>
+        internal int Voices => FourthVoiceFromTheTop is null ? 5 : 6;
+
+        /// <summary>The figures of the place <paramref name="fromTheTop"/> (0 = the highest
+        /// voice) in a texture of <paramref name="voices"/> voices; null for the tenor, and for
+        /// a number of voices the ranges are not for.</summary>
+        public PlaceRange? Of(int voices, int fromTheTop) =>
+            voices != Voices || fromTheTop == voices - 2 ? null
+            : fromTheTop == voices - 1 ? LowestVoice
+            : fromTheTop switch
+            {
+                0 => HighestVoice,
+                1 => SecondVoiceFromTheTop,
+                2 => ThirdVoiceFromTheTop,
+                _ => FourthVoiceFromTheTop,
+            };
+    }
+
+    /// <summary>One place's range against the tenor's, each at the 10th, 20th … 90th percentile
+    /// of the movements: its lowest note against the tenor's lowest and its span, in semitones;
+    /// the middle of its range against the middle of the tenor's, in half semitones (read where
+    /// a given melody is the tenor).</summary>
+    public sealed record PlaceRange(
+        IReadOnlyList<int> LowestNoteAgainstTheTenors, IReadOnlyList<int> Span,
+        IReadOnlyList<int> MiddleAgainstTheTenorsHalfSemitones);
 
     /// <summary>Nine figures for each part of the texture. A part the table does not hold is
     /// null.</summary>

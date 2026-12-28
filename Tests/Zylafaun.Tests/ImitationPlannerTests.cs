@@ -169,7 +169,7 @@ public class ImitationPlannerTests
         var (cf, phrases) = TwoPhrases();
         var slots = new[] { FloridAbove(), FloridBelow() };
         var plans = ImitationPlanner.Plan(cf, phrases, slots, DDorian(),
-            ImitationPlannerOptions.PracticeDefault, seed, style: ImitationWithTheValuesOff.Palestrinas);
+            ImitationPlannerOptions.PracticeDefault with { SoggettoToneCount = 4 }, seed, style: ImitationWithTheValuesOff.Palestrinas);
 
         var followers = plans.SelectMany(p => p.Entries)
             .Where(e => !e.PreStatement && e.Pins.Count >= 4).ToList();
@@ -296,7 +296,7 @@ public class ImitationPlannerTests
             FloridBelow(),
         };
         var plans = ImitationPlanner.Plan(cf, phrases, slots, DDorian(),
-            ImitationPlannerOptions.PracticeDefault with { CorpusEntryCount = false }, seed, style: ImitationWithTheValuesOff.Palestrinas);
+            ImitationPlannerOptions.PracticeDefault with { CorpusEntryCount = false, SoggettoToneCount = 4 }, seed, style: ImitationWithTheValuesOff.Palestrinas);
 
         var point = plans.Single(p => p.Phrase == 0); // no breath: all follow
         Assert.Equal(3, point.Entries.Count);

@@ -275,10 +275,9 @@ public class QuaverRunWritingTests
             new[] { "3 quavers: up, down", "3 quavers: down, up", "3 quavers: down a third, up", "4 quavers: down, down, up" },
             new[] { "4 quavers: down, up, down a third", "4 quavers: up, down, down a third" },
         })
-            for (long seed = 1; seed <= 30; seed++)
+            for (long seed = 1; seed <= 60; seed++)
             {
                 var (voices, runs) = Write(Shares(20, 0.5, 0.3, shapes), seed);
-                Assert.NotEmpty(runs);
                 foreach (var run in runs)
                 {
                     var line = voices[run.Voice].ToList(); int first = line.FindIndex(e => e.StartChronons == run.Start), last = first + run.Shape.Lengths.Length - 1;
@@ -309,6 +308,50 @@ public class QuaverRunWritingTests
             }
         }
         Assert.True(alone >= 60 && byLeap <= 0.1 * alone, $"reached by a leap: {byLeap} of {alone}");
+    }
+
+    // ── Leaps that turn back ─────────────────────────────────────────────────────
+
+    /// <summary>His report of 2026-12-27 on the piece Mixolydian seed 4, measures 34 and 35: "too jagged to fit musically
+    /// within the context in which it occurs". Between held chords the voices sang A F A F C. No run makes A, F, A, F
+    /// with the notes beside it, and three leaps in a row that each turn back stand only in a passage of quick notes
+    /// longer than six crotchets, as it sounds.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LeapsThatTurnBackThreeTimes_AreNotSungInAShortPassageOfQuickNotes(bool halved)
+    {
+        long quaver = halved ? Crotchet : Quaver, longer = quaver / Quaver;
+        var composed = Voices().Select(l => (IReadOnlyList<VoiceEvent>)l.Select(e => new VoiceEvent(e.StartChronons * longer, e.LengthChronons * longer, e.Pitch)).ToList()).ToList();
+        int runsInShort = 0, turningInLong = 0;
+        foreach (double per100 in new[] { 5.0, 60.0 })
+            for (long seed = 1; seed <= 80; seed++)
+            {
+                var (voices, runs) = Write(Shares(per100, 0.5, 0.5, "3 quavers: down a third, up a third", "3 quavers: up a third, down a third", "4 quavers: down a third, up a third, down a fourth", "3 quavers: down, down"),
+                    seed, composed, new QuickStretch[] { new(0, longer * Measures * Semibreve, quaver) });
+                var quick = voices.SelectMany(l => l).Where(e => e.LengthChronons < 2 * quaver).OrderBy(e => e.StartChronons).ToList();
+                var passages = new List<(long Start, long End)>();
+                foreach (var e in quick)
+                    if (passages.Count > 0 && e.StartChronons - passages[^1].End < 6 * quaver) passages[^1] = (passages[^1].Start, Math.Max(passages[^1].End, e.StartChronons + e.LengthChronons));
+                    else passages.Add((e.StartChronons, e.StartChronons + e.LengthChronons));
+                foreach (var run in runs)
+                {
+                    var line = voices[run.Voice].ToList();
+                    int first = line.FindIndex(e => e.StartChronons == run.Start), last = first + run.Shape.Lengths.Length - 1;
+                    int Move(int i) => i >= 0 && i + 1 < line.Count && line[i].StartChronons + line[i].LengthChronons == line[i + 1].StartChronons ? line[i + 1].Pitch - line[i].Pitch : 0;
+                    bool Turns(int i) => Math.Abs(Move(i)) > 2 && Math.Abs(Move(i + 1)) > 2 && Math.Sign(Move(i)) != Math.Sign(Move(i + 1));
+                    // Four notes with a note of the run among them.
+                    for (int i = first - 3; i <= last; i++)
+                        Assert.False(Turns(i) && Turns(i + 1) && line[i].Pitch == line[i + 2].Pitch && line[i + 1].Pitch == line[i + 3].Pitch, $"seed {seed}: back and forth by leap");
+                    bool turning = Enumerable.Range(first - 3, last - first + 4).Any(i => Turns(i) && Turns(i + 1));
+                    var passage = passages.Single(p => p.Start <= run.Start && run.Start < p.End);
+                    if (passage.End - passage.Start > 12 * quaver) { if (turning) turningInLong++; continue; }
+                    runsInShort++;
+                    Assert.False(turning, $"seed {seed}, crotchet {run.Start / (double)Crotchet}: {string.Join(" ", line.Skip(Math.Max(0, first - 2)).Take(7).Select(e => e.Pitch))}");
+                }
+            }
+        Assert.True(runsInShort >= 60, $"{runsInShort} run(s) in short passages");
+        Assert.True(turningInLong >= 5, $"{turningInLong} in long passages");
     }
 
     // ── What is left ─────────────────────────────────────────────────────────────

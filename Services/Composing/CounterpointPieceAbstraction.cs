@@ -135,7 +135,7 @@ namespace Zylafaun.Services.Composing
         {
             if (agent is null) throw new ArgumentNullException(nameof(agent));
             var unit = agent.TextureSection.FirstOrDefault();
-            var stylePreset = agent.ResolvedStylePreset;
+            var stylePreset = agent.PresetOfTheNamedStyle;
             var nature = unit is null ? null : TextureNatures.ByTextureKey(unit.TextureKey);
             int? styleAbove = nature?.VariableVoices == true ? stylePreset?.FreeVoicesAbove : null;
             int? styleBelow = nature?.VariableVoices == true ? stylePreset?.FreeVoicesBelow : null;
@@ -242,6 +242,7 @@ namespace Zylafaun.Services.Composing
             else if (RealizationMannerPolicy.ParseManner(_agent.RealizationManner)
                      == RealizationManner.StyleApproximation
                      && _agent.StyleLabel is not null
+                     && _agent.OrganumInForce is null
                      && species != SpeciesLevel.Florid)
             {
                 TraceLogger.LogInspectorEvent("CounterpointAgents",
@@ -254,8 +255,8 @@ namespace Zylafaun.Services.Composing
             // composer reads the live record at every planning site); a legacy
             // agent (null) leaves the live record as the caller set it —
             // byte-identical to every pre-C67 deployment.
-            if (_agent.PlanSettings is not null)
-                CounterpointPlanSettings.Current = _agent.PlanSettings;
+            if (_agent.PlanInForce is { } plan)
+                CounterpointPlanSettings.Current = plan;
 
             MultiVoicePiece piece;
             try
@@ -294,7 +295,9 @@ namespace Zylafaun.Services.Composing
                     continueAfterChange: _continueAfterChange,
                     phraseSpans: _melodyPhrases,
                     standingMaterial: _standingMaterial,
-                    spanChronons: _spanChronons);
+                    spanChronons: _spanChronons,
+                    // C210: early organum's rule for its added voices.
+                    organumProfile: _agent.OrganumInForce);
             }
             catch (Generators.Counterpoint.JointVoiceSearch.CounterpointDeadEndException)
             {

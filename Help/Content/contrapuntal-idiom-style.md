@@ -68,7 +68,7 @@ Refinement drawer with its researched dissonance method, interval table and slid
 those settings deploy. Four interval tables exist (Renaissance, medieval,
 Enchiriadis, Franconian), and the two florid styles carry their own density
 profiles. Every preset number is a draft awaiting your correction. What a
-penalty bag cannot express — the parallel-organum and fauxbourdon transforms,
+penalty bag cannot express — the fauxbourdon transform,
 mensural rhythm and isorhythm, the imitation planner, cadence-form vocabulary,
 polychoral structure — remains planned, and each entry below states its own
 status plainly. English Tudor, Venetian and Stile antico have researched
@@ -92,8 +92,8 @@ holding while the chant moves) to avoid the tritone, converging on a unison at
 the phrase end (the occursus). Exactly three sanctioned simultaneities besides
 the unison; thirds and sixths are not yet consonances.
 
-- **In the program — preset live:** selecting it seeds the Enchiriadis interval table (fourth, fifth, octave only — thirds not yet consonances) and a near-note-against-note slider baseline, with the added voice below the chant. Exact parallel organum still needs its deterministic transform, and the occursus cadence form its own license — both planned.
-- **Sources:** Musica enchiriadis and Scolica enchiriadis (c. 850–900, trans. Erickson 1995); Guido of Arezzo, Micrologus (c. 1026, trans. Babb 1978).
+- **In the program — live:** the added voice is written by the rules of Musica enchiriadis: a fourth below the chant, staying on C or G where no perfect fourth is to be had, singing in unison with the chant where a second would be held, and meeting it in unison at every breath. A passage that stays mostly on E or B is sung without organum. The Style Library's value Interval, under Organum profile, sets the fifth instead. With more than one added voice, the added voice and the chant are doubled at the octave. The writing technique and the Soggetto source are not used in this style. Not written yet: the freer organum of Guido, of the treatise Ad organum faciendum and of the Winchester Troper.
+- **Sources:** Musica enchiriadis (c. 850–900), ed. and trans. Rob C. Wegman; Musica enchiriadis and Scolica enchiriadis (trans. Erickson 1995); Guido of Arezzo, Micrologus (c. 1026, trans. Babb 1978).
 
 ### Aquitanian polyphony (1080–1160)
 

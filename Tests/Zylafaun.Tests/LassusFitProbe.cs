@@ -39,10 +39,13 @@ namespace Zylafaun.Tests;
 ///   LASSUS_FIT_TRIADS   name=value;name=value, other costs of the look ahead for complete triads
 ///   LASSUS_FIT_ENTRIES  a file: what each piece's planned entries came to, one line a piece
 ///   LASSUS_FIT_PLANNED  1: beside each piece a file of its planned entries of imitation
+///   LASSUS_FIT_CADENCES 1: beside each piece a file of what became of each phrase's cadence plan, and the joins drawn as evaded
 ///   LASSUS_FIT_IMITATION  name=value;name=value, other values of the imitation planner (test only)
 ///   LASSUS_FIT_TRIES, LASSUS_FIT_BUDGET   the search's patience with a statement's note, and its work a phrase
 ///   LASSUS_FIT_AGAIN    four numbers: tries at a place, empty arrivals before the voices go back, bars at a time, bars ahead
 ///   LASSUS_FIT_RESTTRIES, _RESTBARS, _ANYTRIES, _GOINGS, _NEAR, _OTHER, _OTHERSHARE, _OWNREST   the other numbers of the going back
+///   LASSUS_FIT_PIECES   only these pieces: Dorian 2;Aeolian 5
+///   LASSUS_FIT_CHOICES  how often the high points are chosen again where a piece is stuck (0: dropped at once)
 ///   LASSUS_FIT_LIST     a file for the style's values, path | kind | shipped | current
 ///   LASSUS_FIT_SOURCES  1: beside each piece a file of what fixed each note (cadence, soggetto, nothing)
 ///   LASSUS_FIT_BEFORE_QUAVERS  a folder: each piece as it stands before its quavers, for QuaverRunsProbe
@@ -135,6 +138,7 @@ public class LassusFitProbe
             {
                 string mode = modes[i / seeds];
                 long seed = i % seeds + firstSeed;
+                if (Env("LASSUS_FIT_PIECES") is { Length: > 0 } pieces && !pieces.Split(';').Contains($"{mode} {seed}")) { lines[i] = $"{mode} seed {seed}: left out"; return; }
                 bool plagal = mode.StartsWith("Hypo", StringComparison.Ordinal);
                 string bare = plagal ? char.ToUpperInvariant(mode[4]) + mode[5..] : mode;
                 var ambitus = plagal ? ModeAmbitus.Plagal : ModeAmbitus.Authentic;
@@ -174,6 +178,7 @@ public class LassusFitProbe
                 if (int.TryParse(Env("LASSUS_FIT_GOINGS"), out int goings)) JointVoiceSearchEngine.GoingsBackBeforeFewerTries = goings;
                 if (int.TryParse(Env("LASSUS_FIT_RESTBARS"), out int restBars)) JointVoiceSearchEngine.MostBarsRested = restBars;
                 if (double.TryParse(Env("LASSUS_FIT_OWNREST"), NumberStyles.Float, CultureInfo.InvariantCulture, out double ownRest)) JointVoiceSearchEngine.OwnRestWithheldShare = ownRest;
+                if (int.TryParse(Env("LASSUS_FIT_CHOICES"), out int choices)) MultiVoiceComposer.HighPointsChosenAgainAtMost = choices;
                 if (int.TryParse(Env("LASSUS_FIT_ANYTRIES"), out int anyTries)) JointVoiceSearchEngine.TriesBeforeAnyInterval = anyTries;
                 if (double.TryParse(Env("LASSUS_FIT_NEAR"), NumberStyles.Float, CultureInfo.InvariantCulture, out double nearTries)) JointVoiceSearchEngine.NearTries = nearTries;
                 if (double.TryParse(Env("LASSUS_FIT_OTHER"), NumberStyles.Float, CultureInfo.InvariantCulture, out double otherInterval)) JointVoiceSearchEngine.OtherIntervalCost = otherInterval;
@@ -187,6 +192,8 @@ public class LassusFitProbe
                     MultiVoiceComposer.ProbeBeforeQuavers = (lines, also, pitches, sections, halved, pieceSeed) =>
                         QuaverRunsProbe.Keep(Path.Combine(before, $"{mode} seed {seed:000}.json"), lines, also, pitches, sections, halved, pieceSeed);
                 MultiVoiceComposer.ProbeHalvedSections = h => halvedTold = $" | halved sections: {h}";
+                var increments = new List<string>();
+                MultiVoiceComposer.ProbeSeedIncrementTrace = increments.Add;
                 MultiVoiceComposer.ProbeChromaticTurns = t => turnsTold = $" | turns: {t.Turned} of {t.FullStops} full stops (not drawn {t.NotDrawn}, chant elsewhere {t.ChantNotOnTheArrivalTone}, no major third {t.NoMajorThird}, a voice free {t.AVoiceIsFree}, too far {t.SecondTriadTooFar}; lowest falls {t.LowestVoiceFalls})";
                 // LASSUS_FIT_SOURCES: beside each piece a file of what fixed each note: rank|start|pitch|source.
                 var sources = new SortedDictionary<(int Rank, long Start), (int Pitch, string Source)>();
@@ -194,6 +201,15 @@ public class LassusFitProbe
                     JointVoiceSearchEngine.ProbeNoteSource = (rank, start, pitch, source) => sources[(rank, start)] = (pitch, source);
                 // C207: the heights planned for the top voice, "start end height" a phrase, and its range.
                 string heights = "";
+                // LASSUS_FIT_CADENCES: each part of each phrase's cadence plan at the end of the last finished
+                // search, and the seam plans of the last attempt (a join's cadence drawn as evaded).
+                var cadenceOutcomes = new List<JointVoiceSearchEngine.CadencePlanOutcome>();
+                IReadOnlyList<Services.Generators.Counterpoint.Texture.SeamPlanEntry>? seamsPlanned = null;
+                if (Env("LASSUS_FIT_CADENCES").Length > 0)
+                {
+                    JointVoiceSearchEngine.ProbeCadencePlanOutcome = cadenceOutcomes.Add;
+                    MultiVoiceComposer.ProbeSeamPlans = planned => seamsPlanned = planned;
+                }
                 MultiVoiceComposer.ProbeHighPoints = (voices, phrases) =>
                 {
                     var planned = voices.FirstOrDefault(v => v.HighestByPhrase is not null);
@@ -238,6 +254,18 @@ public class LassusFitProbe
                     File.WriteAllText(Path.Combine(folder, $"seed {seed:000}.txt"), text.ToString());
                     if (planned.Length > 0) File.WriteAllText(Path.Combine(folder, $"planned {seed:000}.txt"), planned.ToString());
                     if (heights.Length > 0) File.WriteAllText(Path.Combine(folder, $"heights {seed:000}.txt"), heights);
+                    if (Env("LASSUS_FIT_CADENCES").Length > 0)
+                    {
+                        int from = 0;
+                        for (int at = 1; at < cadenceOutcomes.Count; at++) if (cadenceOutcomes[at].Phrase < cadenceOutcomes[at - 1].Phrase) from = at;
+                        var evaded = (seamsPlanned ?? Array.Empty<Services.Generators.Counterpoint.Texture.SeamPlanEntry>()).Where(e => e.Evasion is not null)
+                            .GroupBy(e => e.Boundary).ToDictionary(g => g.Key, g => g.First().Evasion!.Kind.ToString());
+                        // phrase|phrases|grade|evasion drawn|closing tone|role,device,fixed tones,kept or given up;...
+                        File.WriteAllLines(Path.Combine(folder, $"cadences {seed:000}.txt"), cadenceOutcomes.Skip(from).GroupBy(o => o.Phrase).OrderBy(g => g.Key)
+                            .Select(g => $"{g.Key + 1}|{g.First().PhraseCount}|{g.First().Grade}|{(evaded.TryGetValue(g.Key, out string? kind) ? kind : "")}|{g.First().ClosingTone}|"
+                                + string.Join(";", g.Select(o => $"{o.Role},{o.Device},{o.FixedTones},{(o.VoiceNotGenerated ? "not generated" : o.GivenUp ? "given up" : "kept")}")))
+                            .Append("seams|" + (seamsPlanned is null ? "none" : string.Join(";", seamsPlanned.Select(e => $"{e.Boundary + 1}:{e.Evasion?.Kind.ToString() ?? "-"}")))));
+                    }
                     if (sources.Count > 0)
                         File.WriteAllLines(Path.Combine(folder, $"sources {seed:000}.txt"), sources.Select(s => string.Create(CultureInfo.InvariantCulture,
                             $"{s.Key.Rank}|{s.Key.Start / crotchet:0.##}|{s.Value.Pitch}|{s.Value.Source}")));
@@ -263,15 +291,18 @@ public class LassusFitProbe
                     if (openingTold.Count > 0) lines[i] += " | opening: " + string.Join("; ", openingTold);
                     Services.Generators.Counterpoint.Cadences.CadencePlanner.ProbeTopVoiceYields = null;
                     if (yields.Count > 0) lines[i] += " | top voice below: " + string.Join(", ", yields.GroupBy(y => y).Select(g => $"{g.Key} {g.Count()}"));
-                    lines[i] += runsTold + quaversTold + halvedTold + turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
+                    lines[i] += (increments.Count > 0 ? " | stuck: " + string.Join(" / ", increments) : "") + runsTold + quaversTold + halvedTold + turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
                     JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = null;
                     MultiVoiceComposer.ProbePairedOpeningTold = null;
                     MultiVoiceComposer.ProbeImitationRecorded = null;
                     MultiVoiceComposer.ProbeHighPoints = null;
+                    JointVoiceSearchEngine.ProbeCadencePlanOutcome = null;
+                    MultiVoiceComposer.ProbeSeamPlans = null;
                     JointVoiceSearchEngine.ProbeNoteSource = null;
                     JointVoiceSearchEngine.ProbeEntryLost = null;
                     JointVoiceSearchEngine.ProbeEntryPinFailureLimit = 0;
                     MultiVoiceComposer.ProbeChromaticTurns = null;
+                    MultiVoiceComposer.ProbeSeedIncrementTrace = null;
                     MultiVoiceComposer.ProbeQuavers = null;
                     MultiVoiceComposer.ProbeQuaverRuns = null;
                     MultiVoiceComposer.ProbeBeforeQuavers = null;

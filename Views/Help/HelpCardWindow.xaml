@@ -49,8 +49,22 @@
                 </Grid>
                 <!-- The card's words, one wrapped line per block, built by
                      RenderBodyText: **spans** bold, leading-space lines indented
-                     (the D292 entry-heading form). -->
-                <StackPanel x:Name="BodyPanel"/>
+                     (the D292 entry-heading form). A card taller than the screen scrolls,
+                     so the pencil and the checkbox below stay in sight (2026-12-27). -->
+                <ScrollViewer x:Name="BodyScroll" Focusable="False"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="BodyPanel">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, ElementName=BodyScroll}" Value="Visible">
+                                        <Setter Property="Margin" Value="0,0,8,0"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                    </StackPanel>
+                </ScrollViewer>
 
                 <!-- Editing the card (his order 2026-08-23). Hidden until the ✎ button
                      below is clicked; then the title and text become text boxes and

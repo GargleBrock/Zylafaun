@@ -104,6 +104,11 @@ namespace Zylafaun.Services.Composing
             // Ruling C154 (2026-11-23): the agent's writing technique (C122). ByLengthPitchTogether
             // reads the melody in its own way, cuts the plan from it and composes under its
             // own settings (ByLengthPitchTogetherWriting); the first technique goes on below.
+            // C209 first amendment: the style's values go by the number of voices, so an agent whose
+            // counts the composition system overrides is told how many there are.
+            if (request.CountsOverride is { } given)
+                request = request with { Agent = request.Agent with { VoicesGivenByTheSystem = given.Above + given.Below + 1 } };
+
             // D583 seventh amendment: the agent a piece holds composes with the style values the
             // piece holds; any other agent with the Style Library's.
             using var asStored = StoredStyleValues.Scope(request.Agent);
@@ -180,7 +185,7 @@ namespace Zylafaun.Services.Composing
             // drawn from (Soggetto source other than Cantus firmus), it is still read in
             // semibreves, as the soggetto derivation was built and measured on.
             IReadOnlyList<ChrononSpan>? probeLengthenedPhrases = null;
-            bool soundsAsCantus = (agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
+            bool soundsAsCantus = (agent.PlanInForce ?? CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
                 == SoggettoSourceApproach.CantusFirmus;
             if (!soundsAsCantus)
                 cf = CantusFirmusSemibreveNormalizer.Normalize(cf);
@@ -232,7 +237,7 @@ namespace Zylafaun.Services.Composing
                 // the note before the last to the start of a semibreve.
                 var lengthening = Generators.Counterpoint.Cadences.ChantCloseLengthening.Apply(
                     cf, melodyPhrases, chantMode.Finalis,
-                    (agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault).Cadence,
+                    (agent.PlanInForce ?? CounterpointPlanSettings.Values.PracticeDefault).Cadence,
                     lengthenNoteBefore: closeProfile.ChantNoteBeforeAlsoLengthenedForTheSuspension,
                     experiments: closeProfile.ExperimentSwitches(),
                     // C156 twelfth amendment: the mode's tones, for the closes two written
@@ -315,6 +320,7 @@ namespace Zylafaun.Services.Composing
                                 sonorityAnalyzer);
                             // C124 fifth amendment: the Notation leaves its end open.
                             partialAssembled.Composition.IsUnfinished = true;
+                            partialAssembled.Composition.Tempo = ByLengthPitchTogetherWriting.Tempo;
                         }
                         catch (Exception ex)
                         {
@@ -400,6 +406,8 @@ namespace Zylafaun.Services.Composing
                 var assembled = PieceAssembler.Assemble(piece, title, sonorityAnalyzer);
                 // C124 fifth amendment: a stretch is unfinished; the Notation leaves its end open.
                 assembled.Composition.IsUnfinished = piece.WrittenUntilChronons is not null;
+                // Ruling C204 sixteenth amendment: the tempo of the style (Gesualdo's 90).
+                assembled.Composition.Tempo = ByLengthPitchTogetherWriting.Tempo;
                 // His "yes." of 2026-11-19 (Harmonic Flow thread): the piece carries the
                 // mode it was composed in, so the Harmonic Flow Analysis window reads it
                 // from the piece. Without it the window worked the mode out from the last
@@ -422,6 +430,9 @@ namespace Zylafaun.Services.Composing
                 string realization =
                     FloridStylePolicy.SpeciesFor(agent.StyleLabel) == SpeciesLevel.Florid
                         ? "florid organum (medieval sonority), "
+                        // The Fux manner goes before the style's organum (C210).
+                        : agent.OrganumInForce is { } organum
+                        ? $"organum at the {organum.Interval.ToString().ToLowerInvariant()}, "
                         : string.Empty;
 
                 return new DeploymentResult(

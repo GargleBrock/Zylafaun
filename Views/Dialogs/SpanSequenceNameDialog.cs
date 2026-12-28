@@ -17,6 +17,7 @@ namespace Zylafaun.Views.Dialogs
     {
         private readonly TextBox _textBox;
         private readonly TextBlock _errorText;
+        private readonly string _acceptLabel;
 
         /// <summary>The accepted (trimmed) name; null until the accept button succeeds.</summary>
         public string? SequenceName { get; private set; }
@@ -32,10 +33,8 @@ namespace Zylafaun.Views.Dialogs
         {
             Style = (Style)FindResource(typeof(DialogLiteWindow));
             DialogTitle = dialogTitle;
+            _acceptLabel = acceptLabel;
             CornerButtonMode = DialogLiteCornerButtons.Close;
-            HelpButtonToolTipText =
-                "Names the span sequence this dialog was opened for. Type the name and press "
-                + $"{acceptLabel}. The box opens holding the name the sequence carries now.";
             SizeToContent = SizeToContent.WidthAndHeight;
             MinWidth = 380;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -57,11 +56,7 @@ namespace Zylafaun.Views.Dialogs
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Padding = new Thickness(4, 0, 4, 0)
             };
-            Help.HelpCard.SetTitle(_textBox, "Name");
-            Help.HelpCard.SetText(_textBox,
-                "The name the span sequence will carry. It opens holding the sequence's current "
-                + "name. Typing here changes nothing by itself — the name is applied only when "
-                + $"the {acceptLabel} button below is pressed, and the Enter key applies nothing.");
+            Help.HelpPageCardWords.GiveCard(_textBox, "Name", MotivicToneRowView.CardPage, "SequenceName/Name", ("button", acceptLabel));
             Grid.SetRow(_textBox, 0);
             grid.Children.Add(_textBox);
 
@@ -93,12 +88,7 @@ namespace Zylafaun.Views.Dialogs
                 Padding = new Thickness(10, 0, 10, 0),
                 Margin = new Thickness(0, 0, 6, 0)
             };
-            Help.HelpCard.SetTitle(accept, acceptLabel);
-            Help.HelpCard.SetText(accept,
-                "Applies the name typed in the box above to the span sequence this dialog was "
-                + "opened for, and closes this dialog. The box must hold at least one character "
-                + "or this button shows a message and does nothing. Only the sequence's name is "
-                + "set — the spans standing in it are not touched.");
+            Help.HelpPageCardWords.GiveCard(accept, acceptLabel, MotivicToneRowView.CardPage, "SequenceName/Apply");
             accept.Click += OnAccept;
             buttons.Children.Add(accept);
 
@@ -118,6 +108,14 @@ namespace Zylafaun.Views.Dialogs
 
             Content = grid;
             Loaded += (_, __) => { _textBox.Focus(); _textBox.SelectAll(); };
+        }
+
+        /// <summary>The "?" of this dialog says what the dialog is for.</summary>
+        public override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+            if (GetTemplateChild("HelpButton") is Button help)
+                Help.HelpPageCardWords.GiveCard(help, DialogTitle, MotivicToneRowView.CardPage, "SequenceName", ("button", _acceptLabel));
         }
 
         private void OnAccept(object sender, RoutedEventArgs e)

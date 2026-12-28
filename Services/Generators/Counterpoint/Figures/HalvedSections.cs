@@ -15,7 +15,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // Quavers written into the composed notes one voice at a time (the second amendment) reach
 // neither his number nor that.
 //
-// So a share of the piece's sections is sung at HALF THE NOTE VALUES: every note of the
+// So sections of the piece are sung at HALF THE NOTE VALUES (which ones: SectionPaces): every note of the
 // section, in every voice, lasts half as long, and the section half as long. A crotchet
 // becomes a quaver, a minim a crotchet; the quavers the second amendment wrote there become
 // semiquavers. The music is the search's own, note for note: what sounds together still
@@ -34,87 +34,56 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // (a minim and a quaver, for one).
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// <summary>Chooses the sections sung at half the note values and maps the piece's times.</summary>
+/// <summary>Finds the part of a section that can be sung at half the note values and maps the piece's times.</summary>
 public static class HalvedSections
 {
-    /// <summary>The sections drawn at <paramref name="share"/> among those that admit it, in
-    /// order. <paramref name="leftSlowAtTheEnd"/>: no section that ends later than this many
-    /// measures before the piece's end is halved.</summary>
-    public static List<(long Start, long End)> Choose(
-        IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<(long Start, long End)> sections,
-        IReadOnlyCollection<int> modePitchClasses, double share, long seed, long semibreve, long pieceEnd, int leftSlowAtTheEnd = 14)
+    /// <summary>The part of a section that can be sung at half the note values, from its start; null
+    /// where there is none of four measures or more. <paramref name="leftSlowAtTheEnd"/>: nothing is
+    /// halved in this many last measures of the piece.</summary>
+    public static (long Start, long End)? Halvable(
+        IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, (long Start, long End) section,
+        IReadOnlyCollection<int> modePitchClasses, long semibreve, long pieceEnd, int leftSlowAtTheEnd)
     {
-        var chosen = new List<(long Start, long End)>();
-        if (share <= 0 || sections.Count == 0) return chosen;
         long minim = semibreve / 2, breve = 2 * semibreve;
-        foreach (var (start, end) in sections)
+        var (start, end) = section;
+        if (end <= start || start % semibreve != 0) return null;
+        // Up to the first long note outside the mode, the notes held into the first place where every
+        // voice rests, and the slow close of the piece.
+        long until = Math.Min(end, pieceEnd - leftSlowAtTheEnd * semibreve);
+        foreach (var line in voices)
+            foreach (var e in line)
+            {
+                long from = e.StartChronons, to = from + e.LengthChronons;
+                if (to <= start || from >= until) continue;
+                bool slow = e.LengthChronons >= semibreve && modePitchClasses.Count > 0
+                    && !modePitchClasses.Contains(((e.Pitch % 12) + 12) % 12);
+                if (slow) until = Math.Min(until, from);
+            }
+        // The chord of a full stop has its own lengths (FullStopLengths).
+        if (FullStopLengths.Find(voices, new[] { section, (end, end) }, semibreve).Any()) until = Math.Min(until, end - 3 * semibreve);
+        if (until > start && FirstRestOfAll(voices, start, until, minim) is { } rest)
         {
-            if (end <= start || start % semibreve != 0) continue;
-            if (chosen.Count > 0 && chosen[^1].End > start) continue;
-            // The part from the section's start that can be halved: up to the first long note
-            // outside the mode, the notes held into the first place where every voice rests,
-            // and the slow close of the piece.
-            long until = Math.Min(end, pieceEnd - leftSlowAtTheEnd * semibreve);
+            // A full stop: the notes every voice holds into the rest stay at their values.
+            until = Math.Min(until, rest);
             foreach (var line in voices)
                 foreach (var e in line)
-                {
-                    long from = e.StartChronons, to = from + e.LengthChronons;
-                    if (to <= start || from >= until) continue;
-                    bool slow = e.LengthChronons >= semibreve && modePitchClasses.Count > 0
-                        && !modePitchClasses.Contains(((e.Pitch % 12) + 12) % 12);
-                    if (slow) until = Math.Min(until, from);
-                }
-            if (until > start && FirstRestOfAll(voices, start, until, minim) is { } rest)
-            {
-                // A full stop: the notes every voice holds into the rest stay at their values.
-                until = Math.Min(until, rest);
-                foreach (var line in voices)
-                    foreach (var e in line)
-                        if (e.StartChronons + e.LengthChronons == rest && e.LengthChronons >= semibreve)
-                            until = Math.Min(until, e.StartChronons);
-            }
-            // An even number of measures, so that the music after it keeps its places in the
-            // measure; four or more as composed.
-            long length = (until - start) / breve * breve;
-            if (length < 2 * breve) continue;
-            if (Drawn(seed, start) < share) chosen.Add((start, start + length));
+                    if (e.StartChronons + e.LengthChronons == rest && e.LengthChronons >= semibreve)
+                        until = Math.Min(until, e.StartChronons);
         }
-        return chosen;
+        // An even number of measures, so that the music after it keeps its places in the
+        // measure; four or more as composed.
+        long length = (until - start) / breve * breve;
+        return length < 2 * breve ? null : (start, start + length);
     }
 
     /// <summary>A place in the piece after the halving: the time before it, with the parts
     /// that lie in halved sections counted half.</summary>
     public static long Mapped(long at, IReadOnlyList<(long Start, long End)> halved)
-    {
-        long less = 0;
-        foreach (var (start, end) in halved)
-        {
-            if (at <= start) break;
-            less += (Math.Min(at, end) - start) / 2;
-        }
-        return at - less;
-    }
+        => SoundingTime.Mapped(at, SoundingTime.AtHalf(halved).ToList());
 
     /// <summary>A line with every note at its mapped place and of its mapped length.</summary>
     public static List<VoiceEvent> Mapped(IReadOnlyList<VoiceEvent> line, IReadOnlyList<(long Start, long End)> halved)
-    {
-        var made = new List<VoiceEvent>(line.Count);
-        foreach (var e in line)
-        {
-            long start = Mapped(e.StartChronons, halved), length = Mapped(e.StartChronons + e.LengthChronons, halved) - start;
-            made.Add(e with
-            {
-                StartChronons = start,
-                LengthChronons = length,
-                Annotation = e.Annotation is not { } record ? null : record with
-                {
-                    GeneratedStartChronons = start,
-                    GeneratedLengthChronons = length,
-                },
-            });
-        }
-        return made;
-    }
+        => SoundingTime.Mapped(line, SoundingTime.AtHalf(halved).ToList());
 
     /// <summary>The first place in the span where every voice rests for a minim or longer.</summary>
     private static long? FirstRestOfAll(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, long start, long end, long minim)
@@ -134,12 +103,5 @@ public static class HalvedSections
             covered = Math.Max(covered, to);
         }
         return end - covered >= minim ? covered : null;
-    }
-
-    private static double Drawn(long seed, long at)
-    {
-        ulong x = unchecked((ulong)seed * 0x9E3779B97F4A7C15UL + (ulong)at * 0xBF58476D1CE4E5B9UL + 0x204C3UL * 0x94D049BB133111EBUL);
-        x ^= x >> 30; x = unchecked(x * 0xBF58476D1CE4E5B9UL); x ^= x >> 27; x = unchecked(x * 0x94D049BB133111EBUL); x ^= x >> 31;
-        return (x >> 11) / (double)(1UL << 53);
     }
 }

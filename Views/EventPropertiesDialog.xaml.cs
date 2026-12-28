@@ -205,13 +205,13 @@ namespace Zylafaun.Views
 
         /// <summary>The Annotations tab with no record to show: one line saying why. The tab
         /// stays open and selected (D138 second amendment).</summary>
-        private void ShowNoAnnotations(string line, string card)
+        private void ShowNoAnnotations(string line, string cardKey)
         {
             var inlines = NoteAnnotationsParagraph.Inlines;
             inlines.Clear();
             inlines.Add(new Run(line) { Foreground = DimDescriptionBrush });
             FitAnnotationsPageWidth();
-            Help.HelpCard.SetText(NoteAnnotationsTab, card);
+            Help.HelpCard.SetParts(NoteAnnotationsTab, () => new[] { Help.HelpPageCardWords.Part(CardPage, cardKey) });
         }
 
         /// <summary>
@@ -292,7 +292,7 @@ namespace Zylafaun.Views
                 DurationButtonsPanel.Children.Clear();
 
                 ShowNoAnnotations("Several events are selected. Annotations belong to one event.",
-                    "Several events are shown, and annotations belong to one event. Select one event to read its record.");
+                    "SeveralEvents");
             }
             finally
             {
@@ -319,7 +319,7 @@ namespace Zylafaun.Views
                 DurationButtonsPanel.Children.Clear();
 
                 ShowNoAnnotations("No event is selected.",
-                    "Nothing is selected in the piano roll, so the window shows no event. Select an event to read its record.");
+                    "NoEvent");
             }
             finally
             {
@@ -893,28 +893,39 @@ namespace Zylafaun.Views
         private static bool IsSetByUser(ChannelEvent evt)
             => evt.SourceKind == EventSourceKind.User || evt.AlteredByUser;
 
-        /// <summary>
-        /// The Annotations tab's help card, assembled WHILE the tab's lines are
-        /// written (D292: the card is context-specific — it holds exactly the
-        /// entries this event's tab shows). Each written line adds its heading
-        /// and, indented under it, a brief description of the value displayed;
-        /// the card text is put onto the tab when population finishes. Null
-        /// outside a population pass.
-        /// </summary>
-        private System.Text.StringBuilder? _annotationCard;
+        /// <summary>The help page that holds the words of the Annotations tab's card, each
+        /// under a key (D595: every help card can be edited on the card).</summary>
+        internal const string CardPage = "event-annotations-cards.md";
 
-        /// <summary>One card entry: the on-screen heading in bold, and indented
-        /// under it the description of the displayed value (D292 form). A
-        /// section heading takes a blank line above it.</summary>
-        private void CardEntry(string heading, string? description, bool section = false)
+        /// <summary>What stands on the card under an entry the page has no words for.</summary>
+        private const string NoWordsYet = "No description is written for this entry yet.";
+
+        /// <summary>One entry of the card: its on-screen heading, the keys its words are
+        /// written under in <see cref="CardPage"/>, and whether it opens a section.</summary>
+        private sealed record AnnotationCardEntry(string Heading, IReadOnlyList<string> Keys, bool Section);
+
+        /// <summary>
+        /// The entries of the Annotations tab's help card, gathered WHILE the tab's lines are
+        /// written (D292: the card is context-specific — it holds exactly the entries this
+        /// event's tab shows). Each written line adds its heading and the key of the words
+        /// for the value displayed. Null outside a population pass.
+        /// </summary>
+        private List<AnnotationCardEntry>? _annotationCard;
+
+        /// <summary>One card entry: the on-screen heading in bold, and indented under it the
+        /// description of the displayed value (D292 form). A section heading takes a blank
+        /// line above it.</summary>
+        private void CardEntry(string heading, IReadOnlyList<string> keys, bool section = false)
+            => _annotationCard?.Add(new AnnotationCardEntry(heading, keys, section));
+
+        /// <summary>The card's parts, read from the page each time the card is shown.</summary>
+        private static IReadOnlyList<Help.HelpCardPart> CardParts(IReadOnlyList<AnnotationCardEntry> entries)
         {
-            if (_annotationCard == null || description == null) return;
-            if (_annotationCard.Length > 0)
-            {
-                _annotationCard.Append('\n');
-                if (section) _annotationCard.Append('\n');
-            }
-            _annotationCard.Append("**").Append(heading).Append("**\n  ").Append(description);
+            var parts = new List<Help.HelpCardPart> { Help.HelpPageCardWords.Part(CardPage, "CopyingTheText") };
+            foreach (var entry in entries)
+                for (int i = 0; i < entry.Keys.Count; i++)
+                    parts.Add(WordsOrNoneYet(entry.Keys[i]).AsEntry(i == 0 ? entry.Heading : null, entry.Section && i == 0));
+            return parts;
         }
 
         private void PopulateNoteAnnotationsTab(ChannelEvent evt)
@@ -926,17 +937,16 @@ namespace Zylafaun.Views
             if (!hasData)
             {
                 ShowNoAnnotations("This event has no annotations.",
-                    "The event carries no annotation record: the case for every imported note, and every rest and artifact the program made.");
+                    "NoRecord");
                 return;
             }
 
-            _annotationCard = new System.Text.StringBuilder();
+            _annotationCard = new List<AnnotationCardEntry>();
 
             bool wroteSection = false;
             if (IsSetByUser(evt))
             {
-                AppendNoteAnnotationLine(inlines, "Set by user", "yes",
-                    "The event was drawn by hand, or has been altered by hand since the composing process wrote it.");
+                AppendNoteAnnotationLine(inlines, "Set by user", "yes", "SetByUser");
                 wroteSection = true;
             }
 
@@ -1013,16 +1023,14 @@ namespace Zylafaun.Views
             FinishAnnotationCard();
         }
 
-        /// <summary>Puts the assembled context-specific card onto the tab (its
-        /// Title, SuppressionKey and IsGenerated stand in the XAML).</summary>
+        /// <summary>Gives the tab its context-specific card (the card's Title and
+        /// SuppressionKey stand in the XAML).</summary>
         private void FinishAnnotationCard()
         {
             FitAnnotationsPageWidth();
-            if (_annotationCard == null) return;
-            _annotationCard.Insert(0,
-                "Any of this text can be selected with the pointer and copied from the right-click menu.\n\n");
-            Help.HelpCard.SetText(NoteAnnotationsTab, _annotationCard.ToString());
+            if (_annotationCard is not { } entries) return;
             _annotationCard = null;
+            Help.HelpCard.SetParts(NoteAnnotationsTab, () => CardParts(entries));
         }
 
         /// <summary>D429: the document's page is made exactly as wide as its
@@ -1064,8 +1072,7 @@ namespace Zylafaun.Views
         private void AppendAnalysisSection(
             InlineCollection inlines, AnalysisAnnotation analysis)
         {
-            AppendNoteAnnotationHeading(inlines, "Analysis",
-                $"Rows written onto the note by an analysis run — this one by {analysis.Provenance}.");
+            AppendNoteAnnotationHeading(inlines, "Analysis", "Analysis");
             inlines.Add(new Run(analysis.Provenance) { Foreground = DimDescriptionBrush });
             inlines.Add(new LineBreak());
             int width = 0;
@@ -1076,47 +1083,29 @@ namespace Zylafaun.Views
                 inlines.Add(new Run(line.Label.PadRight(width) + "  "));
                 inlines.Add(new Run(line.Value) { Foreground = DimDescriptionBrush });
                 inlines.Add(new LineBreak());
-                CardEntry(line.Label, AnalysisRowDescription(line.Label));
+                CardEntry(line.Label, new[] { AnalysisRowKey(line.Label) });
             }
         }
 
         /// <summary>
-        /// The card description of one analysis row, by its label. The rows are
-        /// written by an analysis battery outside this dialog (C90 stores them
-        /// display-shaped, labels included), so the descriptions here are a
-        /// view-side table keyed by label — currently the harmonic-cogency
-        /// battery's fixed row set, worded from that battery's own definitions.
-        /// A label with no entry gets the loud no-description line, the same
-        /// convention as the drawer help's missing-explanation bullet.
+        /// The key of one analysis row's words in <see cref="CardPage"/>, by its label:
+        /// "Dissonance release" is Analysis/DissonanceRelease. The rows are written by an
+        /// analysis battery outside this dialog (C90 stores them display-shaped, labels
+        /// included), so a label the page has no words for is possible, and the card says so.
         /// </summary>
-        internal static string AnalysisRowDescription(string label) => label switch
+        private static string AnalysisRowKey(string label) => "Analysis/" + string.Concat(
+            label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+
+        /// <summary>The words for one analysis row, by its label; the Harmonic Flow Analysis
+        /// window's card shows the same words.</summary>
+        internal static Help.HelpCardPart AnalysisRowWords(string label) => WordsOrNoneYet(AnalysisRowKey(label));
+
+        /// <summary>The words written under a key, or the line that says none are.</summary>
+        private static Help.HelpCardPart WordsOrNoneYet(string key)
         {
-            "Source" =>
-                "The corpus passage the excerpt comes from: movement, measure and beat, and its mode on its final.",
-            "Root" =>
-                "The sonority's root as the root-authority reading hears it: pitch, quality, position in the bass, and the sonority's kind.",
-            "Degree" =>
-                "The root's height above the mode's final, in semitones.",
-            "Authority" =>
-                "How firmly the sonority's own construction names the sounding root, 0 to 1 — a complete sonority names its root outright, a bare dyad only as firmly as the corpus measured that dyad to imply it. Grades the score-read root above, not Hindemith's.",
-            "Hindemith" =>
-                "The root by Hindemith's interval-series method, whether it agrees with the authority reading, the rank of the interval it was read from (lower is felt more strongly), and its numeric strength.",
-            "Dissonance release" =>
-                "The kind of dissonance (suspension or appoggiatura) captured in the event before and released in this one; — when none is.",
-            "Dissonant capture" =>
-                "Whether a dissonance sounding in this event is released in the next one; — when none is. A dissonance released later, or within this same event, is not marked.",
-            "Prospect" =>
-                "How well this event fits what the style leads the ear to expect, given the two degrees before it, in bits over chance — higher fits better; 0 is no better than a blind guess among the twelve roots.",
-            "Retrospect" =>
-                "The same event's fit once what follows it is also known, in bits over chance — higher fits better.",
-            "Revelation" =>
-                "How much hindsight raises the fit (Retrospect minus Prospect), in bits: high means unexpected on arrival yet coherent once its consequences are heard.",
-            "Piece so far" =>
-                "The event's fit against the habits this piece itself has set up so far, in bits over chance — higher means the piece has made the move familiar.",
-            "Events to close" =>
-                "How many events remain before the phrase closes, and whether that close is a cadence or a pause.",
-            _ => "No description is written for this entry yet.",
-        };
+            var words = Help.HelpPageCardWords.Part(CardPage, key);
+            return words.Words.Length > 0 ? words : Help.HelpCardPart.Made(NoWordsYet);
+        }
 
         // ── C50 fifth amendment (2026-12-15): the note's place and its cadence ──
 
@@ -1124,15 +1113,13 @@ namespace Zylafaun.Views
         /// above the lowest voice sounding when it is struck.</summary>
         private void AppendPlaceSection(InlineCollection inlines, NoteAnnotationRecord annotation)
         {
-            AppendNoteAnnotationHeading(inlines, "Place in the music",
-                "Where the note stands in the piece, in the [mode](glossary:modal-mode-modality-church-mode) and against the other voices.");
+            AppendNoteAnnotationHeading(inlines, "Place in the music", "PlaceInTheMusic");
             if (annotation.Phrase > 0)
-                AppendNoteAnnotationLine(inlines, "Phrase", annotation.Phrase.ToString(),
-                    "The [phrase](glossary:phrase) of the piece the note lies in, counted from 1.");
+                AppendNoteAnnotationLine(inlines, "Phrase", annotation.Phrase.ToString(), "Phrase");
             if (annotation.AboveFinal >= 0)
                 AppendNoteAnnotationLine(inlines, "In the mode",
                     annotation.AboveFinal == 0 ? "the final" : $"{IntervalName(annotation.AboveFinal)} above the final",
-                    "The note's height above the mode's [final](glossary:final-finalis), octaves left out.");
+                    "InTheMode");
             if (annotation.AboveLowestVoice >= -1 || annotation.AboveLowestVoice == -3)
                 AppendNoteAnnotationLine(inlines, "Against the lowest voice", annotation.AboveLowestVoice switch
                 {
@@ -1142,24 +1129,16 @@ namespace Zylafaun.Views
                     var up when up % 12 == 0 => up == 12 ? "an octave above" : $"{up / 12} octaves above",
                     var up when up > 12 => $"{IntervalName(up % 12)} above, and {(up / 12 == 1 ? "an octave" : $"{up / 12} octaves")}",
                     var up => $"{IntervalName(up)} above",
-                }, "The interval from the lowest voice sounding, when the note is struck, up to the note.");
+                }, "AgainstTheLowestVoice");
         }
 
         /// <summary>The cadence the note stands in: where in it, and which kind it is.</summary>
         private void AppendCadenceSection(InlineCollection inlines, ZyNote note, NoteCadenceRecord cadence, CadenceRole? plannedRole)
         {
             string goal = CadenceGoalName(cadence);
-            AppendNoteAnnotationHeading(inlines, "Cadence",
-                "The [cadence](glossary:cadence-cadential-cadence-pattern-cadential-turn) the note stands in, read from the notes as they were generated.");
-            AppendNoteAnnotationLine(inlines, "This note", CadencePlaceText(cadence), cadence.Place switch
-            {
-                NoteCadencePlace.Arrival => "The note is struck at the cadence's final event, the arrival.",
-                NoteCadencePlace.HeldOverArrival => "The note was struck before the arrival and still sounds at it.",
-                NoteCadencePlace.LastBeforeArrival => "The note leads straight to the arrival, the cadence's final event.",
-                NoteCadencePlace.AfterArrival => "The note is struck after the arrival, while the cadence's last measure still runs.",
-                _ => "The note belongs to the music that leads to the arrival, the cadence's final event.",
-            });
-            AppendNoteAnnotationLine(inlines, "Kind of cadence", CadenceKindText(cadence), CadenceKindDescription(cadence));
+            AppendNoteAnnotationHeading(inlines, "Cadence", "Cadence");
+            AppendNoteAnnotationLine(inlines, "This note", CadencePlaceText(cadence), $"ThisNote/{cadence.Place}");
+            AppendNoteAnnotationLine(inlines, "Kind of cadence", CadenceKindText(cadence), CadenceKindKey(cadence));
             AppendNoteAnnotationLine(inlines, "Lowest voice", cadence.Kind switch
             {
                 NoteCadenceKind.LowestFromTheFifth => $"comes to {goal} from its fifth",
@@ -1169,26 +1148,26 @@ namespace Zylafaun.Views
                 NoteCadenceKind.LowestRisesByStep => $"rises by step to {goal}",
                 NoteCadenceKind.LowestByAnotherWay => $"comes to {goal} in another way",
                 _ => $"does not come to {goal}",
-            }, "How the lowest voice at the arrival comes to it.");
+            }, "LowestVoice");
             AppendNoteAnnotationLine(inlines, "Goal note",
                 cadence.GoalAboveFinal == 0 ? $"{goal}, the mode's final"
                     : $"{goal}, {IntervalName(cadence.GoalAboveFinal)} above the mode's final",
-                "The note the cadence is directed to.");
+                "GoalNote");
             string where = cadence.EndsThePiece ? "the piece's last cadence"
                 : cadence.AtALineEnding ? "where a voice's line ends, inside the piece"
                 : "at the end of a phrase, inside the piece";
             AppendNoteAnnotationLine(inlines, "Where",
                 ArrivalMeasure(note, cadence) is int measure ? $"arrives in measure {measure}, {where}" : where,
-                "The measure of the arrival, and what ends there.");
+                "Where");
             AppendNoteAnnotationLine(inlines, "Planned as",
                 cadence.AtALineEnding ? "the close of one line" : cadence.Full ? "a full cadence" : "a light cadence",
-                "How conclusive the cadence plan meant the cadence to be.");
+                "PlannedAs");
             AppendNoteAnnotationLine(inlines, "This voice", CadenceVoicePartText(cadence, goal)
                 + (cadence.SingsThrough ? ", and sings on" : ""),
-                "What the note's voice does at the arrival.");
+                "ThisVoice");
             if (plannedRole is { } role)
                 AppendNoteAnnotationLine(inlines, "Planned role", CadenceRoleName(role),
-                    CadenceRoleDescription(role, closes: false));
+                    CadenceRoleKeys(role, closes: false));
         }
 
         /// <summary>The name of the note a cadence is directed to.</summary>
@@ -1274,18 +1253,10 @@ namespace Zylafaun.Views
             return lines;
         }
 
-        private static string CadenceKindDescription(NoteCadenceRecord cadence) => cadence.Evaded
-            ? "The cadence was prepared, and at the arrival it is turned away from its goal note."
-            : cadence.Kind switch
-            {
-                NoteCadenceKind.LowestFromTheFifth => "The lowest voice falls a fifth or rises a fourth onto the goal note.",
-                NoteCadenceKind.LowestFromTheFourth => "The lowest voice falls a fourth or rises a fifth onto the goal note.",
-                NoteCadenceKind.LowestStepsDownAWholeTone => "The lowest voice steps down a whole tone onto the goal note.",
-                NoteCadenceKind.LowestStepsDownASemitone => "The lowest voice steps down a semitone onto the goal note.",
-                NoteCadenceKind.LowestRisesByStep => "The voice that rises by step onto the goal note is the lowest.",
-                NoteCadenceKind.LowestByAnotherWay => "The lowest voice reaches the goal note, but not by one of the usual motions.",
-                _ => "A cadence was planned here, and the notes generated do not make it.",
-            };
+        /// <summary>The key of the words for the kind of cadence displayed.</summary>
+        private static string CadenceKindKey(NoteCadenceRecord cadence) => "KindOfCadence/" + (cadence.Evaded ? "Evaded"
+            : cadence.Kind == NoteCadenceKind.LowestGoesElsewhere ? nameof(NoteCadenceKind.NotCompleted)
+            : cadence.Kind.ToString());
 
         internal static string CadenceVoicePartText(NoteCadenceRecord cadence, string goal)
         {
@@ -1351,43 +1322,31 @@ namespace Zylafaun.Views
         private void AppendGenerationRecordSection(
             InlineCollection inlines, ZyNote note, NoteAnnotationRecord annotation)
         {
-            AppendNoteAnnotationHeading(inlines, "Generation record",
-                "Why the counterpoint engine placed the note as it did.");
+            AppendNoteAnnotationHeading(inlines, "Generation record", "GenerationRecord");
             AppendNoteAnnotationLine(inlines, "Pitch binding", annotation.Binding switch
             {
                 NoteBindingKind.CadencePin => "fixed by the cadence plan",
                 NoteBindingKind.CadenceFormula => "a note of the cadence's formula",
                 NoteBindingKind.ImitationPin => "fixed by the imitation plan",
                 _ => "chosen freely by the search",
-            }, annotation.Binding switch
-            {
-                NoteBindingKind.CadencePin =>
-                    "The pitch was fixed in advance by the cadence plan; the search could not choose it.",
-                NoteBindingKind.CadenceFormula =>
-                    "The cadence's formula named the note; the search chose its octave or its rhythm.",
-                NoteBindingKind.ImitationPin =>
-                    "The pitch was fixed in advance by the imitation plan; the search could not choose it.",
-                _ => "The pitch was the engine's own choice among the admissible candidates.",
-            });
+            }, $"PitchBinding/{annotation.Binding}");
             if (annotation.WrittenAgainstGiven >= 0)
                 AppendNoteAnnotationLine(inlines, "Written against",
                     $"given note {annotation.WrittenAgainstGiven + 1}",
-                    "The note of the [given voice](glossary:given-voice) this note was composed against, counted from 1.");
+                    "WrittenAgainst");
             if (annotation.ShapeDrawn != 255)
                 AppendNoteAnnotationLine(inlines, "Rhythm shape",
                     RhythmShapeName(annotation.ShapeDrawn),
-                    "The rhythm figure the engine drew for this voice over that given note.");
+                    "RhythmShape");
 
             inlines.Add(new LineBreak());
-            AppendNoteAnnotationHeading(inlines, "Debugging",
-                "The engine's working numbers, kept while it is being tuned.");
+            AppendNoteAnnotationHeading(inlines, "Debugging", "Debugging");
             AppendNoteAnnotationLine(inlines, "Tension at admission",
                 $"{annotation.TensionAtAdmission:F2} (ceiling {annotation.TensionCeiling:F2})",
-                "The harmonic [tension](glossary:tension) measured when the note was accepted, beside the ceiling then in force.");
+                "TensionAtAdmission");
             if (annotation.Charges.Count == 0)
             {
-                AppendNoteAnnotationLine(inlines, "Grammar charges", "none",
-                    "The note was accepted carrying no rule penalties.");
+                AppendNoteAnnotationLine(inlines, "Grammar charges", "none", "GrammarCharges/None");
             }
             else
             {
@@ -1396,7 +1355,7 @@ namespace Zylafaun.Views
                         .Select(c => c.AgainstHeldTone
                             ? $"{c.RuleId} {c.Penalty:F2} (this note's strike against another voice's held tone — that tone's suspension, priced here)"
                             : $"{c.RuleId} {c.Penalty:F2}")),
-                    "The rule penalties the note was accepted carrying: each rule's identifier and its price. A charge marked as a strike against another voice's held tone is that voice's suspension, whose price the striking note paid; the suspension itself is written on the held note.");
+                    "GrammarCharges");
             }
             long currentStart = checked((long)note.AbsoluteStartTime);
             // Only a note the user has altered (2026-12-15): the later parts of a note tied over
@@ -1409,7 +1368,7 @@ namespace Zylafaun.Views
                 AppendNoteAnnotationLine(inlines, "Changed since generation",
                     $"generated as {generatedName}, starting at "
                     + FormatQuarterUnitFraction((ulong)annotation.GeneratedStartChronons),
-                    "The note has been edited since the engine wrote it; the pitch and start shown are what the engine generated.");
+                    "ChangedSinceGeneration");
             }
         }
 
@@ -1428,25 +1387,25 @@ namespace Zylafaun.Views
                 var other => other.ToString(),
             };
 
-        private void AppendNoteAnnotationHeading(InlineCollection inlines, string text, string? describe = null)
+        private void AppendNoteAnnotationHeading(InlineCollection inlines, string text, string cardKey)
         {
             inlines.Add(new Run(text) { Foreground = NoteAnnotationHeadingBrush, FontWeight = FontWeights.Bold });
             inlines.Add(new LineBreak());
-            CardEntry(text, describe, section: true);
+            CardEntry(text, new[] { cardKey }, section: true);
         }
 
-        private void AppendNoteAnnotationLine(InlineCollection inlines, string label, string value, string? describe = null)
+        private void AppendNoteAnnotationLine(InlineCollection inlines, string label, string value, params string[] cardKeys)
         {
             inlines.Add(new Run($"{label}: "));
             inlines.Add(new Run(value) { Foreground = DimDescriptionBrush });
             inlines.Add(new LineBreak());
-            CardEntry(label, describe);
+            CardEntry(label, cardKeys);
         }
 
         /// <summary>D483: one entry whose value runs over several short lines (the tab
         /// never wraps, D429); the lines after the first are indented under it.</summary>
         private void AppendNoteAnnotationLines(InlineCollection inlines, string label,
-            System.Collections.Generic.IReadOnlyList<string> values, string? describe = null)
+            System.Collections.Generic.IReadOnlyList<string> values, string cardKey)
         {
             if (values.Count == 0) return;
             inlines.Add(new Run($"{label}: "));
@@ -1456,7 +1415,7 @@ namespace Zylafaun.Views
                 inlines.Add(new Run(values[i]) { Foreground = DimDescriptionBrush });
                 inlines.Add(new LineBreak());
             }
-            CardEntry(label, describe);
+            CardEntry(label, new[] { cardKey });
         }
 
         /// <summary>
@@ -1473,10 +1432,9 @@ namespace Zylafaun.Views
             System.Collections.Generic.IReadOnlyList<ThemeTableEntry>? themeTable,
             ProgenitorLink? progenitorLink = null, bool cadenceToldBelow = false, bool againstASuspension = false)
         {
-            AppendNoteAnnotationHeading(inlines, "Functional analysis",
-                "The role the note plays in the musical grammar that composed it.");
+            AppendNoteAnnotationHeading(inlines, "Functional analysis", "FunctionalAnalysis");
             AppendNoteAnnotationLine(inlines, "Vocabulary", VocabularyName(role.Vocabulary),
-                $"The entries of this section are read in the {VocabularyName(role.Vocabulary)} grammar's terms.");
+                $"Vocabulary/{role.Vocabulary}");
 
             if (Services.Generators.GregorianChant.NoteRoles.ChantNoteRole.Read(role) is { } chantView)
             {
@@ -1491,8 +1449,7 @@ namespace Zylafaun.Views
                 againstASuspension && view.Dissonance == DissonanceRole.None
                     ? "consonant, struck against a suspension" : DissonanceRoleMap.DisplayName(view.Dissonance),
                 againstASuspension && view.Dissonance == DissonanceRole.None
-                    ? "The note clashes only with a note another voice holds over; that note is the suspension."
-                    : DissonanceDescription(view.Dissonance));
+                    ? "DissonanceTreatment/StruckAgainstASuspension" : DissonanceKey(view.Dissonance));
 
             // C50 fifth amendment: a note with a Cadence section has these told there.
             if (!cadenceToldBelow && view.Cadence is { } cadenceRole)
@@ -1501,12 +1458,10 @@ namespace Zylafaun.Views
                     view.ClosesTheCadence
                         ? $"{CadenceRoleName(cadenceRole)} — {CadenceCloseName(cadenceRole)}"
                         : CadenceRoleName(cadenceRole),
-                    CadenceRoleDescription(cadenceRole, view.ClosesTheCadence));
+                    CadenceRoleKeys(cadenceRole, view.ClosesTheCadence));
                 AppendNoteAnnotationLine(inlines, "Cadence device",
                     view.Device == CadenceDevice.Suspension ? "suspension" : "none",
-                    view.Device == CadenceDevice.Suspension
-                        ? "The cadence is made with a suspension — a tone held over and resolved by step."
-                        : "The cadence carries no suspension.");
+                    view.Device == CadenceDevice.Suspension ? "CadenceDevice/Suspension" : "CadenceDevice/None");
             }
 
             if (view.Figure is { } figureKind)
@@ -1516,7 +1471,7 @@ namespace Zylafaun.Views
                     themeTable != null && id >= 0 && id < themeTable.Count
                         ? $"{FigureKindName(figureKind)} — {themeTable[id].Name} (theme ID {id})"
                         : $"{FigureKindName(figureKind)} (theme ID {id})",
-                    "The theme whose statement this note belongs to, and the part of the statement it sits in.");
+                    "ThemeMember");
             }
 
             // Ruling C106 and its first amendment: the point of imitation the
@@ -1531,7 +1486,7 @@ namespace Zylafaun.Views
                 AppendNoteAnnotationLine(inlines, "Point of imitation",
                     $"point {entry.Point} — {place}"
                     + (entry.FirstAppearance ? "; the soggetto's first appearance in the piece" : ""),
-                    "Which [point of imitation](glossary:imitation-point-of-imitation-subject-fugal) this note was planned in, which of the point's entries it belongs to, and how far after the point's start that entry comes.");
+                    "PointOfImitation");
                 string became = entry.State switch
                 {
                     ImitationEntryState.Realized => "realized as planned",
@@ -1540,52 +1495,24 @@ namespace Zylafaun.Views
                     ImitationEntryState.Unrealized => "the entry stands, but its statement was not realized as planned",
                     _ => "",
                 };
-                AppendNoteAnnotationLine(inlines, "Statement", became,
-                    "What became of the planned statement: realized (every planned tone at its planned pitch), abandoned (with the rule that refused its pinned tone, or the search death that gave it up), or standing with some planned tone's pitch changed.");
+                AppendNoteAnnotationLine(inlines, "Statement", became, "Statement");
             }
         }
 
-        /// <summary>The card description of the displayed dissonance-treatment
-        /// value (D292: describe the value shown, not the entry in general).</summary>
-        private static string DissonanceDescription(DissonanceRole role) => role switch
+        /// <summary>The key of the words for the displayed dissonance treatment (D292:
+        /// describe the value shown, not the entry in general).</summary>
+        private static string DissonanceKey(DissonanceRole role) => "DissonanceTreatment/" + role switch
         {
-            DissonanceRole.PassingTone =>
-                "A [passing tone](glossary:passing-tone): a [dissonance](glossary:consonance-consonant-dissonance-dissonant) crossed by step between two consonances.",
-            DissonanceRole.NeighborTone =>
-                "A [neighbor tone](glossary:neighbor-tone-passing-tone-anticipation): a stepwise [dissonance](glossary:consonance-consonant-dissonance-dissonant) that leaves a consonance and returns to the same tone.",
-            DissonanceRole.Cambiata =>
-                "The dissonant second tone of the [nota cambiata](glossary:cambiata-nota-cambiata) figure, left by a downward third and repaired by step.",
-            DissonanceRole.EscapeTone =>
-                "An [escape tone](glossary:escape-tone): a [dissonance](glossary:consonance-consonant-dissonance-dissonant) approached by step and left by leap in the opposite direction.",
-            DissonanceRole.Anticipation =>
-                "An [anticipation](glossary:neighbor-tone-passing-tone-anticipation): the note sounds, early, the consonant tone its voice is about to arrive on — dissonant until the harmony changes under it.",
+            DissonanceRole.None => "Consonant",
             DissonanceRole.Suspension76 or DissonanceRole.Suspension43
-                or DissonanceRole.Suspension23 or DissonanceRole.Suspension98 =>
-                "A [suspension](glossary:suspension): the tone is held over from the previous consonance, or struck again at the same pitch, sounds the first-named interval as a dissonance against the voice that strikes or stands under it, and resolves by step to the second.",
-            DissonanceRole.Unlicensed =>
-                "A [dissonance](glossary:consonance-consonant-dissonance-dissonant) matching none of the sanctioned figures, admitted carrying its grammar charge.",
-            DissonanceRole.CadentialTritone =>
-                "One of the two notes of the cadence's [tritone](glossary:tritone): the cadence's leading note, or the note of another voice that sounds a tritone from the leading note while it sounds. The leading note goes up a semitone onto the closing tone.",
-            _ => "The note is [consonant](glossary:consonance-consonant-dissonance-dissonant) against the voices sounding with it.",
+                or DissonanceRole.Suspension23 or DissonanceRole.Suspension98 => "Suspension",
+            _ => role.ToString(),
         };
 
-        /// <summary>The card description of the displayed cadence-role value.</summary>
-        private static string CadenceRoleDescription(CadenceRole role, bool closes)
-        {
-            string voice = role switch
-            {
-                CadenceRole.Cantizans =>
-                    "The cadence voice that rises by step onto the final (the clausula [cantizans](glossary:cantizans)).",
-                CadenceRole.Basizans =>
-                    "The bass cadence voice, leaping onto the final (the clausula [basizans](glossary:basizans)).",
-                CadenceRole.Altizans =>
-                    "The cadence voice arriving on the tone that completes the final sonority, normally the fifth (the clausula altizans).",
-                CadenceRole.StepClose =>
-                    "A voice closing on the final by plain stepwise arrival, without the cantizans's own figure.",
-                _ => "The melodic function this note carries inside the cadence.",
-            };
-            return closes ? voice + " This note is the arrival itself." : voice;
-        }
+        /// <summary>The keys of the words for the displayed cadence role; a note that is the
+        /// arrival itself has one sentence more.</summary>
+        private static string[] CadenceRoleKeys(CadenceRole role, bool closes)
+            => closes ? new[] { $"CadenceRole/{role}", "CadenceRole/Arrival" } : new[] { $"CadenceRole/{role}" };
 
         /// <summary>
         /// Writes the chant vocabulary's role lines: melodic function, supply
@@ -1602,12 +1529,10 @@ namespace Zylafaun.Views
             // D483: where the note came from and why it was chosen, first, in plain words.
             AppendNoteAnnotationLine(inlines, "Source",
                 Services.Generators.GregorianChant.NoteRoles.ChantNoteExplanation.Source(view, progenitorLink),
-                "Where the note came from: which of the chant engine's supplies made it, and in what kind of word.");
+                "Chant/Source");
             AppendNoteAnnotationLines(inlines, "Why chosen",
                 Services.Generators.GregorianChant.NoteRoles.ChantNoteExplanation.Why(view, progenitorLink),
-                "What the note does in the music: the cadence it arrives at, leads into, approaches or ornaments; "
-                + "what it is in the mode (the final, the reciting tone); the word accent it carries; the opening it "
-                + "begins; the final it steps on to; the note it strikes again. Not shown when the note has none of these.");
+                "Chant/WhyChosen");
 
             AppendNoteAnnotationLine(inlines, "Melodic function", view.Function switch
             {
@@ -1615,16 +1540,7 @@ namespace Zylafaun.Views
                 Services.Generators.GregorianChant.NoteRoles.ChantMelodicFunction.OpeningTone => "opening tone",
                 Services.Generators.GregorianChant.NoteRoles.ChantMelodicFunction.CadenceTone => "cadence tone",
                 _ => "free tone",
-            }, view.Function switch
-            {
-                Services.Generators.GregorianChant.NoteRoles.ChantMelodicFunction.RecitationTone =>
-                    "The tone recites: it carries the text on the mode's reciting pitch.",
-                Services.Generators.GregorianChant.NoteRoles.ChantMelodicFunction.OpeningTone =>
-                    "A tone of the phrase's opening figure.",
-                Services.Generators.GregorianChant.NoteRoles.ChantMelodicFunction.CadenceTone =>
-                    "A tone of the phrase's cadence.",
-                _ => "A tone bound to no recitation, opening, or cadence function.",
-            });
+            }, $"Chant/MelodicFunction/{view.Function}");
 
             AppendNoteAnnotationLine(inlines, "Origin", view.Origin switch
             {
@@ -1642,30 +1558,7 @@ namespace Zylafaun.Views
                 Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.FinalisBridge => "step to the final (added)",
                 Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.CorpusClosingWord => "closing word of a real antiphon",
                 _ => "not recorded",
-            }, view.Origin switch
-            {
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.StochasticWalker =>
-                    "The tone was produced by the stochastic walker, the engine's interval-governed melodic walk.",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.AuthoredCell =>
-                    "The tone comes from one of the authored melodic cells.",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.CorpusFragment =>
-                    "The tone comes from a corpus fragment placed whole (centonization).",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.CorpusWordQuery =>
-                    "The word is a real chant word drawn whole from the word store (the Realization Vector's Centonization end).",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.FormulaMemoryReplay =>
-                    "The tone replays a formula this chant has already sung.",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.CanonicalCadenceDescent =>
-                    "The tone belongs to the canonical stepwise descent onto the cadence.",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.ElaborationInserted =>
-                    "The tone was inserted by the elaboration pass as an ornament, at the pacing named.",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.WordProfile =>
-                    "The tone was made from the word profile measured from the real chants: its word's shape, its fill and, in a cadence word, its closing figure.",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.FinalisBridge =>
-                    "The tone was added after the word's own notes, by step, so that a word that must end on the final does.",
-                Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.CorpusClosingWord =>
-                    "The closing word is written as a real antiphon wrote it: drawn from the corpus's closing words of the mode that follow the same note the word before ends on (D529 first amendment).",
-                _ =>"Which of the chant engine's supplies produced the tone was not recorded.",
-            });
+            }, $"Chant/Origin/{view.Origin}");
 
             if (view.CadentialRole is { } cadentialRole)
             {
@@ -1674,14 +1567,7 @@ namespace Zylafaun.Views
                     Services.Generators.GregorianChant.Cadence.CadentialEventRole.Mediatio => "mediatio (principal medial articulation)",
                     Services.Generators.GregorianChant.Cadence.CadentialEventRole.Terminatio => "terminatio (final resolution)",
                     _ => "internal cadential event",
-                }, cadentialRole switch
-                {
-                    Services.Generators.GregorianChant.Cadence.CadentialEventRole.Mediatio =>
-                        "The tone stands in the mediatio, the principal articulation at the phrase's midpoint.",
-                    Services.Generators.GregorianChant.Cadence.CadentialEventRole.Terminatio =>
-                        "The tone stands in the terminatio, the phrase's final resolution.",
-                    _ => "The tone stands in a cadential event inside the phrase, neither its mediatio nor its terminatio.",
-                });
+                }, $"Chant/CadentialStanding/{cadentialRole}");
             }
 
             if (view.FormulaPosition > 0)
@@ -1689,17 +1575,17 @@ namespace Zylafaun.Views
                     view.Origin == Services.Generators.GregorianChant.NoteRoles.ChantNoteOrigin.WordProfile
                         ? $"note {view.FormulaPosition} of the closing figure"
                         : $"note {view.FormulaPosition} of the authored cadence formula",
-                    "Where the tone stands, counted from 1, inside the authored cadence formula or the closing figure it was placed from.");
+                    "Chant/FormulaPosition");
 
             if (view.IsRepercussionRepetition)
                 AppendNoteAnnotationLine(inlines, "Repercussion",
                     "repetition sounding (bistropha/tristropha tail), not a new skeleton pitch",
-                    "The tone re-strikes the pitch before it as a repercussion, not a new melodic step.");
+                    "Chant/Repercussion");
 
             if (view.NoteFlags != DataAnalytics.Tonal.ChantNoteFlags.None)
                 AppendNoteAnnotationLine(inlines, "Structural flags",
                     ChantNoteFlagsText(view.NoteFlags),
-                    "The boundary and accent marks the analysis stamped on the tone; every mark named is set.");
+                    "Chant/StructuralFlags");
         }
 
         /// <summary>Readable listing of the set ChantNoteFlags bits, in the
@@ -1738,17 +1624,15 @@ namespace Zylafaun.Views
         /// </summary>
         private void AppendProvenanceSection(InlineCollection inlines, ZyNote note)
         {
-            AppendNoteAnnotationHeading(inlines, "Provenance",
-                "Which tone of the composition's frozen source melody this note descends from.");
+            AppendNoteAnnotationHeading(inlines, "Provenance", "Provenance");
             AppendNoteAnnotationLine(inlines, "Relation to source", RelationName(note.Provenance.Relation),
-                RelationDescription(note.Provenance.Relation));
+                $"RelationToSource/{note.Provenance.Relation}");
 
             int index = note.Provenance.SourceIndex;
             var source = note.Composition?.CantusSource;
             if (source == null || index < 0 || index >= source.Count)
             {
-                AppendNoteAnnotationLine(inlines, "Source tone", $"index {index}",
-                    "The source tone's position in the frozen source list; the tone itself is not at hand here.");
+                AppendNoteAnnotationLine(inlines, "Source tone", $"index {index}", "SourceTone/NotAtHand");
                 return;
             }
 
@@ -1764,30 +1648,8 @@ namespace Zylafaun.Views
             AppendNoteAnnotationLine(inlines, "Source tone",
                 $"index {index} — {pitchName}, {lengthText}, starting at "
                 + FormatQuarterUnitFraction(tone.StartChronons),
-                "The source tone itself: its position in the source list, its pitch, its length, and where it starts, in quarter-note units.");
+                "SourceTone");
         }
-
-        /// <summary>The card description of the displayed relation-to-source value.</summary>
-        private static string RelationDescription(SourceRelationKind relation) => relation switch
-        {
-            SourceRelationKind.Identical =>
-                "The note keeps its source tone's pitch unchanged.",
-            SourceRelationKind.Rescaled =>
-                "The note keeps its source tone's pitch; its length was rescaled.",
-            SourceRelationKind.Transposed =>
-                "The note carries its source tone moved to another pitch.",
-            SourceRelationKind.Elaborated =>
-                "The note was added around its source tone by elaboration.",
-            SourceRelationKind.ModifiedAtDeadEnd =>
-                "The note was altered away from its source tone when the search reached a dead end.",
-            SourceRelationKind.Merged =>
-                "The note stands for a run of repeated source tones merged into one.",
-            SourceRelationKind.LengthenedForCadence =>
-                "The note keeps its source tone's pitch; it was lengthened to a semibreve so that the cadence's suspension is sung against it.",
-            SourceRelationKind.LengthenedBeforeCadence =>
-                "The note keeps its source tone's pitch; it was lengthened to a minim or a semibreve so that the next note, which the cadence's suspension is sung against, begins a bar.",
-            _ => "How the note relates to the source tone it descends from.",
-        };
 
         private static string VocabularyName(RoleVocabulary vocabulary) => vocabulary switch
         {

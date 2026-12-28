@@ -349,8 +349,53 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// agents saved under preset semantics (<see cref="UsesStylePresets"/>)
         /// resolve one — a legacy agent never does, whatever its label says.
         /// </summary>
+        /// <remarks>Ruling C209 first amendment (2026-12-27): of a style that has values for the
+        /// number of voices the agent composes (<see cref="NumberOfVoices"/>), those.</remarks>
         public StyleSettingsPreset? ResolvedStylePreset =>
+            UsesStylePresets == true ? StyleSettingsPresets.For(StyleLabel, StyleYear, NumberOfVoices) : null;
+
+        /// <summary>The preset of the style the agent names, whatever the number of voices: the
+        /// one that says how many voices the style has where the agent does not.</summary>
+        internal StyleSettingsPreset? PresetOfTheNamedStyle =>
             UsesStylePresets == true ? StyleSettingsPresets.For(StyleLabel, StyleYear) : null;
+
+        /// <summary>
+        /// How many voices the agent's piece has (ruling C209 first amendment): the voices it
+        /// composes and the melody they are composed on, or the voice composed in the melody's
+        /// place. A voice that merely stands in the score and is heard is not counted.
+        /// </summary>
+        public int NumberOfVoices =>
+            VoicesGivenByTheSystem
+            ?? Services.Composing.CounterpointAgentApplication.GeneratedVoicesOf(this).Count(v => !v.IsCantusVoice) + 1;
+
+        /// <summary>The number of voices where the composition system has set how many are
+        /// composed, over the agent's own counts (ISS-089); null otherwise. Not saved with an
+        /// agent.</summary>
+        internal int? VoicesGivenByTheSystem { get; init; }
+
+        /// <summary>
+        /// Ruling C210 (2026-12-27): how the added voices follow the chant, where this agent's
+        /// style writes early organum; null for every other style, and where the agent's manner is
+        /// Fux, which goes before the style's organum. Read from the style by its name alone,
+        /// whatever the number of voices: the number of voices itself asks for the plan in force, and
+        /// so for this.
+        /// </summary>
+        public OrganumProfile? OrganumInForce =>
+            RealizationMannerPolicy.ParseManner(RealizationManner) == Counterpoint.RealizationManner.Fux
+                ? null : PresetOfTheNamedStyle?.OrganumProfile;
+
+        /// <summary>
+        /// The plan settings as deployment reads them: the agent's own, except in early organum
+        /// (ruling C210), where the melody always sounds as the chant and nothing is searched for,
+        /// so the writing technique and the Soggetto source the agent carries are not read.
+        /// </summary>
+        public CounterpointPlanSettings.Values? PlanInForce => OrganumInForce is null
+            ? PlanSettings
+            : (PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault) with
+            {
+                WritingTechnique = WritingTechnique.ByRhythmFigureFirst,
+                SoggettoSource = SoggettoSourceApproach.CantusFirmus,
+            };
 
         /// <summary>
         /// The weight bag as deployment reads it. Legacy agents: the stored bag,

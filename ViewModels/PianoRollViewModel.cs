@@ -204,9 +204,9 @@ namespace Zylafaun.ViewModels
         /// channel it started on.
         ///
         /// <para>Written by the Velocity / Aftertouch lane's circle channel buttons
-        /// while that lane stands in its ⊂ (subset) state: the channels picked there
-        /// ARE the destinations. The ∀ state names no destinations — a click there
-        /// solos (D183) — so entering it empties this list.</para>
+        /// while that lane stands in its A state with no solo running: the channels picked there
+        /// ARE the destinations. Where a click there solos (the S state, and A while
+        /// a solo runs, D183 first amendment) no destinations are named and this list is empty.</para>
         ///
         /// <para>It lives on the view model rather than inside either lane because two
         /// separate controls read and write it, and because an operation with no window

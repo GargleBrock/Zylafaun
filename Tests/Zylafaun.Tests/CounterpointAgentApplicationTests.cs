@@ -19,12 +19,12 @@ public class CounterpointAgentApplicationTests
     private static readonly ulong W = ChrononTime.CHRONONS_PER_WHOLE_NOTE;
 
     /// <summary>A 4/4 score of <paramref name="bars"/> bars with two surface channels.</summary>
-    private static Composition Score(int bars) => new(surfaceChannelCount: 2, initialMeasureCount: bars);
+    internal static Composition Score(int bars) => new(surfaceChannelCount: 2, initialMeasureCount: bars);
 
     /// <summary>The n-th surface channel's index, in score order (the indices are the key manager's, not 0 and 1).</summary>
-    private static int Ch(Composition score, int n) => score.GetSurfaceChannelsByScoreOrder().ElementAt(n).ChannelIndex;
+    internal static int Ch(Composition score, int n) => score.GetSurfaceChannelsByScoreOrder().ElementAt(n).ChannelIndex;
 
-    private static void NameTheMode(Composition score, string modeSymbol, int? tonicMidi)
+    internal static void NameTheMode(Composition score, string modeSymbol, int? tonicMidi)
     {
         var record = score.Idioms[0];
         record.Name = "Modal";
@@ -38,7 +38,7 @@ public class CounterpointAgentApplicationTests
     }
 
     /// <summary>Whole notes on <paramref name="channel"/> from <paramref name="firstBar"/> (1-based), one per bar.</summary>
-    private static void PutWholeNotes(Composition score, int channel, int firstBar, params int[] pitches)
+    internal static void PutWholeNotes(Composition score, int channel, int firstBar, params int[] pitches)
     {
         for (int i = 0; i < pitches.Length; i++)
         {
@@ -66,7 +66,7 @@ public class CounterpointAgentApplicationTests
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { SoggettoSource = source },
         };
 
-    private static IReadOnlyList<ZyNote> NotesOn(Composition score, int channel) => score.Measures
+    internal static IReadOnlyList<ZyNote> NotesOn(Composition score, int channel) => score.Measures
         .Select(m => m.GetChannelBar(channel))
         .Where(b => b is not null)
         .SelectMany(b => b!.Events.OfType<ZyNote>())

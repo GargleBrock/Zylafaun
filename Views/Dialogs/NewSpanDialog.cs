@@ -35,9 +35,6 @@ namespace Zylafaun.Views.Dialogs
             Style = (Style)FindResource(typeof(DialogLiteWindow));
             DialogTitle = "New Span";
             CornerButtonMode = DialogLiteCornerButtons.Close;
-            HelpButtonToolTipText =
-                "Defines a new span at the right end of the spans lane: how many row repetitions "
-                + "it holds, and an optional name tag. Press Create to add it.";
             SizeToContent = SizeToContent.WidthAndHeight;
             MinWidth = 380;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -65,13 +62,7 @@ namespace Zylafaun.Views.Dialogs
             };
             for (int n = 1; n <= 12; n++) _repetitionsList.Items.Add(n);
             _repetitionsList.SelectedItem = 1;
-            Help.HelpCard.SetTitle(_repetitionsList, "Repetitions");
-            Help.HelpCard.SetText(_repetitionsList,
-                "How many row repetitions the new span holds. A row repetition is one pass in which "
-                + "every pitch class of the row appears once, so with three here the span is complete "
-                + "when every motif on the spans staff stands in it three times. A motif dropped into "
-                + "the span more often than this is refused.\n\n"
-                + "It opens on 1. Nothing changes until Create is pressed.");
+            Help.HelpPageCardWords.GiveCard(_repetitionsList, "Repetitions", MotivicToneRowView.CardPage, "NewSpan/Repetitions");
             Grid.SetColumn(_repetitionsList, 1);
             grid.Children.Add(_repetitionsList);
 
@@ -94,12 +85,7 @@ namespace Zylafaun.Views.Dialogs
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Padding = new Thickness(4, 0, 4, 0)
             };
-            Help.HelpCard.SetTitle(_nameTagBox, "Name tag");
-            Help.HelpCard.SetText(_nameTagBox,
-                "An optional name for the new span. It may be left empty: the span's button reads "
-                + "S and its position in the lane either way, and the tag is shown on the button's "
-                + "card and in the rhythm staff's readout. Typing here changes nothing by itself — "
-                + "the Enter key applies nothing; only Create does.");
+            Help.HelpPageCardWords.GiveCard(_nameTagBox, "Name tag", MotivicToneRowView.CardPage, "NewSpan/NameTag");
             Grid.SetRow(_nameTagBox, 1);
             Grid.SetColumn(_nameTagBox, 1);
             grid.Children.Add(_nameTagBox);
@@ -132,12 +118,7 @@ namespace Zylafaun.Views.Dialogs
                 Padding = new Thickness(10, 0, 10, 0),
                 Margin = new Thickness(0, 0, 6, 0)
             };
-            Help.HelpCard.SetTitle(create, "Create");
-            Help.HelpCard.SetText(create,
-                "Adds the new span at the right end of the spans lane with the repetitions and name "
-                + "tag above, and closes this box. The new span's button reads S and its position, "
-                + "and it stands selected, ready for motifs to be dragged into it. A name tag another "
-                + "span already carries shows a message here and adds nothing.");
+            Help.HelpPageCardWords.GiveCard(create, "Create", MotivicToneRowView.CardPage, "NewSpan/Create");
             create.Click += OnCreate;
             buttons.Children.Add(create);
 
@@ -158,6 +139,14 @@ namespace Zylafaun.Views.Dialogs
 
             Content = grid;
             Loaded += (_, __) => _nameTagBox.Focus();
+        }
+
+        /// <summary>The "?" of this box says what the box is for.</summary>
+        public override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+            if (GetTemplateChild("HelpButton") is Button help)
+                Help.HelpPageCardWords.GiveCard(help, DialogTitle, MotivicToneRowView.CardPage, "NewSpan");
         }
 
         private void OnCreate(object sender, RoutedEventArgs e)

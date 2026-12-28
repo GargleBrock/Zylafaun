@@ -20,6 +20,10 @@ namespace Zylafaun.Services.Styles
         /// <summary>The section of the values that no section names.</summary>
         public const string Other = "Other values";
 
+        /// <summary>Two sections of the writing technique that stand at the top of the list in
+        /// Gesualdo's style (<see cref="AtTheTopIn"/>).</summary>
+        public const string SlowAndQuickSections = "Slow and quick sections", ChromaticWriting = "Chromatic writing";
+
         private static readonly Dictionary<string, (string Name, string[] Values)[]> Sections = new(StringComparer.Ordinal)
         {
             ["ByLengthPitchTogether"] = new[]
@@ -33,7 +37,7 @@ namespace Zylafaun.Services.Styles
                     "SectionLengthAimedAtMeasures", "ShortestSectionMeasures", "LongestSectionMeasures",
                     "StrictCadenceTest", "CadenceDegreeDrawnByMode", "CloseSingThroughShare", "CloseOpensAtBarMiddle",
                     "SuspensionFiguresPlanned", "ClosePlannedAtALineEndingShare", "ClosePlannedAtALineEndingSuspendedShare",
-                    "FullStopAtSectionEndShare", "ChromaticTurnAtFullStopShare",
+                    "FullStopAtSectionEndShare",
                 }),
                 ("Entries at a full cadence", new[]
                 {
@@ -62,19 +66,24 @@ namespace Zylafaun.Services.Styles
                     "LengthOverBarLineFactorLowest", "LengthOverBarLineFactorUpper", "LengthEndingWhereAllVoicesStrikeFactor",
                     "SoggettoRhythmStatementDiscount",
                 }),
+                (SlowAndQuickSections, new[]
+                {
+                    "Tempo", "SectionPaceWeights", "PaceChangeShare", "PieceBeginsSlowShare", "SlowMeasuresAtTheEnd",
+                    "FullStopLengthWeights", "RestAfterFullStopWeights",
+                }),
                 ("Quavers", new[]
                 {
-                    "QuickSectionShare", "OneQuaverShare", "TwoQuaversShare", "FourQuaversShare", "RepeatedQuaverShare", "DissonantQuaverShare",
-                    "HalvedSectionShare", "SemiquaverShare",
+                    "OneQuaverShare", "TwoQuaversShare", "FourQuaversShare", "RepeatedQuaverShare", "DissonantQuaverShare", "SemiquaverShare",
                 }),
                 ("Runs of quick notes", new[]
                 {
                     "QuaverRunsPerHundredCrotchets", "AnsweredRunShare", "RunAnswersTogetherShare", "RunAnswerCountWeights",
                     "RunAnswerDelayWeights", "BackAndForthBesideRunWeight", "QuaverRunShapeWeights",
                 }),
-                ("Chromatic writing", new[]
+                (ChromaticWriting, new[]
                 {
-                    "ChromaticSuccessionsPerHundredCrotchets", "ChromaticSuccessionWeights",
+                    "ChromaticSuccessionsPerHundredCrotchets", "HalfStepSlidesPerHundredCrotchets", "HalfStepSlideWeights", "ChromaticWritingByPaceWeights", "AlteredTriadWeights",
+                    "FirstTriadLengthWeights", "SecondTriadLengthWeights", "ChromaticSuccessionWeights", "ChromaticTurnAtFullStopShare",
                 }),
                 ("Melodic moves", new[]
                 {
@@ -344,7 +353,7 @@ namespace Zylafaun.Services.Styles
                 }),
                 ("The soggetto", new[]
                 {
-                    "HeadRhythmWeights", "HeadRhythmWeightsFromBarMiddle", "SoggettoNotes", "SoggettoCarriedOnShare",
+                    "HeadRhythmWeights", "HeadRhythmWeightsFromBarMiddle", "SoggettoCarriedOnShare",
                 }),
                 ("The opening", new[]
                 {
@@ -372,6 +381,11 @@ namespace Zylafaun.Services.Styles
                 ("Each voice against the tenor", new[]
                 {
                     "LowestNoteAgainstTheTenors", "MiddleAgainstTheTenorsHalfSemitones",
+                }),
+                // C209: the styles for five and six voices, in the place of the section above.
+                ("Each voice by its place from the top", new[]
+                {
+                    "RangesByPlace",
                 }),
                 ("From a voice's lowest note to its highest", new[]
                 {
@@ -410,6 +424,13 @@ namespace Zylafaun.Services.Styles
             Sections.TryGetValue(category, out var sections)
                 ? sections.Select(s => (s.Name, (IReadOnlyList<string>)s.Values)).ToList()
                 : Array.Empty<(string, IReadOnlyList<string>)>();
+
+        /// <summary>The sections of the writing technique whose bars stand above everything else in the list of
+        /// that style, in their order (ruling C204 fifteenth amendment, 2026-12-27, his words: "Those are fairly
+        /// abstract levels of manipulation, so put them at the top of the styles library when it's opened
+        /// up for Gesualdo"). They are then not shown again under the technique. None in another style.</summary>
+        public static IReadOnlyList<string> AtTheTopIn(string? styleName) =>
+            styleName == StyleLibrary.Gesualdo ? new[] { SlowAndQuickSections, ChromaticWriting } : Array.Empty<string>();
 
         /// <summary>The section a value stands in: <paramref name="valueName"/> is the first
         /// name of its path under the category. <see cref="Other"/> for a value no section

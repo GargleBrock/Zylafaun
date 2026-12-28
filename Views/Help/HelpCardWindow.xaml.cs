@@ -58,6 +58,11 @@ public partial class HelpCardWindow : Window
     /// <summary>Width of the transparent shadow margin around the visible card.</summary>
     private const double ShadowMargin = 12.0;
 
+    /// <summary>Room left for the card's title, checkbox and edges when the height of its
+    /// words is first held to the main screen's; <see cref="PlaceNear"/> then holds it to
+    /// the screen the card stands on.</summary>
+    private const double RoomRoundTheWords = 120.0;
+
     private readonly string _suppressionKey;
     private readonly string _suppressionTitle;
     private bool _closing;
@@ -126,6 +131,7 @@ public partial class HelpCardWindow : Window
             TitleText.Text = title;
             TitleText.Visibility = Visibility.Visible;
         }
+        BodyScroll.MaxHeight = Math.Max(100, SystemParameters.WorkArea.Height - RoomRoundTheWords);
         RenderBodyText(text ?? string.Empty);
         _title = title ?? string.Empty;
         _text = text ?? string.Empty;
@@ -167,6 +173,14 @@ public partial class HelpCardWindow : Window
                 X = (int)((physTL.X + physBR.X) / 2),
                 Y = (int)((physTL.Y + physBR.Y) / 2),
             }, this);
+
+        // A card taller than this screen: its words scroll, so all of it stands on the screen.
+        double tooTall = ActualHeight - 2 * ShadowMargin - area.Height;
+        if (tooTall > 0)
+        {
+            BodyScroll.MaxHeight = Math.Max(100, BodyScroll.ActualHeight - tooTall);
+            UpdateLayout();
+        }
 
         // All candidate positions are for the VISIBLE card; the window origin
         // is ShadowMargin up-left of it (the shadow may overhang the edges).
@@ -255,6 +269,8 @@ public partial class HelpCardWindow : Window
         // card or start a drag. The same for the ✎ button and everything in the
         // editor — a click in the text boxes is typing, not a card gesture.
         if (IsEditorPart(e.OriginalSource)) return;
+        // The scroll bar scrolls; it does not move the card. The card is being read, so it stays.
+        if (IsScrollBar(e.OriginalSource)) { Pin(); return; }
         _dragStart = e.GetPosition(this);
         _dragArmed = true;
         _dragged = false;
@@ -277,7 +293,7 @@ public partial class HelpCardWindow : Window
         _dragArmed = false;
         if (_dragged) { _dragged = false; return; }
         if (!_pinnedBeforePress) return;
-        if (IsEditorPart(e.OriginalSource)) return;
+        if (IsEditorPart(e.OriginalSource) || IsScrollBar(e.OriginalSource)) return;
         CloseOnce("second click");
     }
 
@@ -291,6 +307,14 @@ public partial class HelpCardWindow : Window
         || CameFrom(originalSource, EditButton)
         || CameFrom(originalSource, EditPanel)
         || IsGlossaryWord(originalSource);
+
+    /// <summary>The scroll bar of a card taller than the screen.</summary>
+    private static bool IsScrollBar(object originalSource)
+    {
+        for (var cur = originalSource as DependencyObject; cur is Visual; cur = VisualTreeHelper.GetParent(cur))
+            if (cur is System.Windows.Controls.Primitives.ScrollBar) return true;
+        return false;
+    }
 
     private static bool IsGlossaryWord(object originalSource)
     {
@@ -358,9 +382,15 @@ public partial class HelpCardWindow : Window
             if (part.Save == null)
             {
                 var made = new StackPanel { Margin = new Thickness(4, 0, 4, 8) };
-                RenderLines(made, part.Words);
+                RenderLines(made, part.Shown);
                 PartsEditPanel.Children.Add(made);
                 continue;
+            }
+            if (part.Heading is { } heading)
+            {
+                var entry = new StackPanel { Margin = new Thickness(4, 0, 4, 2) };
+                RenderLines(entry, $"**{heading}**");
+                PartsEditPanel.Children.Add(entry);
             }
             var box = new TextBox
             {
@@ -374,7 +404,8 @@ public partial class HelpCardWindow : Window
                 TextWrapping = TextWrapping.Wrap,
                 AcceptsReturn = true,
                 MinHeight = 50,   // as tall as its words; PartsScroll scrolls the boxes together
-                ToolTip = BodyEditBox.ToolTip,
+                ToolTip = part.Values.Count == 0 ? BodyEditBox.ToolTip
+                    : "The program puts in " + string.Join(", ", part.Values.Keys.Select(name => "{" + name + "}")),
             };
             box.GotKeyboardFocus += (_, _) => _noteBox = box;
             PartsEditPanel.Children.Add(box);
@@ -432,11 +463,11 @@ public partial class HelpCardWindow : Window
     }
 
     /// <summary>
-    /// Save: the edited words go into the XAML file that authors this tip (through
-    /// <see cref="HelpCardSource"/>) and onto the live control (through
-    /// <see cref="EditSaved"/>), and the card shows them. When the words cannot be
-    /// placed in the source — no project folder, no authoring found, or two — the
-    /// live control still takes them for this run and the card says so.
+    /// Save: the edited words go into the XAML file that authors this tip, onto every
+    /// control there with the same card (through <see cref="HelpCardSource"/>), and onto
+    /// the live control (through <see cref="EditSaved"/>), and the card shows them. When
+    /// the words cannot be placed in the source — no project folder, or no authoring
+    /// found — the live control still takes them for this run and the card says so.
     /// </summary>
     private void OnSaveEditClick(object sender, RoutedEventArgs e)
     {
