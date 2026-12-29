@@ -155,8 +155,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         }
 
         /// <summary>What a distance other than a fourth, a fifth or an octave from a neighbouring entry
-        /// weighs against a clash (1).</summary>
-        internal static double OtherIntervalCost = 1.2;
+        /// weighs against a clash (1): less in a style with more of them (ruling C204 nineteenth amendment;
+        /// 1.2 at Palestrina's share, 0.65 at Gesualdo's).</summary>
+        private double OtherIntervalCost => 1.2 * Math.Clamp((1 - _req.StatementsAtOtherIntervalsShare) / 0.85, 0, 1);
 
         /// <summary>What a statement that goes above its phrase's planned height (ruling C207) weighs
         /// against a clash (1).</summary>
@@ -170,13 +171,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// in a phrase that is to begin on its high point.</summary>
         internal static double BeginsShortOfItsHighPointCost = 0.6;
 
-        /// <summary>The share of the statements that may begin at another interval than a fourth, a fifth or
-        /// an octave from the statement before; the others wait for one of those.</summary>
-        internal static double OtherIntervalShare = 0.15;
-
+        /// <summary>The style's share of the statements may begin at another interval than a fourth, a fifth
+        /// or an octave from the statement before; the others wait for one of those.</summary>
         private bool MayStandAtAnyInterval(MovableStatement s)
             => _atAnyInterval.Contains((s.Slot, EntryKeyAt(s.Slot, s.Cols[0])))
-                || Cadences.LineEndingClosePlanner.Roll(_req.Seed, s.Cols[0], s.Slot, 0x203D) < OtherIntervalShare;
+                || Cadences.LineEndingClosePlanner.Roll(_req.Seed, s.Cols[0], s.Slot, 0x203D) < _req.StatementsAtOtherIntervalsShare;
 
         /// <summary>Whether the pitch is a fourth, a fifth or an octave from the statement before it, and
         /// from the one after it where that one is written.</summary>

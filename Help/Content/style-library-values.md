@@ -413,6 +413,17 @@ What the added voice sings in place of an interval that is not sung. Read only w
 
 "FourthOrFifth": the perfect fourth below, A under D and E under A; under E and B, where the fourth is a tritone, the perfect fifth. The treatise does not go below C or G there.
 
+### Alternation
+`OrganumProfile/Alternation`
+
+Where in the chant the added voices sing. Elsewhere the chant is sung alone.
+
+"Throughout": from the first note to the last. As shipped.
+
+"EveryOtherPhrase": in every other phrase. The first and the last phrase are always the chant alone.
+
+"VersesOnly": in the soloists' verses, but for the last word of each, which is sung alone with the rest of the chant. This is the division of about 1100, in the treatise Ad organum faciendum; the examples of Musica enchiriadis are too short to show how a whole chant was sung. A melody you drew has no verses.
+
 ## Melodic profile
 `MelodicProfile`
 
@@ -1430,42 +1441,47 @@ The share of phrase entries (a voice beginning a phrase) that take part in a poi
 ### Entry lag weights
 `ImitationProfile/EntryLagWeights`
 
-How long after the voice before it each voice enters with the soggetto: a weight for each distance of 1 to 6 semibreves, 1 first. Only the proportions matter. One distance is drawn for each soggetto, among those at which the soggetto sounds well against itself. Counted in 26,497 of Palestrina's entries; half of them come within 3 semibreves. Lassus's own are counted in 787 of his entries. A larger last weight: the voices enter further apart.
+How long after the voice before it each voice enters with the soggetto: a weight for each distance of 1 to 6 semibreves, 1 first. Only the proportions matter. One distance is drawn for each soggetto, among those at which the soggetto sounds well against itself. Counted in 26,497 of Palestrina's entries; half of them come within 3 semibreves. Lassus's own are counted in 787 of his entries. Gesualdo's near distances stand higher than counted, because close entries are the hardest to sing. A larger last weight: the voices enter further apart.
 
 ### Entry half lag weights
 `ImitationProfile/EntryHalfLagWeights`
 
-The same for the distances between: a weight for half a semibreve, then for one and a half, and so on to five and a half. They stand beside the weights of the whole distances; only the proportions matter. All 0: the entries stand whole semibreves apart. Counted in Palestrina's entries: 3,282 stand at such a distance. Lassus: 126 of his 394 entries within six semibreves. Read only where "Point enters at bar middle share" is above 0.
+The same for the distances between: a weight for half a semibreve, then for one and a half, and so on to five and a half. They stand beside the weights of the whole distances; only the proportions matter. All 0: the entries stand whole semibreves apart. Counted in Palestrina's entries: 3,282 stand at such a distance. Lassus: 126 of his 394 entries within six semibreves. Gesualdo's first weight stands high: in his madrigals about one entry in ten comes after half a semibreve. Read only where "Point enters at bar middle share" is above 0.
+
+### Entry distance drawn for each answer
+`ImitationProfile/EntryDistanceDrawnForEachAnswer`
+
+No, as shipped for Palestrina and Lassus: one distance is drawn for each soggetto, and its voices enter at that distance or near it. Yes, for Gesualdo: the distance is drawn anew for each voice, so that one voice can follow closely and the next much later. Read only where "Point enters at bar middle share" is above 0.
 
 ### Entry octave weight
 `ImitationProfile/EntryOctaveWeight`
 
-How often a soggetto is answered at the same pitch or an octave away. A weight beside those of the fourth and the fifth; only the proportions matter. The interval is drawn once for each soggetto, among those at which it sounds well against itself. 373, from Palestrina's entries (37.3% of them). Lassus: 39%.
+How often a soggetto is answered at the same pitch or an octave away. A weight beside those of the fourth and the fifth; only the proportions matter. The interval is drawn once for each soggetto, among those at which it sounds well against itself. 373, from Palestrina's entries (37.3% of them). Lassus: 39%. Gesualdo: 13%.
 
 ### Entry fourth weight
 `ImitationProfile/EntryFourthWeight`
 
-How often a soggetto is answered a fourth away. A weight beside those of the octave and the fifth; only the proportions matter. 247, from Palestrina's entries (24.7% of them). Lassus: 13%.
+How often a soggetto is answered a fourth away. A weight beside those of the octave and the fifth; only the proportions matter. 247, from Palestrina's entries (24.7% of them). Lassus: 13%. Gesualdo: 13%.
 
 ### Entry fifth weight
 `ImitationProfile/EntryFifthWeight`
 
-How often a soggetto is answered a fifth away. A weight beside those of the octave and the fourth; only the proportions matter. 237, from Palestrina's entries (23.7% of them). Lassus: 23%.
+How often a soggetto is answered a fifth away. A weight beside those of the octave and the fourth; only the proportions matter. 237, from Palestrina's entries (23.7% of them). Lassus: 23%. Gesualdo: 20%.
 
 ### Entry other interval weight
 `ImitationProfile/EntryOtherIntervalWeight`
 
-How often a soggetto is answered at any other interval: a second, a third, a sixth or a seventh away. A weight beside those of the octave, the fourth and the fifth; only the proportions matter. 0: never. 143, from Palestrina's entries (14.3% of them). Lassus: 25%. Read only where "Point enters at bar middle share" is above 0.
+How often a soggetto is answered at any other interval: a second, a third, a sixth or a seventh away. A weight beside those of the octave, the fourth and the fifth; only the proportions matter. 0: never. 143, from Palestrina's entries (14.3% of them). Lassus: 25%. Gesualdo: 54%. Read only where "Point enters at bar middle share" is above 0.
 
 ### Answer first note changed share
 `ImitationProfile/AnswerFirstNoteChangedShare`
 
-The share of the answers whose first note alone has another length than the soggetto's: a semibreve for the soggetto's minim, or a minim for its semibreve. The rest of the answer keeps the soggetto's rhythm. 0: every answer has the soggetto's rhythm. 0.16 as shipped, from Palestrina's answers. 0.2 for Lassus. Read only where "Point enters at bar middle share" is above 0.
+The share of the answers whose first note alone has another length than the soggetto's: a semibreve for the soggetto's minim, or a minim for its semibreve. The rest of the answer keeps the soggetto's rhythm. 0: every answer has the soggetto's rhythm. 0.16 as shipped, from Palestrina's answers. 0.2 for Lassus. 0.08 for Gesualdo: his altered notes and other changes add to it, and about 19 of 100 answers are then heard so, as in his own music. Read only where "Point enters at bar middle share" is above 0.
 
 ### Point enters at bar middle share
 `ImitationProfile/PointEntersAtBarMiddleShare`
 
-The share of the points of imitation inside a piece whose first voice enters at the middle of a measure, after a rest, with a minim. The other voices follow at the distances drawn for the soggetto, on the measure's start or at its middle. 0: the entries begin with the measure. 0.75 as shipped: 73% of the phrases in Palestrina's four-voice music begin at the middle of a measure, and 64% of Lassus's. Above 0, each statement is given to a voice that can sing the whole soggetto there. Not read where a given melody is heard with the voices.
+The share of the points of imitation inside a piece whose first voice enters at the middle of a measure, after a rest, with a minim. The other voices follow at the distances drawn for the soggetto, on the measure's start or at its middle. 0: the entries begin with the measure. 0.75 as shipped: 73% of the phrases in Palestrina's four-voice music begin at the middle of a measure, and 64% of Lassus's; 51% of Gesualdo's points of imitation do. Above 0, each statement is given to a voice that can sing the whole soggetto there. Not read where a given melody is heard with the voices.
 
 ### Room for a second statement
 `ImitationProfile/RoomForASecondStatement`
@@ -1480,7 +1496,12 @@ The share of the statements of a soggetto that have a rest before them, so that 
 ### Statements moved to another pitch
 `ImitationProfile/StatementsMovedToAnotherPitch`
 
-Yes, as shipped: a statement that cannot be sung on the note planned for it begins on another note, and the voices go back a few measures and try other notes before a statement is given up. No, as in Lassus: the voice enters with other notes than the soggetto's. With Yes about 63 of 100 phrases in Palestrina begin in imitation, with No about 42; his own four-voice music has 66. Not read where a given melody is heard with the voices.
+Yes, as shipped: a statement that cannot be sung on the note planned for it begins on another note, and the voices go back a few measures and try other notes before a statement is given up. No, as in Lassus: the voice enters with other notes than the soggetto's. With Yes about 63 of 100 phrases in Palestrina begin in imitation, with No about 42; his own four-voice music has 66. In Gesualdo, Yes. Not read where a given melody is heard with the voices.
+
+### Statements at other intervals share
+`ImitationProfile/StatementsAtOtherIntervalsShare`
+
+Where a statement is moved to another note, the share that may stand a second, a third, a sixth or a seventh from the statement before it. The others stand a fourth, a fifth or an octave from it wherever that can be sung. 0.15 for Palestrina and Lassus. 0.54 for Gesualdo, whose voices answer at such an interval more often than not. Read only where "Statements moved to another pitch" is Yes.
 
 ### Statements run past the cadence
 `ImitationProfile/StatementsRunPastTheCadence`
@@ -1492,30 +1513,35 @@ No: a voice states the soggetto only where the statement ends before the section
 
 No: the voices written first are only made less likely to disagree with a soggetto that another voice is still to sing, and where they do disagree that voice enters with other notes. Yes, as shipped: they leave its notes free. They sing no second, seventh, fourth or tritone against a note of the soggetto, except a passing crotchet or a suspension, and no parallel fifths or octaves with it. Most of the planned statements are then heard whole. With No in Lassus, about 3 of 100 phrases begin in imitation; with Yes, about 41, as in his own music. In Palestrina, this and the other values of this group together raise the share from about 3 to about 63 of 100; his own four-voice music has 66.
 
+### Soggetto designs tried
+`ImitationProfile/SoggettoDesignsTried`
+
+How many ways a soggetto is tried in, each with another rhythm, distance, interval or first voice, until as many voices can sing it as "Voices stating weights" asks for. If none allows that many, the way with the most voices is taken. 1, as shipped for Palestrina and Lassus: only the first way drawn. 40 for Gesualdo. A larger number: more voices in imitation, and a longer wait for the piece. Read only where "Point enters at bar middle share" is above 0.
+
 ### Head rhythm weights
 `ImitationProfile/HeadRhythmWeights`
 
-The rhythm of a soggetto's first four notes where its first voice enters with the measure: a weight for each of the twenty-one rhythms the program can write, named by its note values in order. Only the proportions matter; 0: that rhythm is never used. Counted in 1,678 of Palestrina's phrases in imitation, those that begin with the measure. Where a given melody is heard, or a voice sings the soggetto before it, a rhythm with a dotted minim or crotchets is replaced by four minims.
+The rhythm of a soggetto's first four notes where its first voice enters with the measure: a weight for each of the twenty-one rhythms the program can write, named by its note values in order. Only the proportions matter; 0: that rhythm is never used. Counted in 1,678 of Palestrina's phrases in imitation, those that begin with the measure, and in 364 of Gesualdo's. Where a given melody is heard, or a voice sings the soggetto before it, a rhythm with a dotted minim or crotchets is replaced by four minims.
 
 ### Head rhythm weights from bar middle
 `ImitationProfile/HeadRhythmWeightsFromBarMiddle`
 
-The same weights where the first voice enters at the middle of a measure. Counted in 5,358 of Palestrina's phrases in imitation, those that begin there. In many of them a note is held over the bar line. All 0: the weights of "Head rhythm weights" are used there too, and no note of a soggetto is held over a bar line. All 0 for Lassus and Gesualdo. Read only where "Point enters at bar middle share" is above 0.
+The same weights where the first voice enters at the middle of a measure. Counted in 5,358 of Palestrina's phrases in imitation, those that begin there. In many of them a note is held over the bar line. All 0: the weights of "Head rhythm weights" are used there too, and no note of a soggetto is held over a bar line. All 0 for Lassus. Gesualdo's are counted in 460 of his phrases. Read only where "Point enters at bar middle share" is above 0.
 
 ### Soggetto carried on share
 `ImitationProfile/SoggettoCarriedOnShare`
 
-The share of the sections that have no soggetto of their own: their voices go on with the soggetto of the section before. 0: every section has its own. 0.4 as shipped for Palestrina, 0.2 for Lassus: the points of both have 3 to 4 entries, more than one section has room for. Not read where a given melody is heard with the voices.
+The share of the sections that have no soggetto of their own: their voices go on with the soggetto of the section before. 0: every section has its own. 0.4 as shipped for Palestrina and Gesualdo, 0.2 for Lassus: their points have 3 to 4 entries, more than one section has room for. Not read where a given melody is heard with the voices.
 
 ### Voices stating weights
 `ImitationProfile/VoicesStatingWeights`
 
-How many voices take the soggetto in one point of imitation: for pieces of three, four, five and six voices, the weight of two voices first, then of three, and so on; the last is for every voice. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina, but for four voices: there two of them take it in 47.5% of his points, three in 25.2%, all four in 27.3%. As the program does not write every entry it plans, the weights for four voices ask for more voices than that. Lassus's own, for four voices: two of them 61%, three 18%, all four 21%.
+How many voices take the soggetto in one point of imitation: for pieces of three, four, five and six voices, the weight of two voices first, then of three, and so on; the last is for every voice. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina, but for four voices: there two of them take it in 47.5% of his points, three in 25.2%, all four in 27.3%. As the program does not write every entry it plans, the weights for four voices ask for more voices than that. Lassus's own, for four voices: two of them 61%, three 18%, all four 21%. Gesualdo's, for four voices: two of them 61%, three 25%, all four 14%. In pieces for three and six voices Gesualdo has Lassus's weights.
 
 ### Rest before entry weights
 `ImitationProfile/RestBeforeEntryWeights`
 
-How long a voice rests before it enters with the soggetto: for pieces of three, four, five and six voices, a weight for each rest of 1 to 24 minims, 1 first; the last is for 24 or more. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina's entries inside a movement; for four voices, 40% of the rests last a minim or less, and half of Lassus's. Larger weights further on: longer rests.
+How long a voice rests before it enters with the soggetto: for pieces of three, four, five and six voices, a weight for each rest of 1 to 24 minims, 1 first; the last is for 24 or more. Only the proportions matter. A piece of two voices reads those for three. Counted in Palestrina's entries inside a movement; for four voices, 40% of the rests last a minim or less, and half of Lassus's. For four and five voices Gesualdo's are counted in his own madrigals. Larger weights further on: longer rests.
 
 ### Rhythm preservation share
 `ImitationProfile/RhythmPreservationShare`
@@ -1530,7 +1556,7 @@ The share of movements that open with a point of imitation: 24 of 37 in the samp
 ### Paired opening share
 `ImitationProfile/PairedOpeningShare`
 
-The share of the pieces that open in paired imitation. The two upper voices begin alone, one a fifth or a fourth from the other, with the same soggetto, and come to a cadence after seven to nine measures. Where that cadence arrives the two lower voices enter and sing the same music an octave lower, while the upper voices go on. The opening takes the place of the first section. 0, as shipped for Palestrina: never. 0.4 as shipped for Lassus: about four in ten of his four-voice works open so (Andreas Pfisterer's count). Read with the writing technique By length pitch together only, in a new piece for four voices without a given melody that is heard. Where no such opening can be written, the piece opens as it otherwise would.
+The share of the pieces that open in paired imitation. The two upper voices begin alone, one a fifth or a fourth from the other, with the same soggetto, and come to a cadence after seven to nine measures. Where that cadence arrives the two lower voices enter and sing the same music an octave lower, while the upper voices go on. The opening takes the place of the first section. 0, as shipped for Palestrina: never. 0.4 as shipped for Lassus: about four in ten of his four-voice works open so (Andreas Pfisterer's count). 0.15 for Gesualdo. Read with the writing technique By length pitch together only, in a new piece for four voices without a given melody that is heard. Where no such opening can be written, the piece opens as it otherwise would.
 
 ## Voice range profile
 `VoiceRangeProfile`
@@ -2195,7 +2221,7 @@ Read only where "With quavers" is above 0 in "Section pace weights". How often a
 ### Quaver runs per hundred crotchets
 `ByLengthPitchTogether/QuaverRunsPerHundredCrotchets`
 
-Gesualdo's; 0 for Palestrina and Lassus. A run is three or more notes shorter than a crotchet, sung by one voice with no rest between them. The value is how many runs a piece holds in 100 crotchets, all voices together. They are written in the sections with quavers, in the shapes under "Quaver run shape weights". A run takes the place of the notes the voice was composed with there. 0: no run is written. Gesualdo: 8.6.
+Gesualdo's; 0 for Palestrina and Lassus. A run is three or more notes shorter than a crotchet, sung by one voice with no rest between them. The value is how many runs a piece holds in 100 crotchets, all voices together. They are written in the sections with quavers, in the shapes under "Quaver run shape weights". A run takes the place of the notes the voice was composed with there. The runs in the figures of "Quick figure points per hundred crotchets" count among them, so this value adds only those that are still missing. 0: none is added. As shipped for Gesualdo: 10.
 
 ### Answered run share
 `ByLengthPitchTogether/AnsweredRunShare`
@@ -2227,10 +2253,60 @@ Read only where "Quaver runs per hundred crotchets" is above 0. Four notes in a 
 
 Read only where "Quaver runs per hundred crotchets" is above 0. The shapes a run can have, each with a weight; a larger weight makes the shape more frequent, and a shape at 0 is not sung. In a passage of quick notes of six crotchets or less, shapes with a leap are sung less often, as in Gesualdo's madrigals. A shape's name gives its notes and then the moves from each note to the next: "3 quavers: down a third, up" is three quavers, the second a third below the first and the third a step above the second. "Down" and "up" alone are a step, "same" is the same note again. The shapes are those that stand in two or more of Gesualdo's five-voice madrigals. The weights are not his counts: they were adjusted until the program's runs were as he divides his among scales, turns, leaps and repeated notes. Three shapes go back and forth between two pitches (G A G A): "4 quavers: up, down, up", "4 semiquavers and 2 quavers: up, up, down, up, same" and "2 quavers and 4 semiquavers: up, up, up, down, up". Three begin with a note, its neighbour, the note again and a leap (A B A F): "4 quavers: down, up, down a third", "4 quavers: up, down, down a third" and "4 semiquavers: down, up, down a third".
 
+### Quick figure points per hundred crotchets
+`ByLengthPitchTogether/QuickFigurePointsPerHundredCrotchets`
+
+Gesualdo's; 0 for Palestrina and Lassus. How often a figure with quick notes is imitated. In a section with quavers one voice sings the figure, four to nine notes long, and other voices sing it after that one. The value is how many such passages the program tries to place in 100 crotchets; at 10, the value as shipped for Gesualdo, about four find room. A smaller number gives fewer; one above 10 adds few. 0: none.
+
+### Quick figure statement count weights
+`ByLengthPitchTogether/QuickFigureStatementCountWeights`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. How many times the voices sing the figure in one passage: seven weights, for two times to eight. A larger weight makes that number more frequent. Where the music has no room for so many, the figure is sung fewer times: two is the most frequent, whatever the weights.
+
+### Quick figure delay weights
+`ByLengthPitchTogether/QuickFigureDelayWeights`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. How long after one voice begins the figure the next one begins it: eight weights, for one crotchet to eight. A larger weight makes that distance more frequent. Small distances make the voices overlap. Gesualdo's voices follow one another most often after two crotchets.
+
+### Quick figure entry interval weights
+`ByLengthPitchTogether/QuickFigureEntryIntervalWeights`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. How far from one voice's first note the next voice's first note stands, higher or lower: four weights. A larger weight makes that interval more frequent; one at 0 is not used. Gesualdo: a fourth or fifth in 31 of 100, a third or sixth in 29, a second or seventh in 22, the same note or an octave in 18.
+
+### Quick figure together share
+`ByLengthPitchTogether/QuickFigureTogetherShare`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. Of the times the figure is sung, the share at which a second voice sings it at the same moment, a third, a sixth or a tenth away. It is done only where the other voices leave room: at 0.6, the value as shipped for Gesualdo, about a quarter are sung so. In Gesualdo's madrigals 30 in 100 are.
+
+### Quick figure after rest share
+`ByLengthPitchTogether/QuickFigureAfterRestShare`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. Of the times the figure is sung, the share at which the voice rests for a crotchet or two before it. In the others the figure goes on from the voice's own melody. A larger value makes the figures stand out more.
+
+### Quick figure return share
+`ByLengthPitchTogether/QuickFigureReturnShare`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. How often a passage takes the figure of the passage before it instead of a new one. 0: each passage has its own figure. 1: the whole piece keeps to one where it can.
+
+### Quick figure rhythm weights
+`ByLengthPitchTogether/QuickFigureRhythmWeights`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. The rhythm of the figures: four kinds, each with a weight. "Quavers alone" are quavers up to the last note; "Quavers and longer notes" mixes them with crotchets and minims; "With semiquavers" has at least one semiquaver; "Dotted notes" has a dotted crotchet and a quaver. A larger weight makes the kind more frequent, and a kind at 0 is not used. Every rhythm is one of Gesualdo's own.
+
+### Quick figure note count weights
+`ByLengthPitchTogether/QuickFigureNoteCountWeights`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. How long the figures are: six weights, for four notes to nine. A larger weight makes that number of notes more frequent. Long figures find room less often than short ones, so the weights as shipped for Gesualdo rise steeply.
+
+### Quick figure melody weights
+`ByLengthPitchTogether/QuickFigureMelodyWeights`
+
+Read only where "Quick figure points per hundred crotchets" is above 0. The melody of the figures: six kinds, each with a weight. "Falling scale" and "Rising scale" go by step in one direction; "Steps that turn" goes by step in both; "One leap" and "Several leaps" have a third or more in them; "Repeated notes" sings a note again in half of its moves or more. A larger weight makes the kind more frequent, and a kind at 0 is not used.
+
 ### Chromatic successions per hundred crotchets
 `ByLengthPitchTogether/ChromaticSuccessionsPerHundredCrotchets`
 
-Gesualdo's; 0 for Palestrina and Lassus. A chromatic succession is two major or minor triads, one after the other, whose notes no one major or minor scale without accidentals holds: C major and E major, or D minor and D major. The value is how many of them a piece holds in 100 crotchets. In the finished piece one or two notes of a triad are raised or lowered by a semitone where that makes such a succession, most often in slow music. A triad so altered lasts a minim or longer. A larger value also gives more triads outside the mode between them. The last triad of the piece and the notes of a cadence stay as composed. 0: no triad is altered. Gesualdo: 7.0 in Books V and VI.
+Gesualdo's; 0 for Palestrina and Lassus. A chromatic succession is two major or minor triads, one after the other, whose notes no one major or minor scale without accidentals holds: C major and E major, or D minor and D major. The value is how many the program tries to place in 100 crotchets; not all find room. In the finished piece one or two notes of a triad are raised or lowered by a semitone where that makes such a succession, most often in slow music. A triad so altered lasts a minim or longer. A larger value also gives more triads outside the mode between them. The last triad of the piece and the notes of a cadence stay as composed. 0: no triad is altered. 16 for Gesualdo: the finished pieces then hold nearly as many as his Books V and VI, about 7 in 100 crotchets.
 
 ### Chromatic succession weights
 `ByLengthPitchTogether/ChromaticSuccessionWeights`

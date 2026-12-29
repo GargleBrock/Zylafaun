@@ -5,6 +5,7 @@ using System.Linq;
 using Zylafaun.Models;
 using Zylafaun.Models.Attributes;
 using Zylafaun.Models.Sketch;
+using Zylafaun.Services.Editing;
 using Zylafaun.Services.Generators.Counterpoint;
 
 namespace Zylafaun.Services.Composing
@@ -54,9 +55,18 @@ namespace Zylafaun.Services.Composing
         /// voices only says nothing to them (D599). Null = every voice's idiom counts.
         /// </summary>
         public static PolyphonyModeSignature? Read(SharedAttributeStore store, ChrononSpan span, out string why,
-            IReadOnlyCollection<int>? channels = null)
+            IReadOnlyCollection<int>? channels = null) => Read(store, span, out why, out _, channels);
+
+        /// <summary>
+        /// The same, with the styles' Mode attributes that stand in the way when that is why there
+        /// is no mode (<paramref name="styleModeCollision"/>; else null): the composer can then let
+        /// the sections give it (D592 third amendment).
+        /// </summary>
+        public static PolyphonyModeSignature? Read(SharedAttributeStore store, ChrononSpan span, out string why,
+            out StyleModeCollision? styleModeCollision, IReadOnlyCollection<int>? channels = null)
         {
             ArgumentNullException.ThrowIfNull(store);
+            styleModeCollision = null;
 
             // The governing one first. The order is stable, so the one placed first stays first.
             var naming = new List<(StoredAttribute Entry, string ModeName)>();
@@ -106,7 +116,7 @@ namespace Zylafaun.Services.Composing
                     + ". Give every voice the same key signature there.";
                 return null;
             }
-            string? collision = null;
+            var inTheWay = new List<(ZyAttribute StyleMode, string Mode, string Says)>();
             foreach (var (entry, name) in naming.Where(n => !governing.Any(g => ReferenceEquals(g.Entry, n.Entry))))
             {
                 var (over, overName) = governing.First(g => g.Entry.Span is not { } s || entry.HoldsOverPartOf(s));
@@ -126,9 +136,11 @@ namespace Zylafaun.Services.Composing
                     if (idiomMode is not null && overMode is not null && !Equals(idiomMode, overMode))
                     {
                         store.RecordDecline(entry, ProcessName, $"{over.InWords} says another mode: a collision");
-                        collision ??= $"{entry.InWords} sets {idiomMode.LaneName} over the whole {(entry.Span is null ? "piece" : "of that stretch")}, and "
-                            + $"{over.InWords} gives {overMode.LaneName}. Give the idiom's Mode attribute the atom "
-                            + "OrganizingElement, so that the form places the modes, or change one of the two.";
+                        // "the style Modal", "the style Modal at measures 1 to 4": the sentence's first word.
+                        string style = char.ToUpperInvariant(entry.Place.Name[0]) + entry.Place.Name[1..];
+                        inTheWay.Add((entry.Attribute, idiomMode.LaneName,
+                            $"{style} sets {idiomMode.LaneName} over the whole {(entry.Span is null ? "piece" : "of that stretch")}, and "
+                            + $"{(over.IsKeySignature ? $"the key signature of {over.Place.Name}" : over.InWords)} gives {overMode.LaneName}."));
                         continue;
                     }
                 }
@@ -140,11 +152,16 @@ namespace Zylafaun.Services.Composing
                         ? $"the key signature of {over.Place.Name} governs"
                         : $"{over.InWords} was placed first");
             }
-            if (collision is not null)
+            if (inTheWay.Count > 0)
             {
                 foreach (var (entry, _) in governing)
-                    store.RecordDecline(entry, ProcessName, "the idiom's mode over the whole piece collides with it");
-                why = collision;
+                    store.RecordDecline(entry, ProcessName, "the style's mode over the whole piece collides with it");
+                string says = string.Join(" ", inTheWay.Select(c => c.Says));
+                styleModeCollision = new StyleModeCollision(
+                    inTheWay.Select(c => c.StyleMode).Distinct<ZyAttribute>(ReferenceEqualityComparer.Instance).ToList(),
+                    inTheWay.Select(c => c.Mode).Distinct().ToList(), says);
+                why = says + " Give the style's Mode attribute the atom OrganizingElement, so that the form places "
+                    + "the modes, or change one of the two.";
                 return null;
             }
 

@@ -22,6 +22,7 @@ namespace Zylafaun.Views
             InitializeComponent();
             LoadAnnotationStorageSetting();
             LoadSpeededUpCodeSetting();
+            LoadCoresSetAside();
             // The heading filter starts at ALL — every line shown. Assigning
             // SelectedItem programmatically does not raise SelectedItemChanged
             // (the DropList contract), so this cannot re-enter the rebuild.
@@ -413,6 +414,34 @@ namespace Zylafaun.Views
             {
                 TraceLogger.LogInspectorEvent(
                     "SpeededUpCode", $"The setting could not be saved: {ex.Message}");
+            }
+        }
+
+        // ── Processor cores set aside while tests run (ruling D607) ──────────
+        // Test runs read the number again every two seconds. Like the switch above, it is not
+        // shown in a released build.
+
+        private void LoadCoresSetAside()
+        {
+            int now = CoresSetAside.Read() ?? CoresSetAside.AtFirst;
+            foreach (int number in Enumerable.Range(0, CoresSetAside.Most + 1)
+                         .Where(n => n % 2 == 0 || n == now || n == CoresSetAside.AtFirst))
+                CoresSetAsideList.Items.Add(number);
+            CoresSetAsideList.SelectedItem = now;
+        }
+
+        private void CoresSetAsideList_Picked(object? sender, EventArgs e)
+        {
+            if (CoresSetAsideList.SelectedItem is not int number) return;
+            try
+            {
+                CoresSetAside.Write(number);
+                TraceLogger.LogInspectorEvent(
+                    "TestRuns", $"{number} of {CoresSetAside.InComputer} processor cores set aside.");
+            }
+            catch (Exception ex)
+            {
+                TraceLogger.LogInspectorEvent("TestRuns", $"The number could not be saved: {ex.Message}");
             }
         }
 

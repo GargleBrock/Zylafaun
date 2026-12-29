@@ -31,5 +31,14 @@ namespace Zylafaun.Services.Generators.Counterpoint
         MelodyAsset? Commission(
             ModeContext mode, Zylafaun.Models.ModeAmbitus ambitus, ContrapuntalCapabilities capabilities, long seed)
             => Commission(mode, capabilities, seed);
+
+        /// <summary>
+        /// The same cantus firmus in the Pseudo-metric rhythm, whatever rhythm the commissioner's
+        /// own settings have (ruling C217). A commissioner that knows no rhythms supplies its melody
+        /// as it is.
+        /// </summary>
+        MelodyAsset? CommissionPseudoMetric(
+            ModeContext mode, Zylafaun.Models.ModeAmbitus ambitus, ContrapuntalCapabilities capabilities, long seed)
+            => Commission(mode, ambitus, capabilities, seed);
     }
 }

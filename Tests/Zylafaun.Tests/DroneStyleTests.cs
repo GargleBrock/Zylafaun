@@ -290,10 +290,10 @@ public class DroneStyleTests
             if (score.Definition is { } definition) score.RestoreDefinition(definition with { Title = title });
             CompositionFileService.Save(score, Path.Combine(folder, title + ".zycomp"), storeDerivedAnnotations: true, storeGenerativeTree: true);
         }
-        Save("299 the chant of 297 over a held drone", Compose(Agent(Continuous), 1));
-        Save("300 the chant of 297, the drone breathes with the chant", With(DroneSounding.Breathing, () => Compose(Agent(Continuous), 1)));
-        Save("301 the chant of 297, the drone sung again with every note", With(DroneSounding.Reiterated, () => Compose(Agent(Continuous), 1)));
-        // The texture's own settings: silent for one stretch after every two, sounding at the end.
+        Save("309 the chant of 306 over a held drone", Compose(Agent(Continuous), 1));
+        Save("310 the chant of 306, the drone breathes with the chant", With(DroneSounding.Breathing, () => Compose(Agent(Continuous), 1)));
+        Save("311 the chant of 306, the drone sung again with every note", With(DroneSounding.Reiterated, () => Compose(Agent(Continuous), 1)));
+        // The texture's own settings: silent for one phrase after every two, sounding at the end.
         var stops = Agent(Intermittent);
         stops = stops with
         {
@@ -301,12 +301,12 @@ public class DroneStyleTests
             {
                 stops.TextureSection[0] with
                 {
-                    DroneSegmentBreakLevel = TextureUnitEntry.BreakLevelPhraseMedial, DroneSegmentBreakCount = 2,
-                    DroneSoloBreakLevel = TextureUnitEntry.BreakLevelPhraseMedial, DroneSoloBreakCount = 1,
+                    DroneSegmentBreakLevel = TextureUnitEntry.BreakLevelPhraseFinal, DroneSegmentBreakCount = 2,
+                    DroneSoloBreakLevel = TextureUnitEntry.BreakLevelPhraseFinal, DroneSoloBreakCount = 1,
                     DroneEndWithDrone = true,
                 },
             },
         };
-        Save("302 the chant of 297, the drone stops and begins again", Compose(stops, 1));
+        Save("312 the chant of 306, the drone stops and begins again", Compose(stops, 1));
     }
 }

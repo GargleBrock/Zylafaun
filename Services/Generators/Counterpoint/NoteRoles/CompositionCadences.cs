@@ -65,16 +65,21 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
         }
 
         /// <summary>The same for a cadence of the chant (C50 eleventh amendment): on the note the chant has at the
-        /// arrival now, an occursus where an added voice sings that very note, otherwise a clausula. As composed
-        /// where the chant is not sung there.</summary>
+        /// arrival now, an occursus where an added voice sings that very note, otherwise a clausula. A voice in unison
+        /// with the chant throughout does not come to meet it (ruling C218). As composed where the chant is not
+        /// sung there.</summary>
         private static NoteCadenceRecord ChantCadenceAsItStands(List<ZyNote> notes, ulong arrival, NoteCadenceRecord cadence)
         {
-            List<CadenceNoteReader.AtArrival> SungBy(NoteBindingKind binding) => notes.GroupBy(n => n.Channel)
-                .Where(staff => staff.Any(n => n.Annotation?.Binding == binding))
-                .Select(staff => AtTheArrival(staff, arrival)).ToList();
-            var chant = SungBy(NoteBindingKind.Chant);
+            var staves = notes.GroupBy(n => n.Channel).ToList();
+            List<IGrouping<int, ZyNote>> SungBy(NoteBindingKind binding) =>
+                staves.Where(staff => staff.Any(n => n.Annotation?.Binding == binding)).ToList();
+            var chantStaves = SungBy(NoteBindingKind.Chant);
+            var chant = chantStaves.Select(staff => AtTheArrival(staff, arrival)).ToList();
             if (chant.FirstOrDefault(v => v.Pitch is not null).Pitch is not int last) return cadence;
-            var added = SungBy(NoteBindingKind.StylesRule);
+            var chantNotes = chantStaves.SelectMany(staff => staff).Select(n => (n.AbsoluteStartTime, n.MidiNoteNum)).ToHashSet();
+            var added = SungBy(NoteBindingKind.StylesRule)
+                .Where(staff => staff.Any(n => !chantNotes.Contains((n.AbsoluteStartTime, n.MidiNoteNum))))
+                .Select(staff => AtTheArrival(staff, arrival)).ToList();
             int goal = last % 12;
             return cadence with
             {

@@ -39,12 +39,15 @@ public static class HeadlessChantAssetPipeline
     /// whole piece is generated in the requested mode.</param>
     /// <param name="transformTree">Optional structural transform applied to the
     /// rehydrated tree before seeding (the harness's versify hook).</param>
+    /// <param name="forcePseudoMetric">The rhythm is Pseudo-metric, whatever the recipe's (ruling
+    /// C217); the recipe's other rhythm values stay, and the asset's own recipe records it.</param>
     public static MelodyAsset? Generate(
         ChantGenerationRecipe recipe,
         int seed,
         string resourceTitle,
         int? forceChurchMode = null,
-        Action<ChantSuiteNode>? transformTree = null)
+        Action<ChantSuiteNode>? transformTree = null,
+        bool forcePseudoMetric = false)
     {
         if (recipe is null) throw new ArgumentNullException(nameof(recipe));
 
@@ -61,7 +64,7 @@ public static class HeadlessChantAssetPipeline
         double priorCrotchet = ChantTempo.CrotchetMilliseconds;
         try
         {
-            return GenerateCore(recipe, seed, resourceTitle, forceChurchMode, transformTree);
+            return GenerateCore(recipe, seed, resourceTitle, forceChurchMode, transformTree, forcePseudoMetric);
         }
         finally
         {
@@ -78,7 +81,8 @@ public static class HeadlessChantAssetPipeline
         int seed,
         string resourceTitle,
         int? forceChurchMode,
-        Action<ChantSuiteNode>? transformTree)
+        Action<ChantSuiteNode>? transformTree,
+        bool forcePseudoMetric)
     {
         // The recipe's process-global statics — the same ones ApplyRecipe restores
         // in the studio — so rhythm and conjunct density match the recipe.
@@ -86,6 +90,11 @@ public static class HeadlessChantAssetPipeline
             SolesmesRhythmAllocator.Parameters = recipe.SolesmesRhythm;
         if (recipe.PseudoMetricRhythm != null)
             PseudoMetricRhythmAllocator.Parameters = recipe.PseudoMetricRhythm;
+        if (forcePseudoMetric) // as the chant studio's Rhythm box sets it
+            PseudoMetricRhythmAllocator.Parameters = PseudoMetricRhythmAllocator.Parameters with
+            {
+                PseudoMetric = true, EnableMeteredGradient = true, GradientRealization = 0.0,
+            };
         if (recipe.ConjunctDominanceDial is double dial)
             Generators.GregorianChant.Stochastic.ConjunctDominanceParameters.Dial = dial;
         if (recipe.RepercussionDial is double repercussion)
@@ -96,7 +105,7 @@ public static class HeadlessChantAssetPipeline
         int tsNum = recipe.TimeSignatureNumerator ?? 4;
         int tsDen = recipe.TimeSignatureDenominator ?? 4;
         ulong barWidthChronons = SchematicSurfaceEmitter.BarWidthForSignature(tsNum, tsDen);
-        var approach = recipe.RhythmApproach;
+        var approach = forcePseudoMetric ? RhythmApproach.PseudoMetric : recipe.RhythmApproach;
 
         // Rehydrate the recipe's suite onto a fresh tree; wipe its stored seed
         // tree and anchor the requested root seed — the same state a fresh studio

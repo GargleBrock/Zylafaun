@@ -159,9 +159,11 @@ namespace Zylafaun.Services.Composing
                 // D473 second amendment, C152 (2026-11-22): the chant of exactly the mode asked
                 // for. Until C152 a plagal mode drew the authentic chant here (the mode
                 // context carries the final and the collection only).
-                cf = commissioner.Commission(fallbackMode,
-                    request.Mode?.Ambitus ?? Zylafaun.Models.ModeAmbitus.Authentic,
-                    ContrapuntalCapabilities.ModalTwoVoice, seed);
+                var ambitus = request.Mode?.Ambitus ?? Zylafaun.Models.ModeAmbitus.Authentic;
+                // Ruling C217 (2026-12-29): Early organum and the Drone take their chant in Pseudo-metric.
+                cf = agent.AddedVoicesFollowTheStylesRule
+                    ? commissioner.CommissionPseudoMetric(fallbackMode, ambitus, ContrapuntalCapabilities.ModalTwoVoice, seed)
+                    : commissioner.Commission(fallbackMode, ambitus, ContrapuntalCapabilities.ModalTwoVoice, seed);
                 commissioned = cf is not null;
                 if (cf is null)
                 {
@@ -187,6 +189,12 @@ namespace Zylafaun.Services.Composing
             IReadOnlyList<ChrononSpan>? probeLengthenedPhrases = null;
             // Keeping the chant as written takes its recipe off, so what it is is read first.
             bool generatedChant = cf.Recipe is not null || cf.GeneratorProvenance == MelodyAsset.GeneratorGregorian;
+            // Rulings C216 and C218: and so are the passages the added voices, or the drone, are heard in.
+            // Lengthening adds and loses no note.
+            if (agent.ParallelIntervalsInForce is { } intervals && ParallelIntervals.Refusal(intervals, agent.Audax) is { } outsideTheStyle)
+                return new DeploymentResult(false, outsideTheStyle);
+            var passages = ChoirPassages.Of(cf, agent.AlternationInForce, request.MelodyPhrases);
+            if (passages.Refusal is { } undivided) return new DeploymentResult(false, undivided);
             bool soundsAsCantus = (agent.PlanInForce ?? CounterpointPlanSettings.Values.PracticeDefault).SoggettoSource
                 == SoggettoSourceApproach.CantusFirmus;
             if (!soundsAsCantus)
@@ -309,7 +317,8 @@ namespace Zylafaun.Services.Composing
                 melodyPhrases: melodyPhrases,
                 standingMaterial: request.StandingMaterial,
                 spanChronons: request.Span is { } sp && sp.Duration > 0 ? sp.Duration : null,
-                followsOtherMusic: request.FollowsOtherMusic);
+                followsOtherMusic: request.FollowsOtherMusic,
+                notesWithAddedVoices: passages.Notes);
 
             board.RegisterAbstraction(host);
             try
@@ -452,10 +461,14 @@ namespace Zylafaun.Services.Composing
                         ? "florid organum (medieval sonority), "
                         // The Fux manner goes before the style's organum (C210).
                         : agent.OrganumInForce is { } organum
-                        ? $"organum at the {organum.Interval.ToString().ToLowerInvariant()}, "
+                        ? agent.ParallelIntervalsInForce is { } sung
+                            ? $"organum at the {string.Join(", the ", sung.Select(i => ParallelIntervals.NameOf(i).ToLowerInvariant()))}, "
+                                + (ParallelIntervals.Refusal(sung, audax: false) is null ? string.Empty : "Audax, ")
+                            : $"organum at the {organum.Interval.ToString().ToLowerInvariant()}, "
                         : agent.DroneInForce is { } drone
                         ? $"the chant over a {drone.Sounding.ToString().ToLowerInvariant()} drone, "
                         : string.Empty;
+                if (passages.Where.Length > 0) realization += passages.Where + ", ";
 
                 return new DeploymentResult(
                     true,

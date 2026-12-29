@@ -207,7 +207,13 @@ namespace Zylafaun.Services.Composing
             OrganumProfile? organumProfile = null,
             // The style Drone (ruling C211, 2026-12-28): how the drone is sung. Null = as one
             // long note, as in every other style.
-            DroneProfile? droneProfile = null)
+            DroneProfile? droneProfile = null,
+            // Rulings C216 and C218: for each note of the melody, in the order of time, whether the
+            // voices of early organum, or the style's drone, are heard with it. Null = with all.
+            IReadOnlyList<bool>? notesWithAddedVoices = null,
+            // Early organum (ruling C218): the interval of each added voice; the counts of voices
+            // above and below are theirs. Null = the style's interval, doubled at the octave.
+            IReadOnlyList<ParallelInterval>? parallelIntervals = null)
         {
             if (cfAsset is null) throw new ArgumentNullException(nameof(cfAsset));
 
@@ -2334,7 +2340,8 @@ namespace Zylafaun.Services.Composing
                         OuterVoicesFoundTogether: ByLengthPitchTogetherWriting.InForce is not null
                             && (textureProfile?.OuterVoicesFoundTogetherUnderNoteByNote ?? false),
                         // Ruling C203: the notes of a soggetto still to be stated kept clear of.
-                        SoggettoNotesKeptClear: imitationProfile?.SoggettoNotesKeptClear ?? false);
+                        SoggettoNotesKeptClear: imitationProfile?.SoggettoNotesKeptClear ?? false,
+                        StatementsAtOtherIntervalsShare: imitationProfile?.StatementsAtOtherIntervalsShare ?? 0.15);
                     ProbeRequestBuilt?.Invoke(request);
                     var outcome = engine.Solve(request);
                     // Ruling C175 (2026-12-06): the bar before a voice's rest is fixed as one
@@ -2973,13 +2980,33 @@ namespace Zylafaun.Services.Composing
                         }
                     }
 
+                    // Ruling C204 twentieth amendment (2026-12-29): then the points of imitation on a quick figure (Gesualdo's;
+                    // none in every other style). The runs and the smaller groups leave their statements alone.
+                    var quickFigures = new List<Generators.Counterpoint.Figures.WrittenRun>();
+                    if (withQuavers && ByLengthPitchTogetherWriting.QuickFigureShares is { Any: true } figureShares)
+                    {
+                        (var withFigures, quickFigures) = Generators.Counterpoint.Figures.QuickFigureWriting.Write(composedLines, alsoSounding, modePitches,
+                            figureShares, baseSeed, Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(quickHalved, quickSections, whole,
+                                halvedSections.Concat(fullStops.Select(f => (f.Chord, f.Next))).ToList()),
+                            Generators.Counterpoint.Figures.SoundingTime.Mapped(composedLines.SelectMany(l => l).Max(e => e.StartChronons + e.LengthChronons), SoundingParts())
+                                / (whole / 4.0));
+                        if (quickFigures.Count > 0)
+                        {
+                            composedLines = withFigures;
+                            success = success with { Voices = success.Voices.Select((v, i) => v with { Events = withFigures[i] }).ToList() };
+                            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                $"{quickFigures.Select(s => s.Passing).Distinct().Count()} point(s) of imitation on a quick figure composed, {quickFigures.Count} statement(s).");
+                        }
+                    }
+                    ProbeQuickFigures?.Invoke(quickFigures);
+
                     // Ruling C204 ninth amendment (2026-12-25): then the chromatic successions of
                     // triads (Gesualdo's; none in every other style). The notes altered are left alone by
                     // the quick notes written after them, as every note outside the mode is.
                     if (chromaticShares is not null)
                     {
                         var (withChromatic, triads) = Generators.Counterpoint.Figures.ChromaticTriadWriting.Write(
-                            composedLines, alsoSounding, modePitches, chromaticShares, baseSeed, whole, SoundingParts());
+                            composedLines, alsoSounding, modePitches, chromaticShares, baseSeed, whole, SoundingParts(), quickFigures);
                         if (triads.Count > 0)
                         {
                             composedLines = withChromatic;
@@ -2999,7 +3026,7 @@ namespace Zylafaun.Services.Composing
                         (var withRuns, runs) = Generators.Counterpoint.Figures.QuaverRunWriting.Write(composedLines, alsoSounding, modePitches,
                             runShares, baseSeed, Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(quickHalved, quickSections, whole),
                             Generators.Counterpoint.Figures.SoundingTime.Mapped(composedLines.SelectMany(l => l).Max(e => e.StartChronons + e.LengthChronons), SoundingParts())
-                                / (whole / 4.0));
+                                / (whole / 4.0), quickFigures);
                         composedLines = withRuns;
                         if (runs.Count > 0)
                         {
@@ -3015,7 +3042,7 @@ namespace Zylafaun.Services.Composing
                     {
                         var (divided, tally) = Generators.Counterpoint.Figures.QuaverWriting.WriteAsItSounds(
                             composedLines, alsoSounding, modePitches, quaverShares, baseSeed, whole, pieceSections,
-                            quickHalved, ByLengthPitchTogetherWriting.SemiquaverShare, runs, quickSections);
+                            quickHalved, ByLengthPitchTogetherWriting.SemiquaverShare, runs is null && quickFigures.Count == 0 ? null : (runs ?? new()).Concat(quickFigures).ToList(), quickSections);
                         if (tally.Groups > 0)
                         {
                             success = success with { Voices = success.Voices.Select((v, i) => v with { Events = divided[i] }).ToList() };
@@ -3488,6 +3515,7 @@ namespace Zylafaun.Services.Composing
                 ? new FloridOrganumCaller(technician, floridProfile)
                 : null;
 
+
             var voices = new List<ComposedVoice>();
             int voiceOrdinal = 0; // 0-based across both sides; drives seed derivation
 
@@ -3554,6 +3582,7 @@ namespace Zylafaun.Services.Composing
             // violations: incidental clashes over a pedal are not judged.
             ComposedVoice RealizeDrone(DronePlan plan)
             {
+                var withDrone = StartsWithAddedVoices();
                 int final = mode.Finalis == 0 ? 60 : mode.Finalis;
                 int octaves = Math.Clamp(
                     plan.Octave ?? TextureUnitEntry.DefaultDroneOctave,
@@ -3635,7 +3664,9 @@ namespace Zylafaun.Services.Composing
                     Array.Empty<RuleViolation>());
 
                 IReadOnlyList<VoiceEvent> AsSung(IReadOnlyList<VoiceEvent> held) =>
-                    droneProfile is null ? held : DroneWriter.Sung(held, cfEvents, droneProfile.Sounding);
+                    droneProfile is null ? held : DroneWriter.Sung(
+                        withDrone is null ? held : DroneWriter.InPassages(held, cfEvents, withDrone),
+                        cfEvents, droneProfile.Sounding);
             }
 
             // The STRUCTURAL gaps between consecutive phrase runs whose start
@@ -3685,6 +3716,16 @@ namespace Zylafaun.Services.Composing
                     Math.Abs((double)end - (double)target);
             }
 
+            // C216, C218: the starts of the chant's notes the added voices, or the drone, are heard
+            // with; null = all of them.
+            IReadOnlySet<long>? StartsWithAddedVoices() =>
+                notesWithAddedVoices is null ? null
+                : notesWithAddedVoices.Count != cfEvents.Count
+                    ? throw new ArgumentException(
+                        $"{notesWithAddedVoices.Count} notes were divided between the choirs; the chant has {cfEvents.Count}.",
+                        nameof(notesWithAddedVoices))
+                    : cfEvents.OrderBy(n => n.StartChronons).Where((_, i) => notesWithAddedVoices[i]).Select(n => n.StartChronons).ToHashSet();
+
             ComposedVoice ComposeOne(bool above, int stackIndex, int ordinal)
             {
                 // Voice 0 uses baseSeed exactly → identical to the single-voice
@@ -3695,6 +3736,7 @@ namespace Zylafaun.Services.Composing
 
                 var events = new List<VoiceEvent>(cfEvents.Count);
                 var violations = new List<RuleViolation>();
+                var withAddedVoices = StartsWithAddedVoices();
 
                 for (int leafIndex = 0; leafIndex < form.Leaves.Count; leafIndex++)
                 {
@@ -3714,8 +3756,14 @@ namespace Zylafaun.Services.Composing
                         int place = !above && dronePlan is not null ? stackIndex - 1 : stackIndex;
                         int finalis = mode.Finalis != 0 ? mode.Finalis : cfEvents[^1].Pitch;
                         int aboveTheTreatise = EarlyOrganumWriter.SemitonesAboveTheTreatise(finalis, mode);
-                        foreach (var part in EarlyOrganumWriter.Parts(slice))
+                        foreach (var part in EarlyOrganumWriter.Parts(slice).SelectMany(p => EarlyOrganumWriter.Sung(p, withAddedVoices)))
                         {
+                            if (parallelIntervals is not null)
+                            {
+                                events.AddRange(EarlyOrganumWriter.Voice(part,
+                                    ParallelIntervals.OnSide(parallelIntervals, above)[place - 1], organumProfile, aboveTheTreatise));
+                                continue;
+                            }
                             var organal = EarlyOrganumWriter.Write(part.Select(n => n.Pitch).ToList(),
                                 organumProfile.Interval, aboveTheTreatise,
                                 lengths: part.Select(n => n.LengthChronons).ToList(),
@@ -3970,6 +4018,7 @@ namespace Zylafaun.Services.Composing
         [ThreadStatic] internal static Action<List<Generators.Counterpoint.Figures.AlteredTriad>>? ProbeChromaticTriads;
         /// <summary>C204 fourth amendment: the runs of quick notes written into the piece.</summary>
         [ThreadStatic] internal static Action<List<Generators.Counterpoint.Figures.WrittenRun>>? ProbeQuaverRuns;
+        [ThreadStatic] internal static Action<List<Generators.Counterpoint.Figures.WrittenRun>>? ProbeQuickFigures;
         /// <summary>C204 fourth amendment: the finished piece as it stands before any quaver is written:
         /// the voices, the lines that sound with them, the mode, the sections, the sections to be
         /// sung at half the note values, the seed. A probe keeps it to write the quavers again.</summary>

@@ -408,7 +408,18 @@ what matters to ISSUES.md/memory and delete the row.
    Dorian on the Key line, press OK: the box comes; press "Keep C Ionian": the editor is still
    open. (38) OK again, "Set the key signature to D Dorian": D Dorian stands from measure 7 on
    every staff; one Ctrl+Z takes it away.
-   STILL WAITING: (11), (12), and (33) to (38). Remove this row when he has confirmed them.
+   D592 THIRD AMENDMENT (built 2026-12-29, his "yes, add that button"): the box that stops the
+   agent offers "Let the sections give the mode". Piece: "Check 6a, the style says C Ionian", in
+   the same folder; the agent WishyWashy, seed 1. (39) Mark the whole first section as the span,
+   choose Apply agent, Counterpoint agent, and press Apply: a box names C Ionian and D Dorian and
+   has the button "Let the sections give the mode" and Cancel. (40) Press Cancel: nothing is
+   generated and no other box comes. (41) Press Apply again, then the button: three voices come,
+   in D Dorian. (42) Ctrl+Z: the voices are gone; Ctrl+Z again, and Apply: the box comes back,
+   because the second undo took the atom off. (43) Press the button, save the piece, open it
+   again and Apply: no box comes. His copy's log of 2026-12-29 shows the box of (12) as it was
+   before the button (10:43) and three voices generated in the piece with the atom (10:45); what
+   he saw and heard at (11), (12) and (33) to (38) he has not said yet.
+   STILL WAITING: (11), (12), and (33) to (43). Remove this row when he has confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
@@ -1942,6 +1953,18 @@ what matters to ISSUES.md/memory and delete the row.
    LISTEN: checks 48 and 49, in `E:\ZylaphonX\ZyComps\Gesualdo, chord lengths as his 2026-12-26`, with
    `Guide.txt` beside them. They take the place of 45 and 46; 44 and 47 of row 0ges9 stand. Remove this
    row at his word.
+0ges11. **Gesualdo: as many phrases begin in imitation as in his madrigals** (built 2026-12-29, branch
+   wip/gesualdo, ruling C204 nineteenth amendment; the pieces open in any copy). To check:
+   LISTEN: checks 78 to 81, in `E:\ZylaphonX\ZyComps\Gesualdo, imitation as often as his 2026-12-29`, with
+   `Guide.txt` beside them, which names the measures and the notes. 79 and 81 are the same seeds as the
+   program wrote them before. Remove this row at his word.
+0ges12. **Gesualdo: figures with quick notes come back from voice to voice, and ten values of the Style
+   Library say how often and what they are like** (built 2026-12-29, branch wip/gesualdo, ruling C204
+   twentieth amendment; the pieces open in any copy, the values stand in this branch's build only). To check:
+   LISTEN: checks 82 to 85, in `E:\ZylaphonX\ZyComps\Gesualdo, quick figures in imitation 2026-12-29`, with
+   `Guide.txt` beside them, which names the measures and the notes. All four are one seed: 82 as shipped,
+   83 without the figures (and the five values fitted again as they were before), 84 and 85 with another character. LOOK: check 86, the section "Imitation on
+   quick figures" in the Style Library, its ten values and their help cards. Remove this row at his word.
 
 0ctp52. **One number says how many notes a soggetto has, and the user sets it** (built
    2026-12-27, branch wip/counterpoint-agent-studio, ruling C208; his "make that one number, but
@@ -2556,7 +2579,35 @@ what matters to ISSUES.md/memory and delete the row.
    (6) Rest the pointer on the Name box: the card is two short paragraphs.
    Remove this row when he confirms.
 
-0kd. **Early organum in strict parallels** (built 2026-12-28, branch wip/organum; ruling C213). His
+0kf. **The window Drone and Early Organum, and its button Audax** (built 2026-12-29, branch
+   wip/organum; rulings C218 and D605). His words: "yes, that's the list, build the window"; "This
+   should be invoked by a button labeled 'Audax.'" AUDITION, in the program of this branch: main
+   menu, Asset Creation, Drone and Early Organum, just above Counterpoint Agents.
+   (318) Click Compose: a chant in Dorian with a second voice a fifth below throughout.
+   (319) Alternation: Every other phrase; Compose. The same chant; the second voice is silent in the
+   first phrase and in the last.
+   (320) Alternation: Verses only; Compose.
+   (321) Voices: Three voices; Compose. The third voice is an octave below the chant.
+   (322) Second voice: Fourth below. Third voice: Fifth below. Compose: a message says that they
+   would be a second or a seventh apart, and offers to turn Audax on.
+   (323) Click Audax, at the bottom left. Second voice: Minor third below. Voices: Two voices.
+   Compose.
+   (324) Style: Drone (contended). Alternation: Verses only. Compose.
+   HIS TO CHANGE: the choices named in the two rulings. Remove this row when he confirms.
+
+0ke. **Organum in the verses only, and the chant in Pseudo-metric, in early organum and the drone**
+   (built 2026-12-29, branch wip/organum; rulings C216 and C217). His words: "when intermittent
+   organum is used, have the pieces always start and end on the unison passage without the second
+   choir"; "they're coming out in free metric, and we want pseudometric instead." AUDITION: checks
+   306 to 312 in `E:\ZylaphonX\ZyComps\Pseudo-metric organum and drone 2026-12-29\Guide.txt`: 306,
+   organum in the two verses only, each verse's last word by the chant alone; 307 takes the place of
+   304, 308 of 305, 309 to 312 of 299 to 302. HIS TO CHANGE: the verses as the passages in organum,
+   the last word alone, Throughout as the shipped value (of Alternation, since C218), and that the
+   other styles' chants still take the rhythm of his stored melody. The pieces open in the program of this branch. Remove
+   this row when he confirms.
+
+0kd. **Early organum in strict parallels** (built 2026-12-28, branch wip/organum; ruling C213).
+   SINCE 2026-12-29 ONLY 303 WAITS HERE: 304 and 305 are replaced by 307 and 308 of row 0ke. His
    words: "implement its descriptions of this kind of counterpoint". AUDITION: checks 303 to 305 in
    `E:\ZylaphonX\ZyComps\Early organum, strict parallels 2026-12-28\Guide.txt`: the treatise's own
    example in four voices, the chant of 297 in two voices, and in four (men and boys). HIS TO CHANGE:
@@ -2565,8 +2616,9 @@ what matters to ISSUES.md/memory and delete the row.
 
 0kc. **Longer last notes, cadence squares and no leap of a seventh in early organum and the drone**
    (built 2026-12-28, branch wip/organum; rulings C212, C50 eleventh amendment, C210 third amendment).
-   His report of piece 296: the A of measure 79 cut off by the rest after it, and no cadence marker in
-   the annotations lane. AUDITION: checks 297 to 302 in
+   SINCE 2026-12-29 the drone pieces 299 to 302 are replaced by 309 to 312 of row 0ke. His report of
+   piece 296: the A of measure 79 cut off by the rest after it, and no cadence marker in the
+   annotations lane. AUDITION: checks 297 to 302 in
    `E:\ZylaphonX\ZyComps\Early organum and drone 2026-12-28\Guide.txt`. They take the place of 287, 296
    and 291 to 294. The choice between 297 (unison) and 298 (A under D) no longer decides the shipped
    style: since C213 that is the fifth. It matters only for the style's value Interval set to Fourth.
@@ -5891,6 +5943,12 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr112. **The exit box above the taskbar's preview picture** (built 2026-12-29, branch
+   wip/piano-roll, D606 first amendment). He CONFIRMED closing by the right-click list the
+   same day. NOT TRIED: rest the pointer on the program's taskbar button until the small
+   preview comes, click the X on the preview: the whole box is seen just above the preview;
+   click Stay open. startup-log.txt ("Exit box asked for") tells whether its edge was found.
 
 0pr111. **A help card being edited stays open until Save or Cancel** (built 2026-12-28,
    branch wip/piano-roll, D604). AUDITION: rest the pointer on a button with a card, click

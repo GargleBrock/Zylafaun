@@ -80,6 +80,12 @@ namespace Zylafaun.Services.Styles
                     "QuaverRunsPerHundredCrotchets", "AnsweredRunShare", "RunAnswersTogetherShare", "RunAnswerCountWeights",
                     "RunAnswerDelayWeights", "BackAndForthBesideRunWeight", "QuaverRunShapeWeights",
                 }),
+                ("Imitation on quick figures", new[]
+                {
+                    "QuickFigurePointsPerHundredCrotchets", "QuickFigureStatementCountWeights", "QuickFigureDelayWeights", "QuickFigureEntryIntervalWeights",
+                    "QuickFigureTogetherShare", "QuickFigureAfterRestShare", "QuickFigureReturnShare",
+                    "QuickFigureRhythmWeights", "QuickFigureNoteCountWeights", "QuickFigureMelodyWeights",
+                }),
                 (ChromaticWriting, new[]
                 {
                     "ChromaticSuccessionsPerHundredCrotchets", "HalfStepSlidesPerHundredCrotchets", "HalfStepSlideWeights", "ChromaticWritingNearCadenceShares", "ChromaticWritingByPaceWeights", "AlteredTriadWeights",
@@ -345,15 +351,19 @@ namespace Zylafaun.Services.Styles
             {
                 ("The entries of a point", new[]
                 {
-                    "EntryLagWeights", "EntryHalfLagWeights", "EntryOctaveWeight", "EntryFourthWeight", "EntryFifthWeight",
+                    "EntryLagWeights", "EntryHalfLagWeights", "EntryDistanceDrawnForEachAnswer",
+                    "EntryOctaveWeight", "EntryFourthWeight", "EntryFifthWeight",
                     "EntryOtherIntervalWeight", "AnswerFirstNoteChangedShare", "PointEntersAtBarMiddleShare",
                     "VoicesStatingWeights", "RestBeforeEntryWeights",
+                }),
+                ("Where the statements find room", new[]
+                {
                     "RoomForASecondStatement", "StatementsRunPastTheCadence", "SoggettoNotesKeptClear",
-                    "StatementsMovedToAnotherPitch", "StatementsAfterARestShare",
+                    "StatementsMovedToAnotherPitch", "StatementsAtOtherIntervalsShare", "StatementsAfterARestShare",
                 }),
                 ("The soggetto", new[]
                 {
-                    "HeadRhythmWeights", "HeadRhythmWeightsFromBarMiddle", "SoggettoCarriedOnShare",
+                    "SoggettoDesignsTried", "HeadRhythmWeights", "HeadRhythmWeightsFromBarMiddle", "SoggettoCarriedOnShare",
                 }),
                 ("The opening", new[]
                 {

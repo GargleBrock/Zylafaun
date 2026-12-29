@@ -1303,6 +1303,13 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// JointVoiceSearchEngine.</summary>
         public bool StatementsMovedToAnotherPitch { get; init; } = true;
 
+        /// <summary>Ruling C204 nineteenth amendment (2026-12-29): the share of the statements that may
+        /// begin at another interval than a fourth, a fifth or an octave from the statement before; the
+        /// others wait for one of those three as long as there is hope of it. Until then 0.15 for every
+        /// style, near Palestrina's 14.3 in 100. Read where <see cref="StatementsMovedToAnotherPitch"/>
+        /// is true. Consumer: JointVoiceSearchEngine.</summary>
+        public double StatementsAtOtherIntervalsShare { get; init; } = 0.15;
+
         /// <summary>Ruling C203: a voice that enters late in a section states its soggetto on
         /// through the section's cadence and into the next; the cadence is made by the
         /// others. False: a statement must end before the cadence, and where it has no room
@@ -1341,6 +1348,20 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// <see cref="PointEntersAtBarMiddleShare"/> is above 0. Consumer:
         /// SoggettoImitationDesign.</summary>
         public IReadOnlyList<int> EntryHalfLagWeights { get; init; } = PalestrinasEntryHalfLags;
+
+        /// <summary>Ruling C204 nineteenth amendment (2026-12-29): the distance of each answer is
+        /// drawn for itself from the weights of the distances; where the answer cannot stand there,
+        /// at another drawn from those left. False: the distance is drawn once with the soggetto, and
+        /// an answer that cannot stand at it is tried up to a semibreve before it and two after it.
+        /// Read where <see cref="PointEntersAtBarMiddleShare"/> is above 0. Consumer: ImitationPlanner.</summary>
+        public bool EntryDistanceDrawnForEachAnswer { get; init; }
+
+        /// <summary>Ruling C204 nineteenth amendment (2026-12-29): with how many designs (a rhythm, a
+        /// distance, an interval, and the voice that begins) a point's soggetto is tried until as many
+        /// voices can state it as the point is to have; where none serves, the one with the most. 1: only
+        /// the design drawn first, and the point has the voices that can answer in it. Read where
+        /// <see cref="PointEntersAtBarMiddleShare"/> is above 0. Consumer: ImitationPlanner.</summary>
+        public int SoggettoDesignsTried { get; init; } = 1;
 
         /// <summary>Ruling C203: the weight of an answer at any other interval than the unison
         /// or octave, the fourth and the fifth (a second, a third, a sixth, a seventh), beside

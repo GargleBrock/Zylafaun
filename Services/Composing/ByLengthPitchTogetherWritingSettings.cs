@@ -5,6 +5,7 @@ using Zylafaun.Models;
 using Zylafaun.Services.Generators.Counterpoint;
 using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
 using FullStopLengths = Zylafaun.Services.Generators.Counterpoint.Figures.FullStopLengths;
+using QuickFigures = Zylafaun.Services.Generators.Counterpoint.Figures.QuickFigures;
 using SectionPaces = Zylafaun.Services.Generators.Counterpoint.Figures.SectionPaces;
 
 namespace Zylafaun.Services.Composing
@@ -549,6 +550,40 @@ namespace Zylafaun.Services.Composing
         /// weight; a shape at 0 is not sung.</summary>
         public IReadOnlyDictionary<string, double> QuaverRunShapeWeights { get; init; } = QuaverRunShapes.NoneCounted;
 
+        /// <summary>Ruling C204 twentieth amendment (2026-12-29), Gesualdo's; 0 for Palestrina and Lassus. The POINTS OF IMITATION ON A
+        /// QUICK FIGURE in 100 crotchets of the piece as it sounds (<c>QuickFigureWriting</c>): in a section with quavers a passage is composed
+        /// anew, in which the voices sing one figure with quick notes one after another. 0: none.</summary>
+        public double QuickFigurePointsPerHundredCrotchets { get; init; }
+
+        /// <summary>Ruling C204 twentieth amendment. How many times a point's figure is sung: the weights of two times, three, and so on to eight.</summary>
+        public double[] QuickFigureStatementCountWeights { get; init; } = new double[7];
+
+        /// <summary>Ruling C204 twentieth amendment. How long after one statement the next begins: the weights of one crotchet to eight.</summary>
+        public double[] QuickFigureDelayWeights { get; init; } = new double[8];
+
+        /// <summary>Ruling C204 twentieth amendment. Of the statements, the share that a second voice sings along with, a third, a sixth or a tenth away.</summary>
+        public double QuickFigureTogetherShare { get; init; }
+
+        /// <summary>Ruling C204 twentieth amendment. Of the statements, the share before which the voice rests for a crotchet or two.</summary>
+        public double QuickFigureAfterRestShare { get; init; }
+
+        /// <summary>Ruling C204 twentieth amendment. Of the points after the piece's first, the share that take the figure of the point written before.</summary>
+        public double QuickFigureReturnShare { get; init; }
+
+        /// <summary>Ruling C204 twentieth amendment. The kinds of rhythm the figures have, each with its weight (<c>QuickFigures.Rhythms</c>).</summary>
+        public IReadOnlyDictionary<string, double> QuickFigureRhythmWeights { get; init; } = QuickFigures.Table(QuickFigures.Rhythms, 0, 0, 0, 0);
+
+        /// <summary>Ruling C204 twentieth amendment. How many notes a figure has: a factor for four notes, five, and so on to nine, on the number
+        /// of his figures of that length. All alike: drawn as often as he has them.</summary>
+        public double[] QuickFigureNoteCountWeights { get; init; } = new double[6];
+
+        /// <summary>Ruling C204 twentieth amendment. The kinds of melody the figures have, each with its weight (<c>QuickFigures.Melodies</c>).</summary>
+        public IReadOnlyDictionary<string, double> QuickFigureMelodyWeights { get; init; } = QuickFigures.Table(QuickFigures.Melodies, 0, 0, 0, 0, 0, 0);
+
+        /// <summary>Ruling C204 twentieth amendment. The distance in pitch between a statement and the one before it, each kind with its weight
+        /// (<c>QuickFigures.Intervals</c>).</summary>
+        public IReadOnlyDictionary<string, double> QuickFigureEntryIntervalWeights { get; init; } = QuickFigures.Table(QuickFigures.Intervals, 0, 0, 0, 0);
+
         /// <summary>Ruling C204 ninth amendment (2026-12-25), Gesualdo's; 0 for Palestrina and Lassus. The
         /// chromatic successions in 100 crotchets of the piece as it sounds: two major or minor triads one
         /// after the other whose tones no one diatonic scale holds (C major, E major; D minor, D major).
@@ -1064,18 +1099,17 @@ namespace Zylafaun.Services.Composing
                 // written there. One and Repeated were raised with the fifteenth amendment, whose
                 // sections with quavers are fewer: with all of these values 25 in 100 of the program's
                 // notes are quavers or shorter (his 26); its groups are 20 in 100 crotchets (his 24),
-                // two notes in 36, one in 21; 38 in 100 off the beat are dissonant.
+                // two notes in 36, one in 21; 38 in 100 off the beat are dissonant. The groups of two were 1.0 and
+                // the repeated notes 0.6 until the twentieth amendment, whose figures bring such groups with them.
                 OneQuaverShare = 1.0,
-                TwoQuaversShare = 1.0,
+                TwoQuaversShare = 0.3,
                 FourQuaversShare = 0,
-                RepeatedQuaverShare = 0.6,
+                RepeatedQuaverShare = 0.3,
                 DissonantQuaverShare = 0.15,
 
                 // Ruling C204 third amendment: in a section with quavers sung at half the note values
-                // semiquavers are written at half the shares of the quavers. With the runs below 40 in 100
-                // of the program's notes are crotchets (his 38), 25 minims (28), 19 quavers (22), 6
-                // shorter (4; in Books V and VI 8).
-                SemiquaverShare = 0.5,
+                // semiquavers are written at half the shares of the quavers; 0.3 since the twentieth amendment.
+                SemiquaverShare = 0.3,
 
                 // Ruling C204 fourth amendment: his runs of quick notes, in his own shapes and
                 // answered. 8.6 runs in 100 crotchets, 51 in 100 of them answered; an answer
@@ -1085,7 +1119,9 @@ namespace Zylafaun.Services.Composing
                 // to reach them: the share struck together is tried at 0.6 and found at 0.25 (his
                 // 0.30); the weights of the shapes (QuaverRunShapes); and the weight of G, A, G, A made
                 // with a note beside the run, which at 0.2 stands in 8.6 of 100 runs (his 8.6).
-                QuaverRunsPerHundredCrotchets = 8.6,
+                // Twentieth amendment (2026-12-29): 10 asked for. The runs inside the quick figures count among them, and
+                // the finished pieces have about as many as his Books V and VI, 11.9; but nearly nine in ten are answered (his: about half).
+                QuaverRunsPerHundredCrotchets = 10,
                 AnsweredRunShare = 0.51,
                 RunAnswersTogetherShare = 0.6,
                 RunAnswerCountWeights = new double[] { 172, 73, 59, 28, 27, 33 },
@@ -1093,10 +1129,27 @@ namespace Zylafaun.Services.Composing
                 BackAndForthBesideRunWeight = 0.2,
                 QuaverRunShapeWeights = QuaverRunShapes.Gesualdos,
 
+                // Ruling C204 twentieth amendment (2026-12-29): the figures with quick notes his voices take from one another (QuickFigures).
+                // Ten points are asked for, and about four find room; long figures, leaping ones and many statements find room least
+                // often, so their weights stand above his counts, until the finished pieces had them nearly as often as his Books V and VI.
+                QuickFigurePointsPerHundredCrotchets = 10,
+                QuickFigureStatementCountWeights = new double[] { 20, 40, 60, 60, 60, 60, 60 },
+                QuickFigureDelayWeights = new double[] { 12, 19, 7, 10, 4, 7, 2, 5 },
+                QuickFigureTogetherShare = 0.6,   // a quarter are found; his 30 in 100
+                QuickFigureAfterRestShare = 0.33,
+                QuickFigureReturnShare = 0.5,
+                QuickFigureRhythmWeights = QuickFigures.Table(QuickFigures.Rhythms, 36, 30, 32, 6),
+                QuickFigureNoteCountWeights = new double[] { 0.3, 0.5, 1, 4, 12, 25 },
+                QuickFigureMelodyWeights = QuickFigures.Table(QuickFigures.Melodies, 13, 11, 17, 30, 45, 20),
+                QuickFigureEntryIntervalWeights = QuickFigures.Table(QuickFigures.Intervals, 18, 31, 29, 22),
+
                 // Ruling C204 ninth amendment: the chromatic writing of his Books V and VI, 7.0 chromatic
                 // successions of triads in 100 crotchets, each kind as often as it was counted
-                // (ChromaticSuccessions).
-                ChromaticSuccessionsPerHundredCrotchets = 7.0,
+                // (ChromaticSuccessions). C204 nineteenth amendment (2026-12-29): 9.5 is asked for, for
+                // with his imitation the voices enter one by one, and at 7.0 a tenth fewer stand in the
+                // finished pieces than in his; at 9.5 as many as in his. Twentieth amendment: 16, for no note of a quick
+                // figure's statement is altered; the pieces then have nine tenths of his.
+                ChromaticSuccessionsPerHundredCrotchets = 16,
                 ChromaticSuccessionWeights = ChromaticSuccessions.Gesualdos,
                 AlteredTriadWeights = AlteredTriads.Gesualdos,
                 HalfStepSlidesPerHundredCrotchets = 0.8,

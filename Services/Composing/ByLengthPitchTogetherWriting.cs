@@ -1236,6 +1236,15 @@ namespace Zylafaun.Services.Composing
                     s.RunAnswerCountWeights, s.RunAnswerDelayWeights, s.QuaverRunShapeWeights, s.BackAndForthBesideRunWeight)
                 : null;
 
+        /// <summary>Ruling C204 twentieth amendment: the points of imitation on a quick figure composed into the finished piece
+        /// under the technique in force on this thread; null where none are.</summary>
+        internal static Generators.Counterpoint.Figures.QuickFigureShares? QuickFigureShares => _inForce is { QuickFigurePointsPerHundredCrotchets: > 0 } s ? QuickFiguresOf(s) : null;
+
+        internal static Generators.Counterpoint.Figures.QuickFigureShares QuickFiguresOf(ByLengthPitchTogetherWritingSettings s)
+            => new(s.QuickFigurePointsPerHundredCrotchets, s.QuickFigureStatementCountWeights, s.QuickFigureDelayWeights, s.QuickFigureTogetherShare,
+                s.QuickFigureAfterRestShare, s.QuickFigureReturnShare, s.QuickFigureRhythmWeights, s.QuickFigureNoteCountWeights,
+                s.QuickFigureMelodyWeights, s.QuickFigureEntryIntervalWeights);
+
         /// <summary>Ruling C204 ninth amendment: the chromatic successions of triads written into the
         /// finished piece under the technique in force on this thread; null where none are.</summary>
         internal static Generators.Counterpoint.Figures.ChromaticShares? ChromaticShares

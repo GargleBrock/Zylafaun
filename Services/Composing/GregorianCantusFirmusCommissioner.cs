@@ -47,6 +47,15 @@ namespace Zylafaun.Services.Composing
         /// </summary>
         public MelodyAsset? Commission(
             ModeContext mode, ModeAmbitus ambitus, ContrapuntalCapabilities capabilities, long seed)
+            => Commission(mode, ambitus, seed, pseudoMetric: false);
+
+        /// <summary>Ruling C217 (2026-12-29): the chant in Pseudo-metric, also where the template
+        /// was made in Free Metric.</summary>
+        public MelodyAsset? CommissionPseudoMetric(
+            ModeContext mode, ModeAmbitus ambitus, ContrapuntalCapabilities capabilities, long seed)
+            => Commission(mode, ambitus, seed, pseudoMetric: true);
+
+        private MelodyAsset? Commission(ModeContext mode, ModeAmbitus ambitus, long seed, bool pseudoMetric)
         {
             var template = FindTemplate();
             if (template?.Recipe is null)
@@ -75,7 +84,8 @@ namespace Zylafaun.Services.Composing
                     template.Recipe,
                     intSeed,
                     resourceTitle: $"Commissioned CF (seed {seed})",
-                    forceChurchMode: churchMode);
+                    forceChurchMode: churchMode,
+                    forcePseudoMetric: pseudoMetric);
             }
 
             // The counterpoint pipeline consumes metric CFs only; a template whose

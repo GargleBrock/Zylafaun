@@ -53,15 +53,20 @@ public class GesualdoStyleTests
             [all + "PieceBeginsSlowShare"] = 0.8,
             [all + "SlowMeasuresAtTheEnd"] = 4,
             [all + "OneQuaverShare"] = 1,
-            [all + "TwoQuaversShare"] = 1,
-            [all + "QuaverRunsPerHundredCrotchets"] = 8.6,
+            [all + "TwoQuaversShare"] = 0.3,
+            [all + "QuaverRunsPerHundredCrotchets"] = 10,
             [all + "AnsweredRunShare"] = 0.51,
             [all + "RunAnswersTogetherShare"] = 0.6,
             [all + "BackAndForthBesideRunWeight"] = 0.2,
-            [all + "ChromaticSuccessionsPerHundredCrotchets"] = 7,
-            [all + "RepeatedQuaverShare"] = 0.6,
+            [all + "ChromaticSuccessionsPerHundredCrotchets"] = 16,
+            [all + "RepeatedQuaverShare"] = 0.3,
             [all + "DissonantQuaverShare"] = 0.15,
-            [all + "SemiquaverShare"] = 0.5,
+            [all + "SemiquaverShare"] = 0.3,
+            // The figures with quick notes his voices take from one another (twentieth amendment).
+            [all + "QuickFigurePointsPerHundredCrotchets"] = 10,
+            [all + "QuickFigureTogetherShare"] = 0.6,
+            [all + "QuickFigureAfterRestShare"] = 0.33,
+            [all + "QuickFigureReturnShare"] = 0.5,
             [all + "SeamRestRate"] = 0.6,
             [all + "VoiceCrossingPrice"] = 300,
             [all + "MinorTriadPrice"] = 500,
@@ -87,6 +92,19 @@ public class GesualdoStyleTests
             ["MelodicProfile/TopCeilingRetouchPrice"] = 100,
             ["CadenceProfile/TopVoiceClosesOnItsHighestNoteShare"] = 1,
             ["ImitationProfile/PairedOpeningShare"] = 0.15,
+            // His imitation (nineteenth amendment): how a soggetto is tried, moved and answered.
+            ["ImitationProfile/StatementsMovedToAnotherPitch"] = 1,
+            ["ImitationProfile/StatementsAtOtherIntervalsShare"] = 0.54,
+            ["ImitationProfile/StatementsAfterARestShare"] = 1,
+            ["ImitationProfile/EntryOctaveWeight"] = 218,
+            ["ImitationProfile/EntryFourthWeight"] = 212,
+            ["ImitationProfile/EntryFifthWeight"] = 333,
+            ["ImitationProfile/EntryOtherIntervalWeight"] = 878,
+            ["ImitationProfile/EntryDistanceDrawnForEachAnswer"] = 1,
+            ["ImitationProfile/SoggettoDesignsTried"] = 40,
+            ["ImitationProfile/PointEntersAtBarMiddleShare"] = 0.51,
+            ["ImitationProfile/AnswerFirstNoteChangedShare"] = 0.08,
+            ["ImitationProfile/SoggettoCarriedOnShare"] = 0.4,
             ["RuleWeightSettings/cross-relation"] = 25,
         };
         foreach (var (path, figures) in new[]
@@ -96,6 +114,28 @@ public class GesualdoStyleTests
             ("HighestNoteInMorePhrasesShares", new[] { 15.9, 14, 9.3, 9.3, 6.5, 5.6, 12.1 }),
         })
             for (int i = 0; i < figures.Length; i++) fitted[$"MelodicProfile/{path}/{i + 1}"] = figures[i];
+        // The tables of his imitation; a figure that is the same as Lassus's is no difference.
+        var lassussImitation = new StyleLibrary().ValuesOf(StyleLibrary.Lassus)
+            .Where(v => v.Path.StartsWith("ImitationProfile/", StringComparison.Ordinal)).ToDictionary(v => v.Path, v => Convert.ToDouble(v.Shipped));
+        foreach (var (table, figures) in new[]
+        {
+            ("EntryLagWeights", new[] { 900, 120, 40, 40, 20, 20 }), ("EntryHalfLagWeights", new[] { 900, 20, 20, 10, 10, 10 }),
+            ("VoicesStatingWeights/FourVoices", new[] { 1000, 350, 150 }), ("VoicesStatingWeights/FiveVoices", new[] { 443, 192, 98, 74 }),
+            ("RestBeforeEntryWeights/FourVoices", new[] { 2700, 1566, 952, 768, 614, 396, 393, 272, 159, 94, 119, 126, 71, 98, 34, 51, 30, 33, 27, 43, 0, 18, 0, 28 }),
+            ("RestBeforeEntryWeights/FiveVoices", new[] { 778, 453, 268, 218, 173, 113, 107, 76, 45, 27, 35, 35, 21, 28, 10, 15, 8, 10, 8, 12, 0, 5, 0, 8 }),
+        })
+            for (int i = 0; i < figures.Length; i++)
+                if (lassussImitation[$"ImitationProfile/{table}/{i + 1}"] != figures[i]) fitted[$"ImitationProfile/{table}/{i + 1}"] = figures[i];
+        foreach (var (rhythm, atStart, atMiddle) in new[]
+        {
+            ("SemibreveThreeMinims", 50, 0), ("FourMinims", 5, 114), ("SemibreveTwoMinimsSemibreve", 70, 14), ("TwoSemibrevesTwoMinims", 0, 0),
+            ("FourSemibreves", 8, 0), ("TwoMinimsSemibreveMinim", 55, 5), ("ThreeSemibrevesMinim", 22, 0), ("TwoMinimsTwoSemibreves", 7, 4),
+            ("DottedMinimCrotchetTwoMinims", 1, 14), ("DottedMinimThreeCrotchets", 0, 3), ("MinimDottedMinimCrotchetMinim", 3, 90),
+            ("ThreeMinimsSemibreve", 31, 158), ("MinimSemibreveTwoMinims", 8, 8), ("MinimTwoCrotchetsMinim", 80, 8), ("TwoMinimsTwoCrotchets", 23, 6),
+            ("ThreeMinimsDottedMinim", 1, 17), ("SemibreveMinimSemibreveMinim", 0, 18), ("SemibreveMinimDottedMinimCrotchet", 0, 1),
+        })
+            foreach (var (table, weight) in new[] { ("HeadRhythmWeights/", atStart), ("HeadRhythmWeightsFromBarMiddle/", atMiddle) })
+                if (lassussImitation["ImitationProfile/" + table + rhythm] != weight) fitted["ImitationProfile/" + table + rhythm] = weight;
         // The runs of quick notes (fourth amendment): his shapes, how often each passes from voice to
         // voice, and how soon.
         foreach (var (shape, weight) in QuaverRunShapes.Gesualdos) fitted[all + "QuaverRunShapeWeights/" + shape] = weight;
@@ -116,6 +156,18 @@ public class GesualdoStyleTests
                 if (weight != 1) fitted[all + name + "/" + entry] = weight;
         foreach (var (weight, i) in new double[] { 172, 73, 59, 28, 27, 33 }.Select((w, i) => (w, i))) fitted[all + $"RunAnswerCountWeights/{i + 1}"] = weight;
         foreach (var (weight, i) in new double[] { 11, 33, 4, 9, 3, 4, 2, 3 }.Select((w, i) => (w, i))) fitted[all + $"RunAnswerDelayWeights/{i + 1}"] = weight;
+        foreach (var (table, weights) in new[]
+        {
+            ("QuickFigureStatementCountWeights", new[] { 20, 40, 60, 60, 60, 60, 60.0 }), ("QuickFigureDelayWeights", new[] { 12, 19, 7, 10, 4, 7, 2, 5.0 }),
+            ("QuickFigureNoteCountWeights", new[] { 0.3, 0.5, 1, 4, 12, 25 }),
+        })
+            for (int i = 0; i < weights.Length; i++) fitted[all + $"{table}/{i + 1}"] = weights[i];
+        foreach (var (table, names, weights) in new[]
+        {
+            ("QuickFigureRhythmWeights", QuickFigures.Rhythms, new[] { 36, 30, 32, 6.0 }), ("QuickFigureMelodyWeights", QuickFigures.Melodies, new[] { 13, 11, 17, 30, 45, 20.0 }),
+            ("QuickFigureEntryIntervalWeights", QuickFigures.Intervals, new[] { 18, 31, 29, 22.0 }),
+        })
+            foreach (var (name, weight) in names.Zip(weights)) fitted[all + table + "/" + name] = weight;
         // By mode: Lassus's value of the mode, shifted alike in every mode.
         foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
         {
@@ -421,7 +473,7 @@ public class GesualdoStyleTests
             Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "ChromaticSuccessionsPerHundredCrotchets", 0.0));
             // Every section with quavers, but none written.
             foreach (string value in new[] { "SectionPaceWeights/Slow", "SectionPaceWeights/In crotchets", "PieceBeginsSlowShare", "SemiquaverShare",
-                "OneQuaverShare", "TwoQuaversShare", "RepeatedQuaverShare", "QuaverRunsPerHundredCrotchets" })
+                "OneQuaverShare", "TwoQuaversShare", "RepeatedQuaverShare", "QuaverRunsPerHundredCrotchets", "QuickFigurePointsPerHundredCrotchets" })
                 Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + value, 0.0));
             var halved = Compose(StyleLibrary.Gesualdo);
             Assert.True(halved.Written);
@@ -544,10 +596,72 @@ public class GesualdoStyleTests
         }
     }
 
+    /// <summary>Ruling C204 twentieth amendment: IMITATION ON QUICK FIGURES. A Gesualdo piece in D Dorian (seed 1) holds passages in
+    /// which two voices or more sing one figure with quick notes, and every statement is in the finished piece note for note, at half
+    /// the lengths where its section is halved: no triad is altered in it and no smaller group written over it. With the value at 0 there is
+    /// none, and a Lassus piece has none.</summary>
+    [Fact]
+    public void AGesualdoPieceHasQuickFiguresInImitation_AndNotWhereTheValueIsZero()
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        const string value = "ByLengthPitchTogether/AllModes/QuickFigurePointsPerHundredCrotchets";
+        (bool Written, List<WrittenRun>? Figures, List<List<VoiceEvent>> Voices) Compose(string style)
+        {
+            List<WrittenRun>? figures = null;
+            MultiVoiceComposer.ProbeQuickFigures = f => figures = f;
+            try
+            {
+                var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                    Agent(style, WritingTechnique.ByLengthPitchTogether), 1, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
+                    Commissioner: new GregorianCantusFirmusCommissioner(),
+                    TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
+                var voices = result is { Success: true, Piece: { } piece }
+                    ? piece.Voices.Select(v => v.Events.OrderBy(e => e.StartChronons).ToList()).ToList() : new List<List<VoiceEvent>>();
+                return (result.Success, figures, voices);
+            }
+            finally
+            {
+                MultiVoiceComposer.ProbeQuickFigures = null;
+            }
+        }
+        try
+        {
+            var his = Compose(StyleLibrary.Gesualdo);
+            Assert.True(his.Written);
+            var points = his.Figures!.GroupBy(f => f.Passing).ToList();
+            _output.WriteLine($"{points.Count} points, {his.Figures!.Count} statements");
+            Assert.True(points.Count >= 3);
+            Assert.All(points, p => Assert.True(p.Select(s => s.Voice).Distinct().Count() > 1));
+            foreach (var s in his.Figures!)
+            {
+                // The figure's notes in a voice, one after another: the lengths as sung, and the moves up, down or none.
+                long semiquaver = Crotchet / 4;
+                bool found = his.Voices.Any(line => Enumerable.Range(0, Math.Max(0, line.Count - s.Shape.Lengths.Length)).Any(i =>
+                    Enumerable.Range(0, s.Shape.Lengths.Length).All(k => line[i + k].LengthChronons == s.Shape.Lengths[k] * semiquaver
+                        && line[i + k + 1].StartChronons == line[i + k].StartChronons + line[i + k].LengthChronons
+                        && (k >= s.Shape.Moves.Length || Math.Sign(line[i + k + 1].Pitch - line[i + k].Pitch) == Math.Sign(s.Shape.Moves[k])))));
+                Assert.True(found, $"voice {s.Voice + 1}: {string.Join(" ", s.Shape.Lengths)} / {string.Join(" ", s.Shape.Moves)} is not in the finished piece");
+            }
+            Assert.All(his.Voices.SelectMany(v => v), e => Assert.True(e.LengthChronons >= Crotchet / 4));
+
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, value, 0.0));
+            var without = Compose(StyleLibrary.Gesualdo);
+            Assert.True(without.Written && without.Figures is null or { Count: 0 });
+            var lassus = Compose(StyleLibrary.Lassus);
+            Assert.True(lassus.Written && lassus.Figures is null or { Count: 0 });
+        }
+        finally
+        {
+            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
+            CounterpointPlanSettings.Current = planBefore;
+        }
+    }
+
     /// <summary>Ruling C204 fourth amendment: RUNS OF QUICK NOTES. A Gesualdo piece in D Dorian (seed 1) holds
     /// runs in his shapes, at about the rate of his madrigals; every one is sung in the finished piece
     /// note for note, at half the lengths where its section is halved; some shapes pass to another
-    /// voice. With the value at 0 none is written, and a Lassus piece has none.</summary>
+    /// voice. With the value at 0 none is written, and a Lassus piece has none. Taken alone, without the figures of the
+    /// twentieth amendment, whose runs count among those asked for.</summary>
     [Fact]
     public void AGesualdoPieceHasRunsInHisShapes_SomeAnsweredByAnotherVoice_AndNotWhereTheValueIsZero()
     {
@@ -573,6 +687,7 @@ public class GesualdoStyleTests
         }
         try
         {
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/QuickFigurePointsPerHundredCrotchets", 0.0));
             var gesualdo = Compose(StyleLibrary.Gesualdo);
             Assert.True(gesualdo.Written);
             Assert.NotNull(gesualdo.Runs);
@@ -605,7 +720,9 @@ public class GesualdoStyleTests
 
     /// <summary>Ruling C207 second amendment (his "Could we try reselecting the high points?"): a piece whose search
     /// is stuck has the Soprano's high points still to come chosen again, and is finished with a plan. The
-    /// highest pitches are the same ones, in phrases beside those they were first planned for.</summary>
+    /// highest pitches are the same ones, in phrases beside those they were first planned for. Since C204's
+    /// nineteenth amendment his pieces are seldom stuck (none of 48); without the statements moved to another
+    /// pitch this one is, as before.</summary>
     [Fact]
     public void APieceThatIsStuck_HasItsHighPointsChosenAgain_AndIsFinishedWithThem()
     {
@@ -615,8 +732,9 @@ public class GesualdoStyleTests
         MultiVoiceComposer.ProbeHighPoints = (voices, _) => plans.Add(voices.FirstOrDefault(v => v.HighestByPhrase is not null)?.HighestByPhrase!.ToArray());
         try
         {
+            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ImitationProfile/StatementsMovedToAnotherPitch", false));
             var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
-                Agent(StyleLibrary.Gesualdo, WritingTechnique.ByLengthPitchTogether), 3, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Plagal),
+                Agent(StyleLibrary.Gesualdo, WritingTechnique.ByLengthPitchTogether), 1, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
                 Commissioner: new GregorianCantusFirmusCommissioner(),
                 TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
             foreach (string line in stuck) _output.WriteLine(line);
@@ -636,6 +754,7 @@ public class GesualdoStyleTests
         }
         finally
         {
+            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
             MultiVoiceComposer.ProbeSeedIncrementTrace = null;
             MultiVoiceComposer.ProbeHighPoints = null;
             CounterpointPlanSettings.Current = planBefore;

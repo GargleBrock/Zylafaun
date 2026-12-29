@@ -182,8 +182,6 @@ public class LassusFitProbe
                 if (int.TryParse(Env("LASSUS_FIT_CHOICES"), out int choices)) MultiVoiceComposer.HighPointsChosenAgainAtMost = choices;
                 if (int.TryParse(Env("LASSUS_FIT_ANYTRIES"), out int anyTries)) JointVoiceSearchEngine.TriesBeforeAnyInterval = anyTries;
                 if (double.TryParse(Env("LASSUS_FIT_NEAR"), NumberStyles.Float, CultureInfo.InvariantCulture, out double nearTries)) JointVoiceSearchEngine.NearTries = nearTries;
-                if (double.TryParse(Env("LASSUS_FIT_OTHER"), NumberStyles.Float, CultureInfo.InvariantCulture, out double otherInterval)) JointVoiceSearchEngine.OtherIntervalCost = otherInterval;
-                if (double.TryParse(Env("LASSUS_FIT_OTHERSHARE"), NumberStyles.Float, CultureInfo.InvariantCulture, out double otherShare)) JointVoiceSearchEngine.OtherIntervalShare = otherShare;
                 string turnsTold = "", quaversTold = "", halvedTold = ""; var turnGivenUp = new List<string>();
                 JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = why => turnGivenUp.Add(why);
                 MultiVoiceComposer.ProbeQuavers = q => quaversTold = $" | quavers in {q.QuickSections} of {q.Sections} sections: {q.One} single, {q.Two} of two, {q.Four} of four, {q.Repeated} repeated";

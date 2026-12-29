@@ -206,7 +206,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
         CounterpointPlanSettingsDto? PlanSettings = null,
         // D583 third amendment (2026-12-15): the seed of the last finished
         // audit made before the save; absent where there was none.
-        long? Seed = null)
+        long? Seed = null,
+        // Rulings C218 and D605 (2026-12-29): the agent's own drone and organum, and
+        // whether it is Audax; absent where it has neither.
+        DroneAndOrganumSettings? DroneAndOrganum = null,
+        bool? Audax = null)
     {
         /// <summary>Runtime definition → storage row (rule weights ordered by key,
         /// textures via <see cref="TextureUnitEntryDto.FromEntry"/>, so the written
@@ -220,7 +224,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
             a.BaseIdiomName, a.StyleLabel, a.StyleYear,
             a.UsesStylePresets, a.RealizationManner,
             a.PlanSettings is null ? null : CounterpointPlanSettingsDto.FromValues(a.PlanSettings),
-            a.Seed);
+            a.Seed,
+            a.DroneAndOrganum,
+            a.Audax ? true : null);
 
         /// <summary>Storage row → runtime definition.</summary>
         public CounterpointStyleAgentDefinition ToDefinition() => new(
@@ -230,7 +236,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
             BaseIdiomName, StyleLabel, StyleYear,
             UsesStylePresets, RealizationManner,
             PlanSettings?.ToValues(),
-            Seed);
+            Seed,
+            DroneAndOrganum,
+            Audax == true);
     }
 
     /// <summary>

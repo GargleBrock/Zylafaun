@@ -420,7 +420,10 @@ namespace Zylafaun.Services.Composing
             IReadOnlyList<VoiceStaff>? VoiceStaves = null,
             // C172: the choice at every phrase the melody opens in long even notes, as asked
             // or as it stood from before; null where the technique asks none.
-            IReadOnlyList<ChordalBlockOpeningChoice>? BlockOpeningAnswers = null);
+            IReadOnlyList<ChordalBlockOpeningChoice>? BlockOpeningAnswers = null,
+            // D592 third amendment: a style's mode in the way of the sections' is why nothing can be
+            // written, and the composer can let the sections give it. Null for any other reason.
+            Editing.StyleModeCollision? StyleModeCollision = null);
 
         /// <summary>
         /// The first third of <see cref="Apply"/>: read the mode, the melody and the standing
@@ -479,11 +482,11 @@ namespace Zylafaun.Services.Composing
             // is written here; the searches that follow, on other threads, do not touch the store.
             var attributes = CompositionAttributePass.PublishFrom(score) ?? new Models.Attributes.SharedAttributeStore();
             board?.BeginAttributePass(attributes);
-            var mode = CounterpointModeReader.Read(attributes, span, out string modeWhy,
+            var mode = CounterpointModeReader.Read(attributes, span, out string modeWhy, out var styleModeCollision,
                 voiceStaves?.Select(v => v.Channel).ToList());
             CompositionAttributePass.Report(attributes);
             if (mode is null)
-                return new Preparation(null, modeWhy);
+                return new Preparation(null, modeWhy, StyleModeCollision: styleModeCollision);
 
             // The melody and the standing material, both relative to the span's start.
             var surface = score.GetSurfaceChannelsByScoreOrder().Select(c => c.ChannelIndex)

@@ -292,7 +292,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // the Studio's Seed box. It is a starting value only: a run takes its
         // seed from its request, never from here. Null = no audit had been
         // finished when the agent was saved.
-        long? Seed = null)
+        long? Seed = null,
+        // Ruling C218 (2026-12-29): what an agent in the style Early organum or
+        // Drone asks for in the place of its style's values. Null = the
+        // style's values and the agent's texture; other styles do not read it.
+        DroneAndOrganumSettings? DroneAndOrganum = null,
+        // Ruling D605 (2026-12-29), AUDAX: this agent may use musical features
+        // outside its style. Read so far in Early organum only, where it
+        // permits intervals the style does not have.
+        bool Audax = false)
     {
         /// <summary>
         /// D583 seventh amendment (2026-12-25, his "Stored values should be used"): on the agent
@@ -382,7 +390,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// </summary>
         public OrganumProfile? OrganumInForce =>
             RealizationMannerPolicy.ParseManner(RealizationManner) == Counterpoint.RealizationManner.Fux
-                ? null : PresetOfTheNamedStyle?.OrganumProfile;
+                ? null
+                : PresetOfTheNamedStyle?.OrganumProfile is { } profile && DroneAndOrganum is { } asked
+                    ? profile with { Alternation = asked.Alternation }
+                    : PresetOfTheNamedStyle?.OrganumProfile;
+
+        /// <summary>Ruling C218: the interval of each added voice of early organum, where the agent names
+        /// them; null where the style's interval and the agent's texture say what is sung.</summary>
+        public IReadOnlyList<ParallelInterval>? ParallelIntervalsInForce =>
+            OrganumInForce is null ? null : DroneAndOrganum?.Intervals;
 
         /// <summary>
         /// Ruling C211 (2026-12-28): how the drone is sung, where this agent's style is the chant
@@ -390,7 +406,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// alone, as <see cref="OrganumInForce"/> is and for the same reason. The realization manner
         /// is not asked: there is no voice to compose in it.
         /// </summary>
-        public DroneProfile? DroneInForce => PresetOfTheNamedStyle?.DroneProfile;
+        public DroneProfile? DroneInForce =>
+            PresetOfTheNamedStyle?.DroneProfile is { } profile && DroneAndOrganum is { } asked
+                ? profile with { Sounding = asked.Sounding }
+                : PresetOfTheNamedStyle?.DroneProfile;
+
+        /// <summary>Rulings C216 and C218: where in the chant the added voices of early organum, or the
+        /// style's drone, are heard.</summary>
+        public ChoirAlternation AlternationInForce =>
+            OrganumInForce?.Alternation ?? (DroneInForce is null ? null : DroneAndOrganum?.Alternation) ?? ChoirAlternation.Throughout;
 
         /// <summary>
         /// Where the piece's drone sounds; null where it has none. The texture's own drone; in the

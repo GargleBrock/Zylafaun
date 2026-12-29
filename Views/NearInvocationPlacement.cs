@@ -46,23 +46,28 @@ namespace Zylafaun.Views
         /// cannot be read (it happens on a secure desktop), the window is left with
         /// whatever startup placement it already had — the caller's fallback stands.
         /// </summary>
-        internal static void Apply(Window window)
+        /// <param name="clearOfTaskbar">True keeps the window off the strip beside the taskbar
+        /// when it is asked for from there (<see cref="ClearOfTaskbar"/>).</param>
+        internal static void Apply(Window window, bool clearOfTaskbar = false)
         {
             if (!GetCursorPos(out POINT pt))
                 return;
+
+            // Read now, while the taskbar's preview still stands under the pointer.
+            int? previewTop = clearOfTaskbar ? TopOfOtherProgramsWindowAt(pt) : null;
 
             window.WindowStartupLocation = WindowStartupLocation.Manual;
             RoutedEventHandler? onLoaded = null;
             onLoaded = (_, _) =>
             {
                 window.Loaded -= onLoaded;
-                try { PlaceNear(window, pt); }
+                try { PlaceNear(window, pt, clearOfTaskbar, previewTop); }
                 catch { /* placement is a convenience; never let it break the show */ }
             };
             window.Loaded += onLoaded;
         }
 
-        private static void PlaceNear(Window window, POINT physicalCursor)
+        private static void PlaceNear(Window window, POINT physicalCursor, bool clearOfTaskbar, int? previewTop)
         {
             // Physical pixels → DIPs, by the shown window's own transform.
             double scaleX = 1.0, scaleY = 1.0;
@@ -79,6 +84,13 @@ namespace Zylafaun.Views
             double cursorY = physicalCursor.Y / scaleY;
 
             Rect area = MonitorWorkArea.ForPhysicalPoint(physicalCursor, window);
+            if (clearOfTaskbar)
+            {
+                area = ClearOfTaskbar(cursorX, cursorY, area,
+                    MonitorWorkArea.WholeScreenForPhysicalPoint(physicalCursor, window), previewTop / scaleY);
+                Diagnostics.StartupLogger.Log($"Exit box asked for with the pointer at {physicalCursor.X},{physicalCursor.Y}; "
+                    + $"upper edge of another program's window under it: {previewTop?.ToString() ?? "none"}");
+            }
 
             double w = window.ActualWidth > 0 ? window.ActualWidth : window.Width;
             double h = window.ActualHeight > 0 ? window.ActualHeight : window.Height;
@@ -113,6 +125,93 @@ namespace Zylafaun.Views
 
             return (left, top);
         }
+
+        /// <summary>The share of the screen beside the taskbar where Windows stands its own
+        /// lists and window previews: they open against the taskbar and end inside it.</summary>
+        internal const double TaskbarListShare = 1.0 / 3.0;
+
+        /// <summary>The space left between a taskbar preview and the box above it, in DIPs.</summary>
+        internal const double GapAbovePreview = 8.0;
+
+        /// <summary>How far above the cursor the box ends when no preview's upper edge was
+        /// found, in DIPs: more than the height of the row that holds a preview's X.</summary>
+        internal const double GapAboveCursor = 48.0;
+
+        /// <summary>The farthest above the cursor a preview's upper edge is looked for, in
+        /// DIPs. The X stands at the preview's top. An edge farther off belongs to the
+        /// right-click list, which is gone before the box comes.</summary>
+        internal const double PreviewEdgeReach = 96.0;
+
+        /// <summary>
+        /// D606: the part of <paramref name="area"/> a window may stand in when it was asked for
+        /// from the taskbar. Windows draws the taskbar's right-click list and its window previews
+        /// in layers above every program's windows, topmost ones too, so nothing of ours can be
+        /// put in front of them; and a preview stays for as long as the pointer rests on it.
+        ///
+        /// Taskbar at the bottom, the cursor above it in the strip where previews stand: the area
+        /// ends just above the preview (<paramref name="previewTop"/>), or a little above the
+        /// cursor where no preview's edge was found (D606 first amendment). The cursor on the
+        /// taskbar itself, or a taskbar on another edge: the whole strip, a third of the area, is
+        /// taken off. The cursor anywhere else: the area as it is. The taskbar's edge is the one
+        /// where <paramref name="area"/> falls short of <paramref name="screen"/>; where none does
+        /// (a taskbar that hides itself), the bottom.
+        /// </summary>
+        internal static Rect ClearOfTaskbar(double cursorX, double cursorY, Rect area, Rect screen, double? previewTop)
+        {
+            if (area.IsEmpty || area.Width <= 0 || area.Height <= 0) return area;
+            double across = area.Width * TaskbarListShare, down = area.Height * TaskbarListShare;
+
+            if (!screen.IsEmpty && area.Bottom >= screen.Bottom)
+            {
+                if (area.Top > screen.Top)
+                    return cursorY >= area.Top + down ? area
+                        : new Rect(area.Left, area.Top + down, area.Width, area.Height - down);
+                if (area.Left > screen.Left)
+                    return cursorX >= area.Left + across ? area
+                        : new Rect(area.Left + across, area.Top, area.Width - across, area.Height);
+                if (area.Right < screen.Right)
+                    return cursorX <= area.Right - across ? area
+                        : new Rect(area.Left, area.Top, area.Width - across, area.Height);
+            }
+            if (cursorY <= area.Bottom - down) return area;
+
+            double end = cursorY >= area.Bottom ? area.Bottom - down
+                : previewTop is double top && top <= cursorY && cursorY - top <= PreviewEdgeReach ? top - GapAbovePreview
+                : cursorY - GapAboveCursor;
+            return new Rect(area.Left, area.Top, area.Width, Math.Max(0, end - area.Top));
+        }
+
+        /// <summary>The upper edge, in physical pixels, of the window under <paramref name="at"/>
+        /// when it belongs to another program (the taskbar's preview, for one); null when it is
+        /// ours or its edge is not within 400 pixels. The edge is looked for point by point, since
+        /// the window that holds the previews is as large as the screen and is clear, to the eye
+        /// and to the mouse, everywhere but at the preview.</summary>
+        private static int? TopOfOtherProgramsWindowAt(POINT at)
+        {
+            try
+            {
+                IntPtr under = GetAncestor(WindowFromPoint(at), GA_ROOT);
+                if (under == IntPtr.Zero) return null;
+                GetWindowThreadProcessId(under, out uint owner);
+                if (owner == (uint)Environment.ProcessId) return null;
+                for (int up = 1; up <= 400; up++)
+                    if (GetAncestor(WindowFromPoint(new POINT { X = at.X, Y = at.Y - up }), GA_ROOT) != under)
+                        return at.Y - up + 1;
+                return null;
+            }
+            catch { return null; }
+        }
+
+        private const uint GA_ROOT = 2;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr WindowFromPoint(POINT point);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
 
         /// <summary>The cursor's position in physical pixels; false when it cannot be
         /// read (a secure desktop).</summary>

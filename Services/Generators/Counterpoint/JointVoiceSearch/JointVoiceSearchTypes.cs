@@ -325,7 +325,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         bool OuterVoicesFoundTogether = false,
         // Ruling C203: the voices generated first keep clear of every note of a soggetto another
         // voice is to state (ImitationProfile.SoggettoNotesKeptClear). False = as before.
-        bool SoggettoNotesKeptClear = false);
+        bool SoggettoNotesKeptClear = false,
+        // C204 nineteenth amendment: the share of the statements that may begin at another interval than
+        // a fourth, a fifth or an octave from the statement before (ImitationProfile.StatementsAtOtherIntervalsShare).
+        double StatementsAtOtherIntervalsShare = 0.15);
 
     /// <summary>Ruling C123: one free voice's music as it stood at a dead end —
     /// its notes (the partial emission's, what the user saw) and the rhythm

@@ -22,7 +22,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
         /// The chant and the added voices with the records of their cadences: on the note each
         /// voice strikes with the chant's last note before a breath, and on its note before that one.
         /// The cadence is an occursus where an added voice meets the chant there on its own note,
-        /// otherwise a clausula of the chant. The drone has no part in it.
+        /// otherwise a clausula of the chant. The drone has no part in it, nor has a voice that sings
+        /// in unison with the chant throughout: it never left it, so it does not come to meet it.
         /// </summary>
         /// <param name="final">The mode's final.</param>
         public static (List<VoiceEvent> Chant, List<ComposedVoice> Voices) Write(
@@ -33,6 +34,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
             // The chant first, then the added voices; the drone's place is empty.
             var lines = new List<List<VoiceEvent>> { chant.OrderBy(n => n.StartChronons).ToList() };
             lines.AddRange(voices.Select(v => v.Name == "Drone" ? new List<VoiceEvent>() : v.Events.ToList()));
+
+            var chantPitches = lines[0].ToDictionary(n => n.StartChronons, n => n.Pitch);
+            var leavesTheChant = lines.Select(line => line.Any(n => chantPitches.TryGetValue(n.StartChronons, out int pitch) && pitch != n.Pitch)).ToList();
 
             int number = 0, next = 0;
             foreach (var part in EarlyOrganumWriter.Parts(lines[0]).ToList())
@@ -50,7 +54,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
                 bool Led(int v) => at[v] > 0 && lines[v][at[v] - 1].StartChronons >= part[0].StartChronons;
                 int? Step(int v) => at[v] >= 0 && Led(v) && Mod12(lines[v][at[v]].Pitch - last.Pitch) == 0
                     ? lines[v][at[v]].Pitch - lines[v][at[v] - 1].Pitch : null;
-                bool meets = Enumerable.Range(1, voices.Count).Any(v => at[v] >= 0 && lines[v][at[v]].Pitch == last.Pitch);
+                bool meets = Enumerable.Range(1, voices.Count).Any(v => leavesTheChant[v] && at[v] >= 0 && lines[v][at[v]].Pitch == last.Pitch);
                 bool rises = Enumerable.Range(0, lines.Count).Any(v => Step(v) is 1 or 2);
 
                 for (int v = 0; v < lines.Count; v++)

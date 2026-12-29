@@ -174,7 +174,7 @@ namespace Zylafaun.Services.Editing
 
         /// <summary>Records one step, the undo run backwards; a composition is marked as changed by
         /// the edit, by its undo and by its redo. Nothing is recorded when nothing changed.</summary>
-        private static void Record(string description, object document, Composition? composition,
+        internal static void Record(string description, object document, Composition? composition,
             List<Action> undo, List<Action> redo, Action? afterUndoRedo)
         {
             if (undo.Count == 0) return;

@@ -122,15 +122,16 @@ public static class QuaverRunWriting
 {
     /// <summary>The voices with the runs written, and the runs. <paramref name="alsoSounding"/>:
     /// the lines that sound with them and are not changed. <paramref name="soundingCrotchets"/>:
-    /// the length of the piece as it will sound.</summary>
+    /// the length of the piece as it will sound. <paramref name="figures"/>: the statements of the quick figures
+    /// (<see cref="QuickFigureWriting"/>), which stay as they are; the runs in them count, as answered ones.</summary>
     public static (List<IReadOnlyList<VoiceEvent>> Voices, List<WrittenRun> Runs) Write(
         IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
         IReadOnlyCollection<int> modePitchClasses, QuaverRunShares shares, long seed,
-        IReadOnlyList<QuickStretch> stretches, double soundingCrotchets)
+        IReadOnlyList<QuickStretch> stretches, double soundingCrotchets, IReadOnlyList<WrittenRun>? figures = null)
     {
         var runs = new List<WrittenRun>();
         if (!shares.Any || modePitchClasses.Count == 0 || stretches.Count == 0) return (voices.ToList(), runs);
-        var writer = new Writer(voices, alsoSounding, modePitchClasses, shares, seed, runs, stretches);
+        var writer = new Writer(voices, alsoSounding, modePitchClasses, shares, seed, runs, stretches, figures ?? Array.Empty<WrittenRun>());
         foreach (var stretch in stretches) writer.JoinRepeatedNotes(stretch);
         double wanted = shares.Per100Crotchets * soundingCrotchets / 100;
         var shapes = shares.Shapes.Where(s => s.Value > 0).Select(s => (Shape: RunShape.Read(s.Key), Weight: s.Value)).ToList();
@@ -138,7 +139,7 @@ public static class QuaverRunWriting
         // Every stretch is gone through in turn, the order drawn, until the piece has the runs
         // it is to have or no stretch takes another. The runs the piece was composed with count.
         var order = Enumerable.Range(0, stretches.Count).OrderBy(_ => writer.Draw()).ToList();
-        int passing = 0;
+        int passing = 0, inFigures = stretches.Sum(s => writer.RunsInFigures(s));
         for (int round = 0; round < 6; round++)
         {
             bool any = false;
@@ -147,7 +148,7 @@ public static class QuaverRunWriting
             {
                 int composed = stretches.Sum(s => writer.ComposedRuns(s, runs));
                 if (runs.Count + composed >= wanted) return (writer.Lines, runs);
-                int inPassings = runs.GroupBy(r => r.Passing).Where(g => g.Count() > 1).Sum(g => g.Count());
+                int inPassings = inFigures + runs.GroupBy(r => r.Passing).Where(g => g.Count() > 1).Sum(g => g.Count());
                 bool answered = inPassings <= shares.AnsweredShare * (runs.Count + composed);
                 // A stretch keeps to the shapes it has: his longer shapes are one madrigal's own
                 // motif. Then the others, drawn by their weights.
@@ -165,11 +166,34 @@ public static class QuaverRunWriting
     }
 
     /// <summary>The parts of the piece in which runs are written: the halved ones, where a composed crotchet
-    /// will sound as a quaver, and the quick sections at the composed values.</summary>
-    public static List<QuickStretch> Stretches(IReadOnlyList<(long Start, long End)> halved, IReadOnlyList<(long Start, long End)> quick, long semibreve)
+    /// will sound as a quaver, and the quick sections at the composed values.
+    /// <paramref name="otherwise"/>: every part whose notes will sound at other lengths, a halved one, quick or not, or a full stop; the
+    /// quick sections are given without the time they share with one.</summary>
+    public static List<QuickStretch> Stretches(IReadOnlyList<(long Start, long End)> halved, IReadOnlyList<(long Start, long End)> quick, long semibreve,
+        IReadOnlyList<(long Start, long End)>? otherwise = null)
         => halved.Select(h => new QuickStretch(h.Start, h.End, semibreve / 4))
-            .Concat(quick.Select(q => new QuickStretch(q.Start, q.End, semibreve / 8)))
+            .Concat(quick.SelectMany(q => Without(q, otherwise)).Select(q => new QuickStretch(q.Start, q.End, semibreve / 8)))
             .OrderBy(s => s.Start).ToList();
+
+    private static List<(long Start, long End)> Without((long Start, long End) part, IReadOnlyList<(long Start, long End)>? others)
+    {
+        var left = new List<(long Start, long End)> { part };
+        foreach (var o in others ?? Array.Empty<(long Start, long End)>())
+            left = left.SelectMany(p => new[] { (p.Start, End: Math.Min(p.End, o.Start)), (Start: Math.Max(p.Start, o.End), p.End) }).Where(p => p.Start < p.End).ToList();
+        return left;
+    }
+
+    /// <summary>The same with those that follow one another at once, at one pace, as one.</summary>
+    internal static List<QuickStretch> Joined(IReadOnlyList<QuickStretch> stretches)
+    {
+        var joined = new List<QuickStretch>();
+        foreach (var s in stretches)
+        {
+            if (joined.Count > 0 && joined[^1].End == s.Start && joined[^1].Quaver == s.Quaver) joined[^1] = joined[^1] with { End = s.End };
+            else joined.Add(s);
+        }
+        return joined;
+    }
 
     private const int ShapesTried = 24, FirstStatementsTried = 6, AnswerableShapesCompared = 5;
 
@@ -183,6 +207,7 @@ public static class QuaverRunWriting
         private readonly IReadOnlyList<IReadOnlyList<VoiceEvent>> _composed, _also;
         private readonly QuaverRunShares _shares;
         private readonly List<WrittenRun> _runs;
+        private readonly IReadOnlyList<WrittenRun> _figures;
         private readonly HashSet<int> _mode;
         private readonly HashSet<int>[] _scales;
         private readonly (int Low, int High)[] _ranges;
@@ -191,8 +216,9 @@ public static class QuaverRunWriting
         private ulong _state;
 
         public Writer(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> also,
-            IReadOnlyCollection<int> mode, QuaverRunShares shares, long seed, List<WrittenRun> runs, IReadOnlyList<QuickStretch> stretches)
+            IReadOnlyCollection<int> mode, QuaverRunShares shares, long seed, List<WrittenRun> runs, IReadOnlyList<QuickStretch> stretches, IReadOnlyList<WrittenRun> figures)
         {
+            _figures = figures;
             _halved = stretches.Where(s => s.Quaver > TrueQuaver).ToList();
             _runs = runs;
             Lines = voices.ToList(); _composed = voices; _also = also; _shares = shares;
@@ -230,7 +256,7 @@ public static class QuaverRunWriting
             for (int v = 0; v < Lines.Count; v++)
             {
                 var line = Lines[v];
-                bool Quick(int k) => k >= 0 && k < line.Count && line[k].LengthChronons < crotchet && line[k].StartChronons >= s.Start && End(line[k]) <= s.End;
+                bool Quick(int k) => k >= 0 && k < line.Count && !InAFigure(v, line[k].StartChronons) && line[k].LengthChronons < crotchet && line[k].StartChronons >= s.Start && End(line[k]) <= s.End;
                 bool Joined(int k) => Quick(k) && Quick(k + 1) && End(line[k]) == line[k + 1].StartChronons;
                 var made = new List<VoiceEvent>(line.Count);
                 for (int i = 0; i < line.Count; i++)
@@ -248,14 +274,19 @@ public static class QuaverRunWriting
             }
         }
 
+        private bool InAFigure(int voice, long at) => _figures.Any(f => f.Voice == voice && at >= f.Start && at < f.End);
+
+        /// <summary>The runs of a stretch that stand in the statements of a quick figure.</summary>
+        public int RunsInFigures(QuickStretch s) => _figures.Count == 0 ? 0 : ComposedRuns(s, new()) - ComposedRuns(s, new(), notInFigures: true);
+
         /// <summary>The runs a stretch holds that were not written here.</summary>
-        public int ComposedRuns(QuickStretch s, List<WrittenRun> written)
+        public int ComposedRuns(QuickStretch s, List<WrittenRun> written, bool notInFigures = false)
         {
             int count = 0;
             for (int v = 0; v < Lines.Count; v++)
             {
                 int length = 0; long end = -1, from = 0;
-                void Close() { if (length >= 3 && !written.Any(r => r.Voice == v && r.Start == from)) count++; length = 0; }
+                void Close() { if (length >= 3 && !written.Any(r => r.Voice == v && r.Start == from) && !(notInFigures && InAFigure(v, from))) count++; length = 0; }
                 foreach (var e in Lines[v])
                 {
                     if (e.StartChronons < s.Start || e.StartChronons >= s.End) continue;
@@ -420,7 +451,7 @@ public static class QuaverRunWriting
             bool struckAnew = next.StartChronons < end;
             if (End(next) - end < crotchet) return;
             if (struckAnew ? !Free(next, quaver) : !ReachedFreely(next)) return;
-            if (_runs.Any(r => r.Voice == v && r.Start < end && start < r.End)) return;   // no run takes the place of another
+            if (_runs.Any(r => r.Voice == v && r.Start < end && start < r.End) || _figures.Any(r => r.Voice == v && r.Start < end && start < r.End)) return;   // no run takes the place of another
 
             // The composed notes it takes the place of, back to the note before it.
             int j = struckAnew ? i : i - 1;

@@ -7,6 +7,7 @@ using Zylafaun.Models.Resources.Melodies;
 using Zylafaun.Models.Resources.Pitch;
 using Zylafaun.Services;
 using Zylafaun.Services.Composing;
+using Zylafaun.Services.Editing;
 using Zylafaun.Services.Generators.Counterpoint;
 using Zylafaun.Services.Generators.GregorianChant;
 using Zylafaun.Services.Infrastructure.StochasticChant.Core;
@@ -81,6 +82,10 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
     /// <summary>Raised after Apply to Span has written voices into a composition, so the
     /// host shows the new channels.</summary>
     public event EventHandler<Composition>? ScoreWrittenOverSpan;
+
+    /// <summary>D592 third amendment: a style's Mode attribute in this composition was changed at the
+    /// Apply box, or the change was undone or done again; no note was.</summary>
+    public event EventHandler<Composition>? StylesModeChanged;
 
     /// <summary>
     /// Raised when Compose produces a piece, carrying the playable composition and
@@ -2093,9 +2098,10 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             });
 
         var board = Blackboard ?? new InMemoryBlackboard();
-        var prepared = CounterpointAgentApplication.Prepare(
+        var prepared = PrepareOverAStylesMode(score!, () => CounterpointAgentApplication.Prepare(
             score!, span!.Value, agent, seed, melodyChannel, soggettoAsset, timeGovernor, captureAnnotations,
-            voiceStaves, blockOpeningsAnswered, board);
+            voiceStaves, blockOpeningsAnswered, board));
+        if (prepared is null) return null;
         if (prepared.Request is null)
         {
             Zylafaun.Views.Dialogs.MessageBoxLite.Show(
@@ -2262,6 +2268,38 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             _auditInFlight = false;
             AuditButton.IsEnabled = true;
         }
+    }
+
+    /// <summary>
+    /// The box shown when a style's mode stands in the way of the sections' (D592 third amendment,
+    /// his "yes, add that button", 2026-12-29): true for "Let the sections give the mode", false for
+    /// Cancel and for any other way of closing the box. Tests put their own answer here.
+    /// </summary>
+    internal static Func<StyleModeCollision, Window?, bool> AskAboutAStylesMode { get; set; } = (collision, owner)
+        => Zylafaun.Views.Dialogs.MessageBoxLite.ShowChoices(collision.Question, "Counterpoint Agent Studio", owner,
+            new[] { StyleModeCollision.LetTheSectionsText }) == 0;
+
+    /// <summary>
+    /// What <paramref name="prepare"/> gives; where a style's mode is why nothing can be written, the
+    /// composer is asked, and once they let the sections give the mode it is prepared again. Null
+    /// when they cancel: nothing is changed.
+    /// </summary>
+    internal CounterpointAgentApplication.Preparation? PrepareOverAStylesMode(
+        Composition score, Func<CounterpointAgentApplication.Preparation> prepare)
+    {
+        var prepared = prepare();
+        if (prepared.StyleModeCollision is not { } collision) return prepared;
+        if (!AskAboutAStylesMode(collision, this))
+        {
+            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                $"Apply to Span: {collision.Says} Cancelled; nothing written.");
+            return null;
+        }
+        collision.LetTheSectionsGiveTheMode(score, () => StylesModeChanged?.Invoke(this, score));
+        TraceLogger.LogInspectorEvent("CounterpointAgents",
+            $"Apply to Span: the sections give the mode; {string.Join(" and ", collision.Modes)} of the style stands where they give none.");
+        StylesModeChanged?.Invoke(this, score);
+        return prepare();
     }
 
     /// <summary>

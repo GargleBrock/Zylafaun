@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace Zylafaun.Services.Generators.Counterpoint
 {
@@ -23,6 +24,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
     // ─────────────────────────────────────────────────────────────────────────
 
     /// <summary>How the drone is sung while it sounds.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<DroneSounding>))]
     public enum DroneSounding
     {
         /// <summary>One long note.</summary>
@@ -75,6 +77,25 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 }
             }
             return sung;
+        }
+
+        /// <summary>The drone kept to the passages of the chant it is heard with (ruling C218): one long
+        /// note under each, from its first note to the end of its last.</summary>
+        /// <param name="held">The drone as long notes, in the order of time.</param>
+        /// <param name="chant">The whole chant, in the order of time.</param>
+        /// <param name="passages">The starts of the chant's notes in the passages.</param>
+        public static IReadOnlyList<VoiceEvent> InPassages(
+            IReadOnlyList<VoiceEvent> held, IReadOnlyList<VoiceEvent> chant, IReadOnlySet<long> passages)
+        {
+            if (held is null) throw new ArgumentNullException(nameof(held));
+            if (passages is null) throw new ArgumentNullException(nameof(passages));
+            return EarlyOrganumWriter.Sung(chant, passages).SelectMany(passage => held.Select(drone =>
+                {
+                    long from = Math.Max(drone.StartChronons, passage[0].StartChronons);
+                    long to = Math.Min(drone.StartChronons + drone.LengthChronons, passage[^1].StartChronons + passage[^1].LengthChronons);
+                    return drone with { StartChronons = from, LengthChronons = to - from };
+                }))
+                .Where(note => note.LengthChronons > 0).ToList();
         }
 
         /// <summary>The chant's stretches between two breaths, each as one note as long as its

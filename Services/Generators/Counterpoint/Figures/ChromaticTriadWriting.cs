@@ -124,12 +124,12 @@ public static class ChromaticTriadWriting
     public static (List<IReadOnlyList<VoiceEvent>> Voices, List<AlteredTriad> Altered) Write(
         IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
         IReadOnlyCollection<int> modePitchClasses, ChromaticShares shares, long seed, long semibreve,
-        IReadOnlyList<SoundingPart>? sounding = null)
+        IReadOnlyList<SoundingPart>? sounding = null, IReadOnlyList<WrittenRun>? figures = null)
     {
         var altered = new List<AlteredTriad>();
         int tonic = CollectionTonic(modePitchClasses);
         if (!shares.Any || tonic < 0) return (voices.ToList(), altered);
-        var writer = new Writer(voices, alsoSounding, tonic, seed, semibreve, sounding ?? Array.Empty<SoundingPart>());
+        var writer = new Writer(voices, alsoSounding, tonic, seed, semibreve, sounding ?? Array.Empty<SoundingPart>()) { Figures = figures ?? Array.Empty<WrittenRun>() };
         writer.Plan(shares);
         while (altered.Count < MostAltered && writer.AlterOne() is { } one) altered.Add(one);
         return (altered.Count == 0 ? voices.ToList() : writer.Lines(), altered);
@@ -188,6 +188,8 @@ public static class ChromaticTriadWriting
     {
         private readonly List<Note>[] _lines;
         private readonly int _own, _tonic;
+        /// <summary>The statements of the quick figures (<see cref="QuickFigureWriting"/>), whose notes stay as they are.</summary>
+        public IReadOnlyList<WrittenRun> Figures { get; init; } = Array.Empty<WrittenRun>();
         private readonly (int Low, int High)[] _ranges;
         private readonly long _semibreve;
         private readonly IReadOnlyList<SoundingPart> _sounding;
@@ -708,7 +710,7 @@ public static class ChromaticTriadWriting
                 if (by == 0) { made?.Add(note); continue; }
                 int letter = note.Letter + (letters?[note.Letter % 7] ?? 0);
                 // The degree is altered in every voice that sings it: its two forms never sound at once.
-                if (v >= _own || !Alterable(note, here) || note.Pitch + by < _ranges[v].Low - (letters is null ? 0 : 1) || note.Pitch + by > _ranges[v].High) return false;
+                if (v >= _own || !Alterable(note, here) || Figures.Any(f => f.Voice == v && f.Start < note.End && note.Start <= f.End) || note.Pitch + by < _ranges[v].Low - (letters is null ? 0 : 1) || note.Pitch + by > _ranges[v].High) return false;
                 long from = Math.Max(note.Start, start), to = Math.Min(note.End, end);
                 // A note is divided into parts of a crotchet or longer; an altered note that is not divided is a quaver or longer.
                 bool divided = from > note.Start || note.End > to;

@@ -64,6 +64,7 @@ namespace Zylafaun.Services.Composing
         private readonly IReadOnlyList<Generators.Counterpoint.JointVoiceSearch.FixedVoiceSpec>? _standingMaterial;
         private readonly ulong? _spanChronons;
         private readonly bool _followsOtherMusic;
+        private readonly IReadOnlyList<bool>? _notesWithAddedVoices;
 
         /// <param name="countsOverride">The COMPOSITION SYSTEM's free-voice count
         /// authority (ISS-089): when set, it overrides the texture unit's user-set
@@ -100,9 +101,13 @@ namespace Zylafaun.Services.Composing
             IReadOnlyList<Generators.Counterpoint.JointVoiceSearch.FixedVoiceSpec>? standingMaterial = null,
             ulong? spanChronons = null,
             // Ruling C190: the span follows other music, so the style's opening rules are off.
-            bool followsOtherMusic = false)
+            bool followsOtherMusic = false,
+            // Rulings C216 and C218: for each note of the chant, whether the added voices are
+            // heard with it (ChoirPassages). Null = with all.
+            IReadOnlyList<bool>? notesWithAddedVoices = null)
             : base(id, dimension, treeId)
         {
+            _notesWithAddedVoices = notesWithAddedVoices;
             _melodyPhrases = melodyPhrases;
             _standingMaterial = standingMaterial;
             _spanChronons = spanChronons;
@@ -136,6 +141,9 @@ namespace Zylafaun.Services.Composing
             if (agent is null) throw new ArgumentNullException(nameof(agent));
             // Ruling C211: the style Drone is the chant and its drone, whatever is asked for.
             if (agent.DroneInForce is not null) return (0, 1);
+            // Ruling C218: where the added voices of early organum have intervals of their own, one each.
+            if (agent.ParallelIntervalsInForce is { } intervals)
+                return (ParallelIntervals.OnSide(intervals, above: true).Count, ParallelIntervals.OnSide(intervals, above: false).Count);
             var unit = agent.TextureSection.FirstOrDefault();
             var stylePreset = agent.PresetOfTheNamedStyle;
             var nature = unit is null ? null : TextureNatures.ByTextureKey(unit.TextureKey);
@@ -301,7 +309,10 @@ namespace Zylafaun.Services.Composing
                     // C210: early organum's rule for its added voices.
                     organumProfile: _agent.OrganumInForce,
                     // C211: how the drone is sung in the style Drone.
-                    droneProfile: _agent.DroneInForce);
+                    droneProfile: _agent.DroneInForce,
+                    // C216 and C218: where the added voices are heard, and at what intervals.
+                    notesWithAddedVoices: _notesWithAddedVoices,
+                    parallelIntervals: _agent.ParallelIntervalsInForce);
             }
             catch (Generators.Counterpoint.JointVoiceSearch.CounterpointDeadEndException)
             {

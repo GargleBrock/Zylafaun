@@ -109,12 +109,59 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public static TextureProfile Texture { get; } = LassusProfiles.Texture with { };
         public static ImitationProfile Imitation { get; } = LassusProfiles.Imitation with
         {
-            EntryLagWeights = LassusProfiles.Imitation.EntryLagWeights.ToArray(),
-            EntryHalfLagWeights = LassusProfiles.Imitation.EntryHalfLagWeights.ToArray(),
-            HeadRhythmWeights = LassusProfiles.Imitation.HeadRhythmWeights with { },
-            HeadRhythmWeightsFromBarMiddle = LassusProfiles.Imitation.HeadRhythmWeightsFromBarMiddle with { },
-            VoicesStatingWeights = LassusProfiles.Imitation.VoicesStatingWeights.Copy(),
-            RestBeforeEntryWeights = LassusProfiles.Imitation.RestBeforeEntryWeights.Copy(),
+            // Ruling C204 nineteenth amendment (2026-12-29, his "raise the imitation entries to Gesualdo's
+            // own figures first"): his own figures in place of Lassus's. [CORPUS] The 107 madrigals of
+            // five voices, 6,247 phrases of five notes or more; in imitation at another time 41.6 in 100;
+            // with each voice left out in turn, so that four are left, 36.5. Lengths doubled, as in this
+            // style: his crotchet is read as a minim.
+            // A statement that cannot be sung where it is planned begins on another note, after a rest.
+            StatementsMovedToAnotherPitch = true,
+            StatementsAfterARestShare = 1,
+            // The intervals between one entry and the next: octave 218, fourth 212, fifth 333, any other
+            // 878 (54 in 100; Palestrina 14).
+            EntryOctaveWeight = 218, EntryFourthWeight = 212, EntryFifthWeight = 333, EntryOtherIntervalWeight = 878,
+            StatementsAtOtherIntervalsShare = 0.54,
+            // The distances: he has a minim at 11 in 100, a semibreve at 24, two at 10, any other at less
+            // than 7. The weights of the nearest are fitted higher, for the nearest are the hardest to
+            // sing: the finished pieces have a minim at 9, a semibreve at 16, two at 10.
+            EntryLagWeights = new[] { 900, 120, 40, 40, 20, 20 },
+            EntryHalfLagWeights = new[] { 900, 20, 20, 10, 10, 10 },
+            EntryDistanceDrawnForEachAnswer = true,
+            SoggettoDesignsTried = 40,
+            // The first notes' rhythms of 1,297 points begun with the bar and 1,486 begun at its middle
+            // (51 in 100), as far as they are among the rhythms the program has (364 and 460 of them).
+            PointEntersAtBarMiddleShare = 0.51,
+            HeadRhythmWeights = new(
+                SemibreveThreeMinims: 50, FourMinims: 5, SemibreveTwoMinimsSemibreve: 70, TwoSemibrevesTwoMinims: 0,
+                FourSemibreves: 8, TwoMinimsSemibreveMinim: 55, ThreeSemibrevesMinim: 22, TwoMinimsTwoSemibreves: 7,
+                DottedMinimCrotchetTwoMinims: 1, DottedMinimThreeCrotchets: 0, MinimDottedMinimCrotchetMinim: 3,
+                ThreeMinimsSemibreve: 31, MinimSemibreveTwoMinims: 8, MinimTwoCrotchetsMinim: 80, TwoMinimsTwoCrotchets: 23,
+                ThreeMinimsDottedMinim: 1, SemibreveMinimSemibreveMinim: 0, SemibreveTwoMinimsDottedMinim: 0,
+                SemibreveMinimDottedMinimCrotchet: 0, SemibreveMinimTwoSemibreves: 0, DottedSemibreveThreeMinims: 0),
+            HeadRhythmWeightsFromBarMiddle = new(
+                SemibreveThreeMinims: 0, FourMinims: 114, SemibreveTwoMinimsSemibreve: 14, TwoSemibrevesTwoMinims: 0,
+                FourSemibreves: 0, TwoMinimsSemibreveMinim: 5, ThreeSemibrevesMinim: 0, TwoMinimsTwoSemibreves: 4,
+                DottedMinimCrotchetTwoMinims: 14, DottedMinimThreeCrotchets: 3, MinimDottedMinimCrotchetMinim: 90,
+                ThreeMinimsSemibreve: 158, MinimSemibreveTwoMinims: 8, MinimTwoCrotchetsMinim: 8, TwoMinimsTwoCrotchets: 6,
+                ThreeMinimsDottedMinim: 17, SemibreveMinimSemibreveMinim: 18, SemibreveTwoMinimsDottedMinim: 0,
+                SemibreveMinimDottedMinimCrotchet: 1, SemibreveMinimTwoSemibreves: 0, DottedSemibreveThreeMinims: 0),
+            // His first note alone is changed in 19 answers of 100; fitted, for the altered notes and the
+            // chance likenesses add to them.
+            AnswerFirstNoteChangedShare = 0.08,
+            // The voices that state one soggetto: two at 61 points of 100, three at 25, four at 14 (four
+            // of his five voices); at 55, 24, 12 and all five at 9 (all five). The weights for four are
+            // fitted: a soggetto carried on brings more voices together.
+            VoicesStatingWeights = LassusProfiles.Imitation.VoicesStatingWeights.Copy() with
+            {
+                FourVoices = new[] { 1000, 350, 150 }, FiveVoices = new[] { 443, 192, 98, 74 },
+            },
+            SoggettoCarriedOnShare = 0.4,
+            // The rests before his entries in imitation, 1 to 24 minims.
+            RestBeforeEntryWeights = LassusProfiles.Imitation.RestBeforeEntryWeights.Copy() with
+            {
+                FourVoices = new[] { 2700, 1566, 952, 768, 614, 396, 393, 272, 159, 94, 119, 126, 71, 98, 34, 51, 30, 33, 27, 43, 0, 18, 0, 28 },
+                FiveVoices = new[] { 778, 453, 268, 218, 173, 113, 107, 76, 45, 27, 35, 35, 21, 28, 10, 15, 8, 10, 8, 12, 0, 5, 0, 8 },
+            },
             // The opening in two pairs is Lassus's habit (0.4). Sabaino and Mangani find an
             // imitative opening in the smaller part of Books V and VI, some of them in
             // pairs at the fifth; no count of the pairs is given.

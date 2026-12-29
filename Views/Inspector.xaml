@@ -221,6 +221,21 @@ Margin="0,0,0,5"/>
                        Unchecked="SpeededUpCodeToggle_Changed"
                        help:HelpCard.Title="Speeded-up code"
                        help:HelpCard.Text="Zylafaun composes more than twice as fast, so more pieces are finished within the time limit. A piece that is finished either way is the same music.&#10;&#10;It takes effect the next time Zylafaun is started, and holds until you change it.&#10;&#10;If a fault occurs while it is on, the error message says less exactly where it happened."/>
+         <!-- Ruling D607 -->
+         <TextBlock Text="Test Runs"
+                    Foreground="#FFDCDCDC"
+                    FontWeight="SemiBold"
+                    Margin="0,12,0,8"/>
+         <WrapPanel help:HelpCard.Title="Processor cores set aside"
+                    help:HelpCard.Text="How many processor cores test runs leave alone. More keeps the mouse and your programs quicker; fewer lets the tests finish sooner.&#10;&#10;A new number acts within a few seconds, on test runs already going too, and holds for every copy of Zylafaun.">
+            <TextBlock Text="Processor cores set aside"
+                       Foreground="#FFDCDCDC"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0"/>
+            <controls:DropList x:Name="CoresSetAsideList"
+                               MinWidth="60"
+                               SelectedItemChanged="CoresSetAsideList_Picked"/>
+         </WrapPanel>
       </StackPanel>
    </Border>
 

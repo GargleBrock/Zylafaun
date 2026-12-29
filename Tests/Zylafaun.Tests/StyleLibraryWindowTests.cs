@@ -56,7 +56,7 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.Equal(StyleLibrary.Palestrina, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
                 Assert.Equal("Palestrina · Roman school", window.StyleNameText.Text);
-                Assert.StartsWith("Diatonic Modality · Polyphony · 1702 values, all as shipped", window.StyleKeyText.Text);
+                Assert.StartsWith("Diatonic Modality · Polyphony · 1744 values, all as shipped", window.StyleKeyText.Text);
             });
         }
 
@@ -151,6 +151,19 @@ namespace Zylafaun.Tests
             Assert.Equal("suspension-7-6", StyleLibraryWindow.Words("suspension-7-6"));
             Assert.Equal("Phrygian", StyleLibraryWindow.Words("Phrygian"));
             Assert.Equal("3", StyleLibraryWindow.Words("3"));
+        }
+
+        /// <summary>Ruling C204 twentieth amendment (2026-12-29): the rows of the three lists of the quick figures are named by what they
+        /// stand for, every one of them; the first row of "how many times" is two times, of "how many notes" four.</summary>
+        [Fact]
+        public void TheRowsOfTheQuickFiguresLists_AreNamedByWhatTheyStandFor()
+        {
+            string[] Rows(string list) => new StyleLibrary().ValuesOf(StyleLibrary.Gesualdo).Select(v => v.Path.Split('/')).Where(p => p.Contains(list))
+                .Select(p => StyleLibraryWindow.PartsAsWords(p)[^1]).ToArray();
+            Assert.Equal(new[] { "Sung 2 times", "Sung 3 times", "Sung 4 times", "Sung 5 times", "Sung 6 times", "Sung 7 times", "Sung 8 times" }, Rows("QuickFigureStatementCountWeights"));
+            Assert.Equal(new[] { "After 1 crotchet", "After 2 crotchets", "After 3 crotchets", "After 4 crotchets", "After 5 crotchets", "After 6 crotchets", "After 7 crotchets", "After 8 crotchets" },
+                Rows("QuickFigureDelayWeights"));
+            Assert.Equal(new[] { "4 notes", "5 notes", "6 notes", "7 notes", "8 notes", "9 notes" }, Rows("QuickFigureNoteCountWeights"));
         }
 
         /// <summary>

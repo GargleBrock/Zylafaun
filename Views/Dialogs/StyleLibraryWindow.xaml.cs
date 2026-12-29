@@ -708,6 +708,10 @@ namespace Zylafaun.Views.Dialogs
             {
                 new[] { "1 note", "2 notes", "3 notes", "4 notes", "5 notes", "6 notes", "7 notes", "8 or more notes" },
             },
+            // Ruling C204 twentieth amendment: the figures with quick notes.
+            ["QuickFigureStatementCountWeights"] = new[] { Enumerable.Range(2, 7).Select(k => $"Sung {k} times").ToArray() },
+            ["QuickFigureDelayWeights"] = new[] { Enumerable.Range(1, 8).Select(k => k == 1 ? "After 1 crotchet" : $"After {k} crotchets").ToArray() },
+            ["QuickFigureNoteCountWeights"] = new[] { Enumerable.Range(4, 6).Select(k => $"{k} notes").ToArray() },
         };
 
         /// <summary>The names of a path as words, a list's numbered members by what

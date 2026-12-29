@@ -91,6 +91,67 @@ public class EarlyOrganumPiecesTests
             Assert.All(Tensions(result), t => Assert.True(t < 2.55, $"tension {t}"));
     }
 
+    /// <summary>Ruling C217: whatever rhythm the melody store's template has, the chant of this style is
+    /// in Pseudo-metric: the same pitches, no note shorter than a quaver and none off the quaver grid.</summary>
+    [Fact]
+    public void TheChant_IsInPseudoMetric()
+    {
+        if (StoreCfTestSource.FirstWellFormedMetricCf() is null) return;
+        ICantusFirmusCommissioner commissioner = new GregorianCantusFirmusCommissioner();
+        foreach (long seed in new long[] { 1, 2, 3 })
+        {
+            var mode = CounterpointRequest.ModeContextOf(Dorian);
+            var template = commissioner.Commission(mode, ModeAmbitus.Authentic, ContrapuntalCapabilities.ModalTwoVoice, seed)!;
+            var pseudoMetric = commissioner.CommissionPseudoMetric(mode, ModeAmbitus.Authentic, ContrapuntalCapabilities.ModalTwoVoice, seed)!;
+            Assert.False(pseudoMetric.Recipe!.PseudoMetricRhythm!.IsFreeMetric);
+            Assert.Equal(MultiVoiceComposer.ReadCfEvents(template).Select(n => n.Pitch), MultiVoiceComposer.ReadCfEvents(pseudoMetric).Select(n => n.Pitch));
+
+            var chant = Compose(Agent(0, 1), Dorian, seed).Piece!.CantusFirmus;
+            Assert.Equal(MultiVoiceComposer.ReadCfEvents(pseudoMetric).Select(n => n.Pitch), chant.Select(n => n.Pitch));
+            long quaver = (long)(ChrononTime.CHRONONS_PER_WHOLE_NOTE / 8);
+            Assert.All(chant, n => Assert.True(n.LengthChronons >= quaver && n.StartChronons % quaver == 0 && n.LengthChronons % quaver == 0,
+                $"seed {seed}: at {n.StartChronons / (double)quaver} quavers, {n.LengthChronons / (double)quaver} long"));
+        }
+    }
+
+    /// <summary>Ruling C216: organum that alternates begins and ends with the chant alone, every added voice
+    /// silent there; between, the voices sing what they sing throughout.</summary>
+    [Theory]
+    [InlineData(0, 1, "Fifth", "VersesOnly", "in the soloists' verses")]
+    [InlineData(2, 1, "Fifth", "VersesOnly", "in the soloists' verses")]
+    [InlineData(0, 1, "Fourth", "VersesOnly", "in the soloists' verses")]
+    [InlineData(0, 1, "Fifth", "EveryOtherPhrase", "in every other phrase")]
+    public void Alternating_ThePieceBeginsAndEndsWithTheChantAlone(int above, int below, string interval, string alternation, string where)
+    {
+        if (StoreCfTestSource.FirstWellFormedMetricCf() is null) return;
+        var whole = ComposeWith(above, below, ("Interval", interval));
+        var result = ComposeWith(above, below, ("Interval", interval), ("Alternation", alternation));
+        Assert.True(result.Success, result.Message);
+        Assert.Contains(where, result.Message);
+        var chant = result.Piece!.CantusFirmus.OrderBy(n => n.StartChronons).ToList();
+        Assert.Equal(whole.Piece!.CantusFirmus.Select(n => (n.StartChronons, n.Pitch)), chant.Select(n => (n.StartChronons, n.Pitch)));
+        var organum = InOrganum(result);
+        Assert.InRange(organum.Count, 20, chant.Count - 20);
+        Assert.DoesNotContain(chant[0].StartChronons, organum);
+        Assert.DoesNotContain(chant[^1].StartChronons, organum);
+        Assert.Equal(above + below, result.Piece.Voices.Count);
+        foreach (var (voice, throughout) in result.Piece.Voices.Zip(whole.Piece.Voices))
+        {
+            Assert.Equal(throughout.Events.Where(n => organum.Contains(n.StartChronons)).Select(n => (n.StartChronons, n.LengthChronons)),
+                voice.Events.Select(n => (n.StartChronons, n.LengthChronons)));
+            // At the fourth a passage has a close of its own, in unison, before the choir's word.
+            if (interval == "Fifth")
+                Assert.Equal(throughout.Events.Where(n => organum.Contains(n.StartChronons)).Select(n => n.Pitch), voice.Events.Select(n => n.Pitch));
+        }
+        // The cadence squares of the chant stay, those of the passages without organum too.
+        var squares = Zylafaun.Services.Generators.Counterpoint.NoteRoles.CompositionCadences.Read(result.Assembled!.Composition);
+        Assert.Equal(EarlyOrganumWriter.Parts(chant).Count, squares.Count);
+    }
+
+    /// <summary>The starts of the chant's notes at which an added voice sings.</summary>
+    private static HashSet<long> InOrganum(CounterpointAgentDeployment.DeploymentResult result) =>
+        result.Piece!.Voices.SelectMany(v => v.Events).Select(n => n.StartChronons).ToHashSet();
+
     private static List<double> Tensions(CounterpointAgentDeployment.DeploymentResult result) =>
         result.Assembled!.Composition.Measures.SelectMany(m => m.GetAllEvents()).OfType<ZyHarmonicTension>().Select(t => t.Tension).ToList();
 
@@ -220,8 +281,25 @@ public class EarlyOrganumPiecesTests
         var treatise = CounterpointAgentApplication.MelodyAssetOf(chant, (ulong)(chant[^1].StartChronons + chant[^1].LengthChronons),
             On(3, PolyphonyMode.Lydian), "Musica enchiriadis, chapter 15");
         Save("303 the treatise's own example at the fifth, four voices", Compose(Agent(1, 2), On(3, PolyphonyMode.Lydian), 1, treatise));
-        Save("304 the chant of 297, strict fifths, two voices", Compose(Agent(0, 1), On(1, PolyphonyMode.Dorian), 1));
-        Save("305 the chant of 297, strict parallels, men and boys", Compose(Agent(2, 1), On(1, PolyphonyMode.Dorian), 1));
+        var passages = ComposeWith(0, 1, ("Alternation", "VersesOnly"));
+        Save("306 the chant of 304 in Pseudo-metric, organum in passages", passages);
+        Save("307 the chant of 306, strict fifths throughout", Compose(Agent(0, 1), On(1, PolyphonyMode.Dorian), 1));
+        Save("308 the chant of 306, strict parallels, men and boys", Compose(Agent(2, 1), On(1, PolyphonyMode.Dorian), 1));
+        // Where each passage begins and ends, in measures, for the guide.
+        double whole = ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+        string At(long time) => (time / whole + 1).ToString("0.00", CultureInfo.InvariantCulture);
+        var notes = passages.Piece!.CantusFirmus.OrderBy(n => n.StartChronons).ToList();
+        var organum = InOrganum(passages);
+        var lines = new List<string> { passages.Message };
+        for (int i = 0, from = 0; i < notes.Count; i++)
+        {
+            bool inOrganum = organum.Contains(notes[i].StartChronons);
+            if (i < notes.Count - 1 && organum.Contains(notes[i + 1].StartChronons) == inOrganum) continue;
+            lines.Add($"{(inOrganum ? "organum" : "chant alone")}: {At(notes[from].StartChronons)} to "
+                + $"{At(notes[i].StartChronons + notes[i].LengthChronons)}, {i - from + 1} notes: {string.Join(' ', notes.Skip(from).Take(i - from + 1).Select(n => n.Pitch))}");
+            from = i + 1;
+        }
+        File.WriteAllLines(Path.Combine(folder, "306 passages.txt"), lines);
     }
 
     /// <summary>

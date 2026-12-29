@@ -62,10 +62,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
     /// sung (ruling C213). Read at the fourth only: at the fifth no other interval arises.</param>
     /// <param name="WhereAnIntervalIsRejected">What is sung there instead. Read at the fourth only (ruling C210,
     /// second amendment).</param>
+    /// <param name="Alternation">Where in the chant the added voices sing.</param>
     public sealed record OrganumProfile(
         OrganumInterval Interval = OrganumInterval.Fifth,
         bool PerfectIntervalsOnly = true,
-        OrganumWhereRejected WhereAnIntervalIsRejected = OrganumWhereRejected.Unison);
+        OrganumWhereRejected WhereAnIntervalIsRejected = OrganumWhereRejected.Unison,
+        ChoirAlternation Alternation = ChoirAlternation.Throughout);
 
     /// <summary>Writes the added voice of early organum, one part of the chant at a time.</summary>
     public static class EarlyOrganumWriter
@@ -96,23 +98,38 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// The parts of a phrase, each with its own boundary and its own meeting in unison: the
         /// chant's notes between one breath and the next.
         /// </summary>
-        public static IReadOnlyList<IReadOnlyList<VoiceEvent>> Parts(IReadOnlyList<VoiceEvent> phrase)
+        public static IReadOnlyList<IReadOnlyList<VoiceEvent>> Parts(IReadOnlyList<VoiceEvent> phrase) =>
+            Split(phrase, (before, note) => RestBetween(before, note) >= Breath);
+
+        /// <summary>The runs of the notes that the added voices sing: all of them where
+        /// <paramref name="inOrganum"/>, the starts of the notes in organum, is null.</summary>
+        public static IEnumerable<IReadOnlyList<VoiceEvent>> Sung(IReadOnlyList<VoiceEvent> part, IReadOnlySet<long>? inOrganum) =>
+            inOrganum is null
+                ? new[] { part }
+                : Split(part, (before, note) => inOrganum.Contains(before.StartChronons) != inOrganum.Contains(note.StartChronons))
+                    .Where(run => inOrganum.Contains(run[0].StartChronons));
+
+        private static long RestBetween(VoiceEvent before, VoiceEvent note) =>
+            note.StartChronons - before.StartChronons - before.LengthChronons;
+
+        /// <summary>The notes cut wherever <paramref name="cut"/> says so of two that follow one another.</summary>
+        private static IReadOnlyList<IReadOnlyList<VoiceEvent>> Split(
+            IReadOnlyList<VoiceEvent> notes, Func<VoiceEvent, VoiceEvent, bool> cut)
         {
-            if (phrase is null) throw new ArgumentNullException(nameof(phrase));
-            var parts = new List<IReadOnlyList<VoiceEvent>>();
-            var part = new List<VoiceEvent>();
-            foreach (var note in phrase)
+            if (notes is null) throw new ArgumentNullException(nameof(notes));
+            var runs = new List<IReadOnlyList<VoiceEvent>>();
+            var run = new List<VoiceEvent>();
+            foreach (var note in notes)
             {
-                if (part.Count > 0
-                    && note.StartChronons - part[^1].StartChronons - part[^1].LengthChronons >= Breath)
+                if (run.Count > 0 && cut(run[^1], note))
                 {
-                    parts.Add(part);
-                    part = new List<VoiceEvent>();
+                    runs.Add(run);
+                    run = new List<VoiceEvent>();
                 }
-                part.Add(note);
+                run.Add(note);
             }
-            if (part.Count > 0) parts.Add(part);
-            return parts;
+            if (run.Count > 0) runs.Add(run);
+            return runs;
         }
 
         /// <summary>
@@ -347,6 +364,26 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 if ((doublesTheChant ? phrase[i].Pitch : organal[i]) is int pitch)
                     notes.Add(new VoiceEvent(phrase[i].StartChronons, phrase[i].LengthChronons, pitch + Octave * octaves));
             return notes;
+        }
+
+        /// <summary>
+        /// The notes of an added voice at an interval chosen for it (ruling C218): the same distance from
+        /// the chant under every note. The fourth below is the exception, sung by the treatise's
+        /// rule as <paramref name="style"/> has it, because under E and B it is a tritone.
+        /// </summary>
+        /// <param name="part">The chant's notes in one part.</param>
+        /// <param name="aboveTheTreatise"><see cref="SemitonesAboveTheTreatise"/>.</param>
+        public static IReadOnlyList<VoiceEvent> Voice(
+            IReadOnlyList<VoiceEvent> part, ParallelInterval interval, OrganumProfile style, int aboveTheTreatise)
+        {
+            if (part is null) throw new ArgumentNullException(nameof(part));
+            if (style is null) throw new ArgumentNullException(nameof(style));
+            return interval == ParallelInterval.FourthBelow
+                ? Voice(part, Write(part.Select(n => n.Pitch).ToList(), OrganumInterval.Fourth, aboveTheTreatise,
+                        lengths: part.Select(n => n.LengthChronons).ToList(),
+                        whereRejected: style.WhereAnIntervalIsRejected, perfectOnly: style.PerfectIntervalsOnly),
+                    above: false, place: 1)
+                : part.Select(n => new VoiceEvent(n.StartChronons, n.LengthChronons, n.Pitch + ParallelIntervals.Semitones(interval))).ToList();
         }
     }
 }

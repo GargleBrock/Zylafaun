@@ -262,18 +262,7 @@ namespace Zylafaun.Services.Editing
         public void Approve(List<Action>? undo = null, List<Action>? redo = null, bool stylesOnly = false)
         {
             foreach (var (holder, attribute) in _handedToTheForm)
-            {
-                var handed = attribute.Clone();
-                handed.Atoms.Add(new Atom { Symbol = ZySymbol.OrganizingElement });
-                void Put(ZyAttribute now, ZyAttribute old)
-                {
-                    int at = holder.IndexOf(old);
-                    if (at >= 0) holder[at] = now;
-                }
-                Put(handed, attribute);
-                undo?.Add(() => Put(attribute, handed));
-                redo?.Add(() => Put(handed, attribute));
-            }
+                StyleModeCollision.HandToTheForm(holder, attribute, undo, redo);
             if (stylesOnly) return;
             foreach (var place in _replaced)
             {

@@ -29,6 +29,9 @@ namespace Zylafaun.Tests
                 if (self.PriorityClass == System.Diagnostics.ProcessPriorityClass.Normal)
                     self.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
             }
+            // And it keeps off the cores set aside in the Inspector, and waits while too many
+            // test processes run (D607).
+            TestRunLimit.Take();
 
             // The idioms a test installs are recorded in a folder of the test run's
             // own, never in the user's System Assets (D576). Set before anything

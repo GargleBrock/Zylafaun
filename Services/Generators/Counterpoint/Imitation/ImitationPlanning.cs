@@ -411,7 +411,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             (0, Math.Max(0, style.EntryOctaveWeight)),
             (5, Math.Max(0, style.EntryFourthWeight)),
             (7, Math.Max(0, style.EntryFifthWeight)),
-        };
+        }.Concat(style.SoggettoDesignsTried > 1
+            // C204 nineteenth amendment: and the seconds, thirds, sixths and sevenths, at which close entries sound well.
+            ? OtherIntervals.Select(i => (i, Math.Max(0, style.EntryOtherIntervalWeight) / OtherIntervals.Length))
+            : Array.Empty<(int, int)>()).ToArray();
+        private static readonly int[] OtherIntervals = { 2, 3, 4, 8, 9, 10 };
 
         private static readonly int[] Consonant = { 0, 3, 4, 7, 8, 9 };
 
@@ -1190,6 +1194,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // and their tones' spans.
             var carriedUntil = new Dictionary<int, int>();
             var carriedSpans = new List<(long Start, long End, int Pitch)>();
+            // C204 nineteenth amendment: a point laid again with another design of its soggetto.
+            int designTried = 0, bestDesign = 0, mostStating = -1;
+            bool designSettled = false;
             for (int p = 0; p < phraseCount; p++)
             {
                 OwnRhythmInForce = false;
@@ -1206,6 +1213,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // here — its last entries carry their statements past its
                 // close, as the corpus's points overlap the next one.
                 var busyUntil = new Dictionary<int, int>();
+                var carriedUntilBefore = carriedUntil.ToList();
+                var carriedSpansBefore = carriedSpans.ToList();
                 foreach (var (carrier, until) in carriedUntil)
                     if (until >= gFirst) busyUntil[carrier] = until;
                 var carriedHere = busyUntil.Count > 0
@@ -1246,6 +1255,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 if (layoutPoint >= 0 && layoutPoint < pointLayout!.Designs.Count
                     && pointLayout.Designs[layoutPoint] is { } formDesign)
                     design = formDesign;
+                if (designTried > 0)
+                {
+                    var other = SoggettoImitationDesign.Draw(unchecked(seed + designTried * 7919L * 104729L), soggetto, soggettoScale,
+                        roomOf[KeyOf(soggetto)], style);
+                    // A soggetto stated before keeps its rhythm.
+                    design = carriedOn[p] is null ? other
+                        : design with { LagGivenNotes = other.LagGivenNotes, AndAHalf = other.AndAHalf, EntryIntervalSemitones = other.EntryIntervalSemitones };
+                }
                 int[] headRhythm = design.HeadRhythm;
                 // Ruling C194 second part: where the plan was cut from a melody, the soggetto
                 // is stated in the melody's own note lengths.
@@ -1253,6 +1270,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     && ownRhythms[p] is { Length: > 0 };
                 if (OwnRhythmInForce) headRhythm = OwnSoggettoRhythms![p]!;
                 bool exactPlaces = style.PointEntersAtBarMiddleShare > 0 && !cantusSounds && !(options.PreImitation && breath) && !OwnRhythmInForce;
+                bool triesDesigns = style.SoggettoDesignsTried > 1 && exactPlaces && gFirst > 0;
                 // A rhythm of the middle of the bar opens no piece: its first point has even minims.
                 // So has a point whose entries are not laid to the half bar (the chant sounds, or a
                 // voice states the soggetto before it), where the drawn rhythm has crotchets.
@@ -1311,7 +1329,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // a composed cantus voice (the free-fabric mode) takes its
                 // place in the rotation like any other slot (C125 retired its
                 // C24 standing leadership).
-                int leaderPos = p % floridSlots.Count;
+                int leaderPos = (p + designTried) % floridSlots.Count;
                 int cadenceZoneStart = gLast - 2; // the cadence plan's zone
                 // C203: the notes this section's cadence has planned, which a statement that
                 // runs through it must agree with, and the voices that make it.
@@ -1580,15 +1598,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         // The first statement: by the first voice in the order that can state the
                         // whole soggetto; of a soggetto carried on, at an interval drawn from the
                         // last statement of the section before.
+                        // C204 nineteenth amendment: where none can at the section's start, up to four bars later.
+                        for (int later = 0; later <= (triesDesigns ? 4 : 0) && laid is null; later++)
                         foreach (int? interval in carriedOn[p] is not null && lastNoteBefore is not null
                             ? IntervalsInTurn(seed, gFirst, 0, style).Select(iv => (int?)iv).Append(null).ToArray() : new int?[] { null })
                             for (int k = 0; k < pointOrder.Count && laid is null; k++)
                             {
                                 int voice = pointOrder[k];
-                                if (busyUntil.ContainsKey(voice)) continue;
+                                if (busyUntil.TryGetValue(voice, out int statingTo) && (later == 0 || gFirst + later <= statingTo)) continue;
+                                if (later > 0 && gFirst + later + SoggettoImitationDesign.BarsNeeded(headRhythm, soggetto.Count, atBarMiddle) > FreeUntil(voice)) continue;
                                 var trial = BuildEntry(
                                     cf, freeSlots[voice].In(p), voice, soggetto, headRhythm, soggettoScale, gFirst, gLastExt,
-                                    gFirst, leads: false, cantusSounds, earlierPins,
+                                    gFirst + later, leads: false, cantusSounds, earlierPins,
                                     preferredInterval: design.EntryIntervalSemitones,
                                     cantusSideFree: cantusSideFree, atBarMiddle: atBarMiddle, sourceFirst: soggettoSource,
                                     answering: interval is null ? null : lastNoteBefore, interval: interval ?? 0, heldOver: held);
@@ -1605,6 +1626,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         // in the bar as it did.
                         bool changedFirst = headRhythm[0] is 2 or 4
                             && LineEndingClosePlanner.Roll(seed, gFirst, 16 + i, 0x203) < style.AnswerFirstNoteChangedShare;
+                        IReadOnlyList<int> distances = style.EntryDistanceDrawnForEachAnswer && !opensThePiece
+                            // With the first half of the designs the drawn distance is kept to.
+                            ? DistancesInTurn(seed, gFirst, i, style).Take(2 * designTried < style.SoggettoDesignsTried - 1 ? 1 : int.MaxValue).ToArray()
+                            : (opensThePiece ? PlacesTriedAtTheOpening : PlacesTried).Select(moved => Math.Max(1, design.LagMinims) + moved).ToArray();
                         foreach (bool change in changedFirst ? ChangedThenNot : NotChanged)
                         {
                             int[] answerRhythm = change ? headRhythm.Select((q, n) => n > 0 ? q : 6 - q).ToArray() : headRhythm;
@@ -1613,10 +1638,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                             // C205: from either place where its notes can be written there; with the
                             // first note changed, from the place the soggetto did not begin at.
                             if (held) (onlyOdd, onlyEven) = (change && !fromBarMiddle, change && fromBarMiddle);
-                            foreach (int moved in opensThePiece ? PlacesTriedAtTheOpening : PlacesTried)
+                            foreach (int distance in distances)
                             foreach (int interval in IntervalsInTurn(seed, gFirst, i, style))
                             {
-                                int at = lastPlace + Math.Max(1, design.LagMinims) + moved;
+                                int at = lastPlace + distance;
                                 bool middle = (at & 1) == 1;
                                 if (at <= lastPlace || at < 0 || laid is not null || (onlyOdd && !middle) || (onlyEven && middle)) continue;
                                 if (held && !CanBeWritten(answerRhythm, middle)) continue;
@@ -1797,7 +1822,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         };
                     // C205: over a cadence the whole soggetto is stated, by the first voice that can;
                     // where none can, the point begins after the cadence.
-                    if (held && elidesHere && entry is not null
+                    if ((held || triesDesigns) && elidesHere && entry is not null
                         && (entry.Pins.Count < soggetto.Count || !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1)))
                     {
                         elideCandidate++;
@@ -1837,7 +1862,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     // C203: the first voice's own place, from which the others are counted.
                     if (exactPlaces && i == 0 && entry is not null)
                     {
-                        lastPlace = entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1) ? -1 : entry.EntryAtBarMiddle ? 1 : 0;
+                        lastPlace = entry.Pins.Any(pin => pin.GivenIndex == gFirst - 1) ? -1
+                            : (entry.EntryAtBarMiddle ? 1 : 0) + (triesDesigns ? 2 * Math.Max(0, entry.EntryGivenIndex - gFirst) : 0);
                         // C205: a first note made shorter over the cadence: counted from where the
                         // soggetto would begin with its own, so that the answer stands as it was tested.
                         if (lastPlace == -1 && held && headRhythm[0] == 4 && !entry.Pins.Any(pin => pin.GivenIndex == gFirst - 2)
@@ -1899,6 +1925,27 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 nextNoteBefore = lastFirstNote;
                 }
                 while (restartPoint);
+                if (triesDesigns && openingBars is null)
+                {
+                    int stating = Math.Min(voicesStating, entries.Count(e => e.Pins.Count >= soggetto.Count));
+                    if (!designSettled && stating > mostStating) (mostStating, bestDesign) = (stating, designTried);
+                    int next = designSettled ? designTried
+                        : stating < voicesStating && designTried + 1 < style.SoggettoDesignsTried ? designTried + 1 : bestDesign;
+                    designSettled |= next <= designTried;
+                    if (next != designTried)
+                    {
+                        // The point is laid again, from what stood before it.
+                        designTried = next;
+                        carriedUntil.Clear();
+                        foreach (var (carrier, until) in carriedUntilBefore) carriedUntil[carrier] = until;
+                        carriedSpans.Clear();
+                        carriedSpans.AddRange(carriedSpansBefore);
+                        p--;
+                        continue;
+                    }
+                    if (designTried > 0 && carriedOn[p] is null) designOf[KeyOf(soggetto)] = design;
+                }
+                (designTried, bestDesign, mostStating, designSettled) = (0, 0, -1, false);
                 lastNoteBefore = nextNoteBefore;
                 if (entries.Count > 0)
                     plans.Add(new ImitationPlanEntry(p, gFirst, entries));
@@ -2627,6 +2674,25 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             }
             return weights.Where(w => w.Weight > 0).OrderBy(w => w.Interval == drawn ? 0 : 1).ThenByDescending(w => w.Weight)
                 .Select(w => w.Interval).ToArray();
+        }
+
+        /// <summary>Ruling C204 nineteenth amendment: the distances, in minims, at which one answer is
+        /// tried, each drawn in its turn from those left at the style's weights.</summary>
+        private static IReadOnlyList<int> DistancesInTurn(long seed, int firstGiven, int entry, ImitationProfile style)
+        {
+            var left = style.EntryLagWeights.Select((w, i) => (Minims: 2 * (i + 1), Weight: Math.Max(0, w)))
+                .Concat(style.EntryHalfLagWeights.Select((w, i) => (Minims: 2 * i + 1, Weight: Math.Max(0, w))))
+                .Where(d => d.Weight > 0).OrderBy(d => d.Minims).ToList();
+            var inTurn = new List<int>();
+            while (left.Count > 0)
+            {
+                double pick = LineEndingClosePlanner.Roll(seed, firstGiven, entry, 0x2040 + inTurn.Count) * left.Sum(d => (double)d.Weight);
+                int k = 0;
+                while (k < left.Count - 1 && (pick -= left[k].Weight) >= 0) k++;
+                inTurn.Add(left[k].Minims);
+                left.RemoveAt(k);
+            }
+            return inTurn;
         }
 
         /// <summary>Ruling C203 first amendment: a planned statement begun on every other note at

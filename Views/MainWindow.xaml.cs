@@ -4350,6 +4350,13 @@ namespace Zylafaun.Views
                     try { vm.NotifyMarkersChanged(); } catch { }
                 }
             };
+            // D592 third amendment: a style's Mode attribute was changed at the Apply box; the
+            // Sketch takes it into the states its Ctrl+Z and its Cancel start from.
+            window.StylesModeChanged += (_, changed) =>
+            {
+                if (pianoRollView?.DataContext is PianoRollViewModel vm && ReferenceEquals(vm.Composition, changed))
+                    try { vm.NotifyMarkersChanged(); } catch { }
+            };
             // The hot-spot advisor (counterpoint thread, RULINGS C118, 2026-11-06): a
             // dead-ended Audit's stop is shown in the Notation tab, opened on the
             // incomplete piece the Studio has just loaded into the roll.
@@ -4551,6 +4558,51 @@ namespace Zylafaun.Views
             {
                 Zylafaun.Views.Dialogs.HouseMessageBox.Show($"Failed to open Contrapuntal Styles:\n\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        /// <summary>Asset Creation ▸ Drone and Early Organum (ruling C218): opens the window, or
+        /// brings the open one forward. A piece composed there takes the place of the one in the piano
+        /// roll, whose unsaved changes are asked about first; the window's own last piece, not
+        /// changed since, is replaced without a question. The piece has no file yet, so Save asks where.</summary>
+        private void OpenDroneAndOrganum_Click(object sender, RoutedEventArgs e)
+        {
+            if (DialogLiteWindow.LiveSingleInstance<DroneAndOrganumWindow>() is { } open)
+            {
+                if (!MinimizedDialogManager.TryRestore(open)) open.Activate();
+                return;
+            }
+
+            Composition? lastPiece = null;
+            DateTime? lastPieceStamp = null;
+            var window = new DroneAndOrganumWindow { Owner = this, Blackboard = _board };
+            window.MayReplaceThePiece = () =>
+            {
+                var now = (pianoRollView?.DataContext as PianoRollViewModel)?.Composition;
+                if (now is null || !CompositionHasContent(now) || !CompositionChangedMeanwhile(now, lastPiece, lastPieceStamp)) return true;
+                return SaveClearConfirmDialog.Show(
+                    window,
+                    message: $"The piano roll holds \"{now.Title}\", with changes not yet saved to a file."
+                        + "\n\nSave it, or discard it, before the new piece takes its place.",
+                    title: window.DialogTitle,
+                    saveLabel: "Save, then compose",
+                    discardLabel: "Discard, then compose",
+                    saveToolTip: "Writes the current composition to its file first; asks where if it has none.",
+                    discardToolTip: "Lets the current composition go. It is not written anywhere.",
+                    cancelToolTip: "Leaves the current composition as it is. Nothing is composed.") switch
+                {
+                    SaveClearChoice.SaveAndClear => TrySaveCompositionForReplacement(),
+                    SaveClearChoice.ClearWithoutSave => true,
+                    _ => false,
+                };
+            };
+            window.PieceComposed += (_, result) =>
+            {
+                _currentFilePath = null;
+                LoadComposedPiece(result);
+                Title = Services.Infrastructure.BuildIdentity.WindowTitleFor(result.Composition.Title);
+                (lastPiece, lastPieceStamp) = (result.Composition, result.Composition.ModifiedAt);
+            };
+            window.Show();
         }
 
         /// <summary>View ▸ Sketch: brings the Sketch tab forward, opening it again at the far
@@ -5738,7 +5790,8 @@ namespace Zylafaun.Views
                 cancelButtonText: "Stay open",
                 mode: hasUnsaved
                     ? MessageBoxLiteMode.DeletionWarning
-                    : MessageBoxLiteMode.OptionSelection);
+                    : MessageBoxLiteMode.OptionSelection,
+                clearOfTaskbar: true);   // the X on the taskbar's own list or preview (D606)
             if (!exit)
             {
                 e.Cancel = true;

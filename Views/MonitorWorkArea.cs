@@ -68,6 +68,15 @@ namespace Zylafaun.Views
         /// Windows declines to answer.
         /// </summary>
         internal static Rect ForPhysicalPoint(NearInvocationPlacement.POINT physicalPoint, Window dpiContext)
+            => AreaForPhysicalPoint(physicalPoint, dpiContext, wholeScreen: false);
+
+        /// <summary>As <see cref="ForPhysicalPoint"/>, but the whole monitor, the taskbar's
+        /// strip with it: set against the working area it tells which edge the taskbar is on.</summary>
+        internal static Rect WholeScreenForPhysicalPoint(NearInvocationPlacement.POINT physicalPoint, Window dpiContext)
+            => AreaForPhysicalPoint(physicalPoint, dpiContext, wholeScreen: true);
+
+        private static Rect AreaForPhysicalPoint(
+            NearInvocationPlacement.POINT physicalPoint, Window dpiContext, bool wholeScreen)
         {
             var fallback = SystemParameters.WorkArea;
             try
@@ -88,11 +97,12 @@ namespace Zylafaun.Views
                 if (scaleX <= 0) scaleX = 1.0;
                 if (scaleY <= 0) scaleY = 1.0;
 
+                RECT part = wholeScreen ? info.rcMonitor : info.rcWork;
                 return new Rect(
-                    info.rcWork.left / scaleX,
-                    info.rcWork.top / scaleY,
-                    (info.rcWork.right - info.rcWork.left) / scaleX,
-                    (info.rcWork.bottom - info.rcWork.top) / scaleY);
+                    part.left / scaleX,
+                    part.top / scaleY,
+                    (part.right - part.left) / scaleX,
+                    (part.bottom - part.top) / scaleY);
             }
             catch
             {

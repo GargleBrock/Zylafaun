@@ -302,9 +302,13 @@ public partial class MessageBoxLite : DialogLiteWindow
     /// every other path (Cancel, Esc, Space, corner X) returns <c>false</c>. Use
     /// for destructive confirmations such as overriding locked nodes.
     /// </summary>
+    /// <param name="clearOfTaskbar">True for a box that can be asked for from the taskbar: it
+    /// then stands clear of the taskbar's own lists and previews, which Windows draws above
+    /// every program's windows (D606).</param>
     public static bool ShowConfirmOverride(string message, string caption, Window? owner,
         string overrideButtonText, string cancelButtonText = "Cancel",
-        MessageBoxLiteMode mode = MessageBoxLiteMode.InvalidOperation)
+        MessageBoxLiteMode mode = MessageBoxLiteMode.InvalidOperation,
+        bool clearOfTaskbar = false)
     {
         var box = new MessageBoxLite
         {
@@ -330,11 +334,58 @@ public partial class MessageBoxLite : DialogLiteWindow
         // cursor, not centered on the owner or the screen. The owner set above still
         // governs modality and z-order; only the position moves. When the cursor
         // cannot be read, the centered placement above stands as the fallback.
-        Views.NearInvocationPlacement.Apply(box);
+        Views.NearInvocationPlacement.Apply(box, clearOfTaskbar);
+        if (clearOfTaskbar) box.ContentRendered += (_, _) => LogWhatCovers(box);
 
         box.ShowDialog();
         return box._overrideChosen;
     }
+
+    /// <summary>Writes to startup-log.txt where the box stands and which window, if any, is in
+    /// front of it at its middle and its corners (D606): a box behind one of the taskbar's
+    /// previews cannot be told from a box in front by any other record.</summary>
+    private static void LogWhatCovers(MessageBoxLite box)
+    {
+        try
+        {
+            IntPtr own = new System.Windows.Interop.WindowInteropHelper(box).Handle;
+            if (own == IntPtr.Zero || !GetWindowRect(own, out var r)) return;
+            int inX = (r.right - r.left) / 8, inY = (r.bottom - r.top) / 8;
+            var covering = new System.Collections.Generic.SortedSet<string>();
+            foreach (var (x, y) in new[]
+                     {
+                         ((r.left + r.right) / 2, (r.top + r.bottom) / 2),
+                         (r.left + inX, r.top + inY), (r.right - inX, r.top + inY),
+                         (r.left + inX, r.bottom - inY), (r.right - inX, r.bottom - inY),
+                     })
+            {
+                IntPtr at = GetAncestor(WindowFromPoint(new Views.NearInvocationPlacement.POINT { X = x, Y = y }), 2 /* GA_ROOT */);
+                if (at == own || at == IntPtr.Zero) continue;
+                var name = new System.Text.StringBuilder(128);
+                GetClassName(at, name, name.Capacity);
+                covering.Add(name.ToString());
+            }
+            Diagnostics.StartupLogger.Log($"Message box '{box.Caption}' stands at {r.left},{r.top} to {r.right},{r.bottom}; in front of it: "
+                + (covering.Count == 0 ? "nothing" : string.Join(", ", covering)));
+        }
+        catch { /* a record only; never let it break the box */ }
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct ScreenRect { public int left, top, right, bottom; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool GetWindowRect(IntPtr hwnd, out ScreenRect rect);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(Views.NearInvocationPlacement.POINT point);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int size);
 
     /// <summary>
     /// Displays a modal choice box using the DialogLite chrome: the message, a

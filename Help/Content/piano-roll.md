@@ -185,6 +185,8 @@ The roll zooms by holding a letter key and turning the mouse wheel, so an accide
 
   Then press **Apply**. If a staff you chose has notes in the span, a box asks first: **Save & Write Over** saves the composition and then generates the voice over those notes, **Write Over** generates without saving, **Cancel** generates nothing. The voice replaces only what was inside the span; the staff is unchanged outside it. The whole application is one undo step: Ctrl+Z puts every staff back as it stood before Apply, and Ctrl+Shift+Z puts the generated voices back.
 
+  If the style gives one mode for the whole piece and a section's key signature gives another, a box asks: **Let the sections give the mode** generates the voices in the section's mode, and the style's mode still stands where no key signature is set; **Cancel** generates nothing. The choice holds for this piece only. One Ctrl+Z takes out the voices, a second takes back the choice.
+
   The box stays open after Apply, and the piano roll can be used while it is open: play the result, then come back to the box. To try another seed or another agent over the same span:
 
   1. In **Seed**, type another seed (or leave it blank for a new one each time); or in **Agent**, choose another agent. Once voices have been generated these two are the only choices that can be changed: **Soggetti from** and the staff lists keep what was chosen.
