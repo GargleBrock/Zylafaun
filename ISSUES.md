@@ -13,6 +13,30 @@ text is verbatim — only the order changed). Companions:
 
 ## 🔴 FIRST FOR DISCUSSION
 
+### ISS-277 — test runs can make the mouse unusable
+**Status:** 🔴 OPEN, filed 2026-12-28, late at night, at his order: "Put this at the top of
+issues." PART 1 IS BUILT; part 2 waits until the trouble comes back.
+
+**The trouble.** His report of 2026-12-28, late morning: "there are times when your processes
+make the mouse cursor unusable for prolonged periods, and I can't use the computer." The
+whole suite starts 29 test processes at once. The cause is not proven.
+
+**1. The rule, his words: "Make low priority the rule for all test runs."** Built the same
+night: every test run lowers its own priority as it starts, whichever tab or script starts it
+(`Tests/Zylafaun.Tests/TestApplication.cs`). The program itself is not changed. Compiled, not
+yet run: he wanted no tests that night. The building of the program before a test run is not
+covered by it: start that, and the scripts that run the suite, from a PowerShell whose own
+priority is below normal, which the programs it starts inherit. Four whole suites were run
+that way on 2026-12-28, in 316 to 357 seconds. Whether his mouse stayed free during them is
+not known.
+
+**2. Not built: the tests on a separate hidden desktop,** so that their windows cannot take
+the mouse. One test does so for itself already
+(`PointerPlaceKeysTests.AKeyIsHeardWhileTheTransportIsTheActiveWindow`); the whole suite there
+is untried. His word: "If we have another problem, we'll get back to it then, but don't do
+that now." So do not build it, and do not ask again, unless he says the mouse is in trouble
+again; note then the time and which tabs were testing.
+
 ### ISS-258 — the two SVG Repo clef icons are replaced by Unicode characters
 **Status:** 🔴 OPEN, filed 2026-11-12 at his order, at the very top of this list: "we don't
 need those two clef icons. Put that on the list of issues at the very top to substitute

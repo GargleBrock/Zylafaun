@@ -22,6 +22,14 @@ namespace Zylafaun.Tests
 #pragma warning restore CA2255
         internal static void Start()
         {
+            // Every test run gives way to the user's mouse and programs, whichever tab or
+            // script starts it (his rule of 2026-12-28, ISS-277): the run lowers itself.
+            using (var self = System.Diagnostics.Process.GetCurrentProcess())
+            {
+                if (self.PriorityClass == System.Diagnostics.ProcessPriorityClass.Normal)
+                    self.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
+            }
+
             // The idioms a test installs are recorded in a folder of the test run's
             // own, never in the user's System Assets (D576). Set before anything
             // can have used the store.
