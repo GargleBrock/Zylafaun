@@ -2415,6 +2415,10 @@ namespace Zylafaun.ViewModels
             if (marker is not ZyKeySignature key || IsAssetMode || _composition == null) return;
             if (Services.Editing.ModalStaves.ModeOfOtherStaves(_composition, chronon, channelIndex) is { } shared)
                 key.Signature = shared;
+            // D592 second amendment: where no key stands and a style's or a placed Mode attribute
+            // gives the mode, the marker starts in that mode, so that placing it changes nothing.
+            else if (channelIndex is int staff && Services.Editing.KeyMeetsMode.StandingAt(_composition, staff, chronon) is { } standing)
+                key.Signature = IdiomSignature.FromKey(standing.Key, standing.Plagal ? ModeAmbitus.Plagal : ModeAmbitus.Authentic);
         }
 
         /// <summary>Channel-marker placement — the roll calls this on a crosshair-click. Builds the real

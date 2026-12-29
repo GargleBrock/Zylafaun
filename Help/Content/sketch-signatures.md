@@ -50,6 +50,15 @@ composition: every section that sets none of its own takes it. A key set for a l
 section covers that section to its end. The section after it stands in the
 composition's key again, unless it has a key of its own.
 
+**To set a key where a mode already stands.** A style, or a Mode attribute placed in
+the sketch, may already give the music a mode. A key that names another mode is then
+asked about before it is set.
+
+1. Set the key as always.
+2. In the box **Mode and Key Signature**, press **Set the key signature to** the key you
+   picked. The style's mode still stands wherever no key signature is set.
+3. Or press **Keep**, and everything stays as it was.
+
 **The score and the Sketch.** The style, time signature, key and tempo stand in the
 score. What you set here is written there, from the section's first bar; what you
 change there is shown here.
@@ -59,7 +68,8 @@ change there is shown here.
 - **Set here** — ticked, the level sets its own, chosen beside it. Cleared, the
   level follows the level enclosing it: the value followed shows greyed, and
   the words beside it say where it comes from ("follows Exposition", "follows
-  the composition"). Ticking starts from the value being followed. The
+  the composition"). Ticking starts from the value being followed; where no key
+  signature is set, the key starts from the mode the style gives. The
   composition's lines have no box.
 - **Style** — the composition's styles, by name. A composition with one style has it
   everywhere: its name stands here, and there is nothing to set. Two idioms may

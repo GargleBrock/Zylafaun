@@ -33,14 +33,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
     /// pitch class of a triad's root, -1 where it is none.</summary>
     /// <param name="Major">Whether its third is major; null where it has none.</param>
     /// <param name="Lowest">The lowest note's name where that is not the triad's root.</param>
-    public sealed record PassageChord(string Name, int Root, bool? Major, IReadOnlySet<int> Tones, string? Lowest)
+    /// <param name="RootName">The root's written name, "G"; null where the notes make no triad.</param>
+    public sealed record PassageChord(string Name, int Root, bool? Major, IReadOnlySet<int> Tones, string? Lowest, string? RootName = null)
     {
         /// <summary>A major or minor triad none of whose notes is its fifth.</summary>
         public bool LacksItsFifth => Major is not null && !Tones.Contains((Root + 7) % 12) && !Tones.Contains((Root + 6) % 12);
     }
 
     /// <summary>One beat of the passage, counted from 1 in its measure. No chord: every voice rests.</summary>
-    public sealed record PassageBeat(ulong At, int Measure, int Beat, PassageChord? Chord);
+    /// <param name="BeatsInMeasure">The number of beats its measure has.</param>
+    public sealed record PassageBeat(ulong At, int Measure, int Beat, PassageChord? Chord, int BeatsInMeasure = 0);
 
     /// <summary>
     /// Ruling C50 ninth amendment (2026-12-28, his order: "The cadence markers should explain what's
@@ -79,7 +81,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
             var beats = BeatsFrom(measures, first).ToList();
             int at = beats.FindIndex(b => b.At == cadence.Arrival);
             if (at < 0) return null;
-            PassageBeat Heard((ulong At, int Measure, int Beat) b) => new(b.At, b.Measure, b.Beat, ChordAt(voices, b.At));
+            PassageBeat Heard((ulong At, int Measure, int Beat, int Of) b) => new(b.At, b.Measure, b.Beat, ChordAt(voices, b.At), b.Of);
             var arrival = Heard(beats[at]);
             int next = at + 1;
             while (next < beats.Count && Lasts(arrival.Chord, ChordAt(voices, beats[next].At))) next++;
@@ -92,13 +94,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
             => chord is not null && now is not null && now.Tones.All(t => chord.Tones.Contains(t)
                 || chord.Root >= 0 && (t - chord.Root + 12) % 12 is var up && (up == 7 || (chord.Major is { } major ? up == (major ? 4 : 3) : up is 3 or 4)));
 
-        private static IEnumerable<(ulong At, int Measure, int Beat)> BeatsFrom(IReadOnlyList<Measure> measures, int first)
+        private static IEnumerable<(ulong At, int Measure, int Beat, int Of)> BeatsFrom(IReadOnlyList<Measure> measures, int first)
         {
             for (int i = first; i < measures.Count; i++)
             {
                 ulong beat = ChrononTime.CHRONONS_PER_WHOLE_NOTE / (ulong)Math.Max(1, measures[i].Meter?.Signature.BeatUnit ?? 4);
                 int count = 1;
-                for (ulong t = 0; t < measures[i].Duration; t += beat) yield return (measures[i].StartTime + t, measures[i].MeasureNumber, count++);
+                int of = (int)((measures[i].Duration + beat - 1) / beat);
+                for (ulong t = 0; t < measures[i].Duration; t += beat) yield return (measures[i].StartTime + t, measures[i].MeasureNumber, count++, of);
             }
         }
 
@@ -150,7 +153,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
             // A root and its fifth, which many a last chord is.
             if (all.FirstOrDefault(r => all.All(n => (n.Pitch - r.Pitch + 120) % 12 is 0 or 7) && all.Any(n => (n.Pitch - r.Pitch + 120) % 12 == 7)) is { } bare)
                 return new PassageChord($"{bare.Name} and {all.First(n => (n.Pitch - bare.Pitch + 120) % 12 == 7).Name}, no third", bare.Pitch % 12, null,
-                    all.Select(n => n.Pitch % 12).ToHashSet(), all.MinBy(n => n.Pitch)!.Pitch % 12 == bare.Pitch % 12 ? null : all.MinBy(n => n.Pitch)!.Name);
+                    all.Select(n => n.Pitch % 12).ToHashSet(), all.MinBy(n => n.Pitch)!.Pitch % 12 == bare.Pitch % 12 ? null : all.MinBy(n => n.Pitch)!.Name, bare.Name);
             var names = all.OrderBy(n => n.Pitch).GroupBy(n => n.Pitch % 12).Select(g => g.First().Name).ToList();
             return new PassageChord(names.Count == 1 ? names[0] + " alone" : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1],
                 -1, null, all.Select(n => n.Pitch % 12).ToHashSet(), null);
@@ -169,7 +172,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
                     int Up(int pitchClass) => (pitchClass - root.Pitch % 12 + 12) % 12;
                     if (!tones.Any(t => Up(t) == third) || !tones.All(t => Up(t) is 0 || Up(t) == third || Up(t) == fifth) || fifth == 6 && !tones.Any(t => Up(t) == 6)) continue;
                     var lowest = notes.MinBy(n => n.Pitch)!;
-                    return new PassageChord(root.Name + kind, root.Pitch % 12, third == 4, tones, lowest.Pitch % 12 == root.Pitch % 12 ? null : lowest.Name);
+                    return new PassageChord(root.Name + kind, root.Pitch % 12, third == 4, tones, lowest.Pitch % 12 == root.Pitch % 12 ? null : lowest.Name, root.Name);
                 }
             return null;
         }

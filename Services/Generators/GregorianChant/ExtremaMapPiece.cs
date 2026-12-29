@@ -120,6 +120,16 @@ public sealed record ExtremaMapPiece(
         return new ExtremaMapPiece(pieceEnd, starts, phraseEnds, maxima);
     }
 
+    /// <summary>The map of a piece made of only some of these measures (C215): what stands in a
+    /// measure left out is left out here.</summary>
+    internal ExtremaMapPiece Taken(ChantStudio.MeasureSelection selection)
+        => new(
+            selection.PlaceOfEnd(TotalChronons) ?? selection.Taken(0, TotalChronons).Select(t => t.Start + t.Length).DefaultIfEmpty(1UL).Max(),
+            [0UL],
+            PhraseEnds.Select(selection.PlaceOfEnd).OfType<ulong>().OrderBy(e => e).ToList(),
+            Maxima.Select(m => (Place: selection.PlaceOf(m.Start), m.Midi)).Where(m => m.Place is not null)
+                .Select(m => (m.Place!.Value, m.Midi)).OrderBy(m => m.Item1).ToList());
+
     private static int MidiOf(ChannelEvent note) => note switch
     {
         ZyNote n => n.MidiNoteNum,

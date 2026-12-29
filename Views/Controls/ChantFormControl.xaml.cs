@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Zylafaun.Models;
+using Zylafaun.Services.ChantStudio;
 using Zylafaun.Services.Generators.GregorianChant;
 using Zylafaun.Services.Generators.GregorianChant.Navigation;
 using Zylafaun.Services.Generators.GregorianChant.Stochastic;
@@ -126,6 +127,11 @@ namespace Zylafaun.Views.Controls
             StructuralTimeline.CompositionNameIdUpdated += (_, _) => CompositionNameIdUpdated?.Invoke(this, EventArgs.Empty);
 
             UpdateLengthUi();
+
+            AskForLength = AskForLengthInMessageBox;
+            AskToDrawAgain = () => MessageBoxLite.ShowConfirmOverride(
+                "Generate All draws the phrases and words of every chant unit again, in place of those there now. A unit with a lock in it stays as it is.",
+                "Generate All", Window.GetWindow(this), "Generate All");
 
             // The conjunct-dominance and repercussion dials moved to the Chant Suite
             // Properties dialog (suite defaults) with per-unit overrides on the unit
@@ -587,15 +593,111 @@ namespace Zylafaun.Views.Controls
 
             bool isPseudoMetric = RhythmDropList.SelectedIndex == 0 || RhythmDropList.SelectedIndex == 1;
             LengthLabel.Text = isPseudoMetric ? "Msrs:" : "Secs:";
+        }
 
-            int maxLength = isPseudoMetric ? 2 : 3;
-            LengthValueTextBox.MaxLength = maxLength;
+        // ── The Msrs box (ruling C215) ──────────────────────────────────────────
 
-            if (LengthValueTextBox.Text.Length > maxLength)
+        /// <summary>The number of measures in the Msrs box; null when it holds none.</summary>
+        internal int? MeasuresAskedFor
+            => int.TryParse(LengthValueTextBox?.Text, out int measures) && measures > 0 ? measures : null;
+
+        /// <summary>Shows the length a piece was given in the Msrs box; empty when it was given none.</summary>
+        public void ShowMeasuresAskedFor(WantedMeasures? wanted)
+            => LengthValueTextBox.Text = wanted?.Count.ToString() ?? string.Empty;
+
+        /// <summary>The question put when no antiphon of the wanted length was found: the length and
+        /// the measures the user chose, or null when they cancelled.</summary>
+        internal Func<AntiphonLengthsFound, (int Length, MeasuresTaken Taken)?> AskForLength { get; set; }
+
+        /// <summary>The question put before Generate All draws phrases and words anew over those
+        /// there now.</summary>
+        internal Func<bool> AskToDrawAgain { get; set; }
+
+        /// <summary>How many longer lengths the question offers: the nearest ones.</summary>
+        private const int LongerLengthsOffered = 12;
+
+        /// <summary>
+        /// Gives the antiphon just laid out the length in the Msrs box (ruling C215): lays it out
+        /// again from a seed that ends in that measure, and returns that seed. Where there is none,
+        /// the user is asked. Null when nothing was changed: the box is empty, the suite is not one
+        /// antiphon, its rhythm is not written in measures, or the user cancelled.
+        /// </summary>
+        /// <param name="recipe">The studio's settings as they stand, for the search.</param>
+        internal int? GiveAntiphonItsLength(Func<Models.Resources.Melodies.ChantGenerationRecipe> recipe)
+        {
+            var vm = StructuralTimeline?.TimelineViewModel;
+            if (vm?.ChantSuiteRoot is not { } suite) return null;
+            suite.WantedMeasures = null;
+            if (MeasuresAskedFor is not int wanted || !AntiphonLength.CanBeGiven(suite, SelectedRhythmApproach))
+                return null;
+
+            // The search lays the antiphon out anew each time, so the phrases and words there now
+            // are not carried into it.
+            var settings = recipe();
+            settings.Suite.Children[0].Children.Clear();
+            AntiphonLengthsFound found;
+            using (Services.Infrastructure.LongRunningWork.Begin($"Chant studio: looking for an antiphon of {wanted} measures"))
+                found = AntiphonLength.Find(settings, wanted, suite.Children[0].NodeSeed ?? vm.Seed);
+
+            if (found.Seed is int seed)
+                return TakeAntiphon(vm, suite, seed, new WantedMeasures(wanted));
+            if (found.SeedOfLength.Count == 0 || AskForLength(found) is not { } answer)
+                return null;
+            if (answer.Taken == MeasuresTaken.All)
+                LengthValueTextBox.Text = answer.Length.ToString();
+            return TakeAntiphon(vm, suite, found.SeedOfLength[answer.Length],
+                new WantedMeasures(answer.Taken == MeasuresTaken.All ? answer.Length : wanted, answer.Taken));
+        }
+
+        private int TakeAntiphon(ViewModels.ChantStudio.StructuralTimelineViewModel vm,
+            ViewModels.ChantStudio.ChantSuiteNode suite, int seed, WantedMeasures wanted)
+        {
+            // An open phrase is one of those about to go; its antiphon stays open.
+            if (vm.CurrentLevel == EditingLevel.Phrase) vm.DrillUp();
+            suite.WantedMeasures = wanted;
+            AntiphonLength.DrawAgain(vm, suite, seed);
+            StructuralTimeline.RaiseStructureChanged();
+            return seed;
+        }
+
+        private (int Length, MeasuresTaken Taken)? AskForLengthInMessageBox(AntiphonLengthsFound found)
+        {
+            var owner = Window.GetWindow(this);
+            string Measures(int n) => n == 1 ? "1 measure" : $"{n} measures";
+            if (found.Longer.Count == 0)
             {
-                LengthValueTextBox.Text = LengthValueTextBox.Text.Substring(0, maxLength);
-                LengthValueTextBox.CaretIndex = LengthValueTextBox.Text.Length;
+                int only = MessageBoxLite.ShowChoices(
+                    $"No antiphon of {Measures(found.Wanted)} was found. The longest has {found.Longest}.",
+                    "Msrs", owner, [$"Make an antiphon of {Measures(found.Longest)}"]);
+                return only == 0 ? (found.Longest, MeasuresTaken.All) : null;
             }
+
+            var longer = found.Longer.Take(LongerLengthsOffered).ToList();
+            int nearest = longer[0], wanted = found.Wanted;
+            var choices = LengthChoices(wanted, nearest);
+            string message = $"No antiphon of {Measures(wanted)} was found. The "
+                + (found.Shortest > wanted ? "shortest" : "next longer one") + $" has {nearest}.";
+            var (choice, entry) = MessageBoxLite.ShowChoicesWithList(message, "Msrs", owner,
+                "Make an antiphon of", longer.Select(l => l.ToString()).ToList(), "measures",
+                choices.Select(c => c.Text).ToList());
+            if (choice < 0) return null;
+            if (choice == 0) return entry >= 0 ? (longer[entry], MeasuresTaken.All) : null;
+            return (nearest, choices[choice - 1].Taken);
+        }
+
+        /// <summary>The choices that fill the wanted number from an antiphon of
+        /// <paramref name="generated"/> measures; both ends only where there are two to fill.</summary>
+        internal static IReadOnlyList<(string Text, MeasuresTaken Taken)> LengthChoices(int wanted, int generated)
+        {
+            string Measures(int n) => n == 1 ? "measure" : $"{n} measures";
+            var choices = new List<(string, MeasuresTaken)>
+            {
+                ($"Take the first {Measures(wanted)} of {generated}, from the first one forward", MeasuresTaken.FromTheFirst),
+                ($"Take the last {Measures(wanted)} of {generated}, from the last one backward", MeasuresTaken.FromTheLast),
+            };
+            if (wanted > 1)
+                choices.Add(($"Take from both ends of {generated} until they meet: first {(wanted + 1) / 2}, last {wanted / 2}", MeasuresTaken.FromBothEnds));
+            return choices;
         }
 
         private void LengthValueTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
@@ -740,6 +842,9 @@ namespace Zylafaun.Views.Controls
             // Clear the NameID
             CompositionNameId = string.Empty;
 
+            // A new piece has no length asked for.
+            ShowMeasuresAskedFor(null);
+
             // Reset mode and rhythm selections so creation is gated again
             if (FormModeComboBox != null)
                 FormModeComboBox.SelectedIndex = -1;
@@ -866,23 +971,20 @@ namespace Zylafaun.Views.Controls
             // so the same seed + same parameters reproduce exactly the same melody.
             // Previously this picked a fresh Random.Shared seed each press, which
             // broke the studio's seed-reproducibility contract.
-            var hostWindow = Window.GetWindow(this) as DiatonicModalMonophonyStudioWindow;
-            int generationSeed = vm.Seed;
+            int generationSeed = vm!.Seed;
+
+            // C215: the units stay, and each is laid out again from the seed. Until then the
+            // units themselves were cleared and, automatic completion being off, nothing was
+            // put back: the button emptied the piece.
+            if (suiteNode.Children.Count == 0) return;
+            if (suiteNode.Children.Any(u => u.Children.Count > 0 && !AntiphonLength.HoldsLock(u)) && !AskToDrawAgain())
+                return;
 
             // Navigate back to root to cleanly release current drill level
             while (vm.CurrentLevel != EditingLevel.CompositionRoot)
                 vm.DrillUp();
 
-            // Clear tree structure but preserve name, mode, and realization vector
-            suiteNode.Children.Clear();
-            suiteNode.Assemblage = null;
-
-            // Rebuild tree with new seed
-            if (suiteNode.IsAutocompleteEnabled)
-            {
-                int created = vm.FinishTree(suiteNode);
-                System.Diagnostics.Debug.WriteLine($"[GenerateAll] Rebuilt tree: {created} nodes, assemblage={suiteNode.Assemblage}");
-            }
+            AntiphonLength.DrawAgain(vm, suiteNode, generationSeed);
 
             // Generate melodies — thread the user-controlled seed so the same
             // seed reliably reproduces the same melody.
@@ -921,11 +1023,14 @@ namespace Zylafaun.Views.Controls
             IReadOnlyList<ChantMelodyGenerator.ChantUnitResult> unitResults,
             IReadOnlyList<SurfaceEmission> emissions,
             ulong barWidth,
-            ulong interChantRest)
+            ulong interChantRest,
+            MeasureSelection? selection = null)
         {
             var piece = ExtremaMapPiece.From(unitResults, emissions, barWidth, interChantRest);
             if (piece is null)
                 return;
+            // C215: where only some of its measures make the piece, the map shows those.
+            if (selection is not null) piece = piece.Taken(selection);
 
             var editor = ExtremaFunctionEditor;
             double total = piece.TotalChronons;

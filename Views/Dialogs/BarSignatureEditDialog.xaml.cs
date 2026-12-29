@@ -143,7 +143,7 @@ namespace Zylafaun.Views.Dialogs
             _initial = lane ?? throw new ArgumentNullException(nameof(lane));
             _composition = composition ?? throw new ArgumentNullException(nameof(composition));
             _measure = measure ?? throw new ArgumentNullException(nameof(measure));
-            DialogTitle = $"Measure {measure.MeasureNumber}, channel {lane.ChannelIndex}";
+            DialogTitle = $"Signatures: Measure {measure.MeasureNumber}, Channel {lane.ChannelIndex}";   // D398 ninth amendment
             HelpButtonToolTipText =
                 "Changes this channel's signatures at this measure. The staff at the top shows the " +
                 "result as you choose. The style, shown when the composition has two or more, has its own Start and End and " +
@@ -709,6 +709,23 @@ namespace Zylafaun.Views.Dialogs
                 span = typed;
             }
 
+            // D592 second amendment: another mode standing there by an attribute. The question comes
+            // last, so that nothing else can bring it twice; kept, the dialog stays open.
+            bool keyOverMode = false;
+            if (key is { } chosen)
+            {
+                var written = KeyEdit(chosen);
+                ulong at = BarSignatureEditor.KeyPointOf(_composition, _measure.MeasureNumber, written);
+                var met = KeyMeetsMode.InScore(_composition,
+                    KeyOnAllStaves ? BarSignatureEditor.PitchedStaves(_composition) : new[] { _initial.ChannelIndex },
+                    at, BarSignatureEditor.KeyEndOf(_composition, written), IdiomSignature.FromKey(chosen, ChosenAmbitus));
+                if (met != null)
+                {
+                    if (!AskAboutStandingMode(met, $"the key signature at measure {KeyChangePoints.MeasureNumberAt(_composition, at)}", this)) return;
+                    keyOverMode = true;
+                }
+            }
+
             Result = KeyEdit(key) with
             {
                 TimeThroughNextChange = _throughNextChange,
@@ -717,6 +734,7 @@ namespace Zylafaun.Views.Dialogs
                 MeterFirst = meterRequested ? span.First : null,
                 MeterLast = meterRequested ? span.Last : null,
                 KeyLaterOnHeldStaves = laterOnHeldStaves,
+                KeyOverMode = keyOverMode,
                 StyleId = styleRequested ? ChosenStyle : null,
                 StyleAllStaves = _styleAllStaves,
                 StyleOffset = StylePoint - _measure.StartTime,
@@ -742,6 +760,16 @@ namespace Zylafaun.Views.Dialogs
             => MessageBoxLite.ShowConfirmOverride(text, "Key signature", owner,
                 overrideButtonText: "Insert the change", cancelButtonText: "Do not insert it",
                 mode: MessageBoxLiteMode.OptionSelection);
+
+        /// <summary>
+        /// The box "Mode and Key Signature" (D592 second amendment): a key signature is being set
+        /// where another mode stands by an attribute. True to set it, false to keep the mode and for
+        /// any other way of closing the box. The marker lane and the Sketch ask with the same box.
+        /// Tests put their own answer here.
+        /// </summary>
+        internal static Func<KeyMeetsMode, string, Window?, bool> AskAboutStandingMode { get; set; } = (met, setting, owner)
+            => MessageBoxLite.ShowChoices(met.Question(setting), "Mode and Key Signature", owner,
+                new[] { met.SetText }, cancelButtonText: met.KeepText) == 0;
 
         // ------------------------------------------------------------------ helpers
 

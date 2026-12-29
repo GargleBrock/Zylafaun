@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 using Zylafaun.Services.Settings;
+using Zylafaun.Views.Dialogs;
 
 namespace Zylafaun.Views.Help;
 
@@ -36,6 +37,10 @@ namespace Zylafaun.Views.Help;
 /// Two things end a pinned card: a click anywhere on it but the checkbox, and the
 /// user activating the control it explains (see <see cref="HelpCard"/>).
 /// Nothing else takes it away — the card carries no close control of its own.
+///
+/// While the card is being edited nothing takes it away but its own Save and Cancel
+/// (D604): it goes neither at a click on it nor when its control is used, and a window it
+/// would close with asks first.
 ///
 /// Checking the box records the tip's key through <see cref="InfoDialogSuppression"/>,
 /// the same store the notification and message-box checkboxes write, so
@@ -293,7 +298,7 @@ public partial class HelpCardWindow : Window
         _dragArmed = false;
         if (_dragged) { _dragged = false; return; }
         if (!_pinnedBeforePress) return;
-        if (IsEditorPart(e.OriginalSource) || IsScrollBar(e.OriginalSource)) return;
+        if (IsEditing || IsEditorPart(e.OriginalSource) || IsScrollBar(e.OriginalSource)) return;
         CloseOnce("second click");
     }
 
@@ -469,16 +474,28 @@ public partial class HelpCardWindow : Window
     /// the words cannot be placed in the source — no project folder, or no authoring
     /// found — the live control still takes them for this run and the card says so.
     /// </summary>
-    private void OnSaveEditClick(object sender, RoutedEventArgs e)
-    {
-        if (MakeParts != null) { SaveParts(); return; }
+    private void OnSaveEditClick(object sender, RoutedEventArgs e) => SaveEdit();
 
-        string newTitle = (TitleEditBox.Text ?? string.Empty).Replace("\r\n", "\n").Trim();
-        string newText = (BodyEditBox.Text ?? string.Empty).Replace("\r\n", "\n").TrimEnd();
+    private string TypedTitle => (TitleEditBox.Text ?? string.Empty).Replace("\r\n", "\n").Trim();
+    private string TypedText => TypedIn(BodyEditBox);
+    private static string TypedIn(TextBox box) => (box.Text ?? string.Empty).Replace("\r\n", "\n").TrimEnd();
+
+    /// <summary>True while the editor holds words that differ from the card's.</summary>
+    private bool HoldsUnsavedWords => IsEditing && (MakeParts != null
+        ? _partBoxes.Any(p => TypedIn(p.Box) != p.Part.Words.TrimEnd())
+        : TypedTitle != _title.Trim() || TypedText != _text.Replace("\r\n", "\n").TrimEnd());
+
+    /// <summary>Saves the edit; false when the words could not be kept in a file.</summary>
+    private bool SaveEdit()
+    {
+        if (MakeParts != null) return SaveParts();
+
+        string newTitle = TypedTitle;
+        string newText = TypedText;
         if (WithoutNotes(newText).Trim().Length == 0)
         {
             ShowEditStatus("The text cannot be empty — a tip with no text is no tip. Cancel to leave the card as it was.");
-            return;
+            return false;
         }
 
         string? failure = null;
@@ -509,6 +526,47 @@ public partial class HelpCardWindow : Window
         {
             TraceLogger.LogInspectorEvent("HelpCard", $"{TraceName}: edit written into {written}");
         }
+        return failure == null;
+    }
+
+    // ── A window that closes under an open editor (D604) ──
+
+    /// <summary>The windows whose closing would take the card with it, listened to while it is edited.</summary>
+    private readonly List<Window> _windowsUnderneath = new();
+
+    /// <summary>For the tests: the answer to the question below, in place of its box.</summary>
+    [ThreadStatic] internal static Func<SaveClearChoice>? AnswerInTests;
+
+    private void ListenToWindowsUnderneath(bool listen)
+    {
+        foreach (Window window in _windowsUnderneath) window.Closing -= OnWindowUnderneathClosing;
+        _windowsUnderneath.Clear();
+        if (!listen) return;
+        for (Window? window = Owner; window != null; window = window.Owner)
+        {
+            window.Closing += OnWindowUnderneathClosing;
+            _windowsUnderneath.Add(window);
+        }
+    }
+
+    /// <summary>
+    /// The card closes with the window it stands on, and nothing he typed is lost without a
+    /// question (D212): Save &amp; Close, Close, or Cancel, which keeps the window open. Words
+    /// that could not be saved keep it open too, the card saying why.
+    /// </summary>
+    private void OnWindowUnderneathClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (e.Cancel || !HoldsUnsavedWords) return;
+        SaveClearChoice choice = AnswerInTests?.Invoke() ?? SaveClearConfirmDialog.Show(this,
+            _title.Length > 0 ? $"The help card “{_title}” holds an edit that is not saved." : "A help card holds an edit that is not saved.",
+            "Help card", "Save & Close", "Close",
+            "Saves the card, then closes the window", "Closes the window; the edit is lost", "Keeps the window and the card open");
+        switch (choice)
+        {
+            case SaveClearChoice.SaveAndClear: e.Cancel = !SaveEdit(); break;
+            case SaveClearChoice.ClearWithoutSave: SetEditing(false); break;
+            default: e.Cancel = true; break;
+        }
     }
 
     /// <summary>
@@ -517,16 +575,16 @@ public partial class HelpCardWindow : Window
     /// written the card says why and the editor stays open with the words typed, so
     /// nothing typed is lost; the parts already written stay written.
     /// </summary>
-    private void SaveParts()
+    private bool SaveParts()
     {
         if (_partBoxes.Any(p => WithoutNotes(p.Box.Text).Trim().Length == 0))
         {
             ShowEditStatus("The text cannot be empty. Cancel to leave the card as it was.");
-            return;
+            return false;
         }
         foreach (var (box, part) in _partBoxes)
         {
-            string words = box.Text.Replace("\r\n", "\n").TrimEnd();
+            string words = TypedIn(box);
             if (words == part.Words) continue;
             try
             {
@@ -537,7 +595,7 @@ public partial class HelpCardWindow : Window
             {
                 ShowEditStatus(ex.Message);
                 TraceLogger.LogInspectorEvent("HelpCard", $"{TraceName}: edit NOT written — {ex.Message}");
-                return;
+                return false;
             }
         }
 
@@ -546,6 +604,7 @@ public partial class HelpCardWindow : Window
         RenderBodyText(_text);
         EditSaved?.Invoke(_title, _text);
         SetEditing(false);
+        return true;
     }
 
     /// <summary>
@@ -596,6 +655,7 @@ public partial class HelpCardWindow : Window
 
     private void SetEditing(bool editing)
     {
+        ListenToWindowsUnderneath(editing);
         EditPanel.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
         bool ofParts = MakeParts != null;
         TitleEditBox.Visibility = ofParts ? Visibility.Collapsed : Visibility.Visible;
@@ -678,6 +738,7 @@ public partial class HelpCardWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        ListenToWindowsUnderneath(false);
         if (!string.IsNullOrEmpty(_suppressionKey) && DontShowAgainCheckBox.IsChecked == true)
             InfoDialogSuppression.Suppress(_suppressionKey, _suppressionTitle);
         base.OnClosed(e);

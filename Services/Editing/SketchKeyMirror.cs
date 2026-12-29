@@ -419,7 +419,7 @@ namespace Zylafaun.Services.Editing
             return times;
         }
 
-        private static string NameOf(FormTimelineMember member) => member switch
+        internal static string NameOf(FormTimelineMember member) => member switch
         {
             FormDivision { Label.Length: > 0 } d => $"division '{d.Label}'",
             FormSection { Label.Length: > 0 } s => $"section '{s.Label}'",

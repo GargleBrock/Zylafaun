@@ -254,6 +254,15 @@ public static class HeadlessChantAssetPipeline
         int totalBarCount = (int)((Math.Max(lastNoteEnd, totalAbsoluteSpan) + barWidth - 1) / barWidth);
         if (totalBarCount < 1) totalBarCount = 1;
 
+        // C215: only some of the antiphon's measures make the piece (as the studio's merge does).
+        var selection = barKind == SurfaceBarKind.Ametric ? null : MeasureSelection.Of(suiteNode, totalBarCount, barWidth);
+        if (selection is not null)
+        {
+            totalBarCount = selection.Count;
+            tempoNotes = selection.Tempos(tempoNotes);
+            lastNoteEnd = 0;
+        }
+
         var mergedBars = ImmutableArray.CreateBuilder<ChannelBar>();
         var mergedEvents = ImmutableArray.CreateBuilder<ChannelEvent>();
 
@@ -270,6 +279,7 @@ public static class HeadlessChantAssetPipeline
                 metricBars[b] = new ChannelBar_Voice(channelIndex: 0, measureNumber: b + 1);
 
             var fusedNotes = SchematicSurfaceEmitter.FuseTiedNoteChains(absoluteNotes);
+            if (selection is not null) fusedNotes = selection.Notes(fusedNotes);
             foreach (var (absStart, dur, source) in fusedNotes)
             {
                 if (source is not (ZyNote or ZyAMNote))

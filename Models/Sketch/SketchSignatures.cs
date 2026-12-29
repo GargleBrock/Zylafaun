@@ -180,17 +180,27 @@ namespace Zylafaun.Models.Sketch
         /// </summary>
         public static void SetKey(FormDefinition form, FormTimelineMember? member, SketchKeySignature key)
         {
-            var first = new List<FormTimelineMember>();
-            for (IReadOnlyList<FormTimelineMember>? level = form.Members; level is { Count: > 0 }; level = SketchTiming.ChildrenOf(level[0]))
-                first.Add(level[0]);
-            if (member is not null && !first.Contains(member))
+            if (member is not null && !BeginsThePiece(form, member))
             {
                 member.KeySignature = key.Copy();
                 return;
             }
             form.KeySignature = key.Copy();
-            foreach (var m in first)
+            foreach (var m in FirstOfEachLevel(form))
                 if (m.KeySignature is not null || ReferenceEquals(m, member)) m.KeySignature = key.Copy();
+        }
+
+        /// <summary>True for the composition (null) and for a level that begins where the piece
+        /// begins: a key <see cref="SetKey"/> sets there is the whole composition's.</summary>
+        public static bool BeginsThePiece(FormDefinition form, FormTimelineMember? member) =>
+            member is null || FirstOfEachLevel(form).Contains(member);
+
+        private static List<FormTimelineMember> FirstOfEachLevel(FormDefinition form)
+        {
+            var first = new List<FormTimelineMember>();
+            for (IReadOnlyList<FormTimelineMember>? level = form.Members; level is { Count: > 0 }; level = SketchTiming.ChildrenOf(level[0]))
+                first.Add(level[0]);
+            return first;
         }
 
         /// <summary>

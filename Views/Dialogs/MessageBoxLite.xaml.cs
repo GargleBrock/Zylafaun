@@ -484,6 +484,101 @@ public partial class MessageBoxLite : DialogLiteWindow
     }
 
     /// <summary>
+    /// A choice box as <see cref="ShowChoices"/> shows it, whose first choice carries a drop
+    /// list (ruling C215): one row reading [<paramref name="listChoiceText"/>] [the list]
+    /// <paramref name="listUnitText"/>, then the plain choices. Returns the choice clicked (the
+    /// row with the list is 0, the plain choices follow from 1), or -1 when the box was
+    /// dismissed any other way, with the entry the list showed.
+    /// </summary>
+    public static (int Choice, int Entry) ShowChoicesWithList(string message, string caption, Window? owner,
+        string listChoiceText, System.Collections.Generic.IReadOnlyList<string> listEntries, string listUnitText,
+        System.Collections.Generic.IReadOnlyList<string> choiceTexts,
+        string cancelButtonText = "Cancel",
+        MessageBoxLiteMode mode = MessageBoxLiteMode.OptionSelection)
+    {
+        var box = BuildChoicesWithList(message, caption, listChoiceText, listEntries, listUnitText, choiceTexts,
+            out var list, cancelButtonText, mode);
+
+        owner = LiveOwner(owner);
+        if (owner != null) box.Owner = owner;
+        else box.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Views.NearInvocationPlacement.Apply(box);
+
+        box.ShowDialog();
+        return (box._choiceIndex, list.SelectedIndex);
+    }
+
+    /// <summary>The box <see cref="ShowChoicesWithList"/> shows, built and not shown;
+    /// <paramref name="list"/> is its drop list, its first entry chosen.</summary>
+    internal static MessageBoxLite BuildChoicesWithList(string message, string caption,
+        string listChoiceText, System.Collections.Generic.IReadOnlyList<string> listEntries, string listUnitText,
+        System.Collections.Generic.IReadOnlyList<string> choiceTexts,
+        out Controls.DropList list,
+        string cancelButtonText = "Cancel",
+        MessageBoxLiteMode mode = MessageBoxLiteMode.OptionSelection)
+    {
+        var box = new MessageBoxLite
+        {
+            Message = message ?? string.Empty,
+            Caption = caption ?? string.Empty,
+            OkButtonText = cancelButtonText,
+            Mode = mode,
+        };
+        box.ChoiceButtonsPanel.Visibility = Visibility.Visible;
+
+        System.Windows.Controls.Button ChoiceButton(string text, int index)
+        {
+            var button = new System.Windows.Controls.Button
+            {
+                Content = text,
+                Height = 26,
+                Padding = new Thickness(12, 0, 12, 0),
+            };
+            button.Click += (_, __) =>
+            {
+                box._choiceIndex = index;
+                box.TrySetDialogResult(true);
+                box.Close();
+            };
+            return button;
+        }
+
+        list = new Controls.DropList
+        {
+            ItemsSource = listEntries,
+            SelectedIndex = listEntries.Count > 0 ? 0 : -1,
+            Width = 56,
+            Height = 26,
+            Margin = new Thickness(6, 0, 6, 0),
+            Tag = "Interactive",
+        };
+        var row = new System.Windows.Controls.StackPanel
+        {
+            Orientation = System.Windows.Controls.Orientation.Horizontal,
+            Margin = new Thickness(0, 0, 0, 6),
+        };
+        row.Children.Add(ChoiceButton(listChoiceText, 0));
+        row.Children.Add(list);
+        row.Children.Add(new System.Windows.Controls.TextBlock
+        {
+            Text = listUnitText,
+            Foreground = new SolidColorBrush(Color.FromRgb(0xD0, 0xD0, 0xD0)),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        box.ChoiceButtonsPanel.Children.Add(row);
+
+        for (int i = 0; i < choiceTexts.Count; i++)
+        {
+            var button = ChoiceButton(choiceTexts[i], i + 1);
+            button.MinWidth = 220;
+            button.Margin = new Thickness(0, 0, 0, 6);
+            button.HorizontalAlignment = HorizontalAlignment.Stretch;
+            box.ChoiceButtonsPanel.Children.Add(button);
+        }
+        return box;
+    }
+
+    /// <summary>
     /// A TITLELESS choice box whose last choice carries a number the user types (C126 fourth
     /// amendment, 2026-11-11, his "a titleless dialog that gives the option of working in
     /// amanuensis mode or trying seeds for X minutes, where X is a text box"): the message, the

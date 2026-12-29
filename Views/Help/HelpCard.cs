@@ -33,7 +33,8 @@ namespace Zylafaun.Views.Help;
 /// that was still waiting to appear. The user who has acted on the control no longer
 /// needs to be told what it does. This reaches a PINNED card too, but only the card
 /// pinned from that same control; one pinned from a different control is not that
-/// control's business and stays. A pinned card is otherwise ended by a further click
+/// control's business and stays. A card being edited stays until its own Save or Cancel
+/// (D604). A pinned card is otherwise ended by a further click
 /// on it; the card carries no close control of its own.
 ///
 /// Setting <see cref="TextProperty"/> on an element also turns off that element's
@@ -401,8 +402,8 @@ public static class HelpCard
         _pendingTarget = null;
         StopLeaveTimer();
         _hoverTip?.CloseOnce("its control was used");
-        if (element != null && ReferenceEquals(_pinnedTarget, element))
-            _pinnedTip?.CloseOnce("its control was used");
+        if (element != null && ReferenceEquals(_pinnedTarget, element) && _pinnedTip is { IsEditing: false } pinned)
+            pinned.CloseOnce("its control was used");
     }
 
     private static void OnTargetUnloaded(object sender, RoutedEventArgs e)
@@ -415,6 +416,10 @@ public static class HelpCard
 
     private static void ShowFor(FrameworkElement target)
     {
+        // One card at a time (D293), and a card being edited goes only by its own Save or
+        // Cancel (D604): until then no other card comes.
+        if (_pinnedTip is { IsEditing: true }) return;
+
         // Silenced only when the dialog this control belongs to has turned its own cards
         // off, or, for a control in no such dialog, when Z was pressed over one (D603).
         if (SwitchFor(target) is { HelpCardsHidden: true }) return;

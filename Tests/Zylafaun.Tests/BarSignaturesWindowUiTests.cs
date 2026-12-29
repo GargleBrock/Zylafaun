@@ -288,7 +288,7 @@ namespace Zylafaun.Tests
                 var dialog = new BarSignatureEditDialog(lane, comp, comp.Measures[0], library);
                 try
                 {
-                    Assert.Equal("Measure 1, channel 1", dialog.DialogTitle);
+                    Assert.Equal("Signatures: Measure 1, Channel 1", dialog.DialogTitle);   // D398 ninth amendment
 
                     // The meter drop list: the measure's 4/4 and the library's two, the 4/4 picked.
                     var meters = (DropList)dialog.FindName("MeterList");

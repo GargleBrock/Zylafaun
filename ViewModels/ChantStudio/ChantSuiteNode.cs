@@ -319,6 +319,13 @@ public sealed class ChantSuiteNode : ChantTimelineNode
     private bool _varyModeBetweenUnits;
 
     /// <summary>
+    /// The length the antiphon was given from the Msrs box, and which of its measures make the
+    /// piece (C215); null when none was asked for. Read only while the suite is one antiphon.
+    /// Captured in the recipe.
+    /// </summary>
+    public Services.ChantStudio.WantedMeasures? WantedMeasures { get; set; }
+
+    /// <summary>
     /// D575 (his "1, build it" 2026-12-12, the Experimental tab): when true, a share of the
     /// antiphons of modes 1, 5 and 6 sing no B-flat of their own
     /// (<see cref="Services.Generators.GregorianChant.Modal.ModalColorOptions.SomeAntiphonsWithoutBFlat"/>).
@@ -706,6 +713,7 @@ public sealed class ChantSuiteNode : ChantTimelineNode
         ChantArsisThesisDefaults.ApplyTo(this);
         ThesisViolation = ThesisViolationProfile.Neutral;
         FramingMode = 1;
+        WantedMeasures = null;
         VaryModeBetweenUnits = false;   // D572: off after a Reset/Clear
         SomeAntiphonsWithoutBFlat = true;   // D575: on after a Reset/Clear
         // Dynamics reset to the user's last-used values (persisted) rather than

@@ -244,10 +244,12 @@
 
                 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,4,8,0"
                             help:ElementExplanation.Label="Msrs / Secs"
-                            help:ElementExplanation.Text="Optional length target for the generated chant, in measures or seconds. Currently dormant: note durations are never deformed to hit a length target.">
+                            help:ElementExplanation.Text="Msrs: how many measures the antiphon is to have. Left empty, it has the length it comes to. Read when an antiphon is laid out, and at Generate All, for a suite of one antiphon in the Pseudo-metric or Free Metric rhythm. Secs, shown with the other two rhythms, is not read yet.">
                     <TextBlock x:Name="LengthLabel" Text="Msrs:" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="11"/>
                     <Grid>
-                        <TextBox x:Name="LengthValueTextBox" Width="60" Height="22" MaxLength="2" FontSize="11"
+                        <TextBox x:Name="LengthValueTextBox" Width="60" Height="22" MaxLength="3" FontSize="11"
+                                 help:HelpCard.Title="Msrs"
+                                 help:HelpCard.Text="How many measures the antiphon is to have. Empty: whatever length it comes to.&#10;&#10;Read when an antiphon is laid out, and at Generate All. For a suite of one antiphon, in the Pseudo-metric or Free Metric rhythm.&#10;&#10;Secs, shown here with the other two rhythms, is not read yet."
                                  Foreground="#FFB0B0B0" Background="#2D2D30" BorderBrush="#FF3A3A3A"
                                  PreviewTextInput="LengthValueTextBox_PreviewTextInput"
                                  DataObject.Pasting="LengthValueTextBox_OnPaste"/>
@@ -273,7 +275,7 @@
                 <StackPanel Grid.Column="5" Orientation="Horizontal"
                             HorizontalAlignment="Right" VerticalAlignment="Center"
                             help:ElementExplanation.Label="Generate All / Navigator"
-                            help:ElementExplanation.Text="Generate All (shown when applicable) generates every unit of the form in one pass. The tree-icon button opens the 3D Navigator to visualize the structure.">
+                            help:ElementExplanation.Text="Generate All (shown once creation has begun) draws the phrases and words of every chant unit again, from the seed shown; a unit with a lock in it stays as it is. The tree-icon button opens the 3D Navigator to visualize the structure.">
                     <!-- Generate All lived in the old collapsible header lane; with the
                          Form drawer now a DropdownBar it sits at the right end of the
                          Mode/Rhythm row. Visibility is driven from code-behind. -->
@@ -286,6 +288,8 @@
                             Margin="0,0,8,0"
                             VerticalAlignment="Center"
                             Visibility="Collapsed"
+                            help:HelpCard.Title="Generate All"
+                            help:HelpCard.Text="Draws the phrases and words of every chant unit again, from the seed shown. A unit with a lock in it stays as it is."
                             Click="GenerateAllButton_Click">
                         <Button.Style>
                             <Style TargetType="Button">

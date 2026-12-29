@@ -109,6 +109,9 @@ namespace Zylafaun.Views
         // StructureChanged it raises (word-duration realignment) does NOT schedule yet
         // another rebuild and recurse. Restored in RunMelodyPipeline's finally.
         private bool _rebuildingDraft;
+        // C215: an antiphon has just been laid out and has not yet been given the length in the
+        // Msrs box. Read by the next run of the pipeline, before anything is made of the layout.
+        private bool _antiphonAwaitsItsLength;
         // Stand-in name for a draft built before the user has typed a Configuration
         // Name. The name never affects generated pitches/durations (the seed does),
         // so a placeholder draft has the same widths as the eventual named Save.
@@ -251,6 +254,7 @@ namespace Zylafaun.Views
             if (timelineVm != null)
             {
                 timelineVm.Seed = _currentSeed;
+                timelineVm.AntiphonDrawn += (_, _) => _antiphonAwaitsItsLength = true;
             }
 
             // D229: the Walker tab edits the suite root's walker parameter record.
@@ -518,12 +522,31 @@ namespace Zylafaun.Views
             }
         }
 
+        /// <summary>Shows a seed the program itself set, and keeps every other setting: a seed the
+        /// user sets ends the settings a loaded recipe brought with it, this one does not.</summary>
+        private void ShowSeed(int seed)
+        {
+            bool restoring = _restoringRecipeSeed;
+            _restoringRecipeSeed = true;
+            try
+            {
+                _currentSeed = seed;
+                ResourceStorageControl.Seed = seed;
+            }
+            finally
+            {
+                _restoringRecipeSeed = restoring;
+            }
+        }
+
         /// <summary>Drops the live draft when the suite is no longer fully built.</summary>
         private void InvalidateDraft()
         {
             _draftMelodyAsset = null;
             _draftDirty = true;
             _draftBuiltStamp = null;
+            // The suite has units not laid out yet: it is more than one antiphon.
+            _antiphonAwaitsItsLength = false;
         }
 
         /// <summary>
@@ -922,6 +945,18 @@ namespace Zylafaun.Views
                 // which would otherwise schedule another draft rebuild and recurse.
                 // Restored in the finally at the end of this method.
                 _rebuildingDraft = true;
+
+                // C215: an antiphon just laid out takes the length in the Msrs box. Where none of
+                // that length can be made, this asks him, in a draft build too.
+                if (_antiphonAwaitsItsLength)
+                {
+                    var settings = () => BuildRecipe(suiteNode, suiteNode.NodeSeed ?? _currentSeed,
+                        ChantFormControl.SelectedRhythmApproach, scope, resourceTitle);
+                    if (ChantFormControl.GiveAntiphonItsLength(settings) is int foundSeed)
+                        ShowSeed(foundSeed);
+                    _antiphonAwaitsItsLength = false;
+                }
+
                 if (draftOnly)
                     draftScope = Services.ChantStudio.ChantDraftScope.Enter();
 
@@ -1001,10 +1036,6 @@ namespace Zylafaun.Views
                     return false;
                 }
 
-                // The Extrema Map from the piece itself, placed as the merge below places it
-                // (his answer 2026-11-08: bar numbers, unit and phrase lines).
-                ChantFormControl.SyncExtremaMapFromPiece(unitResults, emissions, barWidthChronons,
-                    suiteNode.InterChantRestChronons);
 
                 var assetManager = MelodyAssetManager.Instance;
 
@@ -1140,6 +1171,27 @@ namespace Zylafaun.Views
                 int totalBarCount = (int)((Math.Max(lastNoteEnd, totalAbsoluteSpan) + barWidth - 1) / barWidth);
                 if (totalBarCount < 1) totalBarCount = 1;
 
+                // C215: only some of the antiphon's measures make the piece.
+                var measureSelection = barKind == SurfaceBarKind.Ametric
+                    ? null
+                    : Services.ChantStudio.MeasureSelection.Of(suiteNode, totalBarCount, barWidth);
+                if (measureSelection is not null)
+                {
+                    totalBarCount = measureSelection.Count;
+                    tempoNotes = measureSelection.Tempos(tempoNotes);
+                    lastNoteEnd = 0;
+                    var takenHoles = mergedHoleSpans
+                        .SelectMany(h => measureSelection.Taken(h.Start, h.Duration))
+                        .Select(h => new ChrononSpan(h.Start, h.Length)).ToList();
+                    mergedHoleSpans.Clear();
+                    mergedHoleSpans.AddRange(takenHoles);
+                }
+
+                // The Extrema Map from the piece itself, placed as this merge places it
+                // (his answer 2026-11-08: bar numbers, unit and phrase lines).
+                ChantFormControl.SyncExtremaMapFromPiece(unitResults, emissions, barWidthChronons,
+                    interChantRest, measureSelection);
+
                 var mergedBars = ImmutableArray.CreateBuilder<ChannelBar>();
                 var mergedEvents = ImmutableArray.CreateBuilder<ChannelEvent>();
 
@@ -1161,6 +1213,7 @@ namespace Zylafaun.Views
 
                     var fusedNotes = Services.Generators.GregorianChant.SchematicSurfaceEmitter
                         .FuseTiedNoteChains(absoluteNotes);
+                    if (measureSelection is not null) fusedNotes = measureSelection.Notes(fusedNotes);
                     foreach (var (absStart, dur, source) in fusedNotes)
                     {
                         if (source is not (ZyNote or ZyAMNote))
@@ -2044,16 +2097,9 @@ namespace Zylafaun.Views
                 // so the navigator/tree shows the full restored hierarchy.
                 vm.NotifyTreeRehydrated();
             }
-            _restoringRecipeSeed = true;
-            try
-            {
-                _currentSeed = recipe.Seed;
-                ResourceStorageControl.Seed = recipe.Seed;
-            }
-            finally
-            {
-                _restoringRecipeSeed = false;
-            }
+            ShowSeed(recipe.Seed);
+            ChantFormControl.ShowMeasuresAskedFor(recipe.WantedMeasures);
+            _antiphonAwaitsItsLength = false;
 
             // Mode preset (best-effort). Newer recipes carry the preset display
             // name; older recipes may not, so fall back to the first Mode int

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -6,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using Xunit;
 using Zylafaun.Views.Controls;
+using Zylafaun.Views.Dialogs;
 using Zylafaun.Views.Help;
 
 namespace Zylafaun.Tests;
@@ -13,7 +15,8 @@ namespace Zylafaun.Tests;
 /// <summary>
 /// D603 (his order 2026-12-28: "Set the Z key up to turn HelpCards on and off."). The windows
 /// here are the test's own: a dialog or a tab of the program would write the choice into his
-/// settings.
+/// settings. And D604 (his "yes" the same day): a card being edited stays until it is saved or
+/// the edit is cancelled.
 /// </summary>
 public class HelpCardsKeyTests
 {
@@ -70,6 +73,112 @@ public class HelpCardsKeyTests
         Assert.True(card.IsVisible && card.IsEditing);
         card.CloseOnce();
     });
+
+    /// <summary>D604: what was typed into a card goes only by its own Save or Cancel.</summary>
+    [Fact]
+    public void A_card_being_edited_stays_whatever_the_mouse_does() => WithWindow((_, inTab, beside) =>
+    {
+        var card = EditedCard(inTab);
+        Leave(inTab);
+
+        PointAt(beside);
+        Wait(HelpCard.ShowDelayMilliseconds + 150);
+        Assert.True(card.IsVisible, "the card of another control took its place");
+        Assert.Null(HelpCard.Hovering);
+        Leave(beside);
+
+        inTab.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseDownEvent });
+        Assert.True(card.IsVisible, "it went when its control was used");
+
+        ClickBesideTheEditor(card);
+        Assert.True(card.IsVisible, "it went at a click beside its text boxes");
+        Assert.Equal("Words typed.", card.BodyEditBox.Text);
+
+        // The edit ended, the card answers as before.
+        card.CancelEditButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.True(card.IsVisible);
+        PointAt(beside);
+        PumpUntil(() => HelpCard.Hovering is not null, "no other card after the edit");
+        Assert.False(card.IsVisible);
+    });
+
+    /// <summary>D604 and D212: a window that closes with the card asks first, and only when something was typed.</summary>
+    [Fact]
+    public void A_window_does_not_close_over_an_unsaved_edit_without_asking() => WithWindow((_, _, beside) =>
+    {
+        string kept = "What it is for.";
+        bool canSave = true;
+        HelpCard.SetParts(beside, () => new[] { HelpCardPart.Written(kept, words =>
+        {
+            if (!canSave) throw new InvalidOperationException("The file cannot be written.");
+            kept = words;
+            return "a file of the test";
+        }) });
+        var window = Window.GetWindow(beside)!;
+        int asked = 0;
+        var answer = SaveClearChoice.Cancel;
+        HelpCardWindow.AnswerInTests = () => { asked++; return answer; };
+        try
+        {
+            PointAt(beside);
+            PumpUntil(() => HelpCard.Hovering is not null, "no card");
+            var card = HelpCard.Hovering!.Value.Card;
+            card.OpenEditor();
+            var box = Assert.Single(card.PartsEditPanel.Children.OfType<TextBox>());
+            box.Text = "Words typed.";
+
+            window.Close();
+            Assert.Equal(1, asked);
+            Assert.True(window.IsVisible && card.IsVisible && card.IsEditing);
+            Assert.Equal("Words typed.", box.Text);
+
+            // Words that cannot be saved keep the window open too.
+            (answer, canSave) = (SaveClearChoice.SaveAndClear, false);
+            window.Close();
+            Assert.Equal(2, asked);
+            Assert.True(window.IsVisible && card.IsEditing && card.EditStatusText.IsVisible);
+
+            canSave = true;
+            window.Close();
+            Assert.Equal(3, asked);
+            Assert.False(window.IsVisible);
+            Assert.False(card.IsVisible);
+            Assert.Equal("Words typed.", kept);
+        }
+        finally { HelpCardWindow.AnswerInTests = null; }
+    });
+
+    [Fact]
+    public void A_window_closes_unasked_over_an_editor_in_which_nothing_was_typed() => WithWindow((_, inTab, _) =>
+    {
+        HelpCardWindow.AnswerInTests = () => throw new InvalidOperationException("It asked.");
+        try
+        {
+            PointAt(inTab);
+            PumpUntil(() => HelpCard.Hovering is not null, "no card");
+            HelpCard.Hovering!.Value.Card.OpenEditor();
+            var window = Window.GetWindow(inTab)!;
+            window.Close();
+            Assert.False(window.IsVisible);
+        }
+        finally { HelpCardWindow.AnswerInTests = null; }
+    });
+
+    private static HelpCardWindow EditedCard(FrameworkElement control)
+    {
+        PointAt(control);
+        PumpUntil(() => HelpCard.Hovering is not null, "no card");
+        var card = HelpCard.Hovering!.Value.Card;
+        card.OpenEditor();
+        card.BodyEditBox.Text = "Words typed.";
+        return card;
+    }
+
+    private static void ClickBesideTheEditor(HelpCardWindow card)
+    {
+        foreach (var part in new[] { UIElement.PreviewMouseLeftButtonDownEvent, UIElement.PreviewMouseLeftButtonUpEvent })
+            card.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = part });
+    }
 
     [Fact]
     public void The_key_is_heard_from_a_window_and_a_Z_that_is_typed_is_left_alone() => WithWindow((_, _, beside) =>

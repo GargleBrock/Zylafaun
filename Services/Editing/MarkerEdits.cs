@@ -85,14 +85,24 @@ namespace Zylafaun.Services.Editing
                     StavesWithoutTheChange(composition, marker, ModalStaves.SameChangeOnOtherStaves(composition, marker)), signature)
                 : Array.Empty<StaffKeyPoint>();
 
+        /// <summary>The mode that stands by an attribute where the marker's key is about to be changed
+        /// to <paramref name="signature"/>, and what is asked about it; null when none does (D592
+        /// second amendment).</summary>
+        public static KeyMeetsMode? ModeMet(Composition composition, ZyKeySignature marker, IdiomSignature signature)
+            => KeyMeetsMode.InScore(composition,
+                GoesOnEveryStaff(composition, marker, signature) ? ModalStaves.PitchedStaves(composition) : new[] { marker.Channel },
+                marker.AbsoluteStartTime, null, signature);
+
         /// <summary>
         /// Changes the marker's key. In a composition a mode, or a key set where the staves stand in
         /// one, goes on every pitched staff (D408 seventh amendment): the markers of the same change
         /// on the other staves take it, and a staff holding none gets one, at its next note or rest
         /// when it is in the middle of one. One undo step. Returns how many other staves changed.
         /// </summary>
+        /// <param name="overMode">The mode the user was told of and sets the key over
+        /// (<see cref="ModeMet"/>); part of the same undo step.</param>
         public static int ChangeKey(object document, Composition? composition, ZyKeySignature marker,
-            IdiomSignature signature, Action? afterUndoRedo)
+            IdiomSignature signature, Action? afterUndoRedo, KeyMeetsMode? overMode = null)
         {
             var undo = new List<Action>();
             var redo = new List<Action>();
@@ -132,6 +142,7 @@ namespace Zylafaun.Services.Editing
                 others = undo.Count - before;
             }
             Change(marker);
+            overMode?.Approve(undo, redo);
             Record("Change key signature", document, composition, undo, redo, afterUndoRedo);
             return others;
         }

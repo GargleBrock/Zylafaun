@@ -8,12 +8,38 @@ The mode-tools menu, the Mode box, the Rhythm box and the time signature moved t
 top lane of the **Mode & Mode Framework** drop bar above this one on 2026-08-23; see
 that bar's "?". What remains here:
 
-- **Msrs** — an optional target length. It may be left empty. (Currently dormant:
-  note durations are never deformed to hit a length target.)
+- **Msrs** — how many measures the antiphon is to have. It may be left empty; the antiphon
+  then has the length it comes to. See "An antiphon of a given length" below. (With the
+  Solesmes and Semiological rhythms the box reads Secs, and is not read yet.)
 - The **Morph. phrases** and **Fine contour** boxes were removed on 2026-11-07:
   a unit's phrases come from the genre table, and the fine phrase type
   always shapes the contour of words made by the Walker (a rising opening phrase
   ends its first word on the tenor).
+
+## An antiphon of a given length
+
+For a suite of one antiphon, in the Pseudo-metric or Free Metric rhythm:
+
+1. Type the number of measures in the Msrs box.
+2. Lay the antiphon out: right-click it in the structural timeline and choose Auto Complete.
+   Where it is laid out already, click Generate All.
+
+No note is made longer or shorter to reach the number. Antiphons are made until one ends in
+that measure, and the Seed box shows the seed of the one kept. For another of the same length,
+draw a new seed and click Generate All again.
+
+An antiphon cannot be as short as you like: the shortest have two to five measures of 4/4,
+depending on the mode. Where none has the number asked for, a box offers:
+
+- an antiphon of a greater length, chosen from a list;
+- the first measures of the next longer antiphon, from the first one forward;
+- its last measures, from the last one backward;
+- measures from both its ends, until they meet in the middle.
+
+With the last three, the tree still shows the whole antiphon, the words left out included.
+
+A change of a word, a variant, another rhythm or another time signature can change the length
+afterwards. Generate All gives the antiphon its length again.
 
 ## How an antiphon is laid out
 
@@ -44,11 +70,11 @@ third of the time, and otherwise mostly moves a step.
 
 The phrases are named Intonation (the first), Progressive (those between) and Cadential
 (the last, and the only phrase of a one-phrase antiphon); with the Walker, these names
-shape the contour of its words. A piece already
-laid out keeps its phrases and words: an antiphon is laid out again only when its phrases
-are cleared. Every other kind of chant still takes its phrases from the genre table.
-- **Generate All** — appears once creation has begun; generates every unit of the
-  suite in one pass, deterministically from the visible seed.
+shape the contour of its words. A piece already laid out keeps its phrases and words: an
+antiphon is laid out again only when its phrases are cleared, or at Generate All. Every
+other kind of chant still takes its phrases from the genre table.
+- **Generate All** — appears once creation has begun; draws the phrases and words of every
+  chant unit again, from the seed shown. A unit with a lock in it stays as it is.
 - **Tree button** — opens the 3D Navigator to visualize the structure.
 
 ## Structural timeline

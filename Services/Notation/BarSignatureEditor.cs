@@ -48,7 +48,10 @@ namespace Zylafaun.Services.Notation
         bool StyleAllStaves = false,
         ulong StyleOffset = 0,
         int? StyleFirst = null,
-        int? StyleLast = null)
+        int? StyleLast = null,
+        // D592 second amendment: the user has been told that another mode stands there by an
+        // attribute (a style's, or a placed one) and sets the key all the same.
+        bool KeyOverMode = false)
     {
         public bool IsEmpty => Time == null && Meter == null && Key == null && Clef == null && StyleId == null;
     }
@@ -220,6 +223,10 @@ namespace Zylafaun.Services.Notation
                 }
                 else
                 {
+                    // Read before the key is written: afterwards the key itself stands there.
+                    var met = edit.KeyOverMode
+                        ? KeyMeetsMode.InScore(composition, points.Select(p => p.Channel).ToList(), at, until, signature)
+                        : null;
                     int written = 0;
                     foreach (var (ch, takesAt) in points)
                     {
@@ -241,8 +248,10 @@ namespace Zylafaun.Services.Notation
                         string named = signature is LetteredModeSignature lettered
                             ? lettered.LaneName
                             : Views.Dialogs.KeySignatureMarkerDialog.DisplayText(key);
+                        met?.Approve(undo, redo);
                         summary.Add($"key {named} on {staves}, {where}"
-                            + (held.Count > 0 ? $" (channel(s) {heldNames}: at the next note or rest)" : string.Empty));
+                            + (held.Count > 0 ? $" (channel(s) {heldNames}: at the next note or rest)" : string.Empty)
+                            + (met != null ? $" ({met.Outcome.TrimEnd('.')})" : string.Empty));
                     }
                 }
             }

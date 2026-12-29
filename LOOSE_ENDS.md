@@ -150,9 +150,11 @@ at the user's request.
    ticked at rest; Global enters the interim system attribute library (D260), Local the
    host's place. Audition row 0iy. The number is kept so later items keep theirs.
 3. **Msrs:/Secs: suite-length field** — `Views/Controls/ChantFormControl`
-   (`LengthValueTextBox`). Never read by generation. **Dormant by ruling** (RULINGS.md
-   §C1, no duration squeeze): if ever wired, the target is advisory or met by structure,
-   never by rescaling durations. Since 2026-06-17.
+   (`LengthValueTextBox`). Read since 2026-12-28 for a suite of ONE ANTIPHON in the
+   Pseudo-metric or Free Metric rhythm (ruling C215, his "single antiphons first"). Still
+   read by nothing: the box for any other chant unit, for a suite of several units, and as
+   Secs (Solesmes, Semiological). What a length means for those is his to say; never by
+   rescaling durations (C1).
 4. *(Removed 2026-12-15, ruling D580: the disabled Byzantine switch is gone; the Byzantine
    studio opens from the main menu. The number is kept so later items keep theirs.)*
 5. **Drone extent picker (Entire / First phrase / Percent)** — inline texture detail,
@@ -389,8 +391,24 @@ what matters to ISSUES.md/memory and delete the row.
    had; the blue section starts stay by D551. He also saw a 4/4 just right of each blue section
    start; on 2026-12-22, after several trials, he found it gone ("They're gone"). Its cause was
    not found.
-   STILL WAITING: (31), (11), (12), the Ctrl+Z of (13), and (15). Remove this row when he has
-   confirmed them.
+   (31), the Ctrl+Z of (13), and (15), its Ctrl+Z and its Ctrl+Shift+Z, CONFIRMED by him
+   2026-12-28. D592 SECOND AMENDMENT (built 2026-12-28, his "Yes, add that question"): a key set
+   where a style or a placed attribute gives another mode is asked about. Piece: "Check 8, the
+   style says C Ionian, no key set", in `E:\ZylaphonX\ZyComps\Last two attribute checks
+   2026-12-28`, where the pieces for (11) and (12) also are (his numbers 5, 6 and 7 are (11), and
+   (12) without and with the atom; his 8 to 13 are (33) to (38)). (33) In the Sketch, click the
+   block "Second section"; in the drawer under the timeline, on the Key line, tick "Set here": the
+   lists show C and Ionian, and nothing is asked. (34) On that line pick D in the first list: the
+   box "Mode and Key Signature"; press "Keep C Ionian": the list shows C again. (35) Pick D again
+   and press "Set the key signature to D Ionian"; then pick Dorian in the third list: nothing more
+   is asked, and the block shows D Dorian. (36) Ctrl+Z until the block shows C Ionian; click the
+   block "Second section" again (after an undo the drawer stands on the whole composition) and pick
+   D: the box comes again. Press Keep. (37) In the same piece as it then stands, in the piano
+   roll double-click the "7" in the strip of measure numbers, click the first staff, pick D and
+   Dorian on the Key line, press OK: the box comes; press "Keep C Ionian": the editor is still
+   open. (38) OK again, "Set the key signature to D Dorian": D Dorian stands from measure 7 on
+   every staff; one Ctrl+Z takes it away.
+   STILL WAITING: (11), (12), and (33) to (38). Remove this row when he has confirmed them.
 
 0byz3. **A Byzantine chant's tree in the Navigator** (built 2026-12-15, branch
    wip/byzantine-chant-studio, ruling D582). CHECKS, in this tree's build: (1) Byzantine
@@ -1792,12 +1810,15 @@ what matters to ISSUES.md/memory and delete the row.
    "Chromatic writing" at the top: "Half step slides per hundred crotchets" and "Half step slide weights". Set one, press
    Apply, compose. Not reached: C minor, F minor and B flat major are slid into less often than in Gesualdo (3 places each there).
 0las20. **The text of a cadence marker: the two beats before, the cadence chord, the beat after** (built 2026-12-28, branch
-   wip/lassus, ruling C50 ninth and tenth amendments; needs a copy built from this tree). To check: open piece 72 (E:\ZylaphonX\ZyComps\
+   wip/lassus, ruling C50 ninth, tenth, twelfth and thirteenth amendments; needs a copy built from this tree). To check: open piece 72 (E:\ZylaphonX\ZyComps\
    Half-step slides in Gesualdo 2026-12-27) and look at the text of the cadence marker at measure 17, in the Annotations lane
    of the piano roll: under the lines it had stand three parts, "The two beats before", "The cadence chord" and "The beat
    after". Pieces saved earlier have them too. Then change a note at the cadence
    chord and click the square again: the text, the name and the colour fit the new notes. With his own alteration of beat 1
-   (the Alto G, not C) it says "It makes an authentic cadence on C instead; no voice rises by step to C". Remove this row at his word.
+   (the Alto G, not C) it says "It makes an authentic cadence on C instead; no voice rises by step to C". That alteration, which he had not
+   saved, is remade in the piece "72a the alto on G in measure 17" in the same folder (2026-12-28, evening); piece 72 is as it was. Since the twelfth amendment (evening) the three
+   parts hold summaries, not each voice's moves: he is to say whether the summaries are the right ones. The thirteenth adds
+   "Its root, G, is a minor third above the goal note E" and "On the first beat of the measure, the strongest". Remove this row at his word.
 0las21. **Gesualdo's style: fewer altered chords near cadences** (built 2026-12-28, branch wip/lassus, ruling C204 eighteenth
    amendment; the pieces open in any copy). To check: (1) LISTEN, checks 74 to 77, in E:\ZylaphonX\ZyComps\Fewer altered chords
    near cadences 2026-12-28, with Guide.txt beside them: 74 and 76 as shipped, 75 and 77 the same two pieces with as many
@@ -5870,6 +5891,14 @@ what matters to ISSUES.md/memory and delete the row.
    NOT YET: the staff shows one channel, so Push All has nothing to move until the
    several staves come (D388 second amendment); no undo on the trial; the builder does
    not pad a short last bar with a rest.
+
+0pr111. **A help card being edited stays open until Save or Cancel** (built 2026-12-28,
+   branch wip/piano-roll, D604). AUDITION: rest the pointer on a button with a card, click
+   the pencil at the card's lower right, type a word. (1) Move the pointer over other
+   buttons: the card stays, with the word; (2) click the card's grey edge, then the button
+   it explains: it stays; (3) on a card of a dialog, close the dialog: it asks, Cancel
+   keeps both; (4) click the card's Cancel: the card shows its old words, and the cards of
+   other buttons come again.
 
 0pr110. **Z turns the help cards off and on** (built 2026-12-28, branch wip/piano-roll,
    D603). AUDITION, any piece: (1) rest the pointer on a button of the piano roll's
@@ -13176,6 +13205,17 @@ which arrived at the eighteenth merge and are unrelated.)*
   it and no box opens. Known: why the menu closed was read from the code, not seen; the
   menu now opens only after the mouse release is finished. This row goes at his
   confirmation.
+
+- **AUDITION — an antiphon of the length in the Msrs box** (2026-12-28, `wip/chant-studio`,
+  ruling C215, his order the same day). In a copy started after this build, in the Gregorian
+  chant studio: (1) choose a mode, and Pseudo-metric or Free Metric in the Rhythm box; put one
+  Antiphon in the structural timeline; type 12 in the Msrs box (top row of the Form drawer),
+  right-click the antiphon, Auto Complete: the piece has 12 measures and the Seed box shows
+  another seed; (2) type 16, click Generate All (same row, at its right), and Generate All in
+  the box that asks: the antiphon is still there and has 16 measures; (3) type 1, Generate All:
+  the box offers a longer length from a list, the first measure, or the last; try each; (4) in
+  mode 3 type 3: the box also offers measures from both ends; (5) save such a piece and open it
+  again: the same notes, and the number in the Msrs box. This row goes at his confirmation.
 
 - **AUDITION — "Vary mode between chant units"** (2026-12-11, `wip/chant-studio`, D572,
   his order). In a copy started after this build (save first). (1) Open the Mode & Mode

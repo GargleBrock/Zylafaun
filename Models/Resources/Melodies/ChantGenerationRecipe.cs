@@ -159,6 +159,12 @@ public sealed class ChantGenerationRecipe
     public bool? VaryModeBetweenUnits { get; set; }
 
     /// <summary>
+    /// C215: the length the antiphon was given from the chant studio's Msrs box, and which of its
+    /// measures make the piece. Null when none was asked for, and on every recipe saved before it.
+    /// </summary>
+    public Services.ChantStudio.WantedMeasures? WantedMeasures { get; set; }
+
+    /// <summary>
     /// D575: the Experimental tab's "Some antiphons without B-flat". False when off; null when
     /// on, and on every recipe saved before it (so a melody in modes 1, 5 or 6 generated again
     /// from such a recipe may take other B's).

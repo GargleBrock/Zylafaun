@@ -644,7 +644,7 @@ namespace Zylafaun.Views
             _sketchStateLastKnown = _customForm == null || _composition == null
                 ? null
                 : Services.Editing.SketchFormSnapshot.Capture(
-                    _customForm, _composition.ChannelResources, _composition.SketchPalette);
+                    _customForm, _composition.ChannelResources, _composition.SketchPalette, _composition);
 
             NoCompositionGate.Visibility = composition == null ? Visibility.Visible : Visibility.Collapsed;
             SetPaletteMode(formTemplates: _customForm == null || _customForm.Members.Count == 0);
@@ -2557,6 +2557,10 @@ namespace Zylafaun.Views
         /// mode, its key signature, either right after the member on the same level or inside the
         /// member at the end of what it holds; the member's own key stands.
         /// </para>
+        /// <para>
+        /// D592 second amendment: the box comes too where no key signature stands and the mode there
+        /// is a style's or that of a Mode attribute placed before; and where both stand, it says so.
+        /// </para>
         /// </summary>
         private bool TrySetKeyFromModeAttribute(FormTimelineMember? member, ZyAttribute prototype, bool offerSections = false)
         {
@@ -2565,31 +2569,37 @@ namespace Zylafaun.Views
 
             var standing = SketchSignatures.KeyAt(_customForm, member);
             string level = LevelName(member);
-            if (standing.Owner is not null && !Services.Editing.SketchKeyMirror.Same(standing.Value, key))
+            bool anotherKey = standing.Owner is not null && !Services.Editing.SketchKeyMirror.Same(standing.Value, key);
+            var met = Services.Editing.KeyMeetsMode.InSketch(_composition, member, key);
+            if (anotherKey || met is not null)
             {
-                var choices = new List<string> { $"Change the key signature to {key.Name}" };
+                var choices = new List<string> { anotherKey ? $"Change the key signature to {key.Name}" : met!.SetText };
                 var actions = new List<Action?> { null };
                 if (offerSections && member is FormSection && LevelIndexOf(member) >= 0)
                 {
                     choices.Add($"Add a {key.Name} section after \"{ContainerLabel(member)}\"");
-                    actions.Add(() => AddModeSection(member, key, prototype, inside: false));
+                    actions.Add(() => AddModeSection(member, key, prototype, met, inside: false));
                 }
                 if (offerSections && member is FormSection or FormDivision
                     && SketchFormOperations.CanAddSection(_customForm, member, FormPickTargetLevel(member)))
                 {
                     choices.Add($"Place a {key.Name} section inside \"{ContainerLabel(member!)}\"");
-                    actions.Add(() => AddModeSection(member!, key, prototype, inside: true));
+                    actions.Add(() => AddModeSection(member!, key, prototype, met, inside: true));
                 }
 
-                string message = $"{level} stands in {standing.Value.Name}, its key signature. The attribute '{prototype.DisplayName}' says {key.Name}. "
-                    + "Two modes cannot stand at one place.";
+                string keep = anotherKey ? $"Keep {standing.Value.Name}" : met!.KeepText;
+                string message = (anotherKey ? $"{level} stands in {standing.Value.Name}, its key signature. " : "")
+                    + (met is not null ? met.Says + " " : "")
+                    + $"The attribute '{prototype.DisplayName}' says {key.Name}. Two modes cannot stand at one place."
+                    + (met is not null ? $"\n\nIf you set it, {met.Outcome}" : "");
                 int choice = ModeDropAskOverride != null
                     ? ModeDropAskOverride(message, choices)
                     : Dialogs.MessageBoxLite.ShowChoices(message, "Mode and Key Signature", Window.GetWindow(this),
-                        choices, cancelButtonText: $"Keep {standing.Value.Name}");
+                        choices, cancelButtonText: keep);
                 if (choice < 0 || choice >= choices.Count)
                 {
-                    TraceLogger.LogInspectorEvent("Sketch", $"Asset '{prototype.DisplayName}' not applied to {level}: its key signature {standing.Value.Name} kept.");
+                    TraceLogger.LogInspectorEvent("Sketch", $"Asset '{prototype.DisplayName}' not applied to {level}: "
+                        + (anotherKey ? $"its key signature {standing.Value.Name} kept." : $"{string.Join(" and ", met!.Modes)} kept."));
                     return true;
                 }
                 if (actions[choice] is { } addSection)
@@ -2598,18 +2608,46 @@ namespace Zylafaun.Views
                     return true;
                 }
             }
+            met?.Approve();
             SketchSignatures.SetKey(_customForm, member, key);
             var others = prototype.Atoms.Where(a => a.Symbol is not ZySymbol.Mode and not ZySymbol.Tonic).Select(a => a.Symbol.ToString()).ToList();
             TraceLogger.LogInspectorEvent("Sketch",
                 $"Asset '{prototype.DisplayName}' sets the key signature of {level} to {key.Name} (D592: a Mode attribute is the key signature)."
-                + (others.Count > 0 ? $" Its other atoms ({string.Join(", ", others)}) are not kept." : ""));
+                + (others.Count > 0 ? $" Its other atoms ({string.Join(", ", others)}) are not kept." : "")
+                + (met is not null ? $" {met.Outcome}" : ""));
             SignatureChanged();
             MirrorKeysToScore();
             return true;
         }
 
         /// <summary>
-        /// Test seam for the box "Mode and Key Signature" (D592 and its first amendment): given the
+        /// D592 second amendment (his "Yes, add that question", 2026-12-28): before a key set in the
+        /// drawer stands, the composer is asked where another mode already stands there by an
+        /// attribute, a style's or a placed one. True when it may be set: nothing stands in its way,
+        /// or the composer sets it all the same, and the attribute is then dealt with. False when the
+        /// mode is kept: the drawer shows again what stood.
+        /// </summary>
+        private bool KeyMayBeSet(FormTimelineMember? member, SketchKeySignature key)
+        {
+            if (Services.Editing.KeyMeetsMode.InSketch(_composition, member, key) is not { } met) return true;
+            string setting = "the key signature of " + (member is null ? "the composition" : Services.Editing.SketchKeyMirror.NameOf(member));
+            bool set = ModeDropAskOverride != null
+                ? ModeDropAskOverride(met.Question(setting), new[] { met.SetText }) == 0
+                : Dialogs.BarSignatureEditDialog.AskAboutStandingMode(met, setting, Window.GetWindow(this));
+            if (!set)
+            {
+                TraceLogger.LogInspectorEvent("Sketch", $"The key signature of {LevelName(member)} not set to {key.Name}: {string.Join(" and ", met.Modes)} kept.");
+                RefreshSignaturePanel();
+                ReturnKeyboardToSketch();
+                return false;
+            }
+            met.Approve();
+            TraceLogger.LogInspectorEvent("Sketch", $"The key signature of {LevelName(member)} set to {key.Name}: {met.Outcome}");
+            return true;
+        }
+
+        /// <summary>
+        /// Test seam for the box "Mode and Key Signature" (D592 and its amendments): given the
         /// message and the choices offered, returns the index of the choice taken, or -1 for Keep.
         /// Null in the app, where the box asks.
         /// </summary>
@@ -2623,9 +2661,12 @@ namespace Zylafaun.Views
         /// unnamed section of its own that keeps its bars, music and all, under its key, so the new
         /// section takes only a new empty bar after them. The member's own key stands either way.
         /// </summary>
-        private void AddModeSection(FormTimelineMember member, SketchKeySignature key, ZyAttribute prototype, bool inside)
+        /// <param name="met">A style's mode met there, set over with the new section's key.</param>
+        private void AddModeSection(FormTimelineMember member, SketchKeySignature key, ZyAttribute prototype,
+            Services.Editing.KeyMeetsMode? met, bool inside)
         {
             if (_customForm is null) return;
+            met?.Approve(stylesOnly: true);
             var section = new FormSection { Label = $"{key.ModeName} section", KeySignature = key.Copy() };
             string where;
             if (inside)
@@ -3938,7 +3979,7 @@ namespace Zylafaun.Views
                 FontSize = 10,
                 Width = 78,
                 Margin = new Thickness(4, 0, 0, 0),
-                ToolTip = "Form section type — Custom (free naming) or one of the named form sections.",
+                ToolTip = "The kind of section: Custom, or one of the named form sections.",
             };
             // Enum declaration order = dropdown order, Custom first. The initial
             // selection is established by IsSelected on the item — a programmatic
@@ -5703,7 +5744,7 @@ namespace Zylafaun.Views
                 {
                     // Declined already for this very sketch: not asked again at every redraw.
                     string current = Services.Editing.SketchFormSnapshot.Capture(
-                        _customForm, _composition.ChannelResources, _composition.SketchPalette);
+                        _customForm, _composition.ChannelResources, _composition.SketchPalette, _composition);
                     if (string.Equals(current, _declinedSketchState, StringComparison.Ordinal)) return true;
 
                     string? back = _restoringSketchState ? _stateBeforeRestore : _sketchStateLastKnown;
@@ -5888,7 +5929,7 @@ namespace Zylafaun.Views
             if (_customForm == null || _composition == null) { _sketchStateLastKnown = null; return; }
 
             string now = Services.Editing.SketchFormSnapshot.Capture(
-                _customForm, _composition.ChannelResources, _composition.SketchPalette);
+                _customForm, _composition.ChannelResources, _composition.SketchPalette, _composition);
             if (string.Equals(now, _sketchStateLastKnown, StringComparison.Ordinal)) return;
 
             _sketchStatePendingBefore ??= _sketchStateLastKnown;
@@ -5990,7 +6031,7 @@ namespace Zylafaun.Views
             _sketchStateAccepted = _customForm == null || _composition == null
                 ? null
                 : Services.Editing.SketchFormSnapshot.Capture(
-                    _customForm, _composition.ChannelResources, _composition.SketchPalette);
+                    _customForm, _composition.ChannelResources, _composition.SketchPalette, _composition);
             _sketchAcceptedAt = atOpening ? null : DateTime.Now;
         }
 
@@ -6032,7 +6073,7 @@ namespace Zylafaun.Views
             if (SketchGestureInProgress()) return;
 
             string now = Services.Editing.SketchFormSnapshot.Capture(
-                _customForm, _composition.ChannelResources, _composition.SketchPalette);
+                _customForm, _composition.ChannelResources, _composition.SketchPalette, _composition);
             string? accepted = _sketchStateAccepted;
             if (accepted == null || string.Equals(now, accepted, StringComparison.Ordinal))
             {
@@ -6145,11 +6186,12 @@ namespace Zylafaun.Views
                 }
                 Services.Editing.SketchFormSnapshot.KeepUntouchedTimesTemposAndStyles(
                     _customForm, Services.Editing.SketchFormSnapshot.ReadForm(otherSide), justBefore);
+                Services.Editing.SketchFormSnapshot.RestoreModes(_composition, snapshot, otherSide);
                 // The row of palette buttons shows the restored palette (D199 fourth
                 // amendment): every attribute object in it has just been replaced.
                 LoadLocalPalette();
                 _sketchStateLastKnown = Services.Editing.SketchFormSnapshot.Capture(
-                    _customForm, _composition.ChannelResources, _composition.SketchPalette);
+                    _customForm, _composition.ChannelResources, _composition.SketchPalette, _composition);
                 _composition.NoteSketchChanged();   // an undone or redone sketch edit is unsaved too
 
                 // The channel drawer and its initialization, if open, aim at
@@ -6363,7 +6405,7 @@ namespace Zylafaun.Views
             {
                 Header = "Place in division",
                 IsEnabled = !insideContainer,
-                ToolTip = "Creates a new division here containing the selected sections. Rename it in the properties panel (Apply).",
+                ToolTip = "Puts the selected sections into a new division here.",
             };
             place.Click += (_, _) => PlaceSelectionInDivision();
             menu.Items.Add(place);
@@ -7297,7 +7339,6 @@ namespace Zylafaun.Views
                 FontSize = 10,
                 Padding = new Thickness(10, 0, 10, 0),
                 Margin = new Thickness(4, 2, 0, 2),
-                ToolTip = "Create the score for the whole composition as the sketch now defines it",
             };
             System.Windows.Automation.AutomationProperties.SetAutomationId(item, "CreateScoreButton");
             SetCard(item, "Create Score", "CreateScore");
@@ -8508,10 +8549,18 @@ namespace Zylafaun.Views
         private void SigOwnKey_Changed(object sender, RoutedEventArgs e)
         {
             if (_signatureFilling || _customForm is null || SignatureMember is not { } member) return;
-            bool own = SigOwnKeyCheck.IsChecked == true;
-            member.KeySignature = own
-                ? SketchSignatures.InheritedKey(_customForm, member).Value.Copy()
-                : null;
+            if (SigOwnKeyCheck.IsChecked != true) member.KeySignature = null;
+            // D592 second amendment: with no key set anywhere above it, the level starts from the mode
+            // a style or a placed attribute gives there, so that the box itself changes no mode.
+            else if (SketchSignatures.InheritedKey(_customForm, member).Owner is null
+                     && Services.Editing.KeyMeetsMode.StandingAt(_composition, member) is { } standing)
+                SketchSignatures.SetKey(_customForm, member, standing);
+            else
+            {
+                var followed = SketchSignatures.InheritedKey(_customForm, member).Value.Copy();
+                if (!KeyMayBeSet(member, followed)) return;
+                member.KeySignature = followed;
+            }
             SignatureChanged();
             MirrorKeysToScore();
         }
@@ -8648,7 +8697,7 @@ namespace Zylafaun.Views
             }
             if (Services.Editing.SketchTimeTempoMirror.FromScore(composition).Count == 0 && !differed) return;
             _sketchStateLastKnown = Services.Editing.SketchFormSnapshot.Capture(
-                _customForm, composition.ChannelResources, composition.SketchPalette);
+                _customForm, composition.ChannelResources, composition.SketchPalette, composition);
             SignatureChanged();
         }
 
@@ -8662,11 +8711,29 @@ namespace Zylafaun.Views
         {
             if (_composition is null || _customForm is null) return;
             if (_timelineAboutToBeDrawn || _writingTimesAndTempos || _restoringSketchState || _holdScoreRedraw) return;
+            TakeModesChangedInScore();
             if (SketchGestureInProgress()) { QueueTimeTempoRead(System.TimeSpan.FromMilliseconds(250)); return; }
             if (!ReadTimesTemposAndStyles()
                 && Services.Editing.SketchTimeTempoMirror.Shown(_composition, _customForm).SameAs(_timesAndTemposDrawn)
                 && Services.Editing.ScoreStyles.Shown(_composition, _customForm).SameAs(_stylesDrawn)) return;
             SignatureChanged();
+        }
+
+        /// <summary>
+        /// D592 second amendment: a key written in the score over a style's or a placed mode changes
+        /// that Mode attribute, which is no edit of the Sketch; the states the Sketch's Ctrl+Z and
+        /// its Cancel start from take it, unless an edit of the Sketch is under way, whose own it is.
+        /// </summary>
+        private void TakeModesChangedInScore()
+        {
+            if (_composition is null || _customForm is null || _sketchStatePendingBefore != null || _sketchStateLastKnown is not { } known) return;
+            string now = Services.Editing.SketchFormSnapshot.Capture(
+                _customForm, _composition.ChannelResources, _composition.SketchPalette, _composition);
+            string taken = Services.Editing.SketchFormSnapshot.WithModesChanged(known, from: known, to: now);
+            if (string.Equals(taken, known, StringComparison.Ordinal)) return;
+            _sketchStateLastKnown = taken;
+            if (_sketchStateAccepted != null)
+                _sketchStateAccepted = Services.Editing.SketchFormSnapshot.WithModesChanged(_sketchStateAccepted, from: known, to: now);
         }
 
         /// <summary>
@@ -8682,7 +8749,7 @@ namespace Zylafaun.Views
             if (Services.Editing.SketchTimeTempoMirror.FromScore(_composition, apply: false).Count == 0
                 && Services.Editing.SketchStyleMirror.FromScore(_composition, apply: false).Count == 0) return false;
 
-            string Now() => Services.Editing.SketchFormSnapshot.Capture(_customForm, _composition.ChannelResources, _composition.SketchPalette);
+            string Now() => Services.Editing.SketchFormSnapshot.Capture(_customForm, _composition.ChannelResources, _composition.SketchPalette, _composition);
             bool editUnderWay = _sketchStatePendingBefore != null || !string.Equals(Now(), _sketchStateLastKnown, StringComparison.Ordinal);
             var read = Services.Editing.SketchTimeTempoMirror.FromScore(_composition)
                 .Concat(Services.Editing.SketchStyleMirror.FromScore(_composition)).ToList();
@@ -8761,7 +8828,11 @@ namespace Zylafaun.Views
             var picked = SketchKeySignature.From(
                 Services.Notation.KeySignatureSpelling.KeyOf(letter, alteration, mode.Mode), mode.Plagal);
             // The first section's key is the whole composition's (D589 fourth amendment).
-            if (SignatureAtComposition || SignatureMember is not null) SketchSignatures.SetKey(_customForm, SignatureMember, picked);
+            if (SignatureAtComposition || SignatureMember is not null)
+            {
+                if (!KeyMayBeSet(SignatureMember, picked)) return;
+                SketchSignatures.SetKey(_customForm, SignatureMember, picked);
+            }
             SignatureChanged();
             MirrorKeysToScore();
         }

@@ -206,7 +206,8 @@
                             FontSize="11" Padding="10,2"
                             Margin="6,0,0,0"
                             Click="PalettesButton_Click"
-                            ToolTip="Palettes — saved palette datasets. Not built yet: the palette in use is the row of palette buttons under this lane."/>
+                            help:HelpCard.Title="Palettes"
+                            help:HelpCard.Text="Saved palettes. Not built yet: this button does nothing. The palette in use is the row of palette buttons under this lane."/>
                     <!-- D447: Add Asset, just left of Palettes. Since its first
                          amendment it opens the asset definition control (the
                          attribute create control of Composition Initialization)
@@ -847,7 +848,7 @@
                               VerticalAlignment="Center" Margin="0,0,10,6"
                               Checked="SigOwnKey_Changed" Unchecked="SigOwnKey_Changed"
                               help:HelpCard.Title="Set the key signature here"
-                              help:HelpCard.Text="Ticked: the level this drawer was opened on sets its own key, picked in the three lists beside it. It covers that level and everything inside it, down to any level inside that sets its own.&#10;&#10;Unticked: the level follows the key of the level enclosing it, shown greyed, and the text beside it says where it comes from. Ticking starts from that key.&#10;&#10;The composition has no box: what is picked for it is followed by every level that sets none of its own. Until it is picked, the composition stands in C major." />
+                              help:HelpCard.Text="Ticked: the level this drawer was opened on sets its own key, picked in the three lists beside it. It covers that level and everything inside it, down to any level inside that sets its own.&#10;&#10;Unticked: the level follows the key of the level enclosing it, shown greyed, and the text beside it says where it comes from. Ticking starts from that key or, where no key signature is set, from the mode the style gives.&#10;&#10;The composition has no box: what is picked for it is followed by every level that sets none of its own. Until it is picked, the composition stands in C major." />
                     <StackPanel Grid.Row="3" Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,6">
                         <controls:LeftEndDropList x:Name="SigLetterList" Width="16" Height="22" FontSize="11"
                                                   SelectionChanged="SigKeyList_SelectionChanged"

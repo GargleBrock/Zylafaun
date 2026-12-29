@@ -234,6 +234,13 @@ public sealed class StructuralTimelineViewModel : INotifyPropertyChanged
     /// <summary>Raised when the current genre changes (for View to update palette highlighting).</summary>
     public event EventHandler? GenreChanged;
 
+    /// <summary>
+    /// Raised when <see cref="FinishTree"/> has drawn an antiphon's phrases and the words in them
+    /// (C215): the moment at which a length asked for in the Msrs box is given to it. Not raised
+    /// for phrases that stood there before, nor for phrases drawn without their words.
+    /// </summary>
+    public event EventHandler? AntiphonDrawn;
+
     /// <summary>Raised when a navigation event occurs (drill-down/up).</summary>
     public event EventHandler<NavigationEventArgs>? Navigated;
 
@@ -1640,6 +1647,8 @@ public sealed class StructuralTimelineViewModel : INotifyPropertyChanged
                 return created;
 
             // Level: ChantCycle → populate with default phrases if empty
+            bool antiphonDrawn = unitNode.ChantLevelKind == ChantLevelKind.Antiphon
+                && node.Children.Count == 0 && maxDepth > 1;
             if (node.Children.Count == 0)
             {
                 // Phrase skeleton source: the genre table. (The morphology-derived
@@ -1717,6 +1726,9 @@ public sealed class StructuralTimelineViewModel : INotifyPropertyChanged
 
             // Roll up: parent duration = sum of children
             RollUpDuration(node);
+
+            if (antiphonDrawn)
+                AntiphonDrawn?.Invoke(this, EventArgs.Empty);
         }
         else if (node is PhraseNode phraseNode)
         {

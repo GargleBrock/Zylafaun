@@ -7690,11 +7690,18 @@ namespace Zylafaun.Views
                                     "At the place of this key"), Window.GetWindow(this)))
                             return;
                     }
+                    // D592 second amendment: another mode standing there by an attribute.
+                    var met = composition == null ? null : Services.Editing.MarkerEdits.ModeMet(composition, keyMarker, dlg.Result);
+                    if (met != null && !Views.Dialogs.BarSignatureEditDialog.AskAboutStandingMode(met,
+                            $"the key signature at measure {Services.Editing.KeyChangePoints.MeasureNumberAt(composition!, keyMarker.AbsoluteStartTime)}",
+                            Window.GetWindow(this)))
+                        return;
                     // One undo step, and in the composition a change not yet saved.
-                    int shared = Services.Editing.MarkerEdits.ChangeKey(document, composition, keyMarker, dlg.Result, owner.NotifyMarkersChanged);
+                    int shared = Services.Editing.MarkerEdits.ChangeKey(document, composition, keyMarker, dlg.Result, owner.NotifyMarkersChanged, met);
                     TraceLogger.LogInspectorEvent("MarkerLane",
                         $"Key signature at chronon {keyMarker.AbsoluteStartTime} set to {Views.Dialogs.KeySignatureMarkerDialog.DisplayText(dlg.Result)}"
-                        + (shared > 0 ? $", and on {shared} other staves (a modal piece shares its mode)." : "."));
+                        + (shared > 0 ? $", and on {shared} other staves (a modal piece shares its mode)." : ".")
+                        + (met != null ? " " + met.Outcome : ""));
                     RefreshMarkerInfoLane();
                     VM?.NotifyMarkersChanged();
                 }

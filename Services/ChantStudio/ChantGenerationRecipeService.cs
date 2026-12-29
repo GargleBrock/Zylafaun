@@ -86,6 +86,8 @@ public static class ChantGenerationRecipeService
             WordMaker = suiteRoot.WordMaker,
             // D572: the Experimental tab's switch; null when off.
             VaryModeBetweenUnits = suiteRoot.VaryModeBetweenUnits ? true : null,
+            // C215: the length given from the Msrs box.
+            WantedMeasures = suiteRoot.WantedMeasures,
             // D575: the Experimental tab's second switch; false when off, null when on.
             SomeAntiphonsWithoutBFlat = suiteRoot.SomeAntiphonsWithoutBFlat ? null : false,
 
@@ -216,6 +218,8 @@ public static class ChantGenerationRecipeService
             ?? Services.Generators.GregorianChant.Structure.Morphology.Profile.ChantWordMaker.Walker;
         // D572: a recipe from before it, or saved with the switch off, is off.
         suiteRoot.VaryModeBetweenUnits = recipe.VaryModeBetweenUnits == true;
+        // C215: the length given from the Msrs box; a recipe from before it has none.
+        suiteRoot.WantedMeasures = recipe.WantedMeasures;
         // D575: on unless the recipe was saved with the switch off.
         suiteRoot.SomeAntiphonsWithoutBFlat = recipe.SomeAntiphonsWithoutBFlat != false;
         // Cell-elaboration dials. Null on legacy recipes → keep the node's current

@@ -99,7 +99,7 @@
                         <Button x:Name="InsertNoteButton" DockPanel.Dock="Left"
                                 Content="Insert note to Claude" Height="24" Padding="8,0"
                                 Click="OnInsertNoteClick"
-                                ToolTip="Puts a hidden note at the cursor. Write what is wrong in your own words; the note never shows on the card. Claude later reads it, corrects the card, and removes the note."/>
+                                ToolTip="Puts a hidden note to Claude at the cursor"/>
                         <Button x:Name="SaveEditButton" DockPanel.Dock="Right"
                                 Content="Save" Width="66" Height="24"
                                 Click="OnSaveEditClick"
