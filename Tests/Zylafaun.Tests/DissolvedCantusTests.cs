@@ -291,7 +291,8 @@ public class DissolvedCantusTests
 
         var dissolvedBass = dissolved.Single().Voices.Single(v => v.Slot == 1);
         Assert.Equal(CadenceRole.Basizans, dissolvedBass.Role);
-        Assert.Contains(new PlannedPitch(2, -1, 57), dissolvedBass.Pins); // the fifth above 50
+        // The fifth above 50, from the bar's start: the suspension is staged over it (C180 eighth amendment).
+        Assert.Contains(new PlannedPitch(2, 0, 57), dissolvedBass.Pins);
         var dissolvedTop = dissolved.Single().Voices.Single(v => v.Slot == 0);
         Assert.Equal(CadenceDevice.Suspension, dissolvedTop.Device);
         // The preparation pin sits at attack ordinal 1 — the SECOND minim of

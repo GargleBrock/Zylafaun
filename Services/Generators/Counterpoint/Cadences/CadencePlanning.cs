@@ -67,13 +67,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
     /// that would rise onto it, that voice closes on the highest tone of the same name its
     /// range holds, in place of taking no part at all (without it 39 in 100 of the planned
     /// cadences hold no rising voice, and so no suspension).
-    /// <paramref name="LowestVoiceHoldsUnderTheSuspension"/>: where the frame is silent and
-    /// the rising voice's suspension is staged, the lowest voice's tone before its arrival
-    /// is fixed at the START of that bar and the bar prescribed as one note, so that the
-    /// suspended tone is struck against it (without it the tone is fixed only as the
-    /// lowest voice's last note of the bar; where that voice comes to it at the bar's
-    /// middle, the held tone sounds no dissonance and the cadence is no suspension
-    /// cadence).</para></summary>
+    /// The second experiment of that amendment, the lowest voice holding its tone under
+    /// the suspension, is the rule since the eighth amendment (2026-12-29) and no value of
+    /// the style: see <see cref="CadencePlanner.Plan"/>.</para></summary>
     public sealed record CadenceExperiments(
         bool SuspensionAtThePhrygianClose = false, bool SuspensionCadencesOnOtherDegrees = false,
         bool SuspensionCadencesBetweenTwoWrittenVoices = false,
@@ -81,13 +77,17 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         double LeadingNoteTritoneShare = 1.0,
         IReadOnlyList<(int Steps, double Share)>? DegreeShares = null,
         bool RisingVoiceClosesInItsOwnRange = false,
-        bool LowestVoiceHoldsUnderTheSuspension = false,
         // C180 second amendment: the share of the closes inside the piece that are carried
         // out as full cadences, by the degree the close stands on, where the frame is
         // silent. 1 = every one that the rules above make full (as before).
         double FullCadenceShareOnTheFinal = 1.0,
         double FullCadenceShareOnTheFifth = 1.0,
         double FullCadenceShareOnOtherDegrees = 1.0,
+        // C204 twenty-third amendment: the share of the full stops inside the piece whose
+        // cadence is made with a suspension, where the frame is silent; at the others the
+        // rising voice comes to its closing tone with no held tone before it. 1 = every one
+        // that admits a suspension (as before).
+        double SuspensionAtAFullStopShare = 1.0,
         // C180 third amendment: the share of the full cadences inside the piece at which
         // the lowest voice comes to its closing tone by a whole-tone step from above (the
         // held tone a seventh over it, resolving to a sixth), in place of leaping from the
@@ -562,6 +562,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         mayCloseOnAnotherDegree = false;
                     }
                 }
+                // C204 twenty-third amendment (2026-12-29, Gesualdo's; 1 as shipped): the
+                // shares above pass over the full stops, so every silence of all voices came
+                // after a suspension cadence (85 of 100; in his madrigals 19). At a full stop
+                // the suspension is staged at the style's share; the others stay full closes,
+                // with every voice's closing tone planned and nothing evaded, and the rising
+                // voice comes to its tone from the step below with no held tone before it.
+                bool fullStopWithoutSuspension = fullStop && !cantusSounds && p < phraseCount - 1
+                    && experiments is { SuspensionAtAFullStopShare: < 1.0 }
+                    && LineEndingClosePlanner.Roll(seed, p, 0, 0x212) >= experiments.SuspensionAtAFullStopShare;
 
                 // The bass role is computed FIRST (its plan depends on nothing
                 // else): in the dissolved texture the cantizans suspension's
@@ -839,7 +848,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         : slot == cantizansSlot && spec.Above
                             ? PlanCantizans(spec, slot, t, chantPenult, phrygian,
                                 cf, antepenult, penult, last,
-                                mayCloseOnAnotherDegree ? CadenceGrade.Full : grade, options, florid,
+                                fullStopWithoutSuspension ? CadenceGrade.Weakened
+                                    : mayCloseOnAnotherDegree ? CadenceGrade.Full : grade, options, florid,
                                 cantusSounds, bassApproach,
                                 thirdApproach: thirdPlan?.Pins.Where(pin => !pin.ClosingTone)
                                     .Select(pin => (int?)pin.Pitch).FirstOrDefault(),
@@ -874,12 +884,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 if (pieceEnd && ProbeLastBassTrace is { } lastTrace)
                     lastTrace($"last close over {t}, chant {chantPenult}, sounds {cantusSounds}: " + string.Join("; ",
                         voices.Select(v => $"slot {v.Slot} {v.Role} {v.Device} " + string.Join(",", v.Pins.Select(x => x.Pitch)))));
-                // C180 first amendment (an experiment, off as shipped): with the frame silent
+                // C180 first amendment, the rule since its eighth (2026-12-29, his "correct the
+                // lowest voice's late note, so that it begins under the held note and the
+                // suspension sounds" and "it shouldn't be on a switch"): with the frame silent
                 // the staged suspension is struck against the lowest voice's tone before its
                 // arrival. That tone was fixed as the voice's LAST note of the bar only, so
                 // the voice could come to it at the bar's middle and leave the held tone no
-                // dissonance. It is fixed at the bar's start and the bar is one note.
-                if (experiments is { LowestVoiceHoldsUnderTheSuspension: true } && !cantusSounds
+                // dissonance (measured: of 339 planned and kept suspension cadences in 96
+                // pieces 85 sounded as one; with the rule 277 of 309). It is fixed at the
+                // bar's start and the bar is one note.
+                if (!cantusSounds && !ProbeLowestVoiceNotHeldUnderTheSuspension
                     && bassPlan is not null && freeSlots[bottomSlot].Species == SpeciesLevel.Florid
                     && voices.Any(v => v.Role == CadenceRole.Cantizans && v.Device == CadenceDevice.Suspension)
                     && bassPlan.Pins.Any(pin => pin.GivenIndex == penult && !pin.ClosingTone))
@@ -1646,6 +1660,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// <summary>Test switch (C139 measurement): true = the grades as they stood before
         /// C139, Full at the piece's end only.</summary>
         internal static bool ProbeNoFullOnFinal;
+        /// <summary>Test switch (C180 eighth amendment, for measuring only): true = the lowest
+        /// voice's tone under a staged suspension is fixed as before that amendment, as the
+        /// voice's last note of the bar.</summary>
+        internal static bool ProbeLowestVoiceNotHeldUnderTheSuspension;
 
         /// <summary>Test switch (C139 third amendment): the least length, in chronons, of
         /// the chant's two notes before the close for a suspension to be staged. Zero =
@@ -1904,7 +1922,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// with every standing note struck while they sound, and the closing
         /// tone with every standing note sounding at its strike. The half bar
         /// in which the held tone stands as the suspension is not tested — a
-        /// dissonance there is the figure.</para></summary>
+        /// dissonance there is the figure.</para>
+        /// <para>Ruling C180 eighth amendment (2026-12-29): the lowest voice's tone
+        /// that is held under the suspension from the bar's start is tested too. It
+        /// stands where the suspension stands and the tone is consonant with every
+        /// standing note sounding or struck in that bar; elsewhere the tone goes back
+        /// to the place the plain plan gives it, the voice's last note of the bar.</para></summary>
         public static IReadOnlyList<CadencePlanEntry> FitSuspensionsToSoundingVoices(
             IReadOnlyList<CadencePlanEntry> plans,
             IReadOnlyList<CadencePlanEntry> plainPlans,
@@ -1959,6 +1982,41 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                     voices ??= entry.Voices.ToList();
                     voices[i] = plain;
                     dropped++;
+                }
+                // C180 eighth amendment: the lowest voice's tone held under the suspension from
+                // the bar's start stands only where the suspension still stands and the tone is
+                // consonant, through the whole bar, with the notes that stand on the page.
+                // Elsewhere it goes back to where the plain plan has it: the voice's last note
+                // of the bar, the bar's rhythm left to the search (measured: around two given
+                // melodies in eighth notes 4 of 256 seeds were finished with the tone held
+                // everywhere, 16 before the amendment).
+                var plainEntry = plainPlans?.FirstOrDefault(e => e.Phrase == entry.Phrase);
+                var asFitted = (IReadOnlyList<CadenceVoicePlan>?)voices ?? entry.Voices;
+                bool staged = asFitted.Any(v => v.Device == CadenceDevice.Suspension);
+                for (int i = 0; plainEntry is not null && i < asFitted.Count; i++)
+                {
+                    var vp = asFitted[i];
+                    var plain = plainEntry.Voices.FirstOrDefault(v => v.Slot == vp.Slot);
+                    if (plain is null || vp.Device == CadenceDevice.Suspension) continue;
+                    var held = vp.Pins.Where(pin => !pin.ClosingTone && pin.AttackOrdinal == 0
+                            && pin.GivenIndex >= 0 && pin.GivenIndex < cf.Count
+                            && vp.Shapes.Any(sh => sh.GivenIndex == pin.GivenIndex && sh.Shape == GivenNoteRhythm.SingleNote)
+                            && plain.Pins.Any(was => was.GivenIndex == pin.GivenIndex && was.Pitch == pin.Pitch
+                                && was.AttackOrdinal == -1 && !was.ClosingTone))
+                        .ToList();
+                    if (held.Count == 0) continue;
+                    if (staged && held.All(pin => Clear(cf[pin.GivenIndex].StartChronons,
+                            cf[pin.GivenIndex].StartChronons + cf[pin.GivenIndex].LengthChronons, pin.Pitch)))
+                        continue;
+                    var bars = held.Select(pin => pin.GivenIndex).ToHashSet();
+                    voices ??= entry.Voices.ToList();
+                    voices[i] = vp with
+                    {
+                        Shapes = vp.Shapes.Where(sh => !bars.Contains(sh.GivenIndex))
+                            .Concat(plain.Shapes.Where(sh => bars.Contains(sh.GivenIndex)))
+                            .OrderBy(sh => sh.GivenIndex).ToList(),
+                        Pins = vp.Pins.Select(pin => held.Contains(pin) ? pin with { AttackOrdinal = -1 } : pin).ToList(),
+                    };
                 }
                 result.Add(voices is null ? entry : entry with { Voices = voices });
             }

@@ -633,8 +633,13 @@ namespace Zylafaun.Services.Composing
         /// there). The bar before the rest is the voice's last note, held whole (C175).
         /// The others take one minim more, as C177 built it. Palestrina's rests inside a
         /// voice (13,653 in his four-voice movements) begin on the bar's start at 98.6% and
-        /// end at its middle at 78.1%; the program's ended there at 9.1%.</summary>
-        public double EntryRestEndsAtBarMiddleShare { get; init; }
+        /// end at its middle at 78.1%; the program's ended there at 9.1%.
+        /// <para>Ruling C180 ninth amendment (2026-12-29, his "ship the two values now"): 1 as
+        /// shipped for Palestrina, the value his own Style Library had held since
+        /// 2026-12-10. Measured on 96 pieces: rests inside a voice that end at the middle of
+        /// a bar 78 of 100 with it, 69 without (Palestrina 79). Lassus and Gesualdo keep 0,
+        /// the value they were fitted with.</para></summary>
+        public double EntryRestEndsAtBarMiddleShare { get; init; } = 1;
 
         /// <summary>Ruling C180 fourth amendment (2026-12-08, his "yes, build it on a
         /// switch"), an experiment: off as shipped. Off = a section's cadence stands on the
@@ -926,6 +931,10 @@ namespace Zylafaun.Services.Composing
                 LengthOverBarLineFactorLowest = 0.4,
                 LengthOverBarLineFactorUpper = 2.0,
                 LengthEndingWhereAllVoicesStrikeFactor = 1.0,
+
+                // Ruling C180 ninth amendment (2026-12-29) made this 1 for Palestrina; Lassus keeps
+                // the value he was fitted with, and Gesualdo after him.
+                EntryRestEndsAtBarMiddleShare = 0,
 
                 // Ruling C203: the voice that begins the next point rests before it at every full
                 // cadence where the cadence leaves it free, and enters at the bar's middle.

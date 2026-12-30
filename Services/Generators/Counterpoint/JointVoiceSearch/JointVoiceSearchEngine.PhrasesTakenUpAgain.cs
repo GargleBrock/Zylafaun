@@ -50,6 +50,27 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (_closesGivenUp.Add((v, phrase))) { _planAbandoned[v][phrase] = true; any = true; }
             return any;
         }
+        /// <summary>Measuring switch, normally false (the tracing of the lost imitation, 2026-12-29):
+        /// where the voices cannot get past a place and the stuck voice has a part in a planned cadence
+        /// from one semibreve before the place to three after it, that part is given up BEFORE a
+        /// statement is; not at the piece's last cadence. Per thread.</summary>
+        [ThreadStatic] internal static bool ProbeClosePartBeforeAStatement;
+        /// <summary>The same measuring switch for the whole planned cadence, every voice's part. Per thread.</summary>
+        [ThreadStatic] internal static bool ProbeWholeCloseBeforeAStatement;
+
+        /// <summary>The phrase in whose planned cadence the voice has a part, not yet given up, that
+        /// begins from one semibreve before the place to three after it; null where there is none.</summary>
+        private int? ClosePartNear(int slot, int place)
+        {
+            if (slot < 0 || slot >= _pinnedPitch.Length || _pinnedPitch[slot] is null) return null;
+            long at = _columns[place].Start, semibreve = (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+            for (int u = 0; u < _columns.Length; u++)
+                if (_pinnedPitch[slot][u] is not null && _columns[u].Phrase is >= 0 and int q && q < _phraseCount - 1
+                    && !_planAbandoned[slot][q] && _columns[u].Start >= at - semibreve && _columns[u].Start <= at + 3 * semibreve)
+                    return q;
+            return null;
+        }
+
         /// <summary>The places from which all voices once went sixteen bars back, when nothing near was
         /// left to give up.</summary>
         private readonly HashSet<int> _wentFurtherBack = new();
@@ -162,23 +183,43 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             void BeginCounting() { for (int n = Math.Max(0, key - 2); n <= Math.Min(tries.Length - 1, key + 2); n++) tries[n] = 0; }
             bool Often(int allowed) => tries[key] >= allowed || near >= NearTries * allowed;
             (int From, int To)? rest = null;
+            // For the test tap ProbeRelief: what was done, and the statement given up.
+            string did, statement = "|", stuckName = slot >= 0 && slot < _req.FreeSlots.Count ? _req.FreeSlots[slot].Name : "";
             if (Often(Math.Min(TriesBeforeARest, TriesNow)) && RestUntilTheNextStatement(slot, bar) is { } resting)
             {
                 BeginCounting();
                 rest = resting;
                 all = false;
                 firstBar = Math.Min(bar - 2, resting.From - 1);
+                did = "the voice rests until its next statement";
             }
             else if (Often(Math.Min(TriesBeforeAnyInterval, TriesNow)) && NearestStatement(place, 4) is { } held && _atAnyInterval.Add((held.Slot, held.Key)))
             {
                 BeginCounting();
                 all = true;
                 firstBar = Math.Min(bar - 2, held.Bar - 1);
+                did = "the nearest statement may begin at any interval";
             }
             else if (!Often(TriesNow))
             {
                 (int back, all) = GoingBackInTurn[tries[key]++ % GoingBackInTurn.Length];
                 firstBar = bar - back;
+                did = "the voices go back";
+            }
+            else if (ProbeClosePartBeforeAStatement && !ProbeWholeCloseBeforeAStatement && ClosePartNear(slot, place) is int itsClose && GiveUpTheClose(itsClose, new[] { slot }))
+            {
+                BeginCounting();
+                all = true;
+                firstBar = bar - 2;
+                did = "the stuck voice's part of the planned cadence given up";
+            }
+            else if (ProbeWholeCloseBeforeAStatement && Enumerable.Range(0, _req.FreeSlots.Count).Select(v => ClosePartNear(v, place)).FirstOrDefault(q => q is not null) is int theClose
+                && GiveUpTheClose(theClose, groups.SelectMany(g => g)))
+            {
+                BeginCounting();
+                all = true;
+                firstBar = bar - 2;
+                did = "the whole planned cadence given up before a statement";
             }
             else if (GiveUpTheNearestStatement(place, dead.Cause) is { } lost)
             {
@@ -186,6 +227,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 givenUp = (lost.Slot, lost.Key);
                 all = true;
                 firstBar = Math.Min(bar - 2, lost.Bar - 1);
+                did = "a statement given up";
+                statement = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                    $"{_req.FreeSlots[lost.Slot].Name}|{_columns[_firstColumnOfGiven[Math.Max(0, lost.Bar)]].Start / (Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0):0.##}");
             }
             else if (RestUntilTheNextStatement(slot, bar, orForTwoBars: true) is { } pausing)
             {
@@ -193,12 +237,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 rest = pausing;
                 all = true;
                 firstBar = Math.Min(bar - 2, pausing.From - 1);
+                did = "the voice rests for two bars";
             }
             else if (_columns[place].Phrase is >= 0 and int close && GiveUpTheClose(close, close < _phraseCount - 1 ? groups.SelectMany(g => g) : k > 0 ? groups[k] : new List<int>()))
             {
                 BeginCounting();
                 all = true;
                 firstBar = bar - 2;
+                did = "the planned cadence given up";
                 Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("CounterpointAgents",
                     $"The planned cadence of phrase {close + 1} is given up: no way past bar {bar + 1}.");
             }
@@ -207,8 +253,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 BeginCounting();
                 all = true;
                 firstBar = bar - 16;
+                did = "all voices go sixteen bars back";
             }
-            else return null;
+            else
+            {
+                ProbeRelief?.Invoke(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                    $"nothing left to try|{_columns[place].Start / (Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0):0.##}|{_columns[place].Phrase}|{stuckName}||"));
+                return null;
+            }
+            ProbeRelief?.Invoke(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{did}|{_columns[place].Start / (Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0):0.##}|{_columns[place].Phrase}|{stuckName}|{statement}"));
 
             int first = _firstColumnOfGiven[Math.Max(0, firstBar)];
             int from = all ? 0 : k;

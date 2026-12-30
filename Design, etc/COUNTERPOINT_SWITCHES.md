@@ -35,8 +35,8 @@ Section bar: **Full cadences inside a piece**
 
 8. **Rising voice closes in its own range**: shipped no, YOU CHANGED IT TO yes.
    Yes: where that note lies outside its range, the voice arrives on the highest note of the same name its range holds, and the cadence keeps its rising voice and its suspension.
-9. **Lowest voice holds under the suspension**: shipped no, YOU CHANGED IT TO yes.
-   Yes: the lowest voice sings that note through the whole measure, and the held note is struck against it (a fourth or a seventh) before it steps down and rises to the arrival.
+9. **Lowest voice holds under the suspension**: TAKEN OUT OF THE WINDOW 2026-12-29 at your word (ruling C180 eighth amendment); it is the program's rule in every style now, as it was with your yes.
+   The rule: the lowest voice sings that note through the whole measure, and the held note is struck against it (a fourth or a seventh) before it steps down and rises to the arrival.
 
 ### Category: Sonority profile
 

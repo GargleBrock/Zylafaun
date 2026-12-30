@@ -1272,7 +1272,8 @@ what matters to ISSUES.md/memory and delete the row.
    little or no phrase structure. They just go on and on and on." To check, in a copy built from
    this tree: (1) the Style Library's bar "Cadence profile" holds two new rows, "Rising voice
    closes in its own range" and "Lowest voice holds under the suspension", both no, each with
-   its help card; (2) the folder `E:\ZylaphonX\ZyComps\Full cadences 2026-12-08` (Guide.txt)
+   its help card (since 2026-12-29 the second row is gone: it is the program's rule, C180 eighth
+   amendment, row 0ctp53); (2) the folder `E:\ZylaphonX\ZyComps\Full cadences 2026-12-08` (Guide.txt)
    holds six pieces generated with those two and "Suspension cadences on other degrees" on (and
    both line-ending experiments): "Aeolian seed 1, full cadences" (15 full cadences; hear
    measures 8, 15, 78), seed 2 (19), Dorian seed 1 (10) and 2 (12), Ionian seed 1 (20; measures
@@ -1838,6 +1839,11 @@ what matters to ISSUES.md/memory and delete the row.
    press Apply, compose. Not reached: in the last two beats before the chord 12 altered triads in 100 crotchets (Gesualdo
    4.4), most of them composed with the cadence. Remove this row at his word.
 
+0las22. **Lassus's style: as many suspension cadences as in Lassus** (built 2026-12-29, night, branch wip/lassus, ruling C200
+   second amendment; the pieces open in any copy). To check: LISTEN, checks 90 and 91, in E:\ZylaphonX\ZyComps\
+   Lassus and Gesualdo, cadences as often as theirs 2026-12-29, with Guide.txt beside them: 90 with the new shares, 91 the
+   same seed with the shares before. Remove this row at his word.
+
 0mv1. **Pieces for five voices: names and ranges** (built 2026-12-27, branch wip/more-voices, ruling C209 stages 1 to 3;
    the pieces open in any copy). To check: LISTEN: three pieces in E:\ZylaphonX\ZyComps\Five voices 2026-12-27, checks
    1 to 3 of its Guide.txt: 1 is five voices with the new ranges, 2 the same seed before them, 3 four voices round a
@@ -1971,6 +1977,55 @@ what matters to ISSUES.md/memory and delete the row.
    together", bar "Imitation on quick figures": set the first value to 10, Apply; change a value under "Runs
    of quick notes" too, Apply. "Restore These Defaults" at the top right of the quick figures asks, then sets
    the 10 back to 0; the value under the other bar stays as he set it. Remove this row at his word.
+
+0ges14. **Gesualdo's style: his cadences as often as his and in his places** (built 2026-12-29, night, branch wip/gesualdo,
+   ruling C204 twenty-third amendment; the pieces open in any copy, the new value stands in this branch's build only). To
+   check: LISTEN, checks 88 and 89, in E:\ZylaphonX\ZyComps\Lassus and Gesualdo, cadences as often as theirs 2026-12-29,
+   with Guide.txt beside them: 88 with the new values, 89 the same seed with the values before. Remove this row at his word.
+
+0ctp54. **Two values of his Style Library are the shipped values of Palestrina's style** (built
+   2026-12-29, branch wip/counterpoint-agent-studio, ruling C180 ninth amendment; his "ship the
+   two values now, then trace the lost imitation"): "Lowest voice steps down under the
+   suspension share" 0.78 and "Entry rest ends at bar middle share" 1. Three pieces with the
+   values as shipped, in "E:\ZylaphonX\ZyComps\The two shipped values 2026-12-29", with the same
+   steps in its Guide.txt. (325) D Dorian, seed 4, measures 52 to 56: the Bass sings E through
+   measure 54, the Soprano's D is held over from measure 53 beat 3, a seventh above it, and
+   falls to C sharp at beat 3; in measure 55 the Bass steps down to D: is this the cadence he
+   expects of Palestrina? (326) the same piece, measures 12 to 16: the Soprano enters at
+   measure 13 beat 3, the Tenor at measure 15 beat 3; (327) A Aeolian, seed 1, measures 61 to
+   65: the Bass sings B through measure 63 under the Alto's held A and steps down to A in 64;
+   (328) G Mixolydian, seed 2, measures 33 to 37: the Bass sings A through measure 35 under the
+   Soprano's held G and steps down to G in 36. In the Style Library window, style Palestrina:
+   the two rows show these values as shipped; Lassus shows 0.25 and 0, Gesualdo 0.4 and 0.
+   TRACED THE SAME DAY, as he ordered: why the five values that raise the full cadences lower
+   the phrases that open in imitation (the search gives up a statement before a planned cadence
+   where both cannot stand; the report is named in the card's note of 14:15). HIS TO ANSWER:
+   whether the order is turned round and the five values shipped with it. Remove this row at
+   his word.
+
+0ctp55. **The five cadence values for Palestrina, to be chosen by ear** (pieces of 2026-12-30, night, composed by the night's
+   full-merge tab with this branch's code; nothing is built or shipped; the pieces open in any copy). To check: LISTEN,
+   checks 371 to 373, in E:\ZylaphonX\ZyComps\Palestrina, the five cadence values 2026-12-30, with Guide.txt beside them:
+   one seed as shipped, with the five values, and with the five and the cadence given up before a statement. Remove this row
+   when he has chosen.
+
+0ctp53. **The lowest voice holds its note under a planned suspension, in every style** (built
+   2026-12-29, branch wip/counterpoint-agent-studio, ruling C180 eighth amendment; his "it
+   shouldn't be on a switch"). Three pieces in Palestrina's style with the values as shipped, in
+   "E:\ZylaphonX\ZyComps\Lowest voice under the suspension 2026-12-29", with the same steps in
+   its Guide.txt. (313) D Dorian, seed 4: play measures 52 to 56; in measure 54 the Bass sings A
+   through the whole measure, the Soprano's D is held over from measure 53 beat 3 and falls to C
+   sharp at beat 3, both arrive on D in measure 55: is the suspension heard? (314) the same
+   piece, measures 66 to 70: Bass A through measure 68, the Alto's D held from measure 67 beat
+   3, C sharp at beat 3, D in 69; (315) A Aeolian, seed 1, measures 48 to 52: Bass E through
+   measure 50, the Alto's A held from 49 beat 3, G sharp at beat 3, A in 51; (316) G
+   Mixolydian, seed 2, measures 11 to 15: Bass D through measure 13, the Soprano's G held from
+   12 beat 3, F sharp at beat 3, G in 14; (317) any of the three played through: nearly every
+   suspension cadence is a fourth over a Bass that then leaps (2.9 in 100 semibreves against
+   Palestrina's 1.4): does he hear too many of the one kind? HIS TO ANSWER: whether the other
+   twelve values of his own Style Library become the shipped values of Palestrina's style.
+   WAITS before the merge: Lassus's full-cadence shares fitted again on the Lassus thread, and
+   Gesualdo's on the Gesualdo thread. Remove this row at his word.
 
 0ctp52. **One number says how many notes a soggetto has, and the user sets it** (built
    2026-12-27, branch wip/counterpoint-agent-studio, ruling C208; his "make that one number, but

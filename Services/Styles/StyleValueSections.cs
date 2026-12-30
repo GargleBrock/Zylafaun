@@ -156,8 +156,8 @@ namespace Zylafaun.Services.Styles
                 ("Full cadences inside a piece", new[]
                 {
                     "FullCadenceShareOnTheFinal", "FullCadenceShareOnTheFifth", "FullCadenceShareOnOtherDegrees",
-                    "RisingVoiceClosesInItsOwnRange", "LowestVoiceHoldsUnderTheSuspension",
-                    "LowestVoiceStepsDownUnderTheSuspensionShare",
+                    "SuspensionAtAFullStopShare",
+                    "RisingVoiceClosesInItsOwnRange", "LowestVoiceStepsDownUnderTheSuspensionShare",
                 }),
                 ("Cadence formulas", new[]
                 {

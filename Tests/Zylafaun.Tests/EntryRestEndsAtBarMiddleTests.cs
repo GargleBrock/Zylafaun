@@ -154,10 +154,15 @@ public class EntryRestEndsAtBarMiddleTests
     }
 
     [Fact]
-    public void TheSwitchIsOffAsShipped_InEveryMode_AndReachesThePlanner()
+    public void TheShareIsOneAsShippedForPalestrina_InEveryMode_ZeroForLassusAndGesualdo_AndReachesThePlanner()
     {
+        // Ruling C180 ninth amendment (2026-12-29): 1 for Palestrina; Lassus and Gesualdo keep 0.
         foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
-            Assert.Equal(0, ByLengthPitchTogetherWritingSettings.ShippedFor(mode).EntryRestEndsAtBarMiddleShare);
+        {
+            Assert.Equal(1, ByLengthPitchTogetherWritingSettings.ShippedFor(mode).EntryRestEndsAtBarMiddleShare);
+            Assert.Equal(0, ByLengthPitchTogetherWritingSettings.ShippedFor(mode, Zylafaun.Services.Styles.StyleLibrary.Lassus).EntryRestEndsAtBarMiddleShare);
+            Assert.Equal(0, ByLengthPitchTogetherWritingSettings.ShippedFor(mode, Zylafaun.Services.Styles.StyleLibrary.Gesualdo).EntryRestEndsAtBarMiddleShare);
+        }
         Assert.Equal(0, ImitationPlannerOptions.PracticeDefault.EntryRestEndsAtBarMiddleShare);
 
         var agent = CounterpointStyleAgentDefinition.CreateNew(
@@ -167,8 +172,10 @@ public class EntryRestEndsAtBarMiddleTests
             {
                 PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },
             };
-        var settings = ByLengthPitchTogetherWritingSettings.For(PolyphonyMode.Dorian, ModeAmbitus.Authentic);
-        Assert.Equal(0, ByLengthPitchTogetherWriting.AgentUnder(agent, settings).PlanSettings!.Imitation.EntryRestEndsAtBarMiddleShare);
+        var settings = ByLengthPitchTogetherWritingSettings.ShippedFor("Dorian");
+        Assert.Equal(1, ByLengthPitchTogetherWriting.AgentUnder(agent, settings).PlanSettings!.Imitation.EntryRestEndsAtBarMiddleShare);
+        Assert.Equal(0, ByLengthPitchTogetherWriting.AgentUnder(agent, settings with { EntryRestEndsAtBarMiddleShare = 0 })
+            .PlanSettings!.Imitation.EntryRestEndsAtBarMiddleShare);
         Assert.Equal(0.75, ByLengthPitchTogetherWriting.AgentUnder(agent, settings with { EntryRestEndsAtBarMiddleShare = 0.75 })
             .PlanSettings!.Imitation.EntryRestEndsAtBarMiddleShare);
     }

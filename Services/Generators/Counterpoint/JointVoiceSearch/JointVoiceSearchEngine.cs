@@ -421,6 +421,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         [ThreadStatic] internal static int ProbeEntryPinFailureLimit;
         /// <summary>Test tap, normally null: each entry of imitation given up, with the reason. Per thread.</summary>
         [ThreadStatic] internal static Action<string>? ProbeEntryLost;
+        /// <summary>Test tap, normally null (the tracing of the lost imitation, 2026-12-29): each time
+        /// the voices cannot get past a place, what the search did there: what|the place in
+        /// crotchets|its phrase|the voice that was stuck|the statement given up, where one was (its
+        /// voice and first place in crotchets). Per thread.</summary>
+        [ThreadStatic] internal static Action<string>? ProbeRelief;
         /// <summary>Ruling C150 (2026-11-21): the count of refused arrivals at which a
         /// BINDING plan's tone is given up (<c>CadenceVoicePlan.Binding</c>: the voice
         /// taking the major third of the piece's last sonority under the procedure
@@ -10220,6 +10225,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             _entryAbandonWhy[bestSlot][bestEntry] =
                 $"relief[{deadEnd.Cause}, {(bestPhrase == deadEnd.PhraseIndex ? "own" : "successor")}]";
             Count("imitation-entry-abandoned");
+            ProbeRelief?.Invoke(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"a statement given up (a whole attempt had ended)|{deadEnd.OnsetChronons / (Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4.0):0.##}|{deadEnd.PhraseIndex}|{deadEnd.VoiceName}|{_req.FreeSlots[bestSlot].Name}|"));
             TraceLogger.LogInspectorEvent("CounterpointAgents",
                 $"Imitation relief: abandoned {_req.FreeSlots[bestSlot].Name}/phrase {bestPhrase + 1}"
                 + $" ({_plannedEntryTones[bestSlot][bestPhrase]} planned tone(s)"

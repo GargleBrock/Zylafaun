@@ -78,10 +78,14 @@ public class LassusFitProbe
             if (Env("LASSUS_FIT_LIBRARY") is { Length: > 0 } libraryFile)
             {
                 using var file = JsonDocument.Parse(File.ReadAllText(libraryFile));
+                // A value the file names and the program no longer holds is passed over, as the
+                // program passes over it (C180 eighth amendment took one out, 2026-12-29).
+                var held = library.ValuesOf(StyleLibrary.Palestrina).Select(v => v.Path).ToHashSet(StringComparer.Ordinal);
                 foreach (var entry in file.RootElement.GetProperty("Styles").EnumerateArray())
                     if (entry.GetProperty("Style").GetString() == StyleLibrary.Palestrina)
                         foreach (var v in entry.GetProperty("ChangedValues").EnumerateObject())
-                            Change(StyleLibrary.Palestrina, v.Name, v.Value.ToString());
+                            if (held.Contains(v.Name))
+                                Change(StyleLibrary.Palestrina, v.Name, v.Value.ToString());
             }
             var pairs = new List<string>();
             if (Env("LASSUS_FIT_SETFILE") is { Length: > 0 } setFile) pairs.AddRange(File.ReadAllLines(setFile));
@@ -171,6 +175,17 @@ public class LassusFitProbe
                                     $"{point.Phrase + 1}|{slotOf.FirstOrDefault(v => v.Value == entry.Slot).Key}|{line[entry.EntryGivenIndex].StartChronons / quarter:0.##}|{entry.RestMinims}|{string.Join(' ', entry.Pins.OrderBy(p => p.GivenIndex).ThenBy(p => p.AttackOrdinal).Select(p => (line[p.GivenIndex].StartChronons / quarter).ToString("0.##", CultureInfo.InvariantCulture) + "+" + (entry.Shapes.Any(s => s.GivenIndex == p.GivenIndex && s.Shape == GivenNoteRhythm.RestThenNote) ? 1 : p.AttackOrdinal) + ":" + p.Pitch))}|{string.Join(' ', entry.Pins.OrderBy(p => p.GivenIndex).ThenBy(p => p.AttackOrdinal).Select(p => PlaceOf(entry, p, line, quarter).ToString("0.##", CultureInfo.InvariantCulture) + ":" + p.Pitch))}"));
                     };
                 if (Env("LASSUS_FIT_PLANNED").Length > 0) JointVoiceSearchEngine.ProbeEntryLost = why => planned.AppendLine("lost|" + why);
+                // And each time the voices could not get past a place, what the search did there ("relief|" lines;
+                // "the voices go back" is left out unless LASSUS_FIT_PLANNED is "all").
+                if (Env("LASSUS_FIT_PLANNED").Length > 0)
+                    JointVoiceSearchEngine.ProbeRelief = what =>
+                    {
+                        if (Env("LASSUS_FIT_PLANNED") == "all" || !what.StartsWith("the voices go back", StringComparison.Ordinal)) planned.AppendLine("relief|" + what);
+                        else planned.AppendLine("back|" + what.Split('|')[1]);
+                    };
+                // LASSUS_FIT_CLOSE_FIRST: a stuck voice gives up its part of a planned cadence before a statement is given up.
+                JointVoiceSearchEngine.ProbeClosePartBeforeAStatement = Env("LASSUS_FIT_CLOSE_FIRST").Length > 0;
+                JointVoiceSearchEngine.ProbeWholeCloseBeforeAStatement = Env("LASSUS_FIT_CLOSE_FIRST") == "whole";
                 if (int.TryParse(Env("LASSUS_FIT_TRIES"), out int tries)) JointVoiceSearchEngine.ProbeEntryPinFailureLimit = tries;
                 if (double.TryParse(Env("LASSUS_FIT_BUDGET"), NumberStyles.Float, CultureInfo.InvariantCulture, out double budget)) JointVoiceSearchEngine.ProbePhraseBudgetScale = budget;
                 if (Env("LASSUS_FIT_AGAIN").Split(',').Select(x => int.TryParse(x, out int n) ? n : -1).ToArray() is { Length: 4 } again)
@@ -299,6 +314,9 @@ public class LassusFitProbe
                     MultiVoiceComposer.ProbeSeamPlans = null;
                     JointVoiceSearchEngine.ProbeNoteSource = null;
                     JointVoiceSearchEngine.ProbeEntryLost = null;
+                    JointVoiceSearchEngine.ProbeRelief = null;
+                    JointVoiceSearchEngine.ProbeClosePartBeforeAStatement = false;
+                    JointVoiceSearchEngine.ProbeWholeCloseBeforeAStatement = false;
                     JointVoiceSearchEngine.ProbeEntryPinFailureLimit = 0;
                     MultiVoiceComposer.ProbeChromaticTurns = null;
                     MultiVoiceComposer.ProbeSeedIncrementTrace = null;

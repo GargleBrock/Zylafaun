@@ -68,13 +68,22 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // His suspension cadences are fewer: 3.6 in 100 semibreves of his madrigals
             // (lengths doubled) against 6.2 in Lassus's five-voice Masses and 8.9 in
             // Palestrina's. Sabaino and Mangani (2013): a full authentic cadence inside a
-            // late madrigal is "extremely rare". Lassus's two shares, times 0.6.
-            FullCadenceShareOnTheFinal = 0.42,
-            FullCadenceShareOnOtherDegrees = 0.45,
-            // Evaded 69% of those prepared (Lassus 65): Lassus's rate stands (0.5).
+            // late madrigal is "extremely rare".
+            // Fitted again 2026-12-29 (C204 twenty-third amendment), since the lowest voice holds
+            // its note under every planned suspension (C180 eighth amendment). The program's
+            // pieces have his written note lengths since the quick sections, so they are counted
+            // with lengths doubled as his are. With the values before (0.42, 0.45, every full stop
+            // with its suspension) 4.8 in 100 semibreves; now 3.7. Before a silence of every voice
+            // he has 0.6, the program had 2.9 and has 0.6; elsewhere he has 2.8, it had 1.8 and has
+            // 2.9. By degree, his and now: the final 1.0 and 1.1, the fifth 0.5 and 0.6, the fourth
+            // 0.5 and 0.7, the others 1.6 and 1.4 (192 pieces).
+            SuspensionAtAFullStopShare = 0.25,
+            FullCadenceShareOnTheFinal = 0.35,
+            FullCadenceShareOnOtherDegrees = 0.9,
+            // Evaded 69% of those prepared (Lassus 65): Lassus's rate stands (0.5), which gives 40.
             // The lowest voice falls a fifth or rises a fourth at 51% of them (Lassus's
-            // five voices 40, Palestrina's 26).
-            LowestVoiceStepsDownUnderTheSuspensionShare = 0.4,
+            // five voices 40, Palestrina's 26); at 0.4 the program's did so at 65%, now at 50%.
+            LowestVoiceStepsDownUnderTheSuspensionShare = 0.6,
             // The dissonance lasts a crotchet at 6% of them (Lassus 49, Palestrina 5), and the
             // resolution is ornamented at 15% (Lassus 50, Palestrina 8).
             QuaversAtTheResolutionShare = 0.1,

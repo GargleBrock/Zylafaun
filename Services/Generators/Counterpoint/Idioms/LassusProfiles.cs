@@ -59,15 +59,17 @@ namespace Zylafaun.Services.Generators.Counterpoint
 
             // Ruling C200 (2026-12-23), on his four-voice Masses and motets. Suspension
             // cadences in 100 semibreves: his 5.9; the program's before 2.1, almost all of them
-            // on the final; now 4.9.
+            // on the final; now 6.0 (C200 second amendment).
             SuspensionCadencesOnOtherDegrees = true,
             SuspensionAtThePhrygianClose = true,
             RisingVoiceClosesInItsOwnRange = true,
-            // On the final 46% of them; at 1.0 the program's stood there 60%, at 0.85 55%, now,
-            // with the degrees drawn by mode and an inner voice stepping down, 45%. The two
-            // shares keep their number near his: 5.8 in 100 semibreves.
-            FullCadenceShareOnTheFinal = 0.7,
-            FullCadenceShareOnOtherDegrees = 0.75,
+            // Fitted again 2026-12-29 (C200 second amendment), since the lowest voice holds its
+            // note under every planned suspension (C180 eighth amendment) and more of them sound:
+            // at 0.7 and 0.75, the values before, 7.5 in 100 semibreves; now 6.0, his 5.9. By
+            // degree, his and now: the final 2.7 and 2.7, the fifth 1.6 and 1.7, the fourth 0.6
+            // and 0.6, the others 1.0 and 1.1 (186 pieces).
+            FullCadenceShareOnTheFinal = 0.6,
+            FullCadenceShareOnOtherDegrees = 0.46,
             // Two of three of his cadences are evaded (67%; the program's before 78, now 62).
             EvasionRate = 0.5,
             // The lowest voice falls a fifth or rises a fourth at 65% of them (Palestrina's

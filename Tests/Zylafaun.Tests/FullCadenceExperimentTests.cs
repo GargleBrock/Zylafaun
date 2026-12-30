@@ -107,22 +107,54 @@ public class FullCadenceExperimentTests
 
     // ── The lowest voice holds under the suspension ───────────────────────────
 
+    // The rule since the eighth amendment (2026-12-29); a value of the style before.
+
     [Fact]
-    public void AsShipped_TheLowestVoicesToneBeforeItsCloseIsItsLastNoteOfTheBar()
+    public void WhereNoSuspensionIsStaged_TheLowestVoicesToneBeforeItsCloseIsItsLastNoteOfTheBar()
     {
-        var lowest = Plan(Frame(), null).Single().Voices.Single(v => v.Slot == 1);
+        // The top voice's range ends below the octave: no rising voice, and so no suspension.
+        var plan = Plan(Frame(), null, top: FloridAbove(60, 72)).Single();
+        Assert.DoesNotContain(plan.Voices, v => v.Device == CadenceDevice.Suspension);
+        var lowest = plan.Voices.Single(v => v.Slot == 1);
         Assert.Contains(new PlannedPitch(2, -1, 57), lowest.Pins);
         Assert.DoesNotContain(lowest.Shapes, s => s.GivenIndex == 2);
     }
 
-    [Fact]
-    public void WithTheSwitchOn_ThatToneBeginsTheBar_AndTheBarIsOneNote()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UnderAStagedSuspension_ThatToneBeginsTheBar_AndTheBarIsOneNote(bool valuesGiven)
     {
-        var plan = Plan(Frame(), new CadenceExperiments(LowestVoiceHoldsUnderTheSuspension: true)).Single();
+        var plan = Plan(Frame(), valuesGiven ? new CadenceExperiments() : null).Single();
         Assert.Contains(plan.Voices, v => v.Role == CadenceRole.Cantizans && v.Device == CadenceDevice.Suspension);
         var lowest = plan.Voices.Single(v => v.Slot == 1);
         Assert.Contains(new PlannedPitch(2, 0, 57), lowest.Pins);
         Assert.Contains(new PlannedShape(2, GivenNoteRhythm.SingleNote), lowest.Shapes);
+        Assert.Single(lowest.Pins, p => p.ClosingTone);
+    }
+
+    /// <summary>Notes that stand on the page (a given melody that sounds, another staff): the lowest
+    /// voice's tone is held from the bar's start only where it is consonant with them through the bar.</summary>
+    [Theory]
+    [InlineData(64, 2, true)]    // E over the A: the tone stays held
+    [InlineData(58, 1, false)]   // B flat against the A: the tone is the voice's last note of the bar again
+    public void AgainstNotesOnThePage_TheToneIsHeldOnlyWhereItIsConsonantWithThem(int standing, int atQuarter, bool held)
+    {
+        var frame = Frame();
+        var slots = new[] { FloridAbove(), FloridBelow() };
+        IReadOnlyList<CadencePlanEntry> PlanWith(CadencePlannerOptions options) => CadencePlanner.Plan(
+            frame.Cf, frame.Phrases, slots, DDorian(), options, seed: 1, cantusSounds: false);
+        var plans = PlanWith(CadencePlannerOptions.PracticeDefault);
+        var plain = PlanWith(CadencePlannerOptions.PracticeDefault with { SuspensionsAtFullGrades = false });
+        var onThePage = new List<VoiceEvent> { new(2 * W + atQuarter * W / 4, W / 4, standing) };
+
+        var fitted = CadencePlanner.FitSuspensionsToSoundingVoices(plans, plain, frame.Cf,
+            new[] { onThePage }, out int kept, out _).Single();
+
+        Assert.Equal(1, kept);   // the suspension itself fits and stands
+        var lowest = fitted.Voices.Single(v => v.Slot == 1);
+        Assert.Contains(new PlannedPitch(2, held ? 0 : -1, 57), lowest.Pins);
+        Assert.Equal(held, lowest.Shapes.Contains(new PlannedShape(2, GivenNoteRhythm.SingleNote)));
         Assert.Single(lowest.Pins, p => p.ClosingTone);
     }
 
@@ -179,6 +211,52 @@ public class FullCadenceExperimentTests
         Assert.Equal(CadenceGrade.Full, Plan(frame, untouched, top).Single(c => c.Phrase == 0).Grade);
     }
 
+    // ── The suspension at a full stop (C204 twenty-third amendment) ───────────
+
+    private static IReadOnlyList<CadencePlanEntry> PlanWithAFullStop(CadenceExperiments? experiments, long seed = 1)
+    {
+        var frame = Frame(2);
+        return CadencePlanner.Plan(frame.Cf, frame.Phrases, new[] { FloridAbove(), FloridBelow() }, DDorian(),
+            CadencePlannerOptions.PracticeDefault, seed: seed, cantusSounds: false, experiments: experiments,
+            fullStopPhrases: new HashSet<int> { 0 });
+    }
+
+    [Fact]
+    public void AtAShareOfOne_AFullStopTakesItsSuspension_AsBefore()
+    {
+        Assert.Equal(Text(PlanWithAFullStop(null)), Text(PlanWithAFullStop(new CadenceExperiments())));
+        Assert.Contains(PlanWithAFullStop(null).Single(c => c.Phrase == 0).Voices, v => v.Device == CadenceDevice.Suspension);
+    }
+
+    [Fact]
+    public void AtAShareOfZero_AFullStopStaysAFullClose_WithNoHeldToneBeforeIt_AndNoOtherCloseIsTouched()
+    {
+        var none = new CadenceExperiments(SuspensionAtAFullStopShare: 0);
+        var plans = PlanWithAFullStop(none);
+        var stop = plans.Single(c => c.Phrase == 0);
+        Assert.Equal(CadenceGrade.Full, stop.Grade);
+        Assert.DoesNotContain(stop.Voices, v => v.Device == CadenceDevice.Suspension);
+        // The rising voice still steps up onto the close (C sharp to D), and the lowest voice's tone is as it was.
+        var rising = stop.Voices.Single(v => v.Role == CadenceRole.Cantizans);
+        Assert.Contains(rising.Pins, p => p.GivenIndex == 2 && !p.ClosingTone && p.Pitch == 73);
+        Assert.Contains(rising.Pins, p => p.ClosingTone && p.Pitch == 74);
+        Assert.Contains(stop.Voices.Single(v => v.Slot == 1).Pins, p => p.ClosingTone && p.Pitch == 50);
+        // The piece's last close keeps its suspension, and where there is no full stop nothing changes.
+        Assert.Contains(plans.Single(c => c.Phrase == 1).Voices, v => v.Device == CadenceDevice.Suspension);
+        Assert.Equal(Text(Plan(Frame(2), null)), Text(Plan(Frame(2), none)));
+    }
+
+    [Fact]
+    public void TheSuspensionAtAFullStopIsDrawnByThePlace_AndTheDegreesSharesDoNotReachIt()
+    {
+        int held = 0;
+        for (long seed = 1; seed <= 200; seed++)
+            if (PlanWithAFullStop(new CadenceExperiments(SuspensionAtAFullStopShare: 0.5), seed)
+                .Single(c => c.Phrase == 0).Voices.Any(v => v.Device == CadenceDevice.Suspension)) held++;
+        Assert.InRange(held, 70, 130);
+        Assert.Equal(Text(PlanWithAFullStop(null)), Text(PlanWithAFullStop(new CadenceExperiments(FullCadenceShareOnTheFinal: 0))));
+    }
+
     // ── The lowest voice steps down under the held tone ───────────────────────
 
     [Fact]
@@ -218,10 +296,9 @@ public class FullCadenceExperimentTests
     }
 
     [Fact]
-    public void WithBothSwitches_TheSteppingToneBeginsTheBarToo()
+    public void TheSteppingToneBeginsTheBarToo()
     {
-        var plans = Plan(Frame(2), new CadenceExperiments(
-            LowestVoiceHoldsUnderTheSuspension: true, LowestVoiceStepsDownUnderTheSuspensionShare: 1));
+        var plans = Plan(Frame(2), new CadenceExperiments(LowestVoiceStepsDownUnderTheSuspensionShare: 1));
         var lowest = plans.Single(c => c.Phrase == 0).Voices.Single(v => v.Slot == 1);
         Assert.Contains(new PlannedPitch(2, 0, 52), lowest.Pins);
         Assert.Contains(new PlannedShape(2, GivenNoteRhythm.SingleNote), lowest.Shapes);
@@ -243,30 +320,33 @@ public class FullCadenceExperimentTests
     [Fact]
     public void TheStyleShipsTheseExperimentsOff()
     {
-        Assert.Equal(0.0, new CadenceProfile().LowestVoiceStepsDownUnderTheSuspensionShare);
-        Assert.Equal(0.0, new CadenceProfile().ExperimentSwitches().LowestVoiceStepsDownUnderTheSuspensionShare);
+        // Ruling C180 ninth amendment (2026-12-29): the stepping share is 0.78 as shipped for Palestrina;
+        // the planner's own switches, handed nothing, stay at 0.
+        Assert.Equal(0.78, new CadenceProfile().LowestVoiceStepsDownUnderTheSuspensionShare);
+        Assert.Equal(0.78, new CadenceProfile().ExperimentSwitches().LowestVoiceStepsDownUnderTheSuspensionShare);
+        Assert.Equal(0.0, new CadenceExperiments().LowestVoiceStepsDownUnderTheSuspensionShare);
         Assert.Equal(0.6, (new CadenceProfile() with { LowestVoiceStepsDownUnderTheSuspensionShare = 0.6 })
             .ExperimentSwitches().LowestVoiceStepsDownUnderTheSuspensionShare);
         var shipped = new CadenceProfile();
         Assert.False(shipped.RisingVoiceClosesInItsOwnRange);
-        Assert.False(shipped.LowestVoiceHoldsUnderTheSuspension);
         Assert.Equal(1.0, shipped.FullCadenceShareOnTheFinal);
         Assert.Equal(1.0, shipped.FullCadenceShareOnTheFifth);
         Assert.Equal(1.0, shipped.FullCadenceShareOnOtherDegrees);
         var switches = shipped.ExperimentSwitches();
         Assert.False(switches.RisingVoiceClosesInItsOwnRange);
-        Assert.False(switches.LowestVoiceHoldsUnderTheSuspension);
         Assert.Equal(1.0, switches.FullCadenceShareOnTheFinal);
         Assert.Equal(1.0, switches.FullCadenceShareOnTheFifth);
         Assert.Equal(1.0, switches.FullCadenceShareOnOtherDegrees);
+        Assert.Equal(1.0, shipped.SuspensionAtAFullStopShare);
+        Assert.Equal(1.0, switches.SuspensionAtAFullStopShare);
+        Assert.Equal(0.3, (shipped with { SuspensionAtAFullStopShare = 0.3 }).ExperimentSwitches().SuspensionAtAFullStopShare);
 
         var on = (shipped with
         {
-            RisingVoiceClosesInItsOwnRange = true, LowestVoiceHoldsUnderTheSuspension = true,
+            RisingVoiceClosesInItsOwnRange = true,
             FullCadenceShareOnTheFinal = 0.5, FullCadenceShareOnTheFifth = 0.8, FullCadenceShareOnOtherDegrees = 0.9,
         }).ExperimentSwitches();
         Assert.True(on.RisingVoiceClosesInItsOwnRange);
-        Assert.True(on.LowestVoiceHoldsUnderTheSuspension);
         Assert.Equal((0.5, 0.8, 0.9),
             (on.FullCadenceShareOnTheFinal, on.FullCadenceShareOnTheFifth, on.FullCadenceShareOnOtherDegrees));
     }

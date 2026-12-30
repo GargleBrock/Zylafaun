@@ -866,11 +866,6 @@ An experiment, read only while "Chant note before also lengthened for the suspen
 
 An experiment of 2026-12-08, off as shipped. It acts only in pieces whose frame is silent (a composed cantus voice). No: at a cadence the voice that rises a step onto the arrival note takes the note an octave above the frame's closing tone, and where that note lies outside its range it takes no part in the cadence, so that no suspension is sung there (39 planned cadences in 100, measured). Yes: where that note lies outside its range, the voice arrives on the highest note of the same name its range holds, and the cadence keeps its rising voice and its suspension. Where the note an octave above the frame's tone lies inside the range, nothing changes.
 
-### Lowest voice holds under the suspension
-`CadenceProfile/LowestVoiceHoldsUnderTheSuspension`
-
-An experiment of 2026-12-08, off as shipped. It acts only in pieces whose frame is silent (a composed cantus voice), at a cadence where the rising voice's suspension is planned. No: the lowest voice's note before its arrival is fixed only as its last note of that measure, so it may come to it in the middle of the measure; the rising voice's held note then has nothing dissonant under it and the cadence is not heard as a suspension cadence. Yes: the lowest voice sings that note through the whole measure, and the held note is struck against it (a fourth or a seventh) before it steps down and rises to the arrival.
-
 ### Full cadence share on the final
 `CadenceProfile/FullCadenceShareOnTheFinal`
 
@@ -886,10 +881,15 @@ The same share for the sections closing on the mode's fifth. Read only while "Su
 
 The same share for the sections closing on any degree other than the final and the fifth. Read only while "Suspension cadences on other degrees" is yes. 1 as shipped. Measured at 1: 2.16 in 100 semibreves against Palestrina's 2.01, which gives 0.93.
 
+### Suspension at a full stop share
+`CadenceProfile/SuspensionAtAFullStopShare`
+
+It acts only where "Full stop at section end share" is above 0, as in Gesualdo's style. The share, 0 to 1, of the full stops (the places inside the piece where all voices stop together and rest) whose cadence has a suspension: a voice holds its note into the next chord, where it is dissonant, and then steps down. At the others the voices come to the same chord without the held note. The three shares above do not act on full stops. Shipped: 1, every one, for Palestrina and Lassus, who have no full stops as shipped; 0.25 for Gesualdo. Measured: Gesualdo has a suspension cadence before 19 of 100 silences of all voices in his madrigals; at 1 the program has one before 85.
+
 ### Lowest voice steps down under the suspension share
 `CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare`
 
-An experiment, 0 as shipped. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the lowest voice comes to its closing note by a whole-tone step from above, the held note a seventh over it and resolving to a sixth, in place of leaping from the fifth above or the fourth below. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the lowest voice steps only where neither leap fits its range. Measured: at Palestrina's full cadences the lowest voice sounding is the voice that steps down at 64 in 100 (60 to 73 by mode) and leaps at 36; in the program's pieces at 0 it steps at 9 in 100.
+Shipped: 0.78 for Palestrina, 0.25 for Lassus, 0.6 for Gesualdo. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the lowest voice comes to its closing note by a whole-tone step from above, the held note a seventh over it and resolving to a sixth, in place of leaping from the fifth above or the fourth below. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the lowest voice steps only where neither leap fits its range. Measured: at Palestrina's full cadences the lowest voice sounding is the voice that steps down at 64 in 100 (60 to 73 by mode) and leaps at 36; in the program's pieces at 0 it steps at 9 in 100.
 
 ### Inner voice steps down under the suspension share
 `CadenceProfile/InnerVoiceStepsDownUnderTheSuspensionShare`
@@ -2094,7 +2094,7 @@ Read only while "Voices rest until their entry" is no. Yes: the short rest a voi
 ### Entry rest ends at bar middle share
 `ByLengthPitchTogether/EntryRestEndsAtBarMiddleShare`
 
-An experiment of 2026-12-09, off as shipped. Read only while "Entry rests of whole bars" is yes and "Voices rest until their entry" is no. 0: the rest a voice takes just before its imitative entry is a whole number of bars, so the voice enters at a bar's start. Above 0 (1 = wherever it can be done): at that share of those rests whose drawn length is an odd number of minims, the rest keeps that length. It begins on a bar's start and ends at the middle of the entry's bar: the voice's last note before it is held the whole bar, and the soggetto's first note, otherwise a whole bar long, is a minim long and begins at the bar's middle. A voice that enters without stating the soggetto begins at the bar's middle in the same way. A soggetto that begins with two minims is not moved; its rest stays a whole number of bars. Measured: 78 in 100 of Palestrina's rests inside a voice end at a bar's middle; the program's as shipped, 9 in 100.
+Shipped: 1 for Palestrina, 0 for Lassus and Gesualdo. Read only while "Entry rests of whole bars" is yes and "Voices rest until their entry" is no. 0: the rest a voice takes just before its imitative entry is a whole number of bars, so the voice enters at a bar's start. Above 0 (1 = wherever it can be done): at that share of those rests whose drawn length is an odd number of minims, the rest keeps that length. It begins on a bar's start and ends at the middle of the entry's bar: the voice's last note before it is held the whole bar, and the soggetto's first note, otherwise a whole bar long, is a minim long and begins at the bar's middle. A voice that enters without stating the soggetto begins at the bar's middle in the same way. A soggetto that begins with two minims is not moved; its rest stays a whole number of bars. Measured: 79 in 100 of Palestrina's rests inside a voice end at a bar's middle; the program's at 1, 78 in 100, at 0, 69 in 100.
 
 ### Opening voices silent until they enter
 `ByLengthPitchTogether/OpeningVoicesSilentUntilTheyEnter`
@@ -2144,7 +2144,7 @@ Read only where "Close planned at a line ending share" is above 0. The share of 
 ### Full stop at section end share
 `ByLengthPitchTogether/FullStopAtSectionEndShare`
 
-An experiment of 2026-12-12, off as shipped. 0: every section runs into the next. Above 0 (1 = wherever it can be done): at that share of the section ends inside the piece there is a full stop. Every voice comes to one chord, holds it for two measures, and all end together; every voice rests for one measure (other lengths: "Full stop length weights" and "Rest after full stop weights"); the next section begins with one voice, and the others enter after it. The cadence before the chord is a full cadence, and the chord is the major triad on its arrival note where the voices can reach it. Only after a section of five measures or more that closes on the mode's final, its fifth or its fourth, where the next section has six measures or more, and never at two section ends in a row. Palestrina: in 100 semibreves of his Masses every voice holds one chord a breve or longer and all end together 0.33 times (in a Kyrie 0.98: Kyrie, Christe, Kyrie); the value 0.03 gives about that many, the value 0.1 about a Kyrie's.
+An experiment of 2026-12-12, off as shipped. 0: every section runs into the next. Above 0 (1 = wherever it can be done): at that share of the section ends inside the piece there is a full stop. Every voice comes to one chord, holds it for two measures, and all end together; every voice rests for one measure (other lengths: "Full stop length weights" and "Rest after full stop weights"); the next section begins with one voice, and the others enter after it. The cadence before the chord is a full cadence, with a suspension at the share "Suspension at a full stop share" says, and the chord is the major triad on its arrival note where the voices can reach it. Only after a section of five measures or more that closes on the mode's final, its fifth or its fourth, where the next section has six measures or more, and never at two section ends in a row. Palestrina: in 100 semibreves of his Masses every voice holds one chord a breve or longer and all end together 0.33 times (in a Kyrie 0.98: Kyrie, Christe, Kyrie); the value 0.03 gives about that many, the value 0.1 about a Kyrie's.
 
 ### Chromatic turn at full stop share
 `ByLengthPitchTogether/ChromaticTurnAtFullStopShare`

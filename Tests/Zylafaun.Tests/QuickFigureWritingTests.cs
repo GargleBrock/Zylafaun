@@ -61,26 +61,52 @@ public class QuickFigureWritingTests
         foreach (long seed in Seeds)
         {
             var (voices, stated) = Write(Shares, seed);
-            foreach (var s in stated)
-            {
-                var line = voices[s.Voice]; int i = line.ToList().FindIndex(e => e.StartChronons == s.Start);
-                Assert.True(i >= 0, $"seed {seed}: no note where a statement begins");
-                long at = s.Start;
-                for (int k = 0; k <= s.Shape.Lengths.Length; k++)
-                {
-                    Assert.Equal(at, line[i + k].StartChronons);
-                    if (k < s.Shape.Lengths.Length) { Assert.Equal(s.Shape.Lengths[k] * Crotchet / 4, line[i + k].LengthChronons); at += line[i + k].LengthChronons; }
-                    if (k < s.Shape.Moves.Length) Assert.Equal(s.Shape.Moves[k], Degree(line[i + k + 1].Pitch) - Degree(line[i + k].Pitch));
-                }
-                Assert.Equal(s.End, at);
-                Assert.Equal(0, at % Crotchet);   // the figure's last note stands on a crotchet's place
-                Assert.True(line[i + s.Shape.Lengths.Length].LengthChronons >= Crotchet);
-                statements++;
-            }
+            foreach (var s in stated) StandsNoteForNote(voices, s, seed);
+            statements += stated.Count;
             Assert.All(stated.GroupBy(s => s.Passing), p => Assert.True(p.Select(s => s.Voice).Distinct().Count() > 1));
         }
         _output.WriteLine($"{statements} statements in {Seeds.Length} pieces");
         Assert.True(statements > 10 * Seeds.Length);
+    }
+
+    private static void StandsNoteForNote(List<IReadOnlyList<VoiceEvent>> voices, WrittenRun s, long seed)
+    {
+        var line = voices[s.Voice]; int i = line.ToList().FindIndex(e => e.StartChronons == s.Start);
+        Assert.True(i >= 0, $"seed {seed}: no note where a statement begins");
+        long at = s.Start;
+        for (int k = 0; k <= s.Shape.Lengths.Length; k++)
+        {
+            Assert.Equal(at, line[i + k].StartChronons);
+            if (k < s.Shape.Lengths.Length) { Assert.Equal(s.Shape.Lengths[k] * Crotchet / 4, line[i + k].LengthChronons); at += line[i + k].LengthChronons; }
+            if (k < s.Shape.Moves.Length) Assert.Equal(s.Shape.Moves[k], Degree(line[i + k + 1].Pitch) - Degree(line[i + k].Pitch));
+        }
+        Assert.Equal(s.End, at);
+        Assert.Equal(0, at % Crotchet);   // the figure's last note stands on a crotchet's place
+        Assert.True(line[i + s.Shape.Lengths.Length].LengthChronons >= Crotchet);
+    }
+
+    /// <summary>Ruling C204 twenty-fourth amendment (2026-12-30): a suspension that stays keeps the note it is dissonant with. In every
+    /// eighth chord the second voice's note is a cadence's suspension, a fourth from the first voice's note or from the third's. No
+    /// statement is planned over the note kept with it: until then the second half of such a statement was left out.</summary>
+    [Fact]
+    public void BesideASuspensionThatStays_EveryStatementIsSungWhole_AndTheNoteItIsDissonantWithStays()
+    {
+        var held = CounterpointNoteRole.Make(DissonanceRole.Suspension43, CadenceRole.Cantizans);
+        int statements = 0;
+        foreach (long seed in Enumerable.Range(1, 24).Select(n => (long)n))
+        {
+            var piece = Piece((v, i) => v == 1 && i % 8 == 0 ? held : CounterpointNoteRole.Make());
+            var (voices, stated) = Write(Shares, seed, piece);
+            foreach (var s in stated) StandsNoteForNote(voices, s, seed);
+            for (int i = 0; i < Minims; i += 8)
+            {
+                int beside = i % 16 == 0 ? 0 : 2;
+                Assert.Equal(5, Math.Abs(piece[1][i].Pitch - piece[beside][i].Pitch));
+                Assert.Equal(piece[beside][i].Pitch, At(voices[beside], piece[beside][i].StartChronons)?.Pitch);
+            }
+            statements += stated.Count;
+        }
+        Assert.True(statements > 5 * 24);
     }
 
     [Fact]

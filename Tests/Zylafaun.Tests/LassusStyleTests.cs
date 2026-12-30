@@ -65,6 +65,8 @@ public class LassusStyleTests
             [all + "LengthOverBarLineFactorUpper"] = 2,
             [all + "LengthEndingWhereAllVoicesStrikeFactor"] = 1,
             [all + "LengthWithPassingNoteAheadPreference"] = 80,
+            // Ruling C180 ninth amendment made this 1 for Palestrina; Lassus keeps what it was.
+            [all + "EntryRestEndsAtBarMiddleShare"] = 0,
             [all + "MovePrices/Same"] = -130,
             [all + "MovePrices/Leap"] = 60,
             [all + "CompleteTriadStrength"] = 3000,
@@ -84,8 +86,9 @@ public class LassusStyleTests
             ["CadenceProfile/SuspensionCadencesOnOtherDegrees"] = 1,
             ["CadenceProfile/SuspensionAtThePhrygianClose"] = 1,
             ["CadenceProfile/RisingVoiceClosesInItsOwnRange"] = 1,
-            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.7,
-            ["CadenceProfile/FullCadenceShareOnOtherDegrees"] = 0.75,
+            // Fitted again by its second amendment, since C180's eighth (the lowest voice held under the suspension).
+            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.6,
+            ["CadenceProfile/FullCadenceShareOnOtherDegrees"] = 0.46,
             ["CadenceProfile/EvasionRate"] = 0.5,
             ["CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare"] = 0.25,
             ["CadenceProfile/QuaversAtTheResolutionShare"] = 0.55,
@@ -344,15 +347,12 @@ public class LassusStyleTests
     {
         ("ByLengthPitchTogether/AllModes/CadenceDegreeDrawnByMode", true),
         ("ByLengthPitchTogether/AllModes/CadenceVoiceRestsAMinimAfterTheArrivalShare", 0.3),
-        ("ByLengthPitchTogether/AllModes/EntryRestEndsAtBarMiddleShare", 1),
         ("ByLengthPitchTogether/AllModes/LeadingEntryBeginsAtBarMiddleShare", 1),
         ("ByLengthPitchTogether/AllModes/LeadingEntryBeginsBeforeTheArrivalShare", 1),
         ("ByLengthPitchTogether/AllModes/LeadingEntryRestsThroughTheCadenceShare", 0.6),
         ("ByLengthPitchTogether/AllModes/SeamRestEndsAtBarMiddleShare", 0.6),
         ("CadenceProfile/FullCadenceShareOnOtherDegrees", 0.75),
         ("CadenceProfile/FullCadenceShareOnTheFinal", 0.55),
-        ("CadenceProfile/LowestVoiceHoldsUnderTheSuspension", true),
-        ("CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare", 0.78),
         ("CadenceProfile/RisingVoiceClosesInItsOwnRange", true),
         ("CadenceProfile/SuspensionCadencesOnOtherDegrees", true),
     };

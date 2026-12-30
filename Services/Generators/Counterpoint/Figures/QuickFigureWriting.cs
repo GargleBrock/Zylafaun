@@ -196,7 +196,7 @@ public static class QuickFigureWriting
         private Ground GroundOf(QuickStretch stretch)
         {
             long crotchet = 2 * stretch.Quaver; int count = (int)((stretch.End - stretch.Start) / crotchet);
-            var closed = new bool[count]; var stays = Enumerable.Range(0, _voices).Select(_ => new bool[count]).ToArray(); var cells = new Cell[count][];
+            var closed = new bool[count]; var stays = Lines.Select(l => Enumerable.Repeat(l.Count == 0, count).ToArray()).ToArray(); var cells = new Cell[count][];
             for (int c = 0; c < count; c++)
             {
                 long at = stretch.Start + c * crotchet;
@@ -204,13 +204,14 @@ public static class QuickFigureWriting
                 for (int v = 0; v < _voices; v++)
                 {
                     cells[c][v] = Read(Lines[v], at, stretch.Quaver / 2);
-                    stays[v][c] = Lines[v].Count == 0;
                     for (int i = First(Lines[v], at); i < Lines[v].Count && Lines[v][i].StartChronons < at + crotchet; i++)
                     {
                         var e = Lines[v][i];
                         closed[c] |= !_mode.Contains(Mod12(e.Pitch));
-                        if (Stays(v, e)) stays[v][c] = true;
-
+                        if (!Stays(v, e)) continue;
+                        stays[v][c] = true;
+                        // No statement is planned over the note a suspension that stays is dissonant with: the passage keeps it.
+                        foreach (int w in KeptWith(v, e, at)) stays[w][c] = true;
                     }
                 }
             }
@@ -221,6 +222,13 @@ public static class QuickFigureWriting
         private bool Stays(int voice, VoiceEvent e)
             => CounterpointNoteRole.Read(e.Role) is { } role && (role.Cadence is not null || role.Entry is { Ordinal: >= 0, State: ImitationEntryState.Realized })
                || _stated.Any(s => s.Voice == voice && e.StartChronons < s.End && s.Start < e.StartChronons + e.LengthChronons);
+
+        /// <summary>The voices whose notes at that time stay because of this note of a voice: where it is a suspension, or another dissonance
+        /// with a treatment of its own, the notes it is dissonant with.</summary>
+        private IEnumerable<int> KeptWith(int voice, VoiceEvent e, long at)
+            => CounterpointNoteRole.Read(e.Role) is not { } role || role.Dissonance is DissonanceRole.None or DissonanceRole.PassingTone or DissonanceRole.NeighborTone
+                ? Enumerable.Empty<int>()
+                : Enumerable.Range(0, _voices).Where(w => w != voice && Sounding(Lines[w], at) is { } against && Mod12(Math.Abs(against.Pitch - e.Pitch)) is 1 or 2 or 5 or 6 or 10 or 11);
 
         /// <summary>A place where a voice can sing the figure: the crotchet it begins in, its first note, its notes crotchet by crotchet, and
         /// that note's place in the scale.</summary>
@@ -367,9 +375,7 @@ public static class QuickFigureWriting
                         }
                         stays[c][v] |= stated;
                         // A suspension that stays, and the note it is dissonant with, stay together.
-                        if (stated && role.Dissonance is not (DissonanceRole.None or DissonanceRole.PassingTone or DissonanceRole.NeighborTone))
-                            for (int w = 0; w < _voices; w++)
-                                if (w != v && Sounding(Lines[w], at) is { } against && Mod12(Math.Abs(against.Pitch - e.Pitch)) is 1 or 2 or 5 or 6 or 10 or 11) stays[c][w] = true;
+                        if (stated) foreach (int w in KeptWith(v, e, at)) stays[c][w] = true;
                     }
                     cells[c][v] = Read(Lines[v], at, stretch.Quaver / 2);
                 }
@@ -448,6 +454,8 @@ public static class QuickFigureWriting
                     var composed = passage.Cells[c + 1][v];
                     int held = state.Cells[v].P3;
                     int stated = plan.FindIndex(p => p.Voice == v && c >= p.At && c < p.At + figure.Crotchets);
+                    // A statement is sung whole or not at all: never half of it with a composed note that stays in the place of the rest.
+                    if (stated >= 0 && !after && passage.Stays[c + 1][v]) { possible = false; break; }
                     if (after || passage.Stays[c + 1][v])
                     {
                         if (after && (passage.ReachedBy[v] == ByStep && Math.Abs(composed.P0 - held) is not (1 or 2) || passage.ReachedBy[v] == Held && composed.P0 != held)) { possible = false; break; }
