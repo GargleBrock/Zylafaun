@@ -180,6 +180,14 @@ how many of your values will be replaced. Other styles are not touched.
 Restoring Palestrina restores Roman school with it, since they are one set of
 values.
 
+### Restoring only some of the values
+
+1. Open the bar that holds them.
+2. Press **Restore These Defaults**, at the top right of the values it shows.
+
+The values under that bar take their shipped values again. Your other changes in
+the style stay.
+
 ### Changing a value for one number of voices only
 
 1. Click **Palestrina, five voices** or **Palestrina, six voices** in the Styles

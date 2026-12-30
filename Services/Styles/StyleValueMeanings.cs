@@ -299,6 +299,9 @@ namespace Zylafaun.Services.Styles
         /// <summary>The key of the words that stand last on every value's box.</summary>
         public const string ValueBoxKey = "StyleLibraryWindow/ValueBox";
 
+        /// <summary>The key of the words on the button that restores one bar's values.</summary>
+        public const string RestoreBarKey = "StyleLibraryWindow/RestoreTheseDefaults";
+
         /// <summary>The words written under exactly that key; null when none are.</summary>
         public StyleValueMeaning? Under(string key) => _entries.TryGetValue(key, out var meaning) ? meaning : null;
 

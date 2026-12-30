@@ -1965,6 +1965,12 @@ what matters to ISSUES.md/memory and delete the row.
    `Guide.txt` beside them, which names the measures and the notes. All four are one seed: 82 as shipped,
    83 without the figures (and the five values fitted again as they were before), 84 and 85 with another character. LOOK: check 86, the section "Imitation on
    quick figures" in the Style Library, its ten values and their help cards. Remove this row at his word.
+0ges13. **The Style Library: "Restore These Defaults" under every bar of values** (built 2026-12-29, branch
+   wip/gesualdo, ruling C204 twenty-first amendment; seen in pictures drawn off screen, not on his screen).
+   To check, in a copy built from this branch: check 87. Palestrina, bar "Writing technique: By length pitch
+   together", bar "Imitation on quick figures": set the first value to 10, Apply; change a value under "Runs
+   of quick notes" too, Apply. "Restore These Defaults" at the top right of the quick figures asks, then sets
+   the 10 back to 0; the value under the other bar stays as he set it. Remove this row at his word.
 
 0ctp52. **One number says how many notes a soggetto has, and the user sets it** (built
    2026-12-27, branch wip/counterpoint-agent-studio, ruling C208; his "make that one number, but

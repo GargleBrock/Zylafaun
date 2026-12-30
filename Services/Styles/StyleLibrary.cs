@@ -590,7 +590,17 @@ namespace Zylafaun.Services.Styles
         /// are in force again, and takes them out of the file. Returns how many
         /// values were restored. The caller asks him first (D212 fifth amendment).
         /// </summary>
-        public int RestoreDefaults(string? styleName)
+        public int RestoreDefaults(string? styleName) => Restore(styleName, _ => true);
+
+        /// <summary>
+        /// The same for some of the style's values only, named by their paths (ruling C204
+        /// twenty-first amendment): his changes of the others stay. Returns how many values were restored.
+        /// The caller asks him first.
+        /// </summary>
+        public int RestoreDefaults(string? styleName, IEnumerable<string> paths) =>
+            Restore(styleName, new HashSet<string>(paths, StringComparer.Ordinal).Contains);
+
+        private int Restore(string? styleName, Func<string, bool> takesTheShippedValue)
         {
             string? owner = SettingsOwnerOf(styleName);
             if (owner is null) return 0;
@@ -599,10 +609,13 @@ namespace Zylafaun.Services.Styles
             lock (_gate)
             {
                 if (!_snapshot.Changes.TryGetValue(owner, out var held)) return 0;
-                restored = held.Count;
+                var kept = held.Where(c => !takesTheShippedValue(c.Key)).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+                restored = held.Count - kept.Count;
+                if (restored == 0) return 0;
                 before = _snapshot;
                 var changes = _snapshot.Changes.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
-                changes.Remove(owner);
+                if (kept.Count == 0) changes.Remove(owner);
+                else changes[owner] = kept;
                 _snapshot = new Snapshot { Changes = changes };
                 Save();
             }

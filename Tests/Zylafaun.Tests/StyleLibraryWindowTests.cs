@@ -153,6 +153,40 @@ namespace Zylafaun.Tests
             Assert.Equal("3", StyleLibraryWindow.Words("3"));
         }
 
+        /// <summary>Ruling C204 twenty-first amendment (2026-12-29): each bar's values have a button that restores them alone. It is
+        /// enabled while one of them is changed; values changed or typed under another bar stay as they are.</summary>
+        [Fact]
+        public void RestoreTheseDefaults_RestoresTheValuesUnderItsBarOnly()
+        {
+            const string points = "ByLengthPitchTogether/AllModes/QuickFigurePointsPerHundredCrotchets", runs = "ByLengthPitchTogether/AllModes/QuaverRunsPerHundredCrotchets";
+            const string figures = "ByLengthPitchTogether/Imitation on quick figures", quickRuns = "ByLengthPitchTogether/Runs of quick notes";
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                Assert.Null(library.Change(StyleLibrary.Palestrina, points, 10));
+                Assert.Null(library.Change(StyleLibrary.Palestrina, runs, 5));
+                window.ShowStyle(StyleLibrary.Palestrina);
+                Pump();
+                window.OpenSection(StyleLibrary.TechniquePrefix, "Imitation on quick figures");
+                window.OpenGroup("MelodicProfile", keepOthersOpen: true);
+                Pump();
+                Assert.True(window.RestoreButtonOf(figures)!.IsEnabled);
+                Assert.True(window.RestoreButtonOf(quickRuns)!.IsEnabled);
+                Assert.False(window.RestoreButtonOf("ByLengthPitchTogether/Quavers")!.IsEnabled);
+                Assert.Contains("under this bar only", HelpCard.GetText(window.RestoreButtonOf(figures)!));
+                ((TextBox)window.EditorOf("MelodicProfile/PeakRetouchPrice")!).Text = "45";
+
+                window.RestoreUnder(StyleLibrary.TechniquePrefix, "Imitation on quick figures");
+                Pump();
+                Assert.Equal("0", ((TextBox)window.EditorOf(points)!).Text);
+                Assert.Equal("5", ((TextBox)window.EditorOf(runs)!).Text);
+                Assert.Equal("45", ((TextBox)window.EditorOf("MelodicProfile/PeakRetouchPrice")!).Text);
+                Assert.Equal(1, library.ChangedCount(StyleLibrary.Palestrina));
+                Assert.False(window.RestoreButtonOf(figures)!.IsEnabled);
+                Assert.True(window.RestoreButtonOf(quickRuns)!.IsEnabled);
+                window.DiscardTypedValuesForClosing();
+            });
+        }
+
         /// <summary>Ruling C204 twentieth amendment (2026-12-29): the rows of the three lists of the quick figures are named by what they
         /// stand for, every one of them; the first row of "how many times" is two times, of "how many notes" four.</summary>
         [Fact]

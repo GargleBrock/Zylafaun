@@ -28,6 +28,13 @@ Hold Shift while you click to keep the other open categories open.
 
 The values of this category that belong together. The bar says how many there are, how many of them you changed, and how many you typed and have not applied.
 
+### Restore These Defaults
+`StyleLibraryWindow/RestoreTheseDefaults`
+
+Acts on the values under this bar only: every one you changed takes again the value shipped with the program. It asks first.
+
+Your changes under the other bars stay. To restore the whole style, press **Restore Defaults** at the top right of this tab.
+
 ### The bar "Slow and quick sections"
 `StyleLibraryWindow/SlowAndQuickSections`
 

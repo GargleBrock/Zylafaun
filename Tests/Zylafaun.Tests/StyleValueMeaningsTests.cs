@@ -94,7 +94,7 @@ namespace Zylafaun.Tests
             used.Add("StyleOwnValues");
             foreach (string key in new[]
             {
-                "StyleLibraryWindow", StyleValueMeanings.CategoryBarKey, StyleValueMeanings.SectionBarKey, StyleValueMeanings.ValueBoxKey,
+                "StyleLibraryWindow", StyleValueMeanings.CategoryBarKey, StyleValueMeanings.SectionBarKey, StyleValueMeanings.ValueBoxKey, StyleValueMeanings.RestoreBarKey,
                 StyleValueMeanings.TopBarKey(StyleValueSections.SlowAndQuickSections), StyleValueMeanings.TopBarKey(StyleValueSections.ChromaticWriting),
             })
             {

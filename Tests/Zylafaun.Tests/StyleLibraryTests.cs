@@ -273,6 +273,35 @@ public sealed class StyleLibraryTests : IDisposable
         Assert.Equal(0, library.RestoreDefaults(StyleLibrary.Palestrina));
     }
 
+    /// <summary>Ruling C204 twenty-first amendment (2026-12-29): some of a style's values restored, the rest left as he set them.</summary>
+    [Fact]
+    public void RestoreDefaults_OfNamedValues_LeavesHisOtherChanges()
+    {
+        const string points = "ByLengthPitchTogether/AllModes/QuickFigurePointsPerHundredCrotchets", scale = "ByLengthPitchTogether/AllModes/QuickFigureMelodyWeights/Falling scale";
+        var library = new StyleLibrary();
+        Assert.Null(library.Change(StyleLibrary.Palestrina, points, 10));
+        Assert.Null(library.Change(StyleLibrary.Palestrina, scale, 1));
+        Assert.Null(library.Change(StyleLibrary.Palestrina, "MelodicProfile/PeakRetouchPrice", 45));
+
+        Assert.Equal(0, library.RestoreDefaults(StyleLibrary.Palestrina, new[] { "MelodicProfile/ThirdSkipPrice" }));
+        Assert.Equal(2, library.RestoreDefaults(StyleLibrary.Palestrina, new[] { points, scale }));
+        Assert.Equal("MelodicProfile/PeakRetouchPrice", Assert.Single(library.ValuesOf(StyleLibrary.Palestrina), v => v.Changed).Path);
+        Assert.Equal(1, library.RestoreDefaults(StyleLibrary.Palestrina, new[] { "MelodicProfile/PeakRetouchPrice" }));
+        Assert.Equal(0, library.ChangedCount(StyleLibrary.Palestrina));
+    }
+
+    /// <summary>His ruling 2026-12-29: "weights for these ornaments and flourishes for Palestrina and Lassus must have default values of
+    /// zero as they do not use them." Every value of the quick figures, in both styles.</summary>
+    [Theory]
+    [InlineData(StyleLibrary.Palestrina)]
+    [InlineData(StyleLibrary.Lassus)]
+    public void TheQuickFigures_AreShippedAtZero_ForPalestrinaAndLassus(string style)
+    {
+        var values = new StyleLibrary().ValuesOf(style).Where(v => v.Path.Contains("/QuickFigure")).ToList();
+        Assert.Equal(39, values.Count);
+        Assert.All(values, v => Assert.Equal(0.0, Convert.ToDouble(v.Shipped)));
+    }
+
     // ── The values in force ──────────────────────────────────────────────────────
 
     [Fact]

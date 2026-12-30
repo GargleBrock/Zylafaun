@@ -349,8 +349,12 @@ namespace Zylafaun.Views.Dialogs
                     try
                     {
                         if (name == StyleLibrary.TechniquePrefix) FillTechnique(body, values);
-                        else if (TopSection(name) is not null) FillTechniqueRows(body, values);
-                        else FillGroup(body, name, values);
+                        else
+                        {
+                            if (TopSection(name) is not null || !StyleValueSections.Has(name)) AddRestoreButton(body, name, GroupName(name), values);
+                            if (TopSection(name) is not null) FillTechniqueRows(body, values);
+                            else FillGroup(body, name, values);
+                        }
                     }
                     finally
                     {
@@ -582,8 +586,70 @@ namespace Zylafaun.Views.Dialogs
                 try { bar.IsChecked = true; }
                 finally { _restoringGroups = restoring; }
             }
+            AddRestoreButton(body, key, GroupName(category) + " · " + section, values);
             return body;
         }
+
+        /// <summary>
+        /// "Restore These Defaults", at the top right of the values a bar opens (ruling C204 twenty-first
+        /// amendment, his "We will need 'reset defaults' available for all of these"): the values under
+        /// that one bar that he changed take the shipped values again, after a question; every other value of
+        /// the style stays. Enabled while one of them is changed.
+        /// </summary>
+        private void AddRestoreButton(StackPanel body, string key, string name, List<StyleLibraryValue> values)
+        {
+            int changed = values.Count(v => v.Changed);
+            var button = new Button
+            {
+                Content = "Restore These Defaults",
+                Tag = RestoreTag + key,
+                Style = (Style)FindResource("DarkActionButton"),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(0, 2, 0, 4),
+                IsEnabled = changed > 0,
+            };
+            button.Click += (_, _) =>
+            {
+                if (_style is null || changed == 0) return;
+                string owner = _library.SettingsOwnerOf(_style) ?? _style;
+                int typed = values.Count(v => _typed.ContainsKey(v.Path));
+                string message =
+                    $"Restore the values shipped with the program for {owner}, under \"{name}\" only?\n\n"
+                    + (changed == 1 ? "The 1 value you changed there" : $"The {changed} values you changed there")
+                    + " will take the shipped values again. The rest of the style is not touched." + StylesThatFollow(owner);
+                if (typed > 0) message += $"\n\nThe {typed} value(s) typed there and not applied are given up too.";
+                if (MessageBoxLite.ShowConfirmOverride(message, "Restore These Defaults", this, "Restore Defaults")) RestoreValues(values);
+            };
+            HelpCard.SetTitle(button, "Restore These Defaults");
+            HelpCard.SetParts(button, () => WrittenUnder(StyleValueMeanings.RestoreBarKey));
+            HelpCard.SetSuppressionKey(button, "StyleLibrary.RestoreTheseDefaults");
+            body.Children.Insert(0, button);
+        }
+
+        private const string RestoreTag = "restore:";
+
+        /// <summary>What "Restore These Defaults" does once he has said yes.</summary>
+        private void RestoreValues(List<StyleLibraryValue> values)
+        {
+            foreach (var value in values)
+            {
+                _typed.Remove(value.Path);
+                _refused.Remove(value.Path);
+            }
+            _library.RestoreDefaults(_style, values.Select(v => v.Path));
+        }
+
+        /// <summary>For the tests: the button that restores the values under that bar (a category, or
+        /// "category/section"), and what it does after his yes.</summary>
+        internal Button? RestoreButtonOf(string key) => Within(ParametersPanel).FirstOrDefault(b => (string?)b.Tag == RestoreTag + key);
+
+        internal void RestoreUnder(string category, string section) => RestoreValues(
+            InSections(category, _library.ValuesOf(_style).Where(v => v.Path.StartsWith(category + StyleValueTree.Separator, StringComparison.Ordinal)).ToList(),
+                v => category == StyleLibrary.TechniquePrefix ? SettingOf(v.Path).Split(StyleValueTree.Separator)[0] : v.Path.Split(StyleValueTree.Separator)[1])
+                .Single(s => s.Section == section).Values);
+
+        private static IEnumerable<Button> Within(Panel panel) =>
+            panel.Children.OfType<Button>().Concat(panel.Children.OfType<Panel>().SelectMany(Within));
 
         /// <summary>For the tests and the picture probe: opens that section of that
         /// category (the category is opened first) as a click on its bar does.</summary>
@@ -1127,11 +1193,7 @@ namespace Zylafaun.Views.Dialogs
             string message =
                 $"Restore the values shipped with the program for {owner}?\n\n"
                 + (changed == 1 ? "The 1 value you changed" : $"The {changed} values you changed")
-                + " in this style will take the shipped values again. Other styles are not touched.";
-            if (owner == StyleLibrary.Palestrina)
-                message += "\n\nRoman school reads the same values, so it is restored with it. Lassus follows Palestrina "
-                    + "in every value that is not fitted to Lassus and that you have not changed in Lassus, so those are restored too. Gesualdo follows Lassus in the same way, "
-                    + $"and {StyleLibrary.PalestrinaFiveVoices} and {StyleLibrary.PalestrinaSixVoices} follow Palestrina.";
+                + " in this style will take the shipped values again. Other styles are not touched." + StylesThatFollow(owner);
             if (_typed.Count > 0)
                 message += $"\n\nThe {_typed.Count} value(s) typed here and not applied are given up too.";
             if (!MessageBoxLite.ShowConfirmOverride(message, "Restore Defaults", this, "Restore Defaults")) return;
@@ -1139,6 +1201,12 @@ namespace Zylafaun.Views.Dialogs
             _refused.Clear();
             _library.RestoreDefaults(_style);
         }
+
+        /// <summary>The styles that are restored with that one, for the questions before a restoring.</summary>
+        private static string StylesThatFollow(string owner) => owner != StyleLibrary.Palestrina ? "" :
+            "\n\nRoman school reads the same values, so it is restored with it. Lassus follows Palestrina "
+            + "in every value that is not fitted to Lassus and that you have not changed in Lassus, so those are restored too. Gesualdo follows Lassus in the same way, "
+            + $"and {StyleLibrary.PalestrinaFiveVoices} and {StyleLibrary.PalestrinaSixVoices} follow Palestrina.";
 
         /// <summary>
         /// Where values are typed and not applied, asks what shall become of them

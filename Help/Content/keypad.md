@@ -1,4 +1,5 @@
-<!-- FOR-CLAUDE: this is too long. It will discourage most people from even using it. The keypad knows which window invoked it, and therefore the help page for that should be just limited to that particular window type. We need to create separate pages associated with each distinct keypad context -->
+<!-- FOR-CLAUDE: this is too long. It will discourage most people from even using it. The keypad knows which window invoked it, and therefore the help page for that should be just limited to that particular window type. We need to create separate pages associated with each distinct keypad context 
+-->
 
 # The Keypad
 
@@ -362,6 +363,10 @@ chord's root — then press a quality key. Until a note is selected the quality 
 grayed; until a chord is in hand, so are the position keys; and Enter stays grayed until
 both a quality and a position have been chosen. Each key you press stays lit, so the pad
 shows what chord is in hand.
+
+<!-- FOR-CLAUDE: 
+The column below does not format right. It's presented in a single line, and besides that, both here, and there, it is ugly.
+-->
 
 | key | builds |
 |---|---|
