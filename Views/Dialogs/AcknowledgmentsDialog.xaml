@@ -167,6 +167,17 @@
                         </TextBlock>
 
                         <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">NAudio.Vst3</Run>
+                            — VST3 plugin hosting. MIT Licence, Copyright 2026 Mark Heath. VST is a
+                            registered trademark of Steinberg Media Technologies GmbH; Zylafaun is an
+                            independent host, not affiliated with or endorsed by Steinberg ·
+                            <Hyperlink NavigateUri="https://github.com/naudio/NAudio"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/naudio/NAudio
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
                             <Run FontWeight="Bold">SCAMP</Run>
                             (Suite for Computer-Assisted Music in Python) — the rhythm quantizer
                             for recorded MIDI input is translated from it. GNU GPL version 3 or
@@ -217,6 +228,24 @@
                             </Hyperlink>.
                             The licence texts ship in the program's lib/alphaTab folder, with a note on
                             where each library's source can be obtained.
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">VST 3 plug-in interfaces</Run>
+                            — MIT Licence, Copyright 2026 Steinberg Media Technologies GmbH ·
+                            <Hyperlink NavigateUri="https://github.com/steinbergmedia/vst3_pluginterfaces"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/steinbergmedia/vst3_pluginterfaces
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run FontWeight="Bold">CLAP plug-in interfaces</Run>
+                            — MIT Licence, Copyright 2021 Alexandre Bique ·
+                            <Hyperlink NavigateUri="https://github.com/free-audio/clap"
+                                       RequestNavigate="Hyperlink_RequestNavigate">
+                                github.com/free-audio/clap
+                            </Hyperlink>
                         </TextBlock>
 
                         <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">

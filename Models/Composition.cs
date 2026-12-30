@@ -395,6 +395,24 @@ namespace Zylafaun.Models
         private bool _midiOutputEnabled;
 
         /// <summary>
+        /// Whether playback sounds through the plugin instrument (ruling D611): the third
+        /// output toggle, kept with the composition as the other two are. Off in a new
+        /// composition and in a file that holds no value for it. Which plugin sounds is this
+        /// computer's setting, never the composition's.
+        /// </summary>
+        public bool PluginOutputEnabled
+        {
+            get => _pluginOutputEnabled;
+            set
+            {
+                if (SetProperty(ref _pluginOutputEnabled, value))
+                    UpdateModifiedTime();
+            }
+        }
+
+        private bool _pluginOutputEnabled;
+
+        /// <summary>
         /// Number of channels in this composition (both deep and surface).
         /// This is the contiguous count within the Composition domain and is used
         /// for measure channel-bar array sizing.

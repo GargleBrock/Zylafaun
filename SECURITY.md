@@ -44,6 +44,7 @@ program to make one.
 | What | When | What happens |
 |---|---|---|
 | Web links | You click a link in the Acknowledgments or Licence window | Windows opens the address in your web browser |
+| Installing SynfulOrchestra (optional plugin, not part of Zylafaun) | You press Install under Tools, SynfulOrchestra | Windows opens the download address on synful.com in your web browser, which downloads the file. Zylafaun only looks for it in your Downloads folder |
 | Network drives and cloud folders | You open a file window, or open or save a file on such a drive | Windows contacts the server. The file windows list every drive, including mapped network drives |
 | Surge XT (optional plugin, installed separately) | You ask for one of its sounds | It is loaded into Zylafaun and runs with the same rights. Zylafaun cannot limit what it does |
 | MIDI ports | You send MIDI to a port that Windows or a driver carries over a network | The notes travel over that network |
@@ -73,6 +74,12 @@ Building is separate from running, and it does use the internet:
 - **Other programs.** It starts Microsoft's MIDI tool (`midi.exe`, from Windows MIDI
   Services), if installed, to see whether the Kontakt instrument is listening. It can also
   start itself again.
+- **SynfulOrchestra's setup.** When you press Install under Tools, SynfulOrchestra,
+  Zylafaun starts the setup program its maker, Synful, publishes. That program may ask for
+  administrator rights. It carries no digital signature, so Zylafaun first compares the file
+  (SHA-256) with the one that stood on synful.com on 30 December 2026, and asks you before it
+  starts any other. It keeps the mark by which Windows knows a file from the internet, so
+  Windows makes its own checks too.
 - **Its own program file.** In a development (Debug) build, the "speeded-up code" setting
   changes one mark in `Zylafaun.dll` and restarts the program. The file's checksum changes
   when that happens.

@@ -438,6 +438,9 @@ namespace Zylafaun
             // no callback thread outlives the app (cf. the ISS-194 signature).
             try { Services.Midi.MidiInputService.Instance.Close(); } catch { }
             try { Services.Midi.MidiOutputService.Instance.Close(); } catch { }
+            // Close the plugin instrument (D611) while the program still runs, so its own
+            // threads end before the process does.
+            try { Services.Playback.PluginInstrumentOutput.Instance.Unload(); } catch { }
             base.OnExit(e);
         }
     }

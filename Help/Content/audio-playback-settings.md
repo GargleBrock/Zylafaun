@@ -41,6 +41,9 @@ the dialog opens.
 No recorded rooms are shipped with the program: the reverb uses its built-in
 synthetic stone room until you add a recording of your own.
 
+A composition that plays through a plugin instrument (the **Plugin** button of
+the MIDI bar) has the same reverb on the plugin's sound.
+
 ## Stops
 
 The three sample sets that sound together: the 8' Diapason (the reference,
@@ -48,6 +51,8 @@ with no level of its own), the 4' Diapason, and the piano. Each switches on
 and off independently; the two non-reference stops carry level sliders
 balancing them against the 8'. **Master volume** governs the whole mix after
 the stops are added together and exists to keep dense music from distorting.
+It does not change the sound of a plugin instrument, which has level controls
+of its own.
 
 ## Aftertouch
 

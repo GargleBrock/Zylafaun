@@ -129,10 +129,22 @@ namespace Zylafaun.Services.Composing
             return tones;
         }
 
+        /// <summary>Test tap, per thread; null in the app: the melody's notes at the cuts, the
+        /// mode and the tones drawn, each time <see cref="Draw"/> has drawn.</summary>
+        [ThreadStatic] internal static Action<IReadOnlyList<int>, ModeContext, IReadOnlyList<int>>? ProbeDrawn;
+
         /// <summary>For each of the melody's notes at the piece's cuts (a pitch; a negative
         /// number = a cut that takes no draw), the tone its cadence stands on; -1 where
         /// nothing is drawn (no draw asked, or no tone of the note's chord has a share).</summary>
         public static IReadOnlyList<int> Draw(
+            IReadOnlyList<int> cutNotes, ModeContext mode, IReadOnlyList<double> shares, long seed)
+        {
+            var drawnTones = DrawTones(cutNotes, mode, shares, seed);
+            ProbeDrawn?.Invoke(cutNotes, mode, drawnTones);
+            return drawnTones;
+        }
+
+        private static IReadOnlyList<int> DrawTones(
             IReadOnlyList<int> cutNotes, ModeContext mode, IReadOnlyList<double> shares, long seed)
         {
             var result = Enumerable.Repeat(-1, cutNotes.Count).ToArray();

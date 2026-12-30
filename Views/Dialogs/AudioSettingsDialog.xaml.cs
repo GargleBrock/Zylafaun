@@ -16,6 +16,10 @@ namespace Zylafaun.Views.Dialogs
         private sealed record InstalledSoundfontItem(string Name, string Path);
         private sealed record RoomItem(string Name, string Selector);
 
+        // An entry of the Plugin instrument list (D611): a plugin installed on this
+        // computer, or "(none)" with no path. The path, not the name, is what is saved.
+        private sealed record PluginItem(string Name, string? Path);
+
         private readonly SharedSettingsStore _store;
         private readonly SharedSettings _settings;
 
@@ -116,6 +120,9 @@ namespace Zylafaun.Views.Dialogs
             }
             MidiInDeviceCombo.ItemsSource = BuildDeviceList(
                 Services.Midi.MidiInputService.InputDeviceNames(), _settings.MidiInputDeviceName);
+
+            PluginInstrumentList.ItemsSource = BuildPluginList(_settings.PluginInstrumentPath);
+            PluginInstrumentList.DisplayMemberPath = nameof(PluginItem.Name);
 
             // The drawer contents are authored as siblings of their bars so their
             // x:Named children register in this window's name scope (MC3093), and
@@ -583,11 +590,17 @@ namespace Zylafaun.Views.Dialogs
             }
             SelectDeviceEntry(MidiInDeviceCombo, _settings.MidiInputDeviceName);
 
+            var plugins = (IEnumerable<PluginItem>)PluginInstrumentList.ItemsSource;
+            PluginInstrumentList.SelectedItem =
+                plugins.FirstOrDefault(x => x.Path != null && PathsEqual(x.Path, _settings.PluginInstrumentPath))
+                ?? plugins.First();
+
             // The output toggles show the pair the open composition plays through now;
             // with no composition they show the fixed asset-mode behavior, disabled.
             ShowPlaybackOutputs();
             SoundfontOutputToggle.IsEnabled = _composition != null;
             MidiOutputToggle.IsEnabled = _composition != null;
+            PluginOutputToggle.IsEnabled = _composition != null;
         }
 
         // The pair the two toggles were last set to from code.
@@ -595,13 +608,15 @@ namespace Zylafaun.Views.Dialogs
 
         private Services.Playback.PlaybackOutputs OutputsOnToggles => new(
             Soundfont: SoundfontOutputToggle.IsChecked == true,
-            MidiOut: MidiOutputToggle.IsChecked == true);
+            MidiOut: MidiOutputToggle.IsChecked == true,
+            Plugin: PluginOutputToggle.IsChecked == true);
 
         private void ShowPlaybackOutputs()
         {
             _outputsShown = Services.Playback.PlaybackOutputs.InEffect(_composition);
             SoundfontOutputToggle.IsChecked = _outputsShown.Soundfont;
             MidiOutputToggle.IsChecked = _outputsShown.MidiOut;
+            PluginOutputToggle.IsChecked = _outputsShown.Plugin;
         }
 
         // Kontakt opened or closed while this window was up (D281 eleventh amendment).
@@ -907,6 +922,12 @@ namespace Zylafaun.Views.Dialogs
             // service and the lists differ, and tries again a port whose device is
             // chosen and not open.
             PointMidiOutPortsAt(midiOutDevices, retryPortsNotOpen: true);
+            // The plugin instrument (D611) is this computer's setting. Naming another
+            // closes the one loaded; the one named is loaded by OK when the open
+            // composition plays through it, and otherwise when one first does.
+            _settings.PluginInstrumentPath = (PluginInstrumentList.SelectedItem as PluginItem)?.Path;
+            Services.Playback.PluginInstrumentOutput.Instance.Want(_settings.PluginInstrumentPath);
+
             Services.Midi.MidiInputService.Instance.Open(_settings.MidiInputDeviceName);
 
             // The output pair is COMPOSITION data (D281 item 1), written on OK like
@@ -961,12 +982,45 @@ namespace Zylafaun.Views.Dialogs
             {
                 _store.Save(_settings);
                 SaveInstrumentRows();
+                LoadPluginInstrumentIfPlayed();
                 Accept();
             }
             catch (Exception ex)
             {
                 StatusText.Text = ex.Message;
             }
+        }
+
+        /// <summary>
+        /// The entries of the Plugin instrument list (D611): "(none)", every plugin
+        /// installed on this computer, and, when the saved plugin's file is gone, its name
+        /// with "(not present)", so an OK that does not touch the list keeps the saving.
+        /// </summary>
+        private static IReadOnlyList<PluginItem> BuildPluginList(string? savedPath)
+        {
+            var items = new List<PluginItem> { new(NoDeviceEntry, null) };
+            items.AddRange(Services.Playback.PluginInstrumentOutput.InstalledPlugins()
+                .Select(found => new PluginItem(found.Name, found.Path)));
+            if (!string.IsNullOrWhiteSpace(savedPath) && !items.Any(x => x.Path != null && PathsEqual(x.Path, savedPath)))
+                items.Add(new PluginItem($"{Path.GetFileNameWithoutExtension(savedPath)} (not present)", savedPath));
+            return items;
+        }
+
+        /// <summary>
+        /// Loads the plugin instrument now when the open composition plays through it, so
+        /// the wait for a large plugin comes at OK and not at the first note. A plugin that
+        /// cannot be loaded is told in a message; the settings are kept either way.
+        /// </summary>
+        private void LoadPluginInstrumentIfPlayed()
+        {
+            var plugin = Services.Playback.PluginInstrumentOutput.Instance;
+            if (plugin.WantedPath == null || !Services.Playback.PlaybackOutputs.InEffect(_composition).Plugin)
+                return;
+            if (plugin.EnsureLoaded())
+                return;
+            MessageBoxLite.Show(
+                $"The plugin {Path.GetFileNameWithoutExtension(plugin.WantedPath)} could not be loaded: {plugin.LoadError}.",
+                "Plugin instrument", this);
         }
 
         private static IReadOnlyList<ProgramItem> BuildGeneralMidiProgramList()

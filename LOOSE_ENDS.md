@@ -285,6 +285,11 @@ F5 runs the MAIN folder's build; every item below is on the main branch tip. Ord
 quick visual checks first, listening checks last. When the user confirms an item, move
 what matters to ISSUES.md/memory and delete the row.
 
+0syn2. **SynfulOrchestra's first phrase** (made 2026-12-30, branch wip/synful-orchestra, ruling
+   D610). Three sound files and `Guide.txt` in `E:\ZylaphonX\ZyComps\SynfulOrchestra first phrase
+   2026-12-30`; any player opens them. HIS WORD 2026-12-30 on 01 and 02: "yes, it's very good.
+   Of course, the lookahead is essential." LEFT TO HEAR: in 03, whether the four sound like a string quartet.
+
 0blk1. **The counterpoint agent takes its mode from the section's key signature, through the
    blackboard** (built 2026-12-16, branch wip/blackboard, ruling D589). Files in
    `E:\ZylaphonX\ZyComps\Two sections two modes 2026-12-16`, with `Guide.txt`. CHECKS, in
@@ -8296,6 +8301,19 @@ what matters to ISSUES.md/memory and delete the row.
    2. Nothing reads the stored SharedSettings.PluginPatchPath yet — no playback or
       export surface renders through plugins (ISS-077 continues; ISS-193 holds the
       queued effect-plugin direction).
+
+0dt2. **A VST3 instrument plugin as a third playback output** (built 2026-12-30, branch
+   wip/clap-host, ruling D611; not tried by him). Files in
+   `E:\ZylaphonX\ZyComps\Plugin output 2026-12-30`, with `Guide.txt`. CHECKS, in this
+   tree's build, with the standalone Kontakt program closed: (374) Settings, Audio/MIDI,
+   MIDI bar: above "Playback outputs" stands a row "Plugin instrument" whose list shows
+   (none) and the VST3 plugins installed. (375) With piece 374 open, pick Kontakt 8 there;
+   the third button "Plugin", right of "MIDI Out", is on; OK; the busy box says "Loading
+   the plugin" for about four seconds. (376) Play: the choir sings with no Kontakt window
+   open; listen for notes in time, no crackle, each section on its own voice. (377) A
+   note clicked in the piano roll sounds from the choir. (378) Plugin off and Soundfont
+   on, OK, Play: the organ plays and the choir is silent. Not seen on screen by any
+   session: the new row and button (the window was made and read in tests only).
 
 0dv. **Cellular panel: fraction box 1px inside the outline; meterless placed plates
    white (D230 third amendment)** (2026-08-26, branch wip/rhythm-generator; the

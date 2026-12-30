@@ -44,8 +44,7 @@ namespace Zylafaun.Views
 
             var sinks = PlaybackOutputs.SinksInEffect(_composition, SfPlayer);
             if (SfPlayer is { } engine && sinks.Contains(engine)) engine.Start();
-            _phrasePlayer.Play(phrase, place, _composition, sinks,
-                sinks.Contains(MidiOutputService.Instance) ? OutOfRangeNotePassing.ForOpenPorts() : null);
+            _phrasePlayer.Play(phrase, place, _composition, sinks, OutOfRangeNotePassing.For(sinks));
             _phraseFollower ??= new DispatcherTimer(System.TimeSpan.FromMilliseconds(15), DispatcherPriority.Render, (_, _) => TellPhraseNote(), Dispatcher);
             _phraseFollower.Start();
             TellPhraseNote();

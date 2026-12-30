@@ -212,16 +212,21 @@ Background="#FF1E1E1E">
             <MenuItem Header="_Tools">
                 <MenuItem Header="Harmonic _Flow Analysis" Click="OpenHarmonicCogency_Click"
                           ToolTip="Plots the harmonic-flow measures of the composition in the piano roll."/>
+                <!-- SynfulOrchestra (his order 2026-12-30, D609): a submenu, for now with this one item. -->
+                <MenuItem Header="_SynfulOrchestra">
+                    <MenuItem Header="_Install SynfulOrchestra" Click="InstallSynfulOrchestra_Click"
+                              ToolTip="Installs the free SynfulOrchestra plug-in from Synful's own website."/>
+                </MenuItem>
             </MenuItem>
             <MenuItem Header="_Windows" SubmenuOpened="WindowsMenu_SubmenuOpened">
-                <MenuItem Header="_Save Layout..." Click="SaveLayout_Click" ToolTip="Save current window layout, the Blackboard's place included (layout named 'default' will auto-load on startup)"/>
-                <MenuItem Header="_Load Layout..." Click="LoadLayout_Click" ToolTip="Load a previously saved window layout, and put the Blackboard where it was saved"/>
+                <MenuItem Header="_Save Layout..." Click="SaveLayout_Click" ToolTip="Saves the window layout; one named 'default' loads at every start."/>
+                <MenuItem Header="_Load Layout..." Click="LoadLayout_Click" ToolTip="Puts a saved window layout back, the Blackboard's place included."/>
                 <!-- D482 fourth amendment (his order 2026-11-10): ticked, every save of a
                      composition writes the window layout, the Blackboard's place included,
                      into its file; File > Open puts it back. -->
                 <MenuItem x:Name="saveLayoutWithCompositionMenuItem" Header="Save Layout With _Composition"
                           IsCheckable="True" Click="SaveLayoutWithComposition_Click"
-                          ToolTip="Ticked, every save of a composition keeps the window layout, with the Blackboard's place, in the composition's file; opening the composition puts that layout back"/>
+                          ToolTip="Keeps the window layout in the composition's file at every save."/>
             </MenuItem>
             <MenuItem Header="_Settings">
                 <MenuItem Header="Audio/MIDI" Click="AudioSettingsMenu_Click"/>
@@ -237,7 +242,7 @@ Background="#FF1E1E1E">
                 <MenuItem Header="_Introduction" Click="HelpIntroduction_Click"
                           ToolTip="An overview of Zylafaun's goals, structure, and intended use."/>
                 <MenuItem Header="_Glossary" Click="HelpGlossary_Click"
-                          ToolTip="A searchable reference of the musical terms and foreign words used across the program: each term's definition, origin, where the program uses it, and the reference works the definition is drawn from."/>
+                          ToolTip="Searchable reference of musical terms and foreign words used in the program."/>
             </MenuItem>
             <MenuItem Header="_About">
                 <MenuItem Header="_Licence" Click="LicenceMenu_Click"/>

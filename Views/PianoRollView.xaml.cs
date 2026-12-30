@@ -6364,11 +6364,10 @@ namespace Zylafaun.Views
                 sinks.Clear();
 
             // A note the voice's own instrument does not have goes to one that does (D281
-            // twelfth amendment). Only MIDI out has instruments with a range.
+            // twelfth amendment). MIDI out and the plugin have instruments with a range (D611).
             var instrumentSettings = Services.Midi.MidiInstrumentSettings.Load();
-            if (sinks.Contains(Services.Midi.MidiOutputService.Instance))
+            if (Services.Midi.OutOfRangeNotePassing.For(sinks) is { } passing)
             {
-                var passing = Services.Midi.OutOfRangeNotePassing.ForOpenPorts();
                 Services.Playback.PlaybackNoteScheduler.PassOutOfRangeNotes(events, passing, instrumentSettings);
                 if (passing.Account(events.Select(n => (n.Channel, n.Pitch))) is { } account)
                     Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("MidiOut", account);
@@ -6393,7 +6392,7 @@ namespace Zylafaun.Views
                 _composition?.VelocityCeiling ?? Services.Playback.AftertouchLevels.DefaultVelocityCeiling);
             if (_takeActive && _takeClickOn)
                 AttachRecordingClick(_noteScheduler);
-            if (sinks.Contains(Services.Midi.MidiOutputService.Instance))
+            if (sinks.Any(sink => sink is Services.Playback.IExternalNoteSink))
             {
                 // Each voice's mod wheel lane, then the wheels that stand at the position of
                 // their MIDI number (D281 fourteenth and sixteenth amendments).

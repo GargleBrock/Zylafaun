@@ -32,13 +32,22 @@ namespace Zylafaun.Services.Midi
         }
 
         /// <summary>
-        /// The passing in force now: this computer's ranges, and the instruments whose MIDI out
-        /// port has an open device.
+        /// The passing in force now, with this computer's ranges, for the destinations in <paramref name="sinks"/>, or null when
+        /// none of them is an instrument outside the program (D611). An instrument is heard on
+        /// a sounding channel when MIDI out is among them and that channel's port has an open
+        /// device, or when the plugin is among them and has that channel.
         /// </summary>
-        public static OutOfRangeNotePassing ForOpenPorts()
-            => new(MidiNoteRanges.Load(),
-                channel => MidiChannelRouting.DestinationOf(channel) is { } to
-                    && MidiOutputService.Instance.IsPortOpen(to.PortIndex));
+        public static OutOfRangeNotePassing? For(IReadOnlyCollection<Playback.IPlaybackNoteSink> sinks)
+        {
+            if (!sinks.Any(sink => sink is Playback.IExternalNoteSink)) return null;
+
+            bool midiOut = sinks.Contains(MidiOutputService.Instance);
+            bool plugin = sinks.Contains(Playback.PluginInstrumentOutput.Instance);
+            return new(MidiNoteRanges.Load(),
+                channel => (midiOut && MidiChannelRouting.DestinationOf(channel) is { } to
+                                && MidiOutputService.Instance.IsPortOpen(to.PortIndex))
+                           || (plugin && Playback.PluginInstrumentOutput.PluginChannelOf(channel) != null));
+        }
 
         /// <summary>
         /// The sounding channel the note <paramref name="pitch"/> of a voice on

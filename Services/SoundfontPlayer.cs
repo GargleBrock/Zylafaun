@@ -59,6 +59,52 @@ namespace Zylafaun.Services
         /// </summary>
         private float _masterLevel = 1.0f;
 
+        // Written on the UI thread and read by the mixing wave provider on the audio
+        // thread at every block.
+        private volatile Playback.IAddedMixSource? _addedSource;
+
+        /// <summary>
+        /// A source whose sound is added to the stops' own before the reverb, or null for
+        /// none (ruling D611: the plugin playback output). It is added after the master
+        /// level, which is the stops' own, so the source sounds at the level it gives
+        /// itself. It outlives a change of stops. The output must be running for it to be
+        /// heard (<see cref="Start"/>).
+        /// </summary>
+        public Playback.IAddedMixSource? AddedSource
+        {
+            get => _addedSource;
+            set => _addedSource = value;
+        }
+
+        /// <summary>
+        /// The last step of one block of the mix: the summed stops are brought to the master
+        /// level, the added source's sound is added, and the result is limited to full scale
+        /// and written as interleaved stereo into <paramref name="interleaved"/>. A source
+        /// that throws adds nothing to the block, and the stops sound on.
+        /// </summary>
+        internal static void FinishBlock(
+            float[] mixLeft, float[] mixRight, int frames, float master,
+            Playback.IAddedMixSource? added, Span<float> interleaved)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                mixLeft[i] *= master;
+                mixRight[i] *= master;
+            }
+
+            if (added != null)
+            {
+                try { added.AddInto(mixLeft, mixRight, frames); }
+                catch { /* the stops sound on without it */ }
+            }
+
+            for (int i = 0; i < frames; i++)
+            {
+                interleaved[i * 2] = Math.Clamp(mixLeft[i], -1f, 1f);
+                interleaved[i * 2 + 1] = Math.Clamp(mixRight[i], -1f, 1f);
+            }
+        }
+
         private WaveOut? _waveOut;
         private MixingWaveProvider? _waveProvider;
         private ConvolutionReverbSampleProvider? _convolution;
@@ -1074,13 +1120,11 @@ namespace Zylafaun.Services
                     // the overload outright — it is not quietening something already
                     // spoiled. The clamp below is only the last-resort guard for a
                     // master set high enough to overload anyway.
-                    float master = _owner._masterLevel;
-                    int baseIndex = samplesRead * 2;
-                    for (int i = 0; i < samplesToRead; i++)
-                    {
-                        outSamples[baseIndex + i * 2] = Math.Clamp(_mixLeft[i] * master, -1f, 1f);
-                        outSamples[baseIndex + i * 2 + 1] = Math.Clamp(_mixRight[i] * master, -1f, 1f);
-                    }
+                    //
+                    // The added source (D611, the plugin output) is read here, outside
+                    // the synth lock, so a note sent to the stops never waits on it.
+                    FinishBlock(_mixLeft, _mixRight, samplesToRead, _owner._masterLevel,
+                        _owner._addedSource, outSamples.Slice(samplesRead * 2, samplesToRead * 2));
 
                     samplesRead += samplesToRead;
                 }

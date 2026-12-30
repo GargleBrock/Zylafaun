@@ -31,8 +31,9 @@ namespace Zylafaun.Services.Playback
         IReadOnlyList<(double OffsetSeconds, double Value01)>? PressurePoints = null);
 
     /// <summary>
-    /// Offline renderer: drives a plugin instrument (Surge XT is the first target)
-    /// through the native ZyClapHost.dll and writes the audio to a 32-bit-float
+    /// Offline renderer: drives a plugin instrument (Surge XT was the first target)
+    /// through the native ZyClapHost.dll, which loads CLAP plugins and, since ruling
+    /// D610, VST3 ones, and writes the audio to a 32-bit-float
     /// stereo WAV file. No window involved anywhere — any caller with a note list
     /// can render (ruling D78). Native diagnostics arrive in the Inspector log
     /// under the "ClapHost" category.
@@ -304,6 +305,11 @@ namespace Zylafaun.Services.Playback
                                                        // emits it yet — sending it
                                                        // in real renders is his
                                                        // open decision.
+        public const int EventTypeController = 5;      // a MIDI controller: Pitch is its
+                                                       // number, Value 0..1; NoteId ignored.
+        public const int EventTypeProgramChange = 6;   // Pitch is the program; NoteId and
+                                                       // Value ignored. The renderer sends
+                                                       // neither of these two yet.
 
         /// <summary>One event; 20 bytes, field offsets 0, 4, 8, 12, 14, 16.</summary>
         [StructLayout(LayoutKind.Sequential, Pack = 4)]

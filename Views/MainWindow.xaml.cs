@@ -6585,6 +6585,9 @@ namespace Zylafaun.Views
                 }
                 if (!string.IsNullOrWhiteSpace(settings.MidiInputDeviceName))
                     Services.Midi.MidiInputService.Instance.Open(settings.MidiInputDeviceName);
+                // The plugin instrument (D611) is named here and loaded when a composition
+                // first plays through it, so a start costs nothing for a plugin not used.
+                Services.Playback.PluginInstrumentOutput.Instance.Want(settings.PluginInstrumentPath);
             }
             catch { }
         }
@@ -6629,6 +6632,18 @@ namespace Zylafaun.Views
         {
             new Dialogs.PluginPatchPickerDialog(new SharedSettingsStore()) { Owner = this }
                 .ShowDialog();
+        }
+
+        // Tools ▸ SynfulOrchestra ▸ Install SynfulOrchestra (D609). Modeless, one at a time:
+        // an open one is brought forward.
+        private void InstallSynfulOrchestra_Click(object sender, RoutedEventArgs e)
+        {
+            if (Dialogs.DialogLiteWindow.LiveSingleInstance<Dialogs.InstallSynfulOrchestraDialog>() is { } open)
+            {
+                if (!Dialogs.MinimizedDialogManager.TryRestore(open)) open.Activate();
+                return;
+            }
+            new Dialogs.InstallSynfulOrchestraDialog { Owner = this }.Show();
         }
 
         private void LicenceMenu_Click(object sender, RoutedEventArgs e)

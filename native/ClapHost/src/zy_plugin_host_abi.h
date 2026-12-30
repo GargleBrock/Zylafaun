@@ -44,6 +44,11 @@ enum ZyHostEventType {
                                     // noteId and pitch are ignored. One value for
                                     // every sounding note on the channel — the
                                     // per-note form above is the expressive one.
+    ZY_EVENT_CONTROLLER       = 5,  // a MIDI controller of the channel: pitch = its number
+                                    // (0..127), value 0..1; noteId is ignored
+    ZY_EVENT_PROGRAM_CHANGE   = 6,  // pitch = the program (0..127); noteId and value are
+                                    // ignored. A bank is chosen before it with
+                                    // controllers 0 and 32.
 };
 
 // One event. ONE fixed-size record for all kinds; the value field is read per the
@@ -64,7 +69,7 @@ typedef struct ZyHostEvent {
     int32_t type;      // a ZyHostEventType value
     int32_t noteId;
     int16_t channel;   // 0-based
-    int16_t pitch;     // MIDI key number 0..127
+    int16_t pitch;     // MIDI key number 0..127 (or as the type code says)
     float   value;     // meaning per type, 0..1
 } ZyHostEvent;
 #pragma pack(pop)

@@ -1,8 +1,8 @@
 # MIDI
 
 The MIDI drop bar of the **Settings → Audio/MIDI** dialog holds the MIDI
-device choices and the open composition's playback output toggles (ruling
-D281). Its neighbor, the Audio bar, holds the soundfont engine's controls;
+device choices, the plugin instrument (ruling D611) and the open composition's
+playback output toggles (ruling D281). Its neighbor, the Audio bar, holds the soundfont engine's controls;
 opening either bar closes the other, and the dialog reopens with whichever
 bar you last left open.
 
@@ -136,18 +136,36 @@ A voice with a **Mod wheel lane** follows its lane instead (see
 change the volume and leave the tone alone, set **Aftertouch message** to
 **Expression**.
 
+## Plugin instrument
+
+**Plugin instrument** chooses a VST3 instrument plugin for the **Plugin** button
+below to play through. The list shows **(none)** first, then every VST3 plugin
+installed on this computer. The choice is kept on this computer when you press
+OK, not in any composition.
+
+The plugin plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to
+16. It is sent what a MIDI out port is sent: each note with its velocity, and the
+mod wheel and Expression of its channel. The rows from **MIDI number** to **Mod
+wheel position** above hold for it as they do for a MIDI out port.
+
+The plugin sounds as it starts. Its own window cannot be opened from Zylafaun yet,
+and the staves numbered 17 to 48 are not sent to it. A large plugin takes some
+seconds to load the first time a composition plays through it.
+
 ## Playback outputs
 
-The **Soundfont** and **MIDI Out** buttons act on THE COMPOSITION OPEN IN THE
-PIANO ROLL, not on your settings: each independently turns that destination
-on (teal label) or off (white) for its playback — either, both, or neither,
-where neither plays silently while the cursor still moves. The single notes
-you hear while you work follow the two buttons too: a note you click, drag, step
+The **Soundfont**, **MIDI Out** and **Plugin** buttons act on THE COMPOSITION OPEN
+IN THE PIANO ROLL, not on your settings: each independently turns that destination
+on (teal label) or off (white) for its playback — any of them, or none,
+where none plays silently while the cursor still moves. With Plugin on, the
+composition plays through the plugin chosen under Plugin instrument above; its
+sound is added to the soundfont engine's and has the same reverb. The single notes
+you hear while you work follow the three buttons too: a note you click, drag, step
 to or place, and the notes the cursor crosses when you drag it. With MIDI Out on,
 each staff is sent to the device of its MIDI out port, as listed under Devices
 above; a port left on **(none)** sends nothing, and with no device open on any
 of the three ports nothing is sent and the Inspector log says so at Play. The
-pair is saved with the composition. With no composition open, both buttons are
+three are saved with the composition. With no composition open, the three buttons are
 disabled;
 asset-mode playback always uses the soundfont engine. Changes apply when you
 press OK, from the next press of Play.

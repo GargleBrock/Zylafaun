@@ -215,6 +215,16 @@ public class LassusFitProbe
                     JointVoiceSearchEngine.ProbeNoteSource = (rank, start, pitch, source) => sources[(rank, start)] = (pitch, source);
                 // C207: the heights planned for the top voice, "start end height" a phrase, and its range.
                 string heights = "";
+                // LASSUS_FIT_DRAWS: beside each piece a file of the piece's last draw of the cadence degrees:
+                // the melody's note at the cut|the tone drawn|the tones the note admits.
+                var draws = new List<string>();
+                if (Env("LASSUS_FIT_DRAWS").Length > 0)
+                    CadenceDegreeDraw.ProbeDrawn = (cuts, modeOfThePiece, tones) =>
+                    {
+                        draws.Clear();
+                        for (int k = 0; k < cuts.Count; k++)
+                            draws.Add($"{cuts[k]}|{tones[k]}|{(cuts[k] < 0 ? "" : string.Join(' ', CadenceDegreeDraw.Candidates(cuts[k], modeOfThePiece)))}");
+                    };
                 // LASSUS_FIT_CADENCES: each part of each phrase's cadence plan at the end of the last finished
                 // search, and the seam plans of the last attempt (a join's cadence drawn as evaded).
                 var cadenceOutcomes = new List<JointVoiceSearchEngine.CadencePlanOutcome>();
@@ -268,6 +278,7 @@ public class LassusFitProbe
                     File.WriteAllText(Path.Combine(folder, $"seed {seed:000}.txt"), text.ToString());
                     if (planned.Length > 0) File.WriteAllText(Path.Combine(folder, $"planned {seed:000}.txt"), planned.ToString());
                     if (heights.Length > 0) File.WriteAllText(Path.Combine(folder, $"heights {seed:000}.txt"), heights);
+                    if (draws.Count > 0) File.WriteAllLines(Path.Combine(folder, $"draws {seed:000}.txt"), draws);
                     if (Env("LASSUS_FIT_CADENCES").Length > 0)
                     {
                         int from = 0;

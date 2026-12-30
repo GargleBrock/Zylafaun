@@ -128,6 +128,36 @@ with the library it binds; the package carries no licence file and its nuspec po
 repository's LICENSE, which was read that day: MIT. The MIT licence asks only that its notice
 travel with copies, which the shipped text does.
 
+## The VST 3 and CLAP plug-in interfaces
+
+The definitions by which Zylafaun loads plug-ins, compiled into `lib/ClapHost/ZyClapHost.dll`;
+their sources stand in `native/ClapHost/third_party`. No plug-in is part of Zylafaun.
+
+- **VST 3:** Copyright (c) 2026 Steinberg Media Technologies GmbH ·
+  https://github.com/steinbergmedia/vst3_pluginterfaces, release 3.8.1
+- **CLAP:** Copyright (c) 2021 Alexandre BIQUE · https://github.com/free-audio/clap, release 1.2.10
+- **Licence of both:** MIT; texts in `lib/ClapHost`, copied beside the binaries
+
+The CLAP entry had been missing since August 2026 and was added on 2026-12-30.
+
+---
+
+## NAudio.Vst3 — VST3 plugin hosting
+
+The NuGet package `NAudio.Vst3` 3.3.0, restored at build time rather than stored in the
+repository. It loads a VST3 instrument plugin of the user's own for the Plugin playback
+output (ruling D611, 2026-12-30). No plugin is shipped with Zylafaun.
+
+- **Author:** Mark Heath and contributors
+- **Copyright:** © Mark Heath 2026
+- **Source:** https://github.com/naudio/NAudio
+- **Licence:** MIT, as the package's own nuspec and README state (read 2026-12-30)
+
+The package is written in C# against the VST 3 interfaces, which Steinberg gives under the
+MIT licence since version 3.8 (October 2025). VST is a registered trademark of Steinberg
+Media Technologies GmbH; Zylafaun is an independent host and is not affiliated with or
+endorsed by Steinberg.
+
 ---
 
 # Sources measured, but not redistributed

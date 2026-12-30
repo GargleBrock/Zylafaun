@@ -136,6 +136,15 @@ namespace Zylafaun.Services.Settings
         /// </summary>
         public string? PluginPatchPath { get; set; }
 
+        /// <summary>
+        /// The plugin instrument of the Plugin playback output (ruling D611): the full path
+        /// of a VST3 plugin on this computer, chosen in the Audio/MIDI dialog's "Plugin
+        /// instrument" list. Null means none is chosen. An application preference, never
+        /// composition data: another user may not have the plugin. A composition holds only
+        /// whether it plays through the plugin (its Plugin output toggle).
+        /// </summary>
+        public string? PluginInstrumentPath { get; set; }
+
         // ── Sounding stops (his ruling of 2026-08-10) ──
         // Three sample sets, a closed set: the 8' Diapason, the 4' Diapason, and a
         // piano. Each turns on and off on its own, and they normally sound TOGETHER.

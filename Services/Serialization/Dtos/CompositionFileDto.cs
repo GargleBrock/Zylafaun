@@ -89,6 +89,9 @@ public sealed class CompositionDto
     public bool? SoundfontOutputEnabled { get; set; }
 
     public bool? MidiOutputEnabled { get; set; }
+
+    /// <summary>The third output toggle, the plugin instrument (ruling D611). Absent reads as off.</summary>
+    public bool? PluginOutputEnabled { get; set; }
     public string RhythmApproach { get; set; } = Zylafaun.Services.Generators.GregorianChant.Structure.RhythmApproachNames.StoredPseudoMetric;
     /// <summary>Generator-type provenance (e.g. "Gregorian"); null for hand-authored content.</summary>
     public string? GeneratorProvenance { get; set; }

@@ -152,7 +152,7 @@ to its thread" at the end of this section.
 | `E:\ZylaphonX\Branches\Zylafaun-scala` | `wip/scala-tuning` | Scala tuning files (`.scl`/`.kbm`) into FluidSynth (since 2026-08-10) |
 | `E:\ZylaphonX\Branches\Zylafaun-comp-init` | `wip/composition-init-dialog` | the Composition Initialization window (since 2026-08-11) |
 | `E:\ZylaphonX\Branches\Zylafaun-chant` | `wip/chant-studio` | the REBUILD of the Diatonic Modal Monophony (chant) Studio (since 2026-08-22) |
-| `E:\ZylaphonX\Branches\Zylafaun-clap` | `wip/clap-host` | CLAP plugin hosting — Surge XT + per-note aftertouch (ISS-077/D238, since 2026-08-25) |
+| `E:\ZylaphonX\Branches\Zylafaun-clap` | `wip/clap-host` | plugins inside the program: CLAP plugin hosting — Surge XT + per-note aftertouch (ISS-077/D238, since 2026-08-25), and a VST3 instrument plugin as a playback output (D611/ISS-280, since 2026-12-30) |
 | `E:\ZylaphonX\Branches\Zylafaun-palette` | `wip/asset-palette-manager` | the Asset Palette Manager / palette creation dialog (RULINGS §A10, ISS-107, since 2026-08-27) |
 | `E:\ZylaphonX\Branches\Zylafaun-ui-cleanup` | `wip/ui-cleanup` | minor UI cleanup across existing windows and controls (since 2026-08-28; the 2026-08-03 branch of the same name was merged and deleted 2026-08-16 — this is a fresh tree) |
 | `E:\ZylaphonX\Branches\Zylafaun-zysymbols` | `wip/zysymbols` | the user's edits to the ZySymbol vocabulary file, `Models\ZySymbol.cs` (since 2026-09-07) |
@@ -168,6 +168,7 @@ to its thread" at the end of this section.
 | `E:\ZylaphonX\Branches\Zylafaun-more-voices` | `wip/more-voices` | more than four staves and more than four voices: the names and clefs of the fifth staff and those after it, and the counterpoint generator in five and six voices (their ranges, values, cadences, and the measuring behind them); the plan stands outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial\reports\More than four voices` (since 2026-12-27) |
 | `E:\ZylaphonX\Branches\Zylafaun-organum` | `wip/organum` | the counterpoint generator's styles before late Renaissance polyphony, begun with early organum: their rules from the treatises, their values, and measuring the music; editions and measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial` (since 2026-12-27) |
 | `E:\ZylaphonX\Branches\Zylafaun-lully` | `wip/lully` | the style of Jean-Baptiste Lully: his own values, and measuring his encoded scores; the scores, the studies and the measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial` (since 2026-12-29) |
+| `E:\ZylaphonX\Branches\Zylafaun-synful-orchestra` | `wip/synful-orchestra` | SynfulOrchestra, Synful's free orchestra plug-in: installing it from its maker's website, and later playing it from Zylafaun; nothing of Synful's is in git or shipped (since 2026-12-30) |
 
 Since 2026-07-31 the main folder `E:\ZylaphonX\Zylafaun` is the TRUNK: checked out
 on `master`, it receives the periodic merges and hosts no thread. No session commits

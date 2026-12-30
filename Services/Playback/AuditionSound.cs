@@ -80,11 +80,14 @@ namespace Zylafaun.Services.Playback
         {
             var sinks = PlaybackOutputs.SinksInEffect(open, player);
             if (player != null && sinks.Contains(player)) player.Start();
-            bool outside = sinks.Contains(MidiOutputService.Instance);
+            // The plugin sounds through the player's output, which the gesture starts
+            // (PlaybackOutputs.SinksInEffect). MIDI out and the plugin are both instruments
+            // outside the program (D611).
+            var passing = OutOfRangeNotePassing.For(sinks);
             return new AuditionSound(sinks, piece,
-                outside ? OutOfRangeNotePassing.ForOpenPorts() : null,
+                passing,
                 unnumberedStaffSoundsOn,
-                outside ? MidiInstrumentSettings.Load() : null);
+                passing != null ? MidiInstrumentSettings.Load() : null);
         }
 
         /// <summary>The destinations this gesture sounds on.</summary>
