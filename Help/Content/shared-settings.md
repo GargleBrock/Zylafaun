@@ -115,7 +115,7 @@ every such phrase takes the point of imitation without asking. The Inspector
 log line is written either way.
 
 Reactivating suppressed notices re-enables every informational dialog dismissed
-with "Don't show this message again"; they reappear until suppressed
+with "Do not show again"; they reappear until suppressed
 individually again.
 
 ## Note annotations

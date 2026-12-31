@@ -67,6 +67,9 @@ public class GesualdoStyleTests
             [all + "QuickFigureTogetherShare"] = 0.6,
             [all + "QuickFigureAfterRestShare"] = 0.33,
             [all + "QuickFigureReturnShare"] = 0.5,
+            // How often the user's own figures are written, once one has a weight (twenty-fifth amendment).
+            [all + "EnteredOrnamentsPerHundredCrotchets"] = 3,
+            [all + "EnteredVoiceToVoicePassagesPerHundredCrotchets"] = 3,
             [all + "SeamRestRate"] = 0.6,
             [all + "VoiceCrossingPrice"] = 300,
             [all + "MinorTriadPrice"] = 500,

@@ -63,6 +63,9 @@ namespace Zylafaun.Models
         /// the Style Library holds by then and whatever the program has come to ship. Null in a
         /// piece generated on the morning of 2026-12-25, which holds the changed values only.</summary>
         public Dictionary<string, string>? StyleValues { get; set; }
+        /// <summary>The user's own figures the style used when the piece was composed (ruling C204 twenty-second amendment), copied from
+        /// the list of figures; so the piece can be composed again whatever has become of them there. Null where it used none.</summary>
+        public List<Zylafaun.Services.Generators.Counterpoint.Figures.EnteredFigure>? EnteredFigures { get; set; }
         /// <summary>The melody the voices were composed on: its name, and whether the generator
         /// commissioned it from the seed or it was given.</summary>
         public string GivenMelody { get; set; } = string.Empty;

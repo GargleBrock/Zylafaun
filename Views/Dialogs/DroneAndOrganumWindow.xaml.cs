@@ -26,6 +26,9 @@ public partial class DroneAndOrganumWindow : DialogLiteWindow
     /// <summary>The first entry of the Chant list.</summary>
     public const string GeneratedChant = "Generated";
 
+    /// <summary>The warning of very low notes, among the notices Settings can show again.</summary>
+    internal const string LowNotesWarning = "droneAndOrganum.lowNotes";
+
     private static readonly string[] Styles = { StyleSettingsPresets.EarlyOrganum, StyleSettingsPresets.Drone };
     private static readonly string[] VoiceCounts = { "Two voices", "Three voices", "Four voices" };
 
@@ -52,6 +55,7 @@ public partial class DroneAndOrganumWindow : DialogLiteWindow
         StyleList.ItemsSource = Styles;
         ModeList.ItemsSource = Enumerable.Range(1, 8).Select(number => PolyphonyModeSignature.OfNumber(number)!.Value)
             .Select(mode => PolyphonyModeSignature.NameOf(mode.Mode, mode.Ambitus)).ToList();
+        SungByList.ItemsSource = Enum.GetValues<SungBy>().Select(NameOf).ToList();
         AlternationList.ItemsSource = Enum.GetValues<ChoirAlternation>().Select(NameOf).ToList();
         VoicesList.ItemsSource = VoiceCounts;
         SoundingList.ItemsSource = Enum.GetValues<DroneSounding>().Select(NameOf).ToList();
@@ -59,6 +63,7 @@ public partial class DroneAndOrganumWindow : DialogLiteWindow
         // The style's own values are what the window begins with.
         StyleList.SelectedIndex = 0;
         ModeList.SelectedIndex = 0;
+        SungByList.SelectedIndex = 0;
         VoicesList.SelectedIndex = 0;
         AlternationList.SelectedIndex = (int)(StyleSettingsPresets.For(StyleSettingsPresets.EarlyOrganum)?.OrganumProfile?.Alternation ?? default);
         SoundingList.SelectedIndex = (int)(StyleSettingsPresets.For(StyleSettingsPresets.Drone)?.DroneProfile?.Sounding ?? default);
@@ -148,7 +153,8 @@ public partial class DroneAndOrganumWindow : DialogLiteWindow
             new DroneAndOrganumSettings(
                 (ChoirAlternation)AlternationList.SelectedIndex,
                 IsOrganum ? PickedIntervals().Take(VoicesList.SelectedIndex + 1).ToList() : null,
-                (DroneSounding)SoundingList.SelectedIndex),
+                (DroneSounding)SoundingList.SelectedIndex,
+                (SungBy)SungByList.SelectedIndex),
             Chant: ChantList.SelectedIndex > 0 ? MelodyAssetManager.Instance.Get((string)ChantList.SelectedItem) : null,
             ModeNumber: ModeList.SelectedIndex + 1,
             Audax: IsOrganum && AudaxButton.IsChecked == true);
@@ -174,7 +180,11 @@ public partial class DroneAndOrganumWindow : DialogLiteWindow
                 result = await Task.Run(() => DroneAndOrganumComposer.Compose(request, Blackboard));
             TraceLogger.LogInspectorEvent("DroneAndOrganum", $"{request.Style}, seed {request.Seed}: {result.Message}");
             if (result is { Success: true, Assembled: { } assembled, Piece: { } piece })
+            {
                 PieceComposed?.Invoke(this, new Inspector.FirstCompositionResult(assembled.Composition, piece.StructureTree));
+                if (DroneAndOrganumComposer.Warning(result) is { } low)
+                    MessageBoxLite.Show(low, DialogTitle, this, suppressionKey: LowNotesWarning);
+            }
             else
                 MessageBoxLite.Show(result.Message, DialogTitle, this);
         }

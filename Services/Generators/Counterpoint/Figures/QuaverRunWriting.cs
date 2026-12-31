@@ -76,6 +76,9 @@ public sealed record QuaverRunShares(double Per100Crotchets, double AnsweredShar
 /// them in degrees of the scale (1 = a step up, -2 = a third down, 0 = the same note).</summary>
 public sealed record RunShape(string Name, int[] Lengths, int[] Moves)
 {
+    /// <summary>The move into the note the run leads to; null where any move will do. A figure of the user's says it.</summary>
+    public int? LastMove { get; init; }
+
     private static readonly string[] Intervals = { "a third", "a fourth", "a fifth", "a sixth", "a seventh", "an octave" };
 
     /// <summary>Reads a shape's name: "4 quavers: down, down, down a third"; "1 quaver and 2
@@ -165,6 +168,41 @@ public static class QuaverRunWriting
         return (writer.Lines, runs);
     }
 
+    /// <summary>
+    /// The user's own figures written as ornaments (ruling C204, twenty-second amendment): each in one voice, in the place of the
+    /// notes it was composed with there, by the same counterpoint as a run; the other voices stay. A figure is sung as it was entered, the
+    /// move into its last note with it: what is fitted to Gesualdo's runs (their turns back and forth, their leaps, the ways into them) does
+    /// not hold here. The voices with the ornaments written, and the ornaments.
+    /// </summary>
+    public static (List<IReadOnlyList<VoiceEvent>> Voices, List<WrittenRun> Ornaments) WriteOrnaments(
+        IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
+        IReadOnlyCollection<int> modePitchClasses, IReadOnlyList<(EnteredFigure Figure, double Weight)> ornaments, double per100Crotchets, long seed,
+        IReadOnlyList<QuickStretch> stretches, double soundingCrotchets, IReadOnlyList<WrittenRun> figures)
+    {
+        var written = new List<WrittenRun>();
+        var shapes = ornaments.Where(o => o.Weight > 0 && o.Figure.CanBeAnOrnament).Select(o => (Shape: o.Figure.AsRunShape(), o.Weight)).ToList();
+        if (shapes.Count == 0 || per100Crotchets <= 0 || modePitchClasses.Count == 0 || stretches.Count == 0) return (voices.ToList(), written);
+        var writer = new Writer(voices, alsoSounding, modePitchClasses, OneVoiceAlone, unchecked(seed + 0x0E47), written, stretches, figures) { AsEntered = true };
+        double share = per100Crotchets * soundingCrotchets / 100;
+        int wanted = (int)share + (writer.Draw() < share - (int)share ? 1 : 0);
+        // Every stretch in turn, in an order drawn, one ornament each, until the piece has them all or no stretch takes another.
+        var order = Enumerable.Range(0, stretches.Count).OrderBy(_ => writer.Draw()).ToList();
+        for (bool any = true; any && written.Count < wanted;)
+        {
+            any = false;
+            foreach (int at in order)
+            {
+                if (written.Count >= wanted) break;
+                var tried = shapes.OrderBy(s => -Math.Log(1 - writer.Draw()) / s.Weight).Select(s => s.Shape).ToList();
+                if (writer.Pass(stretches[at], tried, 1, written.Count) is not { } one) continue;
+                written.AddRange(one); any = true;
+            }
+        }
+        return (writer.Lines, written);
+    }
+
+    private static readonly QuaverRunShares OneVoiceAlone = new(0, 0, 0, new double[] { 1 }, new double[] { 1 }, new Dictionary<string, double>(), 1);
+
     /// <summary>The parts of the piece in which runs are written: the halved ones, where a composed crotchet
     /// will sound as a quaver, and the quick sections at the composed values.
     /// <paramref name="otherwise"/>: every part whose notes will sound at other lengths, a halved one, quick or not, or a full stop; the
@@ -214,6 +252,9 @@ public static class QuaverRunWriting
         private readonly int _flat;
         private readonly List<QuickStretch> _halved;   // those whose notes will sound at half their length
         private ulong _state;
+
+        /// <summary>The shapes are figures of the user's, sung as they were entered.</summary>
+        public bool AsEntered { get; init; }
 
         public Writer(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> also,
             IReadOnlyCollection<int> mode, QuaverRunShares shares, long seed, List<WrittenRun> runs, IReadOnlyList<QuickStretch> stretches, IReadOnlyList<WrittenRun> figures)
@@ -321,7 +362,7 @@ public static class QuaverRunWriting
                         lines = With(lines, next, shape, stretch.Quaver);
                         sung.Add(next);
                     }
-                    if (TooManyLeapsForAShortPassage(lines, sung)) continue;
+                    if (!AsEntered && TooManyLeapsForAShortPassage(lines, sung)) continue;
                     if (best is null || sung.Count > best.Value.Sung.Count) best = (lines, sung);
                     if (sung.Count >= statements) break;
                 }
@@ -519,17 +560,17 @@ public static class QuaverRunWriting
                     if (!scale.Contains(Mod12(pitch))) continue;
                     if (before is { } b && (!Sung(b.Pitch, pitch) || TwoForms(Mod12(b.Pitch), Mod12(pitch)))) continue;
                     var pitches = Sung(shape, pitch, scale, _ranges[v]);
-                    if (pitches is null || !Sung(pitches[^1], next.Pitch) || TwoForms(Mod12(next.Pitch), Mod12(pitches[^1]))) continue;
+                    if (pitches is null || (shape.LastMove is { } last && Moved(pitches[^1], last, scale) != next.Pitch) || !Sung(pitches[^1], next.Pitch) || TwoForms(Mod12(next.Pitch), Mod12(pitches[^1]))) continue;
                     if (TritoneOutlined(before?.Pitch, pitches, next.Pitch)) continue;
                     // G, A, G, A made with the notes beside the run: at its weight; never where the run holds the figure already.
                     var around = lead.Concat(pitches).Concat(follow).ToList();
-                    if (QuaverWriting.BackAndForthByLeap(around)) continue;
-                    double beside = !QuaverWriting.BackAndForth(around, lead.Count, pitches.Length) ? 0
+                    if (!AsEntered && QuaverWriting.BackAndForthByLeap(around)) continue;
+                    double beside = AsEntered || !QuaverWriting.BackAndForth(around, lead.Count, pitches.Length) ? 0
                         : QuaverWriting.BackAndForth(pitches) ? double.NegativeInfinity : Log(_shares.BackAndForthBesideRunWeight);
                     if (double.IsNegativeInfinity(beside)) continue;
                     // A, B, A and then a leap: only where the shape itself holds all four, and seldom reached by a leap.
                     bool madeWithTheNotesBeside = false;
-                    for (int n = lead.Count; n < lead.Count + pitches.Length; n++)
+                    for (int n = lead.Count; n < lead.Count + pitches.Length && !AsEntered; n++)
                     {
                         if (!QuaverWriting.NeighbourThenLeap(around, n) || (n == lead.Count && before is null)) continue;
                         if (n - 1 < lead.Count || n + 2 >= lead.Count + pitches.Length) { madeWithTheNotesBeside = true; break; }
@@ -561,16 +602,23 @@ public static class QuaverRunWriting
             pitches[0] = first;
             for (int k = 0; k < shape.Moves.Length; k++)
             {
-                int pitch = pitches[k], way = Math.Sign(shape.Moves[k]);
-                for (int n = Math.Abs(shape.Moves[k]); n > 0; n--)
-                {
-                    pitch += way;
-                    for (int guard = 0; guard < 4 && !scale.Contains(Mod12(pitch)); guard++) pitch += way;
-                }
+                int pitch = Moved(pitches[k], shape.Moves[k], scale);
                 if (pitch < range.Low || pitch > range.High || !Sung(pitches[k], pitch)) return null;
                 pitches[k + 1] = pitch;
             }
             return pitches;
+        }
+
+        /// <summary>The pitch so many degrees of the scale from this one.</summary>
+        private static int Moved(int pitch, int degrees, HashSet<int> scale)
+        {
+            int way = Math.Sign(degrees);
+            for (int n = Math.Abs(degrees); n > 0; n--)
+            {
+                pitch += way;
+                for (int guard = 0; guard < 4 && !scale.Contains(Mod12(pitch)); guard++) pitch += way;
+            }
+            return pitch;
         }
 
         /// <summary>A move a voice may sing: up to a fifth, a sixth or an octave; no tritone, no seventh.</summary>

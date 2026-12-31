@@ -119,6 +119,23 @@ namespace Zylafaun.Services.Generators.Counterpoint
             }).ToList(), checked(extent * factor));
         }
 
+        /// <summary>The melody moved by <paramref name="semitones"/>, its final with it, its rhythm, its
+        /// phrases and its recipe as they are (ruling C219: a chant in the octave of those who sing it).</summary>
+        public static MelodyAsset Transposed(MelodyAsset melody, int semitones)
+        {
+            if (melody is null) throw new ArgumentNullException(nameof(melody));
+            if (semitones == 0) return melody;
+            var events = MultiVoiceComposer.ReadCfEvents(melody).OrderBy(e => e.StartChronons)
+                .Select(e => e with { Pitch = e.Pitch + semitones }).ToList();
+            return Rebuilt(melody, events, (long)melody.TotalChronons) with
+            {
+                BarKind = melody.BarKind,
+                Recipe = melody.Recipe,
+                GeneratorProvenance = melody.GeneratorProvenance,
+                FinalisMidi = melody.FinalisMidi + semitones,
+            };
+        }
+
         private static MelodyAsset Rebuilt(MelodyAsset melody, List<VoiceEvent> events, long extent)
         {
             var bar = new ChannelBar_Voice(channelIndex: 0, measureNumber: 1);

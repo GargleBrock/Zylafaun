@@ -312,6 +312,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// </summary>
         public IReadOnlyDictionary<string, string>? StoredStyleValues { get; init; }
 
+        /// <summary>The user's own figures those values name, as the piece holds them (ruling C204 twenty-second amendment). Read only
+        /// together with <see cref="StoredStyleValues"/>.</summary>
+        public IReadOnlyList<Figures.EnteredFigure>? StoredEnteredFigures { get; init; }
+
         /// <summary>
         /// A fresh definition with a new identity and today's default modules:
         /// the one built idiom, the default dissonance method reading the default
@@ -415,6 +419,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// style's drone, are heard.</summary>
         public ChoirAlternation AlternationInForce =>
             OrganumInForce?.Alternation ?? (DroneInForce is null ? null : DroneAndOrganum?.Alternation) ?? ChoirAlternation.Throughout;
+
+        /// <summary>Ruling C219: who sings the piece, where an agent in early organum or in the drone's style
+        /// says so; null = the chant stands in the octave it was made in.</summary>
+        public SungBy? SungByInForce => AddedVoicesFollowTheStylesRule ? DroneAndOrganum?.SungBy : null;
 
         /// <summary>
         /// Where the piece's drone sounds; null where it has none. The texture's own drone; in the

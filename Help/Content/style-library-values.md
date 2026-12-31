@@ -45,6 +45,11 @@ How much of a piece is slow, how much goes in crotchets and how much has quavers
 
 How often triads are altered, which ones, how long they last, and in what music.
 
+### The bar "Entered figures"
+`StyleLibraryWindow/EnteredFigures`
+
+The figures you have written: one list for all styles. Each style has its own weights for them.
+
 ### A value's box
 `StyleLibraryWindow/ValueBox`
 
@@ -2309,6 +2314,32 @@ Read only where "Quick figure points per hundred crotchets" is above 0. How long
 `ByLengthPitchTogether/QuickFigureMelodyWeights`
 
 Read only where "Quick figure points per hundred crotchets" is above 0. The melody of the figures: six kinds, each with a weight. "Falling scale" and "Rising scale" go by step in one direction; "Steps that turn" goes by step in both; "One leap" and "Several leaps" have a third or more in them; "Repeated notes" sings a note again in half of its moves or more. A larger weight makes the kind more frequent, and a kind at 0 is not used.
+
+### Entered ornaments per hundred crotchets
+`ByLengthPitchTogether/EnteredOrnamentsPerHundredCrotchets`
+
+How many of your figures the program writes as ornaments in 100 crotchets of a piece. An ornament is sung by one voice. 0: none. The number does nothing while every ornament weight is 0.
+
+### Entered voice to voice passages per hundred crotchets
+`ByLengthPitchTogether/EnteredVoiceToVoicePassagesPerHundredCrotchets`
+
+How many times, in 100 crotchets of a piece, the voices sing one of your figures one after another. 0: never. The number does nothing while every voice to voice weight is 0.
+
+### Entered ornament weights
+`ByLengthPitchTogether/EnteredOrnamentWeights`
+
+How often the program picks this figure when it writes an ornament in one voice. A figure at 2 is picked twice as often as one at 1. 0: never.
+
+It is sung only while Entered ornaments per hundred crotchets, above the list, is more than 0.
+
+A figure with more than eight notes before its last, or longer than two crotchets, has no box here.
+
+### Entered voice to voice weights
+`ByLengthPitchTogether/EnteredVoiceToVoiceWeights`
+
+How often the program picks this figure for a passage in which one voice sings it and the others take it up. A figure at 2 is picked twice as often as one at 1. 0: never.
+
+It is sung only while Entered voice to voice passages per hundred crotchets, above the list, is more than 0.
 
 ### Chromatic successions per hundred crotchets
 `ByLengthPitchTogether/ChromaticSuccessionsPerHundredCrotchets`

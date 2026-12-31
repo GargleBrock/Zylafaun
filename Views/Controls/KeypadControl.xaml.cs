@@ -267,7 +267,7 @@ namespace Zylafaun.Views.Controls
 
             // D381 second amendment: the lane's two Chords-palette choices in place of
             // the three lengthen modes, which have nothing to act on there.
-            var lengthen = chords ? Visibility.Collapsed : Visibility.Visible;
+            var lengthen = chords || CurrentMode?.HasLane == false ? Visibility.Collapsed : Visibility.Visible;
             var analysis = chords ? Visibility.Visible : Visibility.Collapsed;
             OverwriteModeButton.Visibility = lengthen;
             PushModeButton.Visibility = lengthen;

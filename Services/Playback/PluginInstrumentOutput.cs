@@ -36,7 +36,7 @@ namespace Zylafaun.Services.Playback
     /// <para>One instance for the whole application. The note calls come from the playback
     /// scheduler's thread, never wait, and never throw.</para>
     /// </summary>
-    public sealed class PluginInstrumentOutput : IExternalNoteSink, IAddedMixSource, IDisposable
+    public sealed class PluginInstrumentOutput : IExternalNoteSink, IAddedMixSource, ILookAhead, IDisposable
     {
         public static PluginInstrumentOutput Instance { get; } = new();
 
@@ -68,6 +68,14 @@ namespace Zylafaun.Services.Playback
         private string? _failedPath;
         private string? _lastSaid;
         private WeakReference<SoundfontPlayer>? _soundsThrough;
+
+        // SynfulOrchestra alone (ruling D612): its state as it was loaded, what it was given last,
+        // and whether it looks ahead now.
+        private const string SynfulOrchestra = "SynfulOrchestra";
+        private byte[]? _stateAsLoaded;
+        private IReadOnlyDictionary<int, SynfulInstrument>? _given;
+        private volatile bool _looksAhead;
+        private volatile bool _isSynful;
 
         private PluginInstrumentOutput() { }
 
@@ -167,6 +175,8 @@ namespace Zylafaun.Services.Playback
                 _loadedPath = path;
                 LoadedName = instrument.Name;
                 LoadError = null;
+                _isSynful = instrument.Name.Contains(SynfulOrchestra, StringComparison.OrdinalIgnoreCase);
+                _stateAsLoaded = _isSynful ? plugin.SaveState() : null;
                 Say($"loaded {instrument.Name} in {watch.Elapsed.TotalSeconds:0.0} s; {controllers.Account}");
                 return true;
             }
@@ -219,12 +229,15 @@ namespace Zylafaun.Services.Playback
             Vst3Plugin? plugin = _plugin;
             _plugin = null;
             _controllers = null;
+            _isSynful = _looksAhead = PlaysAhead = false;
+            (_stateAsLoaded, _given) = (null, null);
             // Once this lock is left the audio thread reads the plugin no more.
             lock (_renderGate)
             {
                 module = _module;
                 _module = null;
                 _source = null;
+                _isWorkedThrough = false;
             }
             _loadedPath = null;
             LoadedName = null;
@@ -245,6 +258,9 @@ namespace Zylafaun.Services.Playback
         public void NoteOn(int channel, int pitch, int velocity)
         {
             if (PluginChannelOf(channel) is not { } to) return;
+            // SynfulOrchestra's loudness is its Expression. Playback sends it with each note; a
+            // single note outside playback has only its velocity.
+            if (_isSynful && !PlaysAhead) SendController(channel, 11, velocity);
             try { _plugin?.SendNoteOn(Math.Clamp(pitch, 0, 127), Math.Clamp(velocity, 1, 127) / 127f, to); }
             catch { }
         }
@@ -269,6 +285,92 @@ namespace Zylafaun.Services.Playback
             _controllers?.Send(to, controller, Math.Clamp(value, 0, 127) / 127.0);
         }
 
+        // SynfulOrchestra is quiet: four of its strings at the velocities most notes here have, 80
+        // and 90, stay under a tenth of full scale. Its sound is raised by this much, and what
+        // would then pass the ceiling is bent under it, so a loud tutti does not break up.
+        private const float SynfulLift = 4f, Ceiling = 0.8f;
+
+        internal static void Lift(Span<float> samples)
+        {
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float lifted = samples[i] * SynfulLift, size = Math.Abs(lifted);
+                samples[i] = size <= Ceiling
+                    ? lifted
+                    : MathF.CopySign(Ceiling + (1 - Ceiling) * MathF.Tanh((size - Ceiling) / (1 - Ceiling)), lifted);
+            }
+        }
+
+        /// <summary>True when the loaded plugin is SynfulOrchestra, which is played with its look ahead (ruling D612).</summary>
+        public bool IsSynfulOrchestra => _isSynful;
+
+        /// <summary>True while playback sends SynfulOrchestra its notes ahead of everything else.</summary>
+        internal bool PlaysAhead { get; set; }
+
+        // SynfulOrchestra's look ahead, worked through at the start of playback. The sound output
+        // does not read the plugin meanwhile, or the stretch it read would be missing.
+        private bool _isWorkedThrough;                   // read and written under _renderGate
+
+        int ILookAhead.FramesPerSecond => SampleRate;
+        int ILookAhead.LookAheadFrames => SampleRate * SynfulOrchestraInstruments.LookAheadMs / 1000;
+
+        internal void BeginLookAhead()
+        {
+            lock (_renderGate) _isWorkedThrough = true;
+        }
+
+        void ILookAhead.WorkThrough(int frames)
+        {
+            lock (_renderGate) _source?.Read(_block.AsSpan(0, Math.Min(frames, BlockFrames) * Math.Max(1, _outputChannels)));
+        }
+
+        void ILookAhead.EndLookAhead()
+        {
+            lock (_renderGate) _isWorkedThrough = false;
+        }
+
+        /// <summary>
+        /// Gives SynfulOrchestra an instrument on each channel of <paramref name="byChannel"/>,
+        /// and its look ahead on or off. It falls silent at once: what sounds, and what waits in
+        /// the look ahead, is gone. Takes some milliseconds. False, with a line in the Inspector
+        /// log, when this version of it keeps its instruments in a way not known here. UI thread.
+        /// </summary>
+        /// <param name="anew">False leaves it alone when it has just these already.</param>
+        internal bool GiveSynfulOrchestra(IReadOnlyDictionary<int, SynfulInstrument> byChannel, bool lookAhead, bool anew)
+        {
+            if (_plugin is not { } plugin || _stateAsLoaded is not { } asLoaded || !_isSynful) return false;
+            if (!anew && _looksAhead == lookAhead && _given is { } given && given.Count == byChannel.Count
+                && byChannel.All(b => given.TryGetValue(b.Key, out var has) && has == b.Value)) return true;
+
+            if (SynfulOrchestraInstruments.State(asLoaded, byChannel, lookAhead) is not { } state)
+            {
+                Say("this version of SynfulOrchestra cannot be given its instruments and its look ahead: it plays as it starts");
+                return false;
+            }
+            try
+            {
+                lock (_renderGate)
+                {
+                    // The notes sent last and not yet taken go first, so none begins afterwards.
+                    _source?.Read(_block.AsSpan());
+                    plugin.LoadState(state);
+                }
+                (_given, _looksAhead) = (byChannel, lookAhead);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Say($"SynfulOrchestra did not take its instruments: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>Silences SynfulOrchestra at once, with the music it already knows. UI thread.</summary>
+        internal void SilenceSynfulOrchestra()
+        {
+            if (_given is { } given) GiveSynfulOrchestra(given, lookAhead: false, anew: true);
+        }
+
         /// <summary>Ends every note the plugin has sounding.</summary>
         public void AllNotesOff()
         {
@@ -282,11 +384,12 @@ namespace Zylafaun.Services.Playback
             try
             {
                 var source = _source;
-                if (source == null || frames <= 0) return;
+                if (source == null || frames <= 0 || _isWorkedThrough) return;
                 frames = Math.Min(frames, Math.Min(BlockFrames, Math.Min(left.Length, right.Length)));
 
                 int channels = Math.Max(1, _outputChannels);
                 int read = source.Read(_block.AsSpan(0, frames * channels)) / channels;
+                if (_isSynful) Lift(_block.AsSpan(0, read * channels));
                 if (channels == 1)
                 {
                     for (int i = 0; i < read; i++)

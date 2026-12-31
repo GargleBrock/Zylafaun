@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Zylafaun.Services.Composing;
 using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Generators.Counterpoint.Figures;
 using Zylafaun.Services.Styles;
 using Zylafaun.Views.Controls;
 using Zylafaun.Views.Help;
@@ -97,8 +98,13 @@ namespace Zylafaun.Views.Dialogs
             InitializeComponent();
             _library = library;
             _library.Changed += Library_Changed;
+            _library.Figures.Changed += Figures_Changed;
             Closing += Window_Closing;
-            Closed += (_, _) => _library.Changed -= Library_Changed;
+            Closed += (_, _) =>
+            {
+                _library.Changed -= Library_Changed;
+                _library.Figures.Changed -= Figures_Changed;
+            };
             FillIndex();
             ShowStyle(null);
         }
@@ -301,7 +307,7 @@ namespace Zylafaun.Views.Dialogs
                     : entry.ReadForVoices is { } voices
                         ? $"Read for pieces of {(voices == 5 ? "five" : "six")} voices in the style {entry.StartsFrom}. Every value not fitted to his music for {(voices == 5 ? "five" : "six")} voices is the one in force in {entry.StartsFrom}, your changes there included, until you change it here."
                     : entry.StartsFrom is { } start
-                        ? $"Some values here are fitted to {entry.Name}'s music, provisionally. Every other value is the one in force in {start}, your changes there included, until you change it here. A change made here is {entry.Name}'s alone."
+                        ? $"Some values here are fitted to {entry.Name}'s music, provisionally. Every other value but those under Entered figures is the one in force in {start}, your changes there included, until you change it here. A change made here is {entry.Name}'s alone."
                         : "";
             }
             StyleNoteText.Visibility = StyleNoteText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -352,7 +358,8 @@ namespace Zylafaun.Views.Dialogs
                         else
                         {
                             if (TopSection(name) is not null || !StyleValueSections.Has(name)) AddRestoreButton(body, name, GroupName(name), values);
-                            if (TopSection(name) is not null) FillTechniqueRows(body, values);
+                            if (TopSection(name) == StyleValueSections.EnteredFigures) FillEnteredFigures(body, values);
+                            else if (TopSection(name) is not null) FillTechniqueRows(body, values);
                             else FillGroup(body, name, values);
                         }
                     }
@@ -879,6 +886,121 @@ namespace Zylafaun.Views.Dialogs
             }
         }
 
+        // ── The user's own figures (ruling C204, twenty-second amendment) ────────
+
+        private const double PictureWidth = 176, WeightWidth = 74;
+
+        /// <summary>The bar "Entered figures": New Figure, the two numbers, and a row for every figure of the one list with its
+        /// notes, its name, its two weights in this style, Edit and Delete. A figure too long for an ornament has no box
+        /// for that weight.</summary>
+        private void FillEnteredFigures(StackPanel body, List<StyleLibraryValue> values)
+        {
+            var add = FigureButton("New Figure", "new-figure", "Opens a window in which you write a figure.", () => EditFigure(null));
+            // "Restore These Defaults" stands already at the top right (AddRestoreButton): the two share one line.
+            add.HorizontalAlignment = HorizontalAlignment.Left;
+            add.Margin = new Thickness(0, -28, 0, 4);
+            body.Children.Add(add);
+            string groupName = GroupName(StyleLibrary.TechniquePrefix);
+            foreach (var value in values.Where(v => !IsWeight(v)))
+            {
+                string words = Words(SettingOf(value.Path));
+                body.Children.Add(ValueRow(value, words, groupName + " · " + words, indent: 0));
+            }
+            if (_library.Figures.Figures.Count == 0) return;
+
+            FrameworkElement Heading(string text, string weights)
+            {
+                var heading = new TextBlock { Text = text, Foreground = GreyText, FontSize = 11, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom };
+                GiveMeaningCard(heading, StyleLibrary.TechniquePrefix + StyleValueTree.Separator + StyleLibrary.AllModes + StyleValueTree.Separator + weights, text);
+                return heading;
+            }
+            var headings = FigureRow();
+            Put(headings, Heading("Ornament weight", nameof(ByLengthPitchTogetherWritingSettings.EnteredOrnamentWeights)), 2);
+            Put(headings, Heading("Voice to voice weight", nameof(ByLengthPitchTogetherWritingSettings.EnteredVoiceToVoiceWeights)), 3);
+            headings.Margin = new Thickness(0, 8, 0, 2);
+            body.Children.Add(headings);
+
+            foreach (var figure in _library.Figures.Figures)
+            {
+                var row = FigureRow();
+                Put(row, new FigureStaffControl
+                {
+                    Space = 4.2, ShowsClef = false, Width = PictureWidth - 10, Height = 58, HorizontalAlignment = HorizontalAlignment.Left, Notes = FigureEntry.NotesOf(figure),
+                }, 0);
+                Put(row, new TextBlock { Text = figure.Name, Foreground = LightText, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) }, 1);
+                void Weight(string path, string words, int column)
+                {
+                    if (values.FirstOrDefault(v => v.Path == path + figure.Name) is not { } value) return;
+                    string whole = figure.Name + " · " + words;
+                    var editor = EditorFor(value, WeightWidth - 14, whole);
+                    _rows[value.Path] = new Row(editor, null, value, whole);
+                    Paint(value.Path);
+                    Put(row, editor, column);
+                }
+                Weight(StyleLibrary.OrnamentWeightPath, "Ornament weight", 2);
+                Weight(StyleLibrary.VoiceToVoiceWeightPath, "Voice to voice weight", 3);
+                Put(row, FigureButton("Edit", "edit:" + figure.Name, "Opens this figure, to change its notes or its name.", () => EditFigure(figure)), 4);
+                Put(row, FigureButton("Delete", "delete:" + figure.Name, "Takes this figure out of the list. It asks first.", () => DeleteFigure(figure)), 5);
+                body.Children.Add(row);
+            }
+        }
+
+        private static bool IsWeight(StyleLibraryValue value) =>
+            value.Path.StartsWith(StyleLibrary.OrnamentWeightPath, StringComparison.Ordinal) || value.Path.StartsWith(StyleLibrary.VoiceToVoiceWeightPath, StringComparison.Ordinal);
+
+        private static Grid FigureRow()
+        {
+            var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+            foreach (var width in new[] { new GridLength(PictureWidth), new GridLength(1, GridUnitType.Star), new GridLength(WeightWidth), new GridLength(WeightWidth), new GridLength(52), new GridLength(66) })
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+            return grid;
+        }
+
+        private static void Put(Grid grid, FrameworkElement element, int column)
+        {
+            Grid.SetColumn(element, column);
+            grid.Children.Add(element);
+        }
+
+        private Button FigureButton(string text, string tag, string toolTip, Action pressed)
+        {
+            var button = new Button
+            {
+                Content = text, Tag = tag, ToolTip = toolTip, Style = (Style)FindResource("DarkActionButton"), Margin = new Thickness(6, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            button.Click += (_, _) => pressed();
+            return button;
+        }
+
+        private void EditFigure(EnteredFigure? figure) => new FigureWindow(_library.Figures, figure) { Owner = this }.ShowDialog();
+
+        private void DeleteFigure(EnteredFigure figure)
+        {
+            if (MessageBoxLite.ShowConfirmOverride($"Delete the figure \"{figure.Name}\"?\n\nIts weights are taken out of every style. A piece composed with it keeps its own copy.",
+                    "Delete", this, "Delete") && !_library.Figures.Delete(figure.Name))
+                MessageBoxLite.Show("The figure was not deleted: the figures' file could not be written.", "Delete", this);
+        }
+
+        /// <summary>A weight typed for a figure and not applied goes with the figure's new name, and with the figure where it is deleted.</summary>
+        private void Figures_Changed(object? sender, EnteredFiguresChangedEventArgs change)
+        {
+            if (change.NameBefore is { } name)
+                foreach (string weights in new[] { StyleLibrary.OrnamentWeightPath, StyleLibrary.VoiceToVoiceWeightPath })
+                {
+                    _refused.Remove(weights + name);
+                    if (!_typed.Remove(weights + name, out object? typed) || change.Now is not { } now) continue;
+                    if (weights == StyleLibrary.VoiceToVoiceWeightPath || now.CanBeAnOrnament) _typed[weights + now.Name] = typed;
+                }
+            Library_Changed(sender, change);
+        }
+
+        /// <summary>For the tests: the button of that tag under the bar "Entered figures".</summary>
+        internal Button? FigureButtonOf(string tag) => Everything(ParametersPanel).OfType<Button>().FirstOrDefault(b => (string?)b.Tag == tag);
+
+        private static IEnumerable<UIElement> Everything(Panel panel) =>
+            panel.Children.OfType<UIElement>().SelectMany(c => c is Panel inner ? Everything(inner) : new[] { c });
+
         private static string ModeOf(string techniquePath) =>
             techniquePath.Split(StyleValueTree.Separator)[1];
 
@@ -1245,7 +1367,7 @@ namespace Zylafaun.Views.Dialogs
             if (!MayLeaveTypedValues()) e.Cancel = true;
         }
 
-        private void Library_Changed(object? sender, StyleLibraryChangedEventArgs e)
+        private void Library_Changed(object? sender, EventArgs e)
         {
             if (_applying) return;
             if (!Dispatcher.CheckAccess())

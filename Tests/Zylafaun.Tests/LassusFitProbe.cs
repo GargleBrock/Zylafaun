@@ -87,6 +87,13 @@ public class LassusFitProbe
                             if (held.Contains(v.Name))
                                 Change(StyleLibrary.Palestrina, v.Name, v.Value.ToString());
             }
+            // LASSUS_FIT_FIGURES: a file of figures the user entered (C204 twenty-second amendment); their weights
+            // are set like every other value.
+            if (Env("LASSUS_FIT_FIGURES") is { Length: > 0 } figuresFile)
+            {
+                EnteredFigureLibrary.Current.LoadFrom(figuresFile, mayWrite: false);
+                Assert.Null(EnteredFigureLibrary.Current.FileNotRead);
+            }
             var pairs = new List<string>();
             if (Env("LASSUS_FIT_SETFILE") is { Length: > 0 } setFile) pairs.AddRange(File.ReadAllLines(setFile));
             pairs.AddRange(Env("LASSUS_FIT_SET").Split(';'));
@@ -200,7 +207,9 @@ public class LassusFitProbe
                 string turnsTold = "", quaversTold = "", halvedTold = ""; var turnGivenUp = new List<string>();
                 JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = why => turnGivenUp.Add(why);
                 MultiVoiceComposer.ProbeQuavers = q => quaversTold = $" | quavers in {q.QuickSections} of {q.Sections} sections: {q.One} single, {q.Two} of two, {q.Four} of four, {q.Repeated} repeated";
-                string runsTold = "";
+                string runsTold = "", enteredTold = "";
+                MultiVoiceComposer.ProbeEnteredFigures = r => enteredTold += $" | taken up: {r.Select(x => x.Passing).Distinct().Count()} times, {r.Count} statements";
+                MultiVoiceComposer.ProbeOrnaments = r => enteredTold += $" | ornaments: {r.Count}";
                 MultiVoiceComposer.ProbeQuaverRuns = r => runsTold = $" | runs: {r.Count}, {r.GroupBy(x => x.Passing).Where(g => g.Count() > 1).Sum(g => g.Count())} in {r.GroupBy(x => x.Passing).Count(g => g.Count() > 1)} answered shapes";
                 if (Env("LASSUS_FIT_BEFORE_QUAVERS") is { Length: > 0 } before)
                     MultiVoiceComposer.ProbeBeforeQuavers = (lines, also, pitches, sections, halved, pieceSeed) =>
@@ -316,10 +325,12 @@ public class LassusFitProbe
                     if (openingTold.Count > 0) lines[i] += " | opening: " + string.Join("; ", openingTold);
                     Services.Generators.Counterpoint.Cadences.CadencePlanner.ProbeTopVoiceYields = null;
                     if (yields.Count > 0) lines[i] += " | top voice below: " + string.Join(", ", yields.GroupBy(y => y).Select(g => $"{g.Key} {g.Count()}"));
-                    lines[i] += (increments.Count > 0 ? " | stuck: " + string.Join(" / ", increments) : "") + runsTold + quaversTold + halvedTold + turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
+                    lines[i] += (increments.Count > 0 ? " | stuck: " + string.Join(" / ", increments) : "") + enteredTold + runsTold + quaversTold + halvedTold + turnsTold + (turnGivenUp.Count > 0 ? $"; {turnGivenUp.Count} turn tone(s) given up: " + string.Join(" / ", turnGivenUp.Distinct()) : "");
                     JointVoiceSearchEngine.ProbeChromaticTurnToneGivenUp = null;
                     MultiVoiceComposer.ProbePairedOpeningTold = null;
                     MultiVoiceComposer.ProbeImitationRecorded = null;
+                    MultiVoiceComposer.ProbeEnteredFigures = null;
+                    MultiVoiceComposer.ProbeOrnaments = null;
                     MultiVoiceComposer.ProbeHighPoints = null;
                     JointVoiceSearchEngine.ProbeCadencePlanOutcome = null;
                     MultiVoiceComposer.ProbeSeamPlans = null;

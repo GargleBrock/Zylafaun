@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Zylafaun.Models;
 using Zylafaun.Models.Resources.Melodies;
 using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
 
 namespace Zylafaun.Services.Composing
 {
@@ -40,6 +42,17 @@ namespace Zylafaun.Services.Composing
             return ParallelIntervals.Refusal(request.Settings.Intervals ?? Array.Empty<ParallelInterval>(), request.Audax);
         }
 
+        /// <summary>What the piece asks of its singers that few can do, or null (ruling C219): a voice below
+        /// the lowest note most basses sing. The piece is composed all the same.</summary>
+        public static string? Warning(CounterpointAgentDeployment.DeploymentResult result)
+        {
+            if (result?.Piece is not { } piece) return null;
+            int lowest = piece.Voices.SelectMany(v => v.Events).Concat(piece.CantusFirmus).Select(n => n.Pitch).DefaultIfEmpty(127).Min();
+            return lowest >= ChantRegister.LowestOfMostBasses ? null
+                : $"The lowest voice of this piece goes down to {HotSpotAccount.PitchName(lowest)}. "
+                    + $"Most basses sing no lower than {HotSpotAccount.PitchName(ChantRegister.LowestOfMostBasses)}.";
+        }
+
         /// <summary>The agent that composes the request. The piece holds it.</summary>
         public static CounterpointStyleAgentDefinition AgentFor(DroneAndOrganumRequest request)
         {
@@ -47,7 +60,11 @@ namespace Zylafaun.Services.Composing
             var preset = StyleSettingsPresets.For(request.Style)!;
             bool drone = request.Style == StyleSettingsPresets.Drone;
             return CounterpointStyleAgentDefinition.CreateNew(request.Style,
-                new List<TextureUnitEntry> { new(drone ? "cf-drone" : "cf-free-above-below", 1.0) }) with
+                new List<TextureUnitEntry>
+                {
+                    // The drone stands on the chant's own final (ruling C219).
+                    drone ? new("cf-drone", 1.0) { DroneOctave = 0 } : new("cf-free-above-below", 1.0),
+                }) with
             {
                 StyleLabel = request.Style,
                 UsesStylePresets = true,

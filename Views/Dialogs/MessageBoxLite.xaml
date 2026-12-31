@@ -27,6 +27,9 @@
             BorderThickness="1"
             Margin="2"
             Padding="4">
+        <Border.Resources>
+            <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+        </Border.Resources>
         <Grid Margin="4,4,4,4">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
@@ -72,7 +75,7 @@
                      suppression key (set in MessageBoxLite.Show). -->
                 <CheckBox Grid.Column="0"
                           x:Name="DontShowAgainCheckBox"
-                          Content="Don't show this message again"
+                          Content="Do not show again"
                           Foreground="#FFB0B0B0"
                           VerticalAlignment="Center"
                           Margin="6,0,8,2"

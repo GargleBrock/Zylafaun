@@ -1,0 +1,76 @@
+<dialogs:DialogLiteWindow x:Class="Zylafaun.Views.Dialogs.FigureWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:dialogs="clr-namespace:Zylafaun.Views.Dialogs"
+ xmlns:controls="clr-namespace:Zylafaun.Views.Controls"
+ Style="{StaticResource {x:Type dialogs:DialogLiteWindow}}"
+ CornerButtonMode="Close"
+ SizeToContent="WidthAndHeight"
+ ShowInTaskbar="False"
+ WindowStartupLocation="CenterOwner"
+ ContentMargin="0"
+ DialogTitle="Figure">
+    <!-- THE FIGURE WINDOW (ruling C204, twenty-second amendment, 2026-12-30). His words: "Can we use our notation
+         system to produce a tiny little notation window for entering things like flourishes and ornaments?" A name,
+         one treble staff, the keypad, Play, Save, Cancel. What a click or a key does to the notes is in FigureEntry;
+         the list the figure is saved in is EnteredFigureLibrary. Only the Save button saves: no button here takes
+         the keyboard, so Enter does nothing. -->
+    <dialogs:DialogLiteWindow.Resources>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="Black" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{StaticResource ZyPassiveOutline}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Width" Value="84" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource ZySplitBorderHighlight}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#FF777777" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </dialogs:DialogLiteWindow.Resources>
+    <Grid Background="{StaticResource ZyWndBackground}">
+        <Grid Margin="12,10,12,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Name" Foreground="#FFE8E8E8" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="NameBox" Width="260" Height="24" MaxLength="40" Background="#FF1E1E1E" Foreground="#FFE6E6E6" CaretBrush="#FFE6E6E6"
+                         BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1" Padding="4,1" VerticalContentAlignment="Center" />
+            </StackPanel>
+            <Border Grid.Row="1" BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1" VerticalAlignment="Stretch">
+                <controls:FigureStaffControl x:Name="Staff" Width="600" MinHeight="216" Space="12" />
+            </Border>
+            <controls:KeypadControl x:Name="Pad" Grid.Row="1" Grid.Column="1" Width="200" Margin="8,0,0,0" VerticalAlignment="Top" />
+            <Button x:Name="PlayButton" Grid.Row="2" Content="Play" HorizontalAlignment="Left" Margin="0,10,0,0" Click="Play_Click"
+                    ToolTip="Plays the notes on the staff." />
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button x:Name="SaveButton" Content="Save" Click="Save_Click" ToolTip="Saves the figure in the list under Entered figures." />
+                <Button x:Name="CancelButton" Content="Cancel" Margin="8,0,0,0" Click="Cancel_Click" ToolTip="Closes the window. The list stays as it is." />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</dialogs:DialogLiteWindow>

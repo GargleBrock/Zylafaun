@@ -204,6 +204,7 @@ namespace Zylafaun.Services.Composing
                 // values, those), so the style can be put in force again as it was.
                 StyleValues = Styles.StyleLibrary.Current.ValuesInForce(valuesOf)
                     .ToDictionary(v => v.Path, v => Styles.StyleLibrary.TextOf(v.Value), StringComparer.Ordinal),
+                EnteredFigures = Styles.StyleLibrary.Current.FiguresUsedBy(valuesOf) is { Count: > 0 } used ? used.ToList() : null,
                 GivenMelody = melody?.ResourceNameId ?? string.Empty,
                 GivenMelodyCommissionedFromTheSeed = commissioned,
                 ProgramBuilt = programFile.Length > 0 && System.IO.File.Exists(programFile)

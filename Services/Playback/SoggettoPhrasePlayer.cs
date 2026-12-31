@@ -55,18 +55,22 @@ namespace Zylafaun.Services.Playback
             if (notes.Length == 0) return;
 
             double tempo = TempoAt(piece, place), crotchet = ChrononTime.CHRONONS_PER_QUARTER_NOTE;
-            var scheduler = new PlaybackNoteScheduler(sinks.ToArray(), notes, startNoteIndex: 0, startTicks: 0,
+            var destinations = sinks.ToList();
+            var synful = SynfulOrchestraPlayback.Take(destinations, notes, piece);
+            var scheduler = new PlaybackNoteScheduler(destinations.ToArray(), notes, startNoteIndex: 0, startTicks: 0,
                 endTick: notes.Max(n => n.End), baseMsPerTick: 60000.0 / (tempo * crotchet), baseTempoBpm: tempo,
                 ticksPerQuarter: crotchet, tempoMap: null, tempoMapStepTicks: 1,
                 velocityCeiling: piece?.VelocityCeiling ?? AftertouchLevels.DefaultVelocityCeiling);
             // A voice whose loudness is drawn as a mod wheel lane has it as the section begins.
-            if (piece != null && sinks.Any(s => s is IExternalNoteSink))
-                scheduler.SetModWheelLanes(
-                    from lane in ModWheelCurveSampler.CurvesByChannel(piece)
+            var wheels = piece == null || !sinks.Any(s => s is IExternalNoteSink)
+                ? new List<PlaybackNoteScheduler.ModWheelLane>()
+                : (from lane in ModWheelCurveSampler.CurvesByChannel(piece)
                     where notes.Any(n => n.MidiOutChannel == lane.Channel)
                     let value = ModWheelCurveSampler.ValueAt(piece, lane.Curve, place)
                     where value != null
-                    select new PlaybackNoteScheduler.ModWheelLane(lane.Channel, 1, new[] { value.Value }));
+                    select new PlaybackNoteScheduler.ModWheelLane(lane.Channel, 1, new[] { value.Value })).ToList();
+            scheduler.SetModWheelLanes(wheels);
+            synful?.Join(scheduler, wheels);
             (_playing, _phrase) = (scheduler, phrase);
             scheduler.Start();
         }

@@ -41,7 +41,7 @@ namespace Zylafaun.Services.Composing
                 ? all
                 // A record of the morning of 2026-12-25 names the changed values only.
                 : generator.StyleValuesChanged.ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
-            var agent = held.ToDefinition() with { Seed = generator.Seed, StoredStyleValues = values };
+            var agent = held.ToDefinition() with { Seed = generator.Seed, StoredStyleValues = values, StoredEnteredFigures = generator.EnteredFigures };
             // A piece generated on 2026-12-25 or 26 can hold its agent under the name of the
             // collection Late Renaissance polyphony, which is no style; the record itself says
             // the style, Palestrina (D599 third amendment).
@@ -59,12 +59,21 @@ namespace Zylafaun.Services.Composing
         public static IDisposable Scope(CounterpointStyleAgentDefinition? agent)
         {
             if (agent?.StoredStyleValues is not { } stored) return Nothing.Instance;
+            // The figures first: the values name them.
+            var figures = StyleLibrary.Current.Figures.ComposeWith(agent.StoredEnteredFigures ?? Array.Empty<Generators.Counterpoint.Figures.EnteredFigure>());
             var scope = StyleLibrary.Current.ComposeWithStoredValues(StyleReadBy(agent), stored, out int notRead);
             if (notRead > 0)
                 TraceLogger.LogInspectorEvent("CounterpointAgents",
                     $"The piece's stored style values: {notRead} of {stored.Count} could not be put in force by this program "
                     + "(a value it no longer holds, or refuses); they are passed over.");
-            return scope;
+            return new Both(scope, figures);
+        }
+
+        private sealed class Both : IDisposable
+        {
+            private readonly IDisposable _values, _figures;
+            public Both(IDisposable values, IDisposable figures) { _values = values; _figures = figures; }
+            public void Dispose() { _values.Dispose(); _figures.Dispose(); }
         }
 
         private sealed class Nothing : IDisposable

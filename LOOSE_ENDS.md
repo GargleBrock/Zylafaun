@@ -285,6 +285,15 @@ F5 runs the MAIN folder's build; every item below is on the main branch tip. Ord
 quick visual checks first, listening checks last. When the user confirms an item, move
 what matters to ISSUES.md/memory and delete the row.
 
+0syn3. **A composition through SynfulOrchestra** (built 2026-12-30, branch wip/synful-orchestra,
+   ruling D612). Files in `E:\ZylaphonX\ZyComps\SynfulOrchestra plays a piece 2026-12-30`, with
+   `Guide.txt`. CHECKS, in this tree's build: (1) Settings, Audio/MIDI, bar MIDI: choose
+   SynfulOrchestra in the list "Plugin instrument", OK. (2) Open "01 With strings" and Play: two
+   violins, viola and cello, at once (D612 first amendment), and the cursor goes with the music. (3) Stop in the middle: silence at once. (4) Play from the middle. (5) "02 With
+   woodwinds": oboe, clarinet and two bassoons. (6) Click a note: it sounds at once. NOT SEEN BY THE
+   SESSION: the cursor and the running time in the piano roll itself; the sound and its timing were
+   measured in a test.
+
 0syn2. **SynfulOrchestra's first phrase** (made 2026-12-30, branch wip/synful-orchestra, ruling
    D610). Three sound files and `Guide.txt` in `E:\ZylaphonX\ZyComps\SynfulOrchestra first phrase
    2026-12-30`; any player opens them. HIS WORD 2026-12-30 on 01 and 02: "yes, it's very good.
@@ -1988,6 +1997,13 @@ what matters to ISSUES.md/memory and delete the row.
    check: LISTEN, checks 88 and 89, in E:\ZylaphonX\ZyComps\Lassus and Gesualdo, cadences as often as theirs 2026-12-29,
    with Guide.txt beside them: 88 with the new values, 89 the same seed with the values before. Remove this row at his word.
 
+0ges15. **The figure window, and the bar "Entered figures" in the Style Library** (built 2026-12-30, branch wip/gesualdo,
+   ruling C204 twenty-fifth amendment; seen in pictures drawn off screen, not on his screen). To check, with Guide.txt in
+   E:\ZylaphonX\ZyComps\Entered figures 2026-12-30: 92, write a figure in the window (Style Library, Palestrina, bar "Entered
+   figures", New Figure); 93, type 3 in "Entered ornaments per hundred crotchets" (0 as shipped in Palestrina), raise the figure's ornament weight, Apply, compose; LISTEN, 94 to 96, one seed in Palestrina's style:
+   without entered figures, with a turn as an ornament, with a flourish from voice to voice (these open in any copy, 92 and 93
+   need a copy built from this branch). Remove this row at his word.
+
 0ctp54. **Two values of his Style Library are the shipped values of Palestrina's style** (built
    2026-12-29, branch wip/counterpoint-agent-studio, ruling C180 ninth amendment; his "ship the
    two values now, then trace the lost imitation"): "Lowest voice steps down under the
@@ -2645,6 +2661,20 @@ what matters to ISSUES.md/memory and delete the row.
    (6) Rest the pointer on the Name box: the card is two short paragraphs.
    Remove this row when he confirms.
 
+0kg. **"Sung by" in the window Drone and Early Organum, and the warning of very low notes** (built
+   2026-12-30, branch wip/organum; ruling C219). His words: "these generally seem pitched too high";
+   "yes, build it with the 'Sung by' row"; "Allow that with a warning box." AUDITION, in the program of
+   this branch: main menu, Asset Creation, Drone and Early Organum.
+   (379) Click Compose: the chant ends on D3, the second voice a fifth below it.
+   (380) Sung by: Women and boys; Compose. The same piece an octave higher.
+   (381) Sung by: Men. Mode: Hypodorian; Compose. A box says that the lowest voice goes down to D2.
+   Tick "Do not show again", click OK, Compose again: no box.
+   (382) Main menu, Settings, Other: "Reactivate suppressed notices". Compose again: the box is back.
+   (383) Style: Drone (contended). Compose. The drone stands on the chant's last note.
+   (384) Style: Early organum. Mode: Dorian. Second voice: Fourth below. Compose. The second voice
+   follows a fourth below and joins the chant on the last note before every breath (ruling C220).
+   HIS TO CHANGE: the choices named in the ruling. Remove this row when he confirms.
+
 0kf. **The window Drone and Early Organum, and its button Audax** (built 2026-12-29, branch
    wip/organum; rulings C218 and D605). His words: "yes, that's the list, build the window"; "This
    should be invoked by a button labeled 'Audax.'" AUDITION, in the program of this branch: main
@@ -2653,7 +2683,8 @@ what matters to ISSUES.md/memory and delete the row.
    (319) Alternation: Every other phrase; Compose. The same chant; the second voice is silent in the
    first phrase and in the last.
    (320) Alternation: Verses only; Compose.
-   (321) Voices: Three voices; Compose. The third voice is an octave below the chant.
+   (321) Voices: Three voices; Compose. The third voice is an octave below the chant. Since C219 the
+   warning of row 0kg comes with it.
    (322) Second voice: Fourth below. Third voice: Fifth below. Compose: a message says that they
    would be a second or a seventh apart, and offers to turn Audax on.
    (323) Click Audax, at the bottom left. Second voice: Minor third below. Voices: Two voices.

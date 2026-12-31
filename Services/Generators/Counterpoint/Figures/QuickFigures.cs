@@ -19,7 +19,20 @@ public sealed record QuickFigureShares(double PointsPer100Crotchets, IReadOnlyLi
     double TogetherShare, double AfterRestShare, double ReturnShare, IReadOnlyDictionary<string, double> RhythmWeights,
     IReadOnlyList<double> NoteCountWeights, IReadOnlyDictionary<string, double> MelodyWeights, IReadOnlyDictionary<string, double> IntervalWeights)
 {
-    public bool Any => PointsPer100Crotchets > 0 && StatementCountWeights.Any(w => w > 0) && DelayWeights.Any(w => w > 0)
+    /// <summary>The user's own figures with their weights (ruling C204, twenty-second amendment): the points take these, and none is drawn by the weights above. Null: the style's.</summary>
+    public IReadOnlyList<(QuickFigure Figure, double Weight)>? Entered { get; init; }
+
+    /// <summary>The same way of imitating with the user's own figures. A list of this style that stands at 0 throughout counts all its rows alike.</summary>
+    public QuickFigureShares With(IReadOnlyList<(QuickFigure Figure, double Weight)> entered, double pointsPer100Crotchets) => this with
+    {
+        PointsPer100Crotchets = pointsPer100Crotchets, Entered = entered, ReturnShare = 0,
+        StatementCountWeights = OrAlike(StatementCountWeights), DelayWeights = OrAlike(DelayWeights),
+        IntervalWeights = IntervalWeights.Values.Any(w => w > 0) ? IntervalWeights : IntervalWeights.ToDictionary(w => w.Key, w => w.Key == QuickFigures.Intervals[0] ? 1.0 : 2.0, StringComparer.Ordinal),
+    };
+
+    private static IReadOnlyList<double> OrAlike(IReadOnlyList<double> weights) => weights.Any(w => w > 0) ? weights : weights.Select(_ => 1.0).ToArray();
+
+    public bool Any => Entered is not null ? PointsPer100Crotchets > 0 && Entered.Any(f => f.Weight > 0) : PointsPer100Crotchets > 0 && StatementCountWeights.Any(w => w > 0) && DelayWeights.Any(w => w > 0)
         && RhythmWeights.Values.Any(w => w > 0) && NoteCountWeights.Any(w => w > 0) && MelodyWeights.Values.Any(w => w > 0) && IntervalWeights.Values.Any(w => w > 0);
 }
 
@@ -80,6 +93,9 @@ public static class QuickFigures
     /// the same number of notes and the same kind of melody.</summary>
     public static QuickFigure? Draw(QuickFigureShares shares, Func<double> draw, QuickFigure? like = null)
     {
+        // The user's figures: another one where the last found no place, where there is another.
+        if (shares.Entered is { } entered)
+            return (entered.Any(f => f.Weight > 0 && f.Figure != like) ? Pick(entered, f => f.Figure == like ? 0 : Math.Max(0, f.Weight), draw) : Pick(entered, f => Math.Max(0, f.Weight), draw)).Figure;
         double Weight((int Offset, int[] Lengths, int Count, string Kind) r)
             => r.Lengths.Length + 1 - FewestNotes is var n && n < shares.NoteCountWeights.Count ? Math.Max(0, shares.NoteCountWeights[n]) * r.Count / CountOf[(r.Kind, r.Lengths.Length)] * CellShare(shares, r.Kind, r.Lengths.Length) : 0;
         var rhythm = like is null ? Pick(All, Weight, draw) : Pick(All, r => r.Lengths.Length == like.Lengths.Length && r.Kind == KindOf(like.Lengths) ? r.Count : 0, draw);

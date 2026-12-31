@@ -24,6 +24,10 @@ namespace Zylafaun.Services.Styles
         /// Gesualdo's style (<see cref="AtTheTopIn"/>).</summary>
         public const string SlowAndQuickSections = "Slow and quick sections", ChromaticWriting = "Chromatic writing";
 
+        /// <summary>The section of the user's own figures: it stands at the top of the list in every
+        /// style that has the technique (ruling C204, twenty-second amendment).</summary>
+        public const string EnteredFigures = "Entered figures";
+
         private static readonly Dictionary<string, (string Name, string[] Values)[]> Sections = new(StringComparer.Ordinal)
         {
             ["ByLengthPitchTogether"] = new[]
@@ -85,6 +89,10 @@ namespace Zylafaun.Services.Styles
                     "QuickFigurePointsPerHundredCrotchets", "QuickFigureStatementCountWeights", "QuickFigureDelayWeights", "QuickFigureEntryIntervalWeights",
                     "QuickFigureTogetherShare", "QuickFigureAfterRestShare", "QuickFigureReturnShare",
                     "QuickFigureRhythmWeights", "QuickFigureNoteCountWeights", "QuickFigureMelodyWeights",
+                }),
+                (EnteredFigures, new[]
+                {
+                    "EnteredOrnamentsPerHundredCrotchets", "EnteredVoiceToVoicePassagesPerHundredCrotchets", "EnteredOrnamentWeights", "EnteredVoiceToVoiceWeights",
                 }),
                 (ChromaticWriting, new[]
                 {
@@ -440,7 +448,7 @@ namespace Zylafaun.Services.Styles
         /// abstract levels of manipulation, so put them at the top of the styles library when it's opened
         /// up for Gesualdo"). They are then not shown again under the technique. None in another style.</summary>
         public static IReadOnlyList<string> AtTheTopIn(string? styleName) =>
-            styleName == StyleLibrary.Gesualdo ? new[] { SlowAndQuickSections, ChromaticWriting } : Array.Empty<string>();
+            styleName == StyleLibrary.Gesualdo ? new[] { SlowAndQuickSections, ChromaticWriting, EnteredFigures } : new[] { EnteredFigures };
 
         /// <summary>The section a value stands in: <paramref name="valueName"/> is the first
         /// name of its path under the category. <see cref="Other"/> for a value no section

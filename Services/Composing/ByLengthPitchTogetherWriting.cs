@@ -1245,6 +1245,24 @@ namespace Zylafaun.Services.Composing
                 s.QuickFigureAfterRestShare, s.QuickFigureReturnShare, s.QuickFigureRhythmWeights, s.QuickFigureNoteCountWeights,
                 s.QuickFigureMelodyWeights, s.QuickFigureEntryIntervalWeights);
 
+        /// <summary>Ruling C204 twenty-second amendment: the user's own figures with the weights the technique in force on this thread gives them; null where
+        /// it uses none.</summary>
+        internal static Generators.Counterpoint.Figures.EnteredFigureShares? EnteredFigureShares
+            => _inForce is { } s && EnteredFiguresOf(s, Styles.EnteredFigureLibrary.Current.InForce) is { Any: true } entered ? entered : null;
+
+        internal static Generators.Counterpoint.Figures.EnteredFigureShares EnteredFiguresOf(ByLengthPitchTogetherWritingSettings s,
+            IReadOnlyList<Generators.Counterpoint.Figures.EnteredFigure> figures)
+        {
+            List<(Generators.Counterpoint.Figures.EnteredFigure, double)> By(IReadOnlyDictionary<string, double> weights)
+                => figures.Where(f => weights.TryGetValue(f.Name, out double w) && w > 0).Select(f => (f, weights[f.Name])).ToList();
+            return new(s.EnteredOrnamentsPerHundredCrotchets, By(s.EnteredOrnamentWeights).Where(f => f.Item1.CanBeAnOrnament).ToList(),
+                s.EnteredVoiceToVoicePassagesPerHundredCrotchets, By(s.EnteredVoiceToVoiceWeights));
+        }
+
+        /// <summary>The way of imitating of the technique in force on this thread, for the user's own figures.</summary>
+        internal static Generators.Counterpoint.Figures.QuickFigureShares? ImitationOfEnteredFigures(Generators.Counterpoint.Figures.EnteredFigureShares entered)
+            => _inForce is { } s ? QuickFiguresOf(s).With(entered.TakenUp.Select(f => (f.Figure.AsQuickFigure(), f.Weight)).ToList(), entered.PointsPer100Crotchets) : null;
+
         /// <summary>Ruling C204 ninth amendment: the chromatic successions of triads written into the
         /// finished piece under the technique in force on this thread; null where none are.</summary>
         internal static Generators.Counterpoint.Figures.ChromaticShares? ChromaticShares

@@ -24,7 +24,7 @@
                        Foreground="Black"
                        FontSize="12"/>
             <CheckBox x:Name="DontShowAgainCheckBox"
-                      Content="Don't show this message again"
+                      Content="Do not show again"
                       Foreground="Black"
                       Margin="0,12,0,0"/>
         </StackPanel>

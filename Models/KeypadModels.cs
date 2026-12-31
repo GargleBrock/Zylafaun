@@ -41,6 +41,10 @@ namespace Zylafaun.Models
         /// </summary>
         public KeypadLaneList? LaneList { get; set; }
 
+        /// <summary>False for a mode with nothing in the pad's small-button lane: the three buttons
+        /// that say what a longer note does to the ones after it are hidden (the figure window).</summary>
+        public bool HasLane { get; set; } = true;
+
         /// <summary>
         /// D547 (his order 2026-11-25): the keys the pad shows lit for the state of what is
         /// selected, asked at every refresh of the keys — the piano roll's Notes page lights

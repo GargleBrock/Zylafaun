@@ -36,6 +36,7 @@ namespace Zylafaun.Tests
             "Tools/ByzantineChantAudition/",                   // renders a chant to a sound file through FluidSynth's sample buffers
             "Tests/Zylafaun.Tests/ClapPluginRendererTests.cs", // exercises the CLAP bridge's sample buffers
             "Tests/Zylafaun.Tests/SoundOutputReopenTests.cs",  // reads a block of samples from the click provider
+            "Tests/Zylafaun.Tests/SynfulOrchestraPlaybackTests.cs", // reads the plug-in's sample buffers
             "Tests/Zylafaun.Tests/PluginOutputTests.cs",       // the plugin output's samples in the SoundFont mix (D611)
             "Tests/Zylafaun.Tests/PluginOutputProbe.cs",       // reads the plugin output's sample buffers (D611)
         };

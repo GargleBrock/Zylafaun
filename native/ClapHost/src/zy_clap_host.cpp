@@ -1,25 +1,41 @@
-// zy_clap_host.cpp — the CLAP backend of ZyClapHost.dll, behind the format-neutral
+// zy_clap_host.cpp — ZyClapHost.dll: the CLAP backend behind the format-neutral
 // C ABI declared in zy_plugin_host_abi.h (ruling D238, ISS-077).
 //
 // Single-threaded offline host. Loads one .clap library per handle, instantiates
 // its instrument, and renders blocks fed to it by the C# side. All CLAP knowledge
-// lives in this file; nothing CLAP-shaped leaks through the ABI. The exported
-// functions stand in zy_plugin_host.cpp, the VST3 backend in zy_vst3_host.cpp.
+// lives in this file; nothing CLAP-shaped leaks through the ABI.
 //
 // Build: native/ClapHost/build-dll.ps1 -> lib/ClapHost/ZyClapHost.dll
 
+#define ZY_PLUGIN_HOST_EXPORTS
 #define WIN32_LEAN_AND_MEAN // winsock's in_addr macros (s_host, ...) poison names
 #define NOMINMAX
 #include <windows.h>
 
 #include <algorithm>
+#include <cstdarg>
 #include <cstdio>
 #include <cstring>
 #include <string>
 #include <vector>
 
-#include "zy_plugin_backend.h"
+#include "zy_plugin_host_abi.h"
 #include "../third_party/clap/clap.h"
+
+// ---------------------------------------------------------------- logging
+
+static ZyHostLogFn g_logFn = nullptr;
+
+static void Log(const char* fmt, ...)
+{
+    if (!g_logFn) return;
+    char line[512];
+    va_list args;
+    va_start(args, fmt);
+    _vsnprintf_s(line, sizeof line, _TRUNCATE, fmt, args);
+    va_end(args);
+    g_logFn(line);
+}
 
 // ---------------------------------------------------------------- host callbacks
 
@@ -142,11 +158,16 @@ static void HostPresetLoaded(const clap_host_t*, uint32_t, const char* location,
     Log("preset loaded: %s", location ? location : "?");
 }
 
-// ---------------------------------------------------------------- the backend's functions
+// ---------------------------------------------------------------- exports
 
-static void Clap_Destroy(void* handle);
+extern "C" {
 
-static int32_t Clap_LoadPlugin(const char* utf8Path, void** outHandle)
+ZY_API void ZyPluginHost_SetLogCallback(ZyHostLogFn callback)
+{
+    g_logFn = callback;
+}
+
+ZY_API int32_t ZyPluginHost_LoadPlugin(const char* utf8Path, void** outHandle)
 {
     if (!utf8Path || !outHandle) return ZY_E_BAD_ARGUMENT;
     *outHandle = nullptr;
@@ -193,7 +214,7 @@ static int32_t Clap_LoadPlugin(const char* utf8Path, void** outHandle)
     if (!factory)
     {
         int32_t code = Fail(inst, ZY_E_NO_INSTRUMENT, "library has no plugin factory");
-        Clap_Destroy(inst);
+        ZyPluginHost_Destroy(inst);
         return code;
     }
 
@@ -214,7 +235,7 @@ static int32_t Clap_LoadPlugin(const char* utf8Path, void** outHandle)
     if (!chosen)
     {
         int32_t code = Fail(inst, ZY_E_NO_INSTRUMENT, "plugin factory lists no plugins");
-        Clap_Destroy(inst);
+        ZyPluginHost_Destroy(inst);
         return code;
     }
     Log("loading instrument: %s (%s)", chosen->name, chosen->id);
@@ -223,13 +244,13 @@ static int32_t Clap_LoadPlugin(const char* utf8Path, void** outHandle)
     if (!inst->plugin)
     {
         int32_t code = Fail(inst, ZY_E_PLUGIN_REJECTED, "create_plugin returned nothing");
-        Clap_Destroy(inst);
+        ZyPluginHost_Destroy(inst);
         return code;
     }
     if (!inst->plugin->init(inst->plugin))
     {
         int32_t code = Fail(inst, ZY_E_PLUGIN_REJECTED, "plugin init refused");
-        Clap_Destroy(inst);
+        ZyPluginHost_Destroy(inst);
         return code;
     }
 
@@ -237,7 +258,7 @@ static int32_t Clap_LoadPlugin(const char* utf8Path, void** outHandle)
     return ZY_OK;
 }
 
-static int32_t Clap_Initialize(void* handle, double sampleRate, uint32_t maxBlockFrames)
+ZY_API int32_t ZyPluginHost_Initialize(void* handle, double sampleRate, uint32_t maxBlockFrames)
 {
     auto* inst = static_cast<Instance*>(handle);
     if (!inst || !inst->plugin || sampleRate <= 0 || maxBlockFrames == 0)
@@ -302,7 +323,7 @@ static int32_t Clap_Initialize(void* handle, double sampleRate, uint32_t maxBloc
     return ZY_OK;
 }
 
-static int32_t Clap_LoadPresetFile(void* handle, const char* utf8PresetPath)
+ZY_API int32_t ZyPluginHost_LoadPresetFile(void* handle, const char* utf8PresetPath)
 {
     auto* inst = static_cast<Instance*>(handle);
     if (!inst || !inst->plugin || !utf8PresetPath)
@@ -329,7 +350,7 @@ static int32_t Clap_LoadPresetFile(void* handle, const char* utf8PresetPath)
     return ZY_OK;
 }
 
-static int32_t Clap_ProcessBlock(void* handle, const ZyHostEvent* eventArray,
+ZY_API int32_t ZyPluginHost_ProcessBlock(void* handle, const ZyHostEvent* eventArray,
                                          int32_t eventCount, float* outLeft,
                                          float* outRight, uint32_t frameCount)
 {
@@ -398,21 +419,6 @@ static int32_t Clap_ProcessBlock(void* handle, const ZyHostEvent* eventArray,
             u.midi.data[2]         = 0;
             break;
         }
-        case ZY_EVENT_CONTROLLER:
-        case ZY_EVENT_PROGRAM_CHANGE:
-        {
-            const float clamped = e.value < 0.f ? 0.f : e.value > 1.f ? 1.f : e.value;
-            const bool program = e.type == ZY_EVENT_PROGRAM_CHANGE;
-            u.midi.header.size     = sizeof(clap_event_midi_t);
-            u.midi.header.time     = offset;
-            u.midi.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
-            u.midi.header.type     = CLAP_EVENT_MIDI;
-            u.midi.port_index      = 0;
-            u.midi.data[0]         = (uint8_t)((program ? 0xC0 : 0xB0) | (e.channel & 0x0F));
-            u.midi.data[1]         = (uint8_t)(e.pitch & 0x7F);
-            u.midi.data[2]         = program ? 0 : (uint8_t)(clamped * 127.0f + 0.5f);
-            break;
-        }
         default:
             return Fail(inst, ZY_E_BAD_ARGUMENT, "unknown event type code");
         }
@@ -448,7 +454,7 @@ static int32_t Clap_ProcessBlock(void* handle, const ZyHostEvent* eventArray,
     return ZY_OK;
 }
 
-static void Clap_Destroy(void* handle)
+ZY_API void ZyPluginHost_Destroy(void* handle)
 {
     auto* inst = static_cast<Instance*>(handle);
     if (!inst) return;
@@ -463,7 +469,7 @@ static void Clap_Destroy(void* handle)
     delete inst;
 }
 
-static int32_t Clap_GetLastError(void* handle, char* utf8Buffer, int32_t bufferLen)
+ZY_API int32_t ZyPluginHost_GetLastError(void* handle, char* utf8Buffer, int32_t bufferLen)
 {
     auto* inst = static_cast<Instance*>(handle);
     if (!inst) return 0;
@@ -477,7 +483,4 @@ static int32_t Clap_GetLastError(void* handle, char* utf8Buffer, int32_t bufferL
     return (int32_t)inst->lastError.size();
 }
 
-const PluginBackend g_clapBackend = {
-    Clap_LoadPlugin, Clap_Initialize, Clap_LoadPresetFile,
-    Clap_ProcessBlock, Clap_Destroy, Clap_GetLastError,
-};
+} // extern "C"

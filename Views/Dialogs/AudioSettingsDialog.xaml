@@ -430,13 +430,13 @@
                                  Plugin toggle in the row below. -->
                             <Label Grid.Row="10" Grid.Column="0" Content="Plugin instrument"
                                    help:HelpCard.Title="Plugin instrument"
-                                   help:HelpCard.Text="The VST3 instrument plugin that the Plugin button below plays through, from those installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16.&#10;&#10;The plugin sounds as it starts. Its own window cannot be opened from Zylafaun yet."/>
+                                   help:HelpCard.Text="The VST3 instrument plugin that the Plugin button below plays through, from those installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16.&#10;&#10;SynfulOrchestra plays each staff with the staff's own instrument, or with a string of its range. Any other plugin sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet."/>
                             <controls:DropList Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="2" x:Name="PluginInstrumentList"
                                       Margin="0,0,0,8" VerticalAlignment="Center"
                                       help:ElementExplanation.Label="Plugin instrument"
-                                      help:ElementExplanation.Text="The VST3 instrument plugin that the Plugin button below plays through: (none), then every plugin installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16. The plugin sounds as it starts; its own window cannot be opened from Zylafaun yet. Stored on this computer on OK, not in any composition."
+                                      help:ElementExplanation.Text="The VST3 instrument plugin that the Plugin button below plays through: (none), then every plugin installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16. SynfulOrchestra plays each staff with the staff's own instrument, or with a string of its range; any other plugin sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet. Stored on this computer on OK, not in any composition."
                                       help:HelpCard.Title="Plugin instrument"
-                                      help:HelpCard.Text="The VST3 instrument plugin that the Plugin button below plays through, from those installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16.&#10;&#10;The plugin sounds as it starts. Its own window cannot be opened from Zylafaun yet."/>
+                                      help:HelpCard.Text="The VST3 instrument plugin that the Plugin button below plays through, from those installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16.&#10;&#10;SynfulOrchestra plays each staff with the staff's own instrument, or with a string of its range. Any other plugin sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet."/>
 
                             <Label Grid.Row="11" Grid.Column="0" Content="Playback outputs"
                                    help:HelpCard.Title="Playback outputs"

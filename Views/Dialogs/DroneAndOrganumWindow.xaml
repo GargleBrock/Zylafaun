@@ -74,6 +74,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
@@ -111,37 +112,42 @@
                      help:HelpCard.Text="The same seed and mode generate the same chant. Keep it to hear one chant with other voices." />
         </DockPanel>
 
-        <TextBlock Grid.Row="4" Text="Alternation" Style="{StaticResource RowName}" />
-        <controls:DropList x:Name="AlternationList" Grid.Row="4" Grid.Column="1" Margin="0,3"
+        <TextBlock Grid.Row="4" Text="Sung by" Style="{StaticResource RowName}" />
+        <controls:DropList x:Name="SungByList" Grid.Row="4" Grid.Column="1" Margin="0,3"
+                           help:HelpCard.Title="Sung by"
+                           help:HelpCard.Text="**Men**: the chant's [final](glossary:final-finalis) is D3, E3, F3 or G3, as in the medieval scale.&#10;&#10;**Women and boys**: everything an octave higher.&#10;&#10;A saved melody is moved by whole octaves to the same place." />
+
+        <TextBlock Grid.Row="5" Text="Alternation" Style="{StaticResource RowName}" />
+        <controls:DropList x:Name="AlternationList" Grid.Row="5" Grid.Column="1" Margin="0,3"
                            help:HelpCard.Title="Alternation"
                            help:HelpCard.Text="Where the added voices, or the drone, are heard. Elsewhere the chant is sung alone.&#10;&#10;**Throughout**: from the first note to the last.&#10;&#10;**Every other phrase**: the first and the last phrase are always the chant alone.&#10;&#10;**Verses only**: in the soloists' verses, but for the last word of each. A melody you drew has no verses." />
 
-        <TextBlock x:Name="VoicesName" Grid.Row="5" Text="Voices" Style="{StaticResource RowName}" />
-        <controls:DropList x:Name="VoicesList" Grid.Row="5" Grid.Column="1" Margin="0,3"
+        <TextBlock x:Name="VoicesName" Grid.Row="6" Text="Voices" Style="{StaticResource RowName}" />
+        <controls:DropList x:Name="VoicesList" Grid.Row="6" Grid.Column="1" Margin="0,3"
                            SelectedItemChanged="VoicesList_SelectedItemChanged"
                            ToolTip="How many voices, the chant among them." />
 
-        <TextBlock x:Name="SecondVoiceName" Grid.Row="6" Text="Second voice" Style="{StaticResource RowName}" />
-        <controls:DropList x:Name="SecondVoiceList" Grid.Row="6" Grid.Column="1" Margin="0,3"
+        <TextBlock x:Name="SecondVoiceName" Grid.Row="7" Text="Second voice" Style="{StaticResource RowName}" />
+        <controls:DropList x:Name="SecondVoiceList" Grid.Row="7" Grid.Column="1" Margin="0,3"
                            help:HelpCard.Title="The voice's interval"
                            help:HelpCard.Text="The interval at which this voice follows the chant, the same under every note.&#10;&#10;Only a voice a fourth below joins the chant in unison, where there is no perfect fourth and at every breath, as in Musica enchiriadis." />
 
-        <TextBlock x:Name="ThirdVoiceName" Grid.Row="7" Text="Third voice" Style="{StaticResource RowName}" />
-        <controls:DropList x:Name="ThirdVoiceList" Grid.Row="7" Grid.Column="1" Margin="0,3"
+        <TextBlock x:Name="ThirdVoiceName" Grid.Row="8" Text="Third voice" Style="{StaticResource RowName}" />
+        <controls:DropList x:Name="ThirdVoiceList" Grid.Row="8" Grid.Column="1" Margin="0,3"
                            help:HelpCard.Title="The voice's interval"
                            help:HelpCard.Text="The interval at which this voice follows the chant, the same under every note.&#10;&#10;Only a voice a fourth below joins the chant in unison, where there is no perfect fourth and at every breath, as in Musica enchiriadis." />
 
-        <TextBlock x:Name="FourthVoiceName" Grid.Row="8" Text="Fourth voice" Style="{StaticResource RowName}" />
-        <controls:DropList x:Name="FourthVoiceList" Grid.Row="8" Grid.Column="1" Margin="0,3"
+        <TextBlock x:Name="FourthVoiceName" Grid.Row="9" Text="Fourth voice" Style="{StaticResource RowName}" />
+        <controls:DropList x:Name="FourthVoiceList" Grid.Row="9" Grid.Column="1" Margin="0,3"
                            help:HelpCard.Title="The voice's interval"
                            help:HelpCard.Text="The interval at which this voice follows the chant, the same under every note.&#10;&#10;Only a voice a fourth below joins the chant in unison, where there is no perfect fourth and at every breath, as in Musica enchiriadis." />
 
-        <TextBlock x:Name="SoundingName" Grid.Row="9" Text="Drone" Style="{StaticResource RowName}" />
-        <controls:DropList x:Name="SoundingList" Grid.Row="9" Grid.Column="1" Margin="0,3"
+        <TextBlock x:Name="SoundingName" Grid.Row="10" Text="Drone" Style="{StaticResource RowName}" />
+        <controls:DropList x:Name="SoundingList" Grid.Row="10" Grid.Column="1" Margin="0,3"
                            help:HelpCard.Title="Drone"
                            help:HelpCard.Text="**Held**: one long note.&#10;&#10;**Breathing**: silent wherever the chant takes a breath.&#10;&#10;**Reiterated**: sung again with every note of the chant." />
 
-        <DockPanel Grid.Row="10" Grid.ColumnSpan="2" Margin="0,10,0,0" LastChildFill="False">
+        <DockPanel Grid.Row="11" Grid.ColumnSpan="2" Margin="0,10,0,0" LastChildFill="False">
             <ToggleButton x:Name="AudaxButton" DockPanel.Dock="Left" Content="Audax" MinWidth="80" Height="24" Padding="8,0"
                           Style="{StaticResource OnOffTextToggle}"
                           Click="AudaxButton_Click"

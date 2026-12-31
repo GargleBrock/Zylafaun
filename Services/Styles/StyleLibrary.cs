@@ -131,6 +131,83 @@ namespace Zylafaun.Services.Styles
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Zylafaun", "StyleLibrary", "StyleLibrary.json");
 
+        // The user's own figures (ruling C204 twenty-second amendment, 2026-12-30): one list for every
+        // style (EnteredFigureLibrary), and in each style two weights for each figure, 0 as shipped.
+        // The program ships no figure, so the rows of these two tables follow the list: they stand
+        // after the shipped values, one for each figure, by its name.
+        private const string EnteredPrefix = TechniquePrefix + "/" + AllModes + "/";
+        internal const string OrnamentWeightPath = EnteredPrefix + nameof(ByLengthPitchTogetherWritingSettings.EnteredOrnamentWeights) + "/";
+        internal const string VoiceToVoiceWeightPath = EnteredPrefix + nameof(ByLengthPitchTogetherWritingSettings.EnteredVoiceToVoiceWeights) + "/";
+
+        private readonly EnteredFigureLibrary _figures;
+
+        public StyleLibrary() : this(EnteredFigureLibrary.Current) { }
+
+        /// <summary>A library beside another list of figures, for the tests.</summary>
+        internal StyleLibrary(EnteredFigureLibrary figures)
+        {
+            _figures = figures;
+            _figures.Changed += (_, change) => FollowTheFigures(change);
+        }
+
+        /// <summary>The list of the user's own figures whose weights this library holds.</summary>
+        public EnteredFigureLibrary Figures => _figures;
+
+        private static bool IsFigureWeight(string path) =>
+            path.StartsWith(OrnamentWeightPath, StringComparison.Ordinal) || path.StartsWith(VoiceToVoiceWeightPath, StringComparison.Ordinal);
+
+        /// <summary>A value of the user's own figures: a weight of one, or how many are written.</summary>
+        internal static bool IsOfEnteredFigures(string path) => IsFigureWeight(path)
+            || path == EnteredPrefix + nameof(ByLengthPitchTogetherWritingSettings.EnteredOrnamentsPerHundredCrotchets)
+            || path == EnteredPrefix + nameof(ByLengthPitchTogetherWritingSettings.EnteredVoiceToVoicePassagesPerHundredCrotchets);
+
+        /// <summary>The weights of the figures of the list, all 0: the user raises them. A figure too long for an ornament has no weight as one.</summary>
+        private IEnumerable<StyleValue> FigureWeights() =>
+            _figures.InForce.Where(f => f.CanBeAnOrnament).Select(f => new StyleValue(OrnamentWeightPath + f.Name, StyleValueKind.Number, 0.0))
+                .Concat(_figures.InForce.Select(f => new StyleValue(VoiceToVoiceWeightPath + f.Name, StyleValueKind.Number, 0.0)));
+
+        /// <summary>The list has changed: a renamed figure keeps its weights in every style, a deleted one's are taken out, and one that has become
+        /// too long for an ornament loses its weight as one.</summary>
+        private void FollowTheFigures(EnteredFiguresChangedEventArgs change)
+        {
+            Snapshot before;
+            lock (_gate)
+            {
+                before = _snapshot;
+                if (change.NameBefore is { } name)
+                {
+                    string? Now(string path)
+                    {
+                        if (path == VoiceToVoiceWeightPath + name) return change.Now is { } now ? VoiceToVoiceWeightPath + now.Name : null;
+                        if (path == OrnamentWeightPath + name) return change.Now is { CanBeAnOrnament: true } now ? OrnamentWeightPath + now.Name : null;
+                        return path;
+                    }
+                    var changes = new Dictionary<string, IReadOnlyDictionary<string, object>>(StringComparer.Ordinal);
+                    foreach (var (style, held) in _snapshot.Changes)
+                    {
+                        var kept = held.Where(c => Now(c.Key) is not null).ToDictionary(c => Now(c.Key)!, c => c.Value, StringComparer.Ordinal);
+                        if (kept.Count > 0) changes[style] = kept;
+                    }
+                    _snapshot = new Snapshot { Changes = changes };
+                    Save();
+                }
+            }
+            RaiseChanged(before);
+        }
+
+        /// <summary>The technique's settings with one value of a path changed. A figure's weight is put into its table, which the program ships empty.</summary>
+        private static object WithValue(object settings, string path, object value)
+        {
+            string rest = SplitTechniquePath(path).Remainder;
+            if (!IsFigureWeight(path)) return StyleValueTree.With(settings, rest, value);
+            var held = (ByLengthPitchTogetherWritingSettings)settings;
+            string name = rest[(rest.IndexOf(StyleValueTree.Separator) + 1)..];
+            Dictionary<string, double> With(IReadOnlyDictionary<string, double> weights) => new(weights, StringComparer.Ordinal) { [name] = (double)value };
+            return path.StartsWith(OrnamentWeightPath, StringComparison.Ordinal)
+                ? held with { EnteredOrnamentWeights = With(held.EnteredOrnamentWeights) }
+                : held with { EnteredVoiceToVoiceWeights = With(held.EnteredVoiceToVoiceWeights) };
+        }
+
         private sealed class Snapshot
         {
             public IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> Changes { get; init; }
@@ -175,7 +252,17 @@ namespace Zylafaun.Services.Styles
             string? owner = SettingsOwnerOf(styleName);
             if (owner is null) return Array.Empty<(string, object)>();
             var changes = ChangesInForce(InForce, owner);
-            return ShippedValues(owner).Select(v => (v.Path, changes.TryGetValue(v.Path, out var his) ? his : v.Value)).ToList();
+            // Of the user's own figures the piece names those it was composed with, not the whole list.
+            return ShippedValues(owner).Select(v => (v.Path, Value: changes.TryGetValue(v.Path, out var his) ? his : v.Value))
+                .Where(v => !IsFigureWeight(v.Path) || v.Value is > 0.0).ToList();
+        }
+
+        /// <summary>The user's own figures that style gives a weight above 0, as an ornament or taken up from voice to voice.</summary>
+        public IReadOnlyList<Generators.Counterpoint.Figures.EnteredFigure> FiguresUsedBy(string? styleName)
+        {
+            var named = ValuesInForce(styleName).Select(v => v.Path).Where(IsFigureWeight).Select(p => p[(p.LastIndexOf(StyleValueTree.Separator) + 1)..])
+                .ToHashSet(StringComparer.Ordinal);
+            return _figures.InForce.Where(f => named.Contains(f.Name)).ToList();
         }
 
         /// <summary>
@@ -361,7 +448,14 @@ namespace Zylafaun.Services.Styles
             };
         }
 
+        /// <summary>Every value of the style as shipped, and the weights of the user's own figures at 0.</summary>
         private IReadOnlyList<StyleValue> ShippedValues(string owner)
+        {
+            var shipped = ShippedByTheProgram(owner);
+            return _figures.InForce.Count == 0 || !ByLengthPitchTogetherWritingSettings.HasATableOf(owner) ? shipped : shipped.Concat(FigureWeights()).ToList();
+        }
+
+        private IReadOnlyList<StyleValue> ShippedByTheProgram(string owner)
         {
             lock (_gate)
             {
@@ -428,7 +522,11 @@ namespace Zylafaun.Services.Styles
             if (theirChanges.Count == 0) return NoChanges;
             var own = ShippedValues(owner).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
             var theirs = ShippedValues(from).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
+            // The user's own figures: each style has its own weights for them (C204 twenty-second amendment); the
+            // values for another number of voices are the same style's and follow it.
+            bool ofItsOwn = Entry(owner)!.ReadForVoices is null;
             return theirChanges
+                .Where(c => !(ofItsOwn && IsOfEnteredFigures(c.Key)))
                 .Where(c => own.TryGetValue(c.Key, out var mine) && theirs.TryGetValue(c.Key, out var their) && Equals(mine, their))
                 .ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
         }
@@ -553,9 +651,10 @@ namespace Zylafaun.Services.Styles
                 // Tried on the data itself, so that a value kept is a value that can be put in force.
                 if (IsTechniquePath(path))
                 {
-                    var (mode, rest) = SplitTechniquePath(path);
-                    StyleValueTree.With(ByLengthPitchTogetherWritingSettings.ShippedFor(
-                        mode == AllModes ? ByLengthPitchTogetherWritingSettings.FittedModes[0] : mode, owner), rest, read);
+                    string mode = SplitTechniquePath(path).Mode;
+                    if (IsFigureWeight(path) && read is < 0.0) return "A weight cannot be below 0.";
+                    WithValue(ByLengthPitchTogetherWritingSettings.ShippedFor(
+                        mode == AllModes ? ByLengthPitchTogetherWritingSettings.FittedModes[0] : mode, owner), path, read);
                 }
                 else
                 {
@@ -667,9 +766,9 @@ namespace Zylafaun.Services.Styles
                 foreach (var (path, value) in ChangesInForce(snapshot, key.Style).OrderBy(c => c.Key, StringComparer.Ordinal))
                 {
                     if (!IsTechniquePath(path)) continue;
-                    var (named, rest) = SplitTechniquePath(path);
+                    string named = SplitTechniquePath(path).Mode;
                     if (named != AllModes && named != key.Mode) continue;
-                    data = StyleValueTree.With(data, rest, value);
+                    data = WithValue(data, path, value);
                     any = true;
                 }
                 return any ? (ByLengthPitchTogetherWritingSettings)data : shipped;

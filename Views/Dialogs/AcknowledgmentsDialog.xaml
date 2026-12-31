@@ -231,16 +231,7 @@
                         </TextBlock>
 
                         <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
-                            <Run FontWeight="Bold">VST 3 plug-in interfaces</Run>
-                            — MIT Licence, Copyright 2026 Steinberg Media Technologies GmbH ·
-                            <Hyperlink NavigateUri="https://github.com/steinbergmedia/vst3_pluginterfaces"
-                                       RequestNavigate="Hyperlink_RequestNavigate">
-                                github.com/steinbergmedia/vst3_pluginterfaces
-                            </Hyperlink>
-                        </TextBlock>
-
-                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,4">
-                            <Run FontWeight="Bold">CLAP plug-in interfaces</Run>
+                            <Run FontWeight="Bold">CLAP plug-in interface</Run>
                             — MIT Licence, Copyright 2021 Alexandre Bique ·
                             <Hyperlink NavigateUri="https://github.com/free-audio/clap"
                                        RequestNavigate="Hyperlink_RequestNavigate">

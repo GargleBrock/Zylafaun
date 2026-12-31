@@ -55,7 +55,10 @@ namespace Zylafaun.Services.Playback
                 TraceLogger.LogInspectorEvent(
                     "MidiOut", "MIDI Out is on but no output device is open — pick one in Settings > Audio/MIDI");
             if (pluginOn && PluginInstrumentOutput.Instance.SoundThrough(soundfont))
+            {
                 sinks.Add(PluginInstrumentOutput.Instance);
+                SynfulOrchestraPlayback.GiveForSingleNotes(composition);
+            }
             return sinks;
         }
 

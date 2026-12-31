@@ -148,8 +148,10 @@ The plugin plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to
 mod wheel and Expression of its channel. The rows from **MIDI number** to **Mod
 wheel position** above hold for it as they do for a MIDI out port.
 
-The plugin sounds as it starts. Its own window cannot be opened from Zylafaun yet,
-and the staves numbered 17 to 48 are not sent to it. A large plugin takes some
+SynfulOrchestra plays each staff with the instrument the staff has, and the rows from
+**MIDI number** to **Mod wheel position** do not act on it (see
+[Install SynfulOrchestra](install-synfulorchestra.md)). Any other plugin sounds as it
+starts. A plugin's own window cannot be opened from Zylafaun yet, and the staves numbered 17 to 48 are not sent to it. A large plugin takes some
 seconds to load the first time a composition plays through it.
 
 ## Playback outputs

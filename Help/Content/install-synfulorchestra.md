@@ -2,7 +2,7 @@
 
 Opened from **Tools ▸ SynfulOrchestra ▸ Install SynfulOrchestra**.
 
-SynfulOrchestra is an orchestra plug-in that Synful gives away free on its own website, synful.com. Zylafaun does not contain it, and cannot play it yet.
+SynfulOrchestra is an orchestra plug-in that Synful gives away free on its own website, synful.com. Zylafaun does not contain it. Once it is installed, your compositions can play through it.
 
 ## To install it
 
@@ -15,6 +15,28 @@ SynfulOrchestra is an orchestra plug-in that Synful gives away free on its own w
 **4.** If Windows asks whether the setup may make changes to your computer, press **Yes**.
 
 **5.** Go through Synful's setup to its end, with VST3 among the plug-ins it installs. This window then reads **Installed**.
+
+## To play a composition with it
+
+**1.** Open the composition.
+
+**2.** Open **Settings ▸ Audio/MIDI**, then the bar **MIDI**.
+
+**3.** In the list **Plugin instrument**, choose **SynfulOrchestra**. You do this once.
+
+**4.** Below it, beside **Playback outputs**, turn **Plugin** on, and **Soundfont** and **MIDI Out** off.
+
+**5.** Press **OK**, then **Play**.
+
+The three buttons are saved with the composition.
+
+## Which instrument plays a staff
+
+The staff's own, when SynfulOrchestra has it: violin, viola, cello, double bass, flute, oboe, English horn, clarinet, bassoon, French horn, trumpet and trombone. String Ensemble is a section of strings, and Pizzicato Strings and Tremolo Strings are strings played so.
+
+A staff with any other instrument, a voice or an organ for example, is played by the solo string that has its lowest note: violin, viola, cello or double bass. A percussion staff is silent.
+
+The Inspector log says which instrument plays each staff.
 
 ## If your browser saved the file in another folder
 

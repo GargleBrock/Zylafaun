@@ -6363,6 +6363,11 @@ namespace Zylafaun.Views
             if (_takeActive && !_takeMusicOn)
                 sinks.Clear();
 
+            // SynfulOrchestra knows its notes one second ahead: it plays from a clock of its own,
+            // that much before everything else (D612). A take is played along with, so there it
+            // stays among the others, without the look ahead.
+            var synful = _takeActive ? null : Services.Playback.SynfulOrchestraPlayback.Take(sinks, events, _composition);
+
             // A note the voice's own instrument does not have goes to one that does (D281
             // twelfth amendment). MIDI out and the plugin have instruments with a range (D611).
             var instrumentSettings = Services.Midi.MidiInstrumentSettings.Load();
@@ -6392,13 +6397,14 @@ namespace Zylafaun.Views
                 _composition?.VelocityCeiling ?? Services.Playback.AftertouchLevels.DefaultVelocityCeiling);
             if (_takeActive && _takeClickOn)
                 AttachRecordingClick(_noteScheduler);
-            if (sinks.Any(sink => sink is Services.Playback.IExternalNoteSink))
+            if (synful != null || sinks.Any(sink => sink is Services.Playback.IExternalNoteSink))
             {
                 // Each voice's mod wheel lane, then the wheels that stand at the position of
                 // their MIDI number (D281 fourteenth and sixteenth amendments).
                 var wheels = !IsWorkspaceTimelineActive && _composition != null
                     ? Services.Midi.ModWheelCurveSampler.LanesForPlayback(_composition, end)
                     : new System.Collections.Generic.List<Services.Playback.PlaybackNoteScheduler.ModWheelLane>();
+                synful?.Join(_noteScheduler, wheels);
                 wheels.AddRange(Services.Playback.PlaybackNoteScheduler.ModWheelsAtRest(events, instrumentSettings));
                 _noteScheduler.SetModWheelLanes(wheels);
             }

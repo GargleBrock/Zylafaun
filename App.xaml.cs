@@ -224,6 +224,11 @@ namespace Zylafaun
             // every piece is written with the values in force. A test copy reads the
             // file and never writes it (D417). A file that cannot be read is left as
             // it is; the Style Library window says so.
+            // The user's own figures before them: the styles hold their weights by name.
+            Services.Styles.EnteredFigureLibrary.Current.LoadFrom(
+                Services.Styles.EnteredFigureLibrary.DefaultFilePath, mayWrite: !IsTestCopy);
+            if (Services.Styles.EnteredFigureLibrary.Current.FileNotRead is { } figuresNotRead)
+                StartupLogger.Log("Entered figures: the file could not be read and is left as it is: " + figuresNotRead);
             Services.Styles.StyleLibrary.Current.LoadFrom(
                 Services.Styles.StyleLibrary.DefaultFilePath, mayWrite: !IsTestCopy);
             StartupLogger.Log(

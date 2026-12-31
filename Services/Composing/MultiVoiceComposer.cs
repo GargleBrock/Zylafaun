@@ -2954,7 +2954,9 @@ namespace Zylafaun.Services.Composing
                 List<Generators.Counterpoint.Figures.SoundingPart> SoundingParts()
                     => Generators.Counterpoint.Figures.SoundingTime.AtHalf(halvedSections).Concat(FullStopParts(halvedSections)).OrderBy(p => p.Start).ToList();
                 var chromaticShares = ByLengthPitchTogetherWriting.ChromaticShares is { Any: true } chromatic ? chromatic : null;
-                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (withQuavers || halvedSections.Count > 0 || chromaticShares is not null)
+                // Ruling C204 twenty-second amendment (2026-12-30): the user's own figures, where the style gives one a weight.
+                var enteredShares = ByLengthPitchTogetherWriting.EnteredFigureShares;
+                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (withQuavers || halvedSections.Count > 0 || chromaticShares is not null || enteredShares is not null)
                     && continueAfterChange is null)
                 {
                     long whole = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
@@ -2980,6 +2982,26 @@ namespace Zylafaun.Services.Composing
                         }
                     }
 
+                    // Ruling C204 twenty-second amendment: then the user's own figures taken up from voice to voice. They stand in the sections
+                    // with quavers; in a style that asks for none, in every section at its own pace.
+                    double SoundingCrotchets() => Generators.Counterpoint.Figures.SoundingTime.Mapped(composedLines.SelectMany(l => l).Max(e => e.StartChronons + e.LengthChronons), SoundingParts()) / (whole / 4.0);
+                    var enteredFigures = new List<Generators.Counterpoint.Figures.WrittenRun>();
+                    var enteredStretches = enteredShares is null ? new() : ByLengthPitchTogetherWriting.SectionPaceShares.WithQuavers > 0
+                        ? Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(quickHalved, quickSections, whole, halvedSections.Concat(fullStops.Select(f => (f.Chord, f.Next))).ToList())
+                        : Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(halvedSections, pieceSections, whole, halvedSections.Concat(fullStops.Select(f => (f.Chord, f.Next))).ToList());
+                    if (enteredShares is { AnyTakenUp: true } && ByLengthPitchTogetherWriting.ImitationOfEnteredFigures(enteredShares) is { } imitationShares)
+                    {
+                        (var withEntered, enteredFigures) = Generators.Counterpoint.Figures.QuickFigureWriting.Write(composedLines, alsoSounding, modePitches,
+                            imitationShares, unchecked(baseSeed + 0x0E47), enteredStretches, SoundingCrotchets());
+                        if (enteredFigures.Count > 0)
+                        {
+                            composedLines = withEntered;
+                            success = success with { Voices = success.Voices.Select((v, i) => v with { Events = withEntered[i] }).ToList() };
+                        }
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"Entered figures taken up from voice to voice: {enteredFigures.Select(s => s.Passing).Distinct().Count()} time(s), {enteredFigures.Count} statement(s).");
+                    }
+
                     // Ruling C204 twentieth amendment (2026-12-29): then the points of imitation on a quick figure (Gesualdo's;
                     // none in every other style). The runs and the smaller groups leave their statements alone.
                     var quickFigures = new List<Generators.Counterpoint.Figures.WrittenRun>();
@@ -2988,8 +3010,7 @@ namespace Zylafaun.Services.Composing
                         (var withFigures, quickFigures) = Generators.Counterpoint.Figures.QuickFigureWriting.Write(composedLines, alsoSounding, modePitches,
                             figureShares, baseSeed, Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(quickHalved, quickSections, whole,
                                 halvedSections.Concat(fullStops.Select(f => (f.Chord, f.Next))).ToList()),
-                            Generators.Counterpoint.Figures.SoundingTime.Mapped(composedLines.SelectMany(l => l).Max(e => e.StartChronons + e.LengthChronons), SoundingParts())
-                                / (whole / 4.0));
+                            SoundingCrotchets(), enteredFigures);
                         if (quickFigures.Count > 0)
                         {
                             composedLines = withFigures;
@@ -2999,6 +3020,7 @@ namespace Zylafaun.Services.Composing
                         }
                     }
                     ProbeQuickFigures?.Invoke(quickFigures);
+                    quickFigures.AddRange(enteredFigures.Select(s => s with { Passing = -1 - s.Passing }));   // from here on alike: they stay as they are
 
                     // Ruling C204 ninth amendment (2026-12-25): then the chromatic successions of
                     // triads (Gesualdo's; none in every other style). The notes altered are left alone by
@@ -3016,6 +3038,23 @@ namespace Zylafaun.Services.Composing
                         }
                         ProbeChromaticTriads?.Invoke(triads);
                     }
+
+                    // Ruling C204 twenty-second amendment: then the user's own figures as ornaments, each in one voice.
+                    if (enteredShares is { AnyOrnament: true })
+                    {
+                        var (withOrnaments, ornaments) = Generators.Counterpoint.Figures.QuaverRunWriting.WriteOrnaments(composedLines, alsoSounding, modePitches,
+                            enteredShares.Ornaments, enteredShares.OrnamentsPer100Crotchets, baseSeed, enteredStretches, SoundingCrotchets(), quickFigures);
+                        if (ornaments.Count > 0)
+                        {
+                            composedLines = withOrnaments;
+                            success = success with { Voices = success.Voices.Select((v, i) => v with { Events = withOrnaments[i] }).ToList() };
+                            quickFigures.AddRange(ornaments.Select(o => o with { Passing = -100000 - o.Passing }));
+                        }
+                        TraceLogger.LogInspectorEvent("CounterpointAgents", ornaments.Count == 0 ? "Entered figures as ornaments: none found a place."
+                            : $"Entered figures as ornaments: {ornaments.Count} written: {string.Join(", ", ornaments.GroupBy(o => o.Shape.Name).Select(g => $"{g.Key} {g.Count()}"))}.");
+                        ProbeOrnaments?.Invoke(ornaments);
+                    }
+                    ProbeEnteredFigures?.Invoke(enteredFigures);
 
                     // Ruling C204 fourth amendment (2026-12-25): then the runs of three and more quick
                     // notes, in the style's own shapes and answered by other voices (Gesualdo's; none
@@ -4024,6 +4063,8 @@ namespace Zylafaun.Services.Composing
         /// sung at half the note values, the seed. A probe keeps it to write the quavers again.</summary>
         [ThreadStatic] internal static Action<IReadOnlyList<IReadOnlyList<VoiceEvent>>, IReadOnlyList<IReadOnlyList<VoiceEvent>>, IReadOnlyCollection<int>,
             IReadOnlyList<(long Start, long End)>, IReadOnlyList<(long Start, long End)>, long>? ProbeBeforeQuavers;
+        /// <summary>Ruling C204 twenty-second amendment: the user's own figures as written, taken up from voice to voice and as ornaments, for a test.</summary>
+        [ThreadStatic] internal static Action<IReadOnlyList<Generators.Counterpoint.Figures.WrittenRun>>? ProbeEnteredFigures, ProbeOrnaments;
         /// <summary>Ruling C204 third amendment: how many sections of the piece are sung at half the note values, for a probe.</summary>
         [ThreadStatic] internal static Action<int>? ProbeHalvedSections;
         /// <summary>Ruling C204 fifteenth amendment: the pace of every section of the piece, for a probe.</summary>

@@ -30,16 +30,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 public static class QuickFigureWriting
 {
     /// <summary>The voices with the points written, and every statement: its voice, the place of its first note and of its last,
-    /// its rhythm and moves, and which point it belongs to. <paramref name="soundingCrotchets"/>: the length of the piece as it will sound.</summary>
+    /// its rhythm and moves, and which point it belongs to. <paramref name="soundingCrotchets"/>: the length of the piece as it will sound.
+    /// <paramref name="before"/>: the statements of figures written into these voices already, which stay.</summary>
     public static (List<IReadOnlyList<VoiceEvent>> Voices, List<WrittenRun> Statements) Write(
         IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
         IReadOnlyCollection<int> modePitchClasses, QuickFigureShares shares, long seed, IReadOnlyList<QuickStretch> stretches,
-        double soundingCrotchets)
+        double soundingCrotchets, IReadOnlyList<WrittenRun>? before = null)
     {
         var statements = new List<WrittenRun>();
         stretches = QuaverRunWriting.Joined(stretches);
         if (!shares.Any || modePitchClasses.Count == 0 || stretches.Count == 0 || voices.Count(v => v.Count > 0) < 2) return (voices.ToList(), statements);
         var writer = new Writer(voices, alsoSounding, modePitchClasses, shares, seed);
+        foreach (var s in before ?? Array.Empty<WrittenRun>()) writer.Keep(s, 2 * stretches.FirstOrDefault(t => s.Start < t.End).Quaver);
         // The number of points: the whole ones, and one more at the share that is left.
         double wanted = shares.PointsPer100Crotchets * soundingCrotchets / 100;
         int points = (int)wanted + (writer.Draw() < wanted - (int)wanted ? 1 : 0);
@@ -113,6 +115,9 @@ public static class QuickFigureWriting
             // The notes of the piece count too: two pieces of one seed, in two modes, have figures of their own.
             foreach (var line in voices) foreach (var e in line) _state = unchecked((_state ^ (ulong)(e.StartChronons + e.Pitch)) * 0x100000001B3UL);
         }
+
+        /// <summary>A statement written before stays as it is, with the first crotchet of the note it leads to.</summary>
+        public void Keep(WrittenRun statement, long crotchet) => _stated.Add((statement.Voice, statement.Start, statement.End + crotchet));
 
         public double Draw()
         {

@@ -226,6 +226,41 @@ public class DroneAndOrganumTests
         Assert.Contains("Early organum, Dorian, 1", result.Assembled.Composition.Title);
     }
 
+    /// <summary>His "it should join the chant in unison at each breath and wherever a perfect fourth is not
+    /// available" (2026-12-30), in the pieces the window makes. Sung by men, so the chant stands in the
+    /// treatise's own register, where B and the lower E have no perfect fourth below them.</summary>
+    [Fact]
+    public void TheFourthBelow_JoinsTheChantAtEveryBreath_AndWhereThereIsNoPerfectFourth()
+    {
+        if (NoChants) return;
+        for (int mode = 1; mode <= 8; mode++)
+        {
+            var result = DroneAndOrganumComposer.Compose(Organum(ChoirAlternation.Throughout, false, Interval.FourthBelow) with { ModeNumber = mode });
+            Assert.True(result.Success, result.Message);
+            var added = result.Piece!.Voices.Single().Events.ToDictionary(n => n.StartChronons, n => n.Pitch);
+            int fourths = 0, breaths = 0;
+            foreach (var part in EarlyOrganumWriter.Parts(ChantOf(result)))
+            {
+                // A part mostly on B or E takes no organum: the whole of it is the chant alone.
+                if (!added.ContainsKey(part[0].StartChronons))
+                {
+                    Assert.DoesNotContain(part, n => added.ContainsKey(n.StartChronons));
+                    continue;
+                }
+                breaths++;
+                Assert.Equal(part[^1].Pitch, added[part[^1].StartChronons]);
+                foreach (var note in part)
+                {
+                    int below = note.Pitch - added[note.StartChronons];
+                    Assert.Contains(below, new[] { 0, 5 });
+                    if (note.Pitch is 52 or 59) Assert.Equal(0, below);
+                    if (below == 5) fourths++;
+                }
+            }
+            Assert.True(breaths > 1 && fourths > 0, $"Mode {mode}: {breaths} breaths, {fourths} fourths.");
+        }
+    }
+
     [Fact]
     public void TheSameSeed_IsTheSameChant_WhateverTheVoices()
     {
@@ -263,6 +298,102 @@ public class DroneAndOrganumTests
             Assert.Equal(sung.Contains(note.StartChronons),
                 drone.Any(d => d.StartChronons <= note.StartChronons && d.StartChronons + d.LengthChronons > note.StartChronons));
         if (sounding == DroneSounding.Reiterated) Assert.Equal(sung.Count, drone.Count);
+    }
+
+    // ── who sings (ruling C219) ─────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(62, SungBy.Men, -12)] // D4, where the generator makes Dorian
+    [InlineData(53, SungBy.Men, 0)]   // F3, where it makes Lydian
+    [InlineData(67, SungBy.Men, -12)]
+    [InlineData(69, SungBy.Men, -12)] // A4 to A3
+    [InlineData(60, SungBy.Men, 0)]   // C4 stays
+    [InlineData(61, SungBy.Men, 0)]
+    [InlineData(38, SungBy.Men, 12)]
+    [InlineData(62, SungBy.WomenAndBoys, 0)]
+    [InlineData(53, SungBy.WomenAndBoys, 12)]
+    [InlineData(86, SungBy.WomenAndBoys, -24)]
+    public void TheChant_IsMovedByWholeOctavesToItsSingers(int final, SungBy sungBy, int shift) =>
+        Assert.Equal(shift, ChantRegister.Shift(final, sungBy));
+
+    [Theory]
+    [InlineData(Interval.FifthBelow)]
+    [InlineData(Interval.FourthBelow)] // its rule reads the treatise's own register
+    public void WomenAndBoys_SingTheMensPieceAnOctaveHigher(Interval interval)
+    {
+        if (NoChants) return;
+        for (int mode = 1; mode <= 8; mode++)
+        {
+            var men = Organum(ChoirAlternation.Throughout, false, interval) with { ModeNumber = mode };
+            var low = DroneAndOrganumComposer.Compose(men);
+            var high = DroneAndOrganumComposer.Compose(men with { Settings = men.Settings with { SungBy = SungBy.WomenAndBoys } });
+            Assert.True(low.Success && high.Success, low.Message + high.Message);
+            Assert.InRange(low.CantusFirmusUsed!.FinalisMidi!.Value, 50, 55);
+            Assert.Equal(low.CantusFirmusUsed.FinalisMidi, ChantOf(low)[^1].Pitch);
+            Assert.Equal(ChantOf(low).Select(n => (n.StartChronons, n.LengthChronons, n.Pitch + 12)),
+                ChantOf(high).Select(n => (n.StartChronons, n.LengthChronons, n.Pitch)));
+            Assert.Equal(low.Piece!.Voices[0].Events.Select(n => (n.StartChronons, n.Pitch + 12)),
+                high.Piece!.Voices[0].Events.Select(n => (n.StartChronons, n.Pitch)));
+            Assert.Equal(CompositionCadences.Read(low.Assembled!.Composition).Count, CompositionCadences.Read(high.Assembled!.Composition).Count);
+        }
+    }
+
+    [Fact]
+    public void TheDrone_StandsOnTheChantsFinal()
+    {
+        if (NoChants) return;
+        foreach (int mode in new[] { 2, 5 })
+            foreach (var sungBy in Enum.GetValues<SungBy>())
+            {
+                var result = DroneAndOrganumComposer.Compose(new DroneAndOrganumRequest(StyleSettingsPresets.Drone, 1,
+                    new DroneAndOrganumSettings(SungBy: sungBy), ModeNumber: mode));
+                Assert.True(result.Success, result.Message);
+                Assert.All(result.Piece!.Voices.Single().Events, n => Assert.Equal(ChantOf(result)[^1].Pitch, n.Pitch));
+                // It is no voice that comes to meet the chant.
+                var cadences = CompositionCadences.Read(result.Assembled!.Composition);
+                Assert.NotEmpty(cadences);
+                Assert.All(cadences, s => Assert.Equal(NoteCadenceKind.Clausula, s.Cadence.Kind));
+            }
+    }
+
+    /// <summary>His "Allow that with a warning box" (2026-12-30): below E2 the piece is composed, and warned of.</summary>
+    [Fact]
+    public void AVeryLowVoice_IsComposedAndWarnedOf()
+    {
+        if (NoChants) return;
+        string? Warned(int mode, SungBy sungBy, params Interval[] voices)
+        {
+            var request = Organum(ChoirAlternation.Throughout, false, voices) with { ModeNumber = mode };
+            var result = DroneAndOrganumComposer.Compose(request with { Settings = request.Settings with { SungBy = sungBy } });
+            Assert.True(result.Success, result.Message);
+            string? warning = DroneAndOrganumComposer.Warning(result);
+            Assert.Equal(result.Piece!.Voices.SelectMany(v => v.Events).Min(n => n.Pitch) < 40, warning is not null);
+            return warning;
+        }
+        Assert.Null(Warned(1, SungBy.Men, Interval.FifthBelow));
+        Assert.Contains("goes down to C2. Most basses sing no lower than E2.", Warned(1, SungBy.Men, Interval.OctaveBelow));
+        Assert.Contains("goes down to D2.", Warned(2, SungBy.Men, Interval.FifthBelow));
+        Assert.Null(Warned(2, SungBy.WomenAndBoys, Interval.OctaveBelow));
+        Assert.Null(DroneAndOrganumComposer.Warning(DroneAndOrganumComposer.Compose(Organum(ChoirAlternation.Throughout, false, Interval.MinorThirdAbove))));
+    }
+
+    /// <summary>A saved melody goes to the same octave; the melody itself is not changed.</summary>
+    [Fact]
+    public void ASavedMelody_IsMovedToo_AndStaysAsItIsInTheStore()
+    {
+        var line = new[] { 69, 71, 72, 71, 69 }.Select((p, i) => new VoiceEvent(i * 2 * Crotchet, 2 * Crotchet, p)).ToList();
+        var melody = CounterpointAgentApplication.MelodyAssetOf(line, (ulong)(10 * Crotchet),
+            new PolyphonyModeSignature(6, 0, PolyphonyMode.Aeolian, ModeAmbitus.Authentic), "A drawn melody");
+        var result = DroneAndOrganumComposer.Compose(Organum(ChoirAlternation.Throughout, false, Interval.FifthBelow) with { Chant = melody });
+        Assert.True(result.Success, result.Message);
+        Assert.Equal(new[] { 57, 59, 60, 59, 57 }, ChantOf(result).Select(n => n.Pitch));
+        Assert.Equal(line.Select(n => n.Pitch), MultiVoiceComposer.ReadCfEvents(melody).Select(n => n.Pitch));
+
+        // An agent that does not say who sings leaves the chant where it is.
+        var agent = DroneAndOrganumComposer.AgentFor(Organum(ChoirAlternation.Throughout, false, Interval.FifthBelow)) with { DroneAndOrganum = null };
+        var deployed = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(agent, 1, GivenMelody: melody));
+        Assert.True(deployed.Success, deployed.Message);
+        Assert.Equal(line.Select(n => n.Pitch), ChantOf(deployed).Select(n => n.Pitch));
     }
 
     [Theory]
@@ -356,6 +487,12 @@ public class DroneAndOrganumTests
             Assert.Equal(new[] { Interval.FifthBelow }, asked.Settings.Intervals);
             Assert.True(second.IsEnabled);
             Assert.False(third.IsEnabled || fourth.IsEnabled || sounding.IsEnabled);
+            Assert.Equal(SungBy.Men, asked.Settings.SungBy);
+            var sungBy = Part<DropList>("SungByList");
+            Assert.Equal(new[] { "Men", "Women and boys" }, sungBy.Items.Cast<string>());
+            Pick(sungBy, "Women and boys");
+            Assert.Equal(SungBy.WomenAndBoys, window.Gather().Settings.SungBy);
+            Pick(sungBy, "Men");
             Assert.Equal(new[] { "Throughout", "Every other phrase", "Verses only" }, Part<DropList>("AlternationList").Items.Cast<string>());
             Assert.Equal(new[] { "Dorian", "Hypodorian", "Phrygian", "Hypophrygian", "Lydian", "Hypolydian", "Mixolydian", "Hypomixolydian" },
                 Part<DropList>("ModeList").Items.Cast<string>());

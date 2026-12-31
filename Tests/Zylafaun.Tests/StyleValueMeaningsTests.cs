@@ -26,7 +26,10 @@ namespace Zylafaun.Tests
         /// <summary>Every value of every style the library holds, by path.</summary>
         private static IEnumerable<string> EveryValuePath()
         {
-            var library = new StyleLibrary();
+            // With a figure of the user's own in the list, so that its weights are among the values.
+            var figures = new EnteredFigureLibrary();
+            Assert.Null(figures.Save(new("Turn", new[] { 1, 1, 1, 1 }, new[] { 1, -1, -1, 1 })));
+            var library = new StyleLibrary(figures);
             return library.Index.SelectMany(e => library.ValuesOf(e.Name)).Select(v => v.Path).Distinct(StringComparer.Ordinal);
         }
 
@@ -96,6 +99,7 @@ namespace Zylafaun.Tests
             {
                 "StyleLibraryWindow", StyleValueMeanings.CategoryBarKey, StyleValueMeanings.SectionBarKey, StyleValueMeanings.ValueBoxKey, StyleValueMeanings.RestoreBarKey,
                 StyleValueMeanings.TopBarKey(StyleValueSections.SlowAndQuickSections), StyleValueMeanings.TopBarKey(StyleValueSections.ChromaticWriting),
+                StyleValueMeanings.TopBarKey(StyleValueSections.EnteredFigures),
             })
             {
                 Assert.NotNull(page.Under(key));

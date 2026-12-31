@@ -10,7 +10,7 @@ namespace Zylafaun.Views.Dialogs;
 /// <summary>
 /// The house notification (ruling D22, 2026-07-25) — distinct from the bordered
 /// message box (<see cref="MessageBoxLite"/>). A small borderless window holding
-/// only the message text and a "Don't show this message again" checkbox: no title
+/// only the message text and a "Do not show again" checkbox: no title
 /// bar, no buttons. It closes when the user clicks anywhere on the screen — a
 /// click inside it (except on the checkbox) closes it directly, and a click
 /// anywhere else deactivates the window, which also closes it. No keystroke

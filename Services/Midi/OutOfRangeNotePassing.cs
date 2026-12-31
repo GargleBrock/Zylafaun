@@ -39,10 +39,13 @@ namespace Zylafaun.Services.Midi
         /// </summary>
         public static OutOfRangeNotePassing? For(IReadOnlyCollection<Playback.IPlaybackNoteSink> sinks)
         {
-            if (!sinks.Any(sink => sink is Playback.IExternalNoteSink)) return null;
+            // The ranges kept for the MIDI numbers are not SynfulOrchestra's, which is given an
+            // instrument that fits each staff (D612).
+            bool synful = Playback.PluginInstrumentOutput.Instance.IsSynfulOrchestra;
+            bool plugin = !synful && sinks.Contains(Playback.PluginInstrumentOutput.Instance);
+            if (!sinks.Any(sink => sink is Playback.IExternalNoteSink && !(synful && sink is Playback.PluginInstrumentOutput))) return null;
 
             bool midiOut = sinks.Contains(MidiOutputService.Instance);
-            bool plugin = sinks.Contains(Playback.PluginInstrumentOutput.Instance);
             return new(MidiNoteRanges.Load(),
                 channel => (midiOut && MidiChannelRouting.DestinationOf(channel) is { } to
                                 && MidiOutputService.Instance.IsPortOpen(to.PortIndex))

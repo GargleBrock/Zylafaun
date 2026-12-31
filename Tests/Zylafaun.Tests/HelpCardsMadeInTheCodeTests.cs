@@ -65,6 +65,7 @@ namespace Zylafaun.Tests
             Add("Composition Initialization, fixed lanes", title);
 
             Add("Experimental settings", new ExperimentalSettingsEditorControl());
+            Add("Figure window", new FigureWindow());
             Add("Profile settings", new ProfileSettingsEditorControl());
             Add("Order list", new PriorityOrderList());
             Add("Add bars, a section", new AddBarsDialog(5, "Exposition"));

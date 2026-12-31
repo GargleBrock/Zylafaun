@@ -228,6 +228,11 @@ namespace Zylafaun.Services.Composing
                 return new DeploymentResult(false, $"The melody '{cf.ResourceNameId}' holds no notes.");
             (cf, melodyPhrases) = ReadDrawnMelody(cf, melodyPhrases);
 
+            // Ruling C219 (2026-12-30): in early organum and the drone the chant stands in the octave of
+            // those who sing it. A span in a score is not moved: its melody stands in the score.
+            if (agent.SungByInForce is { } singers && request.Span is not { Duration: > 0 } && cf.FinalisMidi is { } final)
+                cf = CantusFirmusAsWritten.Transposed(cf, ChantRegister.Shift(final, singers));
+
             // Ruling C156 ninth amendment (2026-11-27), his "yes, lengthen it and stage the
             // suspension if that's consistent with practice": where the chant sounds as the
             // cantus firmus and the piece takes the melody's own length (the test shape; a

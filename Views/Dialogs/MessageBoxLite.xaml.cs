@@ -180,7 +180,7 @@ public partial class MessageBoxLite : DialogLiteWindow
     private int _choiceIndex = -1;
 
     /// <summary>
-    /// When non-null, the dialog shows a "Don't show this message again" checkbox;
+    /// When non-null, the dialog shows a "Do not show again" checkbox;
     /// checking it and closing records the key (with <see cref="Caption"/>) so this
     /// notice is suppressed on future runs. See <see cref="InfoDialogSuppression"/>.
     /// </summary>
@@ -253,7 +253,7 @@ public partial class MessageBoxLite : DialogLiteWindow
     /// Displays a modal OK-only message box using the DialogLite chrome.
     /// </summary>
     /// <param name="suppressionKey">
-    /// When non-null, a "Don't show this message again" checkbox is shown. If the
+    /// When non-null, a "Do not show again" checkbox is shown. If the
     /// user has previously suppressed this key, the dialog is skipped entirely and
     /// <c>true</c> is returned without displaying anything.
     /// </param>
@@ -520,7 +520,7 @@ public partial class MessageBoxLite : DialogLiteWindow
             };
             box.ChoiceButtonsPanel.Children.Add(choiceButton);
         }
-        // The checkbox, as the dialog's own "Don't show this message again" box looks.
+        // The checkbox, as the dialog's own "Do not show again" box looks.
         check = new System.Windows.Controls.CheckBox
         {
             Content = checkText,

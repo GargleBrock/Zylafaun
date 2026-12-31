@@ -128,17 +128,16 @@ with the library it binds; the package carries no licence file and its nuspec po
 repository's LICENSE, which was read that day: MIT. The MIT licence asks only that its notice
 travel with copies, which the shipped text does.
 
-## The VST 3 and CLAP plug-in interfaces
+## CLAP — the plug-in interface
 
-The definitions by which Zylafaun loads plug-ins, compiled into `lib/ClapHost/ZyClapHost.dll`;
+The definitions by which Zylafaun loads CLAP plug-ins, compiled into `lib/ClapHost/ZyClapHost.dll`;
 their sources stand in `native/ClapHost/third_party`. No plug-in is part of Zylafaun.
 
-- **VST 3:** Copyright (c) 2026 Steinberg Media Technologies GmbH ·
-  https://github.com/steinbergmedia/vst3_pluginterfaces, release 3.8.1
-- **CLAP:** Copyright (c) 2021 Alexandre BIQUE · https://github.com/free-audio/clap, release 1.2.10
-- **Licence of both:** MIT; texts in `lib/ClapHost`, copied beside the binaries
+- **Copyright:** Copyright (c) 2021 Alexandre BIQUE
+- **Source:** https://github.com/free-audio/clap, release 1.2.10
+- **Licence:** MIT — text in `lib/ClapHost/LICENSE-CLAP.txt`, copied beside the binaries
 
-The CLAP entry had been missing since August 2026 and was added on 2026-12-30.
+This entry had been missing since August 2026 and was added on 2026-12-30.
 
 ---
 

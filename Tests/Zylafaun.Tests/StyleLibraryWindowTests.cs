@@ -56,7 +56,7 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.Equal(StyleLibrary.Palestrina, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
                 Assert.Equal("Palestrina · Roman school", window.StyleNameText.Text);
-                Assert.StartsWith("Diatonic Modality · Polyphony · 1744 values, all as shipped", window.StyleKeyText.Text);
+                Assert.StartsWith("Diatonic Modality · Polyphony · 1746 values, all as shipped", window.StyleKeyText.Text);
             });
         }
 
@@ -339,7 +339,8 @@ namespace Zylafaun.Tests
             {
                 window.ShowStyle(StyleLibrary.Palestrina);
                 Pump();
-                Assert.Equal(StyleLibraryWindow.OwnValuesCategory, window.CategoryLane);
+                // The bar of the user's own figures stands first in every style (C204 twenty-second amendment).
+                Assert.Equal(StyleValueSections.EnteredFigures, window.CategoryLane);
 
                 // An opened category's bar is brought to the top of the list, where the
                 // list below it is long enough: its sections are opened for that.
@@ -364,7 +365,7 @@ namespace Zylafaun.Tests
 
                 window.ParametersScroll.ScrollToVerticalOffset(0);
                 Pump();
-                Assert.Equal(StyleLibraryWindow.OwnValuesCategory, window.CategoryLane);
+                Assert.Equal(StyleValueSections.EnteredFigures, window.CategoryLane);
             });
         }
 
@@ -375,8 +376,11 @@ namespace Zylafaun.Tests
         [Fact]
         public void EveryValueOfALargeCategory_StandsInANamedSection_AndEverySectionNamesValuesThatExist()
         {
-            // The styles for five and six voices hold the ranges by place, which Palestrina does not.
-            var library = new StyleLibrary();
+            // The styles for five and six voices hold the ranges by place, which Palestrina does not. The weights
+            // of the user's own figures are there once there is a figure.
+            var figures = new EnteredFigureLibrary();
+            Assert.Null(figures.Save(new("Turn", new[] { 1, 1, 1, 1 }, new[] { 1, -1, -1, 1 })));
+            var library = new StyleLibrary(figures);
             var values = new[] { StyleLibrary.Palestrina, StyleLibrary.PalestrinaFiveVoices, StyleLibrary.PalestrinaSixVoices }
                 .SelectMany(library.ValuesOf).ToList();
             foreach (string category in StyleValueSections.Categories)
@@ -507,7 +511,7 @@ namespace Zylafaun.Tests
                 window.ShowStyle(StyleLibrary.Lassus);
                 Pump();
                 Assert.DoesNotContain(window.ParametersPanel.Children.OfType<ToggleButton>(), b => both.Contains((string)b.Tag));
-                Assert.Equal(StyleLibraryWindow.OwnValuesCategory, window.CategoryLane);
+                Assert.Equal(StyleValueSections.EnteredFigures, window.CategoryLane);
                 window.OpenGroup(StyleLibrary.TechniquePrefix);
                 Pump();
                 Assert.Contains(StyleValueSections.SlowAndQuickSections, window.SectionsShown(StyleLibrary.TechniquePrefix));

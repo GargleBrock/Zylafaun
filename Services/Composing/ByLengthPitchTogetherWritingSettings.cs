@@ -584,6 +584,21 @@ namespace Zylafaun.Services.Composing
         /// (<c>QuickFigures.Intervals</c>).</summary>
         public IReadOnlyDictionary<string, double> QuickFigureEntryIntervalWeights { get; init; } = QuickFigures.Table(QuickFigures.Intervals, 0, 0, 0, 0);
 
+        /// <summary>Ruling C204 twenty-second amendment (2026-12-30). How many of the user's own figures are written as ornaments, each in one voice, in 100
+        /// crotchets of the piece as it sounds (<c>QuaverRunWriting.WriteOrnaments</c>). None while every weight in <see cref="EnteredOrnamentWeights"/> is 0. 0 but in Gesualdo's style (twenty-fifth amendment, his word).</summary>
+        public double EnteredOrnamentsPerHundredCrotchets { get; init; }
+
+        /// <summary>Ruling C204 twenty-second amendment. How many points of imitation take one of the user's own figures, in 100 crotchets of the piece as
+        /// it sounds (<c>QuickFigureWriting</c>). None while every weight in <see cref="EnteredVoiceToVoiceWeights"/> is 0. 0 but in Gesualdo's style.</summary>
+        public double EnteredVoiceToVoicePassagesPerHundredCrotchets { get; init; }
+
+        /// <summary>Ruling C204 twenty-second amendment. The weight of each of the user's own figures as an ornament in one voice, by its name. The program
+        /// ships none: a figure that is not named stands at 0. The Style Library holds a row for every figure of the list.</summary>
+        public IReadOnlyDictionary<string, double> EnteredOrnamentWeights { get; init; } = new Dictionary<string, double>(StringComparer.Ordinal);
+
+        /// <summary>Ruling C204 twenty-second amendment. The weight of each of the user's own figures taken up from voice to voice, by its name.</summary>
+        public IReadOnlyDictionary<string, double> EnteredVoiceToVoiceWeights { get; init; } = new Dictionary<string, double>(StringComparer.Ordinal);
+
         /// <summary>Ruling C204 ninth amendment (2026-12-25), Gesualdo's; 0 for Palestrina and Lassus. The
         /// chromatic successions in 100 crotchets of the piece as it sounds: two major or minor triads one
         /// after the other whose tones no one diatonic scale holds (C major, E major; D minor, D major).
@@ -1151,6 +1166,11 @@ namespace Zylafaun.Services.Composing
                 QuickFigureNoteCountWeights = new double[] { 0.3, 0.5, 1, 4, 12, 25 },
                 QuickFigureMelodyWeights = QuickFigures.Table(QuickFigures.Melodies, 13, 11, 17, 30, 45, 20),
                 QuickFigureEntryIntervalWeights = QuickFigures.Table(QuickFigures.Intervals, 18, 31, 29, 22),
+
+                // Ruling C204 twenty-fifth amendment (2026-12-30): how often the user's own figures are written, once one has a weight. A starting
+                // value, not a count. 0 for Palestrina and Lassus: their form is not to suggest that they have such figures.
+                EnteredOrnamentsPerHundredCrotchets = 3,
+                EnteredVoiceToVoicePassagesPerHundredCrotchets = 3,
 
                 // Ruling C204 ninth amendment: the chromatic writing of his Books V and VI, 7.0 chromatic
                 // successions of triads in 100 crotchets, each kind as often as it was counted

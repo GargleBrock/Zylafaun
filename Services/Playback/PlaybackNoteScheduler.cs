@@ -393,6 +393,62 @@ namespace Zylafaun.Services.Playback
             _firedNoteCount = _startNoteIndex;
         }
 
+        // A scheduler that plays the same stretch, one look ahead before this one (ruling D612).
+        private PlaybackNoteScheduler? _ahead;
+        private Action<bool>? _aheadEnded;
+
+        // In that scheduler: the destination, and the frames of its look ahead not yet worked
+        // through. Set once they are.
+        private ILookAhead? _lookAhead;
+        private int _framesToWorkThrough;
+        private readonly ManualResetEventSlim _workedThrough = new(false);
+
+        // How finely the notes of the look ahead are placed while it is worked through: 1.5 ms.
+        private const int WorkThroughFrames = 64;
+
+        /// <summary>
+        /// A scheduler over the same stretch, tempo and level ceiling as this one, not started,
+        /// that sends other notes to other destinations.
+        /// </summary>
+        public PlaybackNoteScheduler Alongside(IPlaybackNoteSink[] sinks, NoteEvent[] notesSortedByStart)
+        {
+            int start = 0;
+            while (start < notesSortedByStart.Length && notesSortedByStart[start].Start < _startTicks) start++;
+            return new PlaybackNoteScheduler(sinks, notesSortedByStart, start, _startTicks, _endTick,
+                _baseMsPerTick, _baseTempoBpm, _ticksPerQuarter, _tempoMap, _tempoMapStepTicks, _velocityCeiling);
+        }
+
+        /// <summary>
+        /// Has <paramref name="ahead"/> start and stop with this scheduler, and send its notes one
+        /// look ahead of <paramref name="destination"/> before this one does (ruling D612). At
+        /// the start it sends the notes of the first look ahead at once, each in its place, while
+        /// the destination works through that stretch, silent, as fast as it can. Then both
+        /// clocks run. So the first note is not waited for. Call before <see cref="Start"/>.
+        /// </summary>
+        /// <param name="ended">Called once, by <see cref="Stop"/>, on its thread: true when
+        /// playback was stopped before its end.</param>
+        public void SetAhead(PlaybackNoteScheduler ahead, ILookAhead destination, Action<bool> ended)
+        {
+            if (_thread != null || ahead == null) return;
+            _ahead = ahead;
+            _aheadEnded = ended;
+            ahead._lookAhead = destination;
+            ahead._framesToWorkThrough = destination.LookAheadFrames;
+        }
+
+        /// <summary>Has the destination work through up to <paramref name="frames"/> of what is
+        /// left of its look ahead; the last of them lets both clocks run.</summary>
+        private void WorkThrough(int frames)
+        {
+            if (_framesToWorkThrough <= 0) return;
+            frames = Math.Min(frames, _framesToWorkThrough);
+            try { _lookAhead!.WorkThrough(frames); } catch { }
+            _framesToWorkThrough -= frames;
+            if (_framesToWorkThrough > 0) return;
+            try { _lookAhead!.EndLookAhead(); } catch { }
+            _workedThrough.Set();
+        }
+
         // The metronome click (ruling D315): where each click falls, whether it is the
         // accented first beat of its measure, and what sounds it. Fired from this
         // thread's own clock so the click and the notes cannot drift apart. Null = no click.
@@ -485,6 +541,7 @@ namespace Zylafaun.Services.Playback
                 Name = "ZylafaunNoteScheduler",
                 Priority = ThreadPriority.Highest
             };
+            _ahead?.Start();
             _thread.Start();
         }
 
@@ -496,7 +553,11 @@ namespace Zylafaun.Services.Playback
         public void Stop()
         {
             _stopRequested = true;
+            _ahead?.Stop();
             try { _thread?.Join(250); } catch { /* never block shutdown */ }
+            var ended = _aheadEnded;
+            _aheadEnded = null;
+            ended?.Invoke(!_finished);
         }
 
         private void Run()
@@ -532,12 +593,17 @@ namespace Zylafaun.Services.Playback
                 if (clickTicks != null)
                     while (nextClick < clickTicks.Length && clickTicks[nextClick] < (long)_startTicks) nextClick++;
 
+                // The destination that looks ahead has its first notes before this clock runs. It
+                // takes some milliseconds; a plugin that hangs does not hold the rest for ever.
+                _ahead?._workedThrough.Wait(2000);
+
                 var watch = Stopwatch.StartNew();
                 double lastMs = 0;
+                double workedThroughMs = 0;
 
                 while (!_stopRequested)
                 {
-                    double nowMs = watch.Elapsed.TotalMilliseconds;
+                    double nowMs = workedThroughMs + (_framesToWorkThrough > 0 ? 0 : watch.Elapsed.TotalMilliseconds);
                     double deltaMs = nowMs - lastMs;
                     lastMs = nowMs;
 
@@ -618,11 +684,22 @@ namespace Zylafaun.Services.Playback
 
                     if (cur >= _endTick) { _finished = true; break; }
 
+                    if (_framesToWorkThrough > 0)
+                    {
+                        workedThroughMs += Math.Min(WorkThroughFrames, _framesToWorkThrough) * 1000.0 / _lookAhead!.FramesPerSecond;
+                        WorkThrough(WorkThroughFrames);
+                        watch.Restart();
+                        continue;
+                    }
+
                     Thread.Sleep(1);
                 }
             }
             finally
             {
+                // A piece shorter than the look ahead, or one stopped within it.
+                while (_framesToWorkThrough > 0) WorkThrough(PluginInstrumentOutput.BlockFrames);
+
                 for (int i = 0; i < active.Count; i++)
                 {
                     var ev = active[i].Ev;

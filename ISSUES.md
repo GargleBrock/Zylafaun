@@ -223,13 +223,15 @@ delete a stale card when its morning has come and gone.
 
 ### SYNFULORCHESTRA — SynfulOrchestra in Zylafaun, `wip/synful-orchestra`, `E:\ZylaphonX\Branches\Zylafaun-synful-orchestra` (written 2026-12-30; the thread's first card)
 
-**NOTE 2026-12-30, midday (full merge, another tab; READ FIRST, then the state below).** At his order "when all branches are at stasis and their routines are at stasis, do a complete merge and push commits." THIS BRANCH IS IN MASTER, its first merge: D609, D610 and its first amendment, ISS-279, merged 943a188c, clean; "not merged" in the state below is out of date. `wip/clap-host` went in after it (2ef8270d), so BOTH VST3 LOADERS STAND IN MASTER; the merge decides nothing between them. WHOLE SUITE on the merged master, ordinary build: 8,789 listed, 8,789 run, each once, all passed (28 parallel parts on the hidden desktop, 395 s, 12 cores set aside). FIRST QUESTION, put to him at 12:30 and not answered: shall the C++ loader be taken out, the C# one kept, and his compositions made to play through SynfulOrchestra with it? Both are in this tree now, so the work can begin here at his yes.
+**NOTE 2026-12-30, night (full merge, another tab; READ FIRST, then the state below).** At his order "run a full merge. Make sure that simple orchestra is included. I need everything in it this time." (he means SynfulOrchestra). THE WHOLE BRANCH IS IN MASTER: D612 and its first amendment, ISS-279 reworded, merged afe08ec0, clean; "NOT IN MASTER" in the state below is out of date. So the main program (`E:\ZylaphonX\Zylafaun`) plays compositions through SynfulOrchestra, and the C++ loader of D610 is gone from master. WHOLE SUITE on the merged master, ordinary build: 8,835 listed, 8,835 run, each once, all passed (28 parallel parts on the hidden desktop, 395 s, 12 cores set aside). HIS CHECKS WAIT: LOOSE_ENDS row 0syn3, and the string quartet of row 0syn2. The PLUGIN HOST and PIANO ROLL cards are told what D612 changed in their files, as this card asked.
 
-**STATE 2026-12-30 (READ THIS FIRST).** Branch and folder made from master a0abd72c at his order. BUILT, committed and pushed, not merged: Tools ▸ SynfulOrchestra ▸ Install SynfulOrchestra and its window (ruling D609). CONFIRMED BY HIM the same day: the real installation works and the window reads "Installed". HIS CHOICE: Zylafaun loads the plug-in itself (D610). BUILT: the VST3 half of the plug-in host. HIS WORD on the first phrase: "yes, it's very good. Of course, the lookahead is essential." (D610 first amendment). QUESTION OPEN: whether to keep one loader only, the C# one of `wip/clap-host`, and make compositions play through SynfulOrchestra with it (ISS-279, at its end). The question of shipping it with Zylafaun is open too (same issue).
+**STATE 2026-12-30, afternoon (READ THIS FIRST).** Installing SynfulOrchestra (D609) is confirmed by him. The first phrase: "yes, it's very good. Of course, the lookahead is essential." (D610 first amendment). At his "yes, keep the other tab's loader and remove yours" the C++ loader is gone and compositions play through SynfulOrchestra by the Plugin output (D612), committed and pushed, NOT IN MASTER. (In master since the full merge of 2026-12-30, midday: D609, D610 and the C++ loader D612 takes out again.) WAITS FOR HIM: LOOSE_ENDS row 0syn3, and the string quartet of row 0syn2. What is open after it stands in ISS-279.
 
-**THIS THREAD OWNS** `Services/Playback/SynfulOrchestraInstaller.cs`, `Views/Dialogs/InstallSynfulOrchestraDialog.xaml`, `native/ClapHost/src/zy_vst3_host.cpp` and their tests. The CLAP half of the plug-in host stays the clap-host thread's: TELL ITS CARD AT THE MERGE that `zy_clap_host.cpp` is now one of two backends and the exports stand in `zy_plugin_host.cpp`.
+**THIS THREAD OWNS** `Services/Playback/SynfulOrchestra*.cs`, `Views/Dialogs/InstallSynfulOrchestraDialog.xaml` and their tests. The Plugin output itself is the clap-host thread's (D611): TELL ITS CARD AT THE MERGE what D612 changed in `PluginInstrumentOutput.cs`, `PlaybackOutputs.cs` and `OutOfRangeNotePassing.cs`; and the PIANO ROLL card what it changed in `PlaybackNoteScheduler.cs` and `PianoRollView.StartNoteScheduler`.
 
 ### PLUGIN HOST — plugins inside the program: CLAP rendering, and a VST3 plugin as a playback output, `wip/clap-host`, `E:\ZylaphonX\Branches\Zylafaun-clap` (written 2026-12-30; the thread's first card)
+
+**NOTE 2026-12-30, night (full merge, another tab; READ FIRST, then the notes below).** THE QUESTION OF THE TWO VST3 LOADERS IS ANSWERED: this thread's C# one is kept, the C++ one of D610 is taken out of master (D612, SynfulOrchestra thread, merged afe08ec0), and the CLAP host is again as D238 has it. IN FILES OF THIS THREAD, from D612: `PluginInstrumentOutput.cs` knows SynfulOrchestra by its name, gives it an instrument for each channel and its look ahead (`GiveSynfulOrchestra`, `SilenceSynfulOrchestra`), raises its sound by 12 dB (`Lift`), and works through the look ahead at Play (`ILookAhead`, new); `PlaybackOutputs.cs` gives it its instruments for single notes outside playback; `OutOfRangeNotePassing.cs` leaves it out of the note ranges kept for the MIDI numbers. For every other plugin nothing changes. HIS CHECKS WAIT: 374 to 378.
 
 **NOTE 2026-12-30, midday (full merge, another tab; READ FIRST, then the state below).** At his order "when all branches are at stasis and their routines are at stasis, do a complete merge and push commits." STAGE 1 IS IN MASTER: D611 and ISS-280, merged 2ef8270d; ISSUES.md and RULINGS.md overlapped with the SynfulOrchestra branch by place only, both sides kept. WHOLE SUITE on the merged master, ordinary build: 8,789 listed, 8,789 run, each once, all passed (28 parallel parts on the hidden desktop, 395 s, 12 cores set aside). BOTH VST3 LOADERS STAND IN MASTER NOW; which stays was put to him by the SynfulOrchestra tab at 12:30, which recommends this thread's. FROM THAT BRANCH, IN THIS THREAD'S FILES: `native/ClapHost/src/zy_clap_host.cpp` is now one of two backends, the exported functions stand in `zy_plugin_host.cpp`, `zy_vst3_host.cpp` is the C++ VST3 loader, `lib/ClapHost/ZyClapHost.dll` was built again, and `ClapPluginRenderer.cs` was changed for it. HIS AUDITION WAITS: checks 374 to 378 (row 0dt2). Kontakt's own program must be closed for them.
 
@@ -543,6 +545,8 @@ Prospect with trials 1, 2 and the by-mode B flat price 0.60, 0.54, 0.52, 0.48; w
 **NEXT (2026-11-20 afternoon, after C147 and the C74 second and third amendments; C147 was merged at midday, the two amendments and their record were committed at the 2026-11-20 night full merge).** No question is open. Proposed to him as the next step: the rest of Phrygian's third (89 against his 100): where the third's approach is "left free" only B can lead to G sharp (paragraph above). His audition of rows 0hfl4 (the Settings check box; the question itself has no known seed) and 0hfl5 (the corrected gate; listening set `mixed-modes-c74c`). Then, as before: his audition of rows 0hfl1, 0hfl2 and 0hfl3 (he began listening 2026-11-19 evening, to `mixed-modes-bass-ways`, in his copy started from this tree). Then: the rest of Phrygian's third (NOT MET (0)), and why our Phrygian thirds arrive before the last onset. The C142 to C146 numbers were taken after a search of every tree's RULINGS.md found none above C141 (C146 checked again 2026-11-19 night); run the number audit before the next full merge, since the counterpoint tab may take the same numbers. STATE AT THE SHUTDOWN ORDER (2026-11-20, just after midnight): only this card (ISSUES.md) is committed; everything else of 2026-11-19 on this branch is UNCOMMITTED in the working tree (the code in `CadencePlanning.cs`, `StyleProfiles.cs`, `JointVoiceSearchEngine.cs`, `MultiVoiceComposer.cs`, `LineRefusalRules.cs` and the rest of C142 to C146 and its first amendment; the tests; `RULINGS.md`, `LOOSE_ENDS.md`, the design document); nothing merged. The engine files changed are the counterpoint thread's and will meet its edits at the merge. His copy (started from this tree's bin before C146's first amendment) may still be running: the bin is stale; build into the scratchpad with `--artifacts-path`, or ask him to close it (save first) before an in-place build. OPEN QUESTION that waited for him then: make the plan's "no third" binding at the last chord (answered 2026-11-20 by his order of the switch; built as C147, above).
 
 ### COUNTERPOINT — the Counterpoint Agent Studio and the Harmonic Flow Analysis window, `wip/counterpoint-agent-studio`, `E:\ZylaphonX\Zylafaun-ctp` (REPLACED 2026-11-18 afternoon at his order "refresh your restart card"; the notes of 2026-11-07 to 2026-11-18 that stood here are in git, last in commit 4d074201, and their substance is in RULINGS.md C126 to C141)
+
+**NOTE 2026-12-30, night (full merge, another tab; READ FIRST, then the notes below).** At his order "run a full merge. Make sure that simple orchestra is included. I need everything in it this time." (he means SynfulOrchestra). NOTHING OF THIS THREAD WAS MERGED: its day's work is unfinished and stays uncommitted in its tree (the rule for runs of crotchets, the late step with its three shares, all 0 as shipped, their help text, row 0ctp56); neither rule has a test or a ruling yet. The tab paused for the merge. IN FILES OF THIS THREAD, from the Gesualdo branch (C204 twenty-fifth amendment, the window for writing one's own figures, merged dd670969): `MultiVoiceComposer`, `ByLengthPitchTogetherWriting` and its settings, `GenerationRecords`, `StyleLibrary`, `StyleLibraryWindow`, `StyleValueSections`; no piece changes until a figure's weight is raised. The Style Library counts 1746 values in master; the four new ones here make 1750, to be ADDED UP, not taken from either side. From the Organum branch (C219): `CounterpointAgentDeployment`, `CounterpointStyleAgentDefinition`. ISS-281, THIS THREAD'S CODE: the same seed can give two pieces in turn when a piece is composed after another; the cause is proved and two ways to mend it stand in the issue. WHOLE SUITE on the merged master, ordinary build: 8,835 listed, 8,835 run, each once, all passed (28 parallel parts on the hidden desktop, 395 s, 12 cores set aside). HIS ANSWER IS THE FIRST THING, put to him at 21:49: the common rhythm stands at 15 per cent above Palestrina's, his target is 11; (1) hold a voice's last semibreve a bar longer too, (2) change the plan that begins three of four statements with a minim, which puts the imitation at risk, (3) stop at 15 per cent and ship what is fitted. HIS CHECKS WAIT: 276 to 281, 313 to 317, 325 to 328, 371 to 373. Next free check number 385.
 
 **NOTE 2026-12-30, midday (full merge, another tab; READ FIRST, then the notes below).** At his order "when all branches are at stasis and their routines are at stasis, do a complete merge and push commits." IN MASTER: ISS-278 (soprano and bass composed together, put off at his word) and the test tap for the drawn cadence degrees, committed for this tab as c28bbfbc, merged abd43a47, clean; no piece changes. The scratch probes stay untracked in this tree. WHOLE SUITE on the merged master, ordinary build: 8,789 listed, 8,789 run, each once, all passed (28 parallel parts on the hidden desktop, 395 s, 12 cores set aside). HIS ANSWER IS THE FIRST THING, put to him at 11:46 and not answered: he wants the time in one common rhythm brought from 22 per cent above Palestrina's to 11. With the existing values it comes to 16 per cent (crotchets four times as likely), the cadences holding; the choices are (1) build a rule for runs of crotchets, a crotchet more likely after a crotchet, then fit again, which the tab recommends; (2) stop at 16 per cent; (3) leave it at 22. Nothing of the fitted cadence state is built or shipped. The figures are in the thread's memory note, state of 11:45. HIS CHECKS WAIT: 276 to 281, 313 to 317, 325 to 328, 371 to 373. Next free check number 379 (374 to 378 are the plugin-hosting thread's, 353 to 370 the Lully thread's).
 
@@ -1149,6 +1153,10 @@ building; a second window may be what he closed.
 
 ### GESUALDO — the style of Carlo Gesualdo for the counterpoint generator, `wip/gesualdo`, `E:\ZylaphonX\Branches\Zylafaun-gesualdo` (written 2026-12-24; the thread's first card)
 
+**NOTE 2026-12-30, night (full merge, another tab; READ FIRST, then the state below).** At his order "run a full merge. Make sure that simple orchestra is included. I need everything in it this time." THIS BRANCH IS IN MASTER: C204 twenty-fifth amendment (the figure window and the bar "Entered figures") and ISS-281, committed for this tab as 6d38901f, merged dd670969, clean. WHOLE SUITE on the merged master, ordinary build: 8,835 listed, 8,835 run, each once, all passed (28 parallel parts on the hidden desktop, 395 s, 12 cores set aside). HIS CHECKS WAIT: 92 to 96 (row 0ges15) and 74 to 91. ONE QUESTION OPEN, put to him at 21:39: shall the anticipation and the cambiata be counted in Gesualdo's madrigals, to see whether his style should refuse them? (It refuses them only because the list was copied from Palestrina's.)
+
+**STATE 2026-12-30, afternoon (this tab; READ THIS FIRST, then the notes below).** HIS ORDER: "yes, build it with these limits. Ornaments must be limited to two crochets max." THE FIGURE WINDOW IS BUILT, committed at the full merge of 2026-12-30, night: ruling C204 twenty-fifth amendment (next free: the twenty-sixth), which holds its limits, choices and measurements. New: `Figures/EnteredFigure.cs`, `Figures/FigureEntry.cs`, `Styles/EnteredFigureLibrary.cs`, `FigureStaffControl`, `FigureWindow`, help `figure-window.md` and its cards, two test files. The plan below is carried out. CHECKS: 92 to 96, row 0ges15, folder `E:\ZylaphonX\ZyComps\Entered figures 2026-12-30`; NEXT FREE CHECK NUMBER 97; 74 to 91 wait too. HIS DECISION, evening, given in the Counterpoint tab: the two numbers above the list ship at 0 for Palestrina and Lassus, 3 for Gesualdo; done. FOUND: ISS-281 (the same seed gives two pieces in turn; the counterpoint thread's code, cause known). WHOLE SUITE: ordinary build in the tree, 2026-12-30, 14:06: 8,803 listed, 8,803 run, each once, all passed (28 parallel parts on the hidden desktop, 401 s); again after the two numbers were set to 0 for Palestrina and Lassus, ordinary build made aside, 21:36: 8,803 of 8,803 passed. NEXT, not ordered: a command that puts a figure on a note of a score by hand; the soggetti's own quick notes, once he has listened.
+
 **NOTE 2026-12-30, midday (full merge, another tab; READ FIRST, then the notes below).** At his order "when all branches are at stasis and their routines are at stasis, do a complete merge and push commits." IN MASTER: his limits for the figures he enters, in C204 twenty-second amendment (twelve notes from voice to voice, eight as an ornament, both checked), committed for this tab as ea36a8e6, merged a1e91579, clean; records only. WHOLE SUITE on the merged master, ordinary build: 8,789 listed, 8,789 run, each once, all passed (28 parallel parts on the hidden desktop, 395 s, 12 cores set aside). FIRST QUESTION, put to him at 12:17 and not answered: shall the window for entering figures be built now, with these limits? HIS CHECKS WAIT: 74 to 91.
 
 **NOTE 2026-12-30, morning (full merge, another tab; READ FIRST, then the notes below).** At his order "full merge and push commits." THIS BRANCH IS IN MASTER, merged 7f145b6c, clean: C204 twenty-third amendment (the shares fitted again, the new value "Suspension at a full stop share" 0.25) and twenty-fourth (no quick figure is planned over a suspension's note). WHOLE SUITE on the merged master, ordinary build: 8,735 listed, 8,735 run, each once, all passed (28 parallel parts on the hidden desktop, 427 s). The numbers were set while he slept and he has not been asked about them. FIRST QUESTION, put to him 2026-12-29 at 21:35 and not answered: shall the window for entering figures be built by the plan in this tab's last reply? HIS CHECKS WAIT: 74 to 91. His two notes on the page `Help/Content/keypad.md` still wait for somebody to act on them.
@@ -1159,7 +1167,7 @@ building; a second window may be what he closed.
 
 **NOTE 2026-12-29, afternoon (full merge, another tab; READ FIRST, then the notes below).** At his order "when all branches are at stasis, beep and run a full merge and push all commits." C204 nineteenth and twentieth amendments are in master: committed as 435a6e2c, merged 140df369, clean. The Style Library shows 1,744 values. WHOLE SUITE on the merged master, ordinary build: 8,724 listed, 8,724 run, each once, all passed (28 parallel parts on the hidden desktop, 318 s, 16 cores set aside). OWED BY THIS THREAD BEFORE THE COUNTERPOINT BRANCH CAN BE MERGED: Gesualdo's two full-cadence shares are to be fitted again under C180 eighth amendment (the lowest voice holds its note under a planned suspension), which is on `wip/counterpoint-agent-studio` and NOT in master. That fitting needs the rule's code, and the figures of 2026-12-29 were taken before the nineteenth and twentieth amendments: measure again. HIS CHECKS WAIT: 74 to 86. TEST RUNS: this tree has the limit of D607 now (the cores set aside in the Inspector).
 
-**PLAN OF THE FIGURE WINDOW, put to him 2026-12-29, night, NOT YET APPROVED (READ WITH THE STATE BELOW).** THE WINDOW: name box, one staff (`EngravedStaffControl` without the row's rules, treble clef, no sharps or flats), keypad, Play, Save, Cancel; a plain click writes a note, a drag or the arrow keys move it by a step; only the steps count, the piece's mode decides the half steps; the last note is the one the figure leads to, it stands on a beat, the program chooses its length. A FIGURE AS STORED: name, place of the first note in the crotchet, lengths in semiquavers, moves in steps (`QuickFigure`'s form), one file outside the tree as the rhythms have. STYLE LIBRARY: a bar "Entered figures" in every style that has the technique ByLengthPitchTogether: New, Edit, Delete; each figure with two weights, both 0; two numbers, how many ornaments and how many points of imitation in 100 crotchets, which do nothing while every weight is 0. A piece keeps copies of the figures it was composed with (as D583 seventh amendment keeps its values). THE SESSION'S CHOICES, named to him: in a style without sections with quavers the figures are written in any section at its composed pace, because "With quavers" makes a section twice as fast (`QuickStretch` at semibreve / 8 does it); where the lists of how many times, how soon and how high a figure comes back stand at 0, every row counts alike for his figures. LIMITATIONS named to him: three to twelve notes before the last, a figure of more than eight taken up from voice to voice only (his limits of 2026-12-30, checked; ruling), an ornament longer than two crotchets finds almost no place; nothing shorter than a semiquaver, no triplets, no altered notes; nothing at a cadence; an ornament never takes the place of a semibreve or longer, or of the opening of an imitation; no leap of a tritone, a seventh or a sixth down (Save says so); a figure of many leaps finds few places; this technique only; no command that puts a figure on a note of a score by hand; with a weight above 0 the same seed gives another piece; how often figures find a place in Palestrina and Lassus is known only when measured. WORK IN THE CODE: `QuaverRunWriting` takes lengths other than quaver and semiquaver and the move into the last note; `StyleLibrary` takes a table whose rows are the entered figures (`ShippedValues` is kept per style and must be read again when the list changes; a renamed figure keeps its weights).
+**PLAN OF THE FIGURE WINDOW, put to him 2026-12-29, night, APPROVED AND BUILT 2026-12-30 (C204 twenty-fifth amendment; what follows is the plan as it was put).** THE WINDOW: name box, one staff (`EngravedStaffControl` without the row's rules, treble clef, no sharps or flats), keypad, Play, Save, Cancel; a plain click writes a note, a drag or the arrow keys move it by a step; only the steps count, the piece's mode decides the half steps; the last note is the one the figure leads to, it stands on a beat, the program chooses its length. A FIGURE AS STORED: name, place of the first note in the crotchet, lengths in semiquavers, moves in steps (`QuickFigure`'s form), one file outside the tree as the rhythms have. STYLE LIBRARY: a bar "Entered figures" in every style that has the technique ByLengthPitchTogether: New, Edit, Delete; each figure with two weights, both 0; two numbers, how many ornaments and how many points of imitation in 100 crotchets, which do nothing while every weight is 0. A piece keeps copies of the figures it was composed with (as D583 seventh amendment keeps its values). THE SESSION'S CHOICES, named to him: in a style without sections with quavers the figures are written in any section at its composed pace, because "With quavers" makes a section twice as fast (`QuickStretch` at semibreve / 8 does it); where the lists of how many times, how soon and how high a figure comes back stand at 0, every row counts alike for his figures. LIMITATIONS named to him: three to twelve notes before the last, a figure of more than eight taken up from voice to voice only (his limits of 2026-12-30, checked; ruling), an ornament longer than two crotchets finds almost no place; nothing shorter than a semiquaver, no triplets, no altered notes; nothing at a cadence; an ornament never takes the place of a semibreve or longer, or of the opening of an imitation; no leap of a tritone, a seventh or a sixth down (Save says so); a figure of many leaps finds few places; this technique only; no command that puts a figure on a note of a score by hand; with a weight above 0 the same seed gives another piece; how often figures find a place in Palestrina and Lassus is known only when measured. WORK IN THE CODE: `QuaverRunWriting` takes lengths other than quaver and semiquaver and the move into the last note; `StyleLibrary` takes a table whose rows are the entered figures (`ShippedValues` is kept per style and must be read again when the list changes; a renamed figure keeps its weights).
 
 **STATE 2026-12-29, night (READ THIS FIRST).** Ruling C204 twenty-first amendment: the quick figures' weights stay 0 for Palestrina and Lassus; "Restore These Defaults" under every bar of values in the Style Library (row 0ges13, check 87). Committed at the full merge of 2026-12-29, night, by another tab. His copy (process 49080) ran the build before it; it was closed for that merge, with nothing unsaved. ASKED BY HIM, a question and not an order: "Can we use our notation system to produce a tiny little notation window for entering things like flourishes and ornaments?" Answered yes: `EngravedStaffControl` with `RowKeypad` (the rhythm staff of the motivic tone row window) is an editable staff of one voice; `QuickFigure` (place in the crotchet, lengths, moves in steps) is already the form the composing code reads. MISSING: pitches set with the mouse, the row's rules switched off, a place to keep the figures. NOTHING BUILT. DECIDED BY HIM ("1c."): one common list, each style with its own weight for each figure, 0 until raised (C204 twenty-second amendment; next free: the twenty-third). DECIDED ("1c." again): two weights for each figure in every style, one as an ornament in one voice, one taken up from voice to voice. NEXT: the plan of the window with its limitations, for his approval; nothing is built. TESTS: 8,728 listed and run on an optimized build made aside, 8,726 passed; the other two (`SpeededUpCodeTests`) refuse an optimized build and pass on an ordinary one. The whole suite on an ordinary build was run on the merged master the same night: see the note above.
 
@@ -1233,6 +1241,8 @@ building; a second window may be what he closed.
 
 ### MORE VOICES — more than four staves and four voices, `wip/more-voices`, `E:\ZylaphonX\Branches\Zylafaun-more-voices` (written 2026-12-27; the thread's first card)
 
+**NOTE 2026-12-30, night (full merge, another tab).** The unfinished work of this branch STAYS OUT OF MASTER, as before; master (SynfulOrchestra D612, C204 twenty-fifth amendment, C219, C220) was merged into the branch, clean. It builds; 264 of 265 related tests pass, the Style Library count the other, as before. Nothing that came in is meant to touch the five-voice figures: every new weight and share is 0 as shipped. Still first: measure the last change of 2026-12-28.
+
 **NOTE 2026-12-30, midday (full merge, another tab; READ FIRST, then the notes below).** NOTHING OF THIS THREAD WAS MERGED: no work was done on it since 2026-12-28 midday, and `wip/more-voices` IS STILL AHEAD OF MASTER ON PURPOSE (ebd24662, unfinished). Its untracked `ChordTensionProbe.cs` was left as it is. Master was merged into the branch afterwards; what came in with it (SynfulOrchestra's installer, the VST3 plugin output, records) does not touch this thread's figures. What to begin with stands in the notes below: measure the present state first.
 
 **NOTE 2026-12-30, morning (full merge, another tab; READ FIRST, then the notes below).** At his order "full merge and push commits." NOTHING OF THIS THREAD WAS MERGED: no work was done on it since 2026-12-28 midday, and `wip/more-voices` IS STILL AHEAD OF MASTER ON PURPOSE (ebd24662, unfinished). Its untracked `ChordTensionProbe.cs` was left as it is. NEW IN MASTER, and it touches this thread's figures: C180 eighth amendment (the lowest voice holds its note under every planned suspension) and ninth (two new shipped values for Palestrina, which his five- and six-voice styles take too, unmeasured there). So the counts of five-voice pieces taken before today are of another program: MEASURE THE PRESENT STATE FIRST. WHOLE SUITE on the merged master, ordinary build: 8,735 listed, 8,735 run, each once, all passed (28 parallel parts on the hidden desktop, 427 s).
@@ -1268,6 +1278,10 @@ building; a second window may be what he closed.
 **THIS THREAD OWNS** Lully's values and the measuring of his scores. Scores, studies and measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial`. The composing code that all styles share stays with the counterpoint thread.
 
 ### ORGANUM — the styles before late Renaissance polyphony, begun with early organum, `wip/organum`, `E:\ZylaphonX\Branches\Zylafaun-organum` (written 2026-12-27; the thread's first card)
+
+**NOTE 2026-12-30, night (full merge, another tab; READ FIRST, then the state below).** At his order "run a full merge. Make sure that simple orchestra is included. I need everything in it this time." THIS BRANCH IS IN MASTER: C219 and C220, committed for this tab as 01b23edd, merged 233ebc06, clean; that answers the tab's question whether to commit and push. WHOLE SUITE on the merged master, ordinary build: 8,835 listed, 8,835 run, each once, all passed (28 parallel parts on the hidden desktop, 395 s, 12 cores set aside). HIS LISTENING IS THE NEXT THING: 379 to 384 (row 0kg), then 318 to 324 (row 0kf) and the rest named below.
+
+**STATE 2026-12-30 (READ THIS FIRST).** "SUNG BY" IS BUILT (C219): the chant of the window "Drone and Early Organum" stands where men sing it, its final D3, E3, F3 or G3, or an octave higher for women and boys; the drone on the chant's own final; a warning, with "Do not show again", for notes below E2. Committed at the full merge of 2026-12-30, night. HIS LISTENING: row 0kg (379 to 384), then row 0kf (318 to 324; he composed there on 2026-12-30 and found the pitch too high), row 0ke (306 to 312, still at the old high pitch), 303 of row 0kd, check 295 of row 0kb, and the Msrs box. ANSWERED BY HIM 2026-12-30, evening (C220): the fourth below keeps the rule of Musica enchiriadis; the program did so already, a test now holds it in all eight modes. No question open. Next check number 385; next ruling C221. WHOLE SUITE 2026-12-30, 14:20: 8,804 of 8,804 in 415 s; built in place, his copy started from it.
 
 **NOTE 2026-12-29, afternoon (full merge, another tab; READ FIRST, then the notes below).** At his order "when all branches are at stasis, beep and run a full merge and push all commits." THIS THREAD'S WORK IS IN MASTER: C214 first amendment, C216 and its first amendment, C217, C218 and D605 (Audax), committed as 22644e2f, merged 81981f84, clean. WHOLE SUITE on the merged master, ordinary build: 8,724 listed, 8,724 run, each once, all passed (28 parallel parts on the hidden desktop, 318 s, 16 cores set aside). HIS CHECKS WAIT: row 0kf (318 to 324, the window), row 0ke (306 to 312), 303 of row 0kd, 295 of row 0kb, and the Msrs box. PUT TO HIM, not answered yet: shall the fourth below be strictly parallel too, or keep the rule of Musica enchiriadis. The next free check number is 329: the Counterpoint thread took 325 to 328. TEST RUNS: this tree has the limit of D607 now (the cores set aside in the Inspector).
 
@@ -2111,6 +2125,8 @@ non-tonal question.
   from there by argument, after a PalestrinaAnalysis run writes cadences.csv here.
 
 ### PIANO ROLL — wip/piano-roll, `E:\ZylaphonX\Branches\Zylafaun-piano-roll` (written 2026-10-15 at his shutdown; replaces the card of 2026-10-12 and its updates of 10-13 and 10-14)
+
+**NOTE 2026-12-30, night (full merge, another tab).** IN FILES OF THIS THREAD, from the SynfulOrchestra thread (D612 and first amendment, merged afe08ec0): `PlaybackNoteScheduler.cs` has `SetAhead`, `Alongside`, `ClockRuns` and `WorkThrough`; `PianoRollView.StartNoteScheduler` takes SynfulOrchestra out of the common outputs when it is the chosen plugin and gives it a clock of its own, except while a take is recorded. With no SynfulOrchestra chosen, playback goes as before. From the Gesualdo thread (C204 twenty-fifth amendment, merged dd670969): `KeypadControl` may leave out its lane buttons.
 
 **NOTE 2026-12-30, midday (full merge, another tab).** Nothing of this thread was merged. IN FILES OF THIS THREAD, from the plugin-hosting branch (D611, merged 2ef8270d): `PianoRollView.xaml.cs` and `PianoRollView.SoggettoPhrase.cs` now ask `OutOfRangeNotePassing.For(sinks)` instead of whether MIDI out is among the outputs, so that a note out of an instrument's range is passed on for the new Plugin output too. `OutOfRangeNotePassing.ForOpenPorts` is gone. With the Plugin output off, playback is as before.
 
@@ -9702,6 +9718,18 @@ are folded in or handled separately.
 
 **What it costs today:** nothing in the program, which composes in one style at a time. A test or a measuring program that composes several styles at once gets pieces that cannot be made again. Until it is found: one style in a process.
 
+### ISS-281 — the same seed can give two pieces in turn when a piece is composed after another in one run of the program (2026-12-30)
+
+**Priority: Medium.** Found by the Gesualdo thread while testing C204 twenty-fifth amendment; it is older (the build of master 20115927 does the same). Shared composing code: the counterpoint thread's.
+
+**What happens:** three voices, one free voice above the melody and one below, Palestrina's style, By length pitch together, one seed, composed six times on one thread: piece A, B, A, B, A, B. With one free voice above alone it is always the same piece. So whether a piece can be made again from its seed depends on what was composed before it.
+
+**The cause, proved:** `GrammarParser.JudgedStrikePlace` (the crotchet place of the note being judged, one value for each thread) is set by the search before some of its judgments only. `JointVoiceSearchEngine` calls `ExitLicence` in four places; two set it (near lines 6328 and 6349), two do not (near lines 11860 and 12014) and read what the judgment before left there, at the start of a piece what the piece before left. The rule that reads it is "Lower neighbour under held note over fourth only" (`ProbeLowerNeighbourExitFourthOnly`). Set back to 0 before every piece, the six pieces are the same.
+
+**Two ways to mend it, not the same:** (1) set it to 0 when a search starts: a piece is then the one a fresh thread gives, and no fitted value moves. (2) Set it at the two places that leave it out, so that the rule judges the right crotchet everywhere: right, but it changes pieces for the same seed, and the fitted values are to be measured again. (1) first, (2) with the next fitting.
+
+**Till then** a test that composes a piece twice sets it to 0 itself (`EnteredFiguresTests.Compose`). ISS-273 is another fault: there the pieces on a thread did not depend on the piece before.
+
 ### ISS-264 — two voices move together in parallel octaves, unisons and fifths all through the program's pieces: about 140 a piece, against 0.06 a movement in Palestrina (2026-11-28)
 
 **Priority: High** (a rule the style holds at full weight is not kept). Found 2026-11-28 on the
@@ -15345,75 +15373,35 @@ Each editable node's properties dialog gets an **"Auto-complete structure on clo
 
 
 ## Infrastructure, playback & process
-### ISS-279 — SynfulOrchestra can be installed from Zylafaun but not played by it (2026-12-30)
+### ISS-279 — SynfulOrchestra: what playing it still leaves open (2026-12-30)
 
-Thread `wip/synful-orchestra`, ruling D609. His aim is "to integrate SynfulOrchestra into
-Zylaphon"; the installing is the first step, done and confirmed by him 2026-12-30.
+Thread `wip/synful-orchestra`. Installing it (D609) and playing compositions through it (D612) are built.
 
-**What is missing.** SynfulOrchestra comes as VST2, VST3 and AAX. Zylafaun hosts CLAP plug-ins
-only (`native/ClapHost`, `Services/Playback/ClapPluginRenderer.cs`, D238, the clap-host thread),
-and uses that host for the audition of a patch, not for a composition's playback. D238 orders that
-neither VST3 hosting nor live playback through a plug-in is begun unasked.
+**Open, his to order:**
+- Whether it may be shipped with Zylafaun. The website says "free of charge", "without the need for
+  licensing or activation" and "putting it in the public domain"; no licence text was found there or
+  in what the setup installs, and the plug-in says "Copyright 2004-2023 Synful". A written word from
+  Synful would settle it.
+- The ways of playing within a staff (pizzicato, mute, tremolo, harmonics, sul ponticello, col legno).
+  SynfulOrchestra has them as banks 256, 1152, 640, 1024, 768 and 512 of each string; a bank is
+  chosen in its state, which silences it, so a change in the middle of a staff needs another channel.
+- Slurs. Notes that overlap a little are slurred, notes that meet are bowed or tongued anew.
+  Zylafaun's notes meet.
+- Its sections of horns, and its own window, are not reached from Zylafaun.
 
-**The ways, his to choose between:**
-1. A VST3 host of our own. D238 kept the host's functions free of any format's name, so VST3
-   comes in behind the same functions. Its licensing ground against VST3 is gone: the VST3 SDK is
-   under the MIT licence since version 3.8 (October 2025).
-2. MIDI out to a host program outside Zylafaun that has SynfulOrchestra loaded, as he plays
-   Kontakt now. Nothing new to build in the playback; each user needs such a host program, and
-   Kontakt is not one.
-
-**What its user's guide says that bears on the choice** (`C:\ProgramData\SynfulOrchestra\Help`):
-- "Delay for expression": it shapes the end of a note for the note that follows, so it needs to
-  know the notes one second ahead. As a plug-in elsewhere it gets this by sounding one second
-  late, which puts it out of time with everything else. Zylafaun knows the whole piece, so with
-  way 1 it can send the notes one second early and keep all parts together.
-- One instance has 16 MIDI channels, an instrument on each. The violin is program 40 counted from
-  0, as in General MIDI; the way of playing (arco, pizzicato and so on) is chosen by the bank
-  number (controller 0).
-- Loudness within a note is Expression (controller 11), vibrato the mod wheel (controller 1).
-  Notes that overlap are slurred. The present host functions carry notes and pressure only, so
-  program, bank and controllers must be added to them.
-
-**Whether it may be shipped with Zylafaun** is open. The website says "free of charge", "without
-the need for licensing or activation" and "putting it in the public domain", but no licence text
-was found there or in what the setup installs. A written word from Synful would settle it.
-
-**HIS CHOICE 2026-12-30: WAY 1 (D610).** The VST3 half of the host is built and SynfulOrchestra
-sounds; the first phrase waits for his ear (LOOSE_ENDS row 0syn2). STILL TO BUILD, if he likes it:
-choosing its instruments from Zylafaun, the notes sent one second early, a composition's playback.
-
-**LIVE PLAYBACK THROUGH A VST3 PLUG-IN IS NOT THIS THREAD'S** (2026-12-30): he ordered it in another tab, and it is
-built on `wip/clap-host` with the package NAudio.Vst3, under D611 and ISS-280 there. Two VST3 loaders then exist, this
-one in C++ that writes to a file and that one in C#; which stays is his decision, put to him by that tab. At the
-merge both change `Zylafaun.csproj`, `THIRD-PARTY-NOTICES.md` and `AcknowledgmentsDialog.xaml`.
-
-**MEASURED 2026-12-30, after his "yes, it's very good. Of course, the lookahead is essential.": THE C# LOADER OF
-`wip/clap-host` PLAYS SYNFULORCHESTRA AS WELL AS THIS THREAD'S.** The four-voice phrase, by a trial program with
-NAudio.Vst3 3.3.0 and that branch's `Vst3ControllerRouting`: the bytes of `SaveState` hold the same 16 channel
-records; written over in place and given back with `LoadState`, they gave violin, violin, viola and cello with the
-look ahead on (first sound 1.0 s after its written time), Expression on each channel, 21 of 22 notes clear at their
-pitch and time, as with the C++ loader (the 22nd lies under another voice's overtone in both). Without them
-SynfulOrchestra as it stands in that branch sounds on channel 1 only, a flute, with no look ahead. RECOMMENDED TO
-HIM: keep the C# loader for everything and take the C++ one out; his answer is awaited.
-**WHAT PLAYING A COMPOSITION THROUGH IT THEN NEEDS:** (1) the state written with an instrument for each staff (a
-staff already has a General MIDI program, and Synful numbers its instruments the same way); (2) the look ahead made
-up for: the notes sent to it one second early, or everything else held back a second, the playback cursor included;
-(3) an answer for a staff whose instrument it does not have. It has flute, oboe, English horn, clarinet, bassoon,
-horn, trumpet, trombone, violin, viola, cello, bass, and sections of horns and strings: no voices, keyboards,
-percussion, harp or tuba.
-
-**What was measured of the plug-in, version 2.7.1** (it is built with JUCE):
-- Controllers reach it; program changes do not. Its state (`getState`) holds readable text, and in
-  it 16 records, one for each channel: `-1300 3 <program> <bank> <a> <b> <c> <d> <e> <f> <g>`. At
-  the start channel 1 has program 73, the flute, and the others -1, none. Program 40 or 68 there,
-  handed back with `setState`, gave the violin and the oboe. For a channel that had none, `<f>`
-  goes from -1 to 0 with it. The records' lengths were kept, since the state holds its own length.
-- `<a>` is the "delay for expression": 0 at the start; with 1 the same note began exactly one
-  second later. The look ahead therefore works, and Zylafaun must send each note one second early.
-  The plug-in reports no delay of its own (latency 0).
-- This layout is Synful's own and written down nowhere. It holds for 2.7.1; another version may differ.
-
+**What was found of the plug-in, version 2.7.1** (it is built with JUCE; its guide is
+`C:\ProgramData\SynfulOrchestra\Help\SynfulOrchestraUsersGuide.pdf`):
+- Controllers reach it on 16 channels; program changes do not. Its state holds readable text with 16
+  records, one for each channel: `-1300 3 <program> <bank> <look ahead> 1 -1 90 0.75 <mode> 0`. At
+  the start channel 1 has program 73, the flute, and the others -1, none. They are written over at
+  the length they had, for the state holds its own lengths.
+- With the look ahead on, a note sounds exactly one second after it is sent; the plug-in reports no
+  delay (latency 0). Giving it a state takes 7 ms and silences it, the waiting second included.
+- Programs: violin 40, viola 41, cello 42, bass 43; sections, bank 128: violins 0 and 1, violas 2,
+  cellos 3, basses 4, horns 5 and 6; trumpet 56, trombone 57, horn 62 (an older one 60), oboe 68,
+  English horn 69, bassoon 70, clarinet 71, flute 73.
+- Four strings together peak at 0.09 of full scale at Expression 80, 0.15 at 100, 0.56 at 127.
+- This layout is Synful's own and written down nowhere; another version may differ.
 
 ### ISS-280 — The plugin playback output: what its first stage leaves out (2026-12-30)
 **Status:** 🧊 Queued. Stage 1 is built (ruling D611, `wip/clap-host`); he has ordered stage 1 only.
@@ -15448,10 +15436,8 @@ state is kept. The plugin itself is this computer's setting and never a composit
   repairs to it (plugin files loaded by full path; a buffer overrun for a very large block
   size); neither case arises here, and taking it means moving all of NAudio to 3.4.0.
 
-**Two VST3 loaders, HIS TO DECIDE.** The SynfulOrchestra thread built one the same day in C++
-behind D238's functions (that thread's D610, ISS-279), rendering SynfulOrchestra to a sound
-file. This one is in C# and plays compositions live. Which stays, or whether both do, has
-not been put to him as a question yet.
+**Two VST3 loaders: DECIDED 2026-12-30.** His word: this C# one is kept, and the SynfulOrchestra thread's
+C++ one is taken out (D612).
 
 ### ISS-272 — "Subject" becomes "soggetto" in the Counterpoint Agent Studio, the Apply agent box, the Style Library, the code and the saved files
 **Status:** 🟡 BUILT 2026-12-26 on wip/navigator at his "yes, change the word now" (D601 first amendment); MERGED INTO MASTER at the full merge of 2026-12-26 (5898a9a0). One thing is left: the old pieces, at his answer.

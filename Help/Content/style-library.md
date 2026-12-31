@@ -75,6 +75,34 @@ To hear a change:
 3. Press **Apply**.
 4. Compose a piece in Gesualdo's style.
 
+**Entered figures**, a bar at the top of Palestrina, Lassus and Gesualdo, holds
+the ornaments and flourishes you write yourself. There is one list of them for
+all styles. Each style has two weights for every figure, and both are 0 until
+you raise them.
+
+To add a figure:
+
+1. Click the bar **Entered figures**.
+2. Press **New Figure**, and write it. See [The figure window](figure-window.md).
+
+To hear it:
+
+1. Raise its **Ornament weight**: one voice sings it here and there. Or raise its
+   **Voice to voice weight**: one voice sings it and the others take it up.
+2. See that the number above the list that goes with it is not 0. The first says how
+   many ornaments stand in 100 crotchets, the second how many passages from voice to
+   voice. In Palestrina and Lassus both are 0 until you raise them.
+3. Press **Apply**.
+4. Compose a piece in that style, with the technique By length pitch together.
+
+A weight you raise in one style is not raised in the others.
+
+**Delete** takes a figure out of the list, and its weights out of every style. A
+piece composed with it keeps its own copy.
+
+In Gesualdo's style your figures stand in the sections with quavers, and take some of
+the places of his own quick notes.
+
 Then the values that stand by themselves:
 
 - **Dissonance method id** and **Interval table id**: drop lists.
