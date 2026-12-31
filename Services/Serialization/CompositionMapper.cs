@@ -93,6 +93,7 @@ public static class CompositionMapper
             MidiOutputEnabled = comp.MidiOutputEnabled,
             // Written only when on, so a piece that never used the plugin keeps its file as it was.
             PluginOutputEnabled = comp.PluginOutputEnabled ? true : null,
+            VibratoEnabled = comp.VibratoEnabled ? null : false,
             GeneratorProvenance = comp.GeneratorProvenance,
             RhythmApproach = RhythmApproachNames.ToStored(comp.RhythmApproach),
             CreatedAt = comp.CreatedAt,
@@ -1107,6 +1108,7 @@ public static class CompositionMapper
         comp.SoundfontOutputEnabled = dto.SoundfontOutputEnabled ?? true;
         comp.MidiOutputEnabled = dto.MidiOutputEnabled ?? false;
         comp.PluginOutputEnabled = dto.PluginOutputEnabled ?? false;
+        comp.VibratoEnabled = dto.VibratoEnabled ?? true;
         comp.GeneratorProvenance = NormalizeGeneratorProvenance(dto.GeneratorProvenance);
 
         if (Zylafaun.Services.Generators.GregorianChant.Structure.RhythmApproachNames.TryParseStored(dto.RhythmApproach, out var ra))

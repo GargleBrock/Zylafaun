@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -58,6 +59,178 @@ public sealed class SynfulOrchestraPlaybackTests(Xunit.Abstractions.ITestOutputH
         Assert.Equal("Violin, tremolo", SynfulOrchestraInstruments.For(44, 60, out _).Name);
     }
 
+    // ── by the staff's name (D612 second amendment) ─────────────────────────────
+
+    [Theory]
+    [InlineData("Violin", 60, "Violin")]
+    [InlineData("Violin II", 60, "Violin")]
+    [InlineData("Violins", 60, "Violins")]
+    [InlineData("Violini I", 60, "Violins")]
+    [InlineData("Violins 2", 60, "Second violins")]
+    [InlineData("Violini II", 60, "Second violins")]
+    [InlineData("Violas 1", 48, "Violas")]
+    [InlineData("Violas 2", 48, "Violas")]
+    [InlineData("Viole", 48, "Violas")]
+    [InlineData("Bratsche", 48, "Viola")]
+    [InlineData("Violoncello", 36, "Cello")]
+    [InlineData("Violoncelli", 36, "Cellos")]
+    [InlineData("Contrabass", 28, "Double bass")]
+    [InlineData("Double Basses", 28, "Double basses")]
+    [InlineData("Flauto 1", 60, "Flute")]
+    [InlineData("Fl\u00f6ten", 60, "Flute")]
+    [InlineData("Oboi", 60, "Oboe")]
+    [InlineData("two (english horn)", 60, "English horn")]
+    [InlineData("Clarinetto 1 in Bb", 55, "Clarinet")]
+    [InlineData("Fagotti", 36, "Bassoon")]
+    [InlineData("Corno 1 in Bb (basso)", 41, "French horn")]
+    [InlineData("Corni in F", 41, "French horn")]
+    [InlineData("Trombe", 55, "Trumpet")]
+    [InlineData("Bass Trombone", 36, "Trombone")]
+    [InlineData("Flauto piccolo", 74, "Flute")]
+    [InlineData("Contrafagotto", 26, "Bassoon")]
+    [InlineData("String Ensemble 1", 49, "Violas")]
+    [InlineData("Pizzicato Strings", 40, "Cello, pizzicato")]
+    public void A_name_in_any_of_four_languages_gives_its_instrument(string name, int lowest, string plays)
+    {
+        Assert.Equal(plays, SynfulOrchestraInstruments.Named(name, null, lowest)?.Name);
+        Assert.Equal(plays, SynfulOrchestraInstruments.Named("Staff 3", name, lowest)?.Name);
+    }
+
+    [Theory]
+    [InlineData("Soprano")]
+    [InlineData("Alto")]
+    [InlineData("Tenor")]
+    [InlineData("Bass")]
+    [InlineData("Basso")]
+    [InlineData("Basso continuo")]
+    [InlineData("Voice 1")]
+    [InlineData("Timpani")]
+    [InlineData("Tuba")]
+    [InlineData("Church Organ")]
+    [InlineData("Acoustic Guitar (steel)")]
+    [InlineData("")]
+    public void A_voice_or_an_instrument_it_lacks_is_named_by_no_name(string name)
+        => Assert.Null(SynfulOrchestraInstruments.Named(name, null, 48));
+
+    [Fact]
+    public void The_staffs_own_name_goes_before_its_instruments_and_the_plural_in_either_is_the_section()
+    {
+        Assert.Equal("Flute", SynfulOrchestraInstruments.Named("Flute", "Violin", 60)?.Name);
+        Assert.Equal("Violins", SynfulOrchestraInstruments.Named("Violin", "Violins", 60)?.Name);
+    }
+
+    private static string?[] Together(params string[] names)
+    {
+        var score = SynfulOrchestraInstruments.Score(names.Select(n => ((string?)n, (string?)null)).ToList());
+        return names.Select(n => SynfulOrchestraInstruments.IsPercussion(n, null) ? "silent" : SynfulOrchestraInstruments.Named(n, null, 48, score)?.Name).ToArray();
+    }
+
+    [Fact]
+    public void In_an_orchestras_score_one_violin_is_the_section_and_the_basso_the_double_bass()
+    {
+        Assert.Equal(new[] { "Oboe", "Oboe", "French horn", "French horn", "silent", "Violins", "Second violins", "Violas", "Cello", "Cellos", "Double basses" },
+            Together("Oboe 1", "Oboe 2", "Corno 1 in Eb", "Corno 2 in Eb", "Timpani in Eb, Bb", "Violino I", "Violino II", "Viola", "Solo Violoncello", "Violoncello", "Basso"));
+        Assert.Equal(new[] { "Oboe", "French horn", "Violins", "Second violins", "Violas", "Cellos", "Double basses" },
+            Together("Oboe", "French Horn", "Violin I", "Violin II", "Viola", "Cello", "Contrabass"));
+        // Chamber music keeps its single players, a quintet for winds and strings too.
+        Assert.Equal(new[] { "Clarinet", "Violin", "Violin", "Viola", "Cello" }, Together("Clarinet", "Violino I", "Violino II", "Viola", "Violoncello"));
+        Assert.Equal(new[] { "Violin", "Violin", "Cello" }, Together("Violino I", "Violino II", "Basso"));
+        Assert.Equal(new string?[] { null, null, null, null }, Together("Canto", "Alto", "Tenore", "Basso"));
+    }
+
+    [Fact]
+    public void In_a_score_of_more_than_sixteen_staves_those_of_one_instrument_share_its_channel()
+    {
+        var few = new[] { (0, new SynfulInstrument("Flute", 73), true, 5), (15, new SynfulInstrument("Oboe", 68), true, 5) };
+        Assert.Equal(new Dictionary<int, int> { [0] = 0, [15] = 15 }, SynfulOrchestraInstruments.Channels(few));
+
+        // Twelve instruments on two staves each; the staves above have the fewer notes.
+        var many = Enumerable.Range(0, 24).Select(i => (Staff: i < 9 ? i : i + 1, Plays: new SynfulInstrument($"Instrument {i / 2}", i / 2), IsItsOwn: true, Notes: 100 + i)).ToList();
+        var channels = SynfulOrchestraInstruments.Channels(many);
+        Assert.Equal(many.Select(s => s.Staff), channels.Keys.Order());
+        Assert.All(channels.Values, c => Assert.True(c is >= 0 and < 16 and not 9));
+        Assert.Equal(15, channels.Values.Distinct().Count());
+        foreach (var together in many.GroupBy(s => channels[s.Staff])) Assert.Single(together.Select(s => s.Plays).Distinct());
+        // The three channels left after each instrument has one go to the staves with the most notes.
+        Assert.Equal(new[] { 9, 10, 11 }, many.GroupBy(s => s.Plays).Where(g => g.Select(s => channels[s.Staff]).Distinct().Count() == 2).Select(g => g.Key.Program));
+
+        // A sixteenth instrument has no channel: the one that only stands in for a singer.
+        var sixteen = Enumerable.Range(0, 16).Select(i => (Staff: i + 10, Plays: new SynfulInstrument($"Instrument {i}", i), IsItsOwn: i != 3, Notes: i == 3 ? 900 : i)).ToList();
+        Assert.Equal(sixteen.Where(s => s.IsItsOwn).Select(s => s.Staff), SynfulOrchestraInstruments.Channels(sixteen).Keys.Order());
+    }
+
+    [Fact]
+    public void A_piece_that_is_loaded_has_the_instruments_its_staves_are_named_for()
+    {
+        var piece = Zylafaun.Services.Composing.LullyStyleComposer.Compose(new("Menuet", 1, true, 1)).Composition;
+        var loaded = CompositionMapper.FromDto(CompositionMapper.ToDto(piece));
+        Assert.Equal(new[] { "Oboe", "Bassoon", "Violins", "Violas", "Violas", "Violas", "Cellos" },
+            SynfulOrchestraPlayback.InstrumentsOf(loaded, Array.Empty<(int, int)>()).Values.Select(i => i.Name));
+
+        // Renamed, and with a sound number that says another thing: the name is what is played.
+        var top = loaded.GetSurfaceChannelsByScoreOrder().First();
+        top.Parameters["MidiProgram"] = 42;
+        loaded.RenameChannel(top.ChannelIndex, "Flutes");
+        Assert.Equal("Flute", SynfulOrchestraPlayback.InstrumentsOf(loaded, Array.Empty<(int, int)>()).Values.First().Name);
+        // Neither name an instrument: the sound number.
+        loaded.RenameChannel(top.ChannelIndex, "Upper part");
+        loaded.SetChannelInstrument(top.ChannelIndex, null);
+        Assert.Equal("Cello", SynfulOrchestraPlayback.InstrumentsOf(loaded, Array.Empty<(int, int)>()).Values.First().Name);
+    }
+
+    [Fact]
+    public void A_MIDI_file_has_the_instruments_its_tracks_are_named_for()
+    {
+        string[] names = { "Flauto I", "Oboe 2", "Corno 1 in Eb", "Violino I", "Violini II", "Violas", "Violoncelli", "Contrabbasso" };
+        var events = new NAudio.Midi.MidiEventCollection(1, 480);
+        for (int i = 0; i < names.Length; i++)
+        {
+            events.AddTrack();
+            events[i].Add(new NAudio.Midi.TextEvent(names[i], NAudio.Midi.MetaEventType.SequenceTrackName, 0));
+            // Every track says "piano", as many files do: the name counts.
+            events[i].Add(new NAudio.Midi.PatchChangeEvent(0, i + 1, 0));
+            var on = new NAudio.Midi.NoteOnEvent(0, i + 1, 60, 80, 480);
+            events[i].Add(on);
+            events[i].Add(on.OffEvent);
+            events[i].Add(new NAudio.Midi.MetaEvent(NAudio.Midi.MetaEventType.EndTrack, 0, 480));
+        }
+        string path = Path.Combine(Path.GetTempPath(), $"named-{Guid.NewGuid():N}.mid");
+        try
+        {
+            NAudio.Midi.MidiFile.Export(path, events);
+            var piece = MidiFileImporter.Import(path).Composition;
+            Assert.Equal(new[] { "Flute", "Oboe", "French horn", "Violins", "Second violins", "Violas", "Cellos", "Double basses" },
+                SynfulOrchestraPlayback.InstrumentsOf(piece, Array.Empty<(int, int)>()).Values.Select(i => i.Name));
+        }
+        finally { File.Delete(path); }
+    }
+
+    // ── vibrato (D612 third amendment) ──────────────────────────────────────────
+
+    [Fact]
+    public void Vibrato_is_kept_with_the_composition_and_off_in_Lullys_style()
+    {
+        var piece = new Composition(surfaceChannelCount: 1, initialMeasureCount: 1);
+        Assert.True(piece.VibratoEnabled);
+        Assert.Null(CompositionMapper.ToDto(piece).VibratoEnabled);
+        Assert.True(CompositionMapper.FromDto(CompositionMapper.ToDto(piece)).VibratoEnabled);
+        piece.VibratoEnabled = false;
+        Assert.False(CompositionMapper.FromDto(CompositionMapper.ToDto(piece)).VibratoEnabled);
+        Assert.False(Zylafaun.Services.Composing.LullyStyleComposer.Compose(new("Menuet", 1, true, 1)).Composition.VibratoEnabled);
+    }
+
+    /// <summary>The mod wheel leaves the first violins' section more than half its movement of pitch and the second violins' a seventh.</summary>
+    [Fact]
+    public void Without_vibrato_the_violins_play_with_the_sound_whose_vibrato_stops()
+    {
+        var piece = Zylafaun.Services.Composing.LullyStyleComposer.Compose(new("Menuet", 1, true, 1)).Composition;
+        var without = SynfulOrchestraPlayback.InstrumentsOf(piece, Array.Empty<(int, int)>()).Values.ToList();
+        piece.VibratoEnabled = true;
+        var with = SynfulOrchestraPlayback.InstrumentsOf(piece, Array.Empty<(int, int)>()).Values.ToList();
+        Assert.Contains(new SynfulInstrument("Violins", 0, 128), with);
+        Assert.Equal(with.Select(i => i == new SynfulInstrument("Violins", 0, 128) ? i with { Program = 1 } : i), without);
+    }
+
     // ── how SynfulOrchestra is told ─────────────────────────────────────────────
 
     [Fact]
@@ -93,7 +266,7 @@ public sealed class SynfulOrchestraPlaybackTests(Xunit.Abstractions.ITestOutputH
     public void A_note_goes_to_its_own_staffs_channel_with_its_level_as_Expression()
     {
         var note = new NoteEvent(60, channel: 2, velocity: 80, start: 0, end: 10, midiOutChannel: 5, expression: 100);
-        var sent = SynfulOrchestraPlayback.ForSynful(note);
+        var sent = SynfulOrchestraPlayback.ForSynful(note, 2);
         Assert.Equal(2, sent.MidiOutChannel);
         Assert.Equal(AftertouchMessage.Expression, sent.Aftertouch.Message);
         Assert.Equal((60, 80, 100), (sent.Pitch, sent.Velocity, sent.Expression));

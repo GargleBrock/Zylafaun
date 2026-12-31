@@ -75,10 +75,17 @@ To hear a change:
 3. Press **Apply**.
 4. Compose a piece in Gesualdo's style.
 
-**Entered figures**, a bar at the top of Palestrina, Lassus and Gesualdo, holds
-the ornaments and flourishes you write yourself. There is one list of them for
-all styles. Each style has two weights for every figure, and both are 0 until
-you raise them.
+Then the values that stand by themselves:
+
+- **Dissonance method id** and **Interval table id**: drop lists.
+- **Free voices above**, **Free voices below**: whole numbers.
+- **Refused devices** (Palestrina only): the names of the dissonance devices
+  the style never uses, separated by commas. Rest the pointer on its name for
+  how to fill it in and which names have an effect.
+
+**Entered figures**, the bar below these values, holds the ornaments and flourishes
+you write yourself. There is one list of them for all styles. Each style has two
+weights for every figure, and both are 0 until you raise them.
 
 To add a figure:
 
@@ -102,14 +109,6 @@ piece composed with it keeps its own copy.
 
 In Gesualdo's style your figures stand in the sections with quavers, and take some of
 the places of his own quick notes.
-
-Then the values that stand by themselves:
-
-- **Dissonance method id** and **Interval table id**: drop lists.
-- **Free voices above**, **Free voices below**: whole numbers.
-- **Refused devices** (Palestrina only): the names of the dissonance devices
-  the style never uses, separated by commas. Rest the pointer on its name for
-  how to fill it in and which names have an effect.
 
 The rest are in categories. Each category is under a bar.
 

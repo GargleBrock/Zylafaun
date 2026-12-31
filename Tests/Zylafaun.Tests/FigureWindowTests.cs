@@ -73,6 +73,24 @@ public class FigureWindowTests
         });
     }
 
+    /// <summary>The user's report of 2026-12-30: "Clicking on it in a staff position doesn't do anything." The window took the press
+    /// for a drag of itself, and a right-click for its own menu, before the staff was told of either.</summary>
+    [Fact]
+    public void TheWindowLeavesAClickOnTheStaffToTheStaff()
+    {
+        OnTheWindow(new EnteredFigureLibrary(), null, window =>
+        {
+            foreach (var (x, place) in new[] { (120.0, 4), (300.0, 9), (440.0, -1) })
+            {
+                var hit = window.InputHitTest(window.Staff.TranslatePoint(new Point(x, window.Staff.YOf(place)), window)) as DependencyObject;
+                Assert.Same(window.Staff, hit);
+                Assert.True(DialogLiteWindow.IsInteractiveDescendant(hit!));
+            }
+            // A staff that only shows a figure is no more than the window's surface.
+            Assert.False(DialogLiteWindow.IsInteractiveDescendant(new FigureStaffControl()));
+        });
+    }
+
     [Fact]
     public void OnlyTheSaveButtonSaves_AndItSaysWhyAFigureCannotBeSaved()
     {

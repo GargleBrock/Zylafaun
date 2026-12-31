@@ -32,11 +32,29 @@ The three buttons are saved with the composition.
 
 ## Which instrument plays a staff
 
-The staff's own, when SynfulOrchestra has it: violin, viola, cello, double bass, flute, oboe, English horn, clarinet, bassoon, French horn, trumpet and trombone. String Ensemble is a section of strings, and Pizzicato Strings and Tremolo Strings are strings played so.
+The one the staff is named for, when SynfulOrchestra has it: violin, viola, cello, double bass, flute, oboe, English horn, clarinet, bassoon, French horn, trumpet and trombone. The staff's name is read first, then the instrument it came with, in English, Italian, German or French. This holds for a composition you open and for a MIDI file.
 
-A staff with any other instrument, a voice or an organ for example, is played by the solo string that has its lowest note: violin, viola, cello or double bass. A percussion staff is silent.
+- **Violin** is one violin; **Violins** is the section. The same is true of violas, cellos and double basses. In a score for orchestra, **Violin I** is the section too.
+- **Violins 2** is the section of second violins.
+- **Strings** and **String Ensemble** are the section that has the staff's lowest note. **Pizzicato Strings** and **Tremolo Strings** are strings played so.
+
+To give a staff another instrument, change the staff's name.
+
+A staff with any other instrument, a voice or an organ for example, is played by the solo string that has its lowest note: violin, viola, cello or double bass. Timpani and other percussion are silent.
+
+In a score of more than sixteen staves, staves with the same instrument share it, two trumpets for example.
 
 The Inspector log says which instrument plays each staff.
+
+## To play without vibrato
+
+**1.** Open **Settings ▸ Audio/MIDI**, then the bar **MIDI**.
+
+**2.** In the last row, beside **SynfulOrchestra**, turn **Vibrato** off.
+
+**3.** Press **OK**, then **Play**.
+
+The setting is saved with the composition. It is off already in a piece composed in Lully's Style.
 
 ## If your browser saved the file in another folder
 

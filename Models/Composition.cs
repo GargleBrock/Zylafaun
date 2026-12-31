@@ -413,6 +413,24 @@ namespace Zylafaun.Models
         private bool _pluginOutputEnabled;
 
         /// <summary>
+        /// Whether the composition's notes have vibrato where the player adds it of itself, as SynfulOrchestra does
+        /// (ruling D612 third amendment, the user's words on Lully's pieces, 2026-12-30: "the performance is romantic and
+        /// sounds anti-baroque. If you can turn off the vibrato on the violins, that would be great"). Kept with the
+        /// composition. On in a new composition and in a file that holds no value for it; off in a piece composed in Lully's Style.
+        /// </summary>
+        public bool VibratoEnabled
+        {
+            get => _vibratoEnabled;
+            set
+            {
+                if (SetProperty(ref _vibratoEnabled, value))
+                    UpdateModifiedTime();
+            }
+        }
+
+        private bool _vibratoEnabled = true;
+
+        /// <summary>
         /// Number of channels in this composition (both deep and surface).
         /// This is the contiguous count within the Composition domain and is used
         /// for measure channel-bar array sizing.

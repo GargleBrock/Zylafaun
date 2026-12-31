@@ -92,6 +92,9 @@ public sealed class CompositionDto
 
     /// <summary>The third output toggle, the plugin instrument (ruling D611). Absent reads as off.</summary>
     public bool? PluginOutputEnabled { get; set; }
+
+    /// <summary>Whether the notes have vibrato through SynfulOrchestra (ruling D612 third amendment). Absent reads as on.</summary>
+    public bool? VibratoEnabled { get; set; }
     public string RhythmApproach { get; set; } = Zylafaun.Services.Generators.GregorianChant.Structure.RhythmApproachNames.StoredPseudoMetric;
     /// <summary>Generator-type provenance (e.g. "Gregorian"); null for hand-authored content.</summary>
     public string? GeneratorProvenance { get; set; }

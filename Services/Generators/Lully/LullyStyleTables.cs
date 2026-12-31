@@ -107,6 +107,20 @@ public sealed class LullyStyleTables
     /// <summary>The weights of the choices, by the place of the feature; those of no effect are left out.</summary>
     public Dictionary<int, double> Weights { get; set; } = new();
 
+    /// <summary>What sounds together on the beats of Lully's pieces (<see cref="LullySonority"/>), and how often.</summary>
+    public Dictionary<string, double> Sonorities { get; set; } = new();
+
+    /// <summary>What a sonority on a beat costs that Lully has nowhere, and one he has once or twice, as logarithms (ruling D608 eighth amendment).</summary>
+    public static double SonorityNowhere { get; set; } = 4;
+    public static double SonorityRare { get; set; } = 0.7;
+
+    private Dictionary<ulong, double>? _sonorities;
+    public double SonorityCost(ulong sonority)
+    {
+        _sonorities ??= Sonorities.ToDictionary(s => LullySonority.Read(s.Key), s => s.Value);
+        return _sonorities.Count == 0 || sonority == 0 ? 0 : !_sonorities.TryGetValue(sonority, out double count) ? SonorityNowhere : count <= 2 ? SonorityRare : 0;
+    }
+
     private LullyWeights? _weights;
     [JsonIgnore]
     public LullyWeights Choices

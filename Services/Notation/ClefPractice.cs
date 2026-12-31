@@ -143,14 +143,14 @@ namespace Zylafaun.Services.Notation
             (@"clarinet|klarinette|clarinette|\bcl\b|\bclar\b", new("Clarinet", new[] { T }, false)),
             (@"piccolo|ottavino|kleine flote|petite flute", new("Piccolo", new[] { T8va }, false)),
             (@"flaut|flute|flote|\bfl\b", new("Flute", new[] { T }, false)),
-            (@"oboe|hautbois|hoboe|\bob\b", new("Oboe", new[] { T }, false)),
+            (@"oboe|oboi|hautbois|hoboe|\bob\b", new("Oboe", new[] { T }, false)),
             (@"(soprano|alto) ?sax", new("Saxophone (soprano or alto)", new[] { T }, false)),
             (@"tenor ?sax", new("Tenor saxophone", new[] { T8vb }, false)),
             (@"baritone ?sax|bariton ?sax", new("Baritone saxophone", new[] { B, T }, true, OwnThenOther)),
             (@"bass ?sax", new("Bass saxophone", new[] { B8vb }, false)),
             (@"recorder|blockflote|flauto dolce", new("Recorder", new[] { T8va }, false)),
             // Brass.
-            (@"corno|\bhorn|\bcor\b|\bcors\b|horner|waldhorn", new("Horn", new[] { T, B }, true, OwnThenOther)),
+            (@"corno|\bcorni\b|\bhorn|\bcor\b|\bcors\b|horner|waldhorn", new("Horn", new[] { T, B }, true, OwnThenOther)),
             (@"\btromb[ae]\b|trumpet|trompete|trompette|cornet|flugelhorn|clarino", new("Trumpet", new[] { T }, false)),
             (@"bass ?trombone|trombone basso|bassposaune|trombone basse", new("Bass trombone", new[] { B }, false)),
             (@"alto ?trombone|trombone alto|altposaune", new("Alto trombone", new[] { A, T }, true, AltoThenTreble)),
@@ -170,10 +170,10 @@ namespace Zylafaun.Services.Notation
             (@"bass guitar|electric bass|e-bass|fretless|slap bass|synth bass", new("Bass guitar", new[] { B8vb }, false)),
             (@"guitar|gitarre|chitarra|guitare|\blute\b|liuto|laute|\bluth|mandol", new("Guitar or lute", new[] { T8vb }, false)),
             // Strings, the lower names first ("violoncello" holds "violon", "contrabbasso" holds "basso").
-            (@"violoncell|\bcello|\bvc\b|\bvlc\b|gamba", new("Cello", new[] { B, Tn, T }, true, BassTenorTreble)),
+            (@"violoncell|\bcell[oi]|\bvc\b|\bvlc\b|gamba", new("Cello", new[] { B, Tn, T }, true, BassTenorTreble)),
             (@"contrabbass|kontrabass|contrebasse|double ?bass|contrabass|string bass|acoustic bass|\bbassi\b|\bbasso\b|violone|\bcb\b|\bkb\b", new("Double bass", new[] { B8vb }, false)),
-            (@"\bviola\b|\bviole\b|bratsche|\bvla\b|violetta", new("Viola", new[] { A, T }, true, AltoThenTreble)),
-            (@"violin|violon|geige|fiddle|\bvn\b|\bvl\b", new("Violin", new[] { T }, false)),
+            (@"\bviolas?\b|\bviole\b|bratsche|\bvlas?\b|violetta", new("Viola", new[] { A, T }, true, AltoThenTreble)),
+            (@"violin|violon|geige|fiddle|\bvn\b|\bvl\b|\bvlns?\b", new("Violin", new[] { T }, false)),
             // Voices: the clef their range needs at the extremes, the clef the name gives
             // winning a tie, changed only for a phrase beyond three ledger lines (D552 sixth
             // amendment: a "Soprano" singing E3 to F4 opens in the treble clef an octave down,

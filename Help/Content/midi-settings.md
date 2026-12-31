@@ -148,10 +148,10 @@ The plugin plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to
 mod wheel and Expression of its channel. The rows from **MIDI number** to **Mod
 wheel position** above hold for it as they do for a MIDI out port.
 
-SynfulOrchestra plays each staff with the instrument the staff has, and the rows from
+SynfulOrchestra plays every staff, each with the instrument it is named for, and the rows from
 **MIDI number** to **Mod wheel position** do not act on it (see
 [Install SynfulOrchestra](install-synfulorchestra.md)). Any other plugin sounds as it
-starts. A plugin's own window cannot be opened from Zylafaun yet, and the staves numbered 17 to 48 are not sent to it. A large plugin takes some
+starts. A plugin's own window cannot be opened from Zylafaun yet, and the staves numbered 17 to 48 are not sent to any plugin but SynfulOrchestra. A large plugin takes some
 seconds to load the first time a composition plays through it.
 
 ## Playback outputs
@@ -179,3 +179,10 @@ pair again. To hear a composition another way while Kontakt is open, change the
 buttons and press OK; your choice holds for that composition until Kontakt
 closes, and is saved with it. Load an instrument in Kontakt before you play: an
 empty Kontakt makes no sound.
+
+## SynfulOrchestra: Vibrato
+
+With **Vibrato** off, SynfulOrchestra plays the open composition without vibrato. It
+is on in a new composition and off in a piece composed in
+[Lully's Style](lullys-style.md). It is saved with the composition, and changes no
+other plugin and no other output.

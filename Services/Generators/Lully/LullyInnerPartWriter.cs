@@ -73,6 +73,9 @@ public sealed class LullyInnerPartWriter
             }
             if (Sounds(dessus, t) is LullyPitch above) { context.DessusPitch = above; context.DessusNew = i > 0 && Sounds(dessus, t - 1) != above; }
             if (Sounds(bass, t) is LullyPitch under) { context.BassPitch = under; context.BassNew = i > 0 && Sounds(bass, t - 1) != under; }
+            // everything that sounds on the beat together, where both outer parts sound
+            bool whole = many > 2 && sounding[0] && sounding[4] && Sounds(dessus, t) is not null && Sounds(bass, t) is not null;
+            ulong inDessus = whole ? LullySonority.Bit(context.BassPitch, context.DessusPitch) : 0;
             var newInDessus = NotesBetween(dessus, bass, t, unit);
             bool closing = t >= (line.Phrases[^1].LastMeasure * meter.Measure);
             var next = new Dictionary<(int, int, int), Path>();
@@ -86,6 +89,7 @@ public sealed class LullyInnerPartWriter
                 Span<int> places = stackalloc int[LullyInnerChoices.MostFeatures];
                 var choices = new List<int>[3];
                 var costs = new double[3][];
+                var sonority = new ulong[3][];
                 for (int v = 0; v < 3; v++)
                 {
                     int stated = theme?.StepAt(v + 1, t) ?? -1;
@@ -95,6 +99,9 @@ public sealed class LullyInnerPartWriter
                     // the second upper part of a trio stays between the other two, a third or a sixth from the dessus where it can
                     if (trio && v == 0 && choices[v].Where(s => s >= InTaille(c.BassNow) && s <= c.DessusNow).ToList() is { Count: > 0 } between) choices[v] = between;
                     costs[v] = new double[choices[v].Count];
+                    sonority[v] = new ulong[choices[v].Count];
+                    if (whole && sounding[v + 1])
+                        for (int k = 0; k < costs[v].Length; k++) sonority[v][k] = LullySonority.Bit(c.BassPitch, LullyOuterVoiceWriter.Spell(choices[v][k], span.Chord, span.Key, null, null));
                     if (trio && v == 0) for (int k = 0; k < costs[v].Length; k++) costs[v][k] = Math.Abs(c.DessusNow - choices[v][k]) % 7 is 2 or 5 ? 0 : 1.2;
                     if (sounding[v + 1] && newInDessus.Count > 0)
                         for (int k = 0; k < costs[v].Length; k++) costs[v][k] += AgainstNotesBetween(newInDessus, LullyOuterVoiceWriter.Spell(choices[v][k], span.Chord, span.Key, null, null));
@@ -110,6 +117,7 @@ public sealed class LullyInnerPartWriter
                             var f = new LullyFeatureList(places);
                             LullyInnerChoices.Chord(c, a, b, q, ref f);
                             double score = (from?.Score ?? 0) + weights.Sum(f.Features) - Forbidden(c, a, b, q, sounding, many) - costs[0][ka] - costs[1][kb] - costs[2][kq];
+                            if (whole) score -= _tables.SonorityCost(inDessus | sonority[0][ka] | sonority[1][kb] | sonority[2][kq]);
                             if (Chance > 0) score += Chance * Gumbel(i, a, b, q);
                             var key = (a, b, q);
                             if (next.TryGetValue(key, out var there) && there.Score >= score) continue;

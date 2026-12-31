@@ -3495,9 +3495,10 @@ namespace Zylafaun.ViewModels
         /// (or overwritten) via <see cref="MelodyAssetManager"/>.
         /// </summary>
         /// <summary>
-        /// The bar an asset saves for one measure of its workspace: copies of its notes, rests
-        /// and artifacts, and — D458 stage 3 (his report 2026-11-11: a saved asset came back
-        /// with no tuplet marks and no group to select) — its tuplet braces' marks.
+        /// The bar an asset saves for one measure of its workspace: copies of its notes, its
+        /// chords (D613), its rests and artifacts, and — D458 stage 3 (his report 2026-11-11:
+        /// a saved asset came back with no tuplet marks and no group to select) — its tuplet
+        /// braces' marks.
         /// </summary>
         internal static ChannelBar_Voice SnapshotAssetBar(Measure measure)
         {
@@ -3510,6 +3511,7 @@ namespace Zylafaun.ViewModels
                 ChannelEvent? clone = evt switch
                 {
                     ZyNote n => (ChannelEvent)n.Clone(),
+                    ZyChord c => (ChannelEvent)c.Clone(),
                     ZyRest r => (ChannelEvent)r.Clone(),
                     ZyArtifact a => (ChannelEvent)a.Clone(),
                     ZyTuplet t => Services.Editing.TupletGroups.CopyMark(t),
@@ -3840,6 +3842,7 @@ namespace Zylafaun.ViewModels
             // Rebase each source note's AbsoluteStartTime from the bar timeline
             // so MergeTiedSegments can find contiguous chains across bars.
             var allSourceNotes = new List<ZyNote>();
+            var allSourceChords = new List<ZyChord>();   // D613
             var allSourceRests = new List<ZyRest>();
             var allSourceArtifacts = new List<ZyArtifact>();
             // D458 stage 3: the tuplet braces' marks, by the bar they stand in.
@@ -3862,6 +3865,13 @@ namespace Zylafaun.ViewModels
                         clone.Channel = 0;
                         clone.AbsoluteStartTime = barOrigin + srcNote.StartTime;
                         allSourceNotes.Add(clone);
+                    }
+                    else if (evt is ZyChord srcChord)
+                    {
+                        var clone = (ZyChord)srcChord.Clone();
+                        clone.Channel = 0;
+                        clone.AbsoluteStartTime = barOrigin + srcChord.StartTime;
+                        allSourceChords.Add(clone);
                     }
                     else if (evt is ZyAMNote srcAM)
                     {
@@ -4090,8 +4100,11 @@ namespace Zylafaun.ViewModels
                     }
                 }
             }
+            // D613: the chords stand again where they were, each in its own bar.
+            PlaceAssetChords(workspace, allSourceChords);
+
             // ── 5. Gap-fill with rests (overflow-aware) ──────────────────────
-            // Insert ZyRest for empty spans between notes. Coverage is tracked on the
+            // Insert ZyRest for empty spans between notes and chords. Coverage is tracked on the
             // ABSOLUTE timeline and carried across bars (coveredAbsEnd): an a-metric
             // note placed uncut overflows its bar, and its overhang must suppress rests
             // in the region of the next bar it already covers — otherwise the next
@@ -4119,10 +4132,10 @@ namespace Zylafaun.ViewModels
                 ulong barStart = measure.StartTime;
                 ulong barEnd = barStart + measure.Duration;
 
-                // Notes starting in this bar (an overflowing note lives in its start
-                // bar, not here — its coverage arrives via coveredAbsEnd).
+                // Notes and chords starting in this bar (an overflowing note lives in its
+                // start bar, not here — its coverage arrives via coveredAbsEnd).
                 var barNotes = targetBar.Events
-                    .OfType<ZyNote>()
+                    .Where(e => e is ZyNote or ZyChord)
                     .OrderBy(n => n.StartTime)
                     .ToList();
 
@@ -4145,7 +4158,10 @@ namespace Zylafaun.ViewModels
                     }
                     if (nAbsEnd > absCursor)
                         absCursor = nAbsEnd;
-                    lastNoteLink = n.ProgenitorLink;
+                    // A chord built on a word's note belongs to the word of the note it was built on.
+                    lastNoteLink = n is ZyChord chord
+                        ? chord.Notes.Select(t => t.ProgenitorLink).FirstOrDefault(link => link is not null)
+                        : n.ProgenitorLink;
                 }
 
                 coveredAbsEnd = Math.Max(coveredAbsEnd, absCursor);
@@ -4288,6 +4304,39 @@ namespace Zylafaun.ViewModels
             {
                 if (!notesByOnset.TryGetValue(k.OwnerChronon, out var note)) continue;
                 note.SetAftertouchSegmentKind(k.SubIndex, k.Kind);
+            }
+        }
+
+        /// <summary>
+        /// Ruling D613: an asset's chords in the bars of its workspace, each chord one event as
+        /// it was saved, its notes, spelling, velocities and ties with it. A chord that runs over
+        /// a bar line is written as one segment a bar, tied; a chord that ends in its own bar, as
+        /// every chord saved from the piano roll does, comes back as it stood.
+        /// </summary>
+        private static void PlaceAssetChords(InputWorkspace workspace, IReadOnlyList<ZyChord> chords)
+        {
+            foreach (var chord in chords)
+            {
+                ulong start = chord.AbsoluteStartTime;
+                ulong end = start + (chord.MetricChronons ?? 0UL);
+                var under = workspace.Measures
+                    .Where(m => m.StartTime < end && m.StartTime + m.Duration > start)
+                    .ToList();
+                for (int i = 0; i < under.Count; i++)
+                {
+                    var measure = under[i];
+                    if (measure.GetChannelBar(0) is not { } bar) continue;
+                    ulong from = Math.Max(start, measure.StartTime);
+                    ulong to = Math.Min(end, measure.StartTime + measure.Duration);
+
+                    var segment = under.Count == 1 ? chord : (ZyChord)chord.Clone();
+                    segment.StartTime = from - measure.StartTime;
+                    segment.AbsoluteStartTime = from;
+                    if (segment.MetricChronons != to - from) segment.MetricChronons = to - from;
+                    if (i > 0) segment.TiedLeft = true;
+                    if (i < under.Count - 1) segment.TiedRight = true;
+                    bar.AddEventDirect(segment);
+                }
             }
         }
 

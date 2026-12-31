@@ -217,6 +217,10 @@ namespace Zylafaun.Services.Composing
         {
             if (cfAsset is null) throw new ArgumentNullException(nameof(cfAsset));
 
+            // ISS-281: the crotchet place the search keeps for each thread is cleared before a piece, so
+            // that the same seed gives the same piece whatever was composed before it.
+            GrammarParser.JudgedStrikePlace = 0;
+
             // Ruling C12: an imported modal chant CF is normalized to semibreves.
             // Idempotent — a deployment seam that already normalized costs nothing.
             cfAsset = CantusFirmusSemibreveNormalizer.Normalize(cfAsset);

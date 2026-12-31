@@ -339,8 +339,7 @@ namespace Zylafaun.Tests
             {
                 window.ShowStyle(StyleLibrary.Palestrina);
                 Pump();
-                // The bar of the user's own figures stands first in every style (C204 twenty-second amendment).
-                Assert.Equal(StyleValueSections.EnteredFigures, window.CategoryLane);
+                Assert.Equal(StyleLibraryWindow.OwnValuesCategory, window.CategoryLane);
 
                 // An opened category's bar is brought to the top of the list, where the
                 // list below it is long enough: its sections are opened for that.
@@ -365,7 +364,32 @@ namespace Zylafaun.Tests
 
                 window.ParametersScroll.ScrollToVerticalOffset(0);
                 Pump();
-                Assert.Equal(StyleValueSections.EnteredFigures, window.CategoryLane);
+                Assert.Equal(StyleLibraryWindow.OwnValuesCategory, window.CategoryLane);
+            });
+        }
+
+        /// <summary>Ruling C204 twenty-sixth amendment (2026-12-30), the user's words: "Put them below the dissonance
+        /// method ID column of parameters." The bar stands directly below the values that belong to no category.</summary>
+        [Fact]
+        public void TheEnteredFigures_StandBelowTheStylesOwnValues_InEveryStyle()
+        {
+            const string bar = "ByLengthPitchTogether/" + StyleValueSections.EnteredFigures;
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                foreach (string style in new[] { StyleLibrary.Palestrina, StyleLibrary.Lassus, StyleLibrary.Gesualdo })
+                {
+                    window.ShowStyle(style);
+                    Pump();
+                    var children = window.ParametersPanel.Children.OfType<FrameworkElement>().ToList();
+                    int at = children.FindIndex(c => c is ToggleButton && (string)c.Tag == bar);
+                    Assert.True(at > 0);
+                    Assert.Equal(StyleLibraryWindow.OwnValuesCategory, children[at - 1].Tag);
+                    Assert.DoesNotContain(children.Skip(at), c => c.Tag is StyleLibraryWindow.OwnValuesCategory);
+                    Assert.Equal(bar, (string)children.OfType<ToggleButton>().ElementAt(style == StyleLibrary.Gesualdo ? 2 : 0).Tag);
+                    window.OpenGroup(StyleLibrary.TechniquePrefix);
+                    Pump();
+                    Assert.DoesNotContain(StyleValueSections.EnteredFigures, window.SectionsShown(StyleLibrary.TechniquePrefix));
+                }
             });
         }
 
@@ -511,7 +535,7 @@ namespace Zylafaun.Tests
                 window.ShowStyle(StyleLibrary.Lassus);
                 Pump();
                 Assert.DoesNotContain(window.ParametersPanel.Children.OfType<ToggleButton>(), b => both.Contains((string)b.Tag));
-                Assert.Equal(StyleValueSections.EnteredFigures, window.CategoryLane);
+                Assert.Equal(StyleLibraryWindow.OwnValuesCategory, window.CategoryLane);
                 window.OpenGroup(StyleLibrary.TechniquePrefix);
                 Pump();
                 Assert.Contains(StyleValueSections.SlowAndQuickSections, window.SectionsShown(StyleLibrary.TechniquePrefix));

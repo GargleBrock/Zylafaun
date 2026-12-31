@@ -294,6 +294,15 @@ what matters to ISSUES.md/memory and delete the row.
    SESSION: the cursor and the running time in the piano roll itself; the sound and its timing were
    measured in a test.
 
+0syn4. **SynfulOrchestra by the staves' names, and without vibrato** (his orders of 2026-12-30, night; built on wip/lully, ruling
+   D612 second and third amendments). To check, in the program of wip/lully, with SynfulOrchestra chosen in Settings, Audio/MIDI:
+   (358) 354 Chaconne in F major, Play: violins, violas, cellos, oboes and bassoons, each staff with its own sound, no vibrato.
+   (359) Settings, Audio/MIDI, bar MIDI, last row: turn Vibrato on, OK, Play, and hear the difference; turn it off again.
+   (360) File, Open, `E:\ZylaphonX\SymphonyMIDI\Beethoven\Beethoven_Sym1_Op21_mvt1.mid`; in the box of the voices, OK. Settings,
+   Audio/MIDI, bar MIDI: Plugin on, Soundfont off, OK. Play: 17 staves, the strings as sections, the winds each with its own sound.
+   NOT HEARD BY THE SESSION: a whole symphony movement; the instruments were read, not listened to.
+   HIS TO CONFIRM: that the vibrato is kept with the composition; the choices (a) to (f) of the second amendment. Remove this row then.
+
 0syn2. **SynfulOrchestra's first phrase** (made 2026-12-30, branch wip/synful-orchestra, ruling
    D610). Three sound files and `Guide.txt` in `E:\ZylaphonX\ZyComps\SynfulOrchestra first phrase
    2026-12-30`; any player opens them. HIS WORD 2026-12-30 on 01 and 02: "yes, it's very good.
@@ -2004,6 +2013,12 @@ what matters to ISSUES.md/memory and delete the row.
    without entered figures, with a turn as an ornament, with a flourish from voice to voice (these open in any copy, 92 and 93
    need a copy built from this branch). Remove this row at his word.
 
+0ges16. **"Entered figures" below the style's own values, and the click in the figure window** (his words of 2026-12-30, night;
+   built on wip/lully, ruling C204 twenty-sixth amendment; seen in pictures drawn off screen). To check, in the program of wip/lully:
+   (361) Style Library, Palestrina: the bar "Entered figures" stands under Refused devices.
+   (362) New Figure in that bar; click on the staff: a note is written where the grey one was. Then check 92 of row 0ges15.
+   Remove this row at his word.
+
 0ctp54. **Two values of his Style Library are the shipped values of Palestrina's style** (built
    2026-12-29, branch wip/counterpoint-agent-studio, ruling C180 ninth amendment; his "ship the
    two values now, then trace the lost imitation"): "Lowest voice steps down under the
@@ -2750,6 +2765,14 @@ what matters to ISSUES.md/memory and delete the row.
    measure 9 the violins on F, the basse's note, right above the haute-contre's E: 0 of Lully's 192 major sevenths have that.
    The old set of pieces is in `ZylafaunResearchMaterial\Lully measurements`. Counts: the command `sevenths <each>` there.
    Remove this row when he confirms.
+
+0lu6. **Lully's style: what sounds together, and the harmonic tension in the lane** (his remarks of 2026-12-30, about 23:15, on
+   354; built the same night, branch wip/lully, ruling D608 eighth amendment). To check, in the program of this branch:
+   (356) File, Open, folder `E:\ZylaphonX\ZyComps\Pieces in the style of Lully 2026-12-30`: 354 Chaconne in F major. Measure 54,
+   first beat: E in the cellos, C and G above it. Does anything else sound like a chord Lully would not write?
+   (357) In the same piece, the Annotations lane at the bottom: a bar of tension wherever a note is struck.
+   The notes of 329 to 354 are others again (Lully's own six are not). 355 is the merge tab's copy of his older 354 without
+   vibrato. Remove this row when he confirms.
 
 0kf. **The window Drone and Early Organum, and its button Audax** (built 2026-12-29, branch
    wip/organum; rulings C218 and D605). His words: "yes, that's the list, build the window"; "This
@@ -6123,6 +6146,16 @@ what matters to ISSUES.md/memory and delete the row.
    preview comes, click the X on the preview: the whole box is seen just above the preview;
    click Stay open. startup-log.txt ("Exit box asked for") tells whether its edge was found.
 
+0pr113. **An asset keeps its chords** (numbered 0pr112 until the full merge of 2026-12-31; that
+   number is the exit box's row, above; built 2026-12-30, branch wip/piano-roll, D613; tested
+   through a library file, not seen on screen). AUDITION, in the piano roll: (1) Mode list,
+   Asset, Melody: name a new one; Ctrl+click a note, build a chord on it with the keypad's
+   Chords page, press Enter; write a note after it; press Save (right of the Name box);
+   (2) open another asset from the Assets window, then this one: the chord stands where it
+   was, and Play sounds all its notes; (3) close the program, start it, open the asset: the
+   same; (4) rest the pointer on the asset in the Assets window: the small staff shows the
+   chord's notes.
+
 0pr111. **A help card being edited stays open until Save or Cancel** (built 2026-12-28,
    branch wip/piano-roll, D604). AUDITION: rest the pointer on a button with a card, click
    the pencil at the card's lower right, type a word. (1) Move the pointer over other
@@ -7386,9 +7419,8 @@ what matters to ISSUES.md/memory and delete the row.
    the dialog's list uses the Musica Semina folder's own plural names; each is
    stored as a melody asset and FILED in its folder, so a Row made here is not a
    tone-row object and the Motivic Row Studio's row list will not show it.
-   KNOWN LIMITS: an asset is eight measures and a take stops at its end; Save does
-   not carry CHORDS into a saved melody asset, so notes struck together in an asset
-   take show in the roll but are lost on Save.
+   KNOWN LIMIT: an asset is eight measures and a take stops at its end. (Notes struck
+   together in an asset take are kept on Save since D613, 2026-12-30: row 0pr113.)
    SUPERSEDED 2026-10-31 (D422, piano-roll thread): the dialog of step (2) is removed; an
    asset is begun from the Mode list's Asset Creation submenu and named in the window of
    row 0pr13. Steps (1), (3) and (4) stand, beginning the asset that way.

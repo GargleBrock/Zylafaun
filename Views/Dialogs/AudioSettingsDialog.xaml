@@ -300,6 +300,8 @@
                                 <RowDefinition Height="Auto"/>
                                 <!-- Playback outputs -->
                                 <RowDefinition Height="Auto"/>
+                                <!-- How SynfulOrchestra plays the composition (D612 third amendment) -->
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
                             <!-- The test keyboard (ruling D330): above the controls. It sends
@@ -430,13 +432,13 @@
                                  Plugin toggle in the row below. -->
                             <Label Grid.Row="10" Grid.Column="0" Content="Plugin instrument"
                                    help:HelpCard.Title="Plugin instrument"
-                                   help:HelpCard.Text="The VST3 instrument plugin that the Plugin button below plays through, from those installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16.&#10;&#10;SynfulOrchestra plays each staff with the staff's own instrument, or with a string of its range. Any other plugin sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet."/>
+                                   help:HelpCard.Text="The VST3 instrument plugin that the Plugin button below plays through, from those installed on this computer.&#10;&#10;SynfulOrchestra plays each staff with the instrument it is named for, or with a string of its range. Any other plugin plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16, and sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet."/>
                             <controls:DropList Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="2" x:Name="PluginInstrumentList"
                                       Margin="0,0,0,8" VerticalAlignment="Center"
                                       help:ElementExplanation.Label="Plugin instrument"
-                                      help:ElementExplanation.Text="The VST3 instrument plugin that the Plugin button below plays through: (none), then every plugin installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16. SynfulOrchestra plays each staff with the staff's own instrument, or with a string of its range; any other plugin sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet. Stored on this computer on OK, not in any composition."
+                                      help:ElementExplanation.Text="The VST3 instrument plugin that the Plugin button below plays through: (none), then every plugin installed on this computer. SynfulOrchestra plays each staff with the instrument it is named for, or with a string of its range. Any other plugin plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16, and sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet. Stored on this computer on OK, not in any composition."
                                       help:HelpCard.Title="Plugin instrument"
-                                      help:HelpCard.Text="The VST3 instrument plugin that the Plugin button below plays through, from those installed on this computer. It plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16.&#10;&#10;SynfulOrchestra plays each staff with the staff's own instrument, or with a string of its range. Any other plugin sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet."/>
+                                      help:HelpCard.Text="The VST3 instrument plugin that the Plugin button below plays through, from those installed on this computer.&#10;&#10;SynfulOrchestra plays each staff with the instrument it is named for, or with a string of its range. Any other plugin plays the staves with MIDI numbers 1 to 16, on its MIDI channels 1 to 16, and sounds as it starts. A plugin's own window cannot be opened from Zylafaun yet."/>
 
                             <Label Grid.Row="11" Grid.Column="0" Content="Playback outputs"
                                    help:HelpCard.Title="Playback outputs"
@@ -471,10 +473,25 @@
                                               Padding="8,0"
                                               Focusable="False"
                                               help:ElementExplanation.Label="Plugin (playback output)"
-                                              help:ElementExplanation.Text="Turns the plugin instrument on and off for the open composition's playback: the plugin chosen in the Plugin instrument list above, which plays the staves with MIDI numbers 1 to 16. Its sound is added to the soundfont engine's and has the same reverb. Composition data, saved with the piece; disabled with no composition open. Applied on OK."
+                                              help:ElementExplanation.Text="Turns the plugin instrument on and off for the open composition's playback: the plugin chosen in the Plugin instrument list above. Its sound is added to the soundfont engine's and has the same reverb. Composition data, saved with the piece; disabled with no composition open. Applied on OK."
                                               help:HelpCard.Title="Plugin"
                                               help:HelpCard.Text="Turns the plugin instrument on and off for the playback of the composition open in the piano roll. It plays the plugin chosen in the Plugin instrument list above.&#10;&#10;The setting is saved with the composition."/>
                             </StackPanel>
+
+                            <Label Grid.Row="12" Grid.Column="0" Content="SynfulOrchestra" ToolTip="How SynfulOrchestra plays the open composition."/>
+                            <ToggleButton x:Name="VibratoToggle"
+                                          Grid.Row="12" Grid.Column="1"
+                                          Content="Vibrato"
+                                          Style="{StaticResource OnOffTextToggle}"
+                                          Height="24"
+                                          Margin="0,0,0,8"
+                                          Padding="8,0"
+                                          HorizontalAlignment="Left"
+                                          Focusable="False"
+                                          help:ElementExplanation.Label="Vibrato (SynfulOrchestra)"
+                                          help:ElementExplanation.Text="Whether SynfulOrchestra plays the open composition with vibrato. Saved with the composition. Applied on OK."
+                                          help:HelpCard.Title="Vibrato"
+                                          help:HelpCard.Text="Whether SynfulOrchestra plays the composition open in the piano roll with vibrato. It changes no other plugin and no other output.&#10;&#10;The setting is saved with the composition."/>
                 </Grid>
             </StackPanel>
         </ScrollViewer>

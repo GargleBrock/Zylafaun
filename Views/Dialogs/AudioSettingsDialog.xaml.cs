@@ -601,6 +601,8 @@ namespace Zylafaun.Views.Dialogs
             SoundfontOutputToggle.IsEnabled = _composition != null;
             MidiOutputToggle.IsEnabled = _composition != null;
             PluginOutputToggle.IsEnabled = _composition != null;
+            VibratoToggle.IsEnabled = _composition != null;
+            VibratoToggle.IsChecked = _composition?.VibratoEnabled ?? true;
         }
 
         // The pair the two toggles were last set to from code.
@@ -937,6 +939,7 @@ namespace Zylafaun.Views.Dialogs
             // saved with the composition (D281 eleventh amendment).
             if (_composition != null && OutputsOnToggles != Services.Playback.PlaybackOutputs.InEffect(_composition))
                 Services.Playback.PlaybackOutputs.ChooseByHand(_composition, OutputsOnToggles);
+            if (_composition != null) _composition.VibratoEnabled = VibratoToggle.IsChecked == true;
 
             return true;
         }

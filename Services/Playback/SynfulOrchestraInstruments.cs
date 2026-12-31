@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Zylafaun.Services.Notation;
 
 namespace Zylafaun.Services.Playback
 {
@@ -12,6 +13,12 @@ namespace Zylafaun.Services.Playback
     /// knows it by. The bank names the way of playing (bowed, plucked) or a section.
     /// </summary>
     public readonly record struct SynfulInstrument(string Name, int Program, int Bank = 0);
+
+    /// <summary>
+    /// What a score's staves say together of what each is (<see cref="SynfulOrchestraInstruments.Score"/>):
+    /// whether it is for an orchestra, and which string a staff called "Basso" is, null for a singer.
+    /// </summary>
+    public readonly record struct SynfulScore(bool IsOrchestra, string? Basso);
 
     /// <summary>
     /// Which of SynfulOrchestra's instruments plays a staff, and how SynfulOrchestra is told
@@ -80,6 +87,135 @@ namespace Zylafaun.Services.Playback
             isItsOwn = false;
             return strings.Solo;
         }
+
+        /// <summary>
+        /// The instrument a staff's names name (D612 second amendment): first the staff's own name,
+        /// which can be changed on the screen, then that of the instrument it is written for
+        /// (D412). The names are read as they are for
+        /// clefs (<see cref="ClefPractice"/>), in English, Italian, German and French. A string in
+        /// the plural ("Violins", "Violini", "Bratschen") is the section, one in the singular the
+        /// solo string; "Strings" is the section that has the staff's lowest note. A piccolo is
+        /// played by the flute, a contrabassoon by the bassoon, a bass clarinet by the clarinet.
+        /// Null when neither name names an instrument SynfulOrchestra has.
+        /// </summary>
+        /// <param name="lowestNote">The lowest note on the staff.</param>
+        /// <param name="score">What the other staves say.</param>
+        public static SynfulInstrument? Named(string? staffName, string? instrumentName, int lowestNote, SynfulScore score = default)
+        {
+            string[] names = { ClefPractice.Fold(staffName ?? ""), ClefPractice.Fold(instrumentName ?? "") };
+            foreach (string name in names)
+            {
+                string? family = ClefPractice.Recognise(name)?.Family;
+                // The "Basso" of a madrigal is a voice; below violins it is the lowest string.
+                if (family == "Double bass" && BassPart.IsMatch(name))
+                {
+                    if (score.Basso is not { } lowest) continue;
+                    family = lowest;
+                }
+                if (family != null && Winds.TryGetValue(family, out int program)) return ByGeneralMidi[program];
+
+                bool anyString = family is null && StringsTogether.IsMatch(name);
+                int at = anyString ? Array.FindIndex(Strings, s => lowestNote >= s.LowestNote)
+                    : Array.FindIndex(Strings, s => s.Solo.Name == family);
+                if (at < 0) continue;
+                var (_, solo, section) = Strings[at];
+                if (name.Contains("pizz", StringComparison.Ordinal)) return solo with { Name = solo.Name + ", pizzicato", Bank = Plucked };
+                if (name.Contains("tremol", StringComparison.Ordinal)) return solo with { Name = solo.Name + ", tremolo", Bank = Tremolo };
+                // "Violin" on a staff called "Violins" is the section too.
+                if (!anyString && (names.Any(n => OnePlayer.IsMatch(n)) || !(score.IsOrchestra || names.Any(n => Sections[at].IsMatch(n) || SectionWord.IsMatch(n))))) return solo;
+                return at == 0 && names.Any(n => Second.IsMatch(n)) ? new("Second violins", 1, Section) : section;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The instrument for a piece without vibrato (D612 third amendment). The mod wheel at 0 takes the vibrato from
+        /// every instrument measured but the section of first violins, which keeps more than half its movement of pitch
+        /// (31 cents with, 18 without); the second violins' section keeps a seventh (23 and 3), so it plays for them.
+        /// </summary>
+        public static SynfulInstrument WithoutVibrato(SynfulInstrument instrument)
+            => instrument is { Program: 0, Bank: Section } ? instrument with { Program = 1 } : instrument;
+
+        /// <summary>
+        /// What the names of all the staves say together. Where four staves or more are winds, two
+        /// of them the same instrument, or where there are two violins, viola, cello and double
+        /// bass, the piece is for an orchestra, and its "Violino I" is a section. Below strings, and with no singers, "Basso" is the double bass, or the cello
+        /// where no other staff is.
+        /// </summary>
+        public static SynfulScore Score(IReadOnlyCollection<(string? Staff, string? Instrument)> names)
+        {
+            var families = names.Select(n => ClefPractice.Recognise(ClefPractice.Fold(n.Staff ?? "")) ?? ClefPractice.Recognise(ClefPractice.Fold(n.Instrument ?? "")))
+                .Select(entry => entry?.Family ?? "").ToList();
+            var winds = families.Where(Winds.ContainsKey).ToList();
+            bool strings = families.Any(f => f is "Violin" or "Viola") && !families.Any(f => f.EndsWith(" voice", StringComparison.Ordinal));
+            bool stringOrchestra = families.Count(f => f == "Violin") > 1 && new[] { "Viola", "Cello", "Double bass" }.All(families.Contains);
+            return new(stringOrchestra || (winds.Count >= 4 && winds.Distinct().Count() < winds.Count),
+                !strings ? null : families.Contains("Cello") ? "Double bass" : "Cello");
+        }
+
+        /// <summary>True when a staff is named for kettledrums, drums or cymbals, which SynfulOrchestra does not have.</summary>
+        public static bool IsPercussion(string? staffName, string? instrumentName)
+            => new[] { staffName, instrumentName }.Select(n => ClefPractice.Fold(n ?? ""))
+                .Any(n => ClefPractice.Recognise(n)?.Family == "Timpani" || Percussion.IsMatch(n));
+
+        /// <summary>
+        /// The channel of SynfulOrchestra, of its fifteen for these instruments, that plays each
+        /// staff. A staff has the channel of its own MIDI number while all of them are among the
+        /// first sixteen. In a larger score every instrument has a channel, the staves with the
+        /// most notes have one each as long as there are any, and the others play on the channel
+        /// of a staff with the same instrument. Staves whose own instrument it is come before
+        /// those it only stands in for, singers for example. A staff missing from the answer is
+        /// silent: more than fifteen instruments.
+        /// </summary>
+        /// <param name="staves">Each staff's sounding channel, its instrument, whether that is its own, and how many notes it has.</param>
+        public static IReadOnlyDictionary<int, int> Channels(IReadOnlyCollection<(int Staff, SynfulInstrument Plays, bool IsItsOwn, int Notes)> staves)
+        {
+            if (staves.All(s => s.Staff < ChannelCount)) return staves.ToDictionary(s => s.Staff, s => s.Staff);
+
+            var free = new SortedSet<int>(Enumerable.Range(0, ChannelCount).Where(c => c != PercussionChannel));
+            var busiestFirst = staves.OrderByDescending(s => s.IsItsOwn).ThenByDescending(s => s.Notes).ThenBy(s => s.Staff).ToList();
+            var ofEachInstrument = busiestFirst.DistinctBy(s => s.Plays).ToList();
+            var haveTheirOwn = ofEachInstrument.Concat(busiestFirst.Except(ofEachInstrument)).Take(free.Count).ToList();
+            var result = new Dictionary<int, int>();
+            foreach (var staff in haveTheirOwn.OrderBy(s => free.Contains(s.Staff) ? 0 : 1).ThenBy(s => s.Staff))
+            {
+                int channel = free.Contains(staff.Staff) ? staff.Staff : free.Min;
+                result[staff.Staff] = channel;
+                free.Remove(channel);
+            }
+            foreach (var staff in busiestFirst.Except(haveTheirOwn))
+                foreach (var sharing in haveTheirOwn.Where(s => s.Plays == staff.Plays).TakeLast(1))
+                    result[staff.Staff] = result[sharing.Staff];
+            return result;
+        }
+
+        /// <summary>The MIDI channel of percussion, which SynfulOrchestra has no instruments for.</summary>
+        public const int PercussionChannel = 9;
+
+        // Its winds, by the families the names are read as.
+        private static readonly Dictionary<string, int> Winds = new()
+        {
+            ["Flute"] = 73, ["Oboe"] = 68, ["English horn"] = 69, ["Clarinet"] = 71, ["Bassoon"] = 70, ["Horn"] = 60,
+            ["Trumpet"] = 56, ["Trombone"] = 57, ["Alto trombone"] = 57, ["Bass trombone"] = 57,
+            ["Piccolo"] = 73, ["Contrabassoon"] = 70, ["Bass clarinet"] = 71, ["Basset horn"] = 71,
+        };
+
+        private static readonly Regex
+            BassPart = NameReader(@"\bbasso\b"),
+            StringsTogether = NameReader(@"\bstrings?\b|synthstrings|\barchi\b|\bstreicher\b|\bcordes\b"),
+            SectionWord = NameReader(@"\b(section|ensemble|tutti)\b"),
+            OnePlayer = NameReader(@"\bsol[oi]\b"),
+            Percussion = NameReader(@"percuss|\bdrum|tambur|\btamb|cinelli|piatti|cymbal|\bbecken|triang|grancassa|gran cassa|schlagzeug|schlagwerk|batterie|bateria"),
+            Second = NameReader(@"\b(2|ii|2nd|2nds|second|seconds|secondo|secondi|zweite|2e)\b");
+
+        // The sections' names, in the order of Strings.
+        private static readonly Regex[] Sections =
+        {
+            NameReader(@"violins|violini|violinen|violons|geigen|\bvlns\b"), NameReader(@"\bviolas\b|\bviole\b|\bbratschen\b|\bvlas\b"),
+            NameReader(@"cellos|celli\b|violoncelles"), NameReader(@"basses\b|bassi\b|kontrabasse"),
+        };
+
+        private static Regex NameReader(string pattern) => new(pattern, RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private static readonly Regex ChannelRecord = new(
             @"-1300 3 (-?\d+) (-?\d+) (\d) (\S+) (\S+) (\S+) (\S+) (-?\d+) (\S+)",

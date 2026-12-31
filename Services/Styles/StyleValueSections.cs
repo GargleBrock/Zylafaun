@@ -24,8 +24,8 @@ namespace Zylafaun.Services.Styles
         /// Gesualdo's style (<see cref="AtTheTopIn"/>).</summary>
         public const string SlowAndQuickSections = "Slow and quick sections", ChromaticWriting = "Chromatic writing";
 
-        /// <summary>The section of the user's own figures: it stands at the top of the list in every
-        /// style that has the technique (ruling C204, twenty-second amendment).</summary>
+        /// <summary>The section of the user's own figures: it stands below the values of no category in
+        /// every style that has the technique (ruling C204, twenty-second and twenty-sixth amendments).</summary>
         public const string EnteredFigures = "Entered figures";
 
         private static readonly Dictionary<string, (string Name, string[] Values)[]> Sections = new(StringComparer.Ordinal)
@@ -448,7 +448,12 @@ namespace Zylafaun.Services.Styles
         /// abstract levels of manipulation, so put them at the top of the styles library when it's opened
         /// up for Gesualdo"). They are then not shown again under the technique. None in another style.</summary>
         public static IReadOnlyList<string> AtTheTopIn(string? styleName) =>
-            styleName == StyleLibrary.Gesualdo ? new[] { SlowAndQuickSections, ChromaticWriting, EnteredFigures } : new[] { EnteredFigures };
+            styleName == StyleLibrary.Gesualdo ? new[] { SlowAndQuickSections, ChromaticWriting } : Array.Empty<string>();
+
+        /// <summary>The sections of the writing technique whose bars stand directly below the values that belong to no
+        /// category, in every style (ruling C204 twenty-sixth amendment, 2026-12-30, the user's words: "Put them below
+        /// the dissonance method ID column of parameters"). They are not shown again under the technique.</summary>
+        public static IReadOnlyList<string> BelowTheOwnValues { get; } = new[] { EnteredFigures };
 
         /// <summary>The section a value stands in: <paramref name="valueName"/> is the first
         /// name of its path under the category. <see cref="Other"/> for a value no section

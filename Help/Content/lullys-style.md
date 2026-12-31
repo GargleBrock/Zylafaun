@@ -45,6 +45,8 @@ To have the parts without the doublings:
 
 To change a note that two staves play together, change it in both: each staff has its own notes.
 
+Through SynfulOrchestra each staff has the instrument it is named for, and plays without vibrato. To have vibrato, see [Install SynfulOrchestra](install-synfulorchestra.md).
+
 ## The chaconne and the passacaille
 
 Each is one long strain of couplets, four measures each, and a last measure on the tonic. Every couplet is said twice over the same chords. The chords are Lully's own, from three chaconnes and the passacaille of Armide; the melodies over them are new. In some couplets only three parts play. With Strings and woodwinds, the two upper ones are then on two staves of oboes or flutes, the three viola staves have the lowest one together, and violins, cellos and bassoons rest.
@@ -73,6 +75,7 @@ The Tempo box counts quarter notes a minute. Choosing a kind of piece puts its t
 - The score has no repeat signs. With Each strain twice, the notes of each strain are written twice.
 - The Navigator shows the piece, its strains and their phrases; for a chaconne, its couplets.
 - In the piano roll's Annotations lane a small outlined square stands at each cadence. Click it to read which cadence it is.
+- The bars in that lane show the harmonic tension wherever a note is struck.
 
 ## Where the values come from
 

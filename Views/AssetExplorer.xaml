@@ -182,6 +182,7 @@
                                             NotationBrush="Black"
                                             StaffLineBrush="Black"
                                             ShowBeatLevelLines="False"
+                                            IncludeChordTones="True"
                                             BeamNotes="True"
                                             IsHitTestVisible="False"/>
             </Border>

@@ -1575,6 +1575,7 @@ namespace Zylafaun.Views
                     foreach (var evt in sourceBar.Events)
                     {
                         if (evt is ZyNote note) bar.AddEvent((ZyNote)note.Clone());
+                        else if (evt is ZyChord chord) bar.AddEvent((ZyChord)chord.Clone());   // D613
                         else if (evt is ZyRest rest) bar.AddEvent((ZyRest)rest.Clone());
                     }
                     measure.SetChannelBar(0, bar);

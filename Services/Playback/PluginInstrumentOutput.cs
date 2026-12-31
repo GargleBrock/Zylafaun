@@ -75,6 +75,8 @@ namespace Zylafaun.Services.Playback
         private byte[]? _stateAsLoaded;
         private IReadOnlyDictionary<int, SynfulInstrument>? _given;
         private volatile bool _looksAhead;
+        private bool _hasVibrato = true;                 // what was given last
+        private volatile IReadOnlyDictionary<int, int>? _synfulChannelOf;
         private volatile bool _isSynful;
 
         private PluginInstrumentOutput() { }
@@ -230,7 +232,7 @@ namespace Zylafaun.Services.Playback
             _plugin = null;
             _controllers = null;
             _isSynful = _looksAhead = PlaysAhead = false;
-            (_stateAsLoaded, _given) = (null, null);
+            (_stateAsLoaded, _given, _synfulChannelOf) = (null, null, null);
             // Once this lock is left the audio thread reads the plugin no more.
             lock (_renderGate)
             {
@@ -255,9 +257,15 @@ namespace Zylafaun.Services.Playback
         internal static int? PluginChannelOf(int soundingChannel)
             => soundingChannel is >= 0 and < ChannelCount ? soundingChannel : null;
 
+        // SynfulOrchestra plays a staff on the channel that has its instrument. The notes of
+        // playback are sent it on those channels already.
+        private int? ChannelFor(int soundingChannel)
+            => PlaysAhead || _synfulChannelOf is not { } channelOf ? PluginChannelOf(soundingChannel)
+                : channelOf.TryGetValue(soundingChannel, out int channel) ? channel : null;
+
         public void NoteOn(int channel, int pitch, int velocity)
         {
-            if (PluginChannelOf(channel) is not { } to) return;
+            if (ChannelFor(channel) is not { } to) return;
             // SynfulOrchestra's loudness is its Expression. Playback sends it with each note; a
             // single note outside playback has only its velocity.
             if (_isSynful && !PlaysAhead) SendController(channel, 11, velocity);
@@ -267,7 +275,7 @@ namespace Zylafaun.Services.Playback
 
         public void NoteOff(int channel, int pitch)
         {
-            if (PluginChannelOf(channel) is not { } to) return;
+            if (ChannelFor(channel) is not { } to) return;
             try { _plugin?.SendNoteOff(Math.Clamp(pitch, 0, 127), 0f, to); }
             catch { }
         }
@@ -281,7 +289,7 @@ namespace Zylafaun.Services.Playback
 
         private void SendController(int channel, int controller, int value)
         {
-            if (PluginChannelOf(channel) is not { } to) return;
+            if (ChannelFor(channel) is not { } to) return;
             _controllers?.Send(to, controller, Math.Clamp(value, 0, 127) / 127.0);
         }
 
@@ -336,10 +344,14 @@ namespace Zylafaun.Services.Playback
         /// log, when this version of it keeps its instruments in a way not known here. UI thread.
         /// </summary>
         /// <param name="anew">False leaves it alone when it has just these already.</param>
-        internal bool GiveSynfulOrchestra(IReadOnlyDictionary<int, SynfulInstrument> byChannel, bool lookAhead, bool anew)
+        /// <param name="vibrato">Whether its notes have vibrato (D612 third amendment).</param>
+        /// <param name="channelOf">Which of its channels plays each sounding channel; null for its own number.</param>
+        internal bool GiveSynfulOrchestra(IReadOnlyDictionary<int, SynfulInstrument> byChannel, bool lookAhead, bool anew, bool vibrato = true,
+            IReadOnlyDictionary<int, int>? channelOf = null)
         {
             if (_plugin is not { } plugin || _stateAsLoaded is not { } asLoaded || !_isSynful) return false;
-            if (!anew && _looksAhead == lookAhead && _given is { } given && given.Count == byChannel.Count
+            _synfulChannelOf = channelOf;
+            if (!anew && _looksAhead == lookAhead && _hasVibrato == vibrato && _given is { } given && given.Count == byChannel.Count
                 && byChannel.All(b => given.TryGetValue(b.Key, out var has) && has == b.Value)) return true;
 
             if (SynfulOrchestraInstruments.State(asLoaded, byChannel, lookAhead) is not { } state)
@@ -355,7 +367,9 @@ namespace Zylafaun.Services.Playback
                     _source?.Read(_block.AsSpan());
                     plugin.LoadState(state);
                 }
-                (_given, _looksAhead) = (byChannel, lookAhead);
+                (_given, _looksAhead, _hasVibrato) = (byChannel, lookAhead, vibrato);
+                // Its mod wheel is the depth of its vibrato, which a state it is given sets back to its own.
+                if (!vibrato) foreach (int channel in byChannel.Keys) _controllers?.Send(channel, 1, 0);
                 return true;
             }
             catch (Exception ex)
@@ -368,7 +382,7 @@ namespace Zylafaun.Services.Playback
         /// <summary>Silences SynfulOrchestra at once, with the music it already knows. UI thread.</summary>
         internal void SilenceSynfulOrchestra()
         {
-            if (_given is { } given) GiveSynfulOrchestra(given, lookAhead: false, anew: true);
+            if (_given is { } given) GiveSynfulOrchestra(given, lookAhead: false, anew: true, _hasVibrato, _synfulChannelOf);
         }
 
         /// <summary>Ends every note the plugin has sounding.</summary>

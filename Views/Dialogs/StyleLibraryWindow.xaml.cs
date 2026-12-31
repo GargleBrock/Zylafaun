@@ -251,17 +251,21 @@ namespace Zylafaun.Views.Dialogs
                 WriteHeading(entry, values);
                 if (entry is null || values.Count == 0) return;
 
-                var atTheTop = new HashSet<StyleLibraryValue>();
-                foreach (string section in StyleValueSections.AtTheTopIn(_style))
+                var withTheirOwnBars = new HashSet<StyleLibraryValue>();
+                void AddSectionBars(IEnumerable<string> sections)
                 {
-                    var held = InSections(StyleLibrary.TechniquePrefix,
-                        values.Where(v => v.Path.StartsWith(StyleLibrary.TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal)).ToList(),
-                        v => SettingOf(v.Path).Split(StyleValueTree.Separator)[0]).FirstOrDefault(s => s.Section == section).Values;
-                    if (held is null) continue;
-                    AddGroup(SectionKey(StyleLibrary.TechniquePrefix, section), held);
-                    atTheTop.UnionWith(held);
+                    foreach (string section in sections)
+                    {
+                        var held = InSections(StyleLibrary.TechniquePrefix,
+                            values.Where(v => v.Path.StartsWith(StyleLibrary.TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal)).ToList(),
+                            v => SettingOf(v.Path).Split(StyleValueTree.Separator)[0]).FirstOrDefault(s => s.Section == section).Values;
+                        if (held is null) continue;
+                        AddGroup(SectionKey(StyleLibrary.TechniquePrefix, section), held);
+                        withTheirOwnBars.UnionWith(held);
+                    }
                 }
-                bool first = atTheTop.Count > 0;
+                AddSectionBars(StyleValueSections.AtTheTopIn(_style));
+                bool first = withTheirOwnBars.Count > 0;
                 foreach (var value in values.Where(v => !v.Path.Contains(StyleValueTree.Separator)))
                 {
                     var row = ValueRow(value, Words(value.Path), Words(value.Path), indent: 0);
@@ -270,7 +274,8 @@ namespace Zylafaun.Views.Dialogs
                     first = false;
                     ParametersPanel.Children.Add(row);
                 }
-                foreach (var group in values.Where(v => v.Path.Contains(StyleValueTree.Separator) && !atTheTop.Contains(v))
+                AddSectionBars(StyleValueSections.BelowTheOwnValues);
+                foreach (var group in values.Where(v => v.Path.Contains(StyleValueTree.Separator) && !withTheirOwnBars.Contains(v))
                              .GroupBy(v => v.Path.Substring(0, v.Path.IndexOf(StyleValueTree.Separator))))
                     AddGroup(group.Key, group.ToList());
             }
@@ -453,8 +458,9 @@ namespace Zylafaun.Views.Dialogs
         private static string GroupName(string name) =>
             name == StyleLibrary.TechniquePrefix ? "Writing technique: " + Words(name) : TopSection(name) ?? Words(name);
 
-        /// <summary>The section a bar at the very top of the list holds
-        /// (<see cref="StyleValueSections.AtTheTopIn"/>); null for a category's name.</summary>
+        /// <summary>The section of the writing technique a bar of the list itself holds
+        /// (<see cref="StyleValueSections.AtTheTopIn"/>, <see cref="StyleValueSections.BelowTheOwnValues"/>);
+        /// null for a category's name.</summary>
         private static string? TopSection(string name) =>
             name.StartsWith(StyleLibrary.TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal)
                 ? name.Substring(StyleLibrary.TechniquePrefix.Length + 1) : null;

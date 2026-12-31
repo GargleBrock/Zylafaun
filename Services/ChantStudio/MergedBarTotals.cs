@@ -26,8 +26,8 @@ public static class MergedBarTotals
     /// <summary>
     /// End of the sounding (note) content within <paramref name="bar"/>, in
     /// chronons from the bar's start: the maximum of StartTime + MetricChronons
-    /// over its ZyNote / ZyAMNote events. 0 when the bar holds no notes. May
-    /// exceed the bar's width when a note overhangs the barline.
+    /// over its ZyNote / ZyAMNote events and its chords (D613). 0 when the bar
+    /// holds none. May exceed the bar's width when a note overhangs the barline.
     /// </summary>
     public static ulong NoteContentChronons(ChannelBar bar)
     {
@@ -35,7 +35,7 @@ public static class MergedBarTotals
         // Snapshot: Events is an ObservableCollection.
         foreach (var evt in bar.Events.ToList())
         {
-            if (evt is not (ZyNote or ZyAMNote))
+            if (evt is not (ZyNote or ZyAMNote or ZyChord))
                 continue;
             ulong end = evt.StartTime + (evt.MetricChronons ?? 0);
             if (end > contentEnd)

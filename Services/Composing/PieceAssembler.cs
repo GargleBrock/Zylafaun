@@ -105,7 +105,10 @@ namespace Zylafaun.Services.Composing
             // hand-over attached it, and a piece saved anywhere else held no tree.
             assembled.Composition.GenerativeTree = piece.StructureTree;
             NameTheBranchesAsTheStaves(piece.StructureTree, assembled, piece.Voices.Select(v => v.Name).ToList());
-            PlaceHarmonicTensionTags(assembled.Composition, piece, sonorityAnalyzer);
+            HarmonicTensionTags.Place(assembled.Composition,
+                piece.Voices.Select(v => v.Events).Prepend(piece.CantusFirmus)
+                    .Select(v => v.Select(e => new SoundingNote(e.StartChronons, e.LengthChronons, e.Pitch)).ToList()).ToList(),
+                piece.Mode, sonorityAnalyzer, "CounterpointAgents");
             SpellNotesByAnalysis(assembled, piece, sonorityAnalyzer);
             // Ruling C186 (2026-12-13): the notes outside the mode are named by their place in
             // it, after the chord has named them: the root of a chord (the F sharp of F sharp, A,
@@ -249,54 +252,6 @@ namespace Zylafaun.Services.Composing
         {
             if (assembled.CfChannelIndex >= 0) yield return assembled.CfChannelIndex;
             foreach (int c in assembled.VoiceChannelIndices) yield return c;
-        }
-
-        /// <summary>
-        /// The harmonic-tension annotation channel (user order 2026-07-27): one
-        /// <see cref="ZyHarmonicTension"/> tag at every distinct onset, carrying the
-        /// total tension of the complete sounding aggregation there — the C9-23
-        /// aggregation, measured by the same oracle the engine used (the passed
-        /// analyzer, else the system's Default). Tags are derived, never persisted;
-        /// reassembly recomputes them.
-        /// </summary>
-        private static void PlaceHarmonicTensionTags(
-            Composition composition, MultiVoicePiece piece,
-            Analysis.Harmony.DissonanceProfile? sonorityAnalyzer)
-        {
-            var oracle = new SonorityTensionOracle(piece.Mode, sonorityAnalyzer);
-
-            var allVoices = new List<IReadOnlyList<VoiceEvent>> { piece.CantusFirmus };
-            foreach (var v in piece.Voices) allVoices.Add(v.Events);
-
-            var onsets = allVoices
-                .SelectMany(v => v.Select(e => e.StartChronons))
-                .Distinct()
-                .OrderBy(t => t)
-                .ToList();
-            if (onsets.Count == 0) return;
-
-            composition.EnsureAnnotationChannel();
-            int placed = 0;
-            foreach (long t in onsets)
-            {
-                var sounding = new List<int>();
-                foreach (var voice in allVoices)
-                {
-                    foreach (var e in voice)
-                    {
-                        if (e.StartChronons <= t && t < e.StartChronons + e.LengthChronons)
-                        { sounding.Add(e.Pitch); break; }
-                        if (e.StartChronons > t) break;
-                    }
-                }
-
-                var tag = new ZyHarmonicTension { Tension = oracle.Tension(sounding.ToArray()) };
-                if (composition.PlaceAnnotation((ulong)t, tag) != null) placed++;
-            }
-
-            Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent(
-                "CounterpointAgents",
-                $"Harmonic-tension channel: {placed} onsets tagged (analyzer '{oracle.AnalyzerName}').");
         }
 
         /// <summary>

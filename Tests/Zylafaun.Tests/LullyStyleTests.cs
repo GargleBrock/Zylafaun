@@ -643,6 +643,61 @@ public class LullyStyleTests
         finally { File.Delete(path); }
     }
 
+    // ── D608 eighth amendment ───────────────────────────────────────────────
+
+    /// <summary>The user's report of 2026-12-30: "the annotation lane does not show the harmonic tension values."</summary>
+    [Theory, MemberData(nameof(Kinds))]
+    public void WhereverANoteIsStruck_TheLaneHasItsTension(string kind)
+    {
+        foreach (int seed in new[] { 1, 2 })
+        {
+            var score = Composed.Value[(kind, seed)].Composition;
+            var loaded = CompositionMapper.FromFileDto(CompositionMapper.ToFileDto(score, null, storeDerivedTags: true));
+            foreach (var piece in new[] { score, loaded })
+            {
+                var tags = piece.Measures.SelectMany(m => m.GetChannelBar(piece.GetAnnotationChannel()!.ChannelIndex)!.Events.OfType<ZyHarmonicTension>()).ToList();
+                var struck = piece.GetSurfaceChannelsByScoreOrder().SelectMany(c => Notes(piece, c.ChannelIndex)).Where(n => !n.Tie.HasFlag(TieFlags.Left)).Select(n => n.AbsoluteStartTime).Distinct().Order();
+                Assert.Equal(struck, tags.Select(t => t.AbsoluteStartTime));
+                Assert.True(tags.Average(t => t.Tension) > 5);
+            }
+        }
+    }
+
+    [Fact]
+    public void WhatSoundsTogether_IsNamedByTheNotesAboveTheBass()
+    {
+        var bass = Pitch("E3");
+        ulong heard = new[] { "C4", "G#4", "B4", "E5" }.Aggregate(0UL, (all, note) => all | LullySonority.Bit(bass, Pitch(note)));
+        Assert.Equal("3 5 b6", LullySonority.Name(heard));   // the chord of the chaconne's measure 54, "I don't believe that's right"
+        Assert.Equal(heard, LullySonority.Read("3 5 b6"));
+        var tables = LullyStyleTables.InProgram;
+        Assert.Equal(0, tables.SonorityCost(LullySonority.Read("3 5")));
+        Assert.Equal(LullyStyleTables.SonorityRare, tables.SonorityCost(LullySonority.Read(tables.Sonorities.First(s => s.Value == 1).Key)));
+        Assert.Equal(LullyStyleTables.SonorityNowhere, tables.SonorityCost(LullySonority.Read("b2 #4 7")));
+        Assert.All(tables.Sonorities.Keys, name => Assert.Equal(name, LullySonority.Name(LullySonority.Read(name))));
+
+        static LullyPitch Pitch(string name) => new(((name[^1] - '0') * 7) + "CDEFGAB".IndexOf(name[0]), name.Contains('#') ? 1 : 0);
+    }
+
+    /// <summary>In 1,000 beats of Lully's 3.7 have a sonority that no other piece of his has. The writer had 7.9 that he has nowhere, and now 1.</summary>
+    [Fact]
+    public void HardlyAnythingSoundsTogether_ThatLullyHasNowhere()
+    {
+        int beats = 0, nowhere = 0;
+        var known = LullyStyleTables.InProgram.Sonorities;
+        foreach (var piece in Composed.Value.Values)
+            foreach (var strain in piece.Music.Strains)
+                for (long at = strain.Chords[0].On; at < strain.Chords[^1].Off; at += strain.Meter.Unit)
+                {
+                    var now = strain.Parts.Select(part => part.FirstOrDefault(n => n.On <= at && n.Off > at && n.Pitch != null)?.Pitch).ToList();
+                    if (now[^1] is not { } bass || now.Count(p => p != null) < 3) continue;
+                    beats++;
+                    if (!known.ContainsKey(LullySonority.Name(now.Where(p => p != null).Aggregate(0UL, (all, p) => all | LullySonority.Bit(bass, p!.Value))))) nowhere++;
+                }
+        Assert.True(beats > 5000);
+        Assert.True(nowhere * 1000 < 3.7 * beats, $"{nowhere} of {beats}");
+    }
+
     // ── D608 sixth amendment ────────────────────────────────────────────────
 
     private static List<(ulong On, ulong Length, int Pitch, TieFlags Tie)> Played(Composition score, string staff)
@@ -787,6 +842,7 @@ public class LullyStyleTests
         {
             var score = piece.Make().Composition;
             score.Title = piece.Title;
+            (score.SoundfontOutputEnabled, score.PluginOutputEnabled) = (false, true);   // through SynfulOrchestra, each staff its instrument
             if (score.Definition is { } definition) score.RestoreDefinition(definition with { Title = piece.Title });
             CompositionFileService.Save(score, Path.Combine(folder, piece.Title + ".zycomp"), storeDerivedAnnotations: true, storeGenerativeTree: true);
         });

@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using Zylafaun.Models;
 using Zylafaun.Models.Theory;
 using Zylafaun.Services.Editing;
+using Zylafaun.Services.Generators.Counterpoint;
 using Zylafaun.Services.Generators.Lully;
 
 namespace Zylafaun.Services.Composing
@@ -126,6 +128,7 @@ namespace Zylafaun.Services.Composing
             {
                 Title = $"{music.Kind} in {key.TonicName} {(music.Minor ? "minor" : "major")}, Lully's style, {request.Seed}",
                 Tempo = quarters,
+                VibratoEnabled = false,   // the violins of his time did not play with a constant one (D612 third amendment)
             };
             var barStarts = new long[bars + 1];
             for (int i = 0; i < played.Count; i++)
@@ -141,6 +144,7 @@ namespace Zylafaun.Services.Composing
 
             var staves = played.Select(p => LullyOrchestration.StavesOf(music.Kind, p.Strain.Meter, AsPlayed(p, request.Trills), request.Instruments)).ToList();
             var channels = new List<int>();
+            var lines = new List<List<LullyNote>>();
             for (int s = 0; s < staves[0].Count; s++)
             {
                 int channel = score.CreateSurfaceChannel(staves[0][s].Name, s);
@@ -148,16 +152,28 @@ namespace Zylafaun.Services.Composing
                 score.SetChannelInstrument(channel, new VoiceInstrument(staves[0][s].Instrument, 0, 0));
                 var line = played.Zip(staves, (p, of) => of[s].Notes.Select(n => new LullyNote { On = n.On + p.BarLine, Length = n.Length, Pitch = n.Pitch })).SelectMany(notes => notes).ToList();
                 PlaceLine(score, channel, line, barStarts);
+                lines.Add(line);
             }
 
             var closes = played.SelectMany(p => p.Strain.Phrases.Select(phrase => (Close: LullyCadences.CloseOf(p.Strain, phrase), p.BarLine, Last: p == played[^1] && phrase == p.Strain.Phrases[^1])))
                 .Where(c => c.Close is not null).Select(c => ((ulong)((c.Close!.Value.At + c.BarLine) * ChrononsPerTick), c.Close.Value.Goal, c.Close.Value.Key, c.Close.Value.Kind, c.Last)).ToList();
             LullyCadences.Write(score, channels, closes, music.Tonic);
-            score.EnsureAnnotationChannel();
+            HarmonicTensionTags.Place(score, lines.Select(line => line.Where(n => n.Pitch != null)
+                    .Select(n => new SoundingNote(n.On * ChrononsPerTick, n.Length * ChrononsPerTick, n.Pitch!.Value.Midi)).ToList()).ToList(),
+                ModeOf(music), analyzer: null, "LullyStyle");
 
             var tree = Tree(music, played);
             score.GenerativeTree = tree;
             return new LullyStylePiece(score, tree, music);
+        }
+
+        /// <summary>The piece's key as the tension is measured in it: its tonic and the seven notes of its scale, in minor the natural one.</summary>
+        private static ModeContext ModeOf(LullyPiece music)
+        {
+            // On the line of fifths a major scale is the tonic, one fifth below it and five above; the minor one four below and two above.
+            var fifths = Enumerable.Range(music.Minor ? music.Tonic - 4 : music.Tonic - 1, 7);
+            static int PitchClass(int f) => ((f * 7 % 12) + 12) % 12;
+            return new ModeContext(60 + PitchClass(music.Tonic), fifths.Select(PitchClass).ToImmutableArray());
         }
 
         /// <summary>The parts of a strain, the dessus with its trills in notes where they are asked for.</summary>
