@@ -84,12 +84,17 @@ public class RootPositionTriadsByStepTests
         return (all, four, near);
     }
 
+    /// <summary>The moves in the piece of a seed, with the rule or without; null where it is not written.</summary>
+    internal static (int All, int Four, int Near)? MovesAt(bool refused, long seed) => Solve(refused, seed) is { } r ? Moves(r) : null;
+
     [Fact]
     public void NoWholeRootPositionTriadMovesByStepWithFourVoicesOrTwiceWithinTwoBars()
     {
         int solved = 0, solvedWithout = 0, all = 0, four = 0, near = 0, allWithout = 0, fourWithout = 0, nearWithout = 0;
-        // Ruling C205: such a move arises without the rule at 7 of the seeds 1 to 200, first at 27 and 40.
-        for (long seed = 21; seed <= 44; seed++)
+        // Since ruling C222 (2026-12-31) such a move arises without the rule at 11 of the seeds 1 to 400:
+        // 132, 213, 229, 255, 307, 313, 318, 339, 358, 364, 377. (Ruling C205: at 7 of the seeds 1 to 200,
+        // first at 27 and 40; the seeds were 21 to 44.)
+        for (long seed = 301; seed <= 324; seed++)
         {
             if (Solve(true, seed) is { } r) { solved++; var m = Moves(r); all += m.All; four += m.Four; near += m.Near; }
             if (Solve(false, seed) is { } q) { solvedWithout++; var m = Moves(q); allWithout += m.All; fourWithout += m.Four; nearWithout += m.Near; }

@@ -41,8 +41,11 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>A section of the plan ends only on a note the mode closes on (its final,
         /// fifth or third) reached by step (PLAN=strict); false = any note of the chord on
-        /// one of those degrees.</summary>
-        public bool StrictCadenceTest { get; init; } = true;
+        /// one of those degrees. FALSE AS SHIPPED since ruling C222 (2026-12-31): with the
+        /// strict test a cadence on the mode's fifth could be drawn only where the melody's
+        /// note is the fifth itself, 21 of 100 section ends (traced 2026-12-30). Lassus and
+        /// Gesualdo keep the strict test.</summary>
+        public bool StrictCadenceTest { get; init; }
 
         /// <summary>Ruling C202 (2026-12-24): the length, in whole measures, a section of the
         /// plan aims at: of the melody's notes a section may end on, the one nearest to it is
@@ -59,9 +62,52 @@ namespace Zylafaun.Services.Composing
         /// can end on.</summary>
         public int LongestSectionMeasures { get; init; } = 12;
 
+        /// <summary>Ruling C208 first amendment (2026-12-31, his "the plan should lengthen the
+        /// sections to fit"): the three lengths above are for a soggetto of five notes; a
+        /// section whose soggetto has more is cut this many measures longer for each note
+        /// beyond five (the sum rounded to whole measures). 0 = every section as before.
+        /// 2 as shipped, in every style. Measured in Palestrina's style (96 pieces a set, soggetti
+        /// of 7 notes; phrases that open in imitation, Palestrina 66.2 of 100): 0 measures more
+        /// 42.9, 1 measure 60.0, 2 measures 70.4 with the measuring order of the cadences, 66.1
+        /// with the program's own. With a soggetto of five notes nothing changes.</summary>
+        public double SectionMeasuresMoreForEachSoggettoTone { get; init; } = 2;
+
+        /// <summary>Ruling C222 (2026-12-31): the same number where the given melody stands in a
+        /// span of a score. 1 as shipped for Palestrina. Measured there (four melodies, with none
+        /// and with six empty measures before them, 24 seeds, 192 pieces, a new agent; pieces
+        /// written): 0 measures more 165, 0.5: 189, 1: 191, 1.5: 186, 2: 182. With 2, "Set by the
+        /// program" drew nine notes for a melody of 17 measures, whose one section was then the
+        /// whole melody (20 of 24 written, 18 s each; with 1: 24 of 24); with 0, a melody of nine
+        /// measures was never written. Lassus's and Gesualdo's styles keep 2.</summary>
+        public double SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody { get; init; } = 1;
+
+        /// <summary>C208 first amendment: where the agent's "Soggetto tones" is "Set by the
+        /// program", each section draws its soggetto's number of notes by these weights: of 4,
+        /// 5, 6, 7, 8 and 9 notes. The draw is of the melody and the section, never of the
+        /// section before. As shipped: Palestrina's soggetti in his 448 movements for four voices
+        /// in duple metre (2,442 soggetti, the study of 2026-12-26): 41 of 4 notes, 393 of 5,
+        /// 440 of 6, 416 of 7, 393 of 8, 243 of 9. Lassus's and Gesualdo's styles have 5 notes
+        /// alone until their own soggetti are counted (<see cref="FiveNotesAlone"/>).</summary>
+        public double[] SoggettoToneWeightsWhereTheProgramSets { get; init; } = { 41, 393, 440, 416, 393, 243 };
+
+        /// <summary>The weights of a style whose soggetti are not counted yet: every section's
+        /// soggetto has five notes, as before C208's first amendment.</summary>
+        internal static double[] FiveNotesAlone => new double[] { 0, 1, 0, 0, 0, 0 };
+
         /// <summary>The three lengths together, as the plan reads them.</summary>
         internal ChantLedPlanBuilder.SectionLengths SectionLengths =>
-            new(SectionLengthAimedAtMeasures, ShortestSectionMeasures, LongestSectionMeasures);
+            new(SectionLengthAimedAtMeasures, ShortestSectionMeasures, LongestSectionMeasures, SectionMeasuresMoreForEachSoggettoTone);
+
+        /// <summary>C208 first amendment: how many notes each section's soggetto has, under an
+        /// agent's settings of imitation.</summary>
+        /// <summary>The three lengths together where the given melody stands in a span of a score
+        /// (<paramref name="aMelodyInTheScore"/>), and where it does not.</summary>
+        internal ChantLedPlanBuilder.SectionLengths SectionLengthsAround(bool aMelodyInTheScore) => aMelodyInTheScore
+            ? SectionLengths with { MeasuresMoreForEachSoggettoTone = SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody }
+            : SectionLengths;
+
+        internal ChantLedPlanBuilder.SoggettoLengths SoggettoLengthsUnder(Generators.Counterpoint.Imitation.ImitationPlannerOptions imitation) =>
+            new(imitation.SoggettoToneCount, imitation.SoggettoTonesSetByTheProgram ? SoggettoToneWeightsWhereTheProgramSets : null);
 
         /// <summary>A voice whose entry in a section is delayed rests until it enters
         /// (ENTRY_REST; the agent's SingThroughEntryDelay off). Ruling C177 (2026-12-06):
@@ -124,13 +170,14 @@ namespace Zylafaun.Services.Composing
         /// the free notes between them make up for it; and once more in ruling C205, with the
         /// factors on a note held over the bar line, so that the voices move apart. Quavers are not on the
         /// technique's lattice, so a note struck on the second or fourth crotchet is a
-        /// crotchet.</summary>
+        /// crotchet. Ruling C222 (2026-12-31): the crotchet at the bar's start 11 (8 before) and
+        /// at its middle 25 (18), fitted with "Crotchet after crotchet factor".</summary>
         public IReadOnlyList<IReadOnlyList<(int Crotchets, double Weight)>> NoteLengthWeightsByPlace { get; init; }
             = new (int, double)[][]
             {
-                new[] { (1, 8.0), (2, 1.0), (3, 80.0), (4, 700.0), (6, 100.0), (8, 600.0) },
+                new[] { (1, 11.0), (2, 1.0), (3, 80.0), (4, 700.0), (6, 100.0), (8, 600.0) },
                 new[] { (1, 100.0) },
-                new[] { (1, 18.0), (2, 26.0), (3, 250.0), (4, 450.0) },
+                new[] { (1, 25.0), (2, 26.0), (3, 250.0), (4, 450.0) },
                 new[] { (1, 100.0) },
             };
 
@@ -162,6 +209,20 @@ namespace Zylafaun.Services.Composing
         /// Of 100 moments at which a voice strikes while three or four sound, all four strike
         /// at 10 in Palestrina; at 16 in the program before, 12 with this value.</summary>
         public double LengthEndingWhereAllVoicesStrikeFactor { get; init; } = 0.01;
+
+        /// <summary>The factor on the weight of a crotchet where the voice's note before it is a
+        /// crotchet that ends there (ruling C205 first amendment). 1 = none. Palestrina's crotchets
+        /// stand in runs: of his crotchets 27 in 100 semibreves stand in runs of five or more, of
+        /// the program's 6 before this value. 28 AS SHIPPED since ruling C222 (2026-12-31; three
+        /// samples with the crotchet weights 11 and 25: 25.6 in runs of five or more, crotchets
+        /// 113.5 in 100 semibreves against his 105.8); Lassus and Gesualdo 1.</summary>
+        public double CrotchetAfterCrotchetFactor { get; init; } = 28;
+
+        /// <summary>Ruling C222 (2026-12-31): No = the factor above is read as 1 in a piece written
+        /// around a melody that stands in the score (or any notes on the page); Yes = there too. No
+        /// as shipped: measured on 96 such pieces, the typical time to write one was 4.6 seconds
+        /// with the factor and 2.3 without it.</summary>
+        public bool CrotchetRunsAlsoAroundAGivenMelody { get; init; }
 
         /// <summary>The discount on a rhythm that states part of a soggetto's rhythm
         /// (SHAPE_DISCOUNT; 7.5 a tone in the first technique).</summary>
@@ -224,6 +285,34 @@ namespace Zylafaun.Services.Composing
         /// dissonant step that could only turn back is not offered (NEIGHBOUR_WITHHELD).</summary>
         public double TurningStepWithheldShare { get; init; } = 0.4;
 
+        /// <summary>Ruling C221 (2026-12-31, the two repairs to the lowest voice's passing
+        /// crotchets). The share of the lowest voice's passing crotchets that step DOWN on the
+        /// semibreve's second crotchet and are already dissonant with the highest voice and one
+        /// voice between, at which the other voice between is not given a note dissonant with it
+        /// too (a fourth above it counts), while another note remains. The voices between are
+        /// written after the lowest, so the rule acts on their notes. Palestrina's falling
+        /// passing crotchets on the second crotchet are dissonant with all three voices at 12.2
+        /// of 100, the program's were at 26.3. 0 = no note withheld.</summary>
+        /// <remarks>All four shares of C221 are 1 AS SHIPPED since ruling C222 (2026-12-31); Lassus
+        /// and Gesualdo 0.</remarks>
+        public double LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare { get; init; } = 1;
+
+        /// <summary>C221: the same on the semibreve's fourth crotchet (Palestrina 8.4 of 100, the
+        /// program 20.5).</summary>
+        public double LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare { get; init; } = 1;
+
+        /// <summary>C221: the share of the lowest voice's passing crotchets that step UP on the
+        /// semibreve's second crotchet, at which a voice between the lowest and the highest is
+        /// not given the note the lowest voice steps up to next where it would still be holding
+        /// it then (the two would meet in unison), while another note remains. Palestrina's
+        /// rising passing crotchets on the second crotchet go on into a unison at 17.9 of 100,
+        /// the program's did at 25.3. 0 = no note withheld.</summary>
+        public double LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare { get; init; } = 1;
+
+        /// <summary>C221: the same after the semibreve's fourth crotchet (Palestrina 5.5 of 100,
+        /// the program 15.8).</summary>
+        public double LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare { get; init; } = 1;
+
         /// <summary>The share of crotchets on the bar's middle judged as weak notes, where a
         /// dissonant one must pass (MIDDLE_CROTCHET).</summary>
         public double MiddleCrotchetJudgedWeakShare { get; init; } = 0.6;
@@ -260,6 +349,24 @@ namespace Zylafaun.Services.Composing
         /// note before a rest of a minim or longer is a semibreve or longer in 96.8% of
         /// 13,664 cases.</summary>
         public bool LastNoteBeforeARestHeldTheWholeBar { get; init; } = true;
+
+        /// <summary>Ruling C205 second amendment (2026-12-30): of the entering voices whose first note is a
+        /// minim struck with a bar, after a rest of a semibreve or more, the share that begin a minim
+        /// earlier, the note a semibreve held over the bar line; and the same for those whose minim is struck
+        /// at a bar's middle, the note then a semibreve begun with the bar. Only where the longer note
+        /// agrees with the other voices. 0 = none. Palestrina's entering voices begin with a semibreve
+        /// or longer in 49.5 of 100 entries, the program's in 13 before these values. 1 and 0.4 AS
+        /// SHIPPED since ruling C222 (2026-12-31); Lassus and Gesualdo 0.</summary>
+        public double EntryOnAMinimAtBarStartBeginsAMinimEarlierShare { get; init; } = 1;
+        public double EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare { get; init; } = 0.4;
+
+        /// <summary>Ruling C205 second amendment: of the voices whose last note before a rest of three
+        /// minims or more is a minim or shorter and ends with its bar, the share that hold it one bar
+        /// longer. Only where the held note agrees with the other voices. 0 = none. Palestrina's
+        /// last note before a rest is longer than a semibreve in 22.5 of 100 endings and a minim or
+        /// shorter in 2.6; the program's in 0 and 27.7 before this value. 1 AS SHIPPED since ruling
+        /// C222 (2026-12-31); Lassus and Gesualdo 0.</summary>
+        public double ShortLastNoteBeforeARestHeldABarLongerShare { get; init; } = 1;
 
         /// <summary>Ruling C176 (2026-12-06, an experiment): the price on a note that leaves
         /// three or more voices short of a complete major or minor triad (INCOMPLETE_TRIAD);
@@ -685,7 +792,8 @@ namespace Zylafaun.Services.Composing
         /// piece's cadences come as near as the melody allows to Palestrina's shares for
         /// the piece's mode (<see cref="CadenceDegreeDraw"/>). The piece's last cadence
         /// stays on the melody's last note.</summary>
-        public bool CadenceDegreeDrawnByMode { get; init; }
+        /// <remarks>ON AS SHIPPED since ruling C222 (2026-12-31); off before.</remarks>
+        public bool CadenceDegreeDrawnByMode { get; init; } = true;
 
         /// <summary>The mode these values are fitted for, by its name among the
         /// <see cref="FittedModes"/>; empty on the common values. Not a value of the style
@@ -981,6 +1089,25 @@ namespace Zylafaun.Services.Composing
             {
                 FittedStyle = Styles.StyleLibrary.Lassus,
 
+                // Ruling C208 first amendment (2026-12-31): his soggetti are not counted yet; where
+                // the program sets the number, every section's soggetto has five notes, as before.
+                // Gesualdo's table, made from this one, has the same.
+                SoggettoToneWeightsWhereTheProgramSets = FiveNotesAlone,
+
+                // Ruling C222 (2026-12-31) made these the shipped values of Palestrina's style in
+                // the fitting of all his values together; Lassus keeps what they were, and so
+                // does Gesualdo's table, made from this one.
+                StrictCadenceTest = true,
+                CrotchetAfterCrotchetFactor = 1,
+                SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody = 2,
+                EntryOnAMinimAtBarStartBeginsAMinimEarlierShare = 0,
+                EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare = 0,
+                ShortLastNoteBeforeARestHeldABarLongerShare = 0,
+                LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare = 0,
+                LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare = 0,
+                LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare = 0,
+                LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare = 0,
+
                 // Ruling C205 fitted these three again to Palestrina; Lassus keeps the values he
                 // was fitted with (as do his notes of six and eight crotchets, below).
                 LengthOverBarLineFactorLowest = 0.4,
@@ -1092,12 +1219,40 @@ namespace Zylafaun.Services.Composing
         /// values fitted to his 477 movements for five in their places. None is fitted yet: that
         /// is the ruling's stage 4.</summary>
         private static ByLengthPitchTogetherWritingSettings FittedToFiveVoices(ByLengthPitchTogetherWritingSettings palestrinas)
-            => palestrinas with { FittedStyle = Styles.StyleLibrary.PalestrinaFiveVoices };
+            => BeforeTheFittingForFourVoices(palestrinas) with { FittedStyle = Styles.StyleLibrary.PalestrinaFiveVoices };
 
         /// <summary>The same for six voices, his 215 movements for six. None is fitted yet: that
         /// is the ruling's stage 6.</summary>
         private static ByLengthPitchTogetherWritingSettings FittedToSixVoices(ByLengthPitchTogetherWritingSettings palestrinas)
-            => palestrinas with { FittedStyle = Styles.StyleLibrary.PalestrinaSixVoices };
+            => BeforeTheFittingForFourVoices(palestrinas) with { FittedStyle = Styles.StyleLibrary.PalestrinaSixVoices };
+
+        /// <summary>Ruling C223 (no style changes another), at the merge of ruling C222
+        /// (2026-12-31): the values that C208's first amendment, C180's tenth, C221 and C222
+        /// made or fitted again for Palestrina's four voices, as the styles for five and for six
+        /// voices shipped them before. They keep these until they are fitted themselves
+        /// (C209's stages 4 and 6).</summary>
+        private static ByLengthPitchTogetherWritingSettings BeforeTheFittingForFourVoices(ByLengthPitchTogetherWritingSettings palestrinas)
+            => palestrinas with
+            {
+                SoggettoToneWeightsWhereTheProgramSets = FiveNotesAlone,
+                SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody = 2,
+                StrictCadenceTest = true,
+                CadenceDegreeDrawnByMode = false,
+                CrotchetAfterCrotchetFactor = 1,
+                EntryOnAMinimAtBarStartBeginsAMinimEarlierShare = 0,
+                EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare = 0,
+                ShortLastNoteBeforeARestHeldABarLongerShare = 0,
+                LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare = 0,
+                LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare = 0,
+                LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare = 0,
+                LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare = 0,
+                // The crotchet's weight at the bar's start 8 and at its middle 18.
+                NoteLengthWeightsByPlace = palestrinas.NoteLengthWeightsByPlace
+                    .Select((place, at) => at is 0 or 2
+                        ? (IReadOnlyList<(int Crotchets, double Weight)>)place.Select(l => l.Crotchets == 1 ? (1, at == 0 ? 8.0 : 18.0) : l).ToArray()
+                        : place)
+                    .ToArray(),
+            };
 
         /// <summary>
         /// PROVISIONAL (ruling C204, 2026-12-24). One mode's values for Gesualdo, counted in 107

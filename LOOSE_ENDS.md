@@ -2062,6 +2062,58 @@ what matters to ISSUES.md/memory and delete the row.
    one seed as shipped, with the five values, and with the five and the cadence given up before a statement. Remove this row
    when he has chosen.
 
+0ctp56. **The suspension of a second resolving to a third is almost missing in Palestrina's style** (his finding, 2026-12-30,
+   from the tables: "comes about a tenth as often as in Palestrina, in every trial. I found no work planned on it"). Counted
+   by the cadence finder in 100 semibreves: Palestrina 1.52, the program 0.13 to 0.22 in every state measured on 2026-12-29
+   and 2026-12-30 (as shipped 0.14). It is the suspension in the LOWER voice of the pair: the lower voice holds its note, the
+   upper voice moves to the second above it, and the lower voice falls a step to the third. So the voice that holds the note
+   (the cadence's rising voice) lies BELOW the voice that falls by step: a fifth of Palestrina's suspension cadences (1.52 of
+   7.55). In the program the holding voice lay above the falling voice always: the planner had no other form. BUILT
+   2026-12-31 (ruling C180 tenth amendment, stage 3 of his plan): at the style's "Voice above steps down over the suspension
+   share" the highest voice steps down and a voice under it holds the note, the lowest voice leaping. The share is 0 as
+   shipped; about 0.26 gives Palestrina's number (measured: 1.72 in 100 semibreves at 0.3); it is set for Palestrina in the
+   fitting of all the values together. To check then: LISTEN, in the pieces of the last listening folder. Remove this row
+   when he has heard it.
+
+0ctp60. **Octaves heard through a crossing are left more often since the fitted values** (found 2026-12-31 with ruling C222,
+   in the search for new seeds for `OctavesThroughACrossingTests`: a piece around a melody of 17 measures in a score, a new
+   agent, seeds 1 to 480). Without the rule of C198 such a place arose at 28 seeds; WITH the rule it is still there at 6 of
+   them (162, 204, 243, 261, 375, 441). On 2026-12-27 it arose at 19 seeds and was left at 1. NOTHING IS BUILT OR PLANNED.
+   Next: look at one of the six pieces, find why the rule lets the place through (the rule judges the highest and the lowest
+   sounding note at each crotchet), then put a plan to him. Remove this row when it is repaired or he says to leave it.
+
+0ctp59. **The voices rest too seldom since the soggetti are longer** (found 2026-12-31 in the fitting, ruling C222). In 100
+   semibreves: Palestrina 27.5 rests inside a voice and 31.3 voice phrases from rest to rest; the program as shipped 22.6 and
+   26.3 (18 and 16 in 100 under); with soggetti of five notes it had 30.5 and 34.3 (10 over). A voice that states a longer
+   soggetto sings longer before it rests, and a voice that does not state the section's soggetto sings on without a rest.
+   Tried in the fitting, no effect: all four voices stating at every section. NOTHING IS BUILT OR PLANNED. Next: count in
+   Palestrina how long a voice sings after its statement before it rests, by the soggetto's length, then put a plan to him.
+   Remove this row when it is built or he says to leave it.
+
+0ctp58. **The lowest voice's RISING passing crotchets are too seldom dissonant with all three voices** (found 2026-12-31 with
+   ruling C221, whose two repairs took away the falling ones that had hidden it). In 1,000 semibreves with four voices
+   sounding: Palestrina 26.4 rising passing crotchets dissonant with all three voices above (51 of 100 on the second crotchet,
+   33 on the fourth), the program 15.1 (25 and 31 of 100; and it has 28 rising ones on the fourth crotchet where he has 39,
+   and 22 falling ones on the second where he has 10). As shipped since C222 the lowest voice's passing crotchets are 93.7
+   in 1,000 against his 109.1 (14 in 100 under; 3 under before C221). NOTHING IS BUILT OR PLANNED. Next: trace which rule keeps the voices
+   between from sounding against a rising crotchet of the lowest voice, then put a plan to him. Remove this row when it is
+   built or he says to leave it.
+
+0ctp57. **Where the user sets no number of soggetto notes the program sets it, section by section from 4 to 9, and a
+   section is longer for a longer soggetto** (built 2026-12-31, branch wip/counterpoint-agent-studio, ruling C208 first
+   amendment; his "the plan should lengthen the sections to fit. If the user does not set a number, the system should set a
+   number between 4 and 9"). Four pieces in "E:\ZylaphonX\ZyComps\Soggetto set by the program 2026-12-31", with the same
+   steps in its Guide.txt; they are in the fitted state of 2026-12-30, which is not shipped. (448) menu Asset Creation,
+   Counterpoint Agents, the bar "Cadence & Imitation Plans": the list "Soggetto tones" has "Set by the program" as its first
+   entry, above 2 to 12 (needs a copy built from this branch). (449) D Dorian, seed 1: measures 1 to 9, the Soprano alone D C
+   D A G A D, the Tenor the same from measure 4; measures 24 to 32, eight notes, Tenor from 24 beat 3, Bass from 28 beat 3;
+   measures 65 to 75, eight notes in Alto, Tenor and Bass: does he hear each soggetto to its last note, are the sections too
+   long. (450) E Phrygian, seed 2: measures 28 to 40 six notes in Tenor, Soprano, Alto; 39 to 48 eight notes in Bass and
+   Soprano; 58 to 61 five notes in Alto and Tenor. (451) G Mixolydian, seed 3: measures 20 to 27 and 54 to 61, six notes in
+   three voices. (452) A Aeolian, seed 4: measures 1 to 17 and 58 to 69, eight notes; which piece he prefers. NOT YET: a new
+   agent still begins with 5; it begins with "Set by the program" when the fitted state is shipped. Remove this row at his
+   word.
+
 0ctp53. **The lowest voice holds its note under a planned suspension, in every style** (built
    2026-12-29, branch wip/counterpoint-agent-studio, ruling C180 eighth amendment; his "it
    shouldn't be on a switch"). Three pieces in Palestrina's style with the values as shipped, in

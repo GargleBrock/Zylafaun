@@ -289,6 +289,21 @@ public class ByLengthPitchTogetherWritingTests
             Assert.Equal((0.0, 0.0), (JointVoiceSearchEngine.ProbeVoiceCrossingPrice, JointVoiceSearchEngine.ProbeMinorTriadPrice));   // C200
             Assert.Null(JointVoiceSearchEngine.ProbeRootMovePrices);
         }
+        // Ruling C221 (2026-12-31): the four shares for the lowest voice's passing crotchets reach
+        // the search, each in its place, and nothing is left standing afterwards.
+        using (ByLengthPitchTogetherWriting.PutInForce(settings with
+        {
+            LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare = 0.1,
+            LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare = 0.2,
+            LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare = 0.3,
+            LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare = 0.4,
+        }))
+        {
+            Assert.Equal((0.1, 0.2), JointVoiceSearchEngine.ProbeLowestFallingCrotchetDissonantWithAllWithheld);
+            Assert.Equal((0.3, 0.4), JointVoiceSearchEngine.ProbeLowestStepIntoUnisonWithheld);
+        }
+        Assert.Equal((0.0, 0.0), JointVoiceSearchEngine.ProbeLowestFallingCrotchetDissonantWithAllWithheld);
+        Assert.Equal((0.0, 0.0), JointVoiceSearchEngine.ProbeLowestStepIntoUnisonWithheld);
         Assert.Null(ByLengthPitchTogetherWriting.InForce);
         Assert.Null(JointVoiceSearchEngine.ProbeNoteLengths);
         Assert.Null(JointVoiceSearchEngine.ProbeBarRhythms);

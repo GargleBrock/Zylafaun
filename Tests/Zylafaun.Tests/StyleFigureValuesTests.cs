@@ -222,7 +222,8 @@ public class StyleFigureValuesTests
         List<double> Cut(ChantLedPlanBuilder.SectionLengths? lengths) =>
             ChantLedPlanBuilder.BuildFree(melody, Dorian, strict: true, lengths: lengths).Phrases.Select(p => (p.End - p.Start) / (double)W).ToList();
         var shipped = new ByLengthPitchTogetherWritingSettings();
-        Assert.Equal(new ChantLedPlanBuilder.SectionLengths(7, 4, 12), shipped.SectionLengths);
+        // C208 first amendment: two measures more for each soggetto note beyond five.
+        Assert.Equal(new ChantLedPlanBuilder.SectionLengths(7, 4, 12, 2), shipped.SectionLengths);
         Assert.Equal(new ChantLedPlanBuilder.SectionLengths(7, 4, 12), new ChantLedPlanBuilder.SectionLengths());
         Assert.Equal(Cut(null), Cut(shipped.SectionLengths));
         Assert.All(Cut(null).SkipLast(1), b => Assert.InRange(b, 4, 12));

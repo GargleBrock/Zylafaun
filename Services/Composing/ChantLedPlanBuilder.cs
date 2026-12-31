@@ -37,9 +37,69 @@ public static class ChantLedPlanBuilder
     /// is cut to: the length aimed at, the shortest and the longest. A cut that would leave
     /// less than the shortest before the melody's end is not made. The writing technique hands
     /// over its own values; the defaults are the figures that stood in the code before.</summary>
-    public readonly record struct SectionLengths(int AimedAtMeasures, int ShortestMeasures, int LongestMeasures)
+    public readonly record struct SectionLengths(int AimedAtMeasures, int ShortestMeasures, int LongestMeasures,
+        double MeasuresMoreForEachSoggettoTone = 0)
     {
         public SectionLengths() : this(7, 4, 12) { }
+
+        /// <summary>Ruling C208 first amendment (2026-12-31): the number of soggetto notes the three
+        /// lengths are for. A section whose soggetto has more is longer.</summary>
+        public const int SoggettoTonesTheLengthsAreFor = 5;
+
+        /// <summary>C208 first amendment: the three lengths for a section whose soggetto has
+        /// <paramref name="tones"/> notes: each longer by <see cref="MeasuresMoreForEachSoggettoTone"/>
+        /// for every note beyond five, in whole measures. A soggetto of five notes or fewer has the
+        /// lengths as they stand.</summary>
+        public SectionLengths For(int tones)
+        {
+            int more = (int)Math.Round(Math.Max(0, MeasuresMoreForEachSoggettoTone) * Math.Max(0, tones - SoggettoTonesTheLengthsAreFor),
+                MidpointRounding.AwayFromZero);
+            return more == 0 ? this : this with
+            {
+                AimedAtMeasures = AimedAtMeasures + more, ShortestMeasures = ShortestMeasures + more, LongestMeasures = LongestMeasures + more,
+            };
+        }
+    }
+
+    /// <summary>Ruling C208 first amendment (2026-12-31, his "If the user does not set a number, the
+    /// system should set a number between 4 and 9"): how many notes each section's soggetto has.
+    /// <paramref name="Tones"/> is the user's number, the same for every section.
+    /// <paramref name="DrawnWeights"/>, where given, are the weights of 4, 5, 6 ... notes: each
+    /// section then draws its own number among them, from the melody and the section's place in
+    /// it, so the same melody gives the same plan. The draw is of the weights alone, never of what
+    /// the section before had.</summary>
+    /// <remarks><paramref name="FirstSectionAtMost"/> (ruling C222; 0 = no limit): where the sections draw
+    /// their numbers, the first section's soggetto has no more notes than this. Set where an
+    /// opening before a given melody has no room for the slow statement of the number drawn.</remarks>
+    public readonly record struct SoggettoLengths(int Tones, IReadOnlyList<double>? DrawnWeights = null, int FirstSectionAtMost = 0)
+    {
+        /// <summary>The number of notes the first of <see cref="DrawnWeights"/> stands for.</summary>
+        public const int FewestDrawn = 4;
+
+        public static implicit operator SoggettoLengths(int tones) => new(tones);
+
+        /// <summary>True where each section draws its own number.</summary>
+        public bool Drawn => DrawnWeights is { Count: > 0 } weights && weights.Any(w => w > 0);
+
+        /// <summary>The number of notes of the soggetto of section <paramref name="section"/> (from 0).</summary>
+        public int Of(long melodySeed, int section)
+        {
+            if (!Drawn) return Tones;
+            int drawn = DrawnFor(melodySeed, section);
+            return section == 0 && FirstSectionAtMost >= FewestDrawn ? Math.Min(drawn, FirstSectionAtMost) : drawn;
+        }
+
+        private int DrawnFor(long melodySeed, int section)
+        {
+            double total = DrawnWeights!.Sum(w => Math.Max(0, w));
+            double at = Roll(melodySeed, section, 0x2C7) * total;
+            for (int i = 0; i < DrawnWeights!.Count; i++)
+            {
+                at -= Math.Max(0, DrawnWeights[i]);
+                if (at < 0) return FewestDrawn + i;
+            }
+            return FewestDrawn + DrawnWeights.Count - 1;
+        }
     }
 
     /// <summary>Test switch, per thread; false in the app (the test program's
@@ -53,6 +113,16 @@ public static class ChantLedPlanBuilder
     /// test ran to the melody's last note. For comparison only.</summary>
     [ThreadStatic] internal static bool ProbeSectionMayRunToTheMelodysEnd;
 
+    /// <summary>Measuring switch, per thread; false in the app (2026-12-31, the measurement open
+    /// since 2026-12-26): a section of the plan begins only where a phrase of the Cantus begins,
+    /// as long as a phrase begins within the section's lengths; where none does, the cut is made
+    /// as before. The composer hands over the phrases' beginnings (<see cref="ProbeCantusPhraseStarts"/>).</summary>
+    [ThreadStatic] internal static bool ProbeSectionsBeginOnlyWithCantusPhrases;
+
+    /// <summary>The moments at which the phrases of the Cantus begin, for
+    /// <see cref="ProbeSectionsBeginOnlyWithCantusPhrases"/>; null in the app.</summary>
+    [ThreadStatic] internal static IReadOnlyList<long>? ProbeCantusPhraseStarts;
+
     /// <summary>
     /// Stage two (2026-11-14, his "Yes, solve the difficulty"): cuts at ANY note of the melody,
     /// and a frame written here in place of the emitter's. A section ends at a note usable as a
@@ -65,10 +135,11 @@ public static class ChantLedPlanBuilder
     /// </summary>
     public static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildFree(
-        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int soggettoTones = 4,
+        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, SoggettoLengths? soggetto = null,
         IReadOnlyList<double>? cadenceDegreeShares = null, SectionLengths? lengths = null)
     {
         var sections = lengths ?? new SectionLengths();
+        var soggettoTones = soggetto ?? new SoggettoLengths(4);
         if (cadenceDegreeShares is not { Count: 7 })
             return BuildFreeCuts(melody, mode, strict, soggettoTones, null, null, sections);
         // Ruling C180 fourth amendment (an experiment, off as shipped): the cuts as they
@@ -97,14 +168,15 @@ public static class ChantLedPlanBuilder
     /// of the test's (a negative entry leaves the test's).</summary>
     private static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildFreeCuts(
-        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int soggettoTones,
+        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, SoggettoLengths soggettoLengths,
         List<int>? cutNotes, IReadOnlyList<int>? drawnCloses, SectionLengths lengths)
     {
         long w = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE, half = w / 2;
-        // Ruling C202: the lengths a section is cut to are the technique's values.
-        long aimedAt = lengths.AimedAtMeasures * w;
-        long shortest = Math.Max(1, lengths.ShortestMeasures) * w, longest = Math.Max(lengths.ShortestMeasures, lengths.LongestMeasures) * w;
         var notes = melody.OrderBy(e => e.StartChronons).ToList();
+        // C208 first amendment: the seed of the sections' own numbers of soggetto notes, the melody's.
+        long lengthSeed = 29;
+        if (soggettoLengths.Drawn)
+            foreach (var e in notes) lengthSeed = unchecked(lengthSeed * 41 + e.Pitch + e.StartChronons / (w / 4));
         long End(int i) => notes[i].StartChronons + notes[i].LengthChronons;
         int Pc(int p) => ((p % 12) + 12) % 12;
         int final = Pc(mode.Finalis);
@@ -151,11 +223,26 @@ public static class ChantLedPlanBuilder
                 int k = notes.FindIndex(first, n => n.StartChronons >= secondFrom);
                 if (k > first) partEnd = k;
             }
+            // C208 first amendment: this section's number of soggetto notes, and the lengths a
+            // section with so many is cut to (ruling C202: the technique's values).
+            int soggettoTones = soggettoLengths.Of(lengthSeed, points.Count);
+            var own = lengths.For(soggettoTones);
+            long aimedAt = own.AimedAtMeasures * w;
+            long shortest = Math.Max(1, own.ShortestMeasures) * w, longest = Math.Max(own.ShortestMeasures, own.LongestMeasures) * w;
             int tones = Math.Min(soggettoTones, partEnd - first);
             // The last note a section may close on: the melody's own last note when what
             // would be left after a cut is under the shortest length (four bars).
             int? chosen = null, fallback = null, shortFallback = null;
             bool chosenPasses = false;
+            // The measuring switch: the notes after which a phrase of the Cantus begins, where one
+            // of them lies within the section's lengths.
+            var phraseStarts = ProbeSectionsBeginOnlyWithCantusPhrases ? ProbeCantusPhraseStarts : null;
+            bool EndsACantusPhrase(int j) => j + 1 < notes.Count
+                && phraseStarts!.Any(t => t > notes[j].StartChronons && t <= notes[j + 1].StartChronons);
+            bool onlyWithPhrases = phraseStarts is { Count: > 0 }
+                && Enumerable.Range(first + tones, Math.Max(0, partEnd - first - tones)).Any(j => j != partEnd - 1
+                    && End(j) - s >= shortest && End(j) - s <= longest && End(partEnd - 1) - End(j) >= shortest
+                    && notes[j].LengthChronons >= half && EndsACantusPhrase(j));
             foreach (int j in Enumerable.Range(first + tones, Math.Max(0, partEnd - first - tones))
                          .OrderBy(j => Math.Abs(End(j) - s - aimedAt)))
             {
@@ -163,6 +250,7 @@ public static class ChantLedPlanBuilder
                 bool isLast = j == partEnd - 1;
                 if (!isLast && End(partEnd - 1) - End(j) < shortest) continue;
                 if (!isLast && (length < shortest || length > longest)) continue;
+                if (onlyWithPhrases && !isLast && !EndsACantusPhrase(j)) continue;
                 // Ruling C154 second amendment (2026-12-12, a correction): the melody's last
                 // note, more than 12 bars on, is no cut while a note of 4 to 12 bars on can be
                 // one. It was a candidate at any distance, and it nearly always passes the
@@ -251,7 +339,7 @@ public static class ChantLedPlanBuilder
     /// </summary>
     public static (FormPlan Plan, FigureVocabulary Source, IReadOnlyList<VoiceEvent> Events,
         IReadOnlyList<(ulong Start, ulong End)> Phrases, string Report) BuildBars(
-        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, int soggettoTones = 4,
+        IReadOnlyList<VoiceEvent> melody, ModeContext mode, bool strict, SoggettoLengths? soggettoTones = null,
         IReadOnlyList<double>? cadenceDegreeShares = null, double fullStopShare = 0, SectionLengths? lengths = null)
     {
         long w = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE;
@@ -331,9 +419,12 @@ public static class ChantLedPlanBuilder
     }
 
     /// <summary>A draw in [0, 1) of the melody's seed and the section (SplitMix64).</summary>
-    private static double FullStopRoll(long seed, int section)
+    private static double FullStopRoll(long seed, int section) => Roll(seed, section, 0x182);
+
+    /// <summary>A draw in [0, 1) of a seed, a section and the draw's own number (SplitMix64).</summary>
+    private static double Roll(long seed, int section, int draw)
     {
-        ulong z = (ulong)seed + 0x9E3779B97F4A7C15UL * (ulong)(section * 4 + 0x182);
+        ulong z = (ulong)seed + 0x9E3779B97F4A7C15UL * (ulong)(section * 4 + draw);
         z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
         z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
         z ^= z >> 31;

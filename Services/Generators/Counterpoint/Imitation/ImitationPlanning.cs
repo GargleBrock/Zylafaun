@@ -268,7 +268,19 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         // after one takes a point of imitation at the shorter floor of an elided section,
         // no voice states its soggetto in the silent bar, and a voice that enters later is
         // silent until it does. Not stored in agent files.
-        bool PointsAfterFullStops = false)
+        bool PointsAfterFullStops = false,
+        // Ruling C208 first amendment (2026-12-31, his "If the user does not set a number, the
+        // system should set a number between 4 and 9 again with section lengths appropriately
+        // fitted"): true = the user has set no number; under the technique By length pitch
+        // together each section then draws its own number of soggetto notes by the style's
+        // weights ("Soggetto note weights where the program sets the number"), and
+        // SoggettoToneCount is read only where one number serves a whole piece (the other
+        // technique, the opening before a given melody's question). False = SoggettoToneCount
+        // for every section. Either way a section is cut longer for a longer soggetto (the
+        // technique's "Section measures more for each soggetto note"). TRUE FOR A NEW AGENT
+        // since ruling C222 (2026-12-31), with the fitted values of Palestrina's style; an
+        // agent saved before that has no such entry and keeps its number.
+        bool SoggettoTonesSetByTheProgram = true)
     {
         public static ImitationPlannerOptions PracticeDefault { get; } = new();
 
@@ -1497,6 +1509,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     var downward = pointOrder.ToList();
                     var upward = pointOrder.AsEnumerable().Reverse().ToList();
                     List<int>? bestOrder = null; int[]? bestBars = null; int bestTones = -1;
+                    // Ruling C222 (2026-12-31): the last voice's statement runs no further than one
+                    // measure into the melody. Measured on a melody that begins in crotchets, soggetti
+                    // of 4 to 8 notes, 5 to 9 empty measures, 12 seeds each: with the last statement two
+                    // measures or more into the melody 7 of 8 cases were never written at the first
+                    // attempt (about a minute lost, then the first voice alone stated); with one measure
+                    // or less all 9 were. Where no distances keep to that, they are tried without it.
+                    foreach (bool lastStatementKeptOutOfTheMelody in ProbeOpeningStatementsMayRunIntoTheMelody ? new[] { false } : new[] { true, false })
+                    {
+                    if (bestOrder is not null) break;
                     foreach (var order in new[] { downward, upward })
                         for (int second = 1; second <= Math.Min(3, lead - 1); second++)
                         {
@@ -1506,6 +1527,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                             for (int b = latest + 1; b < lead; b++) thirds.Add(b);
                             foreach (int third in order.Count > 2 ? thirds : new List<int> { second })
                             {
+                                if (lastStatementKeptOutOfTheMelody
+                                    && third + Math.Max(0, order.Count - 3) + statementBars > lead + 1) continue;
                                 int[] bars = Enumerable.Range(0, order.Count)
                                     .Select(i => i == 0 ? 0 : i == 1 ? second : third + (i - 2)).ToArray();
                                 var stated = new List<(long Start, long End, int Pitch)>();
@@ -1523,11 +1546,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                 if (tones > bestTones) { bestTones = tones; bestOrder = order; bestBars = bars; }
                             }
                         }
+                    }
                     if (bestOrder is not null)
                     {
                         pointOrder.Clear();
                         pointOrder.AddRange(bestOrder);
                         openingBars = bestBars;
+                        Zylafaun.Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"C195, the opening before the melody ({lead} measures): the voices enter in measures "
+                            + string.Join(", ", bestBars!.Select(b => b + 1))
+                            + $"; {bestTones} of {soggetto.Count * bestOrder.Count} soggetto notes can be stated together.");
                     }
                     else OpeningJudgesEveryTone = false;
                 }
@@ -2629,6 +2657,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         /// opening (see <see cref="Plan"/>).</summary>
         [ThreadStatic] internal static int BarsBeforeTheGivenMelody;
 
+        /// <summary>MEASUREMENT SWITCH, per thread, normally false: in the opening before a given
+        /// melody the last voice's statement may run any number of measures into the melody, as
+        /// before ruling C222.</summary>
+        [ThreadStatic] internal static bool ProbeOpeningStatementsMayRunIntoTheMelody;
+
         /// <summary>Ruling C208, per thread; false in every other case: in the opening before a
         /// given melody the first voice alone states the soggetto, and the others come in with
         /// notes of their own. Set where the piece could not be finished with a statement in
@@ -2760,6 +2793,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         internal const int LeastBarsOfAnOpening = 3;
         /// <summary>Ruling C195 third amendment: the measures an opening needs beyond its slow statement.</summary>
         internal const int BarsOfAnOpeningBeyondItsStatement = 2;
+
+        /// <summary>The measures an opening before a given melody needs for a slow statement of
+        /// these note lengths (in quarter notes).</summary>
+        internal static int BarsAnOpeningNeeds(int[] slowStatement)
+            => (slowStatement.Sum() + 3) / 4 + BarsOfAnOpeningBeyondItsStatement;
 
         /// <summary>Ruling C195: the soggetto's SLOW form for an opening: its own note lengths (in
         /// quarter notes) multiplied by four, or else by two, where every note then still fits

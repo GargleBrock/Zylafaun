@@ -315,9 +315,24 @@ chant answers. Unchecked, the chant leads and the free voices follow inside
 the phrase. A phrase without the one-semibreve breath before it always has
 the chant lead, whatever this box says. The default is checked.
 
-**Soggetto tones**: how many notes each section's soggetto has, from 2 to 12.
-They are taken from the given melody, and every voice that enters with the
-soggetto sings them all. Half of Palestrina's soggetti have 6 to 9 notes.
+**Soggetto tones**: how many notes each section's soggetto has. They are taken
+from the given melody, and every voice that enters with the soggetto sings them
+all.
+
+1. Choose a number from 2 to 12, and every section's soggetto has that many
+   notes.
+2. Or choose **Set by the program**, the first entry of the list. Each section
+   then takes its own number, from 4 to 9, as often as the style's composer has
+   it. Half of Palestrina's soggetti have 6 to 9 notes.
+
+A section with a longer soggetto is longer. A new agent begins with "Set by
+the program"; an agent saved before 31 December 2026 keeps the number it
+holds. Where empty measures stand before a melody in the score, the voices
+open with slow statements of the first soggetto; with "Set by the program"
+that soggetto is made shorter, to four notes at the fewest, until its slow
+statement and two measures more fit in the empty measures. A number you
+choose is never changed: without room, no such opening is made. Under the writing technique By rhythm figure first, "Set by the
+program" reads the number last chosen.
 
 The delay between one entry and the next has no control any more (ruling
 C72; it was the "Entry delay (semibreves)" drop list): it is computed per

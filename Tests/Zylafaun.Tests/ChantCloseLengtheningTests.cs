@@ -338,14 +338,16 @@ public class ChantCloseLengtheningTests
     }
 
     [Fact]
-    public void TheStyleShipsBothOfTheseExperimentsOff()
+    public void TheStyleShipsTheSuspensionAtThePhrygianCloseOff_AndOnOtherDegreesOn()
     {
+        // Ruling C222 (2026-12-31), the fitting of all Palestrina's values together: suspension
+        // cadences on other degrees are shipped (they were off); the Phrygian close stays off.
         var shipped = new CadenceProfile();
         Assert.False(shipped.SuspensionAtThePhrygianClose);
-        Assert.False(shipped.SuspensionCadencesOnOtherDegrees);
+        Assert.True(shipped.SuspensionCadencesOnOtherDegrees);
         var switches = shipped.ExperimentSwitches();
         Assert.False(switches.SuspensionAtThePhrygianClose);
-        Assert.False(switches.SuspensionCadencesOnOtherDegrees);
+        Assert.True(switches.SuspensionCadencesOnOtherDegrees);
     }
 
     // ── Ruling C156 thirteenth amendment: the chant's two notes before the held note ──

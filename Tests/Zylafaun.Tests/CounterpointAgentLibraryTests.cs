@@ -187,7 +187,8 @@ public class CounterpointAgentLibraryTests : IDisposable
                 SuspensionsAtFullGrades: false, FillLeapLimitInterval: 4),
             Imitation = new Zylafaun.Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions(
                 PlanImitation: false, PreImitation: false, SoggettoToneCount: 7,
-                EntryDelayGivenNotes: 3, MinPhraseGivenNotes: 10, EveryPhrase: false),
+                EntryDelayGivenNotes: 3, MinPhraseGivenNotes: 10, EveryPhrase: false)
+                { SoggettoTonesSetByTheProgram = true },   // C208 first amendment
             SoggettoSource = SoggettoSourceApproach.CantusFirmus,
             VoiceWindowReachSemitones = 9,
             FormPointCount = 11,

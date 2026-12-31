@@ -859,7 +859,7 @@ An experiment. Yes: the cadence's suspension is staged where the sung chant come
 ### Suspension cadences on other degrees
 `CadenceProfile/SuspensionCadencesOnOtherDegrees`
 
-An experiment. Yes: the cadence's suspension is staged at a close inside the piece where the sung chant's phrase ends on a degree other than the mode's final (the fifth, the fourth, the third, the sixth), wherever its pitches and note lengths allow it; such a close is then a full close and is not evaded. A close on another degree where no suspension can be staged stays as it was. With "Chant lengthened for the suspension" on, the chant's note before its last is held a semibreve at these closes too. Measured in Palestrina's four-voice movements: 58.9% of his suspension cadences fall on a degree other than the final (4.45 a movement: the fifth 24.4%, the fourth 14.6%, the third 6.6%, the second 5.0%, the sixth 4.5%, the seventh 3.8%), and the program as shipped writes none there. No: inside the piece the suspension is staged only where the chant lands on the mode's final. Shipped: no.
+An experiment. Yes: the cadence's suspension is staged at a close inside the piece where the sung chant's phrase ends on a degree other than the mode's final (the fifth, the fourth, the third, the sixth), wherever its pitches and note lengths allow it; such a close is then a full close and is not evaded. A close on another degree where no suspension can be staged stays as it was. With "Chant lengthened for the suspension" on, the chant's note before its last is held a semibreve at these closes too. Measured in Palestrina's four-voice movements: 58.9% of his suspension cadences fall on a degree other than the final (4.45 a movement: the fifth 24.4%, the fourth 14.6%, the third 6.6%, the second 5.0%, the sixth 4.5%, the seventh 3.8%), and the program as shipped writes none there. No: inside the piece the suspension is staged only where the chant lands on the mode's final. Shipped: yes (no before 31 December 2026).
 
 ### Suspension cadences between two written voices
 `CadenceProfile/SuspensionCadencesBetweenTwoWrittenVoices`
@@ -879,7 +879,7 @@ An experiment, read only while "Chant note before also lengthened for the suspen
 ### Rising voice closes in its own range
 `CadenceProfile/RisingVoiceClosesInItsOwnRange`
 
-An experiment of 2026-12-08, off as shipped. It acts only in pieces whose frame is silent (a composed cantus voice). No: at a cadence the voice that rises a step onto the arrival note takes the note an octave above the frame's closing tone, and where that note lies outside its range it takes no part in the cadence, so that no suspension is sung there (39 planned cadences in 100, measured). Yes: where that note lies outside its range, the voice arrives on the highest note of the same name its range holds, and the cadence keeps its rising voice and its suspension. Where the note an octave above the frame's tone lies inside the range, nothing changes.
+Yes as shipped since 31 December 2026 (an experiment of 2026-12-08, off before). It acts only in pieces whose frame is silent (a composed cantus voice). No: at a cadence the voice that rises a step onto the arrival note takes the note an octave above the frame's closing tone, and where that note lies outside its range it takes no part in the cadence, so that no suspension is sung there (39 planned cadences in 100, measured). Yes: where that note lies outside its range, the voice arrives on the highest note of the same name its range holds, and the cadence keeps its rising voice and its suspension. Where the note an octave above the frame's tone lies inside the range, nothing changes.
 
 ### Full cadence share on the final
 `CadenceProfile/FullCadenceShareOnTheFinal`
@@ -889,7 +889,7 @@ It acts only in pieces whose frame is silent (a composed cantus voice). The shar
 ### Full cadence share on the fifth
 `CadenceProfile/FullCadenceShareOnTheFifth`
 
-The same share for the sections closing on the mode's fifth. Read only while "Suspension cadences on other degrees" is yes. 1 as shipped. Measured at 1: 1.76 in 100 semibreves against Palestrina's 1.35, which gives 0.77.
+The same share for the sections closing on the mode's fifth. Read only while "Suspension cadences on other degrees" is yes. 0.9 as shipped for Palestrina since 31 December 2026 (1 before); 1 for Lassus and Gesualdo. Measured at 1: 1.76 in 100 semibreves against Palestrina's 1.35, which gives 0.77.
 
 ### Full cadence share on other degrees
 `CadenceProfile/FullCadenceShareOnOtherDegrees`
@@ -904,7 +904,17 @@ It acts only where "Full stop at section end share" is above 0, as in Gesualdo's
 ### Lowest voice steps down under the suspension share
 `CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare`
 
-Shipped: 0.78 for Palestrina, 0.25 for Lassus, 0.35 for Gesualdo. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the lowest voice comes to its closing note by a whole-tone step from above, the held note a seventh over it and resolving to a sixth, in place of leaping from the fifth above or the fourth below. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the lowest voice steps only where neither leap fits its range. Measured: at Palestrina's full cadences the lowest voice sounding is the voice that steps down at 64 in 100 (60 to 73 by mode) and leaps at 36; in the program's pieces at 0 it steps at 9 in 100.
+Shipped: 0.95 for Palestrina (0.78 before 31 December 2026), 0.25 for Lassus, 0.35 for Gesualdo. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the lowest voice comes to its closing note by a whole-tone step from above, the held note a seventh over it and resolving to a sixth, in place of leaping from the fifth above or the fourth below. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the lowest voice steps only where neither leap fits its range. Measured: at Palestrina's full cadences the lowest voice sounding is the voice that steps down at 64 in 100 (60 to 73 by mode) and leaps at 36; in the program's pieces at 0 it steps at 9 in 100.
+
+### Voice above steps down over the suspension share
+`CadenceProfile/VoiceAboveStepsDownOverTheSuspensionShare`
+
+Shipped: 0.26 for Palestrina, 0 for Lassus and Gesualdo. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the highest voice steps down a whole tone onto the closing note, and a voice under it holds the note and rises: the held note a second or a ninth under the stepping voice's, resolving to a third. The lowest voice leaps from the fifth above or the fourth below. It is drawn before "Lowest voice steps down under the suspension share", which is read at the cadences this share leaves. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the held note is always above the voice that steps down. Measured: a fifth of Palestrina's suspension cadences have the held note under the stepping voice (1.52 in 100 semibreves); the highest voice steps down in 62 of 100 of them.
+
+### Voice above steps down also around a given melody
+`CadenceProfile/VoiceAboveStepsDownAlsoAroundAGivenMelody`
+
+No: in a piece written around a melody that stands in the score, or around any notes on the page, "Voice above steps down over the suspension share" is read as 0. Yes: it is read there too. No as shipped. Measured on 96 pieces around a melody: the typical time to write one was 4.6 seconds with that cadence and 2.7 without it.
 
 ### Inner voice steps down under the suspension share
 `CadenceProfile/InnerVoiceStepsDownUnderTheSuspensionShare`
@@ -1866,10 +1876,25 @@ The shortest length of a section, in measures. No section ends sooner, or where 
 
 The longest length of a section, in measures. A section runs on beyond it only where the melody has no note it could end on. A whole number. 12 as shipped.
 
+### Section measures more for each soggetto tone
+`ByLengthPitchTogether/SectionMeasuresMoreForEachSoggettoTone`
+
+The three section lengths above are for a soggetto of five notes. A section whose soggetto has more notes is longer by this many measures for each note beyond five; the sum is rounded to whole measures. 2 as shipped. 0: every section as the three lengths say, however long its soggetto.
+
+### Section measures more for each soggetto tone around a given melody
+`ByLengthPitchTogether/SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody`
+
+The same number for a piece written around a melody that stands in the score. Palestrina: 1 as shipped since 31 December 2026; with 2 a section could take in a whole short melody, and such a piece was written less often and more slowly. Lassus and Gesualdo: 2.
+
+### Soggetto tone weights where the program sets
+`ByLengthPitchTogether/SoggettoToneWeightsWhereTheProgramSets`
+
+Read only where the agent's "Soggetto tones" stands at "Set by the program". Six weights, for a soggetto of 4, 5, 6, 7, 8 and 9 notes: each section takes its own number, a larger weight making that number more frequent. A section's number does not depend on the section before. Palestrina: 41, 393, 440, 416, 393 and 243, his soggetti of those lengths in the movements for four voices. Lassus and Gesualdo: 5 notes alone, until their soggetti are counted.
+
 ### Strict cadence test
 `ByLengthPitchTogether/StrictCadenceTest`
 
-How the plan decides where a section of the melody may end. Yes: only on a melody note that is the mode's final, fifth or third, reached by step from the note before it. No: on any note of a chord built on one of those degrees; the close is then on that degree. Either way the note must last a minim or longer; where no note passes, the section ends on such a note and closes on the final.
+How the plan decides where a section of the melody may end. Yes: only on a melody note that is the mode's final, fifth or third, reached by step from the note before it. No: on any note of a chord built on one of those degrees; the close is then on that degree. Either way the note must last a minim or longer; where no note passes, the section ends on such a note and closes on the final. No as shipped for Palestrina since 31 December 2026 (yes before); yes for Lassus and Gesualdo.
 
 ### Voices rest until their entry
 `ByLengthPitchTogether/VoicesRestUntilTheirEntry`
@@ -1950,6 +1975,31 @@ The same factor for the top voice and the inner voices: it multiplies the weight
 `ByLengthPitchTogether/LengthEndingWhereAllVoicesStrikeFactor`
 
 A factor on the weight of a note length that would end where every other sounding voice begins a note, two of them at the least. Below 1: the voices less often all begin a note at the same moment. 1, or 0: no factor. 0.01 as shipped; 1 for Lassus and Gesualdo. With this value and the two before it, the voices move in one common rhythm about 35% of the time, against 51% before; in Palestrina, 34%.
+
+### Entry on a minim at bar start begins a minim earlier share
+`ByLengthPitchTogether/EntryOnAMinimAtBarStartBeginsAMinimEarlierShare`
+
+Of the voices that enter with a minim at the start of a bar, after a rest of a semibreve or more, the share that begin a minim earlier: the first note is then a semibreve held over the bar line. It is done only where the longer note agrees with the other voices. 0: none. In Palestrina a voice enters with a minim at the start of a bar in 0.2 of 100 entries. 1 as shipped for Palestrina since 31 December 2026; 0 for Lassus and Gesualdo.
+
+### Entry on a minim at bar middle begins a minim earlier share
+`ByLengthPitchTogether/EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare`
+
+Of the voices that enter with a minim at the middle of a bar, after a rest of a semibreve or more, the share that begin a minim earlier: the first note is then a semibreve begun with the bar. It is done only where the longer note agrees with the other voices. 0: none. In Palestrina the entering voice's first note is a semibreve or longer in 49.5 of 100 entries. 0.4 as shipped for Palestrina since 31 December 2026; 0 for Lassus and Gesualdo.
+
+### Short last note before a rest held a bar longer share
+`ByLengthPitchTogether/ShortLastNoteBeforeARestHeldABarLongerShare`
+
+Of the voices whose last note before a rest of three minims or more is a minim or shorter and ends with its bar, the share that hold that note one bar longer. It is done only where the held note agrees with the other voices. 0: none. In Palestrina a voice's last note before a rest is longer than a semibreve in 22.5 of 100 endings, and a minim or shorter in 2.6. 1 as shipped for Palestrina since 31 December 2026; 0 for Lassus and Gesualdo.
+
+### Crotchet after crotchet factor
+`ByLengthPitchTogether/CrotchetAfterCrotchetFactor`
+
+A factor on the weight of a crotchet where the voice's note before it is a crotchet that ends there, in bars written note by note. Above 1: crotchets more often follow one another in runs; below 1, less often. 1, or 0: no factor. Fitted in the test program against Palestrina's runs of crotchets: of his crotchets 27 in 100 semibreves stand in runs of five or more. 28 as shipped for Palestrina since 31 December 2026; 1 for Lassus and Gesualdo.
+
+### Crotchet runs also around a given melody
+`ByLengthPitchTogether/CrotchetRunsAlsoAroundAGivenMelody`
+
+No: in a piece written around a melody that stands in the score, or around any notes on the page, "Crotchet after crotchet factor" is read as 1. Yes: it is read there too. No as shipped. Measured on 96 pieces around a melody: the typical time to write one was 4.6 seconds with the factor and 2.3 without it.
 
 ### Soggetto rhythm statement discount
 `ByLengthPitchTogether/SoggettoRhythmStatementDiscount`
@@ -2050,6 +2100,26 @@ A share from 0 to 1 of the places on the bar's second or fourth crotchet (a crot
 `ByLengthPitchTogether/TurningStepWithheldShare`
 
 Where the passing-only test applies at a weak crotchet but no crotchet can pass, the share (0 to 1) of those places at which a step dissonant with a held note, which could then only turn back as a neighbour note, is not offered while another pitch remains. Larger: fewer dissonant neighbour crotchets. Fitted mode by mode; Palestrina's dissonant crotchets are lower neighbours 13.1% of the time, upper neighbours 0.5%.
+
+### Lowest falling crotchet dissonant with all on the second withheld share
+`ByLengthPitchTogether/LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare`
+
+For pieces of four voices. Where the lowest voice has a passing crotchet that steps down on a semibreve's second crotchet and is already dissonant with two of the voices above it: the share (0 to 1) of those crotchets at which the third voice above is not given a note dissonant with it too, while another pitch remains. A fourth above the lowest voice counts as a dissonance. Larger: fewer passing crotchets dissonant with all three voices. 0: no note withheld. Palestrina's falling passing crotchets on the second crotchet are dissonant with all three voices at 12.2 in 100. 1 as shipped for Palestrina; 0 for Lassus and Gesualdo.
+
+### Lowest falling crotchet dissonant with all on the fourth withheld share
+`ByLengthPitchTogether/LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare`
+
+The same on a semibreve's fourth crotchet. Palestrina: 8.4 in 100. 1 as shipped for Palestrina; 0 for Lassus and Gesualdo.
+
+### Lowest step into unison after the second crotchet withheld share
+`ByLengthPitchTogether/LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare`
+
+For pieces of four voices. Where the lowest voice has a passing crotchet that steps up on a semibreve's second crotchet and steps up again: the share (0 to 1) of those crotchets at which a voice between the lowest and the highest is not given the note the lowest voice steps up to, where it would still be holding it then and the two would meet in unison, while another pitch remains. Larger: fewer such unisons. 0: no note withheld. Palestrina's rising passing crotchets on the second crotchet go on into a unison at 17.9 in 100. 1 as shipped for Palestrina; 0 for Lassus and Gesualdo.
+
+### Lowest step into unison after the fourth crotchet withheld share
+`ByLengthPitchTogether/LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare`
+
+The same after a semibreve's fourth crotchet. Palestrina: 5.5 in 100. 1 as shipped for Palestrina; 0 for Lassus and Gesualdo.
 
 ### Middle crotchet judged weak share
 `ByLengthPitchTogether/MiddleCrotchetJudgedWeakShare`
@@ -2469,7 +2539,7 @@ An experiment of 2026-12-11, off as shipped. 0: a voice may sing a note shortly 
 ### Cadence degree drawn by mode
 `ByLengthPitchTogether/CadenceDegreeDrawnByMode`
 
-An experiment, no as shipped. No: a section's cadence stands on the melody's own note at the section's end, which is the mode's final, fifth or third. Yes: the sections end where they did, and each cadence inside the piece stands on a note drawn among those whose chord holds the melody's note there: that note, the note a third below it, or the note a fifth below it. The draw is fitted to the piece so that the degrees its cadences stand on come as near as the melody allows to Palestrina's shares for the piece's mode (for instance in Mixolydian, the fourth degree at about a quarter of the cadences and the third at none). For Lassus, where it is yes as shipped, the shares are Lassus's own for each mode, from Andreas Pfisterer's count of the Glorias. The piece's last cadence stays on the melody's last note.
+Yes as shipped since 31 December 2026 (an experiment, no before). No: a section's cadence stands on the melody's own note at the section's end, which is the mode's final, fifth or third. Yes: the sections end where they did, and each cadence inside the piece stands on a note drawn among those whose chord holds the melody's note there: that note, the note a third below it, or the note a fifth below it. The draw is fitted to the piece so that the degrees its cadences stand on come as near as the melody allows to Palestrina's shares for the piece's mode (for instance in Mixolydian, the fourth degree at about a quarter of the cadences and the third at none). For Lassus, where it is yes as shipped, the shares are Lassus's own for each mode, from Andreas Pfisterer's count of the Glorias. The piece's last cadence stays on the melody's last note.
 
 ### Opening is first note only
 `ByLengthPitchTogether/OpeningIsFirstNoteOnly`

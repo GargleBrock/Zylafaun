@@ -109,7 +109,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         bool? FigureMisfitDone = null,
         // Ruling C154 (2026-11-23): the writing technique, stored by its name
         // (ByRhythmFigureFirst, ByLengthPitchTogether). Absent in every older file = ByRhythmFigureFirst.
-        string? WritingTechnique = null)
+        string? WritingTechnique = null,
+        // Ruling C208 first amendment (2026-12-31): true = "Soggetto tones" stands at "Set by the
+        // program". Absent in every older file = false: such an agent keeps the number it holds.
+        bool? SoggettoTonesSetByTheProgram = null)
     {
         /// <summary>Runtime record → storage row.</summary>
         public static CounterpointPlanSettingsDto FromValues(CounterpointPlanSettings.Values v) => new(
@@ -123,7 +126,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
             SoggettoSource: v.SoggettoSource.ToString(),
             FigureMisfit: v.FigureMisfit?.Items.ToList(),
             FigureMisfitDone: null,
-            WritingTechnique: v.WritingTechnique.ToString());
+            WritingTechnique: v.WritingTechnique.ToString(),
+            SoggettoTonesSetByTheProgram: v.Imitation.SoggettoTonesSetByTheProgram);
 
         /// <summary>Storage row → runtime record. The C68 interval wins; a
         /// C67-window file's semitone value converts (0→1, 1-2→2, 3-4→3,
@@ -135,7 +139,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
                     ?? (FillLeapLimitSemitones is int s ? OrdinalFromSemitones(s) : 5)),
             new Imitation.ImitationPlannerOptions(
                 PlanImitation, PreImitation, SoggettoToneCount,
-                EntryDelayGivenNotes, MinPhraseGivenNotes, EveryPhrase),
+                EntryDelayGivenNotes, MinPhraseGivenNotes, EveryPhrase)
+                { SoggettoTonesSetByTheProgram = SoggettoTonesSetByTheProgram ?? false },
             VoiceWindowReachSemitones, FormPointCount,
             SoggettoSource is not null
                 && Enum.TryParse<SoggettoSourceApproach>(SoggettoSource, out var storedSource)

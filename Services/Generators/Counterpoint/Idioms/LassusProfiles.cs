@@ -76,6 +76,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // and 0.6, the others 1.0 and 1.1 (186 pieces).
             FullCadenceShareOnTheFinal = 0.6,
             FullCadenceShareOnOtherDegrees = 0.46,
+            // Ruling C222 (2026-12-31) fitted these two again to Palestrina; Lassus keeps the
+            // values he was fitted with (Gesualdo's profile, made from this one, has them too).
+            FullCadenceShareOnTheFifth = 1.0,
+            VoiceAboveStepsDownOverTheSuspensionShare = 0,
             // Two of three of his cadences are evaded (67%; the program's before 78, now 62).
             EvasionRate = 0.5,
             // The lowest voice falls a fifth or rises a fourth at 65% of them (Palestrina's

@@ -55,7 +55,7 @@ public static class PhraseOpeningsInLongEvenNotes
     /// </summary>
     public static IReadOnlyList<PhraseOpeningInLongEvenNotes> Find(
         IReadOnlyList<VoiceEvent> heard, IReadOnlyList<VoiceEvent> struck, IReadOnlyList<long> soundingAttacks,
-        ModeContext mode, bool strictCadenceTest, int soggettoTones, double fullStopShare = 0, ChantLedPlanBuilder.SectionLengths? lengths = null)
+        ModeContext mode, bool strictCadenceTest, ChantLedPlanBuilder.SoggettoLengths soggettoTones, double fullStopShare = 0, ChantLedPlanBuilder.SectionLengths? lengths = null)
     {
         var found = new List<PhraseOpeningInLongEvenNotes>();
         if (heard.Count == 0 || struck.Count == 0) return found;

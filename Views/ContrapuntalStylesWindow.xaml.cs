@@ -140,9 +140,18 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
         Services.Generators.Counterpoint.CounterpointPlanSettings.Current
             = CapturePlanValues();
 
+    /// <summary>Ruling C208 first amendment (2026-12-31): the first entry of the list "Soggetto
+    /// tones", chosen where the user sets no number: each section's soggetto then takes its
+    /// number of notes from the style.</summary>
+    internal const string SoggettoTonesSetByTheProgram = "Set by the program";
+
+    /// <summary>What the list "Soggetto tones" shows for an agent's settings.</summary>
+    private static object SoggettoTonesShown(Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions imitation)
+        => imitation.SoggettoTonesSetByTheProgram ? SoggettoTonesSetByTheProgram : imitation.SoggettoToneCount;
+
     /// <summary>The Cadence &amp; Imitation Plans drawer's controls as one plan
     /// record — what an Audit deploys and S persists with the agent (C67).</summary>
-    private Services.Generators.Counterpoint.CounterpointPlanSettings.Values CapturePlanValues()
+    internal Services.Generators.Counterpoint.CounterpointPlanSettings.Values CapturePlanValues()
     {
         var cur = Services.Generators.Counterpoint.CounterpointPlanSettings.Current;
         var source = SoggettoSourceFromName(SoggettoSourceList.SelectedItem as string)
@@ -165,6 +174,8 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
                 PreImitation = PreImitationCheck.IsChecked == true,
                 SoggettoToneCount =
                     SoggettoToneCountList.SelectedItem as int? ?? cur.Imitation.SoggettoToneCount,
+                // C208 first amendment: the list's first entry; the number last chosen is kept beside it.
+                SoggettoTonesSetByTheProgram = SoggettoToneCountList.SelectedItem is string,
                 // C72: EntryDelayGivenNotes has no control any more — the
                 // delay is drawn per soggetto; the stored field rides along.
                 MinPhraseGivenNotes =
@@ -233,7 +244,7 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             FillLeapIntervalName(plan.Cadence.FillLeapLimitInterval);
         PlanImitationCheck.IsChecked = plan.Imitation.PlanImitation;
         PreImitationCheck.IsChecked = plan.Imitation.PreImitation;
-        SoggettoToneCountList.SelectedItem = plan.Imitation.SoggettoToneCount;
+        SoggettoToneCountList.SelectedItem = SoggettoTonesShown(plan.Imitation);
         MinPhraseList.SelectedItem = plan.Imitation.MinPhraseGivenNotes;
         EveryPhraseCheck.IsChecked = plan.Imitation.EveryPhrase;
         FigureMisfitList.Order = plan.FigureMisfit
@@ -342,11 +353,14 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
             FillLeapIntervalName(plan.Cadence.FillLeapLimitInterval);
         PlanImitationCheck.IsChecked = plan.Imitation.PlanImitation;
         PreImitationCheck.IsChecked = plan.Imitation.PreImitation;
-        SoggettoToneCountList.ItemsSource = System.Linq.Enumerable.Range(
-            Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.FewestSoggettoTones,
-            Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.MostSoggettoTones
-                - Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.FewestSoggettoTones + 1);
-        SoggettoToneCountList.SelectedItem = plan.Imitation.SoggettoToneCount;
+        // C208 first amendment: "Set by the program" first, then the numbers the user can set.
+        SoggettoToneCountList.ItemsSource = System.Linq.Enumerable.Concat(
+            new object[] { SoggettoTonesSetByTheProgram },
+            System.Linq.Enumerable.Cast<object>(System.Linq.Enumerable.Range(
+                Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.FewestSoggettoTones,
+                Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.MostSoggettoTones
+                    - Services.Generators.Counterpoint.Imitation.ImitationPlannerOptions.FewestSoggettoTones + 1))).ToList();
+        SoggettoToneCountList.SelectedItem = SoggettoTonesShown(plan.Imitation);
         MinPhraseList.ItemsSource = System.Linq.Enumerable.Range(4, 13);
         MinPhraseList.SelectedItem = plan.Imitation.MinPhraseGivenNotes;
         EveryPhraseCheck.IsChecked = plan.Imitation.EveryPhrase;

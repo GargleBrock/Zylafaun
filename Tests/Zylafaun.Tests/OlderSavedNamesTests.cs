@@ -643,6 +643,8 @@ public sealed class OlderSavedNamesTests : IDisposable
         var cantus = after.All.Single(a => a.Name == "cantus").PlanSettings!;
         Assert.Equal(SoggettoSourceApproach.CantusFirmus, cantus.SoggettoSource);
         Assert.Equal(5, cantus.Imitation.SoggettoToneCount);
+        // C208 first amendment: an agent saved before "Set by the program" keeps the number it holds.
+        Assert.False(cantus.Imitation.SoggettoTonesSetByTheProgram);
         var paraphrase = after.All.Single(a => a.Name == "paraphrase").PlanSettings!;
         Assert.Equal(SoggettoSourceApproach.ChantParaphrase, paraphrase.SoggettoSource);
         Assert.Equal(3, paraphrase.Imitation.SoggettoToneCount);

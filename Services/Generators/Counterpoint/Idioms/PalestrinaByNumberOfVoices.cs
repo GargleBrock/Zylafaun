@@ -11,7 +11,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
     /// his 215 for six.
     /// <para>Each is the style Palestrina with the values named here in the place of
     /// Palestrina's. Every other value is NOT a copy but Palestrina's own, the same object, so a
-    /// value fitted again for four voices reaches these two by itself. Which of the three a
+    /// value fitted again for four voices would reach these two by itself: since ruling C223
+    /// (2026-12-31, no style changes another) the session that fits a value for four voices
+    /// writes its former figure here, and the lists of shipped values fail until it has. Which of the three a
     /// piece reads follows from its number of voices
     /// (<see cref="Styles.StyleLibrary.NameForVoices"/>); an agent is saved under the name
     /// Palestrina.</para>
@@ -30,6 +32,20 @@ namespace Zylafaun.Services.Generators.Counterpoint
             FreeVoicesAbove = null,
             FreeVoicesBelow = null,
             VoiceRangeProfile = VoiceRangesFor(voices),
+            CadenceProfile = CadenceBeforeTheFittingForFourVoices(palestrinas.CadenceProfile),
+        };
+
+        /// <summary>Ruling C223 (no style changes another), at the merge of ruling C222
+        /// (2026-12-31): C222 fitted five values of the cadences again for Palestrina's four
+        /// voices. The styles for five and for six voices keep the figures they shipped until
+        /// they are fitted themselves.</summary>
+        private static CadenceProfile? CadenceBeforeTheFittingForFourVoices(CadenceProfile? palestrinas) => palestrinas is null ? null : palestrinas with
+        {
+            SuspensionCadencesOnOtherDegrees = false,
+            RisingVoiceClosesInItsOwnRange = false,
+            FullCadenceShareOnTheFifth = 1.0,
+            LowestVoiceStepsDownUnderTheSuspensionShare = 0.78,
+            VoiceAboveStepsDownOverTheSuspensionShare = 0,
         };
 
         /// <summary>The ranges by place for a piece of that many voices; null for four and

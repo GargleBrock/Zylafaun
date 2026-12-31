@@ -67,6 +67,13 @@ public class LassusStyleTests
             [all + "LengthWithPassingNoteAheadPreference"] = 80,
             // Ruling C180 ninth amendment made this 1 for Palestrina; Lassus keeps what it was.
             [all + "EntryRestEndsAtBarMiddleShare"] = 0,
+            // C208 first amendment: where the program sets the number, his soggetti have five notes alone.
+            [all + "SoggettoToneWeightsWhereTheProgramSets/1"] = 0,
+            [all + "SoggettoToneWeightsWhereTheProgramSets/2"] = 1,
+            [all + "SoggettoToneWeightsWhereTheProgramSets/3"] = 0,
+            [all + "SoggettoToneWeightsWhereTheProgramSets/4"] = 0,
+            [all + "SoggettoToneWeightsWhereTheProgramSets/5"] = 0,
+            [all + "SoggettoToneWeightsWhereTheProgramSets/6"] = 0,
             [all + "MovePrices/Same"] = -130,
             [all + "MovePrices/Leap"] = 60,
             [all + "CompleteTriadStrength"] = 3000,
@@ -81,11 +88,24 @@ public class LassusStyleTests
             [all + "RootMovePrices/RisesAStep"] = 150,
             [all + "RootMovePrices/MovesATritone"] = 1000,
             [all + "SeamRestRate"] = 0.2,
-            [all + "CadenceDegreeDrawnByMode"] = 1,
             ["SonorityProfile/RootPositionTriadsByStepAsHeardRefused"] = 0,
-            ["CadenceProfile/SuspensionCadencesOnOtherDegrees"] = 1,
             ["CadenceProfile/SuspensionAtThePhrygianClose"] = 1,
-            ["CadenceProfile/RisingVoiceClosesInItsOwnRange"] = 1,
+            // Ruling C222 (2026-12-31), the fitting of all Palestrina's values together: three values Lassus had
+            // of his own are Palestrina's too now (the cadence degree drawn by mode, suspension cadences on other
+            // degrees, the rising voice closing in its own range) and are no difference any more; and these are
+            // Palestrina's new values, of which Lassus keeps what they were.
+            ["CadenceProfile/FullCadenceShareOnTheFifth"] = 1,
+            ["CadenceProfile/VoiceAboveStepsDownOverTheSuspensionShare"] = 0,
+            [all + "StrictCadenceTest"] = 1,
+            [all + "CrotchetAfterCrotchetFactor"] = 1,
+            [all + "SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody"] = 2,
+            [all + "EntryOnAMinimAtBarStartBeginsAMinimEarlierShare"] = 0,
+            [all + "EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare"] = 0,
+            [all + "ShortLastNoteBeforeARestHeldABarLongerShare"] = 0,
+            [all + "LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare"] = 0,
+            [all + "LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare"] = 0,
+            [all + "LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare"] = 0,
+            [all + "LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare"] = 0,
             // Fitted again by its second amendment, since C180's eighth (the lowest voice held under the suspension).
             ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.6,
             ["CadenceProfile/FullCadenceShareOnOtherDegrees"] = 0.46,

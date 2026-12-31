@@ -43,6 +43,7 @@ namespace Zylafaun.Services.Styles
                 ("Sections and their cadences", new[]
                 {
                     "SectionLengthAimedAtMeasures", "ShortestSectionMeasures", "LongestSectionMeasures",
+                    "SectionMeasuresMoreForEachSoggettoTone", "SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody", "SoggettoToneWeightsWhereTheProgramSets",
                     "StrictCadenceTest", "CadenceDegreeDrawnByMode", "CloseSingThroughShare", "CloseOpensAtBarMiddle",
                     "SuspensionFiguresPlanned", "ClosePlannedAtALineEndingShare", "ClosePlannedAtALineEndingSuspendedShare",
                     "FullStopAtSectionEndShare",
@@ -62,17 +63,19 @@ namespace Zylafaun.Services.Styles
                     "VoicesRestUntilTheirEntry", "EntryRestsOfWholeBars", "EntryRestEndsAtBarMiddleShare",
                     "OpeningVoicesSilentUntilTheyEnter", "SeamRestRate", "SeamRestExtensionGivenNotes",
                     "SeamRestEndsAtBarMiddleShare",
+                    "EntryOnAMinimAtBarStartBeginsAMinimEarlierShare", "EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare",
                 }),
                 ("A voice's last note before a rest", new[]
                 {
                     "LastNoteBeforeARestHeldTheWholeBar", "LastNoteBeforeARestPricePerBit", "DissonanceBeforeRestRefused",
+                    "ShortLastNoteBeforeARestHeldABarLongerShare",
                 }),
                 ("Note lengths", new[]
                 {
                     "NoteLengthWeightsByPlace", "NoteLengthFactorsByVoice", "NoteLengthScale",
                     "LengthWithPassingNoteAheadPreference", "LengthWithNoPassingNoteAheadPrice",
                     "LengthOverBarLineFactorLowest", "LengthOverBarLineFactorUpper", "LengthEndingWhereAllVoicesStrikeFactor",
-                    "SoggettoRhythmStatementDiscount",
+                    "CrotchetAfterCrotchetFactor", "CrotchetRunsAlsoAroundAGivenMelody", "SoggettoRhythmStatementDiscount",
                 }),
                 (SlowAndQuickSections, new[]
                 {
@@ -121,6 +124,11 @@ namespace Zylafaun.Services.Styles
                     "StrongCrotchetWithheldShare", "UpperNeighbourRefused", "UpperNeighbourUnderHeldNoteRefused",
                     "LowerNeighbourPrice", "LowerNeighbourUnderHeldNoteOverFourthOnly", "HeldOverLowerNeighbourPrice",
                     "PassingCrotchetOnWeakMinimWeight", "AscendingPassingMinimWeight",
+                }),
+                ("The lowest voice's passing crotchets", new[]
+                {
+                    "LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare", "LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare",
+                    "LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare", "LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare",
                 }),
                 ("Suspensions", new[]
                 {
@@ -175,6 +183,7 @@ namespace Zylafaun.Services.Styles
                     "FullCadenceShareOnTheFinal", "FullCadenceShareOnTheFifth", "FullCadenceShareOnOtherDegrees",
                     "SuspensionAtAFullStopShare",
                     "RisingVoiceClosesInItsOwnRange", "LowestVoiceStepsDownUnderTheSuspensionShare",
+                    "VoiceAboveStepsDownOverTheSuspensionShare", "VoiceAboveStepsDownAlsoAroundAGivenMelody",
                 }),
                 ("Cadence formulas", new[]
                 {

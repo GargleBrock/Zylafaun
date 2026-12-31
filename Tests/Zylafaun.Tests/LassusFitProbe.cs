@@ -195,6 +195,17 @@ public class LassusFitProbe
                         else planned.AppendLine("back|" + what.Split('|')[1]);
                     };
                 // LASSUS_FIT_CLOSE_FIRST: a stuck voice gives up its part of a planned cadence before a statement is given up.
+                // LASSUS_FIT_GIVENUP: beside each piece a file of the cadence parts the search gave up, at every
+                // attempt: form|role and device|where|what refused the note.
+                var givenUp = new List<string>();
+                if (Env("LASSUS_FIT_GIVENUP").Length > 0) JointVoiceSearchEngine.ProbeCadencePartGivenUp = givenUp.Add;
+                // LASSUS_FIT_GIVENUP=pairs: also each refusal of a cadence's fixed note by the judgment of a pair ("PAIR|" lines).
+                if (Env("LASSUS_FIT_GIVENUP") == "pairs") JointVoiceSearchEngine.ProbeCadencePinPairRefused = line => givenUp.Add("PAIR|" + line);
+                // LASSUS_FIT_PREPARATION: "prescribed" = the preparation's bar in two minims; "lowest" = only the lowest voice told.
+                Services.Generators.Counterpoint.Cadences.CadencePlanner.ProbePreparationRhythmPrescribed = Env("LASSUS_FIT_PREPARATION").Contains("prescribed");
+                Services.Generators.Counterpoint.Cadences.CadencePlanner.ProbeOnlyTheLowestVoiceToldThePreparation = Env("LASSUS_FIT_PREPARATION").Contains("lowest");
+                // LASSUS_FIT_CANTUS_PHRASES: a section begins only where a phrase of the Cantus begins (measuring switch).
+                ChantLedPlanBuilder.ProbeSectionsBeginOnlyWithCantusPhrases = Env("LASSUS_FIT_CANTUS_PHRASES").Length > 0;
                 JointVoiceSearchEngine.ProbeClosePartBeforeAStatement = Env("LASSUS_FIT_CLOSE_FIRST").Length > 0;
                 JointVoiceSearchEngine.ProbeWholeCloseBeforeAStatement = Env("LASSUS_FIT_CLOSE_FIRST") == "whole";
                 if (int.TryParse(Env("LASSUS_FIT_TRIES"), out int tries)) JointVoiceSearchEngine.ProbeEntryPinFailureLimit = tries;
@@ -300,6 +311,7 @@ public class LassusFitProbe
                     if (planned.Length > 0) File.WriteAllText(Path.Combine(folder, $"planned {seed:000}.txt"), planned.ToString());
                     if (heights.Length > 0) File.WriteAllText(Path.Combine(folder, $"heights {seed:000}.txt"), heights);
                     if (draws.Count > 0) File.WriteAllLines(Path.Combine(folder, $"draws {seed:000}.txt"), draws);
+                    if (givenUp.Count > 0) File.WriteAllLines(Path.Combine(folder, $"givenup {seed:000}.txt"), givenUp);
                     if (Env("LASSUS_FIT_CADENCES").Length > 0)
                     {
                         int from = 0;
@@ -351,6 +363,11 @@ public class LassusFitProbe
                     JointVoiceSearchEngine.ProbeRelief = null;
                     JointVoiceSearchEngine.ProbeClosePartBeforeAStatement = false;
                     JointVoiceSearchEngine.ProbeWholeCloseBeforeAStatement = false;
+                    ChantLedPlanBuilder.ProbeSectionsBeginOnlyWithCantusPhrases = false;
+                    JointVoiceSearchEngine.ProbeCadencePartGivenUp = null;
+                    JointVoiceSearchEngine.ProbeCadencePinPairRefused = null;
+                    Services.Generators.Counterpoint.Cadences.CadencePlanner.ProbePreparationRhythmPrescribed = false;
+                    Services.Generators.Counterpoint.Cadences.CadencePlanner.ProbeOnlyTheLowestVoiceToldThePreparation = false;
                     JointVoiceSearchEngine.ProbeEntryPinFailureLimit = 0;
                     MultiVoiceComposer.ProbeChromaticTurns = null;
                     MultiVoiceComposer.ProbeSeedIncrementTrace = null;

@@ -55,7 +55,8 @@ public class OpeningBeforeTheMelodyTests
             PlanSettings = practice with
             {
                 WritingTechnique = WritingTechnique.ByLengthPitchTogether,
-                Imitation = practice.Imitation with { SoggettoToneCount = soggettoTones },
+                // A number of notes is the user's own; 0 here is "Set by the program" (C208 first amendment).
+                Imitation = practice.Imitation with { SoggettoToneCount = soggettoTones > 0 ? soggettoTones : 5, SoggettoTonesSetByTheProgram = soggettoTones == 0 },
             },
         };
         var melody = new List<VoiceEvent>();
@@ -104,6 +105,8 @@ public class OpeningBeforeTheMelodyTests
 
     // Six notes and six empty measures: with a statement in every voice none of 24 seeds was
     // written (2026-12-27); composed again with the first voice alone stating the soggetto, all 24.
+    // Since ruling C222 (2026-12-31) the planner keeps the last statement out of the melody: six of
+    // the eighteen notes can be stated together, the first voice's, and the piece is written at once.
     [Fact]
     public void AnOpeningWhoseStatementsCannotStandTogether_IsStatedByTheFirstVoiceAlone_AndThePieceIsWritten()
     {
@@ -121,5 +124,39 @@ public class OpeningBeforeTheMelodyTests
         _output.WriteLine($"four measures: {written} of 4 written, {slow} slow statements");
         Assert.Equal(4, written);
         Assert.Equal(0, slow);
+    }
+
+    // Ruling C222: four notes and seven empty measures. Before the rule the last voice's slow statement
+    // began in the seventh measure and ran two measures into the melody; none of 12 seeds was written
+    // at the first attempt. A piece that cannot be finished with its opening is lost here, not composed again.
+    [Fact]
+    public void TheLastVoicesStatementRunsNoFurtherThanOneMeasureIntoTheMelody_AndThePieceIsWrittenAtTheFirstAttempt()
+    {
+        ByLengthPitchTogetherWriting.ProbeOpeningNotTriedAgain = true;
+        try
+        {
+            var (written, slow, longNotes) = Openings(7, 4, 1, 2);
+            _output.WriteLine($"four notes, seven measures: {written} of 2 written at the first attempt, {slow} slow statements, {longNotes} notes longer than a whole note in the opening");
+            Assert.Equal(2, written);
+            Assert.Equal(0, longNotes);
+        }
+        finally { ByLengthPitchTogetherWriting.ProbeOpeningNotTriedAgain = false; }
+    }
+
+    // Ruling C222: "Set by the program" draws six notes for this melody's first section. Before the rule
+    // none of 24 seeds was written at the first attempt with six empty measures.
+    [Fact]
+    public void WhereTheProgramSetsTheNumberOfNotes_SixMeasuresBeforeTheMelodyAreAnOpening_WrittenAtTheFirstAttempt()
+    {
+        ByLengthPitchTogetherWriting.ProbeOpeningNotTriedAgain = true;
+        try
+        {
+            var (written, slow, longNotes) = Openings(6, 0, 1, 2);
+            _output.WriteLine($"set by the program, six measures: {written} of 2 written at the first attempt, {slow} slow statements, {longNotes} notes longer than a whole note in the opening");
+            Assert.Equal(2, written);
+            Assert.True(slow >= 1, $"{slow} slow statements in {written} pieces");
+            Assert.Equal(0, longNotes);
+        }
+        finally { ByLengthPitchTogetherWriting.ProbeOpeningNotTriedAgain = false; }
     }
 }

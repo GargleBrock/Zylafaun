@@ -220,6 +220,8 @@ namespace Zylafaun.Services.Composing
             // ISS-281: the crotchet place the search keeps for each thread is cleared before a piece, so
             // that the same seed gives the same piece whatever was composed before it.
             GrammarParser.JudgedStrikePlace = 0;
+            // C222: no notes on the page are left over from a piece composed before on this thread.
+            Generators.Counterpoint.Cadences.CadencePlanner.NotesOnThePage = null;
 
             // Ruling C12: an imported modal chant CF is normalized to semibreves.
             // Idempotent — a deployment seam that already normalized costs nothing.
@@ -482,6 +484,16 @@ namespace Zylafaun.Services.Composing
                 // standing material heard and judged by every written voice, and it is the
                 // piece's cantus. The scaffold stays the silent clock and the plans' source.
                 IReadOnlyList<VoiceEvent>? soundingChant = composedCantus ? ByLengthPitchTogetherWriting.SoundingChant : null;
+                // Ruling C222: the notes on the page as far as they are known here, for the plans made
+                // while the piece's layout is fitted (set again, with the user's own notes, before
+                // the piece's cadences are planned).
+                {
+                    var onThePage = new List<IReadOnlyList<VoiceEvent>>();
+                    if (standingMaterial is not null)
+                        onThePage.AddRange(standingMaterial.Where(v => v.Sounding && v.JudgePairwise && v.Events.Count > 0).Select(v => v.Events));
+                    if (soundingChant is { Count: > 0 }) onThePage.Add(soundingChant);
+                    Generators.Counterpoint.Cadences.CadencePlanner.NotesOnThePage = onThePage;
+                }
                 // Ruling C203 first amendment (2026-12-25): around a melody that stands in the score the
                 // statements stay where they are planned, with the rests planned before. Measured over
                 // the tests' spans, 64 seeds each: with the statements moved as many are written over
@@ -571,7 +583,11 @@ namespace Zylafaun.Services.Composing
                     // seed, so the count found is the count every time.
                     // Probe (2026-11-14, the chant-led plan; test program only): a plan
                     // made from the sounding melody itself replaces the drawn one.
+                    // The measuring switch of 2026-12-31: the beginnings of the Cantus's phrases, for the cuts.
+                    if (ChantLedPlanBuilder.ProbeSectionsBeginOnlyWithCantusPhrases)
+                        ChantLedPlanBuilder.ProbeCantusPhraseStarts = cfPhraseSpans.Select(p => (long)p.Start).ToList();
                     var chantLed = ProbeChantLedPlan?.Invoke(cfEvents, mode, spanChronons);
+                    ChantLedPlanBuilder.ProbeCantusPhraseStarts = null;
                     if (chantLed is { } ledPlan) sourceVocabulary = ledPlan.Source;
                     if (chantLed is null && spanChronons is ulong spanLength && spanLength > 0)
                     {
@@ -1409,6 +1425,11 @@ namespace Zylafaun.Services.Composing
                     // per the playground philosophy (C20.6). Plans are recomputed
                     // from the working chant so they always match what sounds.
                     Generators.Counterpoint.Cadences.CadencePlanner.SuspensionsTooShort = 0;
+                    // Ruling C222 (2026-12-31): the notes that stand on the page (a melody in the
+                    // score, other standing voices, the user's own notes), for the cadence form of
+                    // C180's tenth amendment, which is laid only where its fixed tones agree with them.
+                    Generators.Counterpoint.Cadences.CadencePlanner.NotesOnThePage = fixedVoices.Skip(1)
+                        .Where(v => v.Sounding && v.JudgePairwise && v.Events.Count > 0).Select(v => v.Events).ToList();
                     var cadencePlans = realization is not null
                         ? Generators.Counterpoint.Cadences.CadencePlanner.Plan(
                             workingCf, phraseTuples, freeSlots, mode,
@@ -2907,6 +2928,27 @@ namespace Zylafaun.Services.Composing
                         success = success with { Voices = success.Voices.Select((v, i) => v with { Events = ornamented[i] }).ToList() };
                         TraceLogger.LogInspectorEvent("CounterpointAgents",
                             $"{quavers} suspension(s) at a cadence leave the dissonance after a crotchet, with two quavers before the resolution.");
+                    }
+                }
+
+                // Ruling C205 second amendment (2026-12-30): the first note of a voice that enters and the
+                // last note of a voice that ends are lengthened at the technique's shares (0 as shipped).
+                // Not after a change of the user's: the music then stands as the user left it.
+                if (ByLengthPitchTogetherWriting.EntryAndEndingShares is { Any: true } entryShares && continueAfterChange is null)
+                {
+                    var alsoSounding = new List<IReadOnlyList<VoiceEvent>>();
+                    if (soundingChant is not null) alsoSounding.Add(soundingChant);
+                    else if (!composedCantus) alsoSounding.Add(workingCf);
+                    if (drone is not null) alsoSounding.Add(drone.Events);
+                    if (standingMaterial is not null) alsoSounding.AddRange(standingMaterial.Select(s => s.Events));
+                    var (lengthened, firstNotes, lastNotes) = Generators.Counterpoint.Texture.EntryAndEndingLengths.Write(
+                        success.Voices.Select(v => v.Events).ToList(), alsoSounding, entryShares, baseSeed,
+                        checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE));
+                    if (firstNotes + lastNotes > 0)
+                    {
+                        success = success with { Voices = success.Voices.Select((v, i) => v with { Events = lengthened[i] }).ToList() };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"{firstNotes} entering voice(s) begin a minim earlier, on a semibreve; {lastNotes} ending voice(s) hold the last note a bar longer.");
                     }
                 }
 

@@ -35,7 +35,7 @@ public class OctavesThroughACrossingTests
 
     /// <summary>The places in the piece the agent writes around the melody; null where no voices
     /// were written.</summary>
-    private static int? PlacesAroundTheMelody(long seed)
+    internal static int? PlacesAroundTheMelody(long seed)
     {
         var given = new List<VoiceEvent>();
         long at = 0;
@@ -97,10 +97,11 @@ public class OctavesThroughACrossingTests
         return places;
     }
 
-    // Four of the 19 seeds, of 480 tried (2026-12-27, since ruling C208), at which such a place arose
-    // without the rule. With the rule it is left at 1 (271). (After ruling C205, 2026-12-25: 15 seeds,
-    // 3 left; seeds 6, 25, 128, 146.)
-    private static readonly long[] Seeds = { 9, 13, 97, 178 };
+    // Four of the 28 seeds, of 480 tried (2026-12-31, since ruling C222), at which such a place arose
+    // without the rule; the four whose pieces are written in under two seconds. With the rule it is left
+    // at 6 (162, 204, 243, 261, 375, 441). (Since ruling C208, 2026-12-27: 19 seeds, 1 left; seeds 9, 13,
+    // 97, 178. After ruling C205, 2026-12-25: 15 seeds, 3 left; seeds 6, 25, 128, 146.)
+    private static readonly long[] Seeds = { 31, 153, 178, 335 };
 
     [Fact]
     public void NoOctavesAreHeardThroughACrossing()

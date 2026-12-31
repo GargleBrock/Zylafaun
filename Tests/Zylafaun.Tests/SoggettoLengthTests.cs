@@ -70,6 +70,112 @@ public class SoggettoLengthTests
         }
     }
 
+    // ── C208 first amendment (2026-12-31): the program sets the number; a longer soggetto, a longer section ──
+
+    /// <summary>Palestrina's soggetti of 4 to 9 notes in his movements for four voices (2,442 soggetti).</summary>
+    private static readonly double[] PalestrinasWeights = { 41, 393, 440, 416, 393, 243 };
+
+    [Fact]
+    public void SetByTheProgram_EachSectionTakesItsOwnNumber_FromFourToNine_AsOftenAsTheWeightsSay()
+    {
+        var melody = Melody(4800);
+        var drawn = new ChantLedPlanBuilder.SoggettoLengths(5, PalestrinasWeights);
+        var plan = ChantLedPlanBuilder.BuildBars(melody, Dorian, strict: false, soggettoTones: drawn).Plan;
+        // The last section ends with the melody and may be too short for its soggetto.
+        var counts = plan.Points.Take(plan.Points.Count - 1).Select(p => p.Soggetto.ToneCount).ToList();
+        Assert.True(counts.Count > 200, $"{counts.Count} sections");
+        Assert.All(counts, c => Assert.InRange(c, 4, 9));
+        double total = PalestrinasWeights.Sum();
+        for (int notes = 4; notes <= 9; notes++)
+        {
+            double asked = PalestrinasWeights[notes - 4] / total, found = counts.Count(c => c == notes) / (double)counts.Count;
+            Assert.True(Math.Abs(asked - found) < 0.08, $"{notes} notes: asked {asked:0.00}, found {found:0.00}");
+        }
+        // A section's number does not follow from the section before: after a soggetto of six notes
+        // the numbers are as mixed as after any other.
+        var afterSix = Enumerable.Range(1, counts.Count - 1).Where(i => counts[i - 1] == 6).Select(i => counts[i]).ToList();
+        Assert.True(afterSix.Distinct().Count() >= 5, string.Join(" ", afterSix));
+        // The same melody, the same plan.
+        var again = ChantLedPlanBuilder.BuildBars(melody, Dorian, strict: false, soggettoTones: drawn).Plan;
+        Assert.Equal(counts, again.Points.Take(again.Points.Count - 1).Select(p => p.Soggetto.ToneCount));
+        // With the user's number every section has it, whatever the weights of the style.
+        Assert.False(new ChantLedPlanBuilder.SoggettoLengths(7).Drawn);
+        Assert.Equal(7, new ChantLedPlanBuilder.SoggettoLengths(7).Of(123, 4));
+        Assert.Equal(5, new ChantLedPlanBuilder.SoggettoLengths(3, new double[] { 0, 1, 0, 0, 0, 0 }).Of(123, 4));
+    }
+
+    // Ruling C222: for an opening before a given melody the first section's soggetto can be held to
+    // a number of notes; the other sections keep the numbers they drew, and the user's number stands.
+    [Fact]
+    public void TheFirstSectionsNumberCanBeHeldDown_TheOthersStayAsDrawn_AndTheUsersNumberStands()
+    {
+        var nine = new ChantLedPlanBuilder.SoggettoLengths(5, new double[] { 0, 0, 0, 0, 0, 1 });
+        var held = nine with { FirstSectionAtMost = 6 };
+        Assert.Equal(9, nine.Of(123, 0));
+        Assert.Equal(6, held.Of(123, 0));
+        Assert.Equal(9, held.Of(123, 1));
+        Assert.Equal(9, (nine with { FirstSectionAtMost = 0 }).Of(123, 0));
+        Assert.Equal(8, new ChantLedPlanBuilder.SoggettoLengths(8, FirstSectionAtMost: 6).Of(123, 0));
+        var four = new ChantLedPlanBuilder.SoggettoLengths(5, new double[] { 1, 0, 0, 0, 0, 0 }) with { FirstSectionAtMost = 6 };
+        Assert.Equal(4, four.Of(123, 0));
+    }
+
+    [Fact]
+    public void ASectionWithALongerSoggetto_IsLonger_AndOneOfFiveNotesIsAsBefore()
+    {
+        var melody = Melody(2400);
+        List<double> Cut(int tones, double more) => ChantLedPlanBuilder.BuildFree(melody, Dorian, strict: false, tones,
+            lengths: new ChantLedPlanBuilder.SectionLengths(7, 4, 12, more)).Phrases.Select(p => (p.End - p.Start) / (double)W).ToList();
+        Assert.Equal(Cut(5, 0), Cut(5, 1.5));
+        Assert.Equal(Cut(4, 0), Cut(4, 1.5));
+        var seven = Cut(7, 1.5);   // three measures more: 7 to 15, aimed at 10
+        Assert.All(seven.SkipLast(1), b => Assert.InRange(b, 7, 15));
+        Assert.InRange(seven.SkipLast(1).Average() - Cut(7, 0).SkipLast(1).Average(), 2, 4);
+        Assert.Equal(new ChantLedPlanBuilder.SectionLengths(12, 9, 17, 1), new ChantLedPlanBuilder.SectionLengths(7, 4, 12, 1).For(10));
+        Assert.Equal(new ChantLedPlanBuilder.SectionLengths(8, 5, 13, 0.5), new ChantLedPlanBuilder.SectionLengths(7, 4, 12, 0.5).For(7));
+    }
+
+    [Fact]
+    public void TheAgentsSettingAndTheStylesWeightsTogetherSayHowManyNotes()
+    {
+        var settings = new ByLengthPitchTogetherWritingSettings { SoggettoToneWeightsWhereTheProgramSets = PalestrinasWeights };
+        var set = ImitationPlannerOptions.PracticeDefault with { SoggettoToneCount = 8, SoggettoTonesSetByTheProgram = false };
+        Assert.False(settings.SoggettoLengthsUnder(set).Drawn);
+        Assert.Equal(8, settings.SoggettoLengthsUnder(set).Tones);
+        Assert.True(settings.SoggettoLengthsUnder(set with { SoggettoTonesSetByTheProgram = true }).Drawn);
+    }
+
+    [Fact]
+    public void TheListSoggettoTones_OffersSetByTheProgramFirst_AndKeepsTheNumberBesideIt() =>
+        TestApplication.RunOnApplicationThread(() =>
+        {
+            var before = CounterpointPlanSettings.Current;
+            CounterpointPlanSettings.Current = before with { Imitation = before.Imitation with { SoggettoToneCount = 7, SoggettoTonesSetByTheProgram = false } };
+            var studio = new Zylafaun.Views.ContrapuntalStylesWindow();
+            try
+            {
+                var offered = studio.SoggettoToneCountList.ItemsSource.Cast<object>().ToList();
+                Assert.Equal("Set by the program", offered[0]);
+                Assert.Equal(Enumerable.Range(2, 11).Cast<object>(), offered.Skip(1));
+                Assert.Equal(7, studio.SoggettoToneCountList.SelectedItem);
+
+                studio.SoggettoToneCountList.SelectedItem = offered[0];
+                var set = studio.CapturePlanValues().Imitation;
+                Assert.True(set.SoggettoTonesSetByTheProgram);
+                Assert.Equal(7, set.SoggettoToneCount);
+
+                studio.SoggettoToneCountList.SelectedItem = 10;
+                var ten = studio.CapturePlanValues().Imitation;
+                Assert.False(ten.SoggettoTonesSetByTheProgram);
+                Assert.Equal(10, ten.SoggettoToneCount);
+            }
+            finally
+            {
+                studio.Close();
+                CounterpointPlanSettings.Current = before;
+            }
+        });
+
     [Theory]
     [InlineData(5)] [InlineData(6)] [InlineData(7)]
     public void EveryVoiceStatesTheSoggettoThePlanNames_NotThePlansLine(int tones)
@@ -116,7 +222,8 @@ public class SoggettoLengthTests
                 PlanSettings = plan with
                 {
                     WritingTechnique = WritingTechnique.ByLengthPitchTogether,
-                    Imitation = plan.Imitation with { SoggettoToneCount = tones },
+                    // The user's number (a new agent stands on "Set by the program" since C222).
+                    Imitation = plan.Imitation with { SoggettoToneCount = tones, SoggettoTonesSetByTheProgram = false },
                 },
             };
             var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(

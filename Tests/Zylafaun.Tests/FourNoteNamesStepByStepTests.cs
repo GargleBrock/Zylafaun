@@ -37,7 +37,7 @@ public class FourNoteNamesStepByStepTests
 
     /// <summary>The places in the piece the agent writes around the melody: all of them, and those
     /// where three or more voices strike; null where no voices were written.</summary>
-    private static (int All, int Bad)? PlacesAroundTheMelody(long seed)
+    internal static (int All, int Bad)? PlacesAroundTheMelody(long seed)
     {
         var given = new List<VoiceEvent>();
         long at = 0;
@@ -96,12 +96,13 @@ public class FourNoteNamesStepByStepTests
         return (all, bad);
     }
 
-    private const string Value = nameof(SonorityProfile.FourNoteNamesStepByStepStruckByThreeVoicesRefused);
+    internal const string Value = nameof(SonorityProfile.FourNoteNamesStepByStepStruckByThreeVoicesRefused);
 
-    // The seeds at which the form with three voices striking arose without the rule, of 4,800 tried
-    // (2026-12-27, since ruling C208); with the rule it arose at none of them. (After ruling C205:
-    // 636, of 960; after ruling C203's first amendment 485; until then 46 and 294, of 480.)
-    private static readonly long[] Seeds = { 2753, 3295, 3690 };
+    // The seed at which the form with three voices striking arose without the rule, of 4,800 tried
+    // (2026-12-31, since ruling C222: 1847 alone; with the rule it does not arise there). (Since ruling
+    // C208, 2026-12-27: 2753, 3295 and 3690, of 4,800. After ruling C205: 636, of 960; after ruling
+    // C203's first amendment 485; until then 46 and 294, of 480.)
+    private static readonly long[] Seeds = { 1847 };
 
     [Fact]
     public void NoMoreThanTwoVoicesStrikeWhereFourNoteNamesLieStepByStep()

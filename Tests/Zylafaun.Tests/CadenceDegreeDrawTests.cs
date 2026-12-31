@@ -135,9 +135,10 @@ public class CadenceDegreeDrawTests
     }
 
     [Fact]
-    public void TheSwitchIsOffAsShipped_InEveryMode()
+    public void TheSwitchIsOnAsShipped_InEveryMode()
     {
+        // Ruling C222 (2026-12-31), the fitting of all Palestrina's values together: on (it was off).
         foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
-            Assert.False(ByLengthPitchTogetherWritingSettings.ShippedFor(mode).CadenceDegreeDrawnByMode);
+            Assert.True(ByLengthPitchTogetherWritingSettings.ShippedFor(mode).CadenceDegreeDrawnByMode);
     }
 }

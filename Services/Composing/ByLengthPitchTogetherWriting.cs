@@ -104,12 +104,12 @@ namespace Zylafaun.Services.Composing
             var reading = ReadForTheSearch(request, melody, overASpan: true, standing);
             if (reading.Failure is not null) return Array.Empty<(PhraseOpeningInLongEvenNotes, long, long)>();
             long Page(long search) => reading.PageMap?.ToPage(search * reading.LengthenedBy) ?? search * reading.LengthenedBy;
-            return OpeningsOf(reading, SoggettoTonesOf(request)).Select(o => (o, Page(o.MelodyStart), Page(o.BlockStart))).ToList();
+            return OpeningsOf(reading, SoggettoTonesOf(request, reading.Settings), aMelodyInTheScore: true).Select(o => (o, Page(o.MelodyStart), Page(o.BlockStart))).ToList();
         }
 
         /// <summary>C169 first amendment: the openings in long even notes of a reading, with the
         /// mode and the plan's line the composer itself reads from the reading's melody.</summary>
-        private static IReadOnlyList<PhraseOpeningInLongEvenNotes> OpeningsOf(SearchReading reading, int soggettoTones)
+        private static IReadOnlyList<PhraseOpeningInLongEvenNotes> OpeningsOf(SearchReading reading, ChantLedPlanBuilder.SoggettoLengths soggettoTones, bool aMelodyInTheScore)
         {
             var fallback = new ModeContext(
                 Finalis: reading.Source.FinalisMidi ?? 0,
@@ -123,14 +123,15 @@ namespace Zylafaun.Services.Composing
             try
             {
                 return PhraseOpeningsInLongEvenNotes.Find(heard, reading.Struck, reading.StruckAt, context,
-                    reading.Settings.StrictCadenceTest, soggettoTones, reading.Settings.FullStopAtSectionEndShare, reading.Settings.SectionLengths);
+                    reading.Settings.StrictCadenceTest, soggettoTones, reading.Settings.FullStopAtSectionEndShare, reading.Settings.SectionLengthsAround(aMelodyInTheScore));
             }
             finally { ChantLedPlanBuilder.SecondPartFrom = secondPartBefore; }
         }
 
-        /// <summary>Ruling C208: how many notes the soggetto has under the request's agent.</summary>
-        private static int SoggettoTonesOf(CounterpointRequest request)
-            => (request.Agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault).Imitation.SoggettoToneCount;
+        /// <summary>Ruling C208 and its first amendment: how many notes each section's soggetto has
+        /// under the request's agent and the technique's values.</summary>
+        private static ChantLedPlanBuilder.SoggettoLengths SoggettoTonesOf(CounterpointRequest request, ByLengthPitchTogetherWritingSettings settings)
+            => settings.SoggettoLengthsUnder((request.Agent.PlanSettings ?? CounterpointPlanSettings.Values.PracticeDefault).Imitation);
 
         [ThreadStatic] private static int _writtenVoicesLengthenedBy;
 
@@ -355,7 +356,12 @@ namespace Zylafaun.Services.Composing
         /// <summary>MEASUREMENT SWITCH, normally false: a piece whose opening before the melody
         /// cannot be finished is lost, as before ruling C208; it is not composed again with a
         /// simpler opening.</summary>
-        internal static bool ProbeOpeningNotTriedAgain;
+        [ThreadStatic] internal static bool ProbeOpeningNotTriedAgain;
+
+        /// <summary>MEASUREMENT SWITCH, normally false: where the program sets the soggetti's numbers of
+        /// notes, the first section's soggetto is not shortened to give an opening before the melody room
+        /// (as before ruling C222); with no room no opening is made.</summary>
+        internal static bool ProbeFirstSoggettoNotShortenedForTheOpening;
 
         // Ruling C208: how the opening before a given melody is made in the composition this thread
         // runs, and whether the plan last made for it holds one.
@@ -364,6 +370,8 @@ namespace Zylafaun.Services.Composing
         [ThreadStatic] private static bool _openingMade;
 
         [ThreadStatic] private static bool _soggettiInTheMelodysRhythm;
+        // Ruling C222: the given melody stands in a span of a score (the sections' lengths for a longer soggetto are its own there).
+        [ThreadStatic] private static bool _melodyStandsInTheScore;
 
         /// <summary>The fewest whole bars after the melody's last note for which the plan's line
         /// is carried on (ruling C194): fewer are left as they were.</summary>
@@ -481,7 +489,7 @@ namespace Zylafaun.Services.Composing
             // C169 first amendment: the openings at which the user chose a chordal block, found
             // again from this reading (the question was put from the same reading).
             var blockOpenings = chantSounds && request.ChordalBlockOpenings is { Count: > 0 } chosenOpenings
-                ? OpeningsOf(reading, SoggettoTonesOf(request)).Where(o => chosenOpenings.Contains(o.MelodyStart)).ToList()
+                ? OpeningsOf(reading, SoggettoTonesOf(request, reading.Settings), overASpan).Where(o => chosenOpenings.Contains(o.MelodyStart)).ToList()
                 : null;
 
             // Ruling C171 (2026-12-05, amanuensis mode under the technique): what a caller hands
@@ -564,6 +572,8 @@ namespace Zylafaun.Services.Composing
             // C194 second part: over a span of a score, entries state the soggetto in the melody's own rhythm.
             bool ownRhythmBefore = _soggettiInTheMelodysRhythm;
             _soggettiInTheMelodysRhythm = overASpan && !ProbeSoggettiNotInTheMelodysRhythm;
+            bool inTheScoreBefore = _melodyStandsInTheScore;
+            _melodyStandsInTheScore = overASpan;
             var openingWayBefore = _openingWay;
             _openingWay = OpeningWay.EveryVoiceStates;
             _openingMade = false;
@@ -592,7 +602,7 @@ namespace Zylafaun.Services.Composing
                 {
                     TraceLogger.LogInspectorEvent("CounterpointAgents",
                         "The piece could not be finished with its cadences on the degrees drawn for the mode "
-                        + $"(the search ended at {lost.VoiceName} in phrase {lost.PhraseIndex + 1}, {lost.Cause}); it is composed once "
+                        + $"(the search ended at {lost.VoiceName} in measure {lost.OnsetChronons / (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE + 1}, phrase {lost.PhraseIndex + 1}, {lost.Cause}); it is composed once "
                         + "more with the cadences on the degrees the melody gives.");
                     using (PutInForce(settings with { CadenceDegreeDrawnByMode = false }))
                         result = CounterpointAgentDeployment.DeployAsRequested(board, techniqueRequest);
@@ -608,7 +618,7 @@ namespace Zylafaun.Services.Composing
                         || result.DeadEnd is not { } stopped || stopped.Cause == DeadEndCause.TimeAllotmentDeclined) break;
                     TraceLogger.LogInspectorEvent("CounterpointAgents",
                         "The piece could not be finished with its opening before the melody "
-                        + $"(the search ended at {stopped.VoiceName} in phrase {stopped.PhraseIndex + 1}, {stopped.Cause}); it is composed again "
+                        + $"(the search ended at {stopped.VoiceName} in measure {stopped.OnsetChronons / (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE + 1}, phrase {stopped.PhraseIndex + 1}, {stopped.Cause}); it is composed again "
                         + (way == OpeningWay.NoOpening ? "without an opening."
                             : "with the first voice alone stating the soggetto slowly."));
                     _openingWay = way;
@@ -627,6 +637,7 @@ namespace Zylafaun.Services.Composing
                 _blockOpenings = openingsBefore;
                 ChantLedPlanBuilder.SecondPartFrom = secondPartBefore;
                 _soggettiInTheMelodysRhythm = ownRhythmBefore;
+                _melodyStandsInTheScore = inTheScoreBefore;
                 _openingWay = openingWayBefore;
             }
             // Ruling C171: what the caller shows on the page comes back in the page's time: the
@@ -1053,19 +1064,21 @@ namespace Zylafaun.Services.Composing
                 // C180 fourth amendment (off as shipped): each cadence's degree drawn at
                 // Palestrina's shares for the mode.
                 // C182 (0 as shipped): full stops at a share of the section ends.
-                var even = ChantLedPlanBuilder.BuildBars(melody, modeContext, settings.StrictCadenceTest,
-                    soggettoTones: Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation.SoggettoToneCount,
+                var soggettoLengths = settings.SoggettoLengthsUnder(Generators.Counterpoint.CounterpointPlanSettings.Current.Imitation);
+                var cut = (ChantLedPlanBuilder.SoggettoLengths tones) => ChantLedPlanBuilder.BuildBars(melody, modeContext, settings.StrictCadenceTest,
+                    soggettoTones: tones,
                     cadenceDegreeShares: settings.CadenceDegreeDrawnByMode
                         ? CadenceDegreeDraw.DegreesFor(settings.FittedMode, settings.FittedStyle) : null,
-                    fullStopShare: settings.FullStopAtSectionEndShare, lengths: settings.SectionLengths);
-                MultiVoiceComposer.ProbeScaffoldReplace = _ => (even.Events, even.Phrases);
+                    fullStopShare: settings.FullStopAtSectionEndShare, lengths: settings.SectionLengthsAround(_melodyStandsInTheScore));
+                var even = cut(soggettoLengths);
                 // Ruling C194 second part: over a span of a score each section's soggetto is stated in the
                 // melody's own note lengths (in quarter notes; 0 where a length is no whole number of them).
                 long quarter = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
-                var ownRhythms = _soggettiInTheMelodysRhythm
-                    ? even.Plan.Points.Select(pt => (int[]?)pt.Soggetto.CanonicalDurations
+                List<int[]?>? OwnRhythmsOf(Generators.Counterpoint.Form.FormPlan plan) => _soggettiInTheMelodysRhythm
+                    ? plan.Points.Select(pt => (int[]?)pt.Soggetto.CanonicalDurations
                         .Select(d => d % quarter == 0 ? (int)(d / quarter) : 0).ToArray()).ToList()
                     : null;
+                var ownRhythms = OwnRhythmsOf(even.Plan);
                 // Ruling C195: where whole bars stand empty before the melody's first note, the
                 // piece's first point is an opening: the voices state the soggetto in its slow
                 // form, one after another, and the melody's own entry follows.
@@ -1081,8 +1094,29 @@ namespace Zylafaun.Services.Composing
                 if (barsBefore > 0 && ownRhythms![0] is { } first)
                 {
                     int[] slow = Generators.Counterpoint.Imitation.ImitationPlanner.SlowFormOf(first);
-                    if (barsBefore < (slow.Sum() + 3) / 4 + Generators.Counterpoint.Imitation.ImitationPlanner.BarsOfAnOpeningBeyondItsStatement) barsBefore = 0;
+                    bool Fits(int[] statement) => barsBefore >= Generators.Counterpoint.Imitation.ImitationPlanner.BarsAnOpeningNeeds(statement);
+                    // Ruling C222: where the program sets the soggetti's numbers of notes and the
+                    // measures before the melody have no room for the slow statement of the number
+                    // drawn for the first section, that section's soggetto is shortened by a note at
+                    // a time (to four at the fewest) until the statement has room. The number the
+                    // user sets is never changed: there no opening is made, as before.
+                    while (!Fits(slow) && !ProbeFirstSoggettoNotShortenedForTheOpening
+                        && soggettoLengths.Drawn && first.Length > ChantLedPlanBuilder.SoggettoLengths.FewestDrawn)
+                    {
+                        var shorter = soggettoLengths with { FirstSectionAtMost = first.Length - 1 };
+                        var again = cut(shorter);
+                        if (again.Phrases.Count == 0 || again.Phrases[0].Start != 0
+                            || OwnRhythmsOf(again.Plan) is not { Count: > 0 } rhythmsAgain || rhythmsAgain[0] is not { } firstAgain
+                            || firstAgain.Length >= first.Length) break;
+                        (soggettoLengths, even, ownRhythms, first) = (shorter, again, rhythmsAgain, firstAgain);
+                        slow = Generators.Counterpoint.Imitation.ImitationPlanner.SlowFormOf(first);
+                    }
+                    if (!Fits(slow)) barsBefore = 0;
                     else ownRhythms[0] = slow;
+                }
+                {
+                    var plan = even;
+                    MultiVoiceComposer.ProbeScaffoldReplace = _ => (plan.Events, plan.Phrases);
                 }
                 _openingMade = barsBefore > 0;
                 Generators.Counterpoint.Imitation.ImitationPlanner.OpeningStatedByTheFirstVoiceAlone = _openingWay == OpeningWay.FirstVoiceAloneStates;
@@ -1103,6 +1137,8 @@ namespace Zylafaun.Services.Composing
             JointVoiceSearchEngine.ProbeCrossingLengthFactorLowest = settings.LengthOverBarLineFactorLowest;
             JointVoiceSearchEngine.ProbeCrossingLengthFactorUpper = settings.LengthOverBarLineFactorUpper;
             JointVoiceSearchEngine.ProbeAllStrikeLengthFactor = settings.LengthEndingWhereAllVoicesStrikeFactor;
+            JointVoiceSearchEngine.ProbeCrotchetAfterCrotchetFactor = settings.CrotchetAfterCrotchetFactor;
+            JointVoiceSearchEngine.ProbeCrotchetRunsAlsoAroundAGivenMelody = settings.CrotchetRunsAlsoAroundAGivenMelody;
             JointVoiceSearchEngine.ProbeFigureShapeStatementDiscount = settings.SoggettoRhythmStatementDiscount;
 
             // Moves.
@@ -1122,6 +1158,10 @@ namespace Zylafaun.Services.Composing
             JointVoiceSearchEngine.ProbePassingCrotchetPassesChordTest = settings.PassingCrotchetSkipsChordTest;
             JointVoiceSearchEngine.ProbePassingOnlyShare = settings.PassingOnlyShare;
             JointVoiceSearchEngine.ProbeNeighbourWithheldShare = settings.TurningStepWithheldShare;
+            JointVoiceSearchEngine.ProbeLowestFallingCrotchetDissonantWithAllWithheld =
+                (settings.LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare, settings.LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare);
+            JointVoiceSearchEngine.ProbeLowestStepIntoUnisonWithheld =
+                (settings.LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare, settings.LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare);
             JointVoiceSearchEngine.ProbeMiddleCrotchetWeakShare = settings.MiddleCrotchetJudgedWeakShare;
             JointVoiceSearchEngine.ProbeStrongCrotchetWithheldShare = settings.StrongCrotchetWithheldShare;
             GrammarParser.ProbeUpperNeighbourRefused = settings.UpperNeighbourRefused;
@@ -1195,6 +1235,13 @@ namespace Zylafaun.Services.Composing
         /// <summary>Ruling C204 first amendment: the share of the full stops given the
         /// chromatic turn under the technique in force on this thread; 0 where none is.</summary>
         internal static double ChromaticTurnAtFullStopShare => _inForce?.ChromaticTurnAtFullStopShare ?? 0;
+
+        /// <summary>Ruling C205 second amendment: the shares at which an entering voice's first note and an
+        /// ending voice's last note are lengthened, under the technique in force on this thread; none where none is.</summary>
+        internal static Generators.Counterpoint.Texture.EntryAndEndingShares EntryAndEndingShares => _inForce is { } s
+            ? new(s.EntryOnAMinimAtBarStartBeginsAMinimEarlierShare, s.EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare,
+                s.ShortLastNoteBeforeARestHeldABarLongerShare)
+            : default;
 
         /// <summary>Ruling C204 second amendment: the shares of the quavers written into the
         /// finished piece under the technique in force on this thread; none where none is.</summary>
@@ -1302,6 +1349,8 @@ namespace Zylafaun.Services.Composing
                 JointVoiceSearchEngine.ProbeCrossingLengthFactorLowest = 0;
                 JointVoiceSearchEngine.ProbeCrossingLengthFactorUpper = 0;
                 JointVoiceSearchEngine.ProbeAllStrikeLengthFactor = 0;
+                JointVoiceSearchEngine.ProbeCrotchetAfterCrotchetFactor = 0;
+                JointVoiceSearchEngine.ProbeCrotchetRunsAlsoAroundAGivenMelody = false;
                 JointVoiceSearchEngine.ProbeFigureShapeStatementDiscount = null;
                 JointVoiceSearchEngine.ProbeMovePrices = null;
                 JointVoiceSearchEngine.ProbeMovePriceByVoice = null;
@@ -1317,6 +1366,8 @@ namespace Zylafaun.Services.Composing
                 JointVoiceSearchEngine.ProbePassingCrotchetPassesChordTest = false;
                 JointVoiceSearchEngine.ProbePassingOnlyShare = 0;
                 JointVoiceSearchEngine.ProbeNeighbourWithheldShare = 0;
+                JointVoiceSearchEngine.ProbeLowestFallingCrotchetDissonantWithAllWithheld = default;
+                JointVoiceSearchEngine.ProbeLowestStepIntoUnisonWithheld = default;
                 JointVoiceSearchEngine.ProbeMiddleCrotchetWeakShare = 0;
                 JointVoiceSearchEngine.ProbeStrongCrotchetWithheldShare = 0;
                 GrammarParser.ProbeUpperNeighbourRefused = false;

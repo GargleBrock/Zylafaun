@@ -105,7 +105,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         // raised to major where the scale's is minor; the style's libraries.
         double CadenceFormulaShare = 0.0,
         double CadenceFormulaThirdRaisedShare = 0.25,
-        IReadOnlyList<CadenceFormulaLibrary>? CadenceFormulaLibraries = null);
+        IReadOnlyList<CadenceFormulaLibrary>? CadenceFormulaLibraries = null,
+        // C180 tenth amendment (2026-12-31): the share of the full cadences inside the piece at
+        // which the highest voice steps down onto the closing tone and a voice under it holds
+        // the note and rises (a second resolving to a third), the lowest voice leaping; where
+        // the frame is silent. 0 = never (as before: the held note always above the step).
+        double VoiceAboveStepsDownOverTheSuspensionShare = 0.0,
+        // Ruling C222 (2026-12-31): false = that share is read as 0 in a piece written around
+        // notes that stand on the page (a melody in the score); true = there too.
+        bool VoiceAboveStepsDownAlsoAroundAGivenMelody = false);
 
     /// <summary>The classical cadence role a planned voice carries.
     /// Values are persisted in the D124 note-role record (the counterpoint
@@ -586,8 +594,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 // silent, at the style's share of the full cadences inside the piece the
                 // lowest voice comes by a whole-tone step from above; the draw is of the
                 // place.
+                // C180 tenth amendment (2026-12-31, 0 as shipped): at the style's share of the full
+                // cadences inside the piece the HIGHEST voice is the one that steps down onto the
+                // closing tone, a voice under it holds the note and rises (a second resolving to
+                // a third; laid below, where the voices' ranges are known), and the lowest voice
+                // leaps. Drawn first: the share of the lowest voice's step is read at the
+                // cadences this one leaves. The draw is of the place.
+                // C222: not in a piece written around notes that stand on the page, unless the
+                // style says so (measured: such pieces took twice as long to write with it).
+                bool voiceAboveSteps = experiments is { VoiceAboveStepsDownOverTheSuspensionShare: > 0 }
+                    && (experiments.VoiceAboveStepsDownAlsoAroundAGivenMelody || NotesOnThePage is not { Count: > 0 })
+                    && !cantusSounds && !pieceEnd && !fullStopWithoutSuspension
+                    && (grade == CadenceGrade.Full || mayCloseOnAnotherDegree)
+                    && mode.IsInMode(t + 2)
+                    && LineEndingClosePlanner.Roll(seed, p, 0, 0x1810) < experiments.VoiceAboveStepsDownOverTheSuspensionShare;
                 bool lowestStepsDown = experiments is { LowestVoiceStepsDownUnderTheSuspensionShare: > 0 }
-                    && !cantusSounds && !pieceEnd
+                    && !cantusSounds && !pieceEnd && !voiceAboveSteps
                     && (grade == CadenceGrade.Full || mayCloseOnAnotherDegree)
                     && LineEndingClosePlanner.Roll(seed, p, 0, 0x183) < experiments.LowestVoiceStepsDownUnderTheSuspensionShare;
                 var (bassPlan, bassApproach) = !bassSpec.Above
@@ -743,6 +765,56 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         ? "major third first: no voice's range holds the third"
                         : $"major third first: slot {thirdSlot}, place {byCenter.IndexOf(thirdSlot)} from the top");
                 }
+                // C180 tenth amendment: the highest voice steps down over the held note. The
+                // voice that holds it is the highest voice under the top voice whose range
+                // holds a tone of the goal's name with the step below it; the top voice comes
+                // to the goal an octave or more above that tone, in the octave nearest its
+                // range's middle, from the whole tone above, which it strikes with the
+                // dissonance and holds for the bar. Only where the lowest voice leaps to the
+                // goal from the fifth above or the fourth below; where no voice's range holds
+                // the figure, the cadence is planned as before.
+                CadenceVoicePlan? topStep = null;
+                int? heldUnderTheStep = null;
+                if (voiceAboveSteps && topCompleting is null && thirdSlot < 0 && cantizansSlot == topSlot
+                    && freeSlots[topSlot].Above && freeSlots[topSlot].Species == SpeciesLevel.Florid
+                    && bassPlan is not null && bassFrom == 7)
+                {
+                    var top = freeSlots[topSlot];
+                    double topMiddle = (top.Window.Lowest + top.Window.Highest) / 2.0;
+                    // C222: against the notes that stand on the page, the top voice's tone before
+                    // the arrival through its whole bar, and its closing tone where it is struck.
+                    bool TopFitsThePage(int closesOn)
+                        => ClearOnThePage(cf[penult].StartChronons, cf[penult].StartChronons + cf[penult].LengthChronons, closesOn + 2)
+                            && ClearOnThePage(cf[last].StartChronons, cf[last].StartChronons + 1, closesOn);
+                    foreach (int s in byCenter)
+                    {
+                        if (s == topSlot || s == bottomSlot || !freeSlots[s].Above || freeSlots[s].Species != SpeciesLevel.Florid) continue;
+                        // The held tone: the highest tone of the goal's name in this voice's range,
+                        // with the step below it, over which the top voice's range holds the
+                        // goal and the whole tone above it (in the same octave where no higher
+                        // one fits: the two voices then close in unison).
+                        int held = -1;
+                        int? goal = null;
+                        for (int tone = freeSlots[s].Window.Highest; tone >= freeSlots[s].Window.Lowest + 2 && goal is null; tone--)
+                        {
+                            if (((tone - t) % 12 + 12) % 12 != 0 || closesTaken.Contains(tone)) continue;
+                            for (int c = tone; c + 2 <= top.Window.Highest; c += 12)
+                                if (c >= top.Window.Lowest && !closesTaken.Contains(c) && TopFitsThePage(c)
+                                    && (goal is null || Math.Abs(c - topMiddle) < Math.Abs(goal.Value - topMiddle)))
+                                    goal = c;
+                            if (goal is not null) held = tone;
+                        }
+                        if (goal is not int stepsTo) continue;
+                        cantizansSlot = s;
+                        heldUnderTheStep = held;
+                        topStep = new CadenceVoicePlan(topSlot, CadenceRole.StepClose, CadenceDevice.None,
+                            new[] { new PlannedShape(penult, GivenNoteRhythm.SingleNote), new PlannedShape(last, GivenNoteRhythm.SingleNote) },
+                            new[] { new PlannedPitch(penult, 0, stepsTo + 2), new PlannedPitch(last, 0, stepsTo, ClosingTone: true) });
+                        closesTaken.Add(held);
+                        closesTaken.Add(stepsTo);
+                        break;
+                    }
+                }
                 // Ruling C206: where the goal stands on the highest note of the top voice's
                 // range, that voice closes there at the style's share only. Elsewhere it rises
                 // to the goal an octave lower, or the highest inner voice whose range holds
@@ -785,6 +857,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 CadenceVoicePlan? innerStep = null;
                 bool thirdBesideIt = false;
                 if (experiments is { InnerVoiceStepsDownUnderTheSuspensionShare: > 0 } && !cantusSounds && !pieceEnd
+                    && topStep is null
                     && (grade == CadenceGrade.Full || mayCloseOnAnotherDegree)
                     && bassFrom == 7 && cantizansSlot >= 0 && mode.IsInMode(t + 2)
                     && LineEndingClosePlanner.Roll(seed, p, 0, 0x187) < experiments.InnerVoiceStepsDownUnderTheSuspensionShare)
@@ -841,6 +914,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         ? bassPlan
                         : slot == innerStep?.Slot
                             ? innerStep
+                        : slot == topSlot && topStep is not null
+                            ? topStep
                         : slot == topSlot && topCompleting is not null
                             ? topCompleting
                         : slot == cantizansSlot && spec.Above && plagal
@@ -858,7 +933,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                                 // on by the semitone from above (D sharp to E).
                                 wholeToneBelow: !JointVoiceSearch.LineRefusalRules.ProbeRaisedToneToASemitoneCloseAllowed
                                     && mode.TakesNoRaisedLeadingTone(t),
-                                closeInItsOwnRange: risingTone ?? (ownRange ? RisingVoiceClose(spec, t) : null))
+                                closeInItsOwnRange: heldUnderTheStep ?? risingTone ?? (ownRange ? RisingVoiceClose(spec, t) : null))
                             : cantusSounds
                                 ? PlanAltizans(spec, slot, t, penult, last, florid)
                                 : PlanCompletingVoice(style, spec, slot, t, last, florid, mode, closeDraw, closesTaken,
@@ -909,6 +984,57 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                                 .Select(pin => pin.GivenIndex == penult && !pin.ClosingTone ? pin with { AttackOrdinal = 0 } : pin)
                                 .ToList(),
                         };
+                }
+                // C180 tenth amendment: where the highest voice steps down over the held note,
+                // the note is prepared under the voices that are written before it, so they are
+                // told where to stand at that moment. (Measured without this: the held voice's
+                // part was given up at 64 of 100 such cadences, against 17 to 29 in the other
+                // forms; the preparation was refused as a dissonance against the lowest voice,
+                // already on its tone before the arrival, or against the highest, already on
+                // the tone above the goal.) At the preparation the highest voice sings the
+                // mode's third above its goal, from which it steps down twice, and the lowest
+                // voice its own closing tone, from which it leaps to the tone before the
+                // arrival and back.
+                if (topStep is not null && antepenult >= 0
+                    && voices.Any(v => v.Role == CadenceRole.Cantizans && v.Device == CadenceDevice.Suspension
+                        && v.Pins.Any(pin => pin.GivenIndex == antepenult)))
+                {
+                    var preparation = voices.First(v => v.Role == CadenceRole.Cantizans && v.Device == CadenceDevice.Suspension)
+                        .Pins.First(pin => pin.GivenIndex == antepenult);
+                    bool wholeBar = preparation.AttackOrdinal == 0;
+                    // The bar's rhythm is prescribed (two minims, the second the tone) or left to
+                    // the voice, the tone then being its LAST note of the bar (measuring switch;
+                    // prescribed, the three voices strike together through three bars and the
+                    // time in one common rhythm rose from 32.9 to 36.8 of 100).
+                    bool prescribed = ProbePreparationRhythmPrescribed;
+                    var shape = new PlannedShape(antepenult, wholeBar ? GivenNoteRhythm.SingleNote : GivenNoteRhythm.TwoNotes);
+                    int ordinal = !prescribed ? -1 : wholeBar ? 0 : 1;
+                    int topAt = voices.FindIndex(v => ReferenceEquals(v, topStep));
+                    int goalTone = topStep.Pins.First(pin => pin.ClosingTone).Pitch;
+                    int third = goalTone + (mode.IsInMode(goalTone + 3) ? 3 : 4);
+                    // C222: each of the two tones only where it agrees with the notes on the page at
+                    // the bar's end.
+                    long preparationEnds = cf[antepenult].StartChronons + cf[antepenult].LengthChronons;
+                    if (topAt >= 0 && !ProbeOnlyTheLowestVoiceToldThePreparation
+                        && mode.IsInMode(third) && third <= freeSlots[topSlot].Window.Highest
+                        && ClearOnThePage(preparationEnds - 1, preparationEnds, third))
+                        voices[topAt] = topStep with
+                        {
+                            Shapes = prescribed ? topStep.Shapes.Prepend(shape).ToList() : topStep.Shapes,
+                            Pins = topStep.Pins.Prepend(new PlannedPitch(antepenult, ordinal, third)).ToList(),
+                        };
+                    int lowestAt = voices.FindIndex(v => v.Slot == bottomSlot && v.Role == CadenceRole.Basizans);
+                    if (lowestAt >= 0 && voices[lowestAt].Pins.Any(pin => pin.ClosingTone)
+                        && !voices[lowestAt].Shapes.Any(s => s.GivenIndex == antepenult)
+                        && ClearOnThePage(preparationEnds - 1, preparationEnds, voices[lowestAt].Pins.First(pin => pin.ClosingTone).Pitch))
+                    {
+                        var lowest = voices[lowestAt];
+                        voices[lowestAt] = lowest with
+                        {
+                            Shapes = prescribed ? lowest.Shapes.Prepend(shape).ToList() : lowest.Shapes,
+                            Pins = lowest.Pins.Prepend(new PlannedPitch(antepenult, ordinal, lowest.Pins.First(pin => pin.ClosingTone).Pitch)).ToList(),
+                        };
+                    }
                 }
                 if (mayCloseOnAnotherDegree && voices.Any(v =>
                         v.Role == CadenceRole.Cantizans && v.Device == CadenceDevice.Suspension))
@@ -1169,12 +1295,29 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 new[] { new PlannedPitch(last, florid ? 0 : -1, close, ClosingTone: true) });
         }
 
+        /// <summary>C222: true where <paramref name="pitch"/> is consonant with every note on the
+        /// page (<see cref="NotesOnThePage"/>) that sounds at <paramref name="from"/> or is struck
+        /// before <paramref name="to"/>; true where nothing stands on the page.</summary>
+        private static bool ClearOnThePage(long from, long to, int pitch)
+        {
+            if (NotesOnThePage is not { Count: > 0 } page) return true;
+            foreach (var voice in page)
+                foreach (var e in voice)
+                {
+                    long s = e.StartChronons, ends = s + e.LengthChronons;
+                    if (((s <= from && from < ends) || (s > from && s < to)) && !ConsonantWithChant(pitch, e.Pitch))
+                        return false;
+                }
+            return true;
+        }
+
         /// <summary>The rising stepwise close onto the final's octave, with
         /// the subsemitonium as the planned ficta obligation, and — at a Full
         /// grade — the cadential suspension: the closing tone prepared at the
         /// antepenultimate's midpoint, tied over the barline to strike
         /// dissonant against the chant's penultimate, resolved down to the
         /// subsemitonium, closing on the final.</summary>
+
         /// <summary>C180 first amendment: the tone the rising voice closes on where the frame
         /// is silent. The octave above the frame's closing tone <paramref name="t"/> where
         /// the voice's range holds it (null: the caller's own rule stands, as before);
@@ -1664,6 +1807,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// voice's tone under a staged suspension is fixed as before that amendment, as the
         /// voice's last note of the bar.</summary>
         internal static bool ProbeLowestVoiceNotHeldUnderTheSuspension;
+        /// <summary>Test switches (C180 tenth amendment, for measuring only, per thread; false in the
+        /// app): where the highest voice steps down over the held note, the tones the highest and
+        /// the lowest voice are told for the moment of its preparation are given with the bar's
+        /// rhythm prescribed (two minims); and only the lowest voice is told one.</summary>
+        /// <summary>Ruling C222 (2026-12-31), per thread; null or empty where nothing stands: the
+        /// notes that stand on the page beside the voices being written (a melody in the score,
+        /// other standing voices, the user's own notes), each voice's notes. The composer sets it
+        /// before it plans a piece's cadences. Read only by the form of C180's tenth amendment
+        /// (the highest voice steps down over the held note): the form is laid only where every
+        /// tone it fixes is consonant with the notes that sound or are struck while it lasts;
+        /// elsewhere the cadence is planned as before. (Measured without this: of four pieces
+        /// around a melody in a score two were not written.)</summary>
+        [ThreadStatic] internal static IReadOnlyList<IReadOnlyList<VoiceEvent>>? NotesOnThePage;
+
+        [ThreadStatic] internal static bool ProbePreparationRhythmPrescribed;
+        [ThreadStatic] internal static bool ProbeOnlyTheLowestVoiceToldThePreparation;
 
         /// <summary>Test switch (C139 third amendment): the least length, in chronons, of
         /// the chant's two notes before the close for a suspension to be staged. Zero =

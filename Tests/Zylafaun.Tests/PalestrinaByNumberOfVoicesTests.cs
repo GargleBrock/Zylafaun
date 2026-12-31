@@ -67,7 +67,17 @@ public class PalestrinaByNumberOfVoicesTests
             var his = StyleSettingsPresets.ShippedFor(name)!;
             Assert.Same(palestrinas.RuleWeightSettings, his.RuleWeightSettings);
             Assert.Same(palestrinas.MelodicProfile, his.MelodicProfile);
-            Assert.Same(palestrinas.CadenceProfile, his.CadenceProfile);
+            // Ruling C223 at the merge of ruling C222 (2026-12-31): the five values of the cadences
+            // that C222 fitted again for four voices keep their former figures here; every other
+            // value of the cadences is Palestrina's.
+            Assert.Equal(palestrinas.CadenceProfile! with
+            {
+                SuspensionCadencesOnOtherDegrees = false,
+                RisingVoiceClosesInItsOwnRange = false,
+                FullCadenceShareOnTheFifth = 1.0,
+                LowestVoiceStepsDownUnderTheSuspensionShare = 0.78,
+                VoiceAboveStepsDownOverTheSuspensionShare = 0,
+            }, his.CadenceProfile);
             Assert.Same(palestrinas.ImitationProfile, his.ImitationProfile);
             Assert.Same(palestrinas.VoiceRangeProfile!.RangesByMode, his.VoiceRangeProfile!.RangesByMode);
         }

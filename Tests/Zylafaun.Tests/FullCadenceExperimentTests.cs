@@ -19,6 +19,11 @@ public class FullCadenceExperimentTests
 {
     private const long W = (long)ChrononTime.CHRONONS_PER_WHOLE_NOTE;
 
+    /// <summary>The planner alone is tested here: no notes stand on the page, whatever a piece
+    /// composed before on this thread left there (ruling C222; the composer sets them anew for
+    /// every piece).</summary>
+    public FullCadenceExperimentTests() => CadencePlanner.NotesOnThePage = null;
+
     private static ModeContext DDorian() =>
         new(Finalis: 62, PitchClasses: ImmutableArray.Create(0, 2, 4, 5, 7, 9, 11), AllowFicta: true);
 
@@ -317,25 +322,168 @@ public class FullCadenceExperimentTests
         Assert.InRange(stepping, 70, 130);
     }
 
+    // ── The highest voice steps down over the held tone (tenth amendment, 2026-12-31) ──
+
+    private static FreeVoiceSlotSpec Highest() =>
+        new("Free voice 2 (above)", Above: true, StackIndex: 2, new Ambitus(62, 81),
+            SpeciesLevel.Florid, new StyleFloridShapeChooser((string?)null));
+
+    private static FreeVoiceSlotSpec Inner() =>
+        new("Free voice 1 (above)", Above: true, StackIndex: 1, new Ambitus(55, 72),
+            SpeciesLevel.Florid, new StyleFloridShapeChooser((string?)null));
+
+    /// <summary>Three voices: the highest (slot 0), one under it (slot 1), the lowest (slot 2).</summary>
+    private static IReadOnlyList<CadencePlanEntry> PlanForThree(
+        (List<VoiceEvent> Cf, List<(ulong, ulong)> Phrases) frame, CadenceExperiments? experiments, long seed = 1)
+        => CadencePlanner.Plan(frame.Cf, frame.Phrases, new[] { Highest(), Inner(), FloridBelow() }, DDorian(),
+            CadencePlannerOptions.PracticeDefault, seed: seed, cantusSounds: false, experiments: experiments);
+
     [Fact]
-    public void TheStyleShipsTheseExperimentsOff()
+    public void AtAShareOfOne_TheHighestVoiceStepsDown_TheVoiceUnderItHoldsTheNote_AndTheLowestLeaps()
     {
-        // Ruling C180 ninth amendment (2026-12-29): the stepping share is 0.78 as shipped for Palestrina;
-        // the planner's own switches, handed nothing, stay at 0.
-        Assert.Equal(0.78, new CadenceProfile().LowestVoiceStepsDownUnderTheSuspensionShare);
-        Assert.Equal(0.78, new CadenceProfile().ExperimentSwitches().LowestVoiceStepsDownUnderTheSuspensionShare);
+        var inside = PlanForThree(Frame(2), new CadenceExperiments(VoiceAboveStepsDownOverTheSuspensionShare: 1)).Single(c => c.Phrase == 0);
+        // The highest voice: E above the D, struck with the dissonance and held for the bar, then D.
+        var highest = inside.Voices.Single(v => v.Slot == 0);
+        Assert.Equal(CadenceRole.StepClose, highest.Role);
+        Assert.Contains(new PlannedPitch(2, 0, 76), highest.Pins);
+        Assert.Contains(new PlannedPitch(3, 0, 74, ClosingTone: true), highest.Pins);
+        Assert.Contains(new PlannedShape(2, GivenNoteRhythm.SingleNote), highest.Shapes);
+        // The voice under it: D held, a ninth under that E, falling to C sharp (a tenth), then D.
+        var holds = inside.Voices.Single(v => v.Role == CadenceRole.Cantizans);
+        Assert.Equal(1, holds.Slot);
+        Assert.Equal(CadenceDevice.Suspension, holds.Device);
+        Assert.Contains(new PlannedPitch(1, 1, 62), holds.Pins);
+        Assert.Contains(new PlannedPitch(2, 0, 61), holds.Pins);
+        Assert.Contains(new PlannedPitch(3, 0, 62, ClosingTone: true), holds.Pins);
+        // The lowest voice leaps from the fifth.
+        var lowest = inside.Voices.Single(v => v.Slot == 2);
+        Assert.Equal(CadenceRole.Basizans, lowest.Role);
+        Assert.Contains(lowest.Pins, p => p.GivenIndex == 2 && p.Pitch == 57);
+        Assert.Equal(CadenceGrade.Full, inside.Grade);
+        // In the bar the D is prepared in, the highest voice's last note is F, the third above its
+        // goal, and the lowest voice's is its own closing D; the bar's rhythm is theirs.
+        Assert.Contains(new PlannedPitch(1, -1, 77), highest.Pins);
+        Assert.DoesNotContain(highest.Shapes, s => s.GivenIndex == 1);
+        Assert.Contains(new PlannedPitch(1, -1, 50), lowest.Pins);
+        Assert.DoesNotContain(lowest.Shapes, s => s.GivenIndex == 1);
+    }
+
+    [Fact]
+    public void ForMeasuring_ThePreparationsBarCanBePrescribed_OrOnlyTheLowestVoiceTold()
+    {
+        var on = new CadenceExperiments(VoiceAboveStepsDownOverTheSuspensionShare: 1);
+        try
+        {
+            CadencePlanner.ProbePreparationRhythmPrescribed = true;
+            var prescribed = PlanForThree(Frame(2), on).Single(c => c.Phrase == 0);
+            Assert.Contains(new PlannedPitch(1, 1, 77), prescribed.Voices.Single(v => v.Slot == 0).Pins);
+            Assert.Contains(new PlannedShape(1, GivenNoteRhythm.TwoNotes), prescribed.Voices.Single(v => v.Slot == 0).Shapes);
+            CadencePlanner.ProbePreparationRhythmPrescribed = false;
+            CadencePlanner.ProbeOnlyTheLowestVoiceToldThePreparation = true;
+            var lowestOnly = PlanForThree(Frame(2), on).Single(c => c.Phrase == 0);
+            Assert.DoesNotContain(lowestOnly.Voices.Single(v => v.Slot == 0).Pins, p => p.GivenIndex == 1);
+            Assert.Contains(new PlannedPitch(1, -1, 50), lowestOnly.Voices.Single(v => v.Slot == 2).Pins);
+        }
+        finally
+        {
+            CadencePlanner.ProbePreparationRhythmPrescribed = false;
+            CadencePlanner.ProbeOnlyTheLowestVoiceToldThePreparation = false;
+        }
+    }
+
+    [Fact]
+    public void AroundNotesOnThePage_TheHighestVoiceStepsDownOnlyWhereTheStyleSaysSo_AndItsTonesAgreeWithThem()
+    {
+        // Ruling C222 (2026-12-31). Bar 2 is the bar before the arrival, where the highest voice holds E.
+        var on = new CadenceExperiments(VoiceAboveStepsDownOverTheSuspensionShare: 1);
+        try
+        {
+            // An A stands on the page through that bar, a fifth under the E.
+            CadencePlanner.NotesOnThePage = new[] { new List<VoiceEvent> { new(2 * W, W, 69) } };
+            var withheld = PlanForThree(Frame(2), on).Single(c => c.Phrase == 0);
+            Assert.NotEqual(CadenceRole.StepClose, withheld.Voices.Single(v => v.Slot == 0).Role);
+            var alsoThere = on with { VoiceAboveStepsDownAlsoAroundAGivenMelody = true };
+            var allowed = PlanForThree(Frame(2), alsoThere).Single(c => c.Phrase == 0);
+            Assert.Equal(CadenceRole.StepClose, allowed.Voices.Single(v => v.Slot == 0).Role);
+            // An F there, a seventh under the E: the form is not laid, and the cadence is planned as before.
+            CadencePlanner.NotesOnThePage = new[] { new List<VoiceEvent> { new(2 * W, W, 65) } };
+            var clashing = PlanForThree(Frame(2), alsoThere).Single(c => c.Phrase == 0);
+            Assert.NotEqual(CadenceRole.StepClose, clashing.Voices.Single(v => v.Slot == 0).Role);
+            // The style ships the form for its own pieces only.
+            Assert.False(new CadenceProfile().VoiceAboveStepsDownAlsoAroundAGivenMelody);
+            Assert.False(new CadenceProfile().ExperimentSwitches().VoiceAboveStepsDownAlsoAroundAGivenMelody);
+            Assert.False(new Zylafaun.Services.Composing.ByLengthPitchTogetherWritingSettings().CrotchetRunsAlsoAroundAGivenMelody);
+        }
+        finally { CadencePlanner.NotesOnThePage = null; }
+    }
+
+    [Fact]
+    public void ItIsDrawnBeforeTheLowestVoicesStep_AndNeverAtThePiecesEnd()
+    {
+        var both = new CadenceExperiments(LowestVoiceStepsDownUnderTheSuspensionShare: 1, VoiceAboveStepsDownOverTheSuspensionShare: 1);
+        var plans = PlanForThree(Frame(2), both);
+        var inside = plans.Single(c => c.Phrase == 0);
+        Assert.Equal(CadenceRole.StepClose, inside.Voices.Single(v => v.Slot == 0).Role);
+        Assert.Equal(CadenceRole.Basizans, inside.Voices.Single(v => v.Slot == 2).Role);
+        var atTheEnd = plans.Single(c => c.Phrase == 1);
+        Assert.Equal(CadenceRole.Cantizans, atTheEnd.Voices.Single(v => v.Slot == 0).Role);
+    }
+
+    [Fact]
+    public void AtAShareOfNought_EveryCadenceIsPlannedAsBefore_AndTheShareIsDrawnByThePlace()
+    {
+        var lowestSteps = new CadenceExperiments(LowestVoiceStepsDownUnderTheSuspensionShare: 0.78);
+        int above = 0;
+        for (long seed = 1; seed <= 200; seed++)
+        {
+            Assert.Equal(Text(PlanForThree(Frame(2), lowestSteps, seed)),
+                Text(PlanForThree(Frame(2), lowestSteps with { VoiceAboveStepsDownOverTheSuspensionShare = 0 }, seed)));
+            var half = PlanForThree(Frame(2), lowestSteps with { VoiceAboveStepsDownOverTheSuspensionShare = 0.5 }, seed);
+            if (half.Single(c => c.Phrase == 0).Voices.Single(v => v.Slot == 0).Role == CadenceRole.StepClose) above++;
+        }
+        Assert.InRange(above, 70, 130);
+    }
+
+    [Fact]
+    public void OntoAToneWithASemitoneAboveIt_TheHighestVoiceDoesNotStepDown()
+    {
+        // The first phrase closes on E: F is a semitone above it, and the lowest voice cannot
+        // leap to E from B under that F.
+        var on = new CadenceExperiments(SuspensionCadencesOnOtherDegrees: true, VoiceAboveStepsDownOverTheSuspensionShare: 1);
+        var inside = PlanForThree(Frame(2, firstClose: 64), on).Single(c => c.Phrase == 0);
+        Assert.NotEqual(CadenceRole.StepClose, inside.Voices.Single(v => v.Slot == 0).Role);
+    }
+
+    [Fact]
+    public void TheStyleShipsTheFittedValues_AndThePlannersOwnSwitchesStayOff()
+    {
+        // Ruling C222 (2026-12-31), the fitting of all Palestrina's values together: the highest voice steps
+        // down over the held note at 0.26 of the full cadences, the lowest steps down at 0.95 of the others;
+        // the rising voice closes in its own range; full cadences at 1, 0.9 and 1 by degree. The planner's
+        // own switches, handed nothing, stay at 0. Lassus and Gesualdo keep their own.
+        Assert.Equal(0.0, new CadenceExperiments().VoiceAboveStepsDownOverTheSuspensionShare);
+        Assert.Equal(0.26, new CadenceProfile().VoiceAboveStepsDownOverTheSuspensionShare);
+        Assert.Equal(0.26, new CadenceProfile().ExperimentSwitches().VoiceAboveStepsDownOverTheSuspensionShare);
+        Assert.Equal(0.4, (new CadenceProfile() with { VoiceAboveStepsDownOverTheSuspensionShare = 0.4 })
+            .ExperimentSwitches().VoiceAboveStepsDownOverTheSuspensionShare);
+        Assert.Equal(0.0, LassusProfiles.Cadence.VoiceAboveStepsDownOverTheSuspensionShare);
+        Assert.Equal(0.0, GesualdoProfiles.Cadence.VoiceAboveStepsDownOverTheSuspensionShare);
+        Assert.Equal(0.95, new CadenceProfile().LowestVoiceStepsDownUnderTheSuspensionShare);
+        Assert.Equal(0.95, new CadenceProfile().ExperimentSwitches().LowestVoiceStepsDownUnderTheSuspensionShare);
         Assert.Equal(0.0, new CadenceExperiments().LowestVoiceStepsDownUnderTheSuspensionShare);
         Assert.Equal(0.6, (new CadenceProfile() with { LowestVoiceStepsDownUnderTheSuspensionShare = 0.6 })
             .ExperimentSwitches().LowestVoiceStepsDownUnderTheSuspensionShare);
         var shipped = new CadenceProfile();
-        Assert.False(shipped.RisingVoiceClosesInItsOwnRange);
+        Assert.True(shipped.RisingVoiceClosesInItsOwnRange);
+        Assert.True(shipped.SuspensionCadencesOnOtherDegrees);
         Assert.Equal(1.0, shipped.FullCadenceShareOnTheFinal);
-        Assert.Equal(1.0, shipped.FullCadenceShareOnTheFifth);
+        Assert.Equal(0.9, shipped.FullCadenceShareOnTheFifth);
         Assert.Equal(1.0, shipped.FullCadenceShareOnOtherDegrees);
+        Assert.Equal(1.0, LassusProfiles.Cadence.FullCadenceShareOnTheFifth);
         var switches = shipped.ExperimentSwitches();
-        Assert.False(switches.RisingVoiceClosesInItsOwnRange);
+        Assert.True(switches.RisingVoiceClosesInItsOwnRange);
         Assert.Equal(1.0, switches.FullCadenceShareOnTheFinal);
-        Assert.Equal(1.0, switches.FullCadenceShareOnTheFifth);
+        Assert.Equal(0.9, switches.FullCadenceShareOnTheFifth);
         Assert.Equal(1.0, switches.FullCadenceShareOnOtherDegrees);
         Assert.Equal(1.0, shipped.SuspensionAtAFullStopShare);
         Assert.Equal(1.0, switches.SuspensionAtAFullStopShare);

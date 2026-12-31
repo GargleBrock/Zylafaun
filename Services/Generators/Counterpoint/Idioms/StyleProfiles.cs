@@ -372,9 +372,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
         bool SuspensionAtThePhrygianClose = false,
         // Yes = the suspension is staged at a close inside the piece where the chant's
         // phrase ends on a degree OTHER than the mode's final, and that close then takes
-        // the Full grade; every other close off the final stays as ruling C139 has it. Off
-        // as shipped. Consumers: CadencePlanner (Plan), ChantCloseLengthening.
-        bool SuspensionCadencesOnOtherDegrees = false,
+        // the Full grade; every other close off the final stays as ruling C139 has it. YES
+        // AS SHIPPED since ruling C222 (2026-12-31, the fitting of all the values together);
+        // off before. Consumers: CadencePlanner (Plan), ChantCloseLengthening.
+        bool SuspensionCadencesOnOtherDegrees = true,
         // ── Ruling C156 twelfth amendment (2026-11-28), AN EXPERIMENT ON ITS OWN SWITCH ──
         // His "yes, build it on its own switch and measure". Measured first (Design,
         // etc\CADENCES_BETWEEN_TWO_WRITTEN_VOICES_DESIGN_2026-11-28.md): in his four-voice
@@ -416,9 +417,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // outside its range: 39 in 100 of the planned cadences held no rising voice, and
         // so no suspension. Yes = the voice then closes on the highest tone of the same
         // name its range holds. Nothing changes where the frame is sung, or where the
-        // octave above the frame's tone lies inside the range. Off as shipped. Consumer:
-        // CadencePlanner (Plan, PlanCantizans).
-        bool RisingVoiceClosesInItsOwnRange = false,
+        // octave above the frame's tone lies inside the range. YES AS SHIPPED since ruling
+        // C222 (2026-12-31); off before. Consumer: CadencePlanner (Plan, PlanCantizans).
+        bool RisingVoiceClosesInItsOwnRange = true,
         // (The amendment's second value, "Lowest voice holds under the suspension", is no
         // value of the style since the eighth amendment, 2026-12-29: it is the planner's
         // rule in every style.)
@@ -431,9 +432,13 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // the rules make full, as before. Measured with the experiments above on and these
         // at 1: full cadences in 100 semibreves 9.76 against Palestrina's 5.84 (the final
         // 5.84 against 2.48, the fifth 1.76 against 1.35, the others 2.16 against 2.01),
-        // which gives 0.42, 0.77 and 0.93. Consumer: CadencePlanner (Plan).
+        // which gives 0.42, 0.77 and 0.93. Ruling C222 (2026-12-31): fitted again with the
+        // sections lengthened for their soggetti (C208 first amendment), which are fewer:
+        // 1, 0.9 and 1 (three samples: full cadences 5.59 in 100 semibreves against his
+        // 5.84, on the final 2.26 against 2.48, on the fifth 1.42 against 1.35).
+        // Consumer: CadencePlanner (Plan).
         double FullCadenceShareOnTheFinal = 1.0,
-        double FullCadenceShareOnTheFifth = 1.0,
+        double FullCadenceShareOnTheFifth = 0.9,
         double FullCadenceShareOnOtherDegrees = 1.0,
         // ── Ruling C204 twenty-third amendment (2026-12-29): THE SUSPENSION AT A FULL STOP ──
         // Where the frame is silent and the technique writes full stops ("Full stop at
@@ -454,8 +459,32 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // the value at 0.78 and at 0, in 100 semibreves: suspension cadences with a fourth
         // resolving to a third 0.8 and 2.9 (Palestrina 1.4), with a seventh resolving to a
         // sixth 2.0 and 0.3 (Palestrina 4.6). Lassus (0.25) and Gesualdo (0.4) have their own.
+        // Ruling C222 (2026-12-31): 0.95, since the share below is drawn first and takes a
+        // quarter of the cadences (three samples at 0.95 with 0.26 below: a seventh resolving
+        // to a sixth 3.73 in 100 semibreves, a fourth to a third 1.03).
         // Consumer: CadencePlanner (Plan, PlanBass).
-        double LowestVoiceStepsDownUnderTheSuspensionShare = 0.78,
+        double LowestVoiceStepsDownUnderTheSuspensionShare = 0.95,
+        // ── Ruling C180 tenth amendment (2026-12-31, his finding "One suspension is almost
+        // missing. The second resolving to a third comes about a tenth as often as in
+        // Palestrina, in every trial") ──
+        // Where the frame is silent, the share of the full cadences inside the piece at which
+        // the HIGHEST voice is the one that steps down onto the closing tone, and the voice
+        // that holds the note and rises is a voice under it: the held note a second (or a
+        // ninth) under the stepping voice's, resolving to a third. The lowest voice then
+        // leaps from the fifth above or the fourth below. Drawn before the share above, which
+        // is read at the cadences this one leaves. The planner had the held note always
+        // ABOVE the stepping voice: 0.17 such cadences in 100 semibreves against Palestrina's
+        // 1.52, a fifth of his suspension cadences (in 62 of 100 of them his highest voice
+        // steps down; the voice next under it holds the note in 42). 0 = never, as before.
+        // 0.26 AS SHIPPED since ruling C222 (2026-12-31): three samples gave 1.40 in 100
+        // semibreves (1.25 at 0.23). Lassus and Gesualdo: 0.
+        // Consumer: CadencePlanner (Plan).
+        double VoiceAboveStepsDownOverTheSuspensionShare = 0.26,
+        // Ruling C222 (2026-12-31): No = the share above is read as 0 in a piece written around
+        // a melody that stands in the score (or any notes on the page); Yes = there too. No as
+        // shipped: measured on 96 such pieces, the typical time to write one was 4.6 seconds
+        // with the form and 2.7 without it. Consumer: CadencePlanner (Plan).
+        bool VoiceAboveStepsDownAlsoAroundAGivenMelody = false,
         // ── Ruling C188 (2026-12-13, his "one whole formula from a library"), ON A SWITCH,
         // 0 AS SHIPPED ──
         // The share of the cadences of the first kind (a voice rises a semitone from a
@@ -571,7 +600,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 InnerVoiceStepsDownUnderTheSuspensionShare: InnerVoiceStepsDownUnderTheSuspensionShare,
                 CadenceFormulaShare: CadenceFormulaShare,
                 CadenceFormulaThirdRaisedShare: CadenceFormulaThirdRaisedShare,
-                CadenceFormulaLibraries: FormulaLibraries ?? Cadences.PalestrinaCadenceFormulas.Libraries);
+                CadenceFormulaLibraries: FormulaLibraries ?? Cadences.PalestrinaCadenceFormulas.Libraries,
+                VoiceAboveStepsDownOverTheSuspensionShare: VoiceAboveStepsDownOverTheSuspensionShare,
+                VoiceAboveStepsDownAlsoAroundAGivenMelody: VoiceAboveStepsDownAlsoAroundAGivenMelody);
 
         /// <summary>C150: the line of the style's table of last-close procedures for
         /// the named mode; null where no line names it.</summary>
