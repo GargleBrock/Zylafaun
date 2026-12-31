@@ -256,7 +256,6 @@ public class EnteredFiguresTests
                 AbsoluteStartTime = measure.StartTime, MetricChronons = W, MeasureNumber = measure.MeasureNumber,
             }, score);
         }
-        GrammarParser.JudgedStrikePlace = 0;   // what the piece before leaves here changes the next one (ISS-281)
         var outcome = CounterpointAgentApplication.Apply(score, new ChrononSpan(2 * W, 14 * W), agent, seed: 7);
         Assert.True(outcome.Success, outcome.Message);
         string notes = string.Join("\n", score.Measures.SelectMany(m => score.GetSurfaceChannelsByScoreOrder()

@@ -9798,7 +9798,7 @@ are folded in or handled separately.
 
 **Two ways to mend it, not the same:** (1) set it to 0 when a search starts: a piece is then the one a fresh thread gives, and no fitted value moves. (2) Set it at the two places that leave it out, so that the rule judges the right crotchet everywhere: right, but it changes pieces for the same seed, and the fitted values are to be measured again. (1) first, (2) with the next fitting.
 
-**Till then** a test that composes a piece twice sets it to 0 itself (`EnteredFiguresTests.Compose`). ISS-273 is another fault: there the pieces on a thread did not depend on the piece before.
+`EnteredFiguresTests.Compose`, which set it to 0 itself until then, leaves it to the program now. ISS-273 is another fault: there the pieces on a thread did not depend on the piece before.
 
 ### ISS-264 — two voices move together in parallel octaves, unisons and fifths all through the program's pieces: about 140 a piece, against 0.06 a movement in Palestrina (2026-11-28)
 
