@@ -67,7 +67,7 @@ The Event Data dialog carries two tabs. **Properties** holds the editable fields
 
 These annotations sit on the note itself, and are a different thing from the composition's **annotation channel** — a separate channel in the channel set whose events are tags, each standing at a time position along the timeline and belonging to no note. A composition has at most one, and it shows in the piano roll as its own lane. A counterpoint Audit writes one tag there at every distinct onset, carrying the harmonic tension of everything sounding at that moment; a responsorial chant derivation writes its section tags there.
 
-**The cadence boxes.** In a piece the counterpoint agent generated, a small outlined square stands at the bottom of that lane at each cadence's arrival, its final event. Its colour is the kind of cadence:
+**The cadence boxes.** In a piece the counterpoint agent generated, and in one composed in Lully's Style, a small outlined square stands at the bottom of that lane at each cadence's arrival, its final event. Its colour is the kind of cadence:
 
 - **yellow**: authentic, the lowest voice coming to the goal note from its fifth
 - **green**: stepwise (clausula vera), the lowest voice stepping down a whole tone
@@ -77,6 +77,7 @@ These annotations sit on the note itself, and are a different thing from the com
 - **orange**: the rising step in the lowest voice
 - **white**: of no standard kind
 - **gray**: planned, but not completed
+- **teal**: in Lully's Style, a half cadence: the phrase ends on the dominant
 - **pink**: in the styles Early organum and Drone (contended), a cadence of the chant. It is named occursus where the added voice meets the chant in unison, clausula everywhere else
 
 Click a square to move the cursor to that event and to see the name of the cadence, its goal note and its measure, where in the piece it stands, the goal note's place in the mode, and the suspension that prepares it, with the measure the suspension is in. Below that the text tells what happens there in three parts: the two beats before the cadence's chord, the chord, and the beat after it. Each part names what sounds, and then only what bears on the cadence. Before the chord: how the root of the chord before stands to the goal note, the step onto the goal note from below and the one from above, a dissonance of a beat or longer, and tones outside the mode. At the chord: whether it has its third and its fifth, what an evaded cadence lacks and which cadence it makes instead, whether it falls on a strong or a weak beat, which voice is on top and on which tone of the chord, and whether every voice strikes it. After it: whether the voices sing on or rest, and a voice that begins a soggetto. A word in blue opens its entry in the Glossary. When you edit the notes, the squares, their colours and the text follow.

@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="LICENSE.txt"/>
+    <EmbeddedResource Include="Services\Generators\Lully\lully-values.json" LogicalName="lully-values.json"/>
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

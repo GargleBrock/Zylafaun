@@ -50,6 +50,8 @@ namespace Zylafaun.Models
         StylesRule = 4,
         /// <summary>C50 eleventh amendment: a note of the chant itself.</summary>
         Chant = 5,
+        /// <summary>D608 third amendment: drawn with the chances counted in the style's own pieces (Lully's style).</summary>
+        StylesChances = 6,
     }
 
     // Ruling C50 fifth amendment (2026-12-15; his "The attributes should say something about
@@ -99,6 +101,33 @@ namespace Zylafaun.Models
         /// <summary>The chant alone comes to its close, over a drone or over an added voice that
         /// does not meet it (C50 eleventh amendment).</summary>
         Clausula = 9,
+        /// <summary>Tonal music: the phrase ends on the dominant of its key, with the dominant's root in the lowest
+        /// voice (D608 third amendment).</summary>
+        HalfCadence = 10,
+    }
+
+    /// <summary>The key a cadence of tonal music stands in (D608 third amendment): its tonic on the line of fifths, C = 0,
+    /// G = 1, F = -1, and its mode.</summary>
+    public sealed record CadenceKey(int TonicFifths, bool Minor)
+    {
+        [System.Text.Json.Serialization.JsonIgnore]
+        public int TonicPitchClass => ((TonicFifths * 7 % 12) + 12) % 12;
+
+        /// <summary>"G minor".</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string Name => $"{NameOf(TonicPitchClass)} {(Minor ? "minor" : "major")}";
+
+        /// <summary>The name of a note as it is spelled in or near the key: "F sharp", "B flat".</summary>
+        public string NameOf(int pitchClass)
+        {
+            for (int fifths = TonicFifths - 5; fifths <= TonicFifths + 6; fifths++)
+                if (((fifths * 7 - pitchClass) % 12 + 12) % 12 == 0)
+                {
+                    int place = fifths + 1, sharps = (int)Math.Floor(place / 7.0);
+                    return "FCGDAEB"[place - (7 * sharps)] + (sharps switch { 0 => "", 1 => " sharp", -1 => " flat", > 1 => " double sharp", _ => " double flat" });
+                }
+            throw new ArgumentOutOfRangeException(nameof(pitchClass));
+        }
     }
 
     /// <summary>What the note's voice does at the arrival. Persisted: append-only.</summary>
@@ -139,7 +168,8 @@ namespace Zylafaun.Models
         bool AtALineEnding,
         /// <summary>The goal note's pitch class, 0 = C.</summary>
         int GoalPitchClass,
-        /// <summary>The goal note's height above the mode's final, 0 to 11 semitones.</summary>
+        /// <summary>The goal note's height above the mode's final, 0 to 11 semitones; in tonal music above
+        /// the piece's tonic.</summary>
         int GoalAboveFinal,
         NoteCadenceVoicePart VoicePart,
         /// <summary>What the voice sounds at the arrival, 0 to 11 semitones above the goal
@@ -149,7 +179,9 @@ namespace Zylafaun.Models
         bool SingsThrough,
         /// <summary>How many of its voice's notes the note stands before the arrival; 0 from
         /// the arrival on.</summary>
-        int NotesBeforeArrival);
+        int NotesBeforeArrival,
+        /// <summary>The key the cadence stands in, in tonal music; null in modal music.</summary>
+        CadenceKey? Key = null);
 
     /// <summary>One treatment-grammar charge as it stood at emission: the
     /// rule id (a key from the closed ModalRuleKeys set, stored as its string

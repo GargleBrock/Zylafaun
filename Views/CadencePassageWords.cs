@@ -34,8 +34,9 @@ namespace Zylafaun.Views
                 // Said once: the lines above the parts, or the chord's own lines, may say that no voice rises by step.
                 bool saidElsewhere = q.Lacks == CadenceLack.NoVoiceRisesByStep
                     || EventPropertiesDialog.CadenceLines(cadence).Any(l => l.StartsWith("No voice rises", StringComparison.Ordinal));
-                bool plagal = cadence.Cadence is { Kind: NoteCadenceKind.LowestFromTheFourth, Evaded: false };
-                Tell(Steps(q, goal, fromBelow: true) ?? (saidElsewhere || plagal ? null : $"No voice has the step below the goal note {goal}"));
+                // A plagal cadence and a half cadence need no step below.
+                bool needsNone = cadence.Cadence is { Kind: NoteCadenceKind.LowestFromTheFourth or NoteCadenceKind.HalfCadence, Evaded: false };
+                Tell(Steps(q, goal, fromBelow: true) ?? (saidElsewhere || needsNone ? null : $"No voice has the step below the goal note {goal}"));
                 Tell(Steps(q, goal, fromBelow: false));
                 Tell(Dissonances(q));
                 Tell(OutsideTheMode(q.OutsideTheModeBefore));
@@ -55,7 +56,7 @@ namespace Zylafaun.Views
             else
             {
                 lines.Add((true, $"The beat after: {NameOf(after.Chord)} ({PlacesOf(new[] { after })})"));
-                Tell(WhoSingsOn(q));
+                Tell(WhoSingsOn(q, cadence.Cadence.Key is null ? "sing" : "play"));
                 Tell(BeginASoggetto(q.VoicesThatBeginASoggettoAfter));
             }
             return lines;
@@ -195,15 +196,16 @@ namespace Zylafaun.Views
         private static string? BeginASoggetto(IReadOnlyList<string> voices)
             => voices.Count == 0 ? null : $"The {Names(voices)} begin{(voices.Count == 1 ? "s" : "")} a [soggetto](glossary:soggetto)";
 
-        /// <summary>After the chord: whether the voices sing on or rest. Null where every voice rests: the heading says so.</summary>
-        private static string? WhoSingsOn(CadenceQualities q)
+        /// <summary>After the chord: whether the voices sing on or rest. Null where every voice rests: the heading says so.
+        /// Instruments play (D608 third amendment).</summary>
+        private static string? WhoSingsOn(CadenceQualities q, string sings)
         {
             var sing = q.VoicesThatSingOn; var rest = q.VoicesThatRestAfter;
             if (sing.Count == 0 || q.Passage.Voices.Count < 2) return null;
-            if (rest.Count == 0) return "Every voice sings on";
+            if (rest.Count == 0) return $"Every voice {sings}s on";
             return rest.Count <= sing.Count
-                ? $"The {Names(rest)} rest{(rest.Count == 1 ? "s" : "")}; the other{(sing.Count == 1 ? " sings" : "s sing")} on"
-                : $"The {Names(sing)} sing{(sing.Count == 1 ? "s" : "")} on; the others rest";
+                ? $"The {Names(rest)} rest{(rest.Count == 1 ? "s" : "")}; the other{(sing.Count == 1 ? $" {sings}s" : $"s {sings}")} on"
+                : $"The {Names(sing)} {sings}{(sing.Count == 1 ? "s" : "")} on; the others rest";
         }
 
         private static string PlaceIn(PassageNote note, PassageChord? chord, int goalTone)

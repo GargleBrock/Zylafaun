@@ -163,8 +163,8 @@ endorsed by Steinberg.
 
 Nothing in this section is carried in the repository. These are other people's work that
 this project has **read and measured**, with the measurements published and the files
-themselves deliberately kept out. No licence obliges the credit below. It is given
-because the work would not exist without them.
+themselves deliberately kept out. The credit below is given because the work would not
+exist without them; where a licence asks for it, the licence is named.
 
 ## The Palestrina corpus
 
@@ -227,6 +227,33 @@ music21 as `music21/corpus/palestrina`, and long hosted on **kernScores** at CCA
   abcMIDI (2026-10-20, asking how to reach Miller). The search was stood down on his word the
   day the agreement was found and the letter drafts were deleted; a reply from Shlien, if one
   comes, is courtesy only. Tracked as ISS-161.
+
+## Nicolas Sceaux's editions of Lully
+
+Eleven stage works by Jean-Baptiste Lully (1632 to 1687), edited and set with LilyPond by
+**Nicolas Sceaux**. The values of Lully's Style were measured in them. No file of the editions
+is in this repository or in the program.
+
+| Work | Licence the edition names | Where |
+|---|---|---|
+| Alceste, Atys, Isis, Psyché, Armide | CC BY-SA 4.0 (a `LICENSE` file in each) | gitlab.com/nsceaux |
+| L'Amour malade, Les Plaisirs de l'île enchantée, Le Bourgeois gentilhomme, Le Triomphe de l'Amour | CC BY-SA 4.0 (the line printed at the foot of the score, from `common/common.ily`) | github.com/nsceaux/nenuvar |
+| Phaéton | CC BY-SA 4.0 at the foot of the score, CC BY 3.0 in its preface | github.com/nsceaux/nenuvar |
+| La Revente des habits | CC BY 3.0 | github.com/nsceaux/nenuvar |
+
+- **Licence texts:** https://creativecommons.org/licenses/by-sa/4.0/ and
+  https://creativecommons.org/licenses/by/3.0/
+- **What was made from them:** counts and weights (`Services/Generators/Lully/`), and 57
+  successions of four measures of chords, taken from three chaconnes and the passacaille of
+  Armide. The music is Lully's and long out of copyright.
+- **Fitting it to this project's licence:** Creative Commons lists the GNU General Public
+  License version 3 as compatible with CC BY-SA 4.0, so what is adapted from these editions may
+  be distributed under Zylafaun's own licence, with this credit. Whether counts are an
+  adaptation at all is not decided here. This is a reading, not legal advice.
+- **Richard Civiol** wrote the three inner parts of most pieces of La Revente des habits
+  (CC BY 2.5). They were not measured: only the one air whose five parts stand in the
+  manuscript was counted.
+- The licences were read in the score files on 2026-12-30.
 
 ## Written scholarship
 

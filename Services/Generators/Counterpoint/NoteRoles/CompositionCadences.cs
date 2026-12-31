@@ -58,6 +58,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
                 .Select(staff => AtTheArrival(staff, arrival)).ToList();
             var kind = CadenceNoteReader.KindOf(voices, cadence.GoalPitchClass);
             bool rises = voices.Any(v => CadenceNoteReader.MovesTo(v, cadence.GoalPitchClass) is 1 or 2);
+            // In tonal music the chords tell the kind, whatever notes the bass passes through between them: it stays as
+            // composed while the bass has the goal note. The bass is the staff that lies lowest, for another may dip below it.
+            if (cadence.Key is not null && notes.GroupBy(n => n.Channel).Where(staff => AtTheArrival(staff, arrival).Pitch is not null)
+                    .MinBy(staff => staff.Average(n => n.MidiNoteNum)) is { } bass && (AtTheArrival(bass, arrival).Pitch - cadence.GoalPitchClass) % 12 == 0)
+                return cadence with { AVoiceRisesByStep = rises };
             bool completed = rises && kind is NoteCadenceKind.LowestFromTheFifth or NoteCadenceKind.LowestFromTheFourth
                 or NoteCadenceKind.LowestStepsDownAWholeTone or NoteCadenceKind.LowestStepsDownASemitone;
             bool turnedAway = cadence.Evaded && cadence.Kind != NoteCadenceKind.LowestGoesElsewhere;

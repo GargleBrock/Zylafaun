@@ -4572,10 +4572,36 @@ namespace Zylafaun.Views
                 return;
             }
 
+            var window = new DroneAndOrganumWindow { Owner = this, Blackboard = _board };
+            (window.MayReplaceThePiece, var composed) = ReplacingThePiece(window);
+            window.PieceComposed += composed;
+            window.Show();
+        }
+
+        /// <summary>Asset Creation ▸ Lully's Style (ruling D608): opens the window, or brings the open one
+        /// forward. Its dances take the place of the piece in the piano roll as those of Drone and Early
+        /// Organum do.</summary>
+        private void OpenLullyStyle_Click(object sender, RoutedEventArgs e)
+        {
+            if (DialogLiteWindow.LiveSingleInstance<LullyStyleWindow>() is { } open)
+            {
+                if (!MinimizedDialogManager.TryRestore(open)) open.Activate();
+                return;
+            }
+
+            var window = new LullyStyleWindow { Owner = this };
+            (window.MayReplaceThePiece, var composed) = ReplacingThePiece(window);
+            window.PieceComposed += composed;
+            window.Show();
+        }
+
+        /// <summary>What a window that composes whole pieces is given: the question asked before a piece
+        /// replaces the one in the piano roll, and what puts the new piece there.</summary>
+        private (Func<bool> MayReplace, EventHandler<Inspector.FirstCompositionResult> Composed) ReplacingThePiece(DialogLiteWindow window)
+        {
             Composition? lastPiece = null;
             DateTime? lastPieceStamp = null;
-            var window = new DroneAndOrganumWindow { Owner = this, Blackboard = _board };
-            window.MayReplaceThePiece = () =>
+            bool MayReplace()
             {
                 var now = (pianoRollView?.DataContext as PianoRollViewModel)?.Composition;
                 if (now is null || !CompositionHasContent(now) || !CompositionChangedMeanwhile(now, lastPiece, lastPieceStamp)) return true;
@@ -4594,15 +4620,15 @@ namespace Zylafaun.Views
                     SaveClearChoice.ClearWithoutSave => true,
                     _ => false,
                 };
-            };
-            window.PieceComposed += (_, result) =>
+            }
+            void Composed(object? sender, Inspector.FirstCompositionResult result)
             {
                 _currentFilePath = null;
                 LoadComposedPiece(result);
                 Title = Services.Infrastructure.BuildIdentity.WindowTitleFor(result.Composition.Title);
                 (lastPiece, lastPieceStamp) = (result.Composition, result.Composition.ModifiedAt);
-            };
-            window.Show();
+            }
+            return (MayReplace, Composed);
         }
 
         /// <summary>View ▸ Sketch: brings the Sketch tab forward, opening it again at the far

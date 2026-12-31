@@ -343,9 +343,9 @@
                         <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,0,0,6">
                             None of the material named here is carried inside this program. It is
                             other people's work that the project has read and measured, with the
-                            measurements kept and the files themselves deliberately left out. No
-                            licence obliges the credit below; it is given because the work would not
-                            exist without them.
+                            measurements kept and the files themselves deliberately left out. The
+                            credit is given because the work would not exist without them; where a
+                            licence asks for it, the licence is named.
                         </TextBlock>
 
                         <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap">
@@ -359,6 +359,28 @@
                                        RequestNavigate="Hyperlink_RequestNavigate">
                                 learnchoralmusic.co.uk
                             </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,8,0,0">
+                            <Run FontWeight="Bold">Nicolas Sceaux</Run>
+                            — modern editions of eleven stage works by Jean-Baptiste Lully, set with
+                            LilyPond. The values behind Lully's Style were counted from them, and the
+                            chords of its chaconnes and passacaille are Lully's own, read there. No page
+                            of the editions is in this program.
+                            <LineBreak/>
+                            <Run FontStyle="Italic">Alceste, Atys, Isis, Psyché, Armide, L'Amour malade,
+                            Les Plaisirs de l'île enchantée, Le Bourgeois gentilhomme, Le Triomphe de
+                            l'Amour</Run> and <Run FontStyle="Italic">Phaéton</Run>:
+                            <Hyperlink NavigateUri="https://creativecommons.org/licenses/by-sa/4.0/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">CC BY-SA 4.0</Hyperlink>
+                            (the preface of <Run FontStyle="Italic">Phaéton</Run> names CC BY 3.0).
+                            <Run FontStyle="Italic">La Revente des habits</Run>:
+                            <Hyperlink NavigateUri="https://creativecommons.org/licenses/by/3.0/"
+                                       RequestNavigate="Hyperlink_RequestNavigate">CC BY 3.0</Hyperlink>. ·
+                            <Hyperlink NavigateUri="https://gitlab.com/nsceaux"
+                                       RequestNavigate="Hyperlink_RequestNavigate">gitlab.com/nsceaux</Hyperlink> ·
+                            <Hyperlink NavigateUri="https://github.com/nsceaux/nenuvar"
+                                       RequestNavigate="Hyperlink_RequestNavigate">github.com/nsceaux/nenuvar</Hyperlink>
                         </TextBlock>
                     </StackPanel>
                 </Border>

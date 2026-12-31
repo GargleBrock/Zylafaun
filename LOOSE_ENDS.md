@@ -2675,6 +2675,82 @@ what matters to ISSUES.md/memory and delete the row.
    follows a fourth below and joins the chant on the last note before every breath (ruling C220).
    HIS TO CHANGE: the choices named in the ruling. Remove this row when he confirms.
 
+0lu1. **Dances in Lully's style** (built 2026-12-29, branch wip/lully; ruling D608, whose choices
+   and simplifications wait for him). AUDITION: checks 329 to 344 in
+   `E:\ZylaphonX\ZyComps\Pieces in the style of Lully 2026-12-30\Guide.txt`, in the program of this
+   branch. 329 to 336 are one of each dance and a sarabande with its trills; 337 to 344 are four
+   pairs, one of each by Lully and one by the program, the answers in Answers.txt beside the guide.
+   The window: main menu, Asset Creation, Lully's Style, just below Drone and Early Organum.
+   (1) Click Compose, at the bottom right: a menuet in five parts.
+   (2) Kind of piece, at the top: Gavotte. Trills: Written in notes. Compose.
+   (3) Parts: Dessus and basse. Compose: two staves, room for inner parts of his own.
+   HIS AUDIT, begun 2026-12-30: 329 heard, his words: "Good, but a bit flat due to the lack of any
+   real expressive controls being applied. We'll get to that later." TO DO LATER, at his word:
+   expressive controls for these pieces; every note has the same velocity, 80.
+   330, his words: "There are no annotations on any of these" (no cadence boxes: the writer makes none); "Measure
+   25: the F# in the soprano is dissonant and wants to resolve up to the G very badly, and it does not."
+   MEASURED, he is right: F#4 is held three beats, the basse goes D, D, G, so on beat 3 it stands a major
+   seventh over the tonic, and it then falls to E4 (measure 26, and again 39 to 40). A dessus note so held under
+   which the basse strikes the note a semitone above: Lully 45 in 18,105 notes (2.5 in 1,000), the program 275 in
+   33,440 (8.2). In minor it then falls a step in 0 of Lully's 12 cases, in 24 of the program's 99; in major in 15 of
+   his 33. CAUSE: LullyStrainLine.MelodyContext reads the chord where the note begins and the one where the next
+   note begins, never one that comes between. BUILT the same morning at his word: row 0lu3. The pieces were made again after it, 329 too.
+   330 as made again, his words: "measure 3, third beat the soprano and alto meet by contrary motion on a minor second. It
+   resolves, but the leap after makes it sound a little strange." MEASURED, he is right about the second: E flat4 and
+   D4 are struck together, the D foreign to the chord (F7) and the note the E flat falls to; the same at
+   measure 11. A minor second struck by the dessus and an inner part, neither note there before: Lully 2 in 15,291 beats, 420
+   generated dances 58 in 34,060 (13 times as often); a major second 11 against 240 (10 times). The leap itself is Lully's: a
+   sixth up after the chord's seventh has stepped down 9 times in his, as often in the program's. CAUSE: LullyInnerChoices.Chord,
+   features 47 and 57, put a second and a third between two parts in one class. BUILT at his "yes, build that correction and
+   remake the pieces": ruling D608 fifth amendment. The program's 18 pieces were made again at 11:28.
+   330 CONFIRMED the same day, his words: "it sounds fine." STILL TO HEAR: 331 to 352.
+   Remove this row when he confirms.
+
+0lu2. **The ouverture, the chaconne and the passacaille in Lully's style** (built 2026-12-30, branch
+   wip/lully; ruling D608 first amendment, whose choices and simplifications wait for him).
+   AUDITION: checks 345 to 352 in the same folder and guide as row 0lu1. 345 to 348 are two
+   ouvertures, a chaconne and a passacaille by the program; 349 and 350, 351 and 352 are two pairs,
+   one of each by Lully, the answers in Answers.txt.
+   In the window (main menu, Asset Creation, Lully's Style):
+   (1) Kind of piece, at the top: Ouverture. Compose, at the bottom right.
+   (2) Kind of piece: Passacaille. Compose. The list Repeats cannot be used for this kind.
+   Remove this row when he confirms.
+
+0lu3. **Lully's style: the held leading tone rises, and the cadence boxes** (built 2026-12-30, branch wip/lully,
+   ruling D608 third amendment). To check, in the program of this branch:
+   (1) CONFIRMED 2026-12-30: 330 "sounds fine".
+   (2) In 330, in the piano roll's Annotations lane, at the bottom, a small square stands at each cadence: yellow where the phrase
+   ends on the tonic, teal where it ends on the dominant. Click the teal one at measure 8: its text opens.
+   (3) Fourth amendment: every piece ends with the dominant and the tonic. LISTEN to the ends of 335, 343 and 345, which
+   had others.
+   Remove this row when he confirms.
+
+0lu4. **Lully's style: the instruments and their doublings** (built 2026-12-30, branch wip/lully, ruling D608 sixth
+   amendment). To check, in the program of this branch:
+   (1) Open 330 Sarabande in G minor, then the notation window: seven staves, Oboes, Bassoons, Violins, Violas 1, 2, 3,
+   Cellos; the oboes have the violins' notes, the bassoons the cellos'.
+   (2) Open 347 Chaconne in G major, measures 34 to 40: Oboes 1 and Oboes 2 have two different parts, the three viola staves
+   one part together, and Violins, Cellos and Bassoons rest.
+   (3) Main menu, Asset Creation, Lully's Style: the list Instruments, between Parts and Trills. Strings alone, Compose:
+   five staves.
+   KNOWN GAP: every staff still sounds with the one organ sound, so a doubled part is louder and has no colour of its own,
+   until the staves can be given orchestral sounds (the plug-in host, `wip/clap-host`). LATER, at his word: doublings
+   handled in performance mode, as he said they properly should be.
+   Remove this row when he confirms.
+
+0lu5. **Lully's style: sevenths over the bass** (heard by him 2026-12-30 in a piece composed in the window, Chaconne in F
+   major 354805, All five, Strings and woodwinds, trills left out; BUILT the same evening at his "yes, build that correction
+   and remake the pieces", branch wip/lully, ruling D608 seventh amendment). To check, in the program of this branch:
+   (1) File, Open, folder `E:\ZylaphonX\ZyComps\Pieces in the style of Lully 2026-12-30`: 354 Chaconne in F major, his number
+   354805 with the correction. Measure 7 (and 3): D F A C, no A flat.
+   (2) Measures 10 and 14: a major seventh over the bass, A over B flat; the violas have the A from the measure before and go
+   down to G.
+   (3) 330 Sarabande in G minor once more: he had confirmed it, and its notes are others now.
+   WHAT IT WAS: at measure 7 an A flat, an error of the reading program (Lully writes D F C there, with no fifth); at
+   measure 9 the violins on F, the basse's note, right above the haute-contre's E: 0 of Lully's 192 major sevenths have that.
+   The old set of pieces is in `ZylafaunResearchMaterial\Lully measurements`. Counts: the command `sevenths <each>` there.
+   Remove this row when he confirms.
+
 0kf. **The window Drone and Early Organum, and its button Audax** (built 2026-12-29, branch
    wip/organum; rulings C218 and D605). His words: "yes, that's the list, build the window"; "This
    should be invoked by a button labeled 'Audax.'" AUDITION, in the program of this branch: main

@@ -196,6 +196,7 @@ Background="#FF1E1E1E">
                 </MenuItem>
                 <MenuItem Header="_Rhythms" Click="NewRhythm_Click"/>
                 <MenuItem Header="Dro_ne and Early Organum" Click="OpenDroneAndOrganum_Click"/>
+                <MenuItem Header="_Lully's Style" Click="OpenLullyStyle_Click"/>
                 <MenuItem Header="Counterpoint _Agents" Click="OpenContrapuntalStyles_Click"/>
                 <MenuItem Header="_Harmonic Analyzers">
                     <MenuItem Header="_Sans Context" Click="OpenHarmonicAnalyzerSansContext_Click"/>

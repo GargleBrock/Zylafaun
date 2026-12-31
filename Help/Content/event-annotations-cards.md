@@ -259,6 +259,11 @@ The added voice and the chant come together in [unison](glossary:unison).
 
 The chant closes, and no added voice meets it there.
 
+## Kind of cadence: half cadence
+`KindOfCadence/HalfCadence`
+
+The phrase ends on the [dominant](glossary:dominant) of its key.
+
 ## Kind of cadence: planned, but not completed
 `KindOfCadence/NotCompleted`
 
@@ -382,6 +387,11 @@ The pitch was the engine's own choice among the admissible candidates.
 `PitchBinding/StylesRule`
 
 The style's own rule gave the pitch. Nothing was searched for.
+
+## Pitch binding: drawn with the chances counted in the style's pieces
+`PitchBinding/StylesChances`
+
+The pitch was drawn by chance, as often as the composer's own pieces have it at such a place.
 
 ## Pitch binding: a note of the chant
 `PitchBinding/Chant`

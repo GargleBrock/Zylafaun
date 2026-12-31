@@ -1140,7 +1140,7 @@ namespace Zylafaun.Views
             AppendNoteAnnotationLine(inlines, "This note", CadencePlaceText(cadence), $"ThisNote/{cadence.Place}");
             AppendNoteAnnotationLine(inlines, "Kind of cadence", CadenceKindText(cadence), CadenceKindKey(cadence));
             // An occursus and a clausula are not told by the lowest voice, and no plan stood behind them.
-            bool planned = cadence.Kind is not (NoteCadenceKind.Occursus or NoteCadenceKind.Clausula);
+            bool planned = cadence.Kind is not (NoteCadenceKind.Occursus or NoteCadenceKind.Clausula) && cadence.Key is null;
             if (planned) AppendNoteAnnotationLine(inlines, "Lowest voice", cadence.Kind switch
             {
                 NoteCadenceKind.LowestFromTheFifth => $"comes to {goal} from its fifth",
@@ -1152,7 +1152,8 @@ namespace Zylafaun.Views
                 _ => $"does not come to {goal}",
             }, "LowestVoice");
             AppendNoteAnnotationLine(inlines, "Goal note",
-                cadence.GoalAboveFinal == 0 ? $"{goal}, the mode's final"
+                cadence.Key is { } key ? $"{goal}, {DegreeInKey(cadence, key)} of {key.Name}"
+                    : cadence.GoalAboveFinal == 0 ? $"{goal}, the mode's final"
                     : $"{goal}, {IntervalName(cadence.GoalAboveFinal)} above the mode's final",
                 "GoalNote");
             string where = cadence.EndsThePiece ? "the piece's last cadence"
@@ -1175,7 +1176,11 @@ namespace Zylafaun.Views
 
         /// <summary>The name of the note a cadence is directed to.</summary>
         internal static string CadenceGoalName(NoteCadenceRecord cadence)
-            => FlatPitchNames[((cadence.GoalPitchClass % 12) + 12) % 12];
+            => cadence.Key?.NameOf(cadence.GoalPitchClass) ?? FlatPitchNames[((cadence.GoalPitchClass % 12) + 12) % 12];
+
+        /// <summary>What the goal note of a tonal cadence is in its key: the tonic or the dominant (D608 third amendment).</summary>
+        private static string DegreeInKey(NoteCadenceRecord cadence, CadenceKey key)
+            => cadence.GoalPitchClass == key.TonicPitchClass ? "the tonic" : "the dominant";
 
         internal static string CadencePlaceText(NoteCadenceRecord cadence) => cadence.Place switch
         {
@@ -1194,6 +1199,9 @@ namespace Zylafaun.Views
         internal static string CadenceKindName(NoteCadenceRecord cadence)
             => cadence.Evaded ? "evaded cadence" : cadence.Kind switch
             {
+                // In a key the lowest voice's step onto the tonic is a dominant that does not stand on its root.
+                NoteCadenceKind.LowestStepsDownAWholeTone or NoteCadenceKind.LowestRisesByStep when cadence.Key is not null => "imperfect authentic cadence",
+                NoteCadenceKind.HalfCadence => "half cadence",
                 NoteCadenceKind.LowestFromTheFifth => "authentic cadence",
                 NoteCadenceKind.LowestFromTheFourth => "plagal cadence",
                 NoteCadenceKind.LowestStepsDownAWholeTone => "stepwise cadence (clausula vera)",
@@ -1225,6 +1233,8 @@ namespace Zylafaun.Views
             // D567 fourth amendment: the evaded cadence has an entry of its own.
             if (cadence.Evaded)
                 return $"[{name}](glossary:evaded-cadence)";
+            if (cadence.Kind == NoteCadenceKind.HalfCadence)
+                return $"[{name}](glossary:deceptive-half-perfect-authentic-phrygian-half)";
             if (!cadence.Evaded && cadence.Kind == NoteCadenceKind.LowestFromTheFifth)
                 return $"[{name}](glossary:authentic-cadence)";
             if (!cadence.Evaded && cadence.Kind == NoteCadenceKind.LowestStepsDownASemitone)
@@ -1256,7 +1266,8 @@ namespace Zylafaun.Views
                     : cadence.AtALineEnding ? "Inside the piece, where a voice's line ends"
                     : StandsInsideAPhrase(cadence) ? "Inside a [phrase](glossary:phrase)"
                     : "Inside the piece, at the end of a [phrase](glossary:phrase)",
-                cadence.GoalAboveFinal == 0 ? $"{goal} is the mode's [final](glossary:final-finalis)"
+                cadence.Key is { } key ? TonalPlace(cadence, key, goal)
+                    : cadence.GoalAboveFinal == 0 ? $"{goal} is the mode's [final](glossary:final-finalis)"
                     : $"{goal} is {IntervalName(cadence.GoalAboveFinal)} above the mode's [final](glossary:final-finalis), "
                         + FlatPitchNames[(((cadence.GoalPitchClass - cadence.GoalAboveFinal) % 12) + 12) % 12],
             };
@@ -1265,6 +1276,14 @@ namespace Zylafaun.Views
             else if (LacksTheRisingStep(cadence))
                 lines.Add("No voice rises by step to " + goal);
             return lines;
+        }
+
+        /// <summary>"D is the dominant of G minor"; in another key than the piece's also the piece's tonic.</summary>
+        private static string TonalPlace(NoteCadenceRecord cadence, CadenceKey key, string goal)
+        {
+            string degree = cadence.GoalPitchClass == key.TonicPitchClass ? "[tonic](glossary:tonal-tonality-tonic)" : "[dominant](glossary:dominant)";
+            int home = (((cadence.GoalPitchClass - cadence.GoalAboveFinal) % 12) + 12) % 12;
+            return $"{goal} is the {degree} of {key.Name}" + (home == key.TonicPitchClass ? "" : $"; the piece's tonic is {key.NameOf(home)}");
         }
 
         /// <summary>The key of the words for the kind of cadence displayed.</summary>
@@ -1343,6 +1362,7 @@ namespace Zylafaun.Views
                 NoteBindingKind.CadenceFormula => "a note of the cadence's formula",
                 NoteBindingKind.ImitationPin => "fixed by the imitation plan",
                 NoteBindingKind.StylesRule => "given by the style's rule",
+                NoteBindingKind.StylesChances => "drawn with the chances counted in the style's pieces",
                 NoteBindingKind.Chant => "a note of the chant",
                 _ => "chosen freely by the search",
             }, $"PitchBinding/{annotation.Binding}");
@@ -1355,8 +1375,8 @@ namespace Zylafaun.Views
                     RhythmShapeName(annotation.ShapeDrawn),
                     "RhythmShape");
 
-            // Nothing weighed a note of the chant, or one the style's rule gave.
-            if (annotation.Binding is not (NoteBindingKind.StylesRule or NoteBindingKind.Chant))
+            // Nothing weighed a note of the chant, or one the style's rule or its chances gave.
+            if (annotation.Binding is not (NoteBindingKind.StylesRule or NoteBindingKind.Chant or NoteBindingKind.StylesChances))
             {
                 inlines.Add(new LineBreak());
                 AppendNoteAnnotationHeading(inlines, "Debugging", "Debugging");
