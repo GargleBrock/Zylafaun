@@ -96,6 +96,11 @@ A [suspension](glossary:suspension): the tone is held over from the previous con
 
 A [dissonance](glossary:consonance-consonant-dissonance-dissonant) matching none of the sanctioned figures, admitted carrying its grammar charge.
 
+## Dissonance treatment: dissonance entered by a leap or after a rest
+`DissonanceTreatment/LeaptOrAfterRest`
+
+A [dissonance](glossary:consonance-consonant-dissonance-dissonant) the voice reaches by a leap, or enters on after a rest, as voices do in Gesualdo's late madrigals.
+
 ## Dissonance treatment: consonant fourth
 `DissonanceTreatment/ConsonantFourth`
 

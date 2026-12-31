@@ -340,12 +340,12 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>MEASUREMENT SWITCH, normally false: the measures of a span after the melody's
         /// last note are left empty, as before ruling C194.</summary>
-        internal static bool ProbeMeasuresAfterTheMelodyLeftEmpty;
+        [ThreadStatic] internal static bool ProbeMeasuresAfterTheMelodyLeftEmpty;
 
         /// <summary>MEASUREMENT SWITCH, normally false: over a span of a score an entry states its
         /// soggetto in a rhythm drawn from the table of half and whole notes, as before ruling C194's
         /// second part, not in the melody's own note lengths.</summary>
-        internal static bool ProbeSoggettiNotInTheMelodysRhythm;
+        [ThreadStatic] internal static bool ProbeSoggettiNotInTheMelodysRhythm;
 
         /// <summary>MEASUREMENT SWITCH, normally false: the bars before a given melody are written as
         /// before ruling C195 (two entries in the melody's own rhythm, a voice singing freely from the
@@ -1269,6 +1269,15 @@ namespace Zylafaun.Services.Composing
             => _inForce is { ChromaticSuccessionsPerHundredCrotchets: > 0 } s ? new(s.ChromaticSuccessionsPerHundredCrotchets, s.ChromaticSuccessionWeights,
                 s.AlteredTriadWeights, s.FirstTriadLengthWeights, s.SecondTriadLengthWeights, s.ChromaticWritingByPaceWeights,
                 s.HalfStepSlidesPerHundredCrotchets, s.HalfStepSlideWeights, s.ChromaticWritingNearCadenceShares) : null;
+
+        /// <summary>Ruling C204 twenty-eighth amendment: the dissonances that voices leap into, or strike after a rest, written into the finished piece
+        /// under the technique in force on this thread; null where none are.</summary>
+        internal static Generators.Counterpoint.Figures.LeaptDissonanceShares? LeaptDissonanceShares
+            => _inForce is { } s && LeaptDissonancesOf(s) is { Any: true } leapt ? leapt : null;
+
+        internal static Generators.Counterpoint.Figures.LeaptDissonanceShares LeaptDissonancesOf(ByLengthPitchTogetherWritingSettings s)
+            => new(s.LeapsIntoDissonancePerHundredNotes, s.DissonancesAfterARestPerHundredNotes, s.LeapIntoDissonanceWeights,
+                s.LeaptDissonanceWayOutWeights, s.LeaptDissonanceLengthWeights, s.LeaptDissonanceChordWeights);
 
         private sealed class Scope : IDisposable
         {

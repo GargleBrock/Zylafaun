@@ -122,10 +122,10 @@ public class HeldDissonancesTests
     public void FourVoices_HoldNoneOfTheFaults_AndHoldSomeWithoutTheRules()
     {
         var with = new int[9]; var without = new int[9]; int solved = 0, solvedWithout = 0;
-        for (long seed = 1; seed <= 32; seed++)
+        foreach (var (seed, r, q) in SideBySide.Compose(Enumerable.Range(1, 32), seed => (seed, Solve(InEveryBar, seed), Solve(Without, seed))))
         {
-            if (Solve(InEveryBar, seed) is { } r) { solved++; var places = new List<string>(); var f = Faults(r, places); foreach (string place in places) _output.WriteLine($"seed {seed}, {place}"); for (int i = 0; i < 9; i++) with[i] += f[i]; }
-            if (Solve(Without, seed) is { } q) { solvedWithout++; var f = Faults(q); for (int i = 0; i < 9; i++) without[i] += f[i]; }
+            if (r is not null) { solved++; var places = new List<string>(); var f = Faults(r, places); foreach (string place in places) _output.WriteLine($"seed {seed}, {place}"); for (int i = 0; i < 9; i++) with[i] += f[i]; }
+            if (q is not null) { solvedWithout++; var f = Faults(q); for (int i = 0; i < 9; i++) without[i] += f[i]; }
         }
         _output.WriteLine($"with the rules: {solved} of 32, faults {string.Join(" ", with)}; without: {solvedWithout} of 32, faults {string.Join(" ", without)}");
         Assert.True(solved >= 16, $"{solved} of 32 solved");

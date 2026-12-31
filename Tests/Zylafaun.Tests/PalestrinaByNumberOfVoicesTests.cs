@@ -13,8 +13,8 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// Ruling C209 first amendment (2026-12-27, his "2b"): three Palestrina styles, one for each
-/// number of voices. A piece in the style Palestrina reads the one for its number of voices;
-/// every value not fitted to five or six voices is the one in force in Palestrina.
+/// number of voices. A piece in the style Palestrina reads the one for its number of voices. A
+/// change made in one of the three is in force in that one alone (ruling C223, 2026-12-31).
 /// </summary>
 public class PalestrinaByNumberOfVoicesTests
 {
@@ -36,7 +36,7 @@ public class PalestrinaByNumberOfVoicesTests
         foreach (var (name, voices) in new[] { (Five, 5), (Six, 6) })
         {
             var entry = library.Entry(name)!;
-            Assert.Equal((voices, StyleLibrary.Palestrina, true), (entry.ReadForVoices, entry.StartsFrom, entry.HasSettings));
+            Assert.Equal((voices, StyleLibrary.Palestrina, true), (entry.ReadForVoices, entry.InThePlaceOf, entry.HasSettings));
             // The lists styles are picked from hold the styles held by a collection, and the wheel's labels.
             Assert.Null(entry.HeldBy);
             Assert.DoesNotContain(name, StyleSettingsPresets.PresetLabels);
@@ -87,7 +87,7 @@ public class PalestrinaByNumberOfVoicesTests
     }
 
     [Fact]
-    public void AChangeOfPalestrinas_ReachesAllThree_AndAChangeForFiveVoicesFiveOnly()
+    public void AChangeMadeInOneOfTheThree_IsInForceInThatOneAlone()
     {
         var library = new StyleLibrary();
         double PeakOf(string label) => library.Effective(StyleSettingsPresets.ShippedFor(label)!).MelodicProfile!.PeakRetouchPrice;
@@ -96,16 +96,17 @@ public class PalestrinaByNumberOfVoicesTests
 
         Assert.Null(library.Change(StyleLibrary.Palestrina, Peak, peak + 15));
         Assert.Null(library.Change(StyleLibrary.Palestrina, Triad, triad + 100));
-        foreach (string style in new[] { StyleLibrary.Palestrina, Five, Six })
-            Assert.Equal((peak + 15, triad + 100), (PeakOf(style), TriadOf(style)));
+        Assert.Equal((peak + 15, triad + 100), (PeakOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Palestrina)));
+        foreach (string style in new[] { Five, Six })
+            Assert.Equal((peak, triad), (PeakOf(style), TriadOf(style)));
         Assert.Equal((2, 0, 0), (library.ChangedCount(StyleLibrary.Palestrina), library.ChangedCount(Five), library.ChangedCount(Six)));
 
         Assert.Null(library.Change(Five, Triad, triad + 400));
-        Assert.Equal((triad + 100, triad + 400, triad + 100), (TriadOf(StyleLibrary.Palestrina), TriadOf(Five), TriadOf(Six)));
+        Assert.Equal((triad + 100, triad + 400, triad), (TriadOf(StyleLibrary.Palestrina), TriadOf(Five), TriadOf(Six)));
 
         // Restore Defaults of one leaves the others as they stand.
         Assert.Equal(1, library.RestoreDefaults(Five));
-        Assert.Equal((triad + 100, triad + 100), (TriadOf(StyleLibrary.Palestrina), TriadOf(Five)));
+        Assert.Equal((triad + 100, triad), (TriadOf(StyleLibrary.Palestrina), TriadOf(Five)));
     }
 
     [Fact]

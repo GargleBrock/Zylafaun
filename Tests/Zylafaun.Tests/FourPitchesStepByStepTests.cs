@@ -84,10 +84,10 @@ public class FourPitchesStepByStepTests
     public void FourPitchesStepByStepStandOnlyWhereTwoVoicesComeAndLeaveTheSameWay()
     {
         int solved = 0, solvedWithout = 0, all = 0, bad = 0, allWithout = 0, badWithout = 0;
-        for (long seed = 1; seed <= 24; seed++)
+        foreach (var (r, q) in SideBySide.Compose(Enumerable.Range(1, 24), seed => (Solve(true, seed), Solve(false, seed))))
         {
-            if (Solve(true, seed) is { } r) { solved++; var p = Places(r); all += p.All; bad += p.Bad; }
-            if (Solve(false, seed) is { } q) { solvedWithout++; var p = Places(q); allWithout += p.All; badWithout += p.Bad; }
+            if (r is not null) { solved++; var p = Places(r); all += p.All; bad += p.Bad; }
+            if (q is not null) { solvedWithout++; var p = Places(q); allWithout += p.All; badWithout += p.Bad; }
         }
         _output.WriteLine($"with the rule: {solved} of 24 solved, {all} places, {bad} not in the form; without: {solvedWithout} of 24, {allWithout} places, {badWithout} not in the form");
         Assert.True(solved >= 12, $"{solved} of 24 solved");

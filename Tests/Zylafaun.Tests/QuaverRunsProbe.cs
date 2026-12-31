@@ -118,6 +118,12 @@ public class QuaverRunsProbe
             var (made, tally) = QuaverWriting.WriteAsItSounds(voices, also, kept.Mode, shares, kept.Seed, semibreve, sections, quickHalved, s.SemiquaverShare, runs is null && figures.Count == 0 ? null : (runs ?? new()).Concat(figures).ToList(), quick);
             if (stops.Count > 0) { voices = made; stops = StopsWith(halved); }
             var sounding = Sounding();
+            // Ruling C204 twenty-eighth amendment: last of all, the dissonances that voices leap into.
+            var leaptClock = System.Diagnostics.Stopwatch.StartNew();
+            (made, var leapt) = LeaptDissonanceWriting.Write(made, also, kept.Mode, ByLengthPitchTogetherWriting.LeaptDissonancesOf(s), kept.Seed, semibreve, sounding,
+                (runs ?? new()).Concat(figures).ToList(), fullStops.Select(f => (f.Chord, f.Next)).ToList());
+            told2 += $" | leapt into {leapt.Count(l => !l.AfterRest)}, after a rest {leapt.Count(l => l.AfterRest)}, {leaptClock.Elapsed.TotalSeconds:0.0} s: "
+                + string.Join(", ", leapt.Select(l => string.Create(CultureInfo.InvariantCulture, $"v{l.Voice + 1} at {SoundingTime.Mapped(l.Start, sounding) / crotchet:0.##}")));
             if (FullStopLengths.LastChord(made, sounding, s.FullStopLengthWeights, kept.Seed, semibreve) is { } lastChord) sounding.Add(lastChord);
             var text = new StringBuilder();
             for (int v = 0; v < made.Count; v++)

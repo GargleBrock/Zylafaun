@@ -75,10 +75,10 @@ public class EveryVoiceMovingAtOnceTests
     public void FourVoicesDoNotAllMoveAtOnceOnBeatTwoOrFour()
     {
         int solved = 0, solvedWithout = 0, places = 0, placesWithout = 0;
-        for (long seed = 1; seed <= 24; seed++)
+        foreach (var (r, q) in SideBySide.Compose(Enumerable.Range(1, 24), seed => (Solve(true, seed), Solve(false, seed))))
         {
-            if (Solve(true, seed) is { } r) { solved++; places += Places(r); }
-            if (Solve(false, seed) is { } q) { solvedWithout++; placesWithout += Places(q); }
+            if (r is not null) { solved++; places += Places(r); }
+            if (q is not null) { solvedWithout++; placesWithout += Places(q); }
         }
         _output.WriteLine($"with the rule: {solved} of 24 solved, {places} places; without: {solvedWithout} of 24, {placesWithout} places");
         Assert.True(solved >= 12, $"{solved} of 24 solved");

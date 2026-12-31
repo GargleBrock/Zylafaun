@@ -1,0 +1,5 @@
+DissonanceMethodId=grammar-parser
+IntervalTableId=renaissance
+RuleWeightSettings: passing-tone=10 | neighbor-tone=20 | suspension-7-6=10 | suspension-4-3=10 | suspension-2-3=10 | suspension-9-8=15 | cambiata=60 | anticipation=85 | escape-tone=85 | unlicensed-dissonance=92 | suspension-preparation=90 | resolution-down-by-step=90 | resolution-immediacy=85 | no-parallel-fifths=100 | no-parallel-octaves=100 | prefer-contrary-motion=60 | begin-perfect=80 | end-perfect=95 | stepwise-cadence-approach=85 | mode-membership=90 | stepwise-preference=70 | leap-recovery=80 | avoid-harmonic-tritone=70 | mi-contra-fa=70 | hidden-perfects=60 | close-on-final=85 | cadence-semitone-arrival=50 | cross-relation=85 | weak-beat-struck-dissonance=90 | interval-by-value=100 | successive-leap-limit=80 | single-climax=70 | no-outlined-dissonance=80 | dissonance-density=60 | suspension-chains=20
+FreeVoicesAbove=3
+FreeVoicesBelow=1

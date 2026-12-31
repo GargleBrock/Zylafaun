@@ -56,7 +56,16 @@ public sealed class CoresSetAsideTests : IDisposable
     }
 
     [Fact]
-    public void TheNumberIsKept_HalfUntilOneIsSet_AndAFileBeingWrittenIsNoNumber()
+    public void EightCoresAreSetAside_UntilANumberIsPicked_AndHalfOfASmallComputersCores()
+    {
+        Assert.Equal(8, CoresSetAside.DefaultFor(32));
+        Assert.Equal(8, CoresSetAside.DefaultFor(16));
+        Assert.Equal(4, CoresSetAside.DefaultFor(8));
+        Assert.Equal(0, CoresSetAside.DefaultFor(2));
+    }
+
+    [Fact]
+    public void TheNumberIsKept_TheDefaultUntilOneIsSet_AndAFileBeingWrittenIsNoNumber()
     {
         Assert.Equal(CoresSetAside.AtFirst, CoresSetAside.Read());
         CoresSetAside.Write(1);

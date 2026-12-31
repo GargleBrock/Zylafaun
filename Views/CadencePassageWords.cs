@@ -120,6 +120,7 @@ namespace Zylafaun.Views
                     DissonanceRole.EscapeTone => "an [escape tone](glossary:escape-tone)",
                     DissonanceRole.Anticipation => "an [anticipation](glossary:neighbor-tone-passing-tone-anticipation)",
                     DissonanceRole.Unlicensed => "a dissonance no rule allows",
+                    DissonanceRole.LeaptOrAfterRest => "a dissonance entered by a leap or after a rest",
                     _ => null,
                 };
                 if (name is not null) told.Add($"{d.Note.Name} in the {d.Voice}, {name}");

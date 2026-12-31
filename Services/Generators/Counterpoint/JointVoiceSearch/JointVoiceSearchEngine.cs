@@ -3133,6 +3133,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // seldom (struck once in 73% of 48 pieces, 44% without; Palestrina 24%).
             _topCeilingRetouchPrice = ProbeTopCeilingRetouchPrice
                 ?? (Zylafaun.Services.Composing.ByLengthPitchTogetherWriting.InForce is null ? 0.0 : _req.MelodicProfile?.TopCeilingRetouchPrice ?? 0.0);
+            // C207 third amendment: under that technique alone, too.
+            _highestNoteWithoutAStepDownPrice = Zylafaun.Services.Composing.ByLengthPitchTogetherWriting.InForce is null ? 0.0
+                : _req.MelodicProfile?.HighestNoteWithoutAStepDownPrice ?? 0.0;
             // Ruling C157: the style's "Parallel fifths and octaves only as the last choice".
             _parallelFifthsRefused = _parallelOctavesRefused =
                 _req.SonorityProfile?.ParallelFifthsAndOctavesOnlyAsTheLastChoice ?? false;
@@ -11423,6 +11426,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // abandonment changes the future-pin gate's answer, and the
                 // key does not carry that state.
                 && !OverlapsForeignFuturePin(slot, col)
+                // C207 third amendment: nor one of the top voice's, or of a voice under its highest
+                // note, where the way down from that note is looked for in what the others sing next.
+                && !(LooksAheadFromTheHighestNote && (_registerRank[slot] == 0 || TopNoteToGoOnFrom(st, slot, col) is not null))
                 // Ruling C179: nor a column whose note is followed by the voice's own tone
                 // of a close planned at a line ending (the look ahead reads whether that
                 // close still stands).
@@ -13135,6 +13141,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     double designPrice = DesignPrice(st, local, col, pitch, ownPrev, others);
                     rank += designPrice;
                     if (parts is not null && designPrice > 0) parts.Add((designPrice, "design"));
+                }
+                // C207 third amendment: the way down from the top voice's highest note.
+                if (LooksAheadFromTheHighestNote && !pinActive && !imitationPin && !requiredHere)
+                {
+                    double wayDown = WayDownPrice(st, slot, col, pitch, ownPrev);
+                    rank += wayDown;
+                    if (parts is not null && wayDown > 0) parts.Add((wayDown, "the way down from the highest note"));
                 }
                 // Ruling C156 seventh amendment: the root of a diminished triad rising a
                 // semitone is preferred; a note that completes a diminished triad is

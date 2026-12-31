@@ -133,7 +133,6 @@ namespace Zylafaun.Views.Controls
 
         private bool _isDragging;
         private AnchorRef _dragRef = AnchorRef.None;
-        private AnchorRef _selected = AnchorRef.None;
 
         // D378 first amendment (his report 2026-10-18, undo "does not work at all in the
         // velocity lane"): the gesture being recorded for undo — begun at the press that
@@ -145,13 +144,19 @@ namespace Zylafaun.Views.Controls
         private object? EditDocument => (object?)Workspace ?? Composition;
 
         /// <summary>
-        /// Begins recording a gesture on one note for undo. A gesture still open — a drag
+        /// Begins recording a gesture on one note, or on a group's, for undo. A gesture still open — a drag
         /// whose release never arrived — is recorded first, so nothing it changed is lost.
         /// </summary>
         private void BeginNoteEdit(string description, ChannelEvent? note)
         {
             _activeEdit?.Commit();
             _activeEdit = Services.Editing.NoteValueUndoableEdit.Begin(description, EditDocument, note, AfterNoteRestore);
+        }
+
+        private void BeginNotesEdit(string description, IEnumerable<ChannelEvent> notes)
+        {
+            _activeEdit?.Commit();
+            _activeEdit = Services.Editing.NoteValueUndoableEdit.Begin(description, EditDocument, notes, AfterNoteRestore);
         }
 
         private void CommitNoteEdit()
@@ -170,6 +175,7 @@ namespace Zylafaun.Views.Controls
             {
                 _isDragging = false;
                 _dragRef = AnchorRef.None;
+                _dragStart.Clear();
                 if (PlotCanvas != null && PlotCanvas.IsMouseCaptured) PlotCanvas.ReleaseMouseCapture();
             }
             Redraw();
@@ -424,7 +430,8 @@ namespace Zylafaun.Views.Controls
         // ─────────────────────────── channel visibility ───────────────────────────
 
         // The bar's S / A button (D183 first amendment, his order 2026-12-27). False is the
-        // S (solo) state: every voice channel is drawn, and a click on a circle solos. True
+        // S (solo) state: every voice channel is drawn, or while a solo runs the soloed ones
+        // (D183 second amendment), and a click on a circle solos. True
         // is the A (aftertouch) state: the channels whose circles are lit are drawn, with
         // their aftertouch, and it can be shaped. The button's IsChecked binds here TWO-WAY
         // and this callback is the ONLY reaction to a change — deliberately no
@@ -476,18 +483,19 @@ namespace Zylafaun.Views.Controls
 
         /// <summary>
         /// The channels drawn in the plot, and so the ones that can be grabbed (his
-        /// orders 2026-10-16). In S every channel's diamonds are drawn, except while a
-        /// diamond is being dragged: then only the dragged note's channel is drawn, so
-        /// its plot stands alone. In A the picked channels are drawn.
+        /// orders 2026-10-16). In S every channel's diamonds are drawn, or while a solo runs
+        /// the soloed channels' (D183 second amendment); while diamonds are being dragged
+        /// only the channels of the dragged notes are drawn, so their plot stands alone. In
+        /// A the picked channels are drawn.
         /// </summary>
         private HashSet<int> PlottedChannelIndices()
         {
-            if (IsolatingDraggedChannel && _dragRef.Note is { } dragged)
-                return new HashSet<int> { dragged.Channel };
+            if (IsolatingDraggedChannel)
+                return _dragStart.Select(d => d.Point.Note!.Channel).ToHashSet();
             return VisibleChannelIndices;
         }
 
-        /// <summary>A diamond is being dragged in S, so only its channel is drawn.</summary>
+        /// <summary>Diamonds are being dragged in S, so only their channels are drawn.</summary>
         private bool IsolatingDraggedChannel => !AftertouchMode && _isDragging && !_dragRef.IsNone;
 
         /// <summary>
@@ -498,28 +506,32 @@ namespace Zylafaun.Views.Controls
         private bool ShowsAftertouch => AftertouchMode || IsolatingDraggedChannel;
 
         // The soloed channels (D183). EMPTY means no solo is running. The set stands
-        // through a change between S and A (D183 first amendment). In S it is separate
-        // from VisibleChannelIndices and never removes a channel from the plot; in A,
-        // while a solo runs, the soloed channels are the ones drawn. Mutated in place;
-        // Redraw is called at each mutation site.
+        // through a change between S and A (D183 first amendment). While a solo runs the
+        // soloed channels are the ones drawn, in S (D183 second amendment, his order
+        // 2026-12-31) as in A. Mutated in place; Redraw is called at each mutation site.
         public HashSet<int> SoloChannelIndices { get; } = new();
 
         /// <summary>
         /// Brings the circle buttons and the composition into step with the solo set
         /// (D183). While a solo runs, in S and in A alike, the soloed channels' circles
-        /// are lit and the rest take the black interior; in A the soloed channels are
-        /// also the ones drawn (D183 first amendment). With no solo running every circle
-        /// is lit in S, and in A a lit circle means only "this channel is drawn", which
+        /// are lit and the rest take the black interior, and the soloed channels are the
+        /// ones drawn (D183 second amendment). With no solo running every circle is lit
+        /// and every channel drawn in S, and in A a lit circle means only "this channel is drawn", which
         /// this leaves alone. Either way the soloed set is written onto the composition's
         /// channel metadata, which is what playback reads.
         /// </summary>
         private void ApplySoloState()
         {
             bool soloRunning = SoloChannelIndices.Count > 0;
-            if (AftertouchMode && soloRunning)
+            if (soloRunning)
             {
                 VisibleChannelIndices.Clear();
                 VisibleChannelIndices.UnionWith(SoloChannelIndices);
+            }
+            else if (!AftertouchMode)
+            {
+                VisibleChannelIndices.Clear();
+                VisibleChannelIndices.UnionWith(VelocityChannels.Select(c => c.ChannelIndex));
             }
             foreach (var ch in VelocityChannels)
             {
@@ -675,8 +687,8 @@ namespace Zylafaun.Views.Controls
             // A plain click SOLOS (D183) in S, and in A while a solo runs (D183 first
             // amendment). The first click solos that channel alone, a click on a second
             // circle adds it to the sounding set, and a click on a soloed one takes it
-            // back out; emptying the set ends the solo. In A the channel leaves the plot
-            // or joins it with the solo; in S nothing leaves the plot.
+            // back out; emptying the set ends the solo. The channel leaves the plot or
+            // joins it with the solo, in S (D183 second amendment) as in A.
             if (!AftertouchMode || SoloChannelIndices.Count > 0)
             {
                 if (!SoloChannelIndices.Remove(chInfo.ChannelIndex))
@@ -863,9 +875,9 @@ namespace Zylafaun.Views.Controls
         /// the velocities of the voice's notes as they stood when the unit opened
         /// (or was last reseeded after a proportional pass), and
         /// <see cref="OpenValue"/> the slider position that stood for them (the
-        /// voice's mean effective velocity on the slider's 0..1 range). A slider
-        /// move applies (value − open) × 127 to every baseline value, so sliding
-        /// back to the opening position restores the exact starting values.
+        /// voice's mean effective velocity on the slider's 0..1 range). Every note
+        /// stands <see cref="Moved"/> from its baseline value, so sliding back to the
+        /// opening position restores the exact starting values.
         /// </summary>
         private sealed class OpenChannelVolume
         {
@@ -875,9 +887,8 @@ namespace Zylafaun.Views.Controls
             public required ZySlider Slider;
             public Dictionary<ChannelEvent, int> Baseline = new();
             public double OpenValue;
+            public int Moved;                   // velocities the voice has moved from its baseline
             public bool Applying;               // suppresses ValueChanged on programmatic sets
-            // D520 third amendment: the unit's whole stay on screen is one undo step.
-            public Services.Editing.VoiceVelocityUndoableEdit? Edit;
             public int ChannelIndex => Info.ChannelIndex;
         }
 
@@ -895,6 +906,10 @@ namespace Zylafaun.Views.Controls
 
         private readonly List<OpenChannelVolume> _openVolumes = new();
 
+        // The row's whole stay on screen is one undo step for every voice it moved (D520
+        // eleventh amendment; one step for each slider until then, third amendment).
+        private Services.Editing.VoiceVelocityUndoableEdit? _volumeRowEdit;
+
         // The proportional wheel (D284 as amended by D290): while SEVERAL sliders
         // are open, the wheel scales every open voice's notes by ONE common factor
         // applied to the velocities captured at the first wheel move of the
@@ -903,7 +918,7 @@ namespace Zylafaun.Views.Controls
         // all the open voices stop together as soon as any one note reaches 0 or
         // 127 (the arithmetic is Services.Editing.CommonVelocityProportion's). The
         // capture is discarded (and retaken at the next wheel move) whenever a
-        // slider is added, removed, or individually dragged.
+        // slider is added, removed, or dragged.
         private bool _proportionalBaselineValid;
         private int _proportionalTravel;
         private (double Lowest, double Highest) _proportionalRange = (1.0, 1.0);
@@ -936,9 +951,9 @@ namespace Zylafaun.Views.Controls
 
             var unit = BuildVolumeUnit(chInfo);
             unit.Baseline = baseline;
-            unit.Edit = Services.Editing.VoiceVelocityUndoableEdit.Begin(
-                "Move a voice's velocities together", EditDocument, baseline.Keys.ToList(),
-                VoiceRecordOf(chInfo.ChannelIndex), AfterNoteRestore);
+            _volumeRowEdit ??= Services.Editing.VoiceVelocityUndoableEdit.Begin(
+                "Move voices' velocities together", EditDocument,
+                VoiceChannelIndices().SelectMany(NotesOfChannel).ToList(), null, AfterNoteRestore);
             SeedVolumeUnit(unit);
             // D520 seventh amendment: the mark where the bar stood when the slider opened (the
             // voice's mean then), and the pull onto it; back on it, every note has the velocity
@@ -1042,8 +1057,15 @@ namespace Zylafaun.Views.Controls
         private void SeedVolumeUnit(OpenChannelVolume unit)
         {
             unit.OpenValue = Math.Clamp(unit.Baseline.Values.Average() / 127.0, 0.0, 1.0);
+            unit.Moved = 0;
+            PlaceVolumeSlider(unit);
+        }
+
+        /// <summary>Puts a unit's pointer where its voice now stands, without moving a note.</summary>
+        private static void PlaceVolumeSlider(OpenChannelVolume unit)
+        {
             unit.Applying = true;
-            unit.Slider.Value = unit.OpenValue;
+            unit.Slider.Value = Math.Clamp(unit.OpenValue + unit.Moved / 127.0, 0.0, 1.0);
             unit.Applying = false;
         }
 
@@ -1060,28 +1082,28 @@ namespace Zylafaun.Views.Controls
 
         private void OnVolumeUnitValueChanged(OpenChannelVolume unit, double newValue)
         {
-            if (unit.Applying) return;
-            int delta = (int)Math.Round((newValue - unit.OpenValue) * 127.0);
+            if (unit.Applying || !_openVolumes.Contains(unit)) return;
+            int wanted = (int)Math.Round((newValue - unit.OpenValue) * 127.0) - unit.Moved;
             // D520 fourth amendment (his words 2026-11-17: "the shift-click slider is supposed
             // to displace everything equally ... It cannot change its shape"): every note moves
-            // by the same amount, and the movement stops when the voice's loudest note reaches
-            // 127 or its softest reaches 0; the bar is held there. Before, each note stopped at
-            // 0 or 127 on its own while the others went on, flattening the voice.
-            if (unit.Baseline.Count > 0)
+            // by the same amount, and the movement stops when the loudest note reaches 127 or
+            // the softest reaches 0; the pointer is held there. D520 eleventh amendment (his
+            // order 2026-12-31): with several sliders open that holds for all their voices
+            // together. A drag of one moves every open voice, and its slider, by the same
+            // amount, until the first note of any of them reaches 0 or 127.
+            int up = _openVolumes.Min(v => 127 - v.Baseline.Values.Max() - v.Moved);
+            int down = _openVolumes.Max(v => -v.Baseline.Values.Min() - v.Moved);
+            int change = Math.Clamp(wanted, Math.Min(0, down), Math.Max(0, up));
+            foreach (var open in _openVolumes)
             {
-                int up = 127 - unit.Baseline.Values.Max(), down = -unit.Baseline.Values.Min();
-                int held = Math.Clamp(delta, Math.Min(0, down), Math.Max(0, up));
-                if (held != delta)
-                {
-                    delta = held;
-                    unit.Applying = true;
-                    unit.Slider.Value = Math.Clamp(unit.OpenValue + delta / 127.0, 0.0, 1.0);
-                    unit.Applying = false;
-                }
+                open.Moved += change;
+                if (open != unit || change != wanted) PlaceVolumeSlider(open);
             }
-            foreach (var kv in unit.Baseline)
-                SetEffectiveVelocity(kv.Key, kv.Value + delta);
-            // An individual drag moves velocities out from under the proportional
+            if (change == 0) return;
+            foreach (var open in _openVolumes)
+                foreach (var kv in open.Baseline)
+                    SetEffectiveVelocity(kv.Key, kv.Value + open.Moved);
+            // A drag moves velocities out from under the proportional
             // capture — the next proportional wheel move starts a fresh sequence.
             InvalidateProportionalBaseline();
             Redraw();
@@ -1153,8 +1175,6 @@ namespace Zylafaun.Views.Controls
 
         private void RemoveOpenVolume(OpenChannelVolume unit)
         {
-            unit.Edit?.Commit();
-            unit.Edit = null;
             _openVolumes.Remove(unit);
             if (_openVolumes.Count == 0)
             {
@@ -1220,7 +1240,8 @@ namespace Zylafaun.Views.Controls
                 _volumeRowWindow = null;
             }
             InvalidateProportionalBaseline();
-            foreach (var unit in _openVolumes) { unit.Edit?.Commit(); unit.Edit = null; }
+            _volumeRowEdit?.Commit();
+            _volumeRowEdit = null;
             ChannelVolumePopup.IsOpen = false;
             BeginAnimation(VolumeRowOffsetProperty, null);
             VolumeSliderRow.Children.Clear();
@@ -1488,6 +1509,8 @@ namespace Zylafaun.Views.Controls
             _readoutShown = null;
             if (!IsLoaded) return;
             PlotCanvas.Children.Clear();
+            if (_selectionBox != null) PlotCanvas.Children.Add(_selectionBox); // a box being drawn outlives the draw
+            if (!_isDragging) RefreshSelection();
             if (!IsOpen) { PlotCanvas.Visibility = Visibility.Collapsed; return; }
             PlotCanvas.Visibility = Visibility.Visible;
 
@@ -1566,12 +1589,10 @@ namespace Zylafaun.Views.Controls
                 return;
             }
 
-            // Solo (D183) does NOT reach this lane's drawing, by his ruling: the
-            // velocity marks hold their set values and are unaffected by soloing and
-            // muting. Solo is raised from this lane's circle buttons, and it changes
-            // those buttons and the piano roll's notes above — never the diamonds,
-            // lines, circles or terminators drawn here. Which channels are drawn, and
-            // whether with their aftertouch, is PlottedChannelIndices and ShowsAftertouch.
+            // Which channels are drawn, and whether with their aftertouch, is
+            // PlottedChannelIndices and ShowsAftertouch. While a solo runs the channels
+            // outside it are not drawn (D183 second amendment, his order 2026-12-31; until
+            // then a solo left this drawing alone in S).
             var plotted = PlottedChannelIndices();
             bool showAftertouch = ShowsAftertouch;
             foreach (var channel in VoiceChannelIndices())
@@ -1604,8 +1625,7 @@ namespace Zylafaun.Views.Controls
                     if (!showAftertouch)
                     {
                         // S at rest: the velocity diamonds alone.
-                        bool onlyDiamondSel = _selected.Kind == AnchorKind.Velocity && ReferenceEquals(_selected.Note, note);
-                        PlotCanvas.Children.Add(MakeDiamond(p0, DiamondRadius, fill, onlyDiamondSel));
+                        PlotCanvas.Children.Add(MakeDiamond(p0, DiamondRadius, fill, IsSelected(AnchorKind.Velocity, note)));
                         continue;
                     }
 
@@ -1650,10 +1670,7 @@ namespace Zylafaun.Views.Controls
                             var p = new Point(
                                 (onset + anchors[j].OffsetChronons) / cpq * pixelsPerQuarter,
                                 VelToY(anchors[j].Value, h));
-                            bool sel = _selected.Kind == AnchorKind.Aftertouch
-                                       && ReferenceEquals(_selected.Note, note)
-                                       && _selected.Index == j;
-                            PlotCanvas.Children.Add(MakeCircle(p, CircleRadius, Brushes.Cyan, sel));
+                            PlotCanvas.Children.Add(MakeCircle(p, CircleRadius, Brushes.Cyan, IsSelected(AnchorKind.Aftertouch, note, j)));
                         }
                     }
 
@@ -1666,8 +1683,7 @@ namespace Zylafaun.Views.Controls
                         PlotCanvas.Children.Add(MakeTerminator(pEnd, DiamondRadius, stroke));
 
                     // The velocity diamond on top, channel-colored (both modes).
-                    bool diamondSel = _selected.Kind == AnchorKind.Velocity && ReferenceEquals(_selected.Note, note);
-                    PlotCanvas.Children.Add(MakeDiamond(p0, DiamondRadius, fill, diamondSel));
+                    PlotCanvas.Children.Add(MakeDiamond(p0, DiamondRadius, fill, IsSelected(AnchorKind.Velocity, note)));
                 }
 
             }
@@ -1895,6 +1911,8 @@ namespace Zylafaun.Views.Controls
             PlotCanvas.MouseMove += OnMove;
             PlotCanvas.MouseLeftButtonUp -= OnLeftUp;
             PlotCanvas.MouseLeftButtonUp += OnLeftUp;
+            PlotCanvas.LostMouseCapture -= OnLostCapture;
+            PlotCanvas.LostMouseCapture += OnLostCapture;
             PlotCanvas.MouseRightButtonDown -= OnRightDown;
             PlotCanvas.MouseRightButtonDown += OnRightDown;
             PlotCanvas.MouseEnter -= OnMouseEnter;
@@ -2071,21 +2089,31 @@ namespace Zylafaun.Views.Controls
         private void OnLeftDown(object sender, MouseButtonEventArgs e)
         {
             Focus();
-            var pos = e.GetPosition(PlotCanvas);
+            if (Press(e.GetPosition(PlotCanvas), Keyboard.Modifiers)) e.Handled = true;
+        }
 
-            // Ctrl+Click: insert an aftertouch anchor into the note whose sounding
-            // span contains the click, on the visible channel whose level is nearest.
-            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
-            {
-                if (TryInsertAftertouchAt(pos))
-                {
-                    Redraw();
-                    e.Handled = true;
-                }
-                return;
-            }
-
+        /// <summary>A left press on the plot. True when the press was put to use here.</summary>
+        internal bool Press(Point pos, ModifierKeys modifiers)
+        {
+            bool shift = (modifiers & ModifierKeys.Shift) != 0, alt = (modifiers & ModifierKeys.Alt) != 0;
             var hit = HitTestAnchor(pos);
+
+            if ((modifiers & ModifierKeys.Control) != 0)
+            {
+                // Ctrl+Shift+Click on a point adds it to the group or takes it out, as on the
+                // line lanes (D472). No drag starts.
+                if (shift && !hit.IsNone)
+                {
+                    if (!_selection.Remove(hit)) _selection.Add(hit);
+                    Redraw();
+                    return true;
+                }
+                // Ctrl+Click: insert an aftertouch anchor into the note whose sounding
+                // span contains the click, on the visible channel whose level is nearest.
+                if (!TryInsertAftertouchAt(pos)) return false;
+                Redraw();
+                return true;
+            }
 
             // D520 seventh amendment (his report 2026-11-18: Shift+click and Alt+click "on the
             // dark area among the diamonds" did nothing): as on a line lane, Alt+click anywhere
@@ -2093,62 +2121,85 @@ namespace Zylafaun.Views.Controls
             // level slider — of the voice whose diamond is nearest the pointer (the diamond's own
             // voice when the press is on one). Shift wins when both are held, as on the circle
             // buttons. A Shift+press on a diamond still drags it.
-            var modifiers = Keyboard.Modifiers;
-            bool shift = (modifiers & ModifierKeys.Shift) != 0, alt = (modifiers & ModifierKeys.Alt) != 0;
-            if (shift && hit.IsNone || alt && !shift)
+            if (alt && !shift)
             {
-                int channel = hit.Note is { } onDiamond ? onDiamond.Channel : NearestPlottedVoice(pos);
-                var voice = VelocityChannels.FirstOrDefault(c => c.ChannelIndex == channel);
-                if (voice == null || !VisibleChannelIndices.Contains(channel))
-                    LogVelocityLane("Shift+click or Alt+click: no voice is drawn here.");
-                else if (shift)
-                    BeginChannelVolumeAdjust(null, voice);
-                else
-                    OpenVelocityRangeScaleSlider(voice);
-                e.Handled = true;
-                return;
+                OpenSliderOfVoiceAt(pos, hit, level: false);
+                return true;
             }
 
             if (hit.IsNone)
             {
-                _selected = AnchorRef.None;
+                if (!OverviewMode)
+                {
+                    // The box (D379 second amendment). A Shift+press that draws none opens the
+                    // level slider when it is released.
+                    StartBoxSelection(pos, addToSelection: shift);
+                    return true;
+                }
+                // The map draws no points, so there are none for a box to take.
+                if (shift) { OpenSliderOfVoiceAt(pos, hit, level: true); return true; }
+                _selection.Clear();
                 Redraw();
-                return;
+                return false;
             }
-            _selected = hit;
+
+            // A press on a point of a group drags the group; on any other point, that one alone.
+            if (!(_selection.Count > 1 && _selection.Contains(hit)))
+            {
+                _selection.Clear();
+                _selection.Add(hit);
+            }
+            // D141 fourth amendment: where the drag begins is kept, so a drag that ends back
+            // where it started leaves no altered-by-user mark.
+            _dragStart.Clear();
+            _dragStart.AddRange(_selection.Select(p => (p, ValueOf(p), OffsetOf(p))));
+            _dragStartY = pos.Y;
             _isDragging = true;
             _dragRef = hit;
-            BeginNoteEdit(hit.Kind == AnchorKind.Aftertouch ? "Move an aftertouch point" : "Change a note's velocity", hit.Note);
-            // D141 fourth amendment: capture where the drag begins, so a drag
-            // that ends back where it started leaves no altered-by-user mark.
-            _dragStartVelocity = hit.Note is { } startNote ? EffectiveVelocityOf(startNote) : 0;
-            _dragStartAnchor = hit.Kind == AnchorKind.Aftertouch
-                && hit.Note is ZyNote startOwner
-                && hit.Index >= 0 && hit.Index < startOwner.AftertouchAnchors.Count
-                ? (startOwner.AftertouchAnchors[hit.Index].OffsetChronons,
-                   startOwner.AftertouchAnchors[hit.Index].Value)
-                : (0UL, -1);
+            BeginNotesEdit(_selection.Count > 1 ? "Move the selected velocity points"
+                : hit.Kind == AnchorKind.Aftertouch ? "Move an aftertouch point" : "Change a note's velocity",
+                _selection.Select(p => p.Note!));
             PlotCanvas.CaptureMouse();
             Redraw();
             UpdateValueDisplay();
-            e.Handled = true;
+            return true;
         }
 
-        private int _dragStartVelocity;
-        private (ulong Offset, int Value) _dragStartAnchor;
-
-        private void OnMove(object sender, MouseEventArgs e)
+        /// <summary>Opens the level slider, or the range-scale slider, of the voice of the point
+        /// pressed, or else of the drawn voice whose diamond is nearest the pointer.</summary>
+        private void OpenSliderOfVoiceAt(Point pos, AnchorRef hit, bool level)
         {
+            int channel = hit.Note is { } onDiamond ? onDiamond.Channel : NearestPlottedVoice(pos);
+            var voice = VelocityChannels.FirstOrDefault(c => c.ChannelIndex == channel);
+            if (voice == null || !VisibleChannelIndices.Contains(channel))
+                LogVelocityLane("Shift+click or Alt+click: no voice is drawn here.");
+            else if (level)
+                BeginChannelVolumeAdjust(null, voice);
+            else
+                OpenVelocityRangeScaleSlider(voice);
+        }
+
+        private void OnMove(object sender, MouseEventArgs e) => MoveTo(e.GetPosition(PlotCanvas));
+
+        /// <summary>The pointer moved to <paramref name="pos"/> on the plot.</summary>
+        internal void MoveTo(Point pos)
+        {
+            double pixelsPerQuarter = Math.Max(0.0001, PixelsPerUnit);
             if (!_isDragging || _dragRef.IsNone)
             {
-                double pixelsPerQuarter = Math.Max(0.0001, PixelsPerUnit);
-                _cursorQuarters = e.GetPosition(PlotCanvas).X / pixelsPerQuarter;
+                if (_isBoxSelecting) UpdateBoxSelection(pos);
+                _cursorQuarters = pos.X / pixelsPerQuarter;
                 UpdateValueDisplay();
                 return;
             }
 
             double h = PlotCanvas.ActualHeight > 0 ? PlotCanvas.ActualHeight : (FrameBorder?.ActualHeight ?? BaseContentHeight);
-            var pos = e.GetPosition(PlotCanvas);
+            if (_dragStart.Count > 1)
+            {
+                MoveGroup(pos.Y, h);
+                return;
+            }
+
             int targetVel = YToVel(pos.Y, h);
 
             if (_dragRef.Kind == AnchorKind.Velocity && _dragRef.Note is { } noteEvent)
@@ -2161,7 +2212,6 @@ namespace Zylafaun.Views.Controls
 
             if (_dragRef.Kind == AnchorKind.Aftertouch && _dragRef.Note is ZyNote owner)
             {
-                double pixelsPerQuarter = Math.Max(0.0001, PixelsPerUnit);
                 double cpq = (double)ChrononTime.CHRONONS_PER_QUARTER_NOTE;
                 double clickChronon = pos.X / pixelsPerQuarter * cpq;
                 double offsetD = clickChronon - owner.AbsoluteStartTime;
@@ -2173,9 +2223,21 @@ namespace Zylafaun.Views.Controls
             }
         }
 
-        private void OnLeftUp(object sender, MouseButtonEventArgs e)
+        private void OnLeftUp(object sender, MouseButtonEventArgs e) => Release();
+
+        /// <summary>The left button was let go.</summary>
+        internal void Release()
         {
-            if (_isDragging) EndDrag();
+            if (_isBoxSelecting) CompleteBoxSelection();
+            else if (_isDragging) EndDrag();
+        }
+
+        /// <summary>The mouse was taken away in the middle of a gesture: a drag ends where it
+        /// stands, and a box is dropped with the selection as it was.</summary>
+        private void OnLostCapture(object sender, MouseEventArgs e)
+        {
+            if (_isBoxSelecting) EndBoxSelection();
+            else if (_isDragging) EndDrag();
         }
 
         private void EndDrag()
@@ -2183,18 +2245,9 @@ namespace Zylafaun.Views.Controls
             // D141 fourth amendment: the mark is set only when the drag ends
             // away from where it began — "drag a note and put it back,
             // doesn't count."
-            if (_dragRef.Kind == AnchorKind.Velocity && _dragRef.Note is { } dragged
-                && EffectiveVelocityOf(dragged) != _dragStartVelocity)
-            {
-                dragged.AlteredByUser = true;
-            }
-            else if (_dragRef.Kind == AnchorKind.Aftertouch && _dragRef.Note is ZyNote owner
-                && _dragRef.Index >= 0 && _dragRef.Index < owner.AftertouchAnchors.Count
-                && (owner.AftertouchAnchors[_dragRef.Index].OffsetChronons != _dragStartAnchor.Offset
-                    || owner.AftertouchAnchors[_dragRef.Index].Value != _dragStartAnchor.Value))
-            {
-                owner.AlteredByUser = true;
-            }
+            foreach (var (point, value, offset) in _dragStart)
+                if (ValueOf(point) != value || OffsetOf(point) != offset)
+                    point.Note!.AlteredByUser = true;
 
             // After the marks, so the recorded state carries them (D378 first amendment).
             CommitNoteEdit();
@@ -2202,8 +2255,9 @@ namespace Zylafaun.Views.Controls
             bool wasIsolating = IsolatingDraggedChannel;
             _isDragging = false;
             _dragRef = AnchorRef.None;
+            _dragStart.Clear();
             PlotCanvas.ReleaseMouseCapture();
-            // The drag in S drew its channel alone; bring every channel back.
+            // The drag in S drew its channels alone; bring every drawn channel back.
             if (wasIsolating) Redraw();
             UpdateValueDisplay();
         }
@@ -2218,7 +2272,8 @@ namespace Zylafaun.Views.Controls
             var hit = HitTestAnchor(pos);
             if (hit.IsNone || hit.Note is not ZyNote note) return;
 
-            _selected = hit;
+            _selection.Clear();
+            _selection.Add(hit);
             Redraw();
 
             // Sub-segment indices within the note's own shape. For a diamond, only
@@ -2326,20 +2381,26 @@ namespace Zylafaun.Views.Controls
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Delete || !AftertouchMode) return;
-            if (_selected.Kind != AnchorKind.Aftertouch || _selected.Note is not ZyNote note) return;
-            BeginNoteEdit("Delete an aftertouch point", note);
-            note.RemoveAftertouchAnchorAt(_selected.Index);
-            note.AlteredByUser = true; // D141
+            var circles = _selection.Where(p => p.Kind == AnchorKind.Aftertouch).ToList();
+            if (circles.Count == 0) return;
+            BeginNotesEdit(circles.Count > 1 ? "Delete the selected aftertouch points" : "Delete an aftertouch point",
+                circles.Select(p => p.Note!));
+            // From the last of a note's points to the first, so the places still to come hold.
+            foreach (var p in circles.OrderByDescending(p => p.Index))
+            {
+                ((ZyNote)p.Note!).RemoveAftertouchAnchorAt(p.Index);
+                p.Note!.AlteredByUser = true; // D141
+            }
             CommitNoteEdit();
-            _selected = AnchorRef.None;
+            _selection.ExceptWith(circles);
             Redraw();
             e.Handled = true;
         }
 
         private bool TryInsertAftertouchAt(Point pos)
         {
-            // Aftertouch is edited only in A (his order 2026-10-16).
-            if (!AftertouchMode) return false;
+            // Aftertouch is edited only in A (his order 2026-10-16), and nothing on the map is.
+            if (!AftertouchMode || OverviewMode) return false;
             double pixelsPerQuarter = Math.Max(0.0001, PixelsPerUnit);
             double cpq = (double)ChrononTime.CHRONONS_PER_QUARTER_NOTE;
             double h = PlotCanvas.ActualHeight > 0 ? PlotCanvas.ActualHeight : BaseContentHeight;
@@ -2395,7 +2456,8 @@ namespace Zylafaun.Views.Controls
             if (idx < 0) { CommitNoteEdit(); return false; }
             best.AlteredByUser = true; // D141
             CommitNoteEdit();
-            _selected = new AnchorRef(AnchorKind.Aftertouch, best, idx);
+            _selection.Clear();
+            _selection.Add(new AnchorRef(AnchorKind.Aftertouch, best, idx));
             return true;
         }
 
@@ -2406,6 +2468,7 @@ namespace Zylafaun.Views.Controls
             double h = PlotCanvas.ActualHeight > 0 ? PlotCanvas.ActualHeight : BaseContentHeight;
             AnchorRef best = AnchorRef.None;
             double bestDist = double.MaxValue;
+            if (OverviewMode) return best;   // the map draws no point that could be pressed
 
             var plotted = PlottedChannelIndices();
             foreach (var channel in VoiceChannelIndices())

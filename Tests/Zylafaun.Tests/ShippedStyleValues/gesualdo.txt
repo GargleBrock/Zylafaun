@@ -1,0 +1,679 @@
+DissonanceMethodId=grammar-parser
+IntervalTableId=renaissance
+RuleWeightSettings: passing-tone=10 | neighbor-tone=20 | suspension-7-6=10 | suspension-4-3=10 | suspension-2-3=15 | suspension-9-8=15 | cambiata=60 | anticipation=85 | escape-tone=85 | unlicensed-dissonance=95 | suspension-preparation=90 | resolution-down-by-step=90 | resolution-immediacy=85 | no-parallel-fifths=100 | no-parallel-octaves=100 | prefer-contrary-motion=60 | begin-perfect=80 | end-perfect=95 | stepwise-cadence-approach=85 | mode-membership=90 | stepwise-preference=70 | leap-recovery=80 | avoid-harmonic-tritone=70 | mi-contra-fa=70 | hidden-perfects=60 | close-on-final=85 | cadence-semitone-arrival=50 | cross-relation=25 | weak-beat-struck-dissonance=90 | interval-by-value=100 | successive-leap-limit=80 | single-climax=70 | no-outlined-dissonance=80 | dissonance-density=70 | suspension-chains=40 | consonant-fourth=0 | passing-crotchet-on-weak-minim=0 | ascending-passing-minim=60
+FreeVoicesAbove=2
+FreeVoicesBelow=1
+MelodicProfile: BassFourthLeapCost=0.1 | BassFifthLeapCost=0.12 | BassOctaveLeapCost=0.3 | OctaveDescentCost=0.55 | BassOrnamentCostScale=3 | PeakUniqueShare=0.58 | PeakMedianPosition=0.28 | PeakLeftByStepShare=0.77 | HeldStepDownPreferenceTop=-800 | HeldStepDownPreferenceInner=100 | HeldStepDownPreferenceBottom=100 | CrotchetRunPreference=0 | PeakDepartureStepPreference=0 | PeakRetouchPrice=30 | ThirdSkipPrice=0 | TopVoiceCeilingStrength=100 | TopVoiceCeilingOnceShare=0.23 | HighestNoteEarlyAndLate=False | HighestNoteLeftByLeapPrice=0 | HighestNoteWithoutAStepDownPrice=0 | PhraseBeginsOnItsHighPointShare=1 | BassFloorRetouchPrice=1200 | TopCeilingRetouchPrice=100 | CrotchetPairAtBarStartBetweenMinimsRefused=False
+MelodicProfile/PeakPositionShares: 1=37.7 | 2=11.5 | 3=7.4 | 4=8.4 | 5=7.7 | 6=8.5 | 7=5.2 | 8=5.8 | 9=2.4 | 10=5.3
+MelodicProfile/HighestPhraseFirstShares: 1=43.7 | 2=7.3 | 3=8.7 | 4=6.4 | 5=3.5 | 6=9 | 7=4.7 | 8=2.2 | 9=2.7 | 10=11.8
+MelodicProfile/HighestPhraseLastShares: 1=7.1 | 2=1.4 | 3=3.1 | 4=3.3 | 5=2.1 | 6=6.5 | 7=7.1 | 8=6.4 | 9=8.4 | 10=54.7
+MelodicProfile/OtherPhrasesStepsBelowTheHighestShares: 1=45.1 | 2=25.6 | 3=14.9 | 4=9.4 | 5=3.6 | 6=1.4
+MelodicProfile/HighestNoteInMorePhrasesShares: 1=15.9 | 2=14 | 3=9.3 | 4=9.3 | 5=6.5 | 6=5.6 | 7=12.1
+RhythmProfile: BassSyncopeScale=0.6 | ClosingSlowdownRatio=1.13
+CadenceProfile: OrnamentedResolutionShare=0.12 | BassizansShare=0.63 | BassStepsUpShare=0.16 | BassFromRestShare=0.11 | EvasionRate=1 | DegreeFinalShare=0.424 | DegreeFifthShare=0.232 | DegreeFourthShare=0.158 | DegreeSecondShare=0.048 | DegreeThirdShare=0.06 | DegreeSixthShare=0.04 | DegreeSeventhShare=0.039 | SpacingQuartersMedian=32 | LastPointOnFinalRate=1 | LastSonorityMajorThirdDorian=1 | LastSonorityMajorThirdPhrygian=1 | LastSonorityMajorThirdLydian=1 | LastSonorityMajorThirdMixolydian=1 | LastSonorityMajorThirdAeolian=1 | LastSonorityMajorThirdIonian=1
+CadenceProfile/LastBassWaysDorian: FromTheFifth=0.7037037037037037 | FromTheFourth=0.037037037037037035 | ByStepFromAbove=0.07407407407407407 | FifthFalls=0.6842105263157895 | FourthRisesAFifth=0 | ThirdFromTheFifth=1 | ThirdFromTheFourth=1 | ThirdByStep=1
+CadenceProfile/LastBassWaysDorian/ThirdAfterTheFifth: FromTheSecond=0.7894736842105263 | FromTheFourth=0 | FromTheFifth=0.21052631578947367 | Itself=0
+CadenceProfile/LastBassWaysDorian/ThirdAfterTheFourth: FromTheSecond=0 | FromTheFourth=1 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysDorian/ThirdAfterAStep: FromTheSecond=0.5 | FromTheFourth=0 | FromTheFifth=0.5 | Itself=0
+CadenceProfile/LastBassWaysPhrygian: FromTheFifth=0.0625 | FromTheFourth=0.125 | ByStepFromAbove=0.3125 | FifthFalls=1 | FourthRisesAFifth=0 | ThirdFromTheFifth=1 | ThirdFromTheFourth=1 | ThirdByStep=1
+CadenceProfile/LastBassWaysPhrygian/ThirdAfterTheFifth: FromTheSecond=0 | FromTheFourth=0 | FromTheFifth=1 | Itself=0
+CadenceProfile/LastBassWaysPhrygian/ThirdAfterTheFourth: FromTheSecond=0 | FromTheFourth=1 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysPhrygian/ThirdAfterAStep: FromTheSecond=0 | FromTheFourth=1 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysLydian: FromTheFifth=0.8571428571428571 | FromTheFourth=0.07142857142857142 | ByStepFromAbove=0.07142857142857142 | FifthFalls=0.25 | FourthRisesAFifth=0 | ThirdFromTheFifth=1 | ThirdFromTheFourth=1 | ThirdByStep=1
+CadenceProfile/LastBassWaysLydian/ThirdAfterTheFifth: FromTheSecond=0.9166666666666666 | FromTheFourth=0 | FromTheFifth=0.08333333333333333 | Itself=0
+CadenceProfile/LastBassWaysLydian/ThirdAfterTheFourth: FromTheSecond=0 | FromTheFourth=1 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysLydian/ThirdAfterAStep: FromTheSecond=1 | FromTheFourth=0 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysMixolydian: FromTheFifth=0.8333333333333334 | FromTheFourth=0.08333333333333333 | ByStepFromAbove=0.08333333333333333 | FifthFalls=0.4 | FourthRisesAFifth=1 | ThirdFromTheFifth=1 | ThirdFromTheFourth=1 | ThirdByStep=1
+CadenceProfile/LastBassWaysMixolydian/ThirdAfterTheFifth: FromTheSecond=1 | FromTheFourth=0 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysMixolydian/ThirdAfterTheFourth: FromTheSecond=1 | FromTheFourth=0 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysMixolydian/ThirdAfterAStep: FromTheSecond=1 | FromTheFourth=0 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysAeolian: FromTheFifth=0.5833333333333334 | FromTheFourth=0.041666666666666664 | ByStepFromAbove=0.20833333333333334 | FifthFalls=1 | FourthRisesAFifth=0 | ThirdFromTheFifth=1 | ThirdFromTheFourth=1 | ThirdByStep=1
+CadenceProfile/LastBassWaysAeolian/ThirdAfterTheFifth: FromTheSecond=0.6428571428571429 | FromTheFourth=0 | FromTheFifth=0.35714285714285715 | Itself=0
+CadenceProfile/LastBassWaysAeolian/ThirdAfterTheFourth: FromTheSecond=0 | FromTheFourth=1 | FromTheFifth=0 | Itself=0
+CadenceProfile/LastBassWaysAeolian/ThirdAfterAStep: FromTheSecond=0 | FromTheFourth=0.6 | FromTheFifth=0.4 | Itself=0
+CadenceProfile/LastBassWaysIonian: FromTheFifth=0.8 | FromTheFourth=0 | ByStepFromAbove=0 | FifthFalls=0.875 | FourthRisesAFifth=0.5 | ThirdFromTheFifth=1 | ThirdFromTheFourth=1 | ThirdByStep=1
+CadenceProfile/LastBassWaysIonian/ThirdAfterTheFifth: FromTheSecond=0.875 | FromTheFourth=0 | FromTheFifth=0.125 | Itself=0
+CadenceProfile/LastBassWaysIonian/ThirdAfterTheFourth: FromTheSecond=0.875 | FromTheFourth=0 | FromTheFifth=0.125 | Itself=0
+CadenceProfile/LastBassWaysIonian/ThirdAfterAStep: FromTheSecond=0.875 | FromTheFourth=0 | FromTheFifth=0.125 | Itself=0
+CadenceProfile/LastCloseProcedures/Dorian: Procedure=MajorThirdFirst
+CadenceProfile/LastCloseProcedures/Dorian/ThirdVoice: Top=6 | SecondFromTop=9 | ThirdFromTop=12
+CadenceProfile/LastCloseProcedures/Phrygian: Procedure=MajorThirdFirst
+CadenceProfile/LastCloseProcedures/Phrygian/ThirdVoice: Top=6 | SecondFromTop=7 | ThirdFromTop=2
+CadenceProfile/LastCloseProcedures/Lydian: Procedure=MajorThirdFirst
+CadenceProfile/LastCloseProcedures/Lydian/ThirdVoice: Top=3 | SecondFromTop=8 | ThirdFromTop=3
+CadenceProfile/LastCloseProcedures/Mixolydian: Procedure=MajorThirdFirst
+CadenceProfile/LastCloseProcedures/Mixolydian/ThirdVoice: Top=1 | SecondFromTop=4 | ThirdFromTop=7
+CadenceProfile/LastCloseProcedures/Aeolian: Procedure=MajorThirdFirst
+CadenceProfile/LastCloseProcedures/Aeolian/ThirdVoice: Top=16 | SecondFromTop=4 | ThirdFromTop=3
+CadenceProfile/LastCloseProcedures/Ionian: Procedure=MajorThirdFirst
+CadenceProfile/LastCloseProcedures/Ionian/ThirdVoice: Top=9 | SecondFromTop=1 | ThirdFromTop=0
+CadenceProfile: LeadingNoteTritoneShare=1 | ChantLengthenedForTheSuspension=True | ChantNoteBeforeAlsoLengthenedForTheSuspension=False | SuspensionAtThePhrygianClose=True | SuspensionCadencesOnOtherDegrees=True | SuspensionCadencesBetweenTwoWrittenVoices=False | BetweenTwoWrittenVoicesShare=1 | ChantTwoNotesBeforeLengthenedForTheSuspension=False | RisingVoiceClosesInItsOwnRange=True | FullCadenceShareOnTheFinal=0.2 | FullCadenceShareOnTheFifth=0.55 | FullCadenceShareOnOtherDegrees=0.5 | SuspensionAtAFullStopShare=0.25 | LowestVoiceStepsDownUnderTheSuspensionShare=0.35 | CadenceFormulaShare=0 | CadenceFormulaThirdRaisedShare=0.25 | ClosingRepetitionShare=0.02 | QuaversAtTheResolutionShare=0.2 | InnerVoiceStepsDownUnderTheSuspensionShare=0.9 | SupplementumShare=0.16 | EvadedByTheRisingVoiceWeight=1743 | EvadedByTheLowerVoiceRestingWeight=3301 | EvadedByTheLowerVoiceSteppingUpWeight=894 | EvadedByStrikingAgainWeight=1230 | InnerVoiceClosesOnTheGoalWeight=21.8 | InnerVoiceClosesOnTheFifthWeight=17.7 | InnerVoiceClosesOnTheThirdWeight=14 | TritonePartnerClosesOnTheThirdShare=0.805 | HigherInnerVoiceStepsDownShare=1 | InnerStepComesDownFromTheFourthShare=0.5 | ThirdBesideTheInnerStepShare=0.8 | TopVoiceClosesOnItsHighestNoteShare=0.05 | TopVoiceRisesToTheLowerOctaveShare=0.09 | TopVoiceClosesOnTheLowerGoalWeight=10 | TopVoiceClosesOnTheThirdWeight=38.3 | TopVoiceClosesOnTheFifthWeight=31.7
+SonorityProfile: TriadTimeShare=0.582 | RootPositionShare=0.772 | RootDoubledShare=0.728 | RootMotionFifthClassShare=0.488 | DissonanceResolvesToTriadShare=0.831 | DissonantVerticalCapQuarters=2 | OffGridCeilingScale=2.5 | StrongMinimCeilingScale=1 | WeakMinimCeilingScale=1 | OutlierTensionScale=2 | DissonantHoldCapQuarters=1 | HeldSuspensionPreference=30 | AgentOctaveAtResolutionPrice=300 | AgentMovesAtResolutionPrice=30 | AgentLeapAtResolutionPrice=30 | CantusCrossingPriceTop=0 | CantusCrossingPriceInner=100 | CantusCrossingPriceBottom=100 | CantusUnisonPriceTop=0 | CantusUnisonPriceInner=300 | CantusUnisonPriceBottom=0 | LastSonorityOtherTonesRefused=True | LastSonorityOtherTonePrice=1000 | LastSonorityUnplannedMajorThirdPrice=0 | ThirdInLowestVoicePrice=800 | TwoFormDegreePricePerBit=25 | TwoFormFlatShareDorian=0.379 | TwoFormFlatShareMixolydian=0.193 | TwoFormFlatShareLydian=0.745 | TwoFormFlatSharePhrygian=0.09 | LastSonorityUnplannedMajorThirdRefused=False | DiminishedTriadsAdmitted=True | TritoneLeftTogetherOntoAFourth=True | DiminishedTriadsOffTheStrongMinim=False | DiminishedTriadsAMinimAtMost=True | DiminishedRootRisesPreference=200 | DiminishedOverDescendingLowestPreference=1500 | DiminishedOverStandingLowestPrice=400 | ParallelFifthsAndOctavesOnlyAsTheLastChoice=True | ParallelFifthsAndOctavesRefusedUnderNoteByNote=True | LowestTwoVoicesMayMoveInOctavesFromVoices=7 | OtherFormStraightAfterRefused=False | DiminishedFifthSilentUnderItsRootRefused=True | OpeningChordOnItsRoot=True | OpeningConsonantMinimsForCrotchets=8 | OpeningSixthRefusedShare=0.81 | OpeningPassingDissonanceRefusedShare=0.91 | OpeningLowestVoiceOtherDegreePrice=8000 | OpeningLowestVoiceFifthPriceShare=0.3 | OpeningLowestVoiceFourthPriceShare=1 | HeldDissonanceAgainstOneNoteNameRefused=True | HeldDissonanceOthersOnOnePitchRefusedShare=0.95 | HeldDissonanceStraightBackRefused=True | HeldDissonanceDoubledRefused=True | RestruckDissonanceResolutionSoundingRefused=True | RestruckDissonanceUnderAMinimRefused=True | EveryVoiceOnOneNoteNameRefused=True | ReturnToAPitchAnotherVoiceHoldsRefused=True | FourPitchesStepByStepNotStruckInParallelRefused=True | RootPositionTriadsByStepAsHeardRefused=False | EveryVoiceMovingAtOnceOnBeatTwoOrFourRefused=True | FourNoteNamesStepByStepStruckByThreeVoicesRefused=True
+TextureProfile: StrictBlockTimeShare=0.255 | TolerantBlockTimeShare=0.466 | BlockMedianQuarters=11 | FullEnsembleTimeShare=0.808 | SubsetRotationShare=0.838 | OpeningFirstTriadQuarters=16 | ChordalBlocksPlanned=False | BlockTriadPrice=300 | BlockTwoMinimShare=0.4 | ChordalBlocksPlacedByTheSoundingMelody=False | WrittenVoicesHoldThroughChantNotes=False | ChantSoundsUnderNoteByNote=False | OuterVoicesFoundTogetherUnderNoteByNote=False | WrittenVoicesLengthenedByUnderNoteByNote=1 | RestIntoTheNextPhraseGivenNotes=3
+ImitationProfile: ImitativeEntryShare=0.59 | RhythmPreservationShare=0.673 | OpensImitativelyShare=0.65 | PairedOpeningShare=0.03
+ImitationProfile/EntryLagWeights: 1=900 | 2=120 | 3=40 | 4=40 | 5=20 | 6=20
+ImitationProfile: EntryOctaveWeight=218 | EntryFourthWeight=212 | EntryFifthWeight=333
+ImitationProfile/HeadRhythmWeights: SemibreveThreeMinims=50 | FourMinims=5 | SemibreveTwoMinimsSemibreve=70 | TwoSemibrevesTwoMinims=0 | FourSemibreves=8 | TwoMinimsSemibreveMinim=55 | ThreeSemibrevesMinim=22 | TwoMinimsTwoSemibreves=7 | DottedMinimCrotchetTwoMinims=1 | DottedMinimThreeCrotchets=0 | MinimDottedMinimCrotchetMinim=3 | ThreeMinimsSemibreve=31 | MinimSemibreveTwoMinims=8 | MinimTwoCrotchetsMinim=80 | TwoMinimsTwoCrotchets=23 | ThreeMinimsDottedMinim=1 | SemibreveMinimSemibreveMinim=0 | SemibreveTwoMinimsDottedMinim=0 | SemibreveMinimDottedMinimCrotchet=0 | SemibreveMinimTwoSemibreves=0 | DottedSemibreveThreeMinims=0
+ImitationProfile/HeadRhythmWeightsFromBarMiddle: SemibreveThreeMinims=0 | FourMinims=114 | SemibreveTwoMinimsSemibreve=14 | TwoSemibrevesTwoMinims=0 | FourSemibreves=0 | TwoMinimsSemibreveMinim=5 | ThreeSemibrevesMinim=0 | TwoMinimsTwoSemibreves=4 | DottedMinimCrotchetTwoMinims=14 | DottedMinimThreeCrotchets=3 | MinimDottedMinimCrotchetMinim=90 | ThreeMinimsSemibreve=158 | MinimSemibreveTwoMinims=8 | MinimTwoCrotchetsMinim=8 | TwoMinimsTwoCrotchets=6 | ThreeMinimsDottedMinim=17 | SemibreveMinimSemibreveMinim=18 | SemibreveTwoMinimsDottedMinim=0 | SemibreveMinimDottedMinimCrotchet=1 | SemibreveMinimTwoSemibreves=0 | DottedSemibreveThreeMinims=0
+ImitationProfile/VoicesStatingWeights/ThreeVoices: 1=10 | 2=8
+ImitationProfile/VoicesStatingWeights/FourVoices: 1=1000 | 2=350 | 3=150
+ImitationProfile/VoicesStatingWeights/FiveVoices: 1=443 | 2=192 | 3=98 | 4=74
+ImitationProfile/VoicesStatingWeights/SixVoices: 1=34 | 2=11 | 3=5 | 4=0 | 5=0
+ImitationProfile/RestBeforeEntryWeights/ThreeVoices: 1=37 | 2=2 | 3=4 | 4=3 | 5=3 | 6=0 | 7=1 | 8=0 | 9=0 | 10=0 | 11=0 | 12=0 | 13=0 | 14=0 | 15=0 | 16=0 | 17=0 | 18=0 | 19=0 | 20=0 | 21=0 | 22=0 | 23=0 | 24=0
+ImitationProfile/RestBeforeEntryWeights/FourVoices: 1=2700 | 2=1566 | 3=952 | 4=768 | 5=6140 | 6=3960 | 7=3930 | 8=2720 | 9=1590 | 10=940 | 11=1190 | 12=1260 | 13=710 | 14=980 | 15=340 | 16=510 | 17=300 | 18=330 | 19=270 | 20=430 | 21=0 | 22=180 | 23=0 | 24=280
+ImitationProfile/RestBeforeEntryWeights/FiveVoices: 1=778 | 2=453 | 3=268 | 4=218 | 5=1730 | 6=1130 | 7=1070 | 8=760 | 9=450 | 10=270 | 11=350 | 12=350 | 13=210 | 14=280 | 15=100 | 16=150 | 17=80 | 18=100 | 19=80 | 20=120 | 21=0 | 22=50 | 23=0 | 24=80
+ImitationProfile/RestBeforeEntryWeights/SixVoices: 1=48 | 2=9 | 3=17 | 4=5 | 5=16 | 6=3 | 7=3 | 8=7 | 9=3 | 10=2 | 11=3 | 12=2 | 13=1 | 14=1 | 15=1 | 16=0 | 17=0 | 18=0 | 19=0 | 20=1 | 21=2 | 22=0 | 23=0 | 24=0
+ImitationProfile: SoggettoNotesKeptClear=True | StatementsMovedToAnotherPitch=True | StatementsAtOtherIntervalsShare=0.54 | StatementsRunPastTheCadence=True | RoomForASecondStatement=True | SoggettoCarriedOnShare=0.4 | PointEntersAtBarMiddleShare=0.51 | StatementsAfterARestShare=1
+ImitationProfile/EntryHalfLagWeights: 1=900 | 2=20 | 3=20 | 4=10 | 5=10 | 6=10
+ImitationProfile: EntryDistanceDrawnForEachAnswer=True | SoggettoDesignsTried=40 | EntryOtherIntervalWeight=878 | AnswerFirstNoteChangedShare=0.08
+VoiceRangeProfile: LowestNote=38 | HighestNote=81 | TenorMedianLowestNote=52 | TenorLowestNoteOctaveFrom=48
+VoiceRangeProfile/RangesByMode/Dorian/HighestVoice: LowestNote=17 | HighestNote=32 | LowestNoteAt10th=7 | HighestNoteAt90th=36
+VoiceRangeProfile/RangesByMode/Dorian/InnerVoiceAboveTheTenor: LowestNote=9 | HighestNote=26 | LowestNoteAt10th=0 | HighestNoteAt90th=31
+VoiceRangeProfile/RangesByMode/Dorian/Tenor: LowestNote=5 | HighestNote=22 | LowestNoteAt10th=-3 | HighestNoteAt90th=26
+VoiceRangeProfile/RangesByMode/Dorian/InnerVoiceBelowTheTenor: LowestNote=-7 | HighestNote=7 | LowestNoteAt10th=-9 | HighestNoteAt90th=7
+VoiceRangeProfile/RangesByMode/Dorian/LowestVoice: LowestNote=-4 | HighestNote=15 | LowestNoteAt10th=-10 | HighestNoteAt90th=19
+VoiceRangeProfile/RangesByMode/Dorian: TenorLowestNoteAt90th=10
+VoiceRangeProfile/RangesByMode/Mixolydian/HighestVoice: LowestNote=13 | HighestNote=24 | LowestNoteAt10th=7 | HighestNoteAt90th=33
+VoiceRangeProfile/RangesByMode/Mixolydian/InnerVoiceAboveTheTenor: LowestNote=5 | HighestNote=21 | LowestNoteAt10th=0 | HighestNoteAt90th=29
+VoiceRangeProfile/RangesByMode/Mixolydian/Tenor: LowestNote=0 | HighestNote=14 | LowestNoteAt10th=-3 | HighestNoteAt90th=22
+VoiceRangeProfile/RangesByMode/Mixolydian/InnerVoiceBelowTheTenor: LowestNote=-4 | HighestNote=9 | LowestNoteAt10th=-7 | HighestNoteAt90th=14
+VoiceRangeProfile/RangesByMode/Mixolydian/LowestVoice: LowestNote=-8 | HighestNote=7 | LowestNoteAt10th=-12 | HighestNoteAt90th=15
+VoiceRangeProfile/RangesByMode/Mixolydian: TenorLowestNoteAt90th=7
+VoiceRangeProfile/RangesByMode/Aeolian/HighestVoice: LowestNote=17 | HighestNote=31 | LowestNoteAt10th=6 | HighestNoteAt90th=36
+VoiceRangeProfile/RangesByMode/Aeolian/InnerVoiceAboveTheTenor: LowestNote=10 | HighestNote=26 | LowestNoteAt10th=0 | HighestNoteAt90th=31
+VoiceRangeProfile/RangesByMode/Aeolian/Tenor: LowestNote=5 | HighestNote=21 | LowestNoteAt10th=-5 | HighestNoteAt90th=24
+VoiceRangeProfile/RangesByMode/Aeolian/InnerVoiceBelowTheTenor: LowestNote=3 | HighestNote=16 | LowestNoteAt10th=-5 | HighestNoteAt90th=19
+VoiceRangeProfile/RangesByMode/Aeolian/LowestVoice: LowestNote=-4 | HighestNote=15 | LowestNoteAt10th=-12 | HighestNoteAt90th=17
+VoiceRangeProfile/RangesByMode/Aeolian: TenorLowestNoteAt90th=7
+VoiceRangeProfile/RangesByMode/Lydian/HighestVoice: LowestNote=14 | HighestNote=28 | LowestNoteAt10th=11 | HighestNoteAt90th=33
+VoiceRangeProfile/RangesByMode/Lydian/InnerVoiceAboveTheTenor: LowestNote=7 | HighestNote=21 | LowestNoteAt10th=0 | HighestNoteAt90th=28
+VoiceRangeProfile/RangesByMode/Lydian/Tenor: LowestNote=0 | HighestNote=16 | LowestNoteAt10th=-1 | HighestNoteAt90th=23
+VoiceRangeProfile/RangesByMode/Lydian/InnerVoiceBelowTheTenor: LowestNote=-6 | HighestNote=9 | LowestNoteAt10th=-7 | HighestNoteAt90th=16
+VoiceRangeProfile/RangesByMode/Lydian/LowestVoice: LowestNote=-7 | HighestNote=9 | LowestNoteAt10th=-8 | HighestNoteAt90th=16
+VoiceRangeProfile/RangesByMode/Lydian: TenorLowestNoteAt90th=7
+VoiceRangeProfile/RangesByMode/Phrygian/HighestVoice: LowestNote=19 | HighestNote=36 | LowestNoteAt10th=12 | HighestNoteAt90th=36
+VoiceRangeProfile/RangesByMode/Phrygian/InnerVoiceAboveTheTenor: LowestNote=10 | HighestNote=25 | LowestNoteAt10th=3 | HighestNoteAt90th=32
+VoiceRangeProfile/RangesByMode/Phrygian/Tenor: LowestNote=8 | HighestNote=24 | LowestNoteAt10th=0 | HighestNoteAt90th=26
+VoiceRangeProfile/RangesByMode/Phrygian/InnerVoiceBelowTheTenor: LowestNote=5 | HighestNote=20 | LowestNoteAt10th=-9 | HighestNoteAt90th=20
+VoiceRangeProfile/RangesByMode/Phrygian/LowestVoice: LowestNote=0 | HighestNote=17 | LowestNoteAt10th=-9 | HighestNoteAt90th=19
+VoiceRangeProfile/RangesByMode/Phrygian: TenorLowestNoteAt90th=10
+VoiceRangeProfile/RangesByMode/Ionian/HighestVoice: LowestNote=16 | HighestNote=31 | LowestNoteAt10th=14 | HighestNoteAt90th=33
+VoiceRangeProfile/RangesByMode/Ionian/InnerVoiceAboveTheTenor: LowestNote=11 | HighestNote=26 | LowestNoteAt10th=5 | HighestNoteAt90th=31
+VoiceRangeProfile/RangesByMode/Ionian/Tenor: LowestNote=5 | HighestNote=21 | LowestNoteAt10th=4 | HighestNoteAt90th=21
+VoiceRangeProfile/RangesByMode/Ionian/InnerVoiceBelowTheTenor: LowestNote=0 | HighestNote=14 | LowestNoteAt10th=0 | HighestNoteAt90th=14
+VoiceRangeProfile/RangesByMode/Ionian/LowestVoice: LowestNote=-3 | HighestNote=12 | LowestNoteAt10th=-5 | HighestNoteAt90th=14
+VoiceRangeProfile/RangesByMode/Ionian: TenorLowestNoteAt90th=7
+VoiceRangeProfile/LowestNoteAgainstTheTenors/HighestVoice: 1=9 | 2=10 | 3=11 | 4=12 | 5=12 | 6=12 | 7=13 | 8=14 | 9=14
+VoiceRangeProfile/LowestNoteAgainstTheTenors/InnerVoiceAboveTheTenor: 1=2 | 2=2 | 3=3 | 4=4 | 5=5 | 6=6 | 7=7 | 8=7 | 9=9
+VoiceRangeProfile/LowestNoteAgainstTheTenors/InnerVoiceBelowTheTenor: 1=-8 | 2=-7 | 3=-7 | 4=-7 | 5=-6 | 6=-5 | 7=-4 | 8=-2 | 9=-2
+VoiceRangeProfile/LowestNoteAgainstTheTenors/LowestVoice: 1=-10 | 2=-9 | 3=-9 | 4=-8 | 5=-8 | 6=-7 | 7=-7 | 8=-7 | 9=-6
+VoiceRangeProfile/Spans/HighestVoice: 1=12 | 2=14 | 3=14 | 4=14 | 5=15 | 6=15 | 7=16 | 8=17 | 9=17
+VoiceRangeProfile/Spans/InnerVoiceAboveTheTenor: 1=14 | 2=15 | 3=15 | 4=16 | 5=16 | 6=16 | 7=17 | 8=17 | 9=17
+VoiceRangeProfile/Spans/Tenor: 1=14 | 2=15 | 3=16 | 4=16 | 5=16 | 6=17 | 7=17 | 8=17 | 9=17
+VoiceRangeProfile/Spans/InnerVoiceBelowTheTenor: 1=10 | 2=12 | 3=12 | 4=13 | 5=14 | 6=14 | 7=15 | 8=16 | 9=17
+VoiceRangeProfile/Spans/LowestVoice: 1=14 | 2=15 | 3=16 | 4=17 | 5=17 | 6=17 | 7=17 | 8=19 | 9=19
+VoiceRangeProfile/MiddleAgainstTheTenorsHalfSemitones/HighestVoice: 1=20 | 2=21 | 3=22 | 4=22 | 5=23 | 6=24 | 7=24 | 8=25 | 9=25
+VoiceRangeProfile/MiddleAgainstTheTenorsHalfSemitones/InnerVoiceAboveTheTenor: 1=4 | 2=6 | 3=7 | 4=8 | 5=9 | 6=12 | 7=13 | 8=14 | 9=16
+VoiceRangeProfile/MiddleAgainstTheTenorsHalfSemitones/LowestVoice: 1=-17 | 2=-17 | 3=-16 | 4=-16 | 5=-15 | 6=-14 | 7=-14 | 8=-14 | 9=-13
+FormProfile: ElisionRate=0.72 | RepeatRecentWindow=2 | HandedChainsPer100Semibreves=2.02 | FirstPointRunRateScale=0.81 | LastPointRunRateScale=0.77
+FormProfile/PointLengthWeights/1: Semibreves=1 | Weight=140
+FormProfile/PointLengthWeights/2: Semibreves=2 | Weight=152
+FormProfile/PointLengthWeights/3: Semibreves=3 | Weight=216
+FormProfile/PointLengthWeights/4: Semibreves=4 | Weight=308
+FormProfile/PointLengthWeights/5: Semibreves=5 | Weight=263
+FormProfile/PointLengthWeights/6: Semibreves=6 | Weight=323
+FormProfile/PointLengthWeights/7: Semibreves=7 | Weight=256
+FormProfile/PointLengthWeights/8: Semibreves=8 | Weight=210
+FormProfile/PointLengthWeights/9: Semibreves=9 | Weight=140
+FormProfile/PointLengthWeights/10: Semibreves=10 | Weight=131
+FormProfile/PointLengthWeights/11: Semibreves=11 | Weight=93
+FormProfile/PointLengthWeights/12: Semibreves=12 | Weight=107
+FormProfile/PointLengthWeights/13: Semibreves=13 | Weight=80
+FormProfile/PointLengthWeights/14: Semibreves=14 | Weight=74
+FormProfile/PointLengthWeights/15: Semibreves=15 | Weight=61
+FormProfile/PointLengthWeights/16: Semibreves=16 | Weight=55
+FormProfile/PointLengthWeights/17: Semibreves=17 | Weight=41
+FormProfile/PointLengthWeights/18: Semibreves=18 | Weight=52
+FormProfile/PointLengthWeights/19: Semibreves=19 | Weight=31
+FormProfile/PointLengthWeights/20: Semibreves=20 | Weight=31
+FormProfile/PointLengthWeights/21: Semibreves=21 | Weight=19
+FormProfile/PointLengthWeights/22: Semibreves=22 | Weight=30
+FormProfile/PointLengthWeights/23: Semibreves=23 | Weight=32
+FormProfile/PointLengthWeights/24: Semibreves=24 | Weight=23
+FormProfile/PointLengthWeights/25: Semibreves=25 | Weight=13
+FormProfile/PointLengthWeights/26: Semibreves=26 | Weight=20
+FormProfile/PointLengthWeights/27: Semibreves=27 | Weight=8
+FormProfile/PointLengthWeights/28: Semibreves=28 | Weight=19
+FormProfile/PointLengthWeights/29: Semibreves=29 | Weight=6
+FormProfile/PointLengthWeights/30: Semibreves=30 | Weight=10
+FormProfile/PointLengthWeights/31: Semibreves=34 | Weight=57
+FormProfile/PointLengthWeights/32: Semibreves=47 | Weight=17
+FormProfile/PointLengthWeights/33: Semibreves=62 | Weight=6
+FormProfile/RepeatRateByTercile: 1=0.02 | 2=0.109 | 3=0.225
+FormProfile/ChainSegmentWeights/1: Segments=2 | Weight=1979
+FormProfile/ChainSegmentWeights/2: Segments=3 | Weight=319
+FormProfile/ChainSegmentWeights/3: Segments=4 | Weight=72
+FormProfile/ChainSegmentWeights/4: Segments=5 | Weight=29
+FormProfile/ChainSegmentWeights/5: Segments=6 | Weight=21
+RunProfile: RunsPer100Notes=3.13
+RunProfile/LengthShares: 1=0.364 | 2=0.3895 | 3=0.07150000000000001 | 4=0.096 | 5=0.018499999999999996 | 6=0.044000000000000025 | 7=0.007500000000000007 | 8=0.008499999999999997
+RunProfile: AllStepShare=0.818 | OneLeapShare=0.1718963235294118 | IntraRunStepShare=0.9395 | DescentShare=0.3364999999999999 | AscentShare=0.3294999999999999 | BowlShare=0.13500000000000006 | ArchShare=0.11200000000000002 | DoubleBendShare=0.06800000000000002 | WindingShare=0.014000000000000005
+RunProfile/LongestSweepShares: 1=0.004500000000000011 | 2=0.12750000000000009 | 3=0.4479999999999999 | 4=0.2905 | 5=0.06450000000000002 | 6=0.04649999999999999 | 7=0.010999999999999994 | 8=0.0075000000000000015
+RunProfile: ArrivalByStepShare=0.9435 | ArrivalDurationRatioMedian=3 | OpeningThirdShare=0.42750000000000005 | MiddleThirdShare=0.42549999999999993 | ClosingThirdShare=0.1475 | BottomVoiceRunRateScale=0.7449999999999999 | PassedRunShare=0.1365 | SeamlessSeamShare=0.3695000000000001 | OneSlotDelayShare=0.6754999999999999 | TwoSlotDelayShare=0.28250000000000003 | SeamWithinStepShare=0.14850000000000002 | HandoffInitiationScale=4 | IntentInitiationScale=12 | ContinuationBeyondTableShare=0.25 | TurnPerIntervalShare=0.13200000000000003 | DisciplineCostScale=0.15 | WorkCoverageShare=0.163
+RefusedDevices=anticipation, cambiata
+ByLengthPitchTogether/AllModes: ShortestMelodyNoteReadAsCrotchet=True | RepeatedMelodyNotesJoined=True | StrictCadenceTest=False | SectionLengthAimedAtMeasures=6 | ShortestSectionMeasures=5 | LongestSectionMeasures=9 | VoicesRestUntilTheirEntry=False | EntryRestsOfWholeBars=True | OpeningVoicesSilentUntilTheyEnter=True | CloseSingThroughShare=1 | CloseOpensAtBarMiddle=True | SuspensionFiguresPlanned=False | SeamRestRate=0.6 | SeamRestExtensionGivenNotes=8 | SeamRestEndsAtBarMiddleShare=0
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/1: Crotchets=1 | Weight=9
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/2: Crotchets=2 | Weight=43
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/3: Crotchets=3 | Weight=52
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/4: Crotchets=4 | Weight=166
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/5: Crotchets=6 | Weight=31
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/6: Crotchets=8 | Weight=142
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/2/1: Crotchets=1 | Weight=100
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/3/1: Crotchets=1 | Weight=11
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/3/2: Crotchets=2 | Weight=52
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/3/3: Crotchets=3 | Weight=84
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/3/4: Crotchets=4 | Weight=120
+ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/4/1: Crotchets=1 | Weight=100
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/1: 1=2.96
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/1: 1=4
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/1: 1=2.23
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/1: 1=2.36
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/1: 1=4.15
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/1: 1=4.06
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/1: 1=4.05
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/1: 1=3.25
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/1: 1=3.12
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/1: 1=3.16
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/1: 1=5.12
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/1: 1=4.15
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/1: 2=0.85
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/1: 2=0.79
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/1: 2=1.7
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/1: 2=1.09
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/1: 2=0.48
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/1: 2=0.77
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/1: 2=0.44
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/1: 2=1.16
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/1: 2=0.83
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/1: 2=0.71
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/1: 2=0.45
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/1: 2=0.64
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/1: 3=2.646
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/1: 3=2.574
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/1: 3=1.368
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/1: 3=1.89
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/1: 3=3.456
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/1: 3=2.754
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/1: 3=3.744
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/1: 3=1.818
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/1: 3=2.682
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/1: 3=2.358
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/1: 3=3.906
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/1: 3=3.24
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/1: 4=0.6
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/1: 4=0.5
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/1: 4=0.48
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/1: 4=0.62
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/1: 4=0.83
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/1: 4=0.63
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/1: 4=0.78
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/1: 4=0.46
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/1: 4=0.55
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/1: 4=0.56
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/1: 4=0.65
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/1: 4=0.6
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/1: 5=0.304
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/1: 5=0.248
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/1: 5=0.16
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/1: 5=0.296
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/1: 5=0.608
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/1: 5=0.328
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/1: 5=0.648
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/1: 5=0.272
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/1: 5=0.336
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/1: 5=0.336
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/1: 5=0.408
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/1: 5=0.36
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/1: 6=0.304
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/1: 6=0.248
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/1: 6=0.16
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/1: 6=0.296
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/1: 6=0.608
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/1: 6=0.328
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/1: 6=0.648
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/1: 6=0.272
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/1: 6=0.336
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/1: 6=0.336
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/1: 6=0.408
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/1: 6=0.36
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/2: 1=0.55
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/2: 1=0.65
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/2: 1=0.38
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/2: 1=0.39
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/2: 1=0.74
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/2: 1=0.67
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/2: 1=0.58
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/2: 1=0.69
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/2: 1=0.65
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/2: 1=0.59
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/2: 1=0.88
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/2: 1=0.63
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/2: 2=1.55
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/2: 2=1.37
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/2: 2=1.79
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/2: 2=1.69
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/2: 2=1.15
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/2: 2=1.38
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/2: 2=1
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/2: 2=1.4
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/2: 2=1.18
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/2: 2=1.2
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/2: 2=1.15
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/2: 2=1.33
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/2: 3=1.26
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/2: 3=1.476
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/2: 3=0.972
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/2: 3=1.206
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/2: 3=1.512
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/2: 3=1.296
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/2: 3=1.62
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/2: 3=1.224
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/2: 3=1.53
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/2: 3=1.728
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/2: 3=1.638
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/2: 3=1.242
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/2: 4=0.684
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/2: 4=0.72
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/2: 4=0.78
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/2: 4=0.816
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/2: 4=0.888
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/2: 4=0.768
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/2: 4=1.02
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/2: 4=0.768
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/2: 4=0.828
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/2: 4=0.756
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/2: 4=0.6
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/2: 4=0.768
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/2: 5=0.43
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/2: 5=0.33
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/2: 5=0.56
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/2: 5=0.56
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/2: 5=0.72
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/2: 5=0.49
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/2: 5=0.93
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/2: 5=0.53
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/2: 5=0.34
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/2: 5=0.32
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/2: 5=0.18
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/2: 5=0.55
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/2: 6=0.43
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/2: 6=0.33
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/2: 6=0.56
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/2: 6=0.56
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/2: 6=0.72
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/2: 6=0.49
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/2: 6=0.93
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/2: 6=0.53
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/2: 6=0.34
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/2: 6=0.32
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/2: 6=0.18
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/2: 6=0.55
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/3: 1=0.5
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/3: 1=1.14
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/3: 1=0.35
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/3: 1=0.41
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/3: 1=0.68
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/3: 1=0.81
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/3: 1=0.81
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/3: 1=0.98
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/3: 1=0.82
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/3: 1=0.62
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/3: 1=1.14
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/3: 1=0.81
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/3: 2=0.85
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/3: 2=0.84
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/3: 2=1.35
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/3: 2=0.89
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/3: 2=0.74
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/3: 2=0.77
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/3: 2=0.63
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/3: 2=1.02
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/3: 2=0.86
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/3: 2=0.89
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/3: 2=0.72
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/3: 2=0.74
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/3: 3=1.728
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/3: 3=1.494
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/3: 3=1.026
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/3: 3=1.548
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/3: 3=1.476
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/3: 3=1.422
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/3: 3=1.62
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/3: 3=1.386
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/3: 3=1.62
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/3: 3=1.476
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/3: 3=1.548
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/3: 3=1.782
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/3: 4=1.2765
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/3: 4=0.9315
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/3: 4=1.104
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/3: 4=1.2535
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/3: 4=1.3225
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/3: 4=1.2535
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/3: 4=1.3685
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/3: 4=0.8625
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/3: 4=1.104
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/3: 4=0.9775
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/3: 4=1.0925
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/3: 4=1.035
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/3: 5=2.98
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/3: 5=1.81
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/3: 5=1.65
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/3: 5=2.44
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/3: 5=3.77
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/3: 5=2.77
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/3: 5=3.63
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/3: 5=1.56
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/3: 5=2.58
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/3: 5=1.67
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/3: 5=2.08
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/3: 5=3.43
+ByLengthPitchTogether/Dorian/NoteLengthFactorsByVoice/3: 6=2.98
+ByLengthPitchTogether/Hypodorian/NoteLengthFactorsByVoice/3: 6=1.81
+ByLengthPitchTogether/Phrygian/NoteLengthFactorsByVoice/3: 6=1.65
+ByLengthPitchTogether/Hypophrygian/NoteLengthFactorsByVoice/3: 6=2.44
+ByLengthPitchTogether/Lydian/NoteLengthFactorsByVoice/3: 6=3.77
+ByLengthPitchTogether/Hypolydian/NoteLengthFactorsByVoice/3: 6=2.77
+ByLengthPitchTogether/Mixolydian/NoteLengthFactorsByVoice/3: 6=3.63
+ByLengthPitchTogether/Hypomixolydian/NoteLengthFactorsByVoice/3: 6=1.56
+ByLengthPitchTogether/Aeolian/NoteLengthFactorsByVoice/3: 6=2.58
+ByLengthPitchTogether/Hypoaeolian/NoteLengthFactorsByVoice/3: 6=1.67
+ByLengthPitchTogether/Ionian/NoteLengthFactorsByVoice/3: 6=2.08
+ByLengthPitchTogether/Hypoionian/NoteLengthFactorsByVoice/3: 6=3.43
+ByLengthPitchTogether/AllModes: NoteLengthScale=100 | LengthWithPassingNoteAheadPreference=80 | LengthWithNoPassingNoteAheadPrice=100 | LengthOverBarLineFactorLowest=8 | LengthOverBarLineFactorUpper=20 | LengthEndingWhereAllVoicesStrikeFactor=0.3 | SoggettoRhythmStatementDiscount=0
+ByLengthPitchTogether/AllModes/MovePrices: Same=-130 | Step=-200 | Third=-55 | Leap=60
+ByLengthPitchTogether/Dorian/MovePrices: TurnBack=0
+ByLengthPitchTogether/Hypodorian/MovePrices: TurnBack=1
+ByLengthPitchTogether/Phrygian/MovePrices: TurnBack=0
+ByLengthPitchTogether/Hypophrygian/MovePrices: TurnBack=-3
+ByLengthPitchTogether/Lydian/MovePrices: TurnBack=-2
+ByLengthPitchTogether/Hypolydian/MovePrices: TurnBack=4
+ByLengthPitchTogether/Mixolydian/MovePrices: TurnBack=-12
+ByLengthPitchTogether/Hypomixolydian/MovePrices: TurnBack=0
+ByLengthPitchTogether/Aeolian/MovePrices: TurnBack=-3
+ByLengthPitchTogether/Hypoaeolian/MovePrices: TurnBack=0
+ByLengthPitchTogether/Ionian/MovePrices: TurnBack=0
+ByLengthPitchTogether/Hypoionian/MovePrices: TurnBack=4
+ByLengthPitchTogether/Dorian/MovePricesByVoice/1: 1=-201
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/1: 1=-160
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/1: 1=-170
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/1: 1=-191
+ByLengthPitchTogether/Lydian/MovePricesByVoice/1: 1=-170
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/1: 1=-169
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/1: 1=-172
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/1: 1=-201
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/1: 1=-183
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/1: 1=-166
+ByLengthPitchTogether/Ionian/MovePricesByVoice/1: 1=-173
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/1: 1=-178
+ByLengthPitchTogether/AllModes/MovePricesByVoice/1: 2=0
+ByLengthPitchTogether/Dorian/MovePricesByVoice/1: 3=-201
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/1: 3=-156
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/1: 3=-170
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/1: 3=-193
+ByLengthPitchTogether/Lydian/MovePricesByVoice/1: 3=-181
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/1: 3=-180
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/1: 3=-176
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/1: 3=-204
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/1: 3=-180
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/1: 3=-166
+ByLengthPitchTogether/Ionian/MovePricesByVoice/1: 3=-189
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/1: 3=-183
+ByLengthPitchTogether/Dorian/MovePricesByVoice/1: 4=-286
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/1: 4=-265
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/1: 4=-271
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/1: 4=-289
+ByLengthPitchTogether/Lydian/MovePricesByVoice/1: 4=-277
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/1: 4=-273
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/1: 4=-265
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/1: 4=-273
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/1: 4=-237
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/1: 4=-243
+ByLengthPitchTogether/Ionian/MovePricesByVoice/1: 4=-248
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/1: 4=-263
+ByLengthPitchTogether/Dorian/MovePricesByVoice/2: 1=-852
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/2: 1=-843
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/2: 1=-703
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/2: 1=-726
+ByLengthPitchTogether/Lydian/MovePricesByVoice/2: 1=-766
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/2: 1=-861
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/2: 1=-885
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/2: 1=-872
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/2: 1=-776
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/2: 1=-760
+ByLengthPitchTogether/Ionian/MovePricesByVoice/2: 1=-565
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/2: 1=-820
+ByLengthPitchTogether/AllModes/MovePricesByVoice/2: 2=0
+ByLengthPitchTogether/Dorian/MovePricesByVoice/2: 3=17
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/2: 3=62
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/2: 3=76
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/2: 3=49
+ByLengthPitchTogether/Lydian/MovePricesByVoice/2: 3=21
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/2: 3=10
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/2: 3=27
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/2: 3=7
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/2: 3=140
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/2: 3=154
+ByLengthPitchTogether/Ionian/MovePricesByVoice/2: 3=227
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/2: 3=61
+ByLengthPitchTogether/Dorian/MovePricesByVoice/2: 4=336
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/2: 4=324
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/2: 4=448
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/2: 4=322
+ByLengthPitchTogether/Lydian/MovePricesByVoice/2: 4=301
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/2: 4=310
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/2: 4=367
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/2: 4=350
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/2: 4=480
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/2: 4=468
+ByLengthPitchTogether/Ionian/MovePricesByVoice/2: 4=517
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/2: 4=406
+ByLengthPitchTogether/Dorian/MovePricesByVoice/3: 1=-339
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/3: 1=-290
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/3: 1=-377
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/3: 1=-361
+ByLengthPitchTogether/Lydian/MovePricesByVoice/3: 1=-310
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/3: 1=-326
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/3: 1=-329
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/3: 1=-354
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/3: 1=-322
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/3: 1=-281
+ByLengthPitchTogether/Ionian/MovePricesByVoice/3: 1=-189
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/3: 1=-327
+ByLengthPitchTogether/AllModes/MovePricesByVoice/3: 2=20
+ByLengthPitchTogether/Dorian/MovePricesByVoice/3: 3=-194
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/3: 3=-149
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/3: 3=-217
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/3: 3=-223
+ByLengthPitchTogether/Lydian/MovePricesByVoice/3: 3=-195
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/3: 3=-201
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/3: 3=-197
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/3: 3=-209
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/3: 3=-177
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/3: 3=-132
+ByLengthPitchTogether/Ionian/MovePricesByVoice/3: 3=-98
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/3: 3=-183
+ByLengthPitchTogether/Dorian/MovePricesByVoice/3: 4=138
+ByLengthPitchTogether/Hypodorian/MovePricesByVoice/3: 4=185
+ByLengthPitchTogether/Phrygian/MovePricesByVoice/3: 4=114
+ByLengthPitchTogether/Hypophrygian/MovePricesByVoice/3: 4=118
+ByLengthPitchTogether/Lydian/MovePricesByVoice/3: 4=185
+ByLengthPitchTogether/Hypolydian/MovePricesByVoice/3: 4=138
+ByLengthPitchTogether/Mixolydian/MovePricesByVoice/3: 4=156
+ByLengthPitchTogether/Hypomixolydian/MovePricesByVoice/3: 4=133
+ByLengthPitchTogether/Aeolian/MovePricesByVoice/3: 4=157
+ByLengthPitchTogether/Hypoaeolian/MovePricesByVoice/3: 4=209
+ByLengthPitchTogether/Ionian/MovePricesByVoice/3: 4=366
+ByLengthPitchTogether/Hypoionian/MovePricesByVoice/3: 4=152
+ByLengthPitchTogether/AllModes/WeakCrotchetMovePrices: Same=0 | Leap=0
+ByLengthPitchTogether/AllModes: RockingPrice=600
+ByLengthPitchTogether/Dorian: RockingFourthNoteWithheldShare=0.119
+ByLengthPitchTogether/Hypodorian: RockingFourthNoteWithheldShare=0.21
+ByLengthPitchTogether/Phrygian: RockingFourthNoteWithheldShare=0.26
+ByLengthPitchTogether/Hypophrygian: RockingFourthNoteWithheldShare=0.172
+ByLengthPitchTogether/Lydian: RockingFourthNoteWithheldShare=0
+ByLengthPitchTogether/Hypolydian: RockingFourthNoteWithheldShare=0.056
+ByLengthPitchTogether/Mixolydian: RockingFourthNoteWithheldShare=0.111
+ByLengthPitchTogether/Hypomixolydian: RockingFourthNoteWithheldShare=0.255
+ByLengthPitchTogether/Aeolian: RockingFourthNoteWithheldShare=0
+ByLengthPitchTogether/Hypoaeolian: RockingFourthNoteWithheldShare=0.134
+ByLengthPitchTogether/Ionian: RockingFourthNoteWithheldShare=0
+ByLengthPitchTogether/Hypoionian: RockingFourthNoteWithheldShare=0.03
+ByLengthPitchTogether/AllModes: StepsOnlyShare=0.2 | StepsOnlySameNoteWithheldShare=0 | StepsOnlyCountsConsonantStepsOverHeldLowest=True | InflectedReturnRefused=False | PassingCrotchetPreference=150 | HeldUnderPassingCrotchetPreference=150 | PassingCrotchetSkipsChordTest=True | PassingOnlyShare=0.15
+ByLengthPitchTogether/Dorian: TurningStepWithheldShare=0.664
+ByLengthPitchTogether/Hypodorian: TurningStepWithheldShare=0.668
+ByLengthPitchTogether/Phrygian: TurningStepWithheldShare=0.686
+ByLengthPitchTogether/Hypophrygian: TurningStepWithheldShare=0.443
+ByLengthPitchTogether/Lydian: TurningStepWithheldShare=0.301
+ByLengthPitchTogether/Hypolydian: TurningStepWithheldShare=0.457
+ByLengthPitchTogether/Mixolydian: TurningStepWithheldShare=0.451
+ByLengthPitchTogether/Hypomixolydian: TurningStepWithheldShare=0.082
+ByLengthPitchTogether/Aeolian: TurningStepWithheldShare=0.698
+ByLengthPitchTogether/Hypoaeolian: TurningStepWithheldShare=0.798
+ByLengthPitchTogether/Ionian: TurningStepWithheldShare=0
+ByLengthPitchTogether/Hypoionian: TurningStepWithheldShare=0.345
+ByLengthPitchTogether/AllModes: MiddleCrotchetJudgedWeakShare=0 | StrongCrotchetWithheldShare=0 | UpperNeighbourRefused=True | UpperNeighbourUnderHeldNoteRefused=True | LowerNeighbourPrice=2500 | LowerNeighbourUnderHeldNoteOverFourthOnly=True | HeldOverLowerNeighbourPrice=5000 | DissonanceBeforeRestRefused=True | ClosingOnAHeldToneRefused=True | LastNoteBeforeARestHeldTheWholeBar=True | IncompleteTriadPrice=4000 | CompleteTriadStrength=6000 | VoiceCrossingPrice=300 | MinorTriadPrice=2500
+ByLengthPitchTogether/AllModes/RootMovePrices: FallsAFifth=-150 | RisesAFifth=0 | FallsAThird=300 | RisesAThird=450 | FallsAStep=200 | RisesAStep=150 | MovesATritone=1000
+ByLengthPitchTogether/AllModes: LastNoteBeforeARestPricePerBit=0 | ClosePlannedAtALineEndingShare=0 | ClosePlannedAtALineEndingSuspendedShare=0.583 | LeadingEntryRestsThroughTheCadenceShare=1 | LeadingEntryBeginsAtBarMiddleShare=1 | LeadingEntryBeginsBeforeTheArrivalShare=0 | CadenceVoiceRestsAMinimAfterTheArrivalShare=0.6 | SharpenedNoteApproachedByStepShare=0 | SharpenedNoteFromTheToneBelowShare=1 | SharpenedNoteFillsTheBarShare=0 | NaturalFormBeforeASharpenedNoteWithheldShare=0 | FullStopAtSectionEndShare=0.8 | ChromaticTurnAtFullStopShare=0.6
+ByLengthPitchTogether/AllModes/FullStopLengthWeights: A minim=0 | A semibreve=1 | A breve=0
+ByLengthPitchTogether/AllModes/RestAfterFullStopWeights: A minim=1 | A semibreve=0
+ByLengthPitchTogether/AllModes: Tempo=90
+ByLengthPitchTogether/AllModes/SectionPaceWeights: Slow=35 | In crotchets=29 | With quavers=36
+ByLengthPitchTogether/AllModes: PaceChangeShare=0.6 | PieceBeginsSlowShare=0.8 | SlowMeasuresAtTheEnd=4 | OneQuaverShare=1 | TwoQuaversShare=0.3 | FourQuaversShare=0 | RepeatedQuaverShare=0.3 | DissonantQuaverShare=0.15 | SemiquaverShare=0.3 | QuaverRunsPerHundredCrotchets=10 | AnsweredRunShare=0.51 | RunAnswersTogetherShare=0.6
+ByLengthPitchTogether/AllModes/RunAnswerCountWeights: 1=172 | 2=73 | 3=59 | 4=28 | 5=27 | 6=33
+ByLengthPitchTogether/AllModes/RunAnswerDelayWeights: 1=11 | 2=33 | 3=4 | 4=9 | 5=3 | 6=4 | 7=2 | 8=3
+ByLengthPitchTogether/AllModes: BackAndForthBesideRunWeight=0.2
+ByLengthPitchTogether/AllModes/QuaverRunShapeWeights: 3 quavers: down, down=5.1 | 3 quavers: down a third, up=20.9 | 3 quavers: up, up=3.9 | 3 quavers: same, same=2 | 3 quavers: down, up=1.3 | 3 quavers: up a third, same=5.2 | 1 quaver and 2 semiquavers: up, up=1.9 | 3 quavers: up a third, down a third=9.2 | 3 quavers: down a third, up a third=8.4 | 3 quavers: up, same=1.6 | 1 quaver and 2 semiquavers: down, down=0.97 | 3 quavers: down, down a third=7 | 3 quavers: same, up=1.3 | 3 quavers: down a third, down=6 | 3 quavers: down, same=1.1 | 3 quavers: up, down a third=5.5 | 3 quavers: down a third, same=2.3 | 3 quavers: up, up a third=3.7 | 3 quavers: down, up a third=3.2 | 3 quavers: up a third, up=3.2 | 3 quavers: up, down=0.22 | 3 quavers: up a third, down a fifth=2.8 | 3 quavers: up a fourth, down=2.3 | 3 quavers: up a fourth, same=0.91 | 3 quavers: up a third, down=1.8 | 3 quavers: up, down a fourth=1.8 | 3 quavers: same, down a third=0.68 | 4 quavers: down, down, down=16.4 | 4 quavers: up, up, up=13 | 4 semiquavers: down, down, down=8.8 | 4 quavers: down, up, up=4.6 | 4 quavers: down, down, up=4.4 | 4 semiquavers: up, down, down=2.9 | 4 quavers: down, up, down a third=9.8 | 4 quavers: down, down, down a third=32.6 | 4 quavers: down, down, up a third=28.6 | 4 quavers: down a third, up, up=25.5 | 4 quavers: same, same, same=2.3 | 4 semiquavers: up, up, up=4.1 | 4 quavers: up, down, down=1.2 | 4 quavers: up, down, down a third=3.2 | 4 semiquavers: down, up, up=1.7 | 4 quavers: down a third, up, down a third=15.4 | 4 quavers: same, down, down=3.2 | 4 quavers: same, up, up=2.9 | 4 quavers: up, down, up=34.4 | 4 quavers: up, up, down a third=13.3 | 4 quavers: up, up, same=2.7 | 4 quavers: down a third, up a third, up=12.3 | 4 quavers: up a third, down, down=12.3 | 4 quavers: same, up, down a third=5.5 | 4 quavers: same, up, down=0.83 | 4 quavers: down a fifth, up a third, up=9.2 | 4 quavers: down, down, same=1.9 | 4 quavers: up a third, down a third, up=9.2 | 4 quavers: down a third, down, up=8.2 | 4 quavers: down a third, up a fourth, up=8.2 | 4 quavers: down a third, up a third, down=8.2 | 4 quavers: same, same, up=1.7 | 4 quavers: same, up a fourth, same=3.4 | 4 quavers: up, up, down a fifth=8.2 | 4 quavers: same, up a third, down a third=3.4 | 2 quavers and 2 semiquavers: down, up, up=0.62 | 2 semiquavers and 2 quavers: down, down, up=0.62 | 4 quavers: down, down a third, up=6.1 | 4 quavers: up a third, down a fifth, up=6.1 | 4 quavers: same, up a third, up=2.5 | 4 quavers: up, down a fourth, up=5 | 4 quavers: up, up, down=0.32 | 2 quavers and 2 semiquavers: down a third, up, up=4.1 | 4 quavers: down a third, up a third, same=2 | 4 quavers: same, down, down a third=2 | 4 quavers: same, down, same=0.89 | 4 quavers: same, up, down a fourth=2 | 4 quavers: same, up, same=0.89 | 4 quavers: up, down a third, up=4.1 | 4 semiquavers: down, up, down a third=0.12 | 3 quavers and 2 semiquavers: down, down, up, up=14.9 | 3 quavers and 2 semiquavers: same, down a third, up, up=24.7 | 5 quavers: down a third, down, down, up a third=24.2 | 5 quavers: down, up, up, down a third=24.2 | 5 quavers: up, down, down, down=3.5 | 4 semiquavers and 2 quavers: up, up, down, up, same=5.3 | 6 quavers: down, down, up, up, up=32.8 | 2 quavers and 4 semiquavers: up, up, up, down, up=61.4 | 6 quavers: down, down, down, down, down=32.3 | 6 quavers: up, up, up, up, up=38.2 | 6 quavers: up, up, down, down, down=11 | 2 quavers and 4 semiquavers: same, up a fourth, down, up, up=65.4 | 2 quavers and 4 semiquavers: same, up a fifth, down a third, up, up=54.4 | 6 quavers: down, down, down, down, up=11.8 | 6 quavers: up, up, up, up, down a third=111.6 | 5 quavers and 2 semiquavers: down, down, down, down, up, up=15.6 | 8 quavers: up, up, down, down, down, down, down=41.5 | 8 quavers: up, up, down, down, down, down, up=15.6
+ByLengthPitchTogether/AllModes: QuickFigurePointsPerHundredCrotchets=10
+ByLengthPitchTogether/AllModes/QuickFigureStatementCountWeights: 1=20 | 2=40 | 3=60 | 4=60 | 5=60 | 6=60 | 7=60
+ByLengthPitchTogether/AllModes/QuickFigureDelayWeights: 1=12 | 2=19 | 3=7 | 4=10 | 5=4 | 6=7 | 7=2 | 8=5
+ByLengthPitchTogether/AllModes: QuickFigureTogetherShare=0.6 | QuickFigureAfterRestShare=0.33 | QuickFigureReturnShare=0.5
+ByLengthPitchTogether/AllModes/QuickFigureRhythmWeights: Quavers alone=36 | Quavers and longer notes=30 | With semiquavers=32 | Dotted notes=6
+ByLengthPitchTogether/AllModes/QuickFigureNoteCountWeights: 1=0.3 | 2=0.5 | 3=1 | 4=4 | 5=12 | 6=25
+ByLengthPitchTogether/AllModes/QuickFigureMelodyWeights: Falling scale=13 | Rising scale=11 | Steps that turn=17 | One leap=30 | Several leaps=45 | Repeated notes=20
+ByLengthPitchTogether/AllModes/QuickFigureEntryIntervalWeights: Same note or octave=18 | Fourth or fifth=31 | Third or sixth=29 | Second or seventh=22
+ByLengthPitchTogether/AllModes: EnteredOrnamentsPerHundredCrotchets=3 | EnteredVoiceToVoicePassagesPerHundredCrotchets=3 | ChromaticSuccessionsPerHundredCrotchets=16
+ByLengthPitchTogether/AllModes/ChromaticSuccessionWeights: major, then minor a fourth up=69.4 | minor, then major a fourth down=128.4 | minor, then major on the same root=56.7 | major, then major a major third up=132.6 | major, then minor on the same root=24.4 | major, then major a major third down=20.6 | minor, then major a whole tone up=124.1 | major, then major a minor third down=13 | minor, then minor a minor third down=9.6 | major, then major a minor third up=18.7 | major, then major a semitone up=9.9 | minor, then major a minor third down=62.2 | minor, then minor a minor third up=2.9 | minor, then major a major third up=27.3 | major, then major a semitone down=18.5 | minor, then minor a major third down=7.9 | minor, then minor a semitone up=9.9 | major, then minor a major third down=11 | major, then minor a whole tone down=15.1 | major, then minor a semitone up=1.3 | major, then minor a tritone away=1.3 | minor, then major a semitone down=1.3 | minor, then minor a semitone down=1.1 | minor, then major a tritone away=0.9 | minor, then minor a major third up=1.3 | major, then major a tritone away=11 | minor, then minor a tritone away=3.7
+ByLengthPitchTogether/AllModes/AlteredTriadWeights: D major=2.35 | A major=2.08 | E major=1.85 | B minor=1.59 | G minor=1.38 | B flat major=1.3 | B major=0.92 | F sharp minor=0.55 | F sharp major=0.43 | C minor=0.35 | C sharp minor=0.32 | C sharp major=0.32 | E flat major=0.32 | F minor=0.18
+ByLengthPitchTogether/AllModes/FirstTriadLengthWeights: Under a minim=100 | A minim=0.01 | A dotted minim=30 | A semibreve=150 | Longer=100
+ByLengthPitchTogether/AllModes/SecondTriadLengthWeights: Under a minim=0.03 | A minim=0.1 | A dotted minim=0.005 | A semibreve=600 | Longer=1.5
+ByLengthPitchTogether/AllModes/ChromaticWritingByPaceWeights: Slow music=27.5 | Moderate music=18.5 | Quick music=4.7
+ByLengthPitchTogether/AllModes/ChromaticWritingNearCadenceShares: Second measure before=0.7 | Measure before=0.2 | Cadence chord=0.15 | Measure after=0.2
+ByLengthPitchTogether/AllModes: HalfStepSlidesPerHundredCrotchets=0.8
+ByLengthPitchTogether/AllModes/HalfStepSlideWeights: E major=3 | A major=5 | B major=3.3 | C sharp major=2.2 | C minor=0.1 | F minor=0.1 | B flat major=1.6
+ByLengthPitchTogether/AllModes: LeapsIntoDissonancePerHundredNotes=0.77 | DissonancesAfterARestPerHundredNotes=0.34
+ByLengthPitchTogether/AllModes/LeapIntoDissonanceWeights: Down a third=78 | Down a fourth=16 | Down a fifth=32 | Down a sixth=3 | Down an octave=3 | Up a third=49 | Up a fourth=31 | Up a fifth=9 | Up a sixth=5 | Up an octave=3
+ByLengthPitchTogether/AllModes/LeaptDissonanceWayOutWeights: Step down=114 | Step up=72 | Same note again=59 | Leap down=31 | Leap up=35 | Rest=21
+ByLengthPitchTogether/AllModes/LeaptDissonanceLengthWeights: A quaver=92 | A crotchet=106 | A dotted crotchet=8 | A minim=74 | A dotted minim=9 | A semibreve=43
+ByLengthPitchTogether/AllModes/LeaptDissonanceChordWeights: Six-four chord=92 | Seventh chord=99 | Another chord=141
+ByLengthPitchTogether/AllModes: EntryRestEndsAtBarMiddleShare=0 | CadenceDegreeDrawnByMode=True | OpeningIsFirstNoteOnly=True | PreviousNoteJudgedAtItsEnd=True | InflectionClashRefused=True | LowPairRefused=True
+ByLengthPitchTogether/Dorian: HeldSuspensionPreference=913
+ByLengthPitchTogether/Hypodorian: HeldSuspensionPreference=955
+ByLengthPitchTogether/Phrygian: HeldSuspensionPreference=603
+ByLengthPitchTogether/Hypophrygian: HeldSuspensionPreference=621
+ByLengthPitchTogether/Lydian: HeldSuspensionPreference=707
+ByLengthPitchTogether/Hypolydian: HeldSuspensionPreference=925
+ByLengthPitchTogether/Mixolydian: HeldSuspensionPreference=866
+ByLengthPitchTogether/Hypomixolydian: HeldSuspensionPreference=685
+ByLengthPitchTogether/Aeolian: HeldSuspensionPreference=1149
+ByLengthPitchTogether/Hypoaeolian: HeldSuspensionPreference=1093
+ByLengthPitchTogether/Ionian: HeldSuspensionPreference=1282
+ByLengthPitchTogether/Hypoionian: HeldSuspensionPreference=925
+ByLengthPitchTogether/AllModes: HeldSideSeesComingSuspension=True | HeldStepDownOnlyShare=0.5 | HeldStepDownOnlyShareLowest=0 | SuspenderOnlyShare=1 | SuspenderOnlyMinimShare=0 | SuspenderCountsHeldUpperVoiceOnly=True
+ByLengthPitchTogether/Dorian: DissonantOverHeldLowestWithheldAtBarStart=0.2838
+ByLengthPitchTogether/Hypodorian: DissonantOverHeldLowestWithheldAtBarStart=0.2358
+ByLengthPitchTogether/Phrygian: DissonantOverHeldLowestWithheldAtBarStart=0.1866
+ByLengthPitchTogether/Hypophrygian: DissonantOverHeldLowestWithheldAtBarStart=0.2787
+ByLengthPitchTogether/Lydian: DissonantOverHeldLowestWithheldAtBarStart=0.264
+ByLengthPitchTogether/Hypolydian: DissonantOverHeldLowestWithheldAtBarStart=0.1743
+ByLengthPitchTogether/Mixolydian: DissonantOverHeldLowestWithheldAtBarStart=0.2316
+ByLengthPitchTogether/Hypomixolydian: DissonantOverHeldLowestWithheldAtBarStart=0.2151
+ByLengthPitchTogether/Aeolian: DissonantOverHeldLowestWithheldAtBarStart=0.2427
+ByLengthPitchTogether/Hypoaeolian: DissonantOverHeldLowestWithheldAtBarStart=0.2406
+ByLengthPitchTogether/Ionian: DissonantOverHeldLowestWithheldAtBarStart=0.2811
+ByLengthPitchTogether/Hypoionian: DissonantOverHeldLowestWithheldAtBarStart=0.2412
+ByLengthPitchTogether/AllModes: DissonantOverHeldLowestWithheldAtBarMiddle=0
+ByLengthPitchTogether/Dorian: LongDissonantAtBarMiddleWithheldShare=0.949
+ByLengthPitchTogether/Hypodorian: LongDissonantAtBarMiddleWithheldShare=0.958
+ByLengthPitchTogether/Phrygian: LongDissonantAtBarMiddleWithheldShare=0.737
+ByLengthPitchTogether/Hypophrygian: LongDissonantAtBarMiddleWithheldShare=0.795
+ByLengthPitchTogether/Lydian: LongDissonantAtBarMiddleWithheldShare=0.953
+ByLengthPitchTogether/Hypolydian: LongDissonantAtBarMiddleWithheldShare=0.948
+ByLengthPitchTogether/Mixolydian: LongDissonantAtBarMiddleWithheldShare=0.904
+ByLengthPitchTogether/Hypomixolydian: LongDissonantAtBarMiddleWithheldShare=0.837
+ByLengthPitchTogether/Aeolian: LongDissonantAtBarMiddleWithheldShare=0.877
+ByLengthPitchTogether/Hypoaeolian: LongDissonantAtBarMiddleWithheldShare=0.945
+ByLengthPitchTogether/Ionian: LongDissonantAtBarMiddleWithheldShare=0.938
+ByLengthPitchTogether/Hypoionian: LongDissonantAtBarMiddleWithheldShare=0.867
+ByLengthPitchTogether/Dorian: HeldLowestUnderDissonanceWithheldShare=0.279
+ByLengthPitchTogether/Hypodorian: HeldLowestUnderDissonanceWithheldShare=0.243
+ByLengthPitchTogether/Phrygian: HeldLowestUnderDissonanceWithheldShare=0.2118
+ByLengthPitchTogether/Hypophrygian: HeldLowestUnderDissonanceWithheldShare=0.2604
+ByLengthPitchTogether/Lydian: HeldLowestUnderDissonanceWithheldShare=0.2613
+ByLengthPitchTogether/Hypolydian: HeldLowestUnderDissonanceWithheldShare=0.2379
+ByLengthPitchTogether/Mixolydian: HeldLowestUnderDissonanceWithheldShare=0.2358
+ByLengthPitchTogether/Hypomixolydian: HeldLowestUnderDissonanceWithheldShare=0.2385
+ByLengthPitchTogether/Aeolian: HeldLowestUnderDissonanceWithheldShare=0.2253
+ByLengthPitchTogether/Hypoaeolian: HeldLowestUnderDissonanceWithheldShare=0.2478
+ByLengthPitchTogether/Ionian: HeldLowestUnderDissonanceWithheldShare=0.2796
+ByLengthPitchTogether/Hypoionian: HeldLowestUnderDissonanceWithheldShare=0.2709
+ByLengthPitchTogether/Dorian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.924
+ByLengthPitchTogether/Hypodorian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.876
+ByLengthPitchTogether/Phrygian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.877
+ByLengthPitchTogether/Hypophrygian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.892
+ByLengthPitchTogether/Lydian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.908
+ByLengthPitchTogether/Hypolydian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.858
+ByLengthPitchTogether/Mixolydian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.892
+ByLengthPitchTogether/Hypomixolydian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.899
+ByLengthPitchTogether/Aeolian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.905
+ByLengthPitchTogether/Hypoaeolian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.841
+ByLengthPitchTogether/Ionian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.956
+ByLengthPitchTogether/Hypoionian: HeldThroughBarMiddleUnderDissonanceWithheldShare=0.899
+ByLengthPitchTogether/AllModes/StruckOverHeldLowestNotLeftDownPrices: 1=1800 | 2=900 | 3=1800 | 4=3600 | 5=3600 | 6=3600
+ByLengthPitchTogether/AllModes: StruckOverHeldLowestStepDownOnlyShare=1 | HeldUnderDissonanceNotLeftDownWithheldShare=1
+ByLengthPitchTogether/Dorian: ConsonantFourthWeight=13
+ByLengthPitchTogether/Hypodorian: ConsonantFourthWeight=4
+ByLengthPitchTogether/Phrygian: ConsonantFourthWeight=45
+ByLengthPitchTogether/Hypophrygian: ConsonantFourthWeight=52
+ByLengthPitchTogether/Lydian: ConsonantFourthWeight=93
+ByLengthPitchTogether/Hypolydian: ConsonantFourthWeight=19
+ByLengthPitchTogether/Mixolydian: ConsonantFourthWeight=87
+ByLengthPitchTogether/Hypomixolydian: ConsonantFourthWeight=80
+ByLengthPitchTogether/Aeolian: ConsonantFourthWeight=61
+ByLengthPitchTogether/Hypoaeolian: ConsonantFourthWeight=41
+ByLengthPitchTogether/Ionian: ConsonantFourthWeight=98
+ByLengthPitchTogether/Hypoionian: ConsonantFourthWeight=78
+ByLengthPitchTogether/Dorian: PassingCrotchetOnWeakMinimWeight=73
+ByLengthPitchTogether/Hypodorian: PassingCrotchetOnWeakMinimWeight=64
+ByLengthPitchTogether/Phrygian: PassingCrotchetOnWeakMinimWeight=41
+ByLengthPitchTogether/Hypophrygian: PassingCrotchetOnWeakMinimWeight=59
+ByLengthPitchTogether/Lydian: PassingCrotchetOnWeakMinimWeight=54
+ByLengthPitchTogether/Hypolydian: PassingCrotchetOnWeakMinimWeight=70
+ByLengthPitchTogether/Mixolydian: PassingCrotchetOnWeakMinimWeight=61
+ByLengthPitchTogether/Hypomixolydian: PassingCrotchetOnWeakMinimWeight=73
+ByLengthPitchTogether/Aeolian: PassingCrotchetOnWeakMinimWeight=71
+ByLengthPitchTogether/Hypoaeolian: PassingCrotchetOnWeakMinimWeight=58
+ByLengthPitchTogether/Ionian: PassingCrotchetOnWeakMinimWeight=36
+ByLengthPitchTogether/Hypoionian: PassingCrotchetOnWeakMinimWeight=69
+ByLengthPitchTogether/Dorian: AscendingPassingMinimWeight=74
+ByLengthPitchTogether/Hypodorian: AscendingPassingMinimWeight=49
+ByLengthPitchTogether/Phrygian: AscendingPassingMinimWeight=74
+ByLengthPitchTogether/Hypophrygian: AscendingPassingMinimWeight=84
+ByLengthPitchTogether/Lydian: AscendingPassingMinimWeight=75
+ByLengthPitchTogether/Hypolydian: AscendingPassingMinimWeight=63
+ByLengthPitchTogether/Mixolydian: AscendingPassingMinimWeight=46
+ByLengthPitchTogether/Hypomixolydian: AscendingPassingMinimWeight=59
+ByLengthPitchTogether/Aeolian: AscendingPassingMinimWeight=62
+ByLengthPitchTogether/Hypoaeolian: AscendingPassingMinimWeight=94
+ByLengthPitchTogether/Ionian: AscendingPassingMinimWeight=86
+ByLengthPitchTogether/Hypoionian: AscendingPassingMinimWeight=47

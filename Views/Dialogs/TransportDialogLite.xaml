@@ -115,7 +115,7 @@
                 Height="26"
                 Margin="4,0"
                 Background="Black"
-                ToolTip="Rewind to previous marker or -8 bars"
+                ToolTip="Back 8 measures"
                 ToolTipOpening="RewindPreviousButton_ToolTipOpening"
                 Click="RewindPrevious_Click">
             <TextBlock Text="⏪"
@@ -141,7 +141,7 @@
                 Height="26"
                 Margin="4,0"
                 Background="Black"
-                ToolTip="Advance to next marker or +8 bars"
+                ToolTip="Forward 8 measures"
                 ToolTipOpening="AdvanceNextButton_ToolTipOpening"
                 Click="AdvanceNext_Click">
             <TextBlock Text="⏩"

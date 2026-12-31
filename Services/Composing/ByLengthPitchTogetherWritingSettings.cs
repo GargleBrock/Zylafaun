@@ -638,6 +638,26 @@ namespace Zylafaun.Services.Composing
         /// <summary>Ruling C204 seventeenth amendment. The triads those voices slide into, each with its weight.</summary>
         public IReadOnlyDictionary<string, double> HalfStepSlideWeights { get; init; } = AlteredTriads.NoSlides;
 
+        /// <summary>Ruling C204 twenty-eighth amendment (2026-12-31, his "yes, let voices leap into dissonances as often as Gesualdo
+        /// does"). The struck dissonances that a voice reaches by a leap, in 100 notes of the finished piece; 0 but in Gesualdo's style. Those the piece was
+        /// composed with count, the others are written into it last of all (<c>LeaptDissonanceWriting</c>). His Books V and VI: 0.77.</summary>
+        public double LeapsIntoDissonancePerHundredNotes { get; init; }
+
+        /// <summary>Ruling C204 twenty-eighth amendment. The same for a dissonance struck after a rest. His Books V and VI: 0.34.</summary>
+        public double DissonancesAfterARestPerHundredNotes { get; init; }
+
+        /// <summary>Ruling C204 twenty-eighth amendment. The leaps into a dissonance, each with its weight.</summary>
+        public IReadOnlyDictionary<string, double> LeapIntoDissonanceWeights { get; init; } = LeaptDissonances.None(LeaptDissonances.Leaps);
+
+        /// <summary>Ruling C204 twenty-eighth amendment. How such a dissonance is left, after a leap and after a rest alike.</summary>
+        public IReadOnlyDictionary<string, double> LeaptDissonanceWayOutWeights { get; init; } = LeaptDissonances.None(LeaptDissonances.WaysOut);
+
+        /// <summary>Ruling C204 twenty-eighth amendment. How long it lasts.</summary>
+        public IReadOnlyDictionary<string, double> LeaptDissonanceLengthWeights { get; init; } = LeaptDissonances.None(LeaptDissonances.Lengths);
+
+        /// <summary>Ruling C204 twenty-eighth amendment. The chord it is struck in.</summary>
+        public IReadOnlyDictionary<string, double> LeaptDissonanceChordWeights { get; init; } = LeaptDissonances.None(LeaptDissonances.Chords);
+
         /// <summary>Ruling C177 second amendment (2026-12-09), an experiment: 0 as shipped;
         /// read only while <see cref="EntryRestsOfWholeBars"/> is yes and
         /// <see cref="VoicesRestUntilTheirEntry"/> is no. The share of a voice's rests
@@ -815,11 +835,28 @@ namespace Zylafaun.Services.Composing
                 : heldIn ? LassusBarsHeld
                 : sectionBeforeLast ? LassusBeforeLastNotHeld : LassusBarsNotHeld;
 
-        // Gesualdo's bar rhythms (ruling C204): copies of Lassus's until his own are measured.
-        private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoBarsNotHeld = LassusBarsNotHeld.ToArray();
-        private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoBarsHeld = LassusBarsHeld.ToArray();
-        private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoLastBarNotHeld = LassusLastBarNotHeld.ToArray();
-        private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoLastBarHeld = LassusLastBarHeld.ToArray();
+        // Gesualdo's bar rhythms, counted in his 107 madrigals with lengths doubled (ruling C204 twenty-ninth
+        // amendment, 2026-12-31), in tens of bars; until then copies of Lassus's, which are Palestrina's.
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoBarsNotHeld =
+        {
+            (GivenNoteRhythm.SingleNote, 1508), (GivenNoteRhythm.TwoNotes, 721), (GivenNoteRhythm.SingleNoteTied, 764),
+            (GivenNoteRhythm.TwoNotesTied, 142), (GivenNoteRhythm.DottedMinimCrotchet, 110), (GivenNoteRhythm.RestThenNote, 278),
+            (GivenNoteRhythm.SuspensionAttack, 75), (GivenNoteRhythm.FourNotes, 114), (GivenNoteRhythm.TwoCrotchetsMinimTied, 58),
+            (GivenNoteRhythm.MinimTwoCrotchets, 119), (GivenNoteRhythm.TwoCrotchetsMinim, 37),
+        };
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoBarsHeld =
+        {
+            (GivenNoteRhythm.RestThenNote, 311), (GivenNoteRhythm.HeldCrotchetMinim, 43), (GivenNoteRhythm.HeldThenTwoCrotchets, 82),
+            (GivenNoteRhythm.HeldCrotchetMinimTied, 12), (GivenNoteRhythm.SuspensionAttack, 50), (GivenNoteRhythm.HeldThenThreeCrotchets, 15),
+        };
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoLastBarNotHeld =
+        {
+            (GivenNoteRhythm.SingleNote, 87), (GivenNoteRhythm.TwoNotes, 11), (GivenNoteRhythm.RestThenNote, 1),
+        };
+        private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoLastBarHeld =
+        {
+            (GivenNoteRhythm.RestThenNote, 96), (GivenNoteRhythm.HeldCrotchetMinim, 4),
+        };
         private static readonly (GivenNoteRhythm Shape, int Weight)[] GesualdoBeforeLastNotHeld =
             Array.FindAll(GesualdoBarsNotHeld, x => x.Shape != GivenNoteRhythm.FourNotes);
 
@@ -843,21 +880,24 @@ namespace Zylafaun.Services.Composing
         /// values IN FORCE, the shipped values with the values he changed in the style
         /// library put in their places; where he changed none they are the shipped
         /// settings themselves (<see cref="ShippedFor"/>).</para>
-        /// <para>C155 tenth amendment (2026-12-22): <paramref name="style"/> is the style the
-        /// agent writes in. Lassus reads a table of his own; every other style written by
-        /// this technique reads Palestrina's.</para>
+        /// <para><paramref name="style"/> is the style the agent writes in; null reads
+        /// Palestrina's. A style with a table of its own reads that (C155 tenth amendment); any
+        /// other style written by this technique reads Palestrina's figures AS SHIPPED: what he
+        /// changes in Palestrina is Palestrina's alone (ruling C223).</para>
         /// </summary>
         public static ByLengthPitchTogetherWritingSettings For(PolyphonyMode mode, ModeAmbitus ambitus, string? style = null)
         {
             string name = ModeName(mode, ambitus);
             if (!ByMode.ContainsKey(name)) name = "Dorian";
-            string owner = style is not null && HasATableOf(style) ? style : Styles.StyleLibrary.Palestrina;
-            return Styles.StyleLibrary.Current.Effective(name, ShippedFor(name, owner), owner);
+            string? owner = style is null ? Styles.StyleLibrary.Palestrina : Styles.StyleLibrary.Current.SettingsOwnerOf(style);
+            return owner is not null && HasATableOf(owner)
+                ? Styles.StyleLibrary.Current.Effective(name, ShippedFor(name, owner), owner)
+                : ShippedFor(name);
         }
 
         /// <summary>True for a style with a table of its own: Palestrina, the styles for his
         /// pieces of five and of six voices, Lassus and Gesualdo. Every other style written by
-        /// this technique reads Palestrina's.</summary>
+        /// this technique reads Palestrina's as shipped.</summary>
         internal static bool HasATableOf(string style) => ByStyle.ContainsKey(style);
 
         /// <summary>The same for one of the chant idiom's four modes.</summary>
@@ -1060,12 +1100,14 @@ namespace Zylafaun.Services.Composing
             => palestrinas with { FittedStyle = Styles.StyleLibrary.PalestrinaSixVoices };
 
         /// <summary>
-        /// PROVISIONAL (ruling C204, 2026-12-24). One mode's values for Gesualdo: Lassus's
-        /// values of the mode, with the values below fitted to 107 of Gesualdo's five-voice
-        /// madrigals. The figures in the comments are his, then Lassus's and Palestrina's
-        /// (30 Mass movements each), counted one way by the tool GesualdoMeasure; the
-        /// cadence and crossing figures by Lassus's tool TechMeasure on the madrigals with
-        /// every length doubled. The program writes four voices; his figures are of five.
+        /// PROVISIONAL (ruling C204, 2026-12-24). One mode's values for Gesualdo, counted in 107
+        /// of his five-voice madrigals or fitted to what was counted there. A value not named
+        /// below stands as Lassus's was when this table was made; C204 twenty-ninth amendment
+        /// (2026-12-31) says which of those were found to agree with him, which show in no
+        /// piece and which could not be counted. Unless a comment says otherwise, its figures are
+        /// his, then Lassus's and Palestrina's (30 Mass movements each), counted one way by the tool
+        /// GesualdoMeasure; the cadence and crossing figures by Lassus's tool TechMeasure on the
+        /// madrigals with every length doubled. The program writes four voices; his figures are of five.
         /// The measurements: "Gesualdo measured beside Lassus and Palestrina.md", in the
         /// research folder.
         /// </summary>
@@ -1076,14 +1118,46 @@ namespace Zylafaun.Services.Composing
             {
                 FittedStyle = Styles.StyleLibrary.Gesualdo,
 
-                // He moves by a third more than either: 16.5% of his moves (Lassus 12.1,
-                // Palestrina 11.7), and his top voice leaps a fourth or more in 12.4% of its
-                // moves (Lassus 9.6, Palestrina 5.7). Repeated notes (21%) and steps (47%) are
-                // Lassus's. The four prices: the same note, a step, a third, a larger leap.
+                // C204 twenty-ninth amendment (2026-12-31): the values of this block were Lassus's until then. They
+                // are weights and prices, which cannot be counted; they were fitted to what is counted in the 107
+                // madrigals, in rounds of trial pieces (2,800 pieces; 204 figures). First stands his figure, in brackets
+                // the program's before and after, counted in 96 other pieces.
+                //
+                // His moves. A note repeated: 20 in 100 of the top voice's moves (15, 19), 21 of the inner
+                // voices' (15, 17), 21 of the lowest's (14, 19). A larger leap of the lowest: 20 (25, 19). The
+                // four prices: the same note, a step, a third, a larger leap.
                 MovePricesByVoice = Voices(
-                    new[] { move[0][0] + 15, move[0][1], move[0][2] - 40, move[0][3] - 40 },
-                    new[] { move[1][0] + 15, move[1][1], move[1][2] - 40, move[1][3] },
-                    new[] { move[2][0] + 15, move[2][1], move[2][2] - 40, move[2][3] }),
+                    new[] { move[0][0] - 105, move[0][1], move[0][2] - 85, move[0][3] - 70 },
+                    new[] { move[1][0] - 785, move[1][1], move[1][2] - 40, move[1][3] },
+                    new[] { move[2][0] - 335, move[2][1], move[2][2] - 190, move[2][3] + 250 }),
+                WeakCrotchetMovePrices = (0, 0),
+                // His dotted minims: 2.8 in 100 notes (1.1, 1.5). The factors for the lengths of 1, 2, 3, 4, 6 and 8
+                // crotchets, for the highest, the inner and the lowest voice.
+                NoteLengthFactorsByVoice = Voices(
+                    Times(lassuss.NoteLengthFactorsByVoice[0], 1, 1, 1.8, 1, 0.8, 0.8),
+                    Times(lassuss.NoteLengthFactorsByVoice[1], 1, 1, 1.8, 1.2, 1, 1),
+                    Times(lassuss.NoteLengthFactorsByVoice[2], 1, 1, 1.8, 1.15, 1, 1)),
+                LengthOverBarLineFactorLowest = 8,
+                LengthOverBarLineFactorUpper = 20,
+                LengthEndingWhereAllVoicesStrikeFactor = 0.3,
+                // The note held over a bar's start goes down a step at 43 in 100 in the top voice (67, 58), at 45
+                // in the inner voices (36, 32), at 33 in the lowest (23, 21): the others go on otherwise.
+                HeldStepDownOnlyShare = 0.5,
+                // Dissonances at a bar's start against a held note, in 100 bars: a note struck against the
+                // lowest voice held 4.8 (0.6, 0.8).
+                SuspenderOnlyShare = 1,
+                HeldSuspensionPreference = lassuss.HeldSuspensionPreference + 600,
+                HeldLowestUnderDissonanceWithheldShare = Math.Round(0.3 * lassuss.HeldLowestUnderDissonanceWithheldShare, 4),
+                DissonantOverHeldLowestWithheldAtBarStart = Math.Round(0.3 * lassuss.DissonantOverHeldLowestWithheldAtBarStart, 4),
+                // His triads are complete 76 in 100 of the time three voices or more sound, in five voices; 64
+                // would be the like in four (61, 59).
+                IncompleteTriadPrice = 4000,
+                CompleteTriadStrength = 6000,
+                // A section may end on another note than the final, the fifth and the third: his cadences on the second
+                // degree are 9 in 100 (0, 6), on the seventh 11 (0, 8).
+                StrictCadenceTest = false,
+                // A voice begins again a semibreve and a half after an arrival at 34 in 100 cadences (9, 14).
+                CadenceVoiceRestsAMinimAfterTheArrivalShare = 0.6,
 
                 // His voices sing short runs: 11 crotchets between rests of a crotchet or more
                 // (Lassus 30, Palestrina 36), and about twice as many phrases begin in a given
@@ -1188,6 +1262,15 @@ namespace Zylafaun.Services.Composing
                 ChromaticWritingByPaceWeights = AlteredTriads.GesualdosByPace,
                 ChromaticWritingNearCadenceShares = AlteredTriads.GesualdosNearCadences,
 
+                // Ruling C204 twenty-eighth amendment (2026-12-31): the dissonances of his Books V and VI that a voice reaches by a leap or
+                // strikes after a rest, and of which kinds (LeaptDissonances).
+                LeapsIntoDissonancePerHundredNotes = 0.77,
+                DissonancesAfterARestPerHundredNotes = 0.34,
+                LeapIntoDissonanceWeights = LeaptDissonances.GesualdosLeaps,
+                LeaptDissonanceWayOutWeights = LeaptDissonances.GesualdosWaysOut,
+                LeaptDissonanceLengthWeights = LeaptDissonances.GesualdosLengths,
+                LeaptDissonanceChordWeights = LeaptDissonances.GesualdosChords,
+
                 // His voices rest at the joins as Palestrina's do: all five sound 42% of the
                 // time (Lassus's five 45, Palestrina's 27). Lassus's four-voice value was 0.2.
                 SeamRestRate = 0.6,
@@ -1196,9 +1279,8 @@ namespace Zylafaun.Services.Composing
                 // time (Lassus's five voices 6.1, Palestrina's 11.1). Lassus's price was 1500.
                 VoiceCrossingPrice = 300,
 
-                // His triads are major 65% of their time (Lassus 69, Palestrina 57): a little
-                // under Lassus's price of 700.
-                MinorTriadPrice = 500,
+                // His triads are major 63 in 100 of their time (57, 58).
+                MinorTriadPrice = 2500,
 
                 // The prices on the root's moves stay Lassus's. His roots move by a fifth or
                 // fourth in 46 of 100 successions and by a third with two notes in common in 30;
@@ -1209,6 +1291,8 @@ namespace Zylafaun.Services.Composing
                 // his manner; the composing code still refuses the bare chromatic semitone.
                 InflectedReturnRefused = false,
             };
+
+            static double[] Times(double[] factors, params double[] by) => factors.Zip(by, (f, b) => Math.Round(f * b, 4)).ToArray();
         }
 
         /// <summary>Each mode's values told the mode they are fitted for.</summary>

@@ -151,12 +151,9 @@ public sealed class StyleLibraryTests : IDisposable
         Assert.False(holder.HasSettings);
         Assert.True(library.Entry(StyleLibrary.Palestrina)!.HasSettings);
         Assert.False(library.Entry(StyleLibrary.Byrd)!.HasSettings);
-        // Lassus has values of his own, begun as copies of Palestrina's (C155 tenth amendment).
+        // Lassus and Gesualdo have values of their own (C155 tenth amendment, C204), and take none from another style (C223).
         Assert.True(library.Entry(StyleLibrary.Lassus)!.HasSettings);
-        Assert.Equal(StyleLibrary.Palestrina, library.Entry(StyleLibrary.Lassus)!.StartsFrom);
-        // Gesualdo has values of his own, begun as copies of Lassus's (ruling C204).
         Assert.True(library.Entry(StyleLibrary.Gesualdo)!.HasSettings);
-        Assert.Equal(StyleLibrary.Lassus, library.Entry(StyleLibrary.Gesualdo)!.StartsFrom);
         Assert.Equal(StyleLibrary.Palestrina, library.Entry(StyleSettingsPresets.RomanSchool)!.SameSettingsAs);
 
         // Which style's settings each entry reads.

@@ -57,7 +57,7 @@ namespace Zylafaun.Tests
                 PressCircle(bar, 1);
                 PressCircle(bar, 3);
                 Assert.Equal(new[] { 1, 3 }, Soloed(c));
-                Assert.Equal(new[] { 1, 2, 3 }, Drawn(bar));   // S draws every voice
+                Assert.Equal(new[] { 1, 3 }, Drawn(bar));   // S too, since D183 second amendment
 
                 PressModeButton(bar);
                 Assert.Equal(new[] { 1, 3 }, Soloed(c));
@@ -65,10 +65,10 @@ namespace Zylafaun.Tests
                 Assert.Equal(new[] { 1, 3 }, Lit(bar));
                 Assert.Equal(new[] { 2 }, Black(bar));
 
-                // And back: the solo is still there, and every voice's diamonds are drawn.
+                // And back: the solo is still there, and its voices are still the ones drawn.
                 PressModeButton(bar);
                 Assert.Equal(new[] { 1, 3 }, Soloed(c));
-                Assert.Equal(new[] { 1, 2, 3 }, Drawn(bar));
+                Assert.Equal(new[] { 1, 3 }, Drawn(bar));
                 Assert.Equal(new[] { 1, 3 }, Lit(bar));
                 Assert.Equal(new[] { 2 }, Black(bar));
             });

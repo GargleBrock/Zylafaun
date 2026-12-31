@@ -5,13 +5,12 @@ using System.Runtime.CompilerServices;
 namespace Zylafaun.Models
 {
     /// <summary>
-    /// Represents a fixed-measure workspace for note input.
-    /// Provides an 8-measure scratch space for creating musical resources (motifs, progressions, cadences).
+    /// The measures an asset stands in while it is made or edited in the piano roll: eight for a
+    /// new one, as many as it has for one that is opened, and more as they are added.
     /// This workspace is standalone and does NOT require a composition to be loaded.
     /// </summary>
     public class InputWorkspace : INotifyPropertyChanged
     {
-        private readonly int _measureCount;
         private readonly ObservableCollection<Measure> _measures;
         private readonly int _channelCount = 16; // Standard MIDI channel count
         private readonly int _defaultChannel = 0; // Foundation channel
@@ -26,22 +25,23 @@ namespace Zylafaun.Models
 
         public InputWorkspace(int measureCount = 8, int? ticksPerQuarterNote = null, ZyMeter? meter = null)
         {
-            _measureCount = Math.Max(1, Math.Min(128, measureCount)); // Clamp to 1-128 measures
+            // No upper limit (ISS-283): it stood at 128, and an asset longer than that lost its
+            // further measures when it was opened and saved.
             _measures = new ObservableCollection<Measure>();
             
             // Use provided values or defaults
             _ticksPerQuarterNote = ticksPerQuarterNote ?? 480;
             _meter = meter ?? new ZyMeter(new TimeSignature(4, 4));
             
-            InitializeMeasures();
+            InitializeMeasures(Math.Max(1, measureCount));
         }
 
         #region Properties
 
         /// <summary>
-        /// Number of measures in the workspace (typically 8).
+        /// Number of measures in the workspace as it stands, those added since it was made included.
         /// </summary>
-        public int MeasureCount => _measureCount;
+        public int MeasureCount => _measures.Count;
 
         /// <summary>
         /// The measures in this workspace.
@@ -284,14 +284,14 @@ namespace Zylafaun.Models
 
         #region Initialization
 
-        private void InitializeMeasures()
+        private void InitializeMeasures(int measureCount)
         {
             _measures.Clear();
 
             ulong currentStartTime = 0;
             ulong measureDuration = CalculateMeasureDuration(_meter);
 
-            for (int i = 0; i < _measureCount; i++)
+            for (int i = 0; i < measureCount; i++)
             {
                 var measure = new Measure(
                     measureNumber: i + 1,
@@ -507,7 +507,15 @@ namespace Zylafaun.Models
                   .Append(e.AbsoluteStartTime).Append(':').Append(e.MetricChronons);
                 switch (e)
                 {
-                    case ZyNote n: sb.Append(':').Append(n.MidiNoteNum).Append(':').Append(n.Velocity); break;
+                    case ZyNote n:
+                        sb.Append(':').Append(n.MidiNoteNum).Append(':').Append(n.Velocity);
+                        // ISS-282: aftertouch and a spelling by hand are the asset's content too; an
+                        // edit of these alone left the Save button unlit, so it could not be saved.
+                        foreach (var a in n.AftertouchAnchors) sb.Append("~").Append(a.OffsetChronons).Append('=').Append(a.Value);
+                        if (n.AftertouchAnchors.Count > 0)
+                            foreach (var k in n.GetAftertouchSegmentKinds()) sb.Append("~").Append(k);
+                        if (n.IsSpellingManual) sb.Append("~hand:").Append(n.Notated.WithoutLength().Raw);
+                        break;
                     case ZyAMNote a: sb.Append(':').Append(a.MidiNoteNum).Append(':').Append(a.Velocity); break;
                     case ZyChord c:
                         foreach (var t in c.Notes) sb.Append(':').Append(t.MidiNoteNum).Append('/').Append(t.Velocity);

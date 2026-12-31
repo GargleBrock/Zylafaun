@@ -131,11 +131,12 @@ public class VoicesMovingApartTests
     [Fact]
     public void LassusAndGesualdo_KeepTheNoteLengthsTheyWereFittedWith()
     {
-        foreach (string style in new[] { StyleLibrary.Lassus, StyleLibrary.Gesualdo })
+        // Gesualdo's factors are his own since ruling C204's twenty-ninth amendment; the weights by place are the same.
+        foreach (var (style, factors) in new[] { (StyleLibrary.Lassus, (0.4, 2.0, 1.0)), (StyleLibrary.Gesualdo, (8.0, 20.0, 0.3)) })
             foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
             {
                 var his = ByLengthPitchTogetherWritingSettings.ShippedFor(mode, style);
-                Assert.Equal((0.4, 2.0, 1.0), (his.LengthOverBarLineFactorLowest, his.LengthOverBarLineFactorUpper, his.LengthEndingWhereAllVoicesStrikeFactor));
+                Assert.Equal(factors, (his.LengthOverBarLineFactorLowest, his.LengthOverBarLineFactorUpper, his.LengthEndingWhereAllVoicesStrikeFactor));
                 Assert.Equal(new[] { (1, 9.0), (2, 43.0), (3, 52.0), (4, 166.0), (6, 31.0), (8, 142.0) }, his.NoteLengthWeightsByPlace[0]);
                 Assert.Equal(new[] { (1, 11.0), (2, 52.0), (3, 84.0), (4, 120.0) }, his.NoteLengthWeightsByPlace[2]);
             }

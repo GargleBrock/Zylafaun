@@ -57,7 +57,7 @@
             <RowDefinition Height="Auto"/>  <!-- Composition Info -->
             <RowDefinition Height="Auto"/>  <!-- Piano Roll Info -->
             <RowDefinition Height="Auto"/>  <!-- Annotations -->
-            <RowDefinition Height="Auto"/>  <!-- Program Speed -->
+            <RowDefinition Height="Auto"/>  <!-- Test Runs -->
             <RowDefinition Height="*"/>     <!-- Event Log (expands) -->
             <RowDefinition Height="Auto"/>  <!-- Button lane -->
         </Grid.RowDefinitions>
@@ -199,8 +199,8 @@ Margin="0,0,0,5"/>
       </StackPanel>
    </Border>
 
-   <!-- Program Speed Area (ruling D600) -->
-   <Border x:Name="ProgramSpeedArea"
+   <!-- Test Runs Area (ruling D607) -->
+   <Border x:Name="TestRunsArea"
            Grid.Row="4"
            Background="#FF1E1E1E"
            BorderBrush="#FF3F3F46"
@@ -209,23 +209,10 @@ Margin="0,0,0,5"/>
            Padding="8"
            Margin="0,0,0,10">
       <StackPanel>
-         <TextBlock Text="Program Speed"
-                    Foreground="#FFDCDCDC"
-                    FontWeight="SemiBold"
-                    Margin="0,0,0,8"/>
-         <ToggleButton x:Name="SpeededUpCodeToggle"
-                       Content="Speeded-up code"
-                       Style="{StaticResource OnOffTextToggle}"
-                       HorizontalAlignment="Left"
-                       Checked="SpeededUpCodeToggle_Changed"
-                       Unchecked="SpeededUpCodeToggle_Changed"
-                       help:HelpCard.Title="Speeded-up code"
-                       help:HelpCard.Text="Zylafaun composes more than twice as fast, so more pieces are finished within the time limit. A piece that is finished either way is the same music.&#10;&#10;It takes effect the next time Zylafaun is started, and holds until you change it.&#10;&#10;If a fault occurs while it is on, the error message says less exactly where it happened."/>
-         <!-- Ruling D607 -->
          <TextBlock Text="Test Runs"
                     Foreground="#FFDCDCDC"
                     FontWeight="SemiBold"
-                    Margin="0,12,0,8"/>
+                    Margin="0,0,0,8"/>
          <WrapPanel help:HelpCard.Title="Processor cores set aside"
                     help:HelpCard.Text="How many processor cores test runs leave alone. More keeps the mouse and your programs quicker; fewer lets the tests finish sooner.&#10;&#10;A new number acts within a few seconds, on test runs already going too, and holds for every copy of Zylafaun.">
             <TextBlock Text="Processor cores set aside"

@@ -598,6 +598,16 @@ namespace Zylafaun.Views.Controls
         {
             if (_copyBox is not { } box) return;
             CloseCopyBoxAskMenu();
+            // D616: a chant holds no chords, so a copy with one in it (made in a composition or
+            // another asset) is not offered there.
+            if (GetPianoRollViewModel() is { AssetInRollIsAChant: true } chantVm && box.Items.Any(i => i.Head is ZyChord))
+            {
+                _copyBoxDragging = false;
+                DrawCopyBox();
+                chantVm.StatusText = "Nothing written: the copy holds a chord. " + ViewModels.PianoRollViewModel.ChantHoldsNoChords;
+                CopyBoxTrace("refused: a chord, and a chant in the roll");
+                return;
+            }
             _copyBoxAwaitingApproval = true;   // _copyBoxDragging stays true: the outlines stay drawn
             DrawCopyBox();
 

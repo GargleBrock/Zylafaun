@@ -2960,7 +2960,9 @@ namespace Zylafaun.Services.Composing
                 var chromaticShares = ByLengthPitchTogetherWriting.ChromaticShares is { Any: true } chromatic ? chromatic : null;
                 // Ruling C204 twenty-second amendment (2026-12-30): the user's own figures, where the style gives one a weight.
                 var enteredShares = ByLengthPitchTogetherWriting.EnteredFigureShares;
-                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (withQuavers || halvedSections.Count > 0 || chromaticShares is not null || enteredShares is not null)
+                // Ruling C204 twenty-eighth amendment (2026-12-31): the dissonances that voices leap into, or strike after a rest (Gesualdo's).
+                var leaptShares = ByLengthPitchTogetherWriting.LeaptDissonanceShares;
+                if (ByLengthPitchTogetherWriting.QuaverShares is var quaverShares && (withQuavers || halvedSections.Count > 0 || chromaticShares is not null || enteredShares is not null || leaptShares is not null)
                     && continueAfterChange is null)
                 {
                     long whole = checked((long)ChrononTime.CHRONONS_PER_WHOLE_NOTE);
@@ -3094,6 +3096,19 @@ namespace Zylafaun.Services.Composing
                                 + $"{tally.Four} group(s) of four, {tally.Repeated} crotchet(s) sung as two quavers on one pitch.");
                         }
                         ProbeQuavers?.Invoke(tally);
+                    }
+
+                    // Ruling C204 twenty-eighth amendment: last of all, when every other note stands, the dissonances that voices leap into.
+                    if (leaptShares is not null)
+                    {
+                        var (withLeaps, leapt) = Generators.Counterpoint.Figures.LeaptDissonanceWriting.Write(
+                            success.Voices.Select(v => v.Events).ToList(), alsoSounding, modePitches, leaptShares, baseSeed, whole, SoundingParts(),
+                            (runs ?? new()).Concat(quickFigures).ToList(), fullStops.Select(f => (f.Chord, f.Next)).ToList());
+                        if (leapt.Count > 0)
+                            success = success with { Voices = success.Voices.Select((v, i) => v with { Events = withLeaps[i] }).ToList() };
+                        TraceLogger.LogInspectorEvent("CounterpointAgents",
+                            $"Dissonances written that a voice leaps into: {leapt.Count(l => !l.AfterRest)}; struck after a rest: {leapt.Count(l => l.AfterRest)}.");
+                        ProbeLeaptDissonances?.Invoke(leapt);
                     }
                 }
 
@@ -4059,6 +4074,7 @@ namespace Zylafaun.Services.Composing
         [ThreadStatic] internal static Action<Generators.Counterpoint.Figures.QuaverTally>? ProbeQuavers;
         /// <summary>C204 ninth amendment: the triads altered for chromatic successions.</summary>
         [ThreadStatic] internal static Action<List<Generators.Counterpoint.Figures.AlteredTriad>>? ProbeChromaticTriads;
+        [ThreadStatic] internal static Action<IReadOnlyList<Generators.Counterpoint.Figures.LeaptDissonance>>? ProbeLeaptDissonances;
         /// <summary>C204 fourth amendment: the runs of quick notes written into the piece.</summary>
         [ThreadStatic] internal static Action<List<Generators.Counterpoint.Figures.WrittenRun>>? ProbeQuaverRuns;
         [ThreadStatic] internal static Action<List<Generators.Counterpoint.Figures.WrittenRun>>? ProbeQuickFigures;

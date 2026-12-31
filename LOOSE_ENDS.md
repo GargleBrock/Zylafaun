@@ -1749,8 +1749,8 @@ what matters to ISSUES.md/memory and delete the row.
    music; whether that is heard, and whether the pieces hold together better. (2) Style Library,
    Palestrina, Imitation profile (needs a copy built from this tree): the new values "Statements after a
    rest share" and "Statements moved to another pitch", each with its card. (3) Generate a piece in
-   Palestrina's style from the Counterpoint Agent Studio: it takes about twice as long as before unless
-   "Speeded-up code" is on (row 0spd1). NOT DONE, his word needed: the technique By rhythm figures, whose
+   Palestrina's style from the Counterpoint Agent Studio: it takes about twice as long as it did before
+   that change (the program composes 2.4 times as fast since D619). NOT DONE, his word needed: the technique By rhythm figures, whose
    pieces have about 15% of their phrases in imitation; pieces around a given melody. Remove this row at
    his word.
 
@@ -1863,9 +1863,17 @@ what matters to ISSUES.md/memory and delete the row.
    4.4), most of them composed with the cadence. Remove this row at his word.
 
 0las22. **Lassus's style: as many suspension cadences as in Lassus** (built 2026-12-29, night, branch wip/lassus, ruling C200
-   second amendment; the pieces open in any copy). To check: LISTEN, checks 90 and 91, in E:\ZylaphonX\ZyComps\
-   Lassus and Gesualdo, cadences as often as theirs 2026-12-29, with Guide.txt beside them: 90 with the new shares, 91 the
-   same seed with the shares before. Remove this row at his word.
+   second amendment). Checks 90 and 91 are CLOSED: on 2026-12-31 he had both open, then said "we don't need any of the pieces
+   in that folder, so clear it and delete the folder"; the folder "Lassus and Gesualdo, cadences as often as theirs
+   2026-12-29" is in the Recycle Bin of drive E, checks 88 and 89 (Gesualdo, row 0ges14) with it. He named no preference;
+   the new shares stand as built. Remove this row at his word.
+
+0las23. **Lassus's style: the Soprano leaves its highest note by a leap as seldom as Lassus** (built 2026-12-31, branch
+   wip/lassus, ruling C207 third amendment). To check: LISTEN: folder E:\ZylaphonX\ZyComps\Lassus, the Soprano steps down
+   from its highest note 2026-12-31, checks 454 and 456 of its Guide.txt. 453 and 454 are one piece before and now, measures
+   76 to 80: after E5 the Soprano fell an octave, now it steps down to D5. 455 and 456 the same, measures 53 to 56 and
+   69 to 73. Any copy opens them; to compose such pieces himself he needs a copy built from this tree. Remove this row at
+   his word.
 
 0mv1. **Pieces for five voices: names and ranges** (built 2026-12-27, branch wip/more-voices, ruling C209 stages 1 to 3;
    the pieces open in any copy). To check: LISTEN: three pieces in E:\ZylaphonX\ZyComps\Five voices 2026-12-27, checks
@@ -1878,11 +1886,11 @@ what matters to ISSUES.md/memory and delete the row.
    "Idiom/Style", the button Style Library under the style wheel. In the list at the left, under Palestrina, stand
    "Palestrina, five voices" and "Palestrina, six voices". Remove this row at his word.
 
-0spd1. **The switch "Speeded-up code"** (built 2026-12-24, branch wip/lassus, ruling D600; needs a copy
-   built from this tree). To check: (1) Inspector, the part "Program Speed" under "Annotations": click
-   "Speeded-up code"; its words turn teal. (2) Save your work, close Zylafaun and start it again: the
-   Inspector Log says "SPEEDED UP CODE: In use." (3) Generate a piece you have generated before with the
-   same seed: it is ready in less than half the time and sounds the same. Remove this row at his word.
+0spd2. **The settings in the Inspector are remembered from run to run** (built 2026-12-31, branch wip/test-speed, ruling
+   D619; needs a copy built since the full merge of 2026-12-31, evening). To check: (1) Inspector, under "Annotations": click "Store derived
+   annotations"; under "Test Runs": pick another number of processor cores set aside. (2) Save your work, close
+   Zylafaun and start it again: both stand as you left them. (3) "Speeded-up code" is no longer there; the program
+   always runs that way. Remove this row at his word.
 
 0ges1. **Gesualdo can be picked as a style and is composed from values of his own, some fitted to his
    madrigals; his chromatic writing is not in it yet** (built 2026-12-24, branch wip/gesualdo, ruling
@@ -2001,23 +2009,32 @@ what matters to ISSUES.md/memory and delete the row.
    of quick notes" too, Apply. "Restore These Defaults" at the top right of the quick figures asks, then sets
    the 10 back to 0; the value under the other bar stays as he set it. Remove this row at his word.
 
-0ges14. **Gesualdo's style: his cadences as often as his and in his places** (built 2026-12-29, night, branch wip/gesualdo,
-   ruling C204 twenty-third amendment; the pieces open in any copy, the new value stands in this branch's build only). To
-   check: LISTEN, checks 88 and 89, in E:\ZylaphonX\ZyComps\Lassus and Gesualdo, cadences as often as theirs 2026-12-29,
-   with Guide.txt beside them: 88 with the new values, 89 the same seed with the values before. Remove this row at his word.
-
 0ges15. **The figure window, and the bar "Entered figures" in the Style Library** (built 2026-12-30, branch wip/gesualdo,
-   ruling C204 twenty-fifth amendment; seen in pictures drawn off screen, not on his screen). To check, with Guide.txt in
-   E:\ZylaphonX\ZyComps\Entered figures 2026-12-30: 92, write a figure in the window (Style Library, Palestrina, bar "Entered
-   figures", New Figure); 93, type 3 in "Entered ornaments per hundred crotchets" (0 as shipped in Palestrina), raise the figure's ornament weight, Apply, compose; LISTEN, 94 to 96, one seed in Palestrina's style:
-   without entered figures, with a turn as an ornament, with a flourish from voice to voice (these open in any copy, 92 and 93
-   need a copy built from this branch). Remove this row at his word.
+   ruling C204 twenty-fifth amendment; seen in pictures drawn off screen, not on his screen). To check in Gesualdo's style only
+   (his words of 2026-12-31: "It should only audit Gesualdo"): 92, write a figure in the window (Style Library, Gesualdo, bar
+   "Entered figures", New Figure); 93, raise the figure's ornament weight in that list, Apply, compose a piece in Gesualdo's style.
+   LISTEN, 97 to 99, with Guide.txt in E:\ZylaphonX\ZyComps\Gesualdo, entered figures 2026-12-31: one seed in Gesualdo's style,
+   without entered figures, with a turn as an ornament, with a flourish from voice to voice. They take the place of 94 to 96,
+   which were in Palestrina's style and are withdrawn. Remove this row at his word.
 
 0ges16. **"Entered figures" below the style's own values, and the click in the figure window** (his words of 2026-12-30, night;
-   built on wip/lully, ruling C204 twenty-sixth amendment; seen in pictures drawn off screen). To check, in the program of wip/lully:
-   (361) Style Library, Palestrina: the bar "Entered figures" stands under Refused devices.
+   built on wip/lully, ruling C204 twenty-sixth amendment; seen in pictures drawn off screen). To check, in any copy built since the full merge of 2026-12-31, morning:
+   (361) Style Library, Gesualdo: the bar "Entered figures" stands under Refused devices.
    (362) New Figure in that bar; click on the staff: a note is written where the grey one was. Then check 92 of row 0ges15.
    Remove this row at his word.
+
+0ges17. **Gesualdo: voices leap into dissonances, and enter on them after a rest, as often as in Books V and VI** (built 2026-12-31,
+   ruling C204 twenty-eighth amendment; in master since the full merge of 2026-12-31, evening). LISTEN, in E:\ZylaphonX\ZyComps\Gesualdo, leaps into
+   dissonance 2026-12-31, with Guide.txt beside the pieces (they open in any copy): (100) piece 100 beside piece 97, the same piece
+   without the leaps: do they sound like Gesualdo? (101) three times as many: too much, or better? (103) piece 103 beside piece 102,
+   in Aeolian. In this branch's build only: the bar "Leaps into dissonance" in the Style Library, Gesualdo, third from the top.
+   Remove this row at his word.
+
+0ges18. **Gesualdo's style: his own values in place of Lassus's** (built 2026-12-31, branch wip/gesualdo, ruling C204 twenty-ninth
+   amendment; in master since the full merge of 2026-12-31, evening). LISTEN, in E:\ZylaphonX\ZyComps\Gesualdo, his own values 2026-12-31, with Guide.txt beside the pieces
+   (they open in any copy): (104) piece 104 beside piece 100, the same mode and seed with the values as they were before: which is
+   nearer to Gesualdo? (105) piece 105 beside piece 103, Aeolian, the same question. (106) piece 106, Mixolydian: a place that does
+   not sound like Gesualdo? OPEN BY COUNT, not faults to look for: the list of deviations in the ruling. Remove this row at his word.
 
 0ctp54. **Two values of his Style Library are the shipped values of Palestrina's style** (built
    2026-12-29, branch wip/counterpoint-agent-studio, ruling C180 ninth amendment; his "ship the
@@ -6145,6 +6162,56 @@ what matters to ISSUES.md/memory and delete the row.
    same day. NOT TRIED: rest the pointer on the program's taskbar button until the small
    preview comes, click the X on the preview: the whole box is seen just above the preview;
    click Stay open. startup-log.txt ("Exit box asked for") tells whether its edge was found.
+
+0pr120. **An asset longer than 128 measures is kept whole** (built 2026-12-31, branch
+   wip/piano-roll, D618; tested on a copy of his library, not seen on screen). AUDITION: (1)
+   Assets window: open "W4HIW" and go to its end: the last measure is 144; (2) type another
+   name in the Name box (top left of the piano roll), press Save (right of it), choose Save as
+   a new asset; (3) close the program, start it, open the new asset: its last measure is 144.
+
+0pr119. **The transport's buttons move eight measures; ten measures across at opening** (built
+   2026-12-31, branch wip/piano-roll, D617; tested, not seen on screen). AUDITION, any piece of
+   20 measures or more: (1) open it: measures 1 to 10 fill the width of the piano roll; (2)
+   transport, the button right of Play: the cursor goes to measure 9, then 17; (3) the button
+   left of Play: back to 9, then 1; (4) zoom with W and the wheel, open another piece: ten
+   measures again; (5) open an asset: ten measures.
+
+0pr118. **A chant holds no chords** (built 2026-12-31, branch wip/piano-roll, D616; tested, not
+   seen on screen). AUDITION: (1) Assets window: open a chant, click one of its notes, press C
+   for the keypad's Chords palette: the four chord keys (+, −, ×, ÷) are grayed; (2) open a
+   melody that is not a chant and click a note: the four keys are live; (3) with a MIDI
+   keyboard, record two keys struck together into a chant (a copy of it, saved under another
+   name): only the higher note is written, and the status line says one was left out.
+
+0pr117. **An a-metric chant saved from the piano roll is still there** (built 2026-12-31, branch
+   wip/piano-roll, D615; tested through library files of its own, not seen on screen). AUDITION,
+   on a copy of the chant, since the change is only for trying: (1) Assets window: open "Byzy test1";
+   type another name in the Name box (top left of the piano roll), press Save (right of it),
+   choose Save as a new asset; (2) draw an aftertouch point on one of its notes, press Save;
+   (3) close the program, start it, open that asset: it is in the list, and the point is there.
+
+0pr116. **Several level sliders move together** (built 2026-12-31, branch wip/piano-roll, D520
+   eleventh amendment; tested, not seen on screen). AUDITION, any piece in several voices, the
+   Velocity / Aftertouch lane under the piano roll: (1) Shift+click two or three voices'
+   circles: a slider stands for each; (2) drag one: the others move with it, and all those
+   voices' diamonds; (3) drag on to the top: all stop when the first diamond is there; (4)
+   click elsewhere, then Ctrl+Z: every voice is back at once; (5) with one slider open a
+   drag moves its voice alone.
+
+0pr115. **A box selects points in the velocity lane** (built 2026-12-31, branch wip/piano-roll,
+   D379 second amendment; tested, not seen on screen). AUDITION, any piece in several voices,
+   the Velocity / Aftertouch lane under the piano roll, the button on S: (1) press on the
+   dark area and drag a box round some diamonds: they have a red outline; (2) drag one of
+   them up: all of them move, and stop together when the first reaches the top; (3) Ctrl+Z:
+   all are back at once; (4) hold Shift and drag another box: its diamonds are added; (5)
+   click the dark area: no diamond has the outline; (6) solo a voice and drag a box over
+   everything: only its diamonds are there to be taken; (7) Shift+click on the dark area,
+   without moving: the level slider still opens.
+
+0pr114. **A solo hides the other voices' marks in the velocity lane** (built 2026-12-31, branch
+   wip/piano-roll, D183 second amendment; tested, not seen on screen). AUDITION, the same
+   lane, the button on S: (1) click a voice's circle: its diamonds alone are drawn; (2) click
+   a second circle: both voices' are drawn; (3) click both again: every voice's come back.
 
 0pr113. **An asset keeps its chords** (numbered 0pr112 until the full merge of 2026-12-31; that
    number is the exit box's row, above; built 2026-12-30, branch wip/piano-roll, D613; tested

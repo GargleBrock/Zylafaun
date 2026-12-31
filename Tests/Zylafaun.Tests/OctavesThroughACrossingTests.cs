@@ -105,18 +105,17 @@ public class OctavesThroughACrossingTests
     [Fact]
     public void NoOctavesAreHeardThroughACrossing()
     {
-        int written = 0, writtenWithout = 0, places = 0, placesWithout = 0;
-        try
+        // The eight pieces side by side, each seed with the rule and without it.
+        int?[] Pieces(bool allowed, int?[] all) => all.Where((_, i) => i % 2 == (allowed ? 1 : 0)).ToArray();
+        int?[] pieces = SideBySide.Compose(Seeds.SelectMany(seed => new[] { (seed, false), (seed, true) }), ((long Seed, bool Allowed) piece) =>
         {
-            foreach (long seed in Seeds)
-            {
-                JointVoiceSearchEngine.ProbeOctavesThroughACrossingAllowed = false;
-                if (PlacesAroundTheMelody(seed) is int p) { written++; places += p; }
-                JointVoiceSearchEngine.ProbeOctavesThroughACrossingAllowed = true;
-                if (PlacesAroundTheMelody(seed) is int q) { writtenWithout++; placesWithout += q; }
-            }
-        }
-        finally { JointVoiceSearchEngine.ProbeOctavesThroughACrossingAllowed = false; }
+            JointVoiceSearchEngine.ProbeOctavesThroughACrossingAllowed = piece.Allowed;
+            try { return PlacesAroundTheMelody(piece.Seed); }
+            finally { JointVoiceSearchEngine.ProbeOctavesThroughACrossingAllowed = false; }
+        });
+        int?[] with = Pieces(false, pieces), without = Pieces(true, pieces);
+        int written = with.Count(p => p != null), places = with.Sum() ?? 0;
+        int writtenWithout = without.Count(p => p != null), placesWithout = without.Sum() ?? 0;
         _output.WriteLine($"with the rule: {written} of {Seeds.Length} written, {places} places; without: {writtenWithout} of {Seeds.Length}, {placesWithout} places");
         Assert.Equal(Seeds.Length, written);
         Assert.Equal(0, places);

@@ -20,6 +20,9 @@ namespace Zylafaun.Services.Infrastructure
         /// <summary>The cores left to a test run however high the number is.</summary>
         private const int LeftAtLeast = 2;
 
+        /// <summary>The number until the user sets another (D607 first amendment, the user's figure).</summary>
+        private const int Default = 8;
+
         /// <summary>A file of a test's own, never the user's.</summary>
         internal static string? PathOverride;
 
@@ -34,8 +37,10 @@ namespace Zylafaun.Services.Infrastructure
         /// <summary>The highest number that can be set.</summary>
         public static int Most => Math.Max(0, InComputer - LeftAtLeast);
 
-        /// <summary>The number until the user sets another: half of the cores.</summary>
-        public static int AtFirst => Math.Min(Most, InComputer / 2);
+        /// <summary>The number until the user sets another: eight, but on a small computer no more than half.</summary>
+        public static int AtFirst => DefaultFor(InComputer);
+
+        internal static int DefaultFor(int cores) => Math.Min(Math.Max(0, cores - LeftAtLeast), Math.Min(Default, cores / 2));
 
         /// <summary>The number set; null while the file cannot be read (another copy is writing it).</summary>
         public static int? Read()

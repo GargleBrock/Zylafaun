@@ -107,8 +107,9 @@ public class MeasuresAfterTheMelodyTests
     [Fact]
     public void TheVoicesGoOnToTheSpansEnd_AndStoppedWithTheMelodyBefore()
     {
-        Assert.Equal(14, LastMeasureWritten(leftEmpty: false));
-        Assert.True(LastMeasureWritten(leftEmpty: true) <= 9);
+        int[] last = SideBySide.Compose(new[] { false, true }, LastMeasureWritten);
+        Assert.Equal(14, last[0]);
+        Assert.True(last[1] <= 9);
     }
 
     // ── second part: the soggetto in the melody's own rhythm ──
@@ -122,8 +123,8 @@ public class MeasuresAfterTheMelodyTests
 
     /// <summary>The statements of the melody's opening in its own rhythm in the generated voices
     /// (quarter, quarter, half, then a half note or longer; a step down, back, a third up), the
-    /// agent applied over four empty measures, the melody and five empty measures; seeds 1 to 4.</summary>
-    private static int StatementsInTheMelodysRhythm(bool fromTheTable)
+    /// agent applied over four empty measures, the melody and five empty measures.</summary>
+    private static int StatementsInTheMelodysRhythm(bool fromTheTable, long seed)
     {
         var agent = CounterpointStyleAgentDefinition.CreateNew(
             "Own rhythm test agent",
@@ -145,28 +146,25 @@ public class MeasuresAfterTheMelodyTests
         ByLengthPitchTogetherWriting.ProbeSoggettiNotInTheMelodysRhythm = fromTheTable;
         try
         {
-            for (long seed = 1; seed <= 4; seed++)
+            var score = SpanTechniqueTrial.ScoreWith(bars + 2, "Dorian", 62, 1, melody, null, "Melody", emptyAbove: 2, emptyBelow: 1);
+            var span = new ChrononSpan(0, (ulong)(bars * W));
+            var voices = CounterpointAgentApplication.GeneratedVoicesOf(agent);
+            var offers = CounterpointAgentApplication.StavesOf(score, span);
+            var staves = CounterpointAgentApplication.DefaultStaves(voices, offers);
+            int melodyOn = offers.Single(o => o.HoldsNotesInSpan).Channel;
+            var outcome = CounterpointAgentApplication.Apply(score, span, agent, seed, melodyChannel: melodyOn,
+                timeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(60), _ => false), captureAnnotations: false,
+                voiceStaves: voices.Select((v, i) => new CounterpointAgentApplication.VoiceStaff(v, staves[i]!.Value)).ToList());
+            if (!outcome.Success) return 0;
+            foreach (var o in offers.Where(o => o.Channel != melodyOn))
             {
-                var score = SpanTechniqueTrial.ScoreWith(bars + 2, "Dorian", 62, 1, melody, null, "Melody", emptyAbove: 2, emptyBelow: 1);
-                var span = new ChrononSpan(0, (ulong)(bars * W));
-                var voices = CounterpointAgentApplication.GeneratedVoicesOf(agent);
-                var offers = CounterpointAgentApplication.StavesOf(score, span);
-                var staves = CounterpointAgentApplication.DefaultStaves(voices, offers);
-                int melodyOn = offers.Single(o => o.HoldsNotesInSpan).Channel;
-                var outcome = CounterpointAgentApplication.Apply(score, span, agent, seed, melodyChannel: melodyOn,
-                    timeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(60), _ => false), captureAnnotations: false,
-                    voiceStaves: voices.Select((v, i) => new CounterpointAgentApplication.VoiceStaff(v, staves[i]!.Value)).ToList());
-                if (!outcome.Success) continue;
-                foreach (var o in offers.Where(o => o.Channel != melodyOn))
-                {
-                    var n = CounterpointAgentApplication.EventsIn(score, o.Channel, span);
-                    for (int i = 0; i + 3 < n.Count; i++)
-                        if (n[i].LengthChronons == Q && n[i + 1].LengthChronons == Q && n[i + 2].LengthChronons == 2 * Q && n[i + 3].LengthChronons >= 2 * Q
-                            && n[i].StartChronons + Q == n[i + 1].StartChronons && n[i + 1].StartChronons + Q == n[i + 2].StartChronons
-                            && n[i + 2].StartChronons + 2 * Q == n[i + 3].StartChronons
-                            && n[i].Pitch - n[i + 1].Pitch is 1 or 2 && n[i + 2].Pitch == n[i].Pitch && n[i + 3].Pitch - n[i + 2].Pitch is 3 or 4)
-                            found++;
-                }
+                var n = CounterpointAgentApplication.EventsIn(score, o.Channel, span);
+                for (int i = 0; i + 3 < n.Count; i++)
+                    if (n[i].LengthChronons == Q && n[i + 1].LengthChronons == Q && n[i + 2].LengthChronons == 2 * Q && n[i + 3].LengthChronons >= 2 * Q
+                        && n[i].StartChronons + Q == n[i + 1].StartChronons && n[i + 1].StartChronons + Q == n[i + 2].StartChronons
+                        && n[i + 2].StartChronons + 2 * Q == n[i + 3].StartChronons
+                        && n[i].Pitch - n[i + 1].Pitch is 1 or 2 && n[i + 2].Pitch == n[i].Pitch && n[i + 3].Pitch - n[i + 2].Pitch is 3 or 4)
+                        found++;
             }
         }
         finally { ByLengthPitchTogetherWriting.ProbeSoggettiNotInTheMelodysRhythm = false; }
@@ -176,8 +174,9 @@ public class MeasuresAfterTheMelodyTests
     [Fact]
     public void TheEntriesStateTheSoggettoInTheMelodysOwnRhythm()
     {
-        int own = StatementsInTheMelodysRhythm(fromTheTable: false);
-        int table = StatementsInTheMelodysRhythm(fromTheTable: true);
+        // Seeds 1 to 4 both ways, the eight pieces side by side.
+        int[] found = SideBySide.Compose(Enumerable.Range(0, 8), n => StatementsInTheMelodysRhythm(fromTheTable: n >= 4, seed: n % 4 + 1));
+        int own = found.Take(4).Sum(), table = found.Skip(4).Sum();
         Assert.True(own >= 4, $"{own} statements in the melody's own rhythm in four pieces");
         Assert.True(table < own, $"{table} with the table's rhythms, {own} with the melody's own");
     }

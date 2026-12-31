@@ -88,7 +88,27 @@ namespace Zylafaun.Services.Midi.Recording
             double takeEndChronons,
             IReadOnlyList<int>? divisors = null,
             double simplicityPreference = QuantizationDefaults.SimplicityPreference)
+            => Assemble(events, measures, takeEndChronons, divisors, simplicityPreference, monophonic: false, out _);
+
+        /// <summary>
+        /// The same for a chant, which holds no chords (D616): of notes that start together the
+        /// highest alone is kept, at its own length. <paramref name="leftOut"/> says how many
+        /// others there were.
+        /// </summary>
+        public static List<TakeNote> AssembleMonophonic(
+            IReadOnlyList<CapturedNoteEvent> events, IReadOnlyList<TakeMeasure> measures, double takeEndChronons, out int leftOut)
+            => Assemble(events, measures, takeEndChronons, null, QuantizationDefaults.SimplicityPreference, monophonic: true, out leftOut);
+
+        private static List<TakeNote> Assemble(
+            IReadOnlyList<CapturedNoteEvent> events,
+            IReadOnlyList<TakeMeasure> measures,
+            double takeEndChronons,
+            IReadOnlyList<int>? divisors,
+            double simplicityPreference,
+            bool monophonic,
+            out int leftOut)
         {
+            leftOut = 0;
             var result = new List<TakeNote>();
             if (events == null || events.Count == 0 || measures == null || measures.Count == 0)
                 return result;
@@ -139,9 +159,13 @@ namespace Zylafaun.Services.Midi.Recording
                 return (ulong)origin + (ulong)Math.Round(chronons / GridUnit) * GridUnit;
             }
 
-            var groups = played
+            var placed = played
                 .Select(p => (Start: ToChronons(p.Note.Start), End: ToChronons(p.Note.End), p.Tone))
                 .Where(n => n.End > n.Start)
+                .ToList();
+            ulong EndOf(ulong start, int pitch) => placed.Where(n => n.Start == start && n.Tone.Pitch == pitch).Max(n => n.End);
+
+            var groups = placed
                 .GroupBy(n => n.Start)
                 .OrderBy(g => g.Key)
                 .Select(g => (
@@ -153,6 +177,12 @@ namespace Zylafaun.Services.Midi.Recording
                             .Take(ZyChord.MaxNotes)
                             .ToArray()))
                 .ToList();
+
+            if (monophonic)
+            {
+                leftOut = groups.Sum(g => g.Tones.Length - 1);
+                groups = groups.Select(g => g with { Tones = g.Tones[^1..], End = EndOf(g.Start, g.Tones[^1].Pitch) }).ToList();
+            }
 
             // 4. One event at a time: a note held into the next ends where the next begins.
             ulong lastChronon = (ulong)timelineEnd;

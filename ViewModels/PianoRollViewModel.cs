@@ -65,6 +65,16 @@ namespace Zylafaun.ViewModels
         public MelodyAsset? SourceAssetTemplate => _sourceAssetTemplate;
 
         /// <summary>
+        /// True while a chant stands in the roll in Asset mode. A chant holds no chords (D616): the
+        /// keypad builds none on its notes, a take recorded into it keeps one note of those struck
+        /// together, and a copy holding a chord is not pasted into it.
+        /// </summary>
+        public bool AssetInRollIsAChant => IsAssetMode && _sourceAssetTemplate is { IsChant: true };
+
+        /// <summary>Why a chord is refused in a chant, for the status line.</summary>
+        public const string ChantHoldsNoChords = "A chant is monophonic: it holds no chords.";
+
+        /// <summary>
         /// Responsorial sections (A22) of the asset currently shown in asset mode, on its
         /// absolute chronon timeline; null when no asset is loaded or the asset carries none.
         /// The annotation lane in the asset piano roll renders these.
@@ -1038,7 +1048,7 @@ namespace Zylafaun.ViewModels
         private bool CanCommitChord()
         {
             var chord = ChordUnderConstruction;
-            if (chord == null) return false;
+            if (chord == null || AssetInRollIsAChant) return false;   // D616
             if (ReferenceEquals(chord, _chordCommitted)) return false;
             return _chordPositionChosen || !PositionKeysApplyTo(chord.Notes.Count);
         }
@@ -1179,6 +1189,7 @@ namespace Zylafaun.ViewModels
         /// <summary>Mirror of <see cref="PressChordQuality"/>'s refusals.</summary>
         private bool CanPressChordQuality(Services.Chords.TriadQuality quality)
         {
+            if (AssetInRollIsAChant) return false;   // D616
             if (ChordSessionActive)
                 return (ChordUnderConstruction?.Notes.Count ?? 0) < ZyChord.MaxNotes;
             if (ChordOnKeypad is { } placed)
@@ -1257,6 +1268,12 @@ namespace Zylafaun.ViewModels
         /// </summary>
         private void PressChordQuality(Services.Chords.TriadQuality quality)
         {
+            if (AssetInRollIsAChant)
+            {
+                StatusText = ChantHoldsNoChords;
+                return;
+            }
+
             if (!ChordSessionActive)
             {
                 // D178: a chord PLACED in the roll (selected whole, or in Edit Chord), outside
@@ -3527,6 +3544,44 @@ namespace Zylafaun.ViewModels
         }
 
         /// <summary>
+        /// Everything Save stores of a workspace's events: the bars, and the length to the end of
+        /// the last note or chord. An a-metric asset gets a-metric bars (ISS-282: it was stored
+        /// with the kinds of events the roll shows, which an a-metric bar refuses, so the asset
+        /// could not be read again). Such a bar holds no chord, and none can be entered in a
+        /// chant (D616); one that stood there all the same would throw, so that Save fails and
+        /// says so and nothing of the stored asset is touched.
+        /// </summary>
+        internal static (System.Collections.Immutable.ImmutableArray<ChannelBar> Bars, ulong TotalChronons) SnapshotAsset(
+            InputWorkspace workspace, SurfaceBarKind kind, TimeSignature? signature)
+        {
+            bool ametric = kind == SurfaceBarKind.Ametric;
+            var bars = new List<(ulong Start, ChannelBar Bar)>();
+            // Total = full measures before the last note-bearing measure, plus
+            // that measure's note-content end (ISS-112: the old sum of ALL
+            // measure durations always padded to the final barline, so a
+            // recipe-bearing asset saved here violated the CF-partition
+            // invariant whenever its last note ended mid-measure).
+            ulong total = 0;
+            ulong measureStart = 0;
+            foreach (var measure in workspace.Measures)
+            {
+                var snapshot = SnapshotAssetBar(measure);
+                bars.Add((measureStart, snapshot));
+                ulong noteEnd = Services.ChantStudio.MergedBarTotals.NoteContentChronons(snapshot);
+                if (noteEnd > 0) total = measureStart + noteEnd;
+                measureStart += measure.Duration;
+            }
+            return ametric
+                ? (Services.Editing.AmetricAssetBars.Of(bars, AssetBarWidth(signature)), total)
+                : (System.Collections.Immutable.ImmutableArray.CreateRange(bars.Select(b => b.Bar)), total);
+        }
+
+        /// <summary>The length of an asset's bars: its time signature's, a whole note when it has none.</summary>
+        private static ulong AssetBarWidth(TimeSignature? signature) => signature is { } ts
+            ? SchematicSurfaceEmitter.BarWidthForSignature(ts.Numerator, ts.Denominator)
+            : ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+
+        /// <summary>
         /// The library name the asset in the workspace was loaded or last saved under; null for
         /// an asset never saved. Ruling D496: a Save that finds the Name box holding another
         /// name asks whether to save a new asset or rename this one.
@@ -3558,38 +3613,14 @@ namespace Zylafaun.ViewModels
             bool isRename = renameInPlace
                             && !string.IsNullOrWhiteSpace(originalName)
                             && !string.Equals(originalName, nameId, StringComparison.Ordinal);
-            if (isRename)
-            {
-                try { MelodyAssetManager.Instance.Remove(originalName!); }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[PianoRollViewModel] Rename remove of '{originalName}' failed: {ex}");
-                }
-            }
 
             try
             {
                 // Build immutable bar snapshots from the workspace measures.
                 // Each working ChannelBar_Voice is cloned (events deep-copied) so the
                 // saved asset is fully decoupled from the workspace.
-                var barsBuilder = System.Collections.Immutable.ImmutableArray.CreateBuilder<ChannelBar>();
-                // Total = full measures before the last note-bearing measure, plus
-                // that measure's note-content end (ISS-112: the old sum of ALL
-                // measure durations always padded to the final barline, so a
-                // recipe-bearing asset saved here violated the CF-partition
-                // invariant whenever its last note ended mid-measure).
-                ulong totalChronons = 0;
-                ulong measureStartChronons = 0;
-
-                foreach (var measure in _assetWorkspace.Measures)
-                {
-                    var snapshot = SnapshotAssetBar(measure);
-                    barsBuilder.Add(snapshot);
-                    ulong noteEnd = Services.ChantStudio.MergedBarTotals.NoteContentChronons(snapshot);
-                    if (noteEnd > 0)
-                        totalChronons = measureStartChronons + noteEnd;
-                    measureStartChronons += measure.Duration;
-                }
+                var (bars, totalChronons) = SnapshotAsset(
+                    _assetWorkspace, _sourceAssetTemplate?.BarKind ?? SurfaceBarKind.Metric, _sourceAssetTemplate?.TimeSignature);
 
                 // Capture the live function-lane curves (e.g. tempo) so edits persist.
                 // Falls back to the previous template's curves if the View has no provider.
@@ -3619,9 +3650,12 @@ namespace Zylafaun.ViewModels
                 // them on the notes themselves. VelocityEnvelope stays unset — the
                 // snapshot is a legacy pre-D104 load format only.
                 var template = _sourceAssetTemplate;
+                // ISS-282: a chant saved from the roll is still a chant. (A tone row's mark is not
+                // carried: the row store takes over any melody that has it.)
+                bool chant = template?.GeneratorProvenance is MelodyAsset.GeneratorGregorian or MelodyAsset.GeneratorByzantine;
                 var saved = new MelodyAsset
                 {
-                    Bars = barsBuilder.ToImmutable(),
+                    Bars = bars,
                     BarKind = template?.BarKind ?? SurfaceBarKind.Metric,
                     RhythmApproach = template?.RhythmApproach ?? default,
                     ChannelKey = template?.ChannelKey ?? 0,
@@ -3633,6 +3667,11 @@ namespace Zylafaun.ViewModels
                     Recipe = template?.Recipe,
                     Tuning = template?.Tuning,
                     ByzantineRecipe = template?.ByzantineRecipe,
+                    GeneratorProvenance = chant ? template!.GeneratorProvenance : null,
+                    GeneratedUtc = chant ? template!.GeneratedUtc : null,
+                    ResponsorialSections = chant
+                        ? template!.ResponsorialSections
+                        : System.Collections.Immutable.ImmutableArray<ResponsorialSectionSpan>.Empty,
                     FunctionCurves = functionCurves,
                     // D520 fifth amendment: the voice's velocity range scale.
                     VelocityRangeScale = Services.Editing.VelocityRangeScale.Of(_assetWorkspace.VoiceRecord),
@@ -3645,6 +3684,9 @@ namespace Zylafaun.ViewModels
                     ChromaticSpelling = AssetStartSpelling(_assetWorkspace) ?? template?.ChromaticSpelling ?? ChromaticSpelling.Flats,
                 };
 
+                // Renamed: the entry under the old name goes only now, when the bars are made and
+                // nothing before the new entry can fail.
+                if (isRename) MelodyAssetManager.Instance.Remove(originalName!);
                 MelodyAssetManager.Instance.Register(saved);
 
                 // Use the freshly registered asset as the new template so subsequent
@@ -3806,9 +3848,7 @@ namespace Zylafaun.ViewModels
             // emitter sliced/guided on); defaults to one whole note (4/4) for legacy
             // assets. Inter-chant gaps are encoded as dead space in the absolute
             // timeline (no separator bars); the gap-fill step below inserts rests.
-            ulong barWidth = melody.TimeSignature is { } ts
-                ? SchematicSurfaceEmitter.BarWidthForSignature(ts.Numerator, ts.Denominator)
-                : ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+            ulong barWidth = AssetBarWidth(melody.TimeSignature);
             var sourceBarDurations = new ulong[barCount];
             var sourceBarStarts = new ulong[barCount];
             ulong runningBarStart = 0;
@@ -3888,6 +3928,17 @@ namespace Zylafaun.ViewModels
                         // Annotations tab is gray on every a-metric note shown here.
                         converted.Role = srcAM.Role;
                         converted.SetVelocity = srcAM.SetVelocity;   // D520 fifth amendment
+                        // ISS-282: what was done to the note by hand in the roll before the last save.
+                        converted.OffVelocity = srcAM.OffVelocity;
+                        converted.IsMuted = srcAM.IsMuted;
+                        converted.AlteredByUser = srcAM.AlteredByUser;
+                        converted.RestoreAftertouch(srcAM.AftertouchAnchors, srcAM.AftertouchSegmentKinds);
+                        if (srcAM.HandSpelling.HasPitch)
+                        {
+                            converted.Accidental = srcAM.HandSpelling.Accidental;
+                            converted.IsSpellingManual = true;
+                            converted.Notated = converted.Notated.WithPitchOf(srcAM.HandSpelling);
+                        }
                         allSourceNotes.Add(converted);
                     }
                     else if (evt is ZyRest srcRest)
@@ -4036,6 +4087,7 @@ namespace Zylafaun.ViewModels
                     placed.Tie = note.Tie;
                     if (note.MetricChronons == dur)
                         placed.MetricLength = note.WrittenValue;
+                    CarryHandWork(note, placed, 0UL);
 
                     targetBar.AddEventDirect(placed);
                 }
@@ -4095,6 +4147,7 @@ namespace Zylafaun.ViewModels
                         else
                             tie = TieFlags.Both;
                         ApplyTieToSegment(segNote, tie);
+                        CarryHandWork(note, segNote, mStart + segStart - absStart);
 
                         targetBar.AddEventDirect(segNote);
                     }
@@ -4308,6 +4361,26 @@ namespace Zylafaun.ViewModels
         }
 
         /// <summary>
+        /// Gives a note placed in the workspace what the user did by hand to the asset's note it
+        /// is made from (ISS-282: an asset opened again had lost it): its spelling, its mark as
+        /// altered, and the aftertouch points that fall inside it. <paramref name="partStart"/> is
+        /// how far into the asset's note the placed one begins — 0 but for a note cut at a bar line.
+        /// </summary>
+        private static void CarryHandWork(ZyNote from, ZyNote to, ulong partStart)
+        {
+            to.AlteredByUser = from.AlteredByUser;
+            if (from.IsSpellingManual) Services.Editing.PitchLetterKeys.CopySpelling(from, to);
+
+            var anchors = from.AftertouchAnchors;
+            if (anchors.Count == 0) return;
+            ulong partEnd = partStart + (to.MetricChronons ?? 0UL);
+            int first = anchors.TakeWhile(a => a.OffsetChronons <= partStart).Count();
+            var inside = anchors.Skip(first).TakeWhile(a => a.OffsetChronons < partEnd)
+                .Select(a => new NoteAftertouchAnchor(a.OffsetChronons - partStart, a.Value)).ToList();
+            to.RestoreAftertouch(inside, from.GetAftertouchSegmentKinds().Skip(first).Take(inside.Count + 1));
+        }
+
+        /// <summary>
         /// Ruling D613: an asset's chords in the bars of its workspace, each chord one event as
         /// it was saved, its notes, spelling, velocities and ties with it. A chord that runs over
         /// a bar line is written as one segment a bar, tied; a chord that ends in its own bar, as
@@ -4340,18 +4413,20 @@ namespace Zylafaun.ViewModels
             }
         }
 
+        /// <summary>
+        /// How many measures the roll makes for an asset: every one up to the end of its music
+        /// (ISS-283: no more than 128 were made, and Save then stored no more than those).
+        /// </summary>
         private static int GetRenderableMelodyBarCount(MelodyAsset melody)
         {
-            int persistedBarCount = Math.Max(1, Math.Min(128, melody.Bars.Length));
+            int persistedBarCount = Math.Max(1, melody.Bars.Length);
             if (melody.TotalChronons == 0)
                 return persistedBarCount;
 
             // Bar width follows the asset's time signature (the grid the emitter used),
             // not a hardcoded whole note — otherwise non-4/4 meters miscount bars and
             // the load grid desyncs from the events (overlaps / stray rests).
-            ulong barWidth = melody.TimeSignature is { } ts
-                ? SchematicSurfaceEmitter.BarWidthForSignature(ts.Numerator, ts.Denominator)
-                : ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+            ulong barWidth = AssetBarWidth(melody.TimeSignature);
             ulong barsNeeded = (melody.TotalChronons + barWidth - 1) / barWidth;
             if (barsNeeded == 0)
                 return 1;

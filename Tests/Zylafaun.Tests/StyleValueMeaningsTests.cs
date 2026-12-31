@@ -99,7 +99,7 @@ namespace Zylafaun.Tests
             {
                 "StyleLibraryWindow", StyleValueMeanings.CategoryBarKey, StyleValueMeanings.SectionBarKey, StyleValueMeanings.ValueBoxKey, StyleValueMeanings.RestoreBarKey,
                 StyleValueMeanings.TopBarKey(StyleValueSections.SlowAndQuickSections), StyleValueMeanings.TopBarKey(StyleValueSections.ChromaticWriting),
-                StyleValueMeanings.TopBarKey(StyleValueSections.EnteredFigures),
+                StyleValueMeanings.TopBarKey(StyleValueSections.EnteredFigures), StyleValueMeanings.TopBarKey(StyleValueSections.LeapsIntoDissonance),
             })
             {
                 Assert.NotNull(page.Under(key));

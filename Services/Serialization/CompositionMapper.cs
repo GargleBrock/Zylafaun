@@ -666,6 +666,19 @@ public static class CompositionMapper
             dto.SetVelocity = amNote.SetVelocity;
             if (!amNote.Role.IsUntagged)
                 dto.NoteRole = amNote.Role.Packed;
+            // ISS-282: written in the fields a ZyNote's are, and only when there is something to write.
+            if (amNote.AftertouchAnchors.Count > 0)
+            {
+                dto.AftertouchAnchors = amNote.AftertouchAnchors
+                    .Select(a => new AftertouchAnchorDto { Offset = a.OffsetChronons, Value = a.Value })
+                    .ToList();
+                dto.AftertouchSegmentKinds = amNote.AftertouchSegmentKinds.Select(k => k.ToString()).ToList();
+            }
+            if (amNote.HandSpelling.HasPitch)
+            {
+                dto.IsSpellingManual = true;
+                dto.Notated = amNote.HandSpelling.Raw;
+            }
             WriteProgenitorLink(dto, amNote.ProgenitorLink);
         }
         else if (ev is ZyAMRest)
@@ -1601,6 +1614,19 @@ public static class CompositionMapper
                     : NoteRoleRecord.Untagged
             };
 
+            if (dto.AftertouchAnchors is { Count: > 0 })
+            {
+                note.AftertouchAnchors = dto.AftertouchAnchors
+                    .Select(a => new NoteAftertouchAnchor(a.Offset, Math.Clamp(a.Value, 0, 127)))
+                    .OrderBy(a => a.OffsetChronons)
+                    .ToArray();
+                note.AftertouchSegmentKinds = dto.AftertouchSegmentKinds?.Select(k =>
+                    Enum.TryParse<AftertouchSegmentKind>(k, out var kind) ? kind : AftertouchSegmentKind.Linear).ToArray() ?? [];
+            }
+            if (dto is { IsSpellingManual: true, Notated: uint spelled }
+                && NotatedValue.FromRaw(spelled).WithoutLength() is { HasPitch: true } hand && hand.KeyNumber == note.MidiNoteNum)
+                note.HandSpelling = hand;
+
             note.ProgenitorLink = ReadProgenitorLink(dto);
             return note;
         }
@@ -1953,24 +1979,44 @@ public static class CompositionMapper
         RhythmApproachNames.TryParseStored(dto.RhythmApproach, out var rhythmApproach);
 
         var bars = ImmutableArray.CreateBuilder<ChannelBar>(dto.Bars.Count);
-        foreach (var barDto in dto.Bars)
+        var eventsByBar = dto.Bars.Select(b => b.Events.Select(FromDto).OfType<ChannelEvent>().ToList()).ToList();
+        if (barKind == SurfaceBarKind.Ametric && eventsByBar.Any(events => !events.TrueForAll(Services.Editing.AmetricAssetBars.IsAmetricKind)))
         {
-            ChannelBar bar = barKind == SurfaceBarKind.Ametric
-                ? new ChannelBar_AMetricVoice(barDto.ChannelIndex, barDto.MeasureNumber)
-                : new ChannelBar_Voice(barDto.ChannelIndex, barDto.MeasureNumber);
-
-            bar.BarId = barDto.BarId;
-            bar.IsMuted = barDto.IsMuted;
-            bar.IsSolo = barDto.IsSolo;
-
-            foreach (var evDto in barDto.Events)
+            // ISS-282: until 2026-12-31 the piano roll saved an a-metric asset with the kinds of
+            // events it shows, which an a-metric bar refuses. The bars are made from them as Save
+            // makes them now, so the asset opens again. A chord among them throws: the asset is
+            // then left in its file as it is and named to the user (MelodyAssetManager).
+            ulong width = dto is { TimeSignatureNumerator: int beats, TimeSignatureDenominator: int unit }
+                ? SchematicSurfaceEmitter.BarWidthForSignature(beats, unit)
+                : ChrononTime.CHRONONS_PER_WHOLE_NOTE;
+            var asSaved = new List<(ulong Start, ChannelBar Bar)>();
+            for (int i = 0; i < eventsByBar.Count; i++)
             {
-                var ev = FromDto(evDto);
-                if (ev != null)
-                    bar.AddEvent(ev);
+                var bar = new ChannelBar_Voice(0, i + 1);
+                foreach (var ev in eventsByBar[i])
+                    bar.AddEventDirect(ev);
+                asSaved.Add(((ulong)i * width, bar));
             }
+            bars.AddRange(Services.Editing.AmetricAssetBars.Of(asSaved, width));
+        }
+        else
+        {
+            for (int i = 0; i < dto.Bars.Count; i++)
+            {
+                var barDto = dto.Bars[i];
+                ChannelBar bar = barKind == SurfaceBarKind.Ametric
+                    ? new ChannelBar_AMetricVoice(barDto.ChannelIndex, barDto.MeasureNumber)
+                    : new ChannelBar_Voice(barDto.ChannelIndex, barDto.MeasureNumber);
 
-            bars.Add(bar);
+                bar.BarId = barDto.BarId;
+                bar.IsMuted = barDto.IsMuted;
+                bar.IsSolo = barDto.IsSolo;
+
+                foreach (var ev in eventsByBar[i])
+                    bar.AddEvent(ev);
+
+                bars.Add(bar);
+            }
         }
 
         var fnCurves = ImmutableArray.CreateBuilder<MelodyFunctionCurve>(dto.FunctionCurves?.Count ?? 0);

@@ -8,14 +8,15 @@ using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 namespace Zylafaun.Services.Editing
 {
     /// <summary>
-    /// One editing gesture on ONE NOTE'S OWN VALUES — its velocity, its aftertouch points
-    /// and their spans' kinds, its altered-by-user mark — recorded so it can be undone
-    /// and redone (D378 first amendment, his report 2026-10-18: undo "does not work at
-    /// all in the velocity lane").
+    /// One editing gesture on NOTES' OWN VALUES — their velocity, their aftertouch points
+    /// and those points' spans' kinds, their altered-by-user mark — recorded so it can be
+    /// undone and redone (D378 first amendment, his report 2026-10-18: undo "does not work
+    /// at all in the velocity lane"). One note, or the notes of a group selected in the
+    /// velocity lane (D379 second amendment): the gesture is one step either way.
     ///
     /// <para>The same begin-and-commit shape as <see cref="UndoableEdit"/> for the note
     /// lanes and <see cref="CurveUndoableEdit"/> for the function lanes: Begin captures
-    /// the note's values, Commit captures them again and pushes onto
+    /// the notes' values, Commit captures them again and pushes onto
     /// <see cref="UndoRedoManager"/> only when the two differ. But the state is written
     /// back INTO THE SAME NOTE OBJECT: nothing is replaced, so the note lane's
     /// rectangles, the Event Data dialog and the velocity lane's own references all
@@ -27,17 +28,17 @@ namespace Zylafaun.Services.Editing
     {
         private readonly string _description;
         private readonly object _document;
-        private readonly ChannelEvent _note;
-        private readonly NoteValueSnapshot _before;
+        private readonly IReadOnlyList<ChannelEvent> _notes;
+        private readonly IReadOnlyList<NoteValueSnapshot> _before;
         private readonly Action _afterRestore;
         private bool _finished;
 
-        private NoteValueUndoableEdit(string description, object document, ChannelEvent note,
-            NoteValueSnapshot before, Action afterRestore)
+        private NoteValueUndoableEdit(string description, object document, IReadOnlyList<ChannelEvent> notes,
+            IReadOnlyList<NoteValueSnapshot> before, Action afterRestore)
         {
             _description = description;
             _document = document;
-            _note = note;
+            _notes = notes;
             _before = before;
             _afterRestore = afterRestore;
         }
@@ -48,12 +49,17 @@ namespace Zylafaun.Services.Editing
         /// either kind — and every call on a null edit is then a no-op.
         /// </summary>
         public static NoteValueUndoableEdit? Begin(string description, object? document, ChannelEvent? note, Action afterRestore)
+            => Begin(description, document, note == null ? Array.Empty<ChannelEvent>() : new[] { note }, afterRestore);
+
+        /// <summary>The same for several notes changed by one gesture: one step for all of them.</summary>
+        public static NoteValueUndoableEdit? Begin(string description, object? document, IEnumerable<ChannelEvent> notes, Action afterRestore)
         {
-            if (document == null || note is not (ZyNote or ZyAMNote)) return null;
+            var held = notes.Where(n => n is ZyNote or ZyAMNote).Distinct().ToList();
+            if (document == null || held.Count == 0) return null;
             try
             {
                 EditHistory.EnterDocument(document);
-                return new NoteValueUndoableEdit(description, document, note, NoteValueSnapshot.Capture(note), afterRestore);
+                return new NoteValueUndoableEdit(description, document, held, Capture(held), afterRestore);
             }
             catch (Exception ex)
             {
@@ -70,18 +76,18 @@ namespace Zylafaun.Services.Editing
             _finished = true;
             try
             {
-                var after = NoteValueSnapshot.Capture(_note);
-                if (after.Reading == _before.Reading) return;
+                var after = Capture(_notes);
+                if (after.Select(s => s.Reading).SequenceEqual(_before.Select(s => s.Reading))) return;
 
                 var description = _description;
                 var document = _document;
-                var note = _note;
+                var notes = _notes;
                 var before = _before;
                 var afterRestore = _afterRestore;
 
                 UndoRedoManager.Instance.Push(description,
-                    undo: () => Apply(before, note, document, afterRestore, "Undone", description),
-                    redo: () => Apply(after, note, document, afterRestore, "Redone", description));
+                    undo: () => Apply(before, notes, document, afterRestore, "Undone", description),
+                    redo: () => Apply(after, notes, document, afterRestore, "Redone", description));
                 (document as Zylafaun.Models.Composition)?.NoteValueChangedInPlace();
             }
             catch (Exception ex)
@@ -94,7 +100,9 @@ namespace Zylafaun.Services.Editing
         /// <summary>Drops the gesture without recording it.</summary>
         public void Abandon() => _finished = true;
 
-        private static void Apply(NoteValueSnapshot snapshot, ChannelEvent note, object document,
+        private static List<NoteValueSnapshot> Capture(IEnumerable<ChannelEvent> notes) => notes.Select(NoteValueSnapshot.Capture).ToList();
+
+        private static void Apply(IReadOnlyList<NoteValueSnapshot> snapshots, IReadOnlyList<ChannelEvent> notes, object document,
             Action afterRestore, string verb, string description)
         {
             if (!EditHistory.IsCurrentDocument(document))
@@ -105,7 +113,7 @@ namespace Zylafaun.Services.Editing
             }
             try
             {
-                snapshot.RestoreInto(note);
+                for (int i = 0; i < notes.Count; i++) snapshots[i].RestoreInto(notes[i]);
                 (document as Zylafaun.Models.Composition)?.NoteValueChangedInPlace();
                 afterRestore();
                 TraceLogger.LogInspectorEvent("EditHistory", $"{verb}: {description}.");

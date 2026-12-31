@@ -1,0 +1,6 @@
+DissonanceMethodId=grammar-parser
+IntervalTableId=enchiriadis
+RuleWeightSettings: passing-tone=50 | neighbor-tone=15 | escape-tone=25 | close-on-final=70 | cadence-semitone-arrival=40 | cross-relation=30 | suspension-7-6=95 | suspension-4-3=95 | suspension-2-3=95 | suspension-9-8=85 | cambiata=70 | anticipation=40 | unlicensed-dissonance=90 | suspension-preparation=40 | resolution-down-by-step=45 | resolution-immediacy=50 | no-parallel-fifths=0 | no-parallel-octaves=0 | prefer-contrary-motion=30 | begin-perfect=95 | end-perfect=95 | stepwise-cadence-approach=70 | mode-membership=90
+FreeVoicesAbove=0
+FreeVoicesBelow=1
+OrganumProfile: Interval=Fifth | PerfectIntervalsOnly=True | WhereAnIntervalIsRejected=Unison | Alternation=Throughout

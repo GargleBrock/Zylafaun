@@ -123,7 +123,19 @@ This related lane shapes loudness rather than a free curve. It is a view of the 
 - **Cyan circles** shape the **aftertouch** across one held note, inside that note's own sounding span. **Ctrl+click** inside a note's span to add one; drag it within that span; remove it with **Delete** while it is selected. The shape runs the length of its own note and no further — once the note stops there is nothing left to shape.
 - **Right-click any handle** for the same **Left Segment / Right Segment** choice of **Linear** or **Curve**.
 - The readout shows **vel** and one MIDI value per voice on show, each in that voice's colour.
-- **Undo.** Each change here is one step of the piano roll's undo: a diamond's drag, an aftertouch circle's drag, an added or deleted circle, a change of a segment's kind. **Ctrl+Z** puts the note's values back and **Ctrl+Shift+Z** brings the change forward again. Each stay on screen of a Shift slider or of the Alt range-scale slider described below is one step too.
+- **Undo.** Each change here is one step of the piano roll's undo: a diamond's drag, an aftertouch circle's drag, an added or deleted circle, a change of a segment's kind. **Ctrl+Z** puts the note's values back and **Ctrl+Shift+Z** brings the change forward again. Each stay on screen of the Shift sliders, however many are open, or of the Alt range-scale slider described below is one step too.
+
+### Selecting several points at once
+
+1. Press on the lane's dark area, away from any diamond or circle, and drag a box round the points you want. When you let go, the points inside it are selected; each has a red outline.
+2. Drag any selected point up or down. All of them move by the same amount. They stop together when the highest reaches 127 or the lowest reaches 0, and none moves in time.
+3. Click the dark area to end the selection.
+
+- Only points that are drawn can be selected. With **S** those are the diamonds; with **A**, the diamonds and the cyan circles. While voices are soloed, only the soloed voices' points are drawn.
+- **Shift+drag** a box to add its points to the selection.
+- **Ctrl+Shift+click** a point to add it, or to take it out if it is already selected.
+- With **A**, **Delete** removes the selected cyan circles. Diamonds cannot be deleted.
+- Moving a group is one step of undo, and so is deleting one.
 
 ### How an aftertouch shape sounds on the soundfonts
 
@@ -149,7 +161,7 @@ Every note is struck at its own velocity; the ceiling has no part here. The shap
 
 The bottom bar of the lane carries a button that reads **S** (solo) or **A** (aftertouch) and, to its right, one **circle button per voice**, each in that voice's colour. Click the letter to change it.
 
-- **S** — every voice's diamonds are drawn, and a click on a circle **solos** that voice (see *Solo* below).
+- **S** — every voice's diamonds are drawn, and a click on a circle **solos** that voice (see *Solo* below). While voices are soloed, only theirs are drawn.
 - **A** — the voices whose circles are lit are drawn, with their aftertouch, and only here can aftertouch be shaped.
 
 To shape the aftertouch of one voice or several:
@@ -165,7 +177,8 @@ To shape aftertouch while every voice sounds, change to **A** with no voice solo
 - **Shift+click a circle whose voice is shown** to open that voice's vertical velocity slider, centred above the circle buttons and marked ↕ at its top. It looks like the range-scale slider: a dark plate, a black rail lit teal below the magenta pointer. Moving it — by pressing anywhere on the rail and dragging, or with the mouse wheel while the pointer is over it — raises or lowers **every note of that voice by the same amount**, measured from where they stood when it opened, so the voice's shape never changes: the pointer stops when the loudest note reaches 127 or the softest reaches 0. The rail runs from velocity 0 at the bottom to 127 at the top. Each slider wears a 2-pixel border in its voice's colour.
 - **Shift+click on the lane's dark area**, away from any diamond, does the same for the voice whose diamond is nearest the pointer; **Alt+click anywhere on the dark area** opens that voice's range-scale slider (below). A Shift+press on a diamond still drags it.
 - **Shift+click further circles to add their sliders.** The open sliders stand side by side in channel order, each separated from its neighbour by a 2-pixel black line, in one row that keeps itself centred above the shift-clicked circles — adding a voice whose circle lies between two already-open ones eases the standing sliders apart and its slider pops into the gap. Shift+click a circle whose slider is already up to take that slider back down.
-- **With several sliders open, the mouse wheel works them all at once**, from anywhere over the lane or the sliders: it scales all their voices' velocities **by one common proportion**, and **stops them all as soon as any one note reaches 0 or 127**, so no note is held at the edge while the others go on. Every wheel move is measured from the values as they stood at the first wheel move of the sequence, so wheeling away and wheeling back to where you began restores the exact starting values; the sequence starts afresh after a slider is dragged, added, or taken down. Dragging any one slider still moves only its own voice. With a single slider up, the wheel moves that slider from anywhere over the lane.
+- **With several sliders open, dragging one moves them all.** Every note of the open voices moves by the same amount, and all of them stop as soon as any one note reaches 0 or 127. To move one voice alone, open its slider alone.
+- **With several sliders open, the mouse wheel works them all at once**, from anywhere over the lane or the sliders: it scales all their voices' velocities **by one common proportion**, and **stops them all as soon as any one note reaches 0 or 127**, so no note is held at the edge while the others go on. Every wheel move is measured from the values as they stood at the first wheel move of the sequence, so wheeling away and wheeling back to where you began restores the exact starting values; the sequence starts afresh after a slider is dragged, added, or taken down. With a single slider up, the wheel moves that slider from anywhere over the lane.
 - The sliders stay open after **Shift** is released, as the range-scale slider does. **Click anywhere else** in the main window to close them all; the new values are kept. (A Shift+click on this lane does not close them: it adds a voice's slider or takes one down.)
 - **Alt+click a circle whose voice is shown** to open that voice's **velocity range scale** slider at the pointer, marked Δ at its top: −1 at the bottom, 0 in the middle, +1 at the top, its border green in the middle, turning red toward the bottom and violet toward the top. Each note of the voice keeps its **set velocity** — the velocity it was calculated at or that you gave it — and the slider changes only the velocity that is played. It moves every note toward the **average** of the voice's set velocities, or away from it, in proportion to its distance from the average, so a note that was louder than another always stays louder. At the **bottom** every note of the voice plays at the average. In the **middle** each plays at its set velocity. Between them each stands at that fraction of its distance from the average. At the **top** the notes are spread away from the average until the first of them reaches 0 or 127. Click outside the slider to close it; the setting is saved with the composition, or with the asset. A velocity you change afterwards (by a diamond, the Shift slider or a dialog) is taken as that note's new set velocity the next time this slider is opened. It works on a composition's voices and on an asset's voice alike. Its whole stay on screen is one undo step.
 
@@ -173,8 +186,8 @@ To shape aftertouch while every voice sounds, change to **A** with no voice solo
 
 While the button reads **S**, a plain click on a voice's circle solos that voice. The soloed voice is the only one that **sounds** when you play, and in the **piano roll above** its notes stay at full strength while every other voice's notes are drawn **semi-transparent**, so the soloed voice is the prominent one there. While a solo runs, a selection box dragged in the piano roll selects events of the soloed voices only.
 
-- **The velocity lane's own marks do not change.** Diamonds, aftertouch lines, cyan circles and end-of-sound squares hold their values and their appearance whether a solo is running or not — soloing and muting do not reach them.
-- **Nothing is removed and nothing is edited.** A faint voice's notes are still drawn in the roll and can still be clicked, dragged and edited. In **A**, the velocity plot draws the soloed voices only.
+- **The velocity lane draws the soloed voices only**, in **S** and in **A**. The other voices' diamonds and aftertouch are hidden, not changed, and come back when the solo ends.
+- **Nothing is removed and nothing is edited.** A faint voice's notes are still drawn in the roll and can still be clicked, dragged and edited.
 - The circle buttons say who is sounding: a soloed voice's circle is a full-size disc in its own colour, and a silenced voice's circle turns **black inside a thin ring of its colour**. Black therefore means silenced by a solo; grey, in **A**, means not drawn, though it sounds.
 - **A solo can be any number of voices.** With one voice soloed, clicking another voice's circle adds it, so the two sound together and both stand at full strength in the roll. Clicking a soloed voice's circle takes it back out.
 - **Taking the last soloed voice out ends the solo**: every voice returns to full strength and every voice sounds again.

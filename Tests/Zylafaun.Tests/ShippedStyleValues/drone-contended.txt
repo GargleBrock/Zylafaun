@@ -1,0 +1,5 @@
+DissonanceMethodId=grammar-parser
+IntervalTableId=enchiriadis
+FreeVoicesAbove=0
+FreeVoicesBelow=1
+DroneProfile: Sounding=Held

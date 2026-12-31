@@ -141,6 +141,13 @@ public sealed record MelodyAsset : IEditableAsset
     public bool HasGenerator => Recipe != null || ByzantineRecipe != null;
 
     /// <summary>
+    /// True for a chant, which is monophonic and holds no chords (D616): a melody made by the
+    /// Gregorian or the Byzantine generator, whatever form it was saved in, and every a-metric one.
+    /// </summary>
+    public bool IsChant => BarKind == SurfaceBarKind.Ametric || HasGenerator
+        || GeneratorProvenance is GeneratorGregorian or GeneratorByzantine;
+
+    /// <summary>
     /// The tuning the melody sounds in, embedded as a composition's is (D135, D580): a copy,
     /// not a pointer into the Tunings library. Null is standard equal temperament.
     /// </summary>

@@ -36,6 +36,20 @@ namespace Zylafaun.Services
 
         private readonly Dictionary<string, MelodyAsset> _assets = new(StringComparer.Ordinal);
 
+        /// <summary>
+        /// An asset the file holds that this program cannot read (ISS-282): its name, why, and
+        /// the text it is stored as, which every save writes back unchanged.
+        /// </summary>
+        public sealed record UnreadableAsset(string Name, string Why, JsonElement Stored);
+
+        private List<UnreadableAsset> _unreadable = new();
+
+        /// <summary>
+        /// Set while the file as a whole could not be read. A save then keeps a copy of the file
+        /// beside it before writing over it, since this list does not hold what the file does.
+        /// </summary>
+        private bool _fileNotRead;
+
         // 2026-11-13 (found when a melody drawn in one running copy of the program vanished
         // from the library at a save in another): several copies run at once, all on this one
         // file. Each copy read the file once, at its start, and every save wrote its whole list,
@@ -181,7 +195,8 @@ namespace Zylafaun.Services
             lock (_lock)
             {
                 ReloadIfChangedOnDisk();
-                return _assets.Keys.Any(k => string.Equals(k.Trim(), wanted, StringComparison.OrdinalIgnoreCase));
+                return _assets.Keys.Concat(_unreadable.Select(u => u.Name))
+                    .Any(k => string.Equals(k.Trim(), wanted, StringComparison.OrdinalIgnoreCase));
             }
         }
 
@@ -198,6 +213,16 @@ namespace Zylafaun.Services
         }
 
         /// <summary>
+        /// The assets the file holds that could not be read. They are in no list the program
+        /// shows and cannot be opened, but they stay in the file (ISS-282: until 2026-12-31 the
+        /// next save of any melody wrote the file without them, and nothing said so).
+        /// </summary>
+        public IReadOnlyList<UnreadableAsset> UnreadableAssets
+        {
+            get { lock (_lock) { ReloadIfChangedOnDisk(); return _unreadable.ToList(); } }
+        }
+
+        /// <summary>
         /// Returns the number of registered melody assets.
         /// </summary>
         public int Count
@@ -209,7 +234,7 @@ namespace Zylafaun.Services
         }
 
         /// <summary>
-        /// Removes all registered melody assets.
+        /// Removes all registered melody assets. Those that could not be read stay in the file.
         /// </summary>
         public void Clear()
         {
@@ -255,27 +280,15 @@ namespace Zylafaun.Services
                     DateTime stamp = File.GetLastWriteTimeUtc(readPath);
                     string json = File.ReadAllText(readPath);
                     System.Diagnostics.Debug.WriteLine($"[MelodyAssetManager] Loading assets from: {readPath}");
-                    var dtos = JsonSerializer.Deserialize<List<MelodyAssetDto>>(json, SerializerOptions);
+                    var read = Read(json, rescale, out var unreadable);
                     if (!rescale) _knownWriteUtc = stamp;
+                    _fileNotRead = false;
 
-                    if (dtos is { Count: > 0 })
+                    if (read.Count > 0 || unreadable.Count > 0)
                     {
                         _assets.Clear();
-                        foreach (var dto in dtos)
-                        {
-                            try
-                            {
-                                if (rescale) ChrononScaleMigration.Rescale(dto);
-                                var asset = CompositionMapper.FromDto(dto);
-                                if (!string.IsNullOrWhiteSpace(asset.ResourceNameId))
-                                    _assets[asset.ResourceNameId] = asset;
-                            }
-                            catch (Exception ex)
-                            {
-                                System.Diagnostics.Debug.WriteLine(
-                                    $"[MelodyAssetManager] Skipping invalid asset '{dto.ResourceNameId}': {ex.Message}");
-                            }
-                        }
+                        foreach (var (name, asset) in read) _assets[name] = asset;
+                        _unreadable = unreadable;
                         System.Diagnostics.Debug.WriteLine($"[MelodyAssetManager] Loaded {_assets.Count} melody assets");
                         if (rescale)
                         {
@@ -287,10 +300,54 @@ namespace Zylafaun.Services
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[MelodyAssetManager] Failed to load assets: {ex.Message}");
+                    _fileNotRead = true;
+                    LogInspector($"The melody library could not be read: {ex.Message} ({readPath})");
                 }
             }
         }
+
+        /// <summary>
+        /// The assets the file's text holds, by name, and those that could not be read, each kept
+        /// as the text it is stored as.
+        /// </summary>
+        /// <param name="rescale">The text counts in the former whole note (D458 third amendment).</param>
+        /// <exception cref="JsonException">The text as a whole is not a list of assets.</exception>
+        private static Dictionary<string, MelodyAsset> Read(string json, bool rescale, out List<UnreadableAsset> unreadable)
+        {
+            var read = new Dictionary<string, MelodyAsset>(StringComparer.Ordinal);
+            unreadable = new List<UnreadableAsset>();
+            foreach (var stored in JsonSerializer.Deserialize<List<JsonElement>>(json, SerializerOptions)
+                     ?? throw new JsonException("The file holds no list of assets."))
+            {
+                string name = stored.ValueKind == JsonValueKind.Object
+                              && stored.TryGetProperty(nameof(MelodyAssetDto.ResourceNameId), out var named)
+                              && named.ValueKind == JsonValueKind.String
+                    ? named.GetString()! : string.Empty;
+                var keep = stored;
+                try
+                {
+                    var dto = stored.Deserialize<MelodyAssetDto>(SerializerOptions)
+                        ?? throw new JsonException("The entry is empty.");
+                    if (rescale)
+                    {
+                        ChrononScaleMigration.Rescale(dto);
+                        keep = JsonSerializer.SerializeToElement(dto, SerializerOptions);
+                    }
+                    var asset = CompositionMapper.FromDto(dto);
+                    if (string.IsNullOrWhiteSpace(asset.ResourceNameId)) throw new JsonException("The asset has no name.");
+                    read[asset.ResourceNameId] = asset;
+                }
+                catch (Exception ex)
+                {
+                    unreadable.Add(new UnreadableAsset(name, ex.Message, keep));
+                    LogInspector($"The melody asset '{name}' could not be read and stays in the file as it is: {ex.Message}");
+                }
+            }
+            return read;
+        }
+
+        private static void LogInspector(string message) =>
+            Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("Assets", message);
 
         private void SaveAssets()
         {
@@ -301,7 +358,21 @@ namespace Zylafaun.Services
                     .Select(CompositionMapper.ToDto)
                     .ToList();
 
-                string json = JsonSerializer.Serialize(dtos, SerializerOptions);
+                string json = _unreadable.Count == 0
+                    ? JsonSerializer.Serialize(dtos, SerializerOptions)
+                    : JsonSerializer.Serialize(
+                        dtos.Select(d => JsonSerializer.SerializeToElement(d, SerializerOptions))
+                            .Concat(_unreadable.Select(u => u.Stored)).ToList(),
+                        SerializerOptions);
+                if (_fileNotRead && File.Exists(CurrentAssetsFilePath))
+                {
+                    // This list does not hold what the file does: the file is kept before it is written over.
+                    string kept = Path.ChangeExtension(CurrentAssetsFilePath, null)
+                        + $".not-read-{DateTime.Now:yyyy-MM-dd-HHmmss-fff}.json";
+                    File.Copy(CurrentAssetsFilePath, kept);
+                    _fileNotRead = false;
+                    LogInspector($"The melody library could not be read; it was kept as {kept} before this save.");
+                }
                 File.WriteAllText(CurrentAssetsFilePath, json);
                 _knownWriteUtc = File.GetLastWriteTimeUtc(CurrentAssetsFilePath);
                 System.Diagnostics.Debug.WriteLine(
@@ -333,24 +404,11 @@ namespace Zylafaun.Services
                 DateTime stamp = File.GetLastWriteTimeUtc(CurrentAssetsFilePath);
                 if (stamp == _knownWriteUtc) return false;
                 string json = File.ReadAllText(CurrentAssetsFilePath);
-                var dtos = JsonSerializer.Deserialize<List<MelodyAssetDto>>(json, SerializerOptions);
-                if (dtos is null) return false;
-                var read = new Dictionary<string, MelodyAsset>(StringComparer.Ordinal);
-                foreach (var dto in dtos)
-                {
-                    try
-                    {
-                        var asset = CompositionMapper.FromDto(dto);
-                        if (!string.IsNullOrWhiteSpace(asset.ResourceNameId))
-                            read[asset.ResourceNameId] = asset;
-                    }
-                    catch (Exception)
-                    {
-                        // an asset that cannot be read is skipped, as at the start
-                    }
-                }
+                var read = Read(json, rescale: false, out var unreadable);
                 _assets.Clear();
                 foreach (var (name, asset) in read) _assets[name] = asset;
+                _unreadable = unreadable;
+                _fileNotRead = false;
                 _knownWriteUtc = stamp;
                 _reloadedUnannounced = true;
                 System.Diagnostics.Debug.WriteLine(
@@ -359,6 +417,7 @@ namespace Zylafaun.Services
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
+                _fileNotRead = true;
                 return false;
             }
         }

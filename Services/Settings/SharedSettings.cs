@@ -17,6 +17,10 @@ namespace Zylafaun.Services.Settings
 
     public sealed class SharedSettings
     {
+        /// <summary>What the file held when these were loaded, so that a save writes only what
+        /// was changed since (<see cref="SharedSettingsStore.Save"/>). Never in the file.</summary>
+        internal System.Text.Json.Nodes.JsonObject? AsLoaded;
+
         public string? DefaultSoundfontPath { get; set; }
 
         public int DefaultProgram { get; set; } = 0;
@@ -668,14 +672,6 @@ namespace Zylafaun.Services.Settings
         /// storing them safe — a stored copy can never outlive a disagreement with its source.
         /// </summary>
         public bool StoreDerivedAnnotations { get; set; } = false;
-
-        /// <summary>
-        /// Ruling D600 (2026-12-24, his "Put that on a switch in the inspector"): whether the
-        /// program runs on speeded-up code, which .NET optimizes as it makes it. Off by
-        /// default. Set in the Inspector; it takes effect at the next start
-        /// (<see cref="Infrastructure.SpeededUpCode"/>). Nothing composed depends on it.
-        /// </summary>
-        public bool SpeededUpCode { get; set; } = false;
 
         /// <summary>
         /// Ruling D503 (2026-11-14, his "set it up so it can be optional if we want to turn

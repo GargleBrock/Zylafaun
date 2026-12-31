@@ -29,6 +29,10 @@
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <EnableNativeDebugging>false</EnableNativeDebugging>
+    <!-- Ruling D619: the development build is optimized too. It composes about 2.4 times as
+         fast with the same notes (measured for D600), for the user and the tests alike. DEBUG
+         stays defined. OptimizedCodeTests fails when this line goes. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
 
   <ItemGroup>

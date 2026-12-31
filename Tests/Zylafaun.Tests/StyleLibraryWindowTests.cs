@@ -56,7 +56,7 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.Equal(StyleLibrary.Palestrina, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
                 Assert.Equal("Palestrina · Roman school", window.StyleNameText.Text);
-                Assert.StartsWith("Diatonic Modality · Polyphony · 1746 values, all as shipped", window.StyleKeyText.Text);
+                Assert.StartsWith("Diatonic Modality · Polyphony · 1774 values, all as shipped", window.StyleKeyText.Text);
             });
         }
 
@@ -385,7 +385,7 @@ namespace Zylafaun.Tests
                     Assert.True(at > 0);
                     Assert.Equal(StyleLibraryWindow.OwnValuesCategory, children[at - 1].Tag);
                     Assert.DoesNotContain(children.Skip(at), c => c.Tag is StyleLibraryWindow.OwnValuesCategory);
-                    Assert.Equal(bar, (string)children.OfType<ToggleButton>().ElementAt(style == StyleLibrary.Gesualdo ? 2 : 0).Tag);
+                    Assert.Equal(bar, (string)children.OfType<ToggleButton>().ElementAt(style == StyleLibrary.Gesualdo ? 3 : 0).Tag);
                     window.OpenGroup(StyleLibrary.TechniquePrefix);
                     Pump();
                     Assert.DoesNotContain(StyleValueSections.EnteredFigures, window.SectionsShown(StyleLibrary.TechniquePrefix));
@@ -485,19 +485,19 @@ namespace Zylafaun.Tests
         }
 
         /// <summary>Ruling C204 fifteenth amendment (2026-12-27), his words: "put them at the top of the styles
-        /// library when it's opened up for Gesualdo". Two sections stand above everything else in his
+        /// library when it's opened up for Gesualdo". Three sections (the third since the twenty-eighth amendment) stand above everything else in his
         /// style, each value once; in the other styles they stand in the writing technique.</summary>
         [Fact]
         public void InGesualdosStyle_TheSlowAndQuickSectionsAndTheChromaticWriting_StandAtTheTop()
         {
             const string top = "ByLengthPitchTogether/", weights = top + "AllModes/SectionPaceWeights/Slow";
-            string[] both = { top + StyleValueSections.SlowAndQuickSections, top + StyleValueSections.ChromaticWriting };
+            string[] both = { top + StyleValueSections.SlowAndQuickSections, top + StyleValueSections.ChromaticWriting, top + StyleValueSections.LeapsIntoDissonance };
             OnTheWindow(new StyleLibrary(), (window, library) =>
             {
                 window.ShowStyle(StyleLibrary.Gesualdo);
                 Pump();
                 var children = window.ParametersPanel.Children.OfType<FrameworkElement>().ToList();
-                Assert.Equal(both, children.OfType<ToggleButton>().Take(2).Select(b => (string)b.Tag));
+                Assert.Equal(both, children.OfType<ToggleButton>().Take(3).Select(b => (string)b.Tag));
                 Assert.Same(children[0], children.OfType<ToggleButton>().First());
                 Assert.StartsWith("▸  Slow and quick sections", (string)((ToggleButton)children[0]).Content);
                 Assert.Equal("Slow and quick sections", window.CategoryLane);
@@ -516,6 +516,11 @@ namespace Zylafaun.Tests
                 Assert.True(window.EditorOf(top + "AllModes/AlteredTriadWeights/D major")!.IsVisible);
                 Assert.True(window.EditorOf(top + "AllModes/ChromaticWritingByPaceWeights/Slow music")!.IsVisible);
 
+                window.OpenGroup(both[2]);
+                Pump();
+                Assert.True(window.EditorOf(top + "AllModes/LeapsIntoDissonancePerHundredNotes")!.IsVisible);
+                Assert.True(window.EditorOf(top + "AllModes/LeapIntoDissonanceWeights/Down a third")!.IsVisible);
+
                 // A value applied there is the style's; the bar stands open as it stood.
                 window.OpenGroup(both[0]);
                 box.Text = "50";
@@ -531,6 +536,7 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.DoesNotContain(StyleValueSections.SlowAndQuickSections, window.SectionsShown(StyleLibrary.TechniquePrefix));
                 Assert.DoesNotContain(StyleValueSections.ChromaticWriting, window.SectionsShown(StyleLibrary.TechniquePrefix));
+                Assert.DoesNotContain(StyleValueSections.LeapsIntoDissonance, window.SectionsShown(StyleLibrary.TechniquePrefix));
 
                 window.ShowStyle(StyleLibrary.Lassus);
                 Pump();
@@ -540,6 +546,7 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.Contains(StyleValueSections.SlowAndQuickSections, window.SectionsShown(StyleLibrary.TechniquePrefix));
                 Assert.Contains(StyleValueSections.ChromaticWriting, window.SectionsShown(StyleLibrary.TechniquePrefix));
+                Assert.Contains(StyleValueSections.LeapsIntoDissonance, window.SectionsShown(StyleLibrary.TechniquePrefix));
             });
         }
 

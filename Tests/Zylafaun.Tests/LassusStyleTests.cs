@@ -101,6 +101,9 @@ public class LassusStyleTests
             // C207 first amendment: his high points.
             ["MelodicProfile/TopVoiceCeilingOnceShare"] = 0.42,
             ["MelodicProfile/HighestNoteEarlyAndLate"] = 0,
+            // C207 third amendment: he leaves the highest note by leap at 12% of its strikes.
+            ["MelodicProfile/HighestNoteLeftByLeapPrice"] = 125,
+            ["MelodicProfile/HighestNoteWithoutAStepDownPrice"] = 100,
             ["MelodicProfile/PhraseBeginsOnItsHighPointShare"] = 0.21,
             ["CadenceProfile/TopVoiceClosesOnItsHighestNoteShare"] = 0.07,
             ["CadenceProfile/TopVoiceRisesToTheLowerOctaveShare"] = 0.12,
@@ -213,7 +216,7 @@ public class LassusStyleTests
     }
 
     [Fact]
-    public void AChangeOfLassusIsHisAlone_AndAnUnchangedValueFollowsPalestrina()
+    public void AChangeOfLassusIsHisAlone_AndAChangeOfPalestrinaDoesNotReachHim()
     {
         const string peak = "MelodicProfile/PeakRetouchPrice", triad = "ByLengthPitchTogether/AllModes/IncompleteTriadPrice";
         var library = new StyleLibrary();
@@ -225,32 +228,19 @@ public class LassusStyleTests
         Assert.Equal((800.0, 1200.0), (TriadOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Lassus)));
         Assert.Equal((0, 1), (library.ChangedCount(StyleLibrary.Palestrina), library.ChangedCount(StyleLibrary.Lassus)));
 
-        // Palestrina's change is followed where Lassus has no value of his own, and is not counted as a change of Lassus.
+        // Palestrina's change is Palestrina's alone, also where Lassus ships the same figure (ruling C223).
         Assert.Null(library.Change(StyleLibrary.Palestrina, peak, 45));
         Assert.Null(library.Change(StyleLibrary.Palestrina, triad, 700));
-        Assert.Equal((45.0, 45.0), (PeakOf(Late), PeakOf(StyleLibrary.Lassus)));
+        Assert.Equal((45.0, 30.0), (PeakOf(Late), PeakOf(StyleLibrary.Lassus)));
         Assert.Equal((700.0, 1200.0), (TriadOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Lassus)));
         Assert.Equal(1, library.ChangedCount(StyleLibrary.Lassus));
-        var followed = library.ValuesOf(StyleLibrary.Lassus).Single(v => v.Path == peak);
-        Assert.Equal((45.0, 45.0, false), (followed.Shipped, followed.Current, followed.Changed));
+        var his = library.ValuesOf(StyleLibrary.Lassus).Single(v => v.Path == peak);
+        Assert.Equal((30.0, 30.0, false), (his.Shipped, his.Current, his.Changed));
 
-        // His own value may be the shipped one: it then no longer follows.
-        Assert.Null(library.Change(StyleLibrary.Lassus, peak, 30));
-        Assert.Equal((45.0, 30.0), (PeakOf(Late), PeakOf(StyleLibrary.Lassus)));
-        Assert.Equal(2, library.ChangedCount(StyleLibrary.Lassus));
-
-        // Restore Defaults of Lassus leaves Palestrina's changes standing.
-        Assert.Equal(2, library.RestoreDefaults(StyleLibrary.Lassus));
-        Assert.Equal((45.0, 700.0), (PeakOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Lassus)));
-        Assert.Equal(2, library.RestoreDefaults(StyleLibrary.Palestrina));
+        // Restore Defaults of one leaves the other's changes standing.
+        Assert.Equal(1, library.RestoreDefaults(StyleLibrary.Lassus));
         Assert.Equal((30.0, 800.0), (PeakOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Lassus)));
-        // A value fitted to Lassus follows no change of Palestrina's.
-        const string passing = "ByLengthPitchTogether/AllModes/PassingOnlyShare";
-        Assert.Null(library.Change(StyleLibrary.Palestrina, passing, 0.9));
-        Assert.Equal(0.15, library.ValuesOf(StyleLibrary.Lassus).Single(v => v.Path == passing).Current);
-        Assert.Equal(1, library.RestoreDefaults(StyleLibrary.Palestrina));
-        // Another style follows nobody.
-        Assert.Null(library.Entry(StyleSettingsPresets.Josquin)!.StartsFrom);
+        Assert.Equal((45.0, 700.0), (PeakOf(Late), TriadOf(StyleLibrary.Palestrina)));
     }
 
     [Fact]
@@ -262,14 +252,14 @@ public class LassusStyleTests
             var library = new StyleLibrary();
             library.LoadFrom(file);
             Assert.Null(library.Change(StyleLibrary.Palestrina, "MelodicProfile/PeakRetouchPrice", 45));
-            Assert.Null(library.Change(StyleLibrary.Lassus, "MelodicProfile/PeakRetouchPrice", 30));   // the shipped value, his own here
+            Assert.Null(library.Change(StyleLibrary.Lassus, "MelodicProfile/PeakRetouchPrice", 20));
             Assert.Null(library.Change(StyleLibrary.Lassus, "SonorityProfile/LastSonorityOtherTonesRefused", false));
 
             var again = new StyleLibrary();
             again.LoadFrom(file);
             Assert.Equal(0, again.UnreadCount);
             Assert.Equal((1, 2), (again.ChangedCount(StyleLibrary.Palestrina), again.ChangedCount(StyleLibrary.Lassus)));
-            Assert.Equal(30.0, again.Effective(StyleSettingsPresets.ShippedFor(StyleLibrary.Lassus)!).MelodicProfile!.PeakRetouchPrice);
+            Assert.Equal(20.0, again.Effective(StyleSettingsPresets.ShippedFor(StyleLibrary.Lassus)!).MelodicProfile!.PeakRetouchPrice);
             Assert.Equal(45.0, again.Effective(StyleSettingsPresets.ShippedFor(Late)!).MelodicProfile!.PeakRetouchPrice);
         }
         finally
@@ -380,10 +370,11 @@ public class LassusStyleTests
             var inForce = StyleLibrary.Current.ValuesOf(StyleLibrary.Palestrina).ToDictionary(v => v.Path, v => v.Current);
             foreach (string path in FittedToLassus().Keys)
                 Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Lassus, path, inForce[path]));
-            foreach (long seed in seeds)   // seeds whose pieces are written in a few seconds (2026-12-22)
+            // Seeds whose pieces are written in a few seconds (2026-12-22), side by side; within a seed
+            // Palestrina's piece first, as before, so that a table made at its first use is made for him.
+            var pieces = SideBySide.Compose(seeds, seed => (Compose(Late, technique, seed), Compose(StyleLibrary.Lassus, technique, seed)));
+            foreach (var (seed, (palestrina, lassus)) in seeds.Zip(pieces))
             {
-                var palestrina = Compose(Late, technique, seed);
-                var lassus = Compose(StyleLibrary.Lassus, technique, seed);
                 Assert.True(palestrina.Written, palestrina.Piece);
                 Assert.Equal(palestrina.Piece, lassus.Piece);
                 // The marks work: Palestrina's piece reads his values.

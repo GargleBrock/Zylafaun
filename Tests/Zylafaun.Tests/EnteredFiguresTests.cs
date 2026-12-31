@@ -193,8 +193,8 @@ public class EnteredFiguresTests
         Assert.Null(library.Change(StyleLibrary.Palestrina, Ornament + "Turn", 2.0));
         Assert.Null(library.Change(StyleLibrary.Palestrina, Prefix + "EnteredOrnamentsPerHundredCrotchets", 9.0));
         Assert.Equal(2, Now(StyleLibrary.Palestrina, Ornament + "Turn"));
-        Assert.Equal(2, Now(StyleLibrary.PalestrinaFiveVoices, Ornament + "Turn"));   // the same style, for five voices
-        foreach (string other in new[] { StyleLibrary.Lassus, StyleLibrary.Gesualdo })
+        // C223: in no other style, Palestrina's for five voices included.
+        foreach (string other in new[] { StyleLibrary.PalestrinaFiveVoices, StyleLibrary.Lassus, StyleLibrary.Gesualdo })
         {
             Assert.Equal(0, Now(other, Ornament + "Turn"));
             Assert.Equal(other == StyleLibrary.Gesualdo ? 3 : 0, Now(other, Prefix + "EnteredOrnamentsPerHundredCrotchets"));

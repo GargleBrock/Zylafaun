@@ -15,7 +15,7 @@ namespace Zylafaun.Tests;
 
 /// <summary>
 /// Ruling C204 (2026-12-24): Gesualdo is a style with values of his own, begun as copies of Lassus's;
-/// some are fitted to his five-voice madrigals, provisionally. An agent whose style is Gesualdo is
+/// they are counted in his five-voice madrigals or fitted to what was counted, provisionally. An agent whose style is Gesualdo is
 /// composed from Gesualdo's values and from none that are Palestrina's alone; given Lassus's values it
 /// composes Lassus's piece.
 /// </summary>
@@ -28,172 +28,36 @@ public class GesualdoStyleTests
 
     // ── The values ───────────────────────────────────────────────────────────────
 
-    /// <summary>The values fitted to Gesualdo (provisional, 2026-12-24): the only ones in which he
-    /// differs from Lassus as shipped. A value fitted later joins this list.</summary>
-    private static IReadOnlyDictionary<string, double> FittedToGesualdo()
+    /// <summary>The paths of the values in which Gesualdo as shipped differs from Lassus as shipped, those Lassus
+    /// has not among them. The values themselves stand in ShippedStyleValues\gesualdo.txt (NoStyleChangesAnotherTests).</summary>
+    private static List<string> HisOwn()
     {
-        const string all = "ByLengthPitchTogether/AllModes/";
-        var fitted = new Dictionary<string, double>(StringComparer.Ordinal)
-        {
-            [all + "SectionLengthAimedAtMeasures"] = 6,
-            [all + "ShortestSectionMeasures"] = 5,
-            [all + "LongestSectionMeasures"] = 9,
-            [all + "FullStopAtSectionEndShare"] = 0.8,
-            [all + "FullStopLengthWeights/A semibreve"] = 1,
-            [all + "FullStopLengthWeights/A breve"] = 0,
-            [all + "RestAfterFullStopWeights/A minim"] = 1,
-            [all + "RestAfterFullStopWeights/A semibreve"] = 0,
-            [all + "Tempo"] = 90,
-            [all + "ChromaticTurnAtFullStopShare"] = 0.6,
-            // The three paces of his Books V and VI (fifteenth amendment), and how they follow one another.
-            [all + "SectionPaceWeights/Slow"] = 35,
-            [all + "SectionPaceWeights/In crotchets"] = 29,
-            [all + "SectionPaceWeights/With quavers"] = 36,
-            [all + "PaceChangeShare"] = 0.6,
-            [all + "PieceBeginsSlowShare"] = 0.8,
-            [all + "SlowMeasuresAtTheEnd"] = 4,
-            [all + "OneQuaverShare"] = 1,
-            [all + "TwoQuaversShare"] = 0.3,
-            [all + "QuaverRunsPerHundredCrotchets"] = 10,
-            [all + "AnsweredRunShare"] = 0.51,
-            [all + "RunAnswersTogetherShare"] = 0.6,
-            [all + "BackAndForthBesideRunWeight"] = 0.2,
-            [all + "ChromaticSuccessionsPerHundredCrotchets"] = 16,
-            [all + "RepeatedQuaverShare"] = 0.3,
-            [all + "DissonantQuaverShare"] = 0.15,
-            [all + "SemiquaverShare"] = 0.3,
-            // The figures with quick notes his voices take from one another (twentieth amendment).
-            [all + "QuickFigurePointsPerHundredCrotchets"] = 10,
-            [all + "QuickFigureTogetherShare"] = 0.6,
-            [all + "QuickFigureAfterRestShare"] = 0.33,
-            [all + "QuickFigureReturnShare"] = 0.5,
-            // How often the user's own figures are written, once one has a weight (twenty-fifth amendment).
-            [all + "EnteredOrnamentsPerHundredCrotchets"] = 3,
-            [all + "EnteredVoiceToVoicePassagesPerHundredCrotchets"] = 3,
-            [all + "SeamRestRate"] = 0.6,
-            [all + "VoiceCrossingPrice"] = 300,
-            [all + "MinorTriadPrice"] = 500,
-            [all + "InflectedReturnRefused"] = 0,
-            ["SonorityProfile/ThirdInLowestVoicePrice"] = PalestrinaCorpusProfiles.Sonority.ThirdInLowestVoicePrice,
-            ["SonorityProfile/OtherFormStraightAfterRefused"] = 0,
-            ["SonorityProfile/LastSonorityUnplannedMajorThirdRefused"] = 0,
-            ["SonorityProfile/LastSonorityUnplannedMajorThirdPrice"] = 0,
-            // His cadences fitted again (twenty-third amendment), with the lowest voice held under the suspension.
-            ["CadenceProfile/SuspensionAtAFullStopShare"] = 0.25,
-            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.35,
-            ["CadenceProfile/FullCadenceShareOnOtherDegrees"] = 0.9,
-            ["CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare"] = 0.6,
-            ["CadenceProfile/QuaversAtTheResolutionShare"] = 0.1,
-            ["CadenceProfile/LastSonorityMajorThirdDorian"] = 1,
-            ["CadenceProfile/LastSonorityMajorThirdLydian"] = 1,
-            ["CadenceProfile/LastSonorityMajorThirdMixolydian"] = 1,
-            ["CadenceProfile/LastSonorityMajorThirdAeolian"] = 1,
-            ["CadenceProfile/LastSonorityMajorThirdIonian"] = 1,
-            // C207 first amendment: his high points. C206's cadence rule is not measured in his
-            // madrigals and is off.
-            ["MelodicProfile/TopVoiceCeilingOnceShare"] = 0.23,
-            ["MelodicProfile/HighestNoteLeftByLeapPrice"] = 0,
-            ["MelodicProfile/PhraseBeginsOnItsHighPointShare"] = 0.33,
-            ["MelodicProfile/TopCeilingRetouchPrice"] = 100,
-            ["CadenceProfile/TopVoiceClosesOnItsHighestNoteShare"] = 1,
-            ["ImitationProfile/PairedOpeningShare"] = 0.15,
-            // His imitation (nineteenth amendment): how a soggetto is tried, moved and answered.
-            ["ImitationProfile/StatementsMovedToAnotherPitch"] = 1,
-            ["ImitationProfile/StatementsAtOtherIntervalsShare"] = 0.54,
-            ["ImitationProfile/StatementsAfterARestShare"] = 1,
-            ["ImitationProfile/EntryOctaveWeight"] = 218,
-            ["ImitationProfile/EntryFourthWeight"] = 212,
-            ["ImitationProfile/EntryFifthWeight"] = 333,
-            ["ImitationProfile/EntryOtherIntervalWeight"] = 878,
-            ["ImitationProfile/EntryDistanceDrawnForEachAnswer"] = 1,
-            ["ImitationProfile/SoggettoDesignsTried"] = 40,
-            ["ImitationProfile/PointEntersAtBarMiddleShare"] = 0.51,
-            ["ImitationProfile/AnswerFirstNoteChangedShare"] = 0.08,
-            ["ImitationProfile/SoggettoCarriedOnShare"] = 0.4,
-            ["RuleWeightSettings/cross-relation"] = 25,
-        };
-        foreach (var (path, figures) in new[]
-        {
-            ("PeakPositionShares", new[] { 37.7, 11.5, 7.4, 8.4, 7.7, 8.5, 5.2, 5.8, 2.4, 5.3 }),
-            ("OtherPhrasesStepsBelowTheHighestShares", new[] { 45.1, 25.6, 14.9, 9.4, 3.6, 1.4 }),
-            ("HighestNoteInMorePhrasesShares", new[] { 15.9, 14, 9.3, 9.3, 6.5, 5.6, 12.1 }),
-        })
-            for (int i = 0; i < figures.Length; i++) fitted[$"MelodicProfile/{path}/{i + 1}"] = figures[i];
-        // The tables of his imitation; a figure that is the same as Lassus's is no difference.
-        var lassussImitation = new StyleLibrary().ValuesOf(StyleLibrary.Lassus)
-            .Where(v => v.Path.StartsWith("ImitationProfile/", StringComparison.Ordinal)).ToDictionary(v => v.Path, v => Convert.ToDouble(v.Shipped));
-        foreach (var (table, figures) in new[]
-        {
-            ("EntryLagWeights", new[] { 900, 120, 40, 40, 20, 20 }), ("EntryHalfLagWeights", new[] { 900, 20, 20, 10, 10, 10 }),
-            ("VoicesStatingWeights/FourVoices", new[] { 1000, 350, 150 }), ("VoicesStatingWeights/FiveVoices", new[] { 443, 192, 98, 74 }),
-            ("RestBeforeEntryWeights/FourVoices", new[] { 2700, 1566, 952, 768, 614, 396, 393, 272, 159, 94, 119, 126, 71, 98, 34, 51, 30, 33, 27, 43, 0, 18, 0, 28 }),
-            ("RestBeforeEntryWeights/FiveVoices", new[] { 778, 453, 268, 218, 173, 113, 107, 76, 45, 27, 35, 35, 21, 28, 10, 15, 8, 10, 8, 12, 0, 5, 0, 8 }),
-        })
-            for (int i = 0; i < figures.Length; i++)
-                if (lassussImitation[$"ImitationProfile/{table}/{i + 1}"] != figures[i]) fitted[$"ImitationProfile/{table}/{i + 1}"] = figures[i];
-        foreach (var (rhythm, atStart, atMiddle) in new[]
-        {
-            ("SemibreveThreeMinims", 50, 0), ("FourMinims", 5, 114), ("SemibreveTwoMinimsSemibreve", 70, 14), ("TwoSemibrevesTwoMinims", 0, 0),
-            ("FourSemibreves", 8, 0), ("TwoMinimsSemibreveMinim", 55, 5), ("ThreeSemibrevesMinim", 22, 0), ("TwoMinimsTwoSemibreves", 7, 4),
-            ("DottedMinimCrotchetTwoMinims", 1, 14), ("DottedMinimThreeCrotchets", 0, 3), ("MinimDottedMinimCrotchetMinim", 3, 90),
-            ("ThreeMinimsSemibreve", 31, 158), ("MinimSemibreveTwoMinims", 8, 8), ("MinimTwoCrotchetsMinim", 80, 8), ("TwoMinimsTwoCrotchets", 23, 6),
-            ("ThreeMinimsDottedMinim", 1, 17), ("SemibreveMinimSemibreveMinim", 0, 18), ("SemibreveMinimDottedMinimCrotchet", 0, 1),
-        })
-            foreach (var (table, weight) in new[] { ("HeadRhythmWeights/", atStart), ("HeadRhythmWeightsFromBarMiddle/", atMiddle) })
-                if (lassussImitation["ImitationProfile/" + table + rhythm] != weight) fitted["ImitationProfile/" + table + rhythm] = weight;
-        // The runs of quick notes (fourth amendment): his shapes, how often each passes from voice to
-        // voice, and how soon.
-        foreach (var (shape, weight) in QuaverRunShapes.Gesualdos) fitted[all + "QuaverRunShapeWeights/" + shape] = weight;
-        // The kinds of chromatic succession of his Books V and VI (ninth amendment).
-        foreach (var (kind, weight) in ChromaticSuccessions.Gesualdos) fitted[all + "ChromaticSuccessionWeights/" + kind] = weight;
-        // The half-step slides of two voices, by the triad arrived at (seventeenth amendment).
-        fitted[all + "HalfStepSlidesPerHundredCrotchets"] = 0.8;
-        foreach (var (name, weight) in AlteredTriads.GesualdosSlides) fitted[all + "HalfStepSlideWeights/" + name] = weight;
-        // The triads he alters, how long they last and in what music (fifteenth amendment). A figure that is 1
-        // is the other styles' too.
-        foreach (var (name, table) in new[]
-        {
-            ("AlteredTriadWeights", AlteredTriads.Gesualdos), ("FirstTriadLengthWeights", AlteredTriads.GesualdosFirstLengths),
-            ("SecondTriadLengthWeights", AlteredTriads.GesualdosSecondLengths), ("ChromaticWritingByPaceWeights", AlteredTriads.GesualdosByPace),
-            ("ChromaticWritingNearCadenceShares", AlteredTriads.GesualdosNearCadences),   // eighteenth amendment
-        })
-            foreach (var (entry, weight) in table)
-                if (weight != 1) fitted[all + name + "/" + entry] = weight;
-        foreach (var (weight, i) in new double[] { 172, 73, 59, 28, 27, 33 }.Select((w, i) => (w, i))) fitted[all + $"RunAnswerCountWeights/{i + 1}"] = weight;
-        foreach (var (weight, i) in new double[] { 11, 33, 4, 9, 3, 4, 2, 3 }.Select((w, i) => (w, i))) fitted[all + $"RunAnswerDelayWeights/{i + 1}"] = weight;
-        foreach (var (table, weights) in new[]
-        {
-            ("QuickFigureStatementCountWeights", new[] { 20, 40, 60, 60, 60, 60, 60.0 }), ("QuickFigureDelayWeights", new[] { 12, 19, 7, 10, 4, 7, 2, 5.0 }),
-            ("QuickFigureNoteCountWeights", new[] { 0.3, 0.5, 1, 4, 12, 25 }),
-        })
-            for (int i = 0; i < weights.Length; i++) fitted[all + $"{table}/{i + 1}"] = weights[i];
-        foreach (var (table, names, weights) in new[]
-        {
-            ("QuickFigureRhythmWeights", QuickFigures.Rhythms, new[] { 36, 30, 32, 6.0 }), ("QuickFigureMelodyWeights", QuickFigures.Melodies, new[] { 13, 11, 17, 30, 45, 20.0 }),
-            ("QuickFigureEntryIntervalWeights", QuickFigures.Intervals, new[] { 18, 31, 29, 22.0 }),
-        })
-            foreach (var (name, weight) in names.Zip(weights)) fitted[all + table + "/" + name] = weight;
-        // By mode: Lassus's value of the mode, shifted alike in every mode.
-        foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
-        {
-            var lassuss = ByLengthPitchTogetherWritingSettings.ShippedFor(mode, StyleLibrary.Lassus);
-            foreach (var (voice, move, shift) in new[] { (1, 1, 15), (2, 1, 15), (3, 1, 15), (1, 3, -40), (1, 4, -40), (2, 3, -40), (3, 3, -40) })
-                fitted[$"ByLengthPitchTogether/{mode}/MovePricesByVoice/{voice}/{move}"] = lassuss.MovePricesByVoice[voice - 1][move - 1] + shift;
-        }
-        return fitted;
+        var library = new StyleLibrary();
+        var lassuss = library.ValuesOf(StyleLibrary.Lassus).ToDictionary(v => v.Path, v => v.Shipped);
+        return library.ValuesOf(StyleLibrary.Gesualdo)
+            .Where(v => !lassuss.TryGetValue(v.Path, out var shipped) || !Equals(shipped, v.Shipped)).Select(v => v.Path).ToList();
     }
 
     [Fact]
-    public void GesualdoHoldsEveryValueLassusHolds_InObjectsOfHisOwn_AndDiffersInTheFittedOnesOnly()
+    public void GesualdoHoldsEveryValueLassusHolds_InObjectsOfHisOwn_AndHasHisOwnFigures()
     {
         var library = new StyleLibrary();
         var lassuss = library.ValuesOf(StyleLibrary.Lassus);
         var his = library.ValuesOf(StyleLibrary.Gesualdo);
-        Assert.Equal(lassuss.Select(v => (v.Path, v.Kind)), his.Select(v => (v.Path, v.Kind)));
-        var differing = lassuss.Zip(his).Where(p => !Equals(p.First.Shipped, p.Second.Shipped))
-            .OrderBy(p => p.Second.Path, StringComparer.Ordinal).Select(p => (p.Second.Path, Convert.ToDouble(p.Second.Shipped))).ToList();
-        foreach (var (path, value) in differing) _output.WriteLine($"{path} = {value}");
-        Assert.Equal(FittedToGesualdo().OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => (v.Key, v.Value)), differing);
+        // In Phrygian his lowest voice comes to the last chord from the fifth too, which Lassus's never does.
+        const string onlyHis = "CadenceProfile/LastBassWaysPhrygian/ThirdAfterTheFifth/";
+        Assert.Equal(lassuss.Select(v => (v.Path, v.Kind)), his.Where(v => !v.Path.StartsWith(onlyHis, StringComparison.Ordinal)).Select(v => (v.Path, v.Kind)));
+        Assert.Equal(lassuss.Count + 4, his.Count);
+        var own = HisOwn();
+        _output.WriteLine($"{own.Count} of {his.Count} values are his own");
+        // Counted or fitted to his madrigals (C204 twenty-ninth amendment): one of each block, and the technique's of every mode.
+        foreach (string path in new[]
+        {
+            "MelodicProfile/PhraseBeginsOnItsHighPointShare", "CadenceProfile/FullCadenceShareOnTheFinal", "CadenceProfile/SupplementumShare",
+            "SonorityProfile/ThirdInLowestVoicePrice", "ImitationProfile/PairedOpeningShare",
+            "ByLengthPitchTogether/AllModes/LengthOverBarLineFactorUpper", "ByLengthPitchTogether/AllModes/StrictCadenceTest",
+        }.Concat(ByLengthPitchTogetherWritingSettings.FittedModes.Select(m => $"ByLengthPitchTogether/{m}/MovePricesByVoice/1/1")))
+            Assert.Contains(path, own);
         Assert.All(his, v => Assert.False(v.Changed));
         Assert.Equal(StyleLibrary.Gesualdo, library.SettingsOwnerOf(StyleLibrary.Gesualdo));
 
@@ -222,15 +86,19 @@ public class GesualdoStyleTests
         // Written florid, as Lassus is; no label of the wheel; his own cadence degrees.
         Assert.Equal(StyleFloridShapeChooser.ByStyle[StyleLibrary.Lassus], StyleFloridShapeChooser.ByStyle[StyleLibrary.Gesualdo]);
         Assert.DoesNotContain(StyleLibrary.Gesualdo, StyleSettingsPresets.PresetLabels);
-        Assert.Same(CadenceDegreeDraw.Gesualdo, CadenceDegreeDraw.DegreesFor("Phrygian", StyleLibrary.Gesualdo));
         Assert.Equal(100.0, CadenceDegreeDraw.Gesualdo.Sum(), 6);
+        foreach (var (mode, degrees) in CadenceDegreeDraw.GesualdoDegrees)
+        {
+            Assert.Same(degrees, CadenceDegreeDraw.DegreesFor(mode, StyleLibrary.Gesualdo));
+            Assert.Same(degrees, CadenceDegreeDraw.DegreesFor("Hypo" + mode.ToLowerInvariant(), StyleLibrary.Gesualdo));
+            Assert.Equal(7, degrees.Length);
+            Assert.InRange(degrees.Sum(), 99.8, 100.2);
+        }
     }
 
-    /// <summary>Gesualdo starts from Lassus, who starts from Palestrina: a value all three ship alike
-    /// follows a change of Palestrina's through Lassus, and a change of Lassus's; his own change is his
-    /// alone.</summary>
+    /// <summary>A change made in Lassus or in Palestrina does not reach Gesualdo, whose own is his alone (ruling C223).</summary>
     [Fact]
-    public void AnUnchangedValueFollowsLassus_AndThroughHimPalestrina()
+    public void NoChangeOfLassussOrPalestrinas_ReachesGesualdo()
     {
         const string peak = "MelodicProfile/PeakRetouchPrice", triad = "ByLengthPitchTogether/AllModes/IncompleteTriadPrice";
         var library = new StyleLibrary();
@@ -239,25 +107,15 @@ public class GesualdoStyleTests
 
         Assert.Null(library.Change(StyleLibrary.Palestrina, peak, 45));
         Assert.Null(library.Change(StyleLibrary.Palestrina, triad, 700));
-        Assert.Equal((45.0, 45.0), (PeakOf(StyleLibrary.Lassus), PeakOf(StyleLibrary.Gesualdo)));
-        Assert.Equal((700.0, 700.0), (TriadOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Gesualdo)));
+        Assert.Null(library.Change(StyleLibrary.Lassus, triad, 1200));
+        Assert.Equal((30.0, 30.0), (PeakOf(StyleLibrary.Lassus), PeakOf(StyleLibrary.Gesualdo)));
+        Assert.Equal((700.0, 1200.0, 4000.0), (TriadOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Gesualdo)));
         Assert.Equal(0, library.ChangedCount(StyleLibrary.Gesualdo));
 
-        // Lassus's own change is followed in place of Palestrina's.
-        Assert.Null(library.Change(StyleLibrary.Lassus, triad, 1200));
-        Assert.Equal((700.0, 1200.0, 1200.0), (TriadOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Gesualdo)));
-
-        // His own change is his alone.
         Assert.Null(library.Change(StyleLibrary.Gesualdo, triad, 300));
         Assert.Equal((700.0, 1200.0, 300.0), (TriadOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Lassus), TriadOf(StyleLibrary.Gesualdo)));
         Assert.Equal(1, library.RestoreDefaults(StyleLibrary.Gesualdo));
-        Assert.Equal(1200.0, TriadOf(StyleLibrary.Gesualdo));
-
-        // A value fitted to Gesualdo follows no change of Lassus's or Palestrina's.
-        const string stops = "ByLengthPitchTogether/AllModes/FullStopAtSectionEndShare";
-        Assert.Null(library.Change(StyleLibrary.Palestrina, stops, 0.3));
-        Assert.Null(library.Change(StyleLibrary.Lassus, stops, 0.2));
-        Assert.Equal(0.8, library.ValuesOf(StyleLibrary.Gesualdo).Single(v => v.Path == stops).Current);
+        Assert.Equal(4000.0, TriadOf(StyleLibrary.Gesualdo));
     }
 
     // ── The piece ────────────────────────────────────────────────────────────────
@@ -322,7 +180,7 @@ public class GesualdoStyleTests
             string.Join(" ", events.Select(e => $"{e.Pitch}@{e.StartChronons / (double)Crotchet:0.##}+{e.LengthChronons / (double)Crotchet:0.##}"));
     }
 
-    /// <summary>THE GUARD. The values fitted to Gesualdo are set back to Lassus's, so that under the
+    /// <summary>THE GUARD. Gesualdo's own values are set back to Lassus's, so that under the
     /// technique that reads only values of the library the two pieces must be the same note for note:
     /// a value of Gesualdo's that does not reach the composing code, or reaches it by another way than
     /// Lassus's, shows as a difference. Under both techniques a Gesualdo piece reads no value that is
@@ -338,7 +196,7 @@ public class GesualdoStyleTests
         try
         {
             var inForce = StyleLibrary.Current.ValuesOf(StyleLibrary.Lassus).ToDictionary(v => v.Path, v => v.Current);
-            foreach (string path in FittedToGesualdo().Keys)
+            foreach (string path in HisOwn().Where(inForce.ContainsKey))
                 Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, path, inForce[path]));
             foreach (long seed in seeds)
             {
@@ -396,6 +254,8 @@ public class GesualdoStyleTests
             void Set(string value, double to) => Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, shares + value, to));
             Set("SectionPaceWeights/Slow", 0); Set("SectionPaceWeights/In crotchets", 0); Set("PieceBeginsSlowShare", 0);
             Set("SemiquaverShare", 1); Set("QuaverRunsPerHundredCrotchets", 0); Set("ChromaticSuccessionsPerHundredCrotchets", 0);
+            // Nor any leap into a dissonance (twenty-eighth amendment): they are written after the quavers, round them.
+            Set("LeapsIntoDissonancePerHundredNotes", 0); Set("DissonancesAfterARestPerHundredNotes", 0);
             // Nor the closing passage sung again: which passage that is depends on the finished notes, the quavers among them.
             Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "CadenceProfile/ClosingRepetitionShare", 0.0));
             var gesualdo = Compose(StyleLibrary.Gesualdo);
@@ -480,7 +340,9 @@ public class GesualdoStyleTests
             Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "ChromaticSuccessionsPerHundredCrotchets", 0.0));
             // Every section with quavers, but none written.
             foreach (string value in new[] { "SectionPaceWeights/Slow", "SectionPaceWeights/In crotchets", "PieceBeginsSlowShare", "SemiquaverShare",
-                "OneQuaverShare", "TwoQuaversShare", "RepeatedQuaverShare", "QuaverRunsPerHundredCrotchets", "QuickFigurePointsPerHundredCrotchets" })
+                "OneQuaverShare", "TwoQuaversShare", "RepeatedQuaverShare", "QuaverRunsPerHundredCrotchets", "QuickFigurePointsPerHundredCrotchets",
+                // Nor any leap into a dissonance (twenty-eighth amendment): where they stand depends on the sounding lengths.
+                "LeapsIntoDissonancePerHundredNotes", "DissonancesAfterARestPerHundredNotes" })
                 Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + value, 0.0));
             var halved = Compose(StyleLibrary.Gesualdo);
             Assert.True(halved.Written);
@@ -558,7 +420,8 @@ public class GesualdoStyleTests
         }
         try
         {
-            foreach (string value in new[] { "SectionPaceWeights/In crotchets", "SectionPaceWeights/With quavers" })
+            // Taken alone: without quick notes, and without the dissonances leapt into (twenty-eighth amendment).
+            foreach (string value in new[] { "SectionPaceWeights/In crotchets", "SectionPaceWeights/With quavers", "LeapsIntoDissonancePerHundredNotes", "DissonancesAfterARestPerHundredNotes" })
                 Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + value, 0.0));
             var his = Compose(StyleLibrary.Gesualdo);
             Assert.True(his.Written);
@@ -777,17 +640,15 @@ public class GesualdoStyleTests
         }
     }
 
-    /// <summary>Ruling C204 first amendment: THE CHROMATIC TURN. A Gesualdo piece in D Dorian (seed 3: five
-    /// full stops) has it planned at some of its full stops, and sung: a minim of a major triad, then a
+    /// <summary>Ruling C204 first amendment: THE CHROMATIC TURN. A Gesualdo piece in D Dorian has it planned at some of its full stops, and sung: a minim of a major triad, then a
     /// minim of the major triad a major third below it, one voice falling a semitone from the first
     /// triad's major third. With the value at 0 none is planned, and a Lassus piece plans none.</summary>
     [Fact]
-    public void AGesualdoPieceTurnsChromaticallyAtSomeFullStops_AndNotWhereTheValueIsZero() => TheChromaticTurn(seed: 6);
+    public void AGesualdoPieceTurnsChromaticallyAtSomeFullStops_AndNotWhereTheValueIsZero() => TheChromaticTurn(seed: 24);
 
-    /// <summary>The seed is chosen by measurement, since any change to the pieces moves it. Seed 6 since
-    /// ruling C180's eighth amendment of 2026-12-29 (the lowest voice held under a suspension): of seeds 1
-    /// to 24, 18 meet what is asserted, and 6, 20, 17 and 24 are composed soonest; seed 8, used from
-    /// 2026-12-27, then ran past the time allowed in the ordinary build.</summary>
+    /// <summary>The seed is chosen by measurement, since any change to the pieces moves it. Seed 24 since
+    /// ruling C204's twenty-ninth amendment of 2026-12-31 (Gesualdo's own values): of seeds 1 to 24, 12 meet
+    /// what is asserted (in 9 no full stop admits the turn), and 24, 9 and 1 are composed soonest.</summary>
     internal void TheChromaticTurn(long seed)
     {
         var planBefore = CounterpointPlanSettings.Current;

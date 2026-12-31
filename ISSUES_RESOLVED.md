@@ -8,6 +8,52 @@ closes them.
 
 ## Resolved issues
 
+### ISS-283 — an asset longer than 128 bars loses the bars after the 128th when it is saved from the piano roll (2026-12-31)
+**Closed:** 2026-12-31 on the piano-roll thread by D618, his "Fix that." The limit is taken away.
+**Status:** 🔴 OPEN, nothing built. Found on the piano-roll thread while ISS-282 was tested on a copy of his library.
+**Priority:** HIGH: it loses his work with no message.
+
+**What happens.** The piano roll opens at most 128 bars of an asset and says nothing. Save then stores
+what the roll holds, so the bars after the 128th are gone from the library.
+
+**His library, 2026-12-31:** two of 19 melodies are longer: "W4HIW" (144 bars) and "Chanty-2" (134).
+Both are still whole. Until this is repaired, opening them is safe and saving them from the roll is not.
+
+**The cause.** The number 128 stands twice: `PianoRollViewModel.GetRenderableMelodyBarCount` and the
+constructor of `InputWorkspace`. Why it was set is not written anywhere that was found.
+
+**To decide.** Take the limit away, or raise it; either way a Save never stores fewer bars than the asset had.
+
+### ISS-282 — an asset without a metre is lost after it is saved from the piano roll (2026-12-30)
+**Closed:** 2026-12-31 on the piano-roll thread by D615, his "yes, repair the lost chants, then run it". A chord in such an asset (point (2) at the end): none can be entered, D616, his "chants can't have chords".
+**Status:** 🔴 OPEN, nothing built, ON HOLD UNTIL 2026-12-31 at his word of 2026-12-30, night: "hold off work on that
+fault for tomorrow. Put it in issues and have it put in front of my face tomorrow." PUT TO HIM 2026-12-31, 8:22, in the
+full-merge tab; mend it at his yes. Found on the piano-roll thread while D613 was tested; older than D613.
+**Priority:** HIGH: it loses his work with no message.
+
+**What happens.** An asset without a metre (a Solesmes or semiological chant, a Byzantine one) is
+opened in the piano roll, changed and saved with the roll's Save. In that run of the program it
+is there. The next time the library's file is read (the program started again, or another copy
+having written the file) the asset is missing from the list, and the next save of ANY melody
+writes the file without it: then it is gone for good.
+
+**The cause, tested.** `PianoRollViewModel.LoadMelodyAsset` turns the asset's `ZyAMNote`,
+`ZyAMRest` and `ZyAMArtifact` into `ZyNote`, `ZyRest` and `ZyArtifact` for editing. Save stores
+those (`SnapshotAssetBar`) and keeps the asset's kind Ametric. On reading, `CompositionMapper.FromDto`
+makes a `ChannelBar_AMetricVoice` of each bar, whose `AddEvent` refuses a `ZyNote` with an
+exception; `MelodyAssetManager.LoadAssets` skips the asset and writes one line to the debug
+console, which he cannot see. Tested through a library file in a scratch folder: the generated
+asset is read again (2 events), the one saved from the roll is not.
+
+**His library** (`GlobalMelodyAssets.chronons-2026-11-06.json`, read 2026-12-30): 19 melodies, one
+without a metre ("Byzy test1"), and it reads. Whether one was lost this way before is not known.
+
+**What is to be decided when it is mended.** (1) Save writes the events back in their own kinds,
+or the reader takes both kinds (assets saved wrongly and still in the file would then open).
+(2) What becomes of a chord entered in such an asset: a bar without a metre has no form for one.
+(3) In any case an asset that cannot be read must not vanish: a message box names it, and it
+stays in the file as it is.
+
 ### ISS-275 — Help cards that still cannot be edited on the card: 20 windows and controls, and 41 cards more that refuse a save
 **Closed:** 2026-12-27 in the Navigator tab, by D595 second amendment (his "yes, repair all the remaining help cards in one pass"): both kinds are repaired, no file is left on the list, and the test that counted them now allows none.
 **Status:** 🟡 OPEN, counted 2026-12-27 on the Navigator thread at his "determine if it's an isolated problem or more widespread" (D595 first amendment). Whether the rest are converted in one pass or as each window is worked on (D595's rule) is his to say; asked 2026-12-27.

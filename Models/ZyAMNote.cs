@@ -32,6 +32,23 @@ namespace Zylafaun.Models
         /// </summary>
         public NoteRoleRecord Role { get; set; } = NoteRoleRecord.Untagged;
 
+        /// <summary>
+        /// Aftertouch points drawn on the note while the piano roll showed it as a
+        /// <see cref="ZyNote"/> (ISS-282): kept here so that saving the asset does not lose them.
+        /// Mirrors <see cref="ZyNote.AftertouchAnchors"/>; empty when there are none.
+        /// </summary>
+        public IReadOnlyList<NoteAftertouchAnchor> AftertouchAnchors { get; set; } = Array.Empty<NoteAftertouchAnchor>();
+
+        /// <summary>The kinds of the spans between those points, one more than the points. Mirrors <see cref="ZyNote.AftertouchSegmentKinds"/>.</summary>
+        public IReadOnlyList<AftertouchSegmentKind> AftertouchSegmentKinds { get; set; } = Array.Empty<AftertouchSegmentKind>();
+
+        /// <summary>
+        /// The written pitch (letter, accidental, octave) the user gave the note by hand;
+        /// nothing notated when the note is spelled by the key (ISS-282). Mirrors a
+        /// <see cref="ZyNote"/> with <see cref="ZyNote.IsSpellingManual"/> set.
+        /// </summary>
+        public NotatedValue HandSpelling { get; set; } = NotatedValue.None;
+
         public override ChannelEventMidi EventType => ChannelEventMidi.AmetricNote;
 
         public ZyAMNote(ulong startTime = 0, ulong duration = 1, int pitch = 60, int velocity = 100, int offVelocity = 64, int channel = 0)
@@ -72,7 +89,10 @@ namespace Zylafaun.Models
                 AlteredByUser = this.AlteredByUser, // D141: travels with the copy
                 ProgenitorLink = this.ProgenitorLink,
                 SetVelocity = this.SetVelocity,
-                Role = this.Role
+                Role = this.Role,
+                AftertouchAnchors = this.AftertouchAnchors,
+                AftertouchSegmentKinds = this.AftertouchSegmentKinds,
+                HandSpelling = this.HandSpelling
             };
         }
     }

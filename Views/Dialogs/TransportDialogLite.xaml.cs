@@ -56,7 +56,7 @@ public partial class TransportDialogLite : DialogLiteWindow
 
     // Relabel the ⏩ button on hover so it reflects the current chant-aware mode
     // ("Advance to next rest" for a-metric Gregorian material, otherwise the
-    // standard "+8 bars / next marker"). Queried fresh each open so focus or
+    // standard "Forward 8 measures"). Queried fresh each open so focus or
     // channel-layering changes are picked up without any push from the owner.
     private void AdvanceNextButton_ToolTipOpening(object sender, ToolTipEventArgs e)
     {
@@ -65,7 +65,7 @@ public partial class TransportDialogLite : DialogLiteWindow
     }
 
     // Mirror of the ⏩ relabel for the ⏪ button: "Rewind to previous rest" for
-    // a Gregorian, otherwise the standard "-8 bars / previous marker".
+    // a Gregorian, otherwise the standard "Back 8 measures".
     private void RewindPreviousButton_ToolTipOpening(object sender, ToolTipEventArgs e)
     {
         if (sender is FrameworkElement element && OwnerView != null)

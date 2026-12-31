@@ -20,9 +20,13 @@ namespace Zylafaun.Services.Styles
         /// <summary>The section of the values that no section names.</summary>
         public const string Other = "Other values";
 
-        /// <summary>Two sections of the writing technique that stand at the top of the list in
+        /// <summary>Two of the sections of the writing technique that stand at the top of the list in
         /// Gesualdo's style (<see cref="AtTheTopIn"/>).</summary>
         public const string SlowAndQuickSections = "Slow and quick sections", ChromaticWriting = "Chromatic writing";
+
+        /// <summary>The dissonances that voices leap into or strike after a rest (ruling C204, twenty-eighth amendment); in
+        /// Gesualdo's style it stands at the top with the two above.</summary>
+        public const string LeapsIntoDissonance = "Leaps into dissonance";
 
         /// <summary>The section of the user's own figures: it stands below the values of no category in
         /// every style that has the technique (ruling C204, twenty-second and twenty-sixth amendments).</summary>
@@ -98,6 +102,11 @@ namespace Zylafaun.Services.Styles
                 {
                     "ChromaticSuccessionsPerHundredCrotchets", "HalfStepSlidesPerHundredCrotchets", "HalfStepSlideWeights", "ChromaticWritingNearCadenceShares", "ChromaticWritingByPaceWeights", "AlteredTriadWeights",
                     "FirstTriadLengthWeights", "SecondTriadLengthWeights", "ChromaticSuccessionWeights", "ChromaticTurnAtFullStopShare",
+                }),
+                (LeapsIntoDissonance, new[]
+                {
+                    "LeapsIntoDissonancePerHundredNotes", "DissonancesAfterARestPerHundredNotes", "LeapIntoDissonanceWeights",
+                    "LeaptDissonanceWayOutWeights", "LeaptDissonanceLengthWeights", "LeaptDissonanceChordWeights",
                 }),
                 ("Melodic moves", new[]
                 {
@@ -320,10 +329,16 @@ namespace Zylafaun.Services.Styles
                 ("A line's highest note", new[]
                 {
                     "PeakUniqueShare", "PeakMedianPosition", "PeakLeftByStepShare", "PeakDepartureStepPreference",
-                    "PeakRetouchPrice", "TopVoiceCeilingStrength", "TopVoiceCeilingOnceShare", "TopCeilingRetouchPrice",
+                    "PeakRetouchPrice",
+                }),
+                // Apart from the line's values since C207 third amendment (2026-12-31): together they were seventeen.
+                ("The top voice's highest note", new[]
+                {
+                    "TopVoiceCeilingStrength", "TopVoiceCeilingOnceShare", "TopCeilingRetouchPrice",
                     "PeakPositionShares", "HighestPhraseFirstShares", "HighestPhraseLastShares",
                     "OtherPhrasesStepsBelowTheHighestShares", "HighestNoteInMorePhrasesShares",
-                    "HighestNoteEarlyAndLate", "HighestNoteLeftByLeapPrice", "PhraseBeginsOnItsHighPointShare",
+                    "HighestNoteEarlyAndLate", "HighestNoteLeftByLeapPrice", "HighestNoteWithoutAStepDownPrice",
+                    "PhraseBeginsOnItsHighPointShare",
                 }),
                 ("Steps, skips and leaps", new[]
                 {
@@ -448,7 +463,7 @@ namespace Zylafaun.Services.Styles
         /// abstract levels of manipulation, so put them at the top of the styles library when it's opened
         /// up for Gesualdo"). They are then not shown again under the technique. None in another style.</summary>
         public static IReadOnlyList<string> AtTheTopIn(string? styleName) =>
-            styleName == StyleLibrary.Gesualdo ? new[] { SlowAndQuickSections, ChromaticWriting } : Array.Empty<string>();
+            styleName == StyleLibrary.Gesualdo ? new[] { SlowAndQuickSections, ChromaticWriting, LeapsIntoDissonance } : Array.Empty<string>();
 
         /// <summary>The sections of the writing technique whose bars stand directly below the values that belong to no
         /// category, in every style (ruling C204 twenty-sixth amendment, 2026-12-30, the user's words: "Put them below

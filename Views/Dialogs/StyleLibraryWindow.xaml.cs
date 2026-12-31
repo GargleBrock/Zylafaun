@@ -308,11 +308,11 @@ namespace Zylafaun.Views.Dialogs
                     entry.SameSettingsAs is { } owner
                         ? $"{entry.Name} reads {owner}'s values: a change made here is a change of {owner}'s."
                     : entry.Name == StyleLibrary.Palestrina
-                        ? "Read for four voices and fewer. Roman school reads these values too. The last group, the writing technique's, is read by every style written by that technique except Lassus and Gesualdo."
+                        ? "Read for four voices and fewer. Roman school reads these values too. A change made here changes no other style."
                     : entry.ReadForVoices is { } voices
-                        ? $"Read for pieces of {(voices == 5 ? "five" : "six")} voices in the style {entry.StartsFrom}. Every value not fitted to his music for {(voices == 5 ? "five" : "six")} voices is the one in force in {entry.StartsFrom}, your changes there included, until you change it here."
-                    : entry.StartsFrom is { } start
-                        ? $"Some values here are fitted to {entry.Name}'s music, provisionally. Every other value but those under Entered figures is the one in force in {start}, your changes there included, until you change it here. A change made here is {entry.Name}'s alone."
+                        ? $"Read for pieces of {(voices == 5 ? "five" : "six")} voices in the style {entry.InThePlaceOf}. A change made here changes no other style, and no other style changes these values."
+                    : entry.HeldBy is not null
+                        ? $"Some values here are fitted to {entry.Name}'s music, provisionally. A change made here changes no other style, and no other style changes these values."
                         : "";
             }
             StyleNoteText.Visibility = StyleNoteText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -629,7 +629,7 @@ namespace Zylafaun.Views.Dialogs
                 string message =
                     $"Restore the values shipped with the program for {owner}, under \"{name}\" only?\n\n"
                     + (changed == 1 ? "The 1 value you changed there" : $"The {changed} values you changed there")
-                    + " will take the shipped values again. The rest of the style is not touched." + StylesThatFollow(owner);
+                    + " will take the shipped values again. The rest of the style is not touched." + WithRomanSchool(owner);
                 if (typed > 0) message += $"\n\nThe {typed} value(s) typed there and not applied are given up too.";
                 if (MessageBoxLite.ShowConfirmOverride(message, "Restore These Defaults", this, "Restore Defaults")) RestoreValues(values);
             };
@@ -1321,7 +1321,7 @@ namespace Zylafaun.Views.Dialogs
             string message =
                 $"Restore the values shipped with the program for {owner}?\n\n"
                 + (changed == 1 ? "The 1 value you changed" : $"The {changed} values you changed")
-                + " in this style will take the shipped values again. Other styles are not touched." + StylesThatFollow(owner);
+                + " in this style will take the shipped values again. Other styles are not touched." + WithRomanSchool(owner);
             if (_typed.Count > 0)
                 message += $"\n\nThe {_typed.Count} value(s) typed here and not applied are given up too.";
             if (!MessageBoxLite.ShowConfirmOverride(message, "Restore Defaults", this, "Restore Defaults")) return;
@@ -1330,11 +1330,9 @@ namespace Zylafaun.Views.Dialogs
             _library.RestoreDefaults(_style);
         }
 
-        /// <summary>The styles that are restored with that one, for the questions before a restoring.</summary>
-        private static string StylesThatFollow(string owner) => owner != StyleLibrary.Palestrina ? "" :
-            "\n\nRoman school reads the same values, so it is restored with it. Lassus follows Palestrina "
-            + "in every value that is not fitted to Lassus and that you have not changed in Lassus, so those are restored too. Gesualdo follows Lassus in the same way, "
-            + $"and {StyleLibrary.PalestrinaFiveVoices} and {StyleLibrary.PalestrinaSixVoices} follow Palestrina.";
+        /// <summary>Palestrina's values are Roman school's too: one set under two names. Said before a restoring.</summary>
+        private static string WithRomanSchool(string owner) =>
+            owner == StyleLibrary.Palestrina ? "\n\nRoman school reads the same values, so it is restored with it." : "";
 
         /// <summary>
         /// Where values are typed and not applied, asks what shall become of them

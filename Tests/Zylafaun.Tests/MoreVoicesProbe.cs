@@ -29,8 +29,8 @@ namespace Zylafaun.Tests;
 /// MORE_VOICES_THREADS. MORE_VOICES_NOTES a folder: every piece's notes, one file a piece, so two
 /// builds can be compared note for note. MORE_VOICES_SCORES a folder: every piece as a
 /// composition file with its tree. MORE_VOICES_MODES "Dorian;HypoIonian": only these modes.</para>
-/// <para>Composing has a time limit, so it is run on a build made with -p:Optimize=true
-/// (obj\measure.sh); on an ordinary build most four-voice pieces run out of time.</para>
+/// <para>Composing has a time limit; the figures were measured on optimized code, which every
+/// build is since ruling D619 (2026-12-31).</para>
 /// </summary>
 public class MoreVoicesProbe
 {

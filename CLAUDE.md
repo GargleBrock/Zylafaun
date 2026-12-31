@@ -120,6 +120,12 @@ lives in the per-machine memory system and in `ISSUES.md` — see the end of thi
 - **Stale-binary corollary.** When a reported UI behavior contradicts HEAD, suspect a
   stale running instance first — "try relaunching the latest build" before code-
   spelunking.
+- **A test that composes several pieces composes them side by side** (ruling D619, his
+  words 2026-12-31: "multiple cores should be used whenever available"):
+  `SideBySide.Compose(items, compose)` in `Tests/Zylafaun.Tests/SideBySide.cs`, never a loop
+  over the seeds. A switch the test sets in the composing code is `[ThreadStatic]` and is set
+  inside `compose`. A whole suite cannot end before its longest test does. The development
+  build is optimized (`<Optimize>true</Optimize>` in `Zylafaun.csproj`); leave it so.
 - **WPF markup corruption** (`CS2001 …g.cs not found` / phantom `_wpftmp.csproj`):
   `dotnet build-server shutdown`, delete `obj`, rebuild `-m:1`. Confirm success by the
   `Zylafaun.dll` timestamp in `bin\Debug\net10.0-windows`, not just "Build succeeded".
@@ -169,6 +175,7 @@ to its thread" at the end of this section.
 | `E:\ZylaphonX\Branches\Zylafaun-organum` | `wip/organum` | the counterpoint generator's styles before late Renaissance polyphony, begun with early organum: their rules from the treatises, their values, and measuring the music; editions and measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial` (since 2026-12-27) |
 | `E:\ZylaphonX\Branches\Zylafaun-lully` | `wip/lully` | the style of Jean-Baptiste Lully: his own values, and measuring his encoded scores; the scores, the studies and the measurements stay outside every tree, in `E:\ZylaphonX\ZylafaunResearchMaterial` (since 2026-12-29) |
 | `E:\ZylaphonX\Branches\Zylafaun-synful-orchestra` | `wip/synful-orchestra` | SynfulOrchestra, Synful's free orchestra plug-in: installing it from its maker's website, and later playing it from Zylafaun; nothing of Synful's is in git or shipped (since 2026-12-30) |
+| `E:\ZylaphonX\Branches\Zylafaun-test-speed` | `wip/test-speed` | how long the test suite and the builds take: the optimized development build, tests that compose side by side, the parts of the suite; and the store of settings.json (D619, since 2026-12-31) |
 
 Since 2026-07-31 the main folder `E:\ZylaphonX\Zylafaun` is the TRUNK: checked out
 on `master`, it receives the periodic merges and hosts no thread. No session commits

@@ -45,6 +45,11 @@ How much of a piece is slow, how much goes in crotchets and how much has quavers
 
 How often triads are altered, which ones, how long they last, and in what music.
 
+### The bar "Leaps into dissonance"
+`StyleLibraryWindow/LeapsIntoDissonance`
+
+How often a voice leaps into a dissonance, or enters on one after a rest, and of which kinds.
+
 ### The bar "Entered figures"
 `StyleLibraryWindow/EnteredFigures`
 
@@ -539,7 +544,12 @@ Yes: where two phrases or more reach the top voice's highest note, one of them s
 ### Highest note left by leap price
 `MelodicProfile/HighestNoteLeftByLeapPrice`
 
-The price, for each semitone past a whole tone, of falling from the top voice's highest note. Larger: the voice leaves that note by step more often. Read only when "Top voice ceiling strength" is above 0. As shipped: 25 for Palestrina and Lassus, 0 for Gesualdo, who leaves it by leap at 22% of its strikes (Palestrina 5%, Lassus 12%).
+The price, for each semitone past a whole tone, of falling from the top voice's highest note. Larger: the voice leaves that note by step more often. Read only when "Top voice ceiling strength" is above 0. As shipped: 25 for Palestrina, 125 for Lassus, 0 for Gesualdo, who leaves it by leap at 22% of its strikes (Palestrina 5%, Lassus 12%).
+
+### Highest note without a step down price
+`MelodicProfile/HighestNoteWithoutAStepDownPrice`
+
+The price of the top voice's highest note where the other voices leave it no step down afterwards. Larger: the voice takes that note there more seldom, and so leaves it by leap more seldom. As shipped: 100 for Lassus, 0 for Palestrina and Gesualdo.
 
 ### Phrase begins on its high point share
 `MelodicProfile/PhraseBeginsOnItsHighPointShare`
@@ -894,7 +904,7 @@ It acts only where "Full stop at section end share" is above 0, as in Gesualdo's
 ### Lowest voice steps down under the suspension share
 `CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare`
 
-Shipped: 0.78 for Palestrina, 0.25 for Lassus, 0.6 for Gesualdo. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the lowest voice comes to its closing note by a whole-tone step from above, the held note a seventh over it and resolving to a sixth, in place of leaping from the fifth above or the fourth below. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the lowest voice steps only where neither leap fits its range. Measured: at Palestrina's full cadences the lowest voice sounding is the voice that steps down at 64 in 100 (60 to 73 by mode) and leaps at 36; in the program's pieces at 0 it steps at 9 in 100.
+Shipped: 0.78 for Palestrina, 0.25 for Lassus, 0.35 for Gesualdo. Where the given melody is not sung as written (a composed cantus voice): the share of the full cadences inside the piece at which the lowest voice comes to its closing note by a whole-tone step from above, the held note a seventh over it and resolving to a sixth, in place of leaping from the fifth above or the fourth below. Not taken where the mode's note above the closing note is a semitone, nor at the piece's last cadence. At 0 the lowest voice steps only where neither leap fits its range. Measured: at Palestrina's full cadences the lowest voice sounding is the voice that steps down at 64 in 100 (60 to 73 by mode) and leaps at 36; in the program's pieces at 0 it steps at 9 in 100.
 
 ### Inner voice steps down under the suspension share
 `CadenceProfile/InnerVoiceStepsDownUnderTheSuspensionShare`
@@ -1568,7 +1578,7 @@ The share of movements that open with a point of imitation: 24 of 37 in the samp
 ### Paired opening share
 `ImitationProfile/PairedOpeningShare`
 
-The share of the pieces that open in paired imitation. The two upper voices begin alone, one a fifth or a fourth from the other, with the same soggetto, and come to a cadence after seven to nine measures. Where that cadence arrives the two lower voices enter and sing the same music an octave lower, while the upper voices go on. The opening takes the place of the first section. 0, as shipped for Palestrina: never. 0.4 as shipped for Lassus: about four in ten of his four-voice works open so (Andreas Pfisterer's count). 0.15 for Gesualdo. Read with the writing technique By length pitch together only, in a new piece for four voices without a given melody that is heard. Where no such opening can be written, the piece opens as it otherwise would.
+The share of the pieces that open in paired imitation. The two upper voices begin alone, one a fifth or a fourth from the other, with the same soggetto, and come to a cadence after seven to nine measures. Where that cadence arrives the two lower voices enter and sing the same music an octave lower, while the upper voices go on. The opening takes the place of the first section. 0, as shipped for Palestrina: never. 0.4 as shipped for Lassus: about four in ten of his four-voice works open so (Andreas Pfisterer's count). 0.03 for Gesualdo. Read with the writing technique By length pitch together only, in a new piece for four voices without a given melody that is heard. Where no such opening can be written, the piece opens as it otherwise would.
 
 ## Voice range profile
 `VoiceRangeProfile`
@@ -2385,6 +2395,36 @@ How readily a triad is altered in slow, moderate and quick music: a larger weigh
 `ByLengthPitchTogether/ChromaticWritingNearCadenceShares`
 
 At how many of the cadences chords may be altered in the second measure before the cadence's chord, in the measure before it, at the chord itself and in the measure after it. 1: at every cadence, as elsewhere in the piece; 0.2: at one in five; 0: at none. The cadence's own chords are not counted: the major triads on its goal note and on the fifth above it. In Gesualdo's Books V and VI chords outside the mode grow fewer over the last two measures before a cadence, but some stand even there.
+
+### Leaps into dissonance per hundred notes
+`ByLengthPitchTogether/LeapsIntoDissonancePerHundredNotes`
+
+Gesualdo's; 0 for Palestrina and Lassus. How many notes in 100 are dissonant when they are struck and reached by a leap. A note that clashes only with another voice's suspension is not counted. They are written into the finished piece; cadences, suspensions, entries of a point of imitation and runs stay as they are. 0.77 for Gesualdo, as in his Books V and VI: five or six in a piece of 80 measures. 0: none is written.
+
+### Dissonances after a rest per hundred notes
+`ByLengthPitchTogether/DissonancesAfterARestPerHundredNotes`
+
+Gesualdo's; 0 for Palestrina and Lassus. The same for a note that is dissonant when a voice enters on it after a rest. 0.34 for Gesualdo, as in his Books V and VI: two or three in a piece of 80 measures. 0: none is written.
+
+### Leap into dissonance weights
+`ByLengthPitchTogether/LeapIntoDissonanceWeights`
+
+The leap by which a voice reaches the dissonance: a larger weight, more often; 0, never. The weights are how many of each Books V and VI hold.
+
+### Leapt dissonance way out weights
+`ByLengthPitchTogether/LeaptDissonanceWayOutWeights`
+
+How the voice goes on from the dissonance, whether it leapt into it or entered on it after a rest. The weights are how many of each Books V and VI hold.
+
+### Leapt dissonance length weights
+`ByLengthPitchTogether/LeaptDissonanceLengthWeights`
+
+How long the dissonance lasts, as it sounds. The weights are how many of each Books V and VI hold.
+
+### Leapt dissonance chord weights
+`ByLengthPitchTogether/LeaptDissonanceChordWeights`
+
+The chord that sounds when the dissonance is struck: a triad with its fifth in the lowest voice (six-four), a seventh chord in any position, or another. The weights are how many of each Books V and VI hold.
 
 ### Leading entry rests through the cadence share
 `ByLengthPitchTogether/LeadingEntryRestsThroughTheCadenceShare`

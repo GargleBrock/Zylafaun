@@ -63,25 +63,21 @@ namespace Zylafaun.Services.Styles
     /// <paramref name="HasSettings"/> is false for such an entry and for a style
     /// that has none yet (Byrd). <paramref name="SameSettingsAs"/> names
     /// the style whose one set of settings this entry reads (Roman school reads
-    /// Palestrina's). <paramref name="StartsFrom"/> names the style whose values
-    /// this one's began as copies of (Lassus from Palestrina's; C155 tenth
-    /// amendment): a value still the same as shipped in both follows that style,
-    /// his change of it there included, until it is given a value of its own.
-    /// <paramref name="ReadForVoices"/> is the number of voices for which this style is read in
-    /// the place of the one it started from (Palestrina, five voices; ruling C209 first
-    /// amendment). Such a style is picked nowhere: a piece in the style it started from reads it
-    /// when it has that many voices. Null for every other style.
+    /// Palestrina's). <paramref name="ReadForVoices"/> is the number of voices for which this
+    /// style is read in the place of the style <paramref name="InThePlaceOf"/> (Palestrina,
+    /// five voices; ruling C209 first amendment). Such a style is picked nowhere: a piece in the
+    /// other reads it when it has that many voices. Both null for every other style.
+    /// <para>NO STYLE TAKES A VALUE FROM ANOTHER (ruling C223, 2026-12-31): a change made in one
+    /// is in force in that one alone.</para>
     /// </summary>
     public sealed record StyleLibraryEntry(
         string Name, string Idiom, StyleVoiceKind Kind,
         string? HeldBy = null, bool HoldsStyles = false, bool HasSettings = true,
-        string? School = null, string? SameSettingsAs = null, string? StartsFrom = null,
+        string? School = null, string? SameSettingsAs = null, string? InThePlaceOf = null,
         int? ReadForVoices = null);
 
     /// <summary>One value of a style as the library holds it: the value shipped
-    /// with the program and the value in force (his, where he changed it). For a
-    /// value that follows another style (<see cref="StyleLibraryEntry.StartsFrom"/>)
-    /// the first of the two is the value in force in that style.</summary>
+    /// with the program and the value in force (his, where he changed it).</summary>
     public sealed record StyleLibraryValue(
         string Path, StyleValueKind Kind, object Shipped, object Current, IReadOnlyList<string>? Choices)
     {
@@ -349,22 +345,19 @@ namespace Zylafaun.Services.Styles
                 {
                     // The collection Late Renaissance polyphony (D546; D599 second and third
                     // amendments): a name to find its styles by, with no settings of its own.
-                    // Each style in it stands for itself. Lassus has settings of his own, begun
-                    // as copies of Palestrina's and fitted to him in part (C155 tenth
-                    // amendment). Byrd has none yet.
+                    // Each style in it stands for itself and takes no value from another (ruling
+                    // C223). Byrd has no settings yet.
                     const string collection = StyleSettingsPresets.LateRenaissancePolyphony;
                     entries.Add(new(collection, DiatonicModality, StyleVoiceKind.Polyphony, HoldsStyles: true, HasSettings: false));
                     entries.Add(new(Palestrina, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Roman school"));
                     // His pieces for five and for six voices (ruling C209 first amendment): read
                     // by the number of voices, so held by no entry of the lists styles are
-                    // picked from. A value not fitted to them is the one in force in Palestrina.
-                    entries.Add(new(PalestrinaFiveVoices, DiatonicModality, StyleVoiceKind.Polyphony, StartsFrom: Palestrina, ReadForVoices: 5));
-                    entries.Add(new(PalestrinaSixVoices, DiatonicModality, StyleVoiceKind.Polyphony, StartsFrom: Palestrina, ReadForVoices: 6));
+                    // picked from.
+                    entries.Add(new(PalestrinaFiveVoices, DiatonicModality, StyleVoiceKind.Polyphony, InThePlaceOf: Palestrina, ReadForVoices: 5));
+                    entries.Add(new(PalestrinaSixVoices, DiatonicModality, StyleVoiceKind.Polyphony, InThePlaceOf: Palestrina, ReadForVoices: 6));
                     entries.Add(new(Byrd, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, HasSettings: false, School: "English school"));
-                    entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Franco-Flemish school", StartsFrom: Palestrina));
-                    // Gesualdo (ruling C204, 2026-12-24): settings of his own, begun as
-                    // copies of Lassus's, the nearer of the two by measurement.
-                    entries.Add(new(Gesualdo, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Neapolitan school", StartsFrom: Lassus));
+                    entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Franco-Flemish school"));
+                    entries.Add(new(Gesualdo, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Neapolitan school"));
 
                     // One set of settings, two entries (the one-source rule of the presets).
                     entries.Add(new(label, DiatonicModality, StyleVoiceKind.Polyphony, SameSettingsAs: Palestrina));
@@ -406,7 +399,7 @@ namespace Zylafaun.Services.Styles
         {
             string? owner = SettingsOwnerOf(styleName);
             return owner is null ? styleName
-                : Index.FirstOrDefault(e => e.ReadForVoices == voices && e.StartsFrom == owner)?.Name ?? styleName;
+                : Index.FirstOrDefault(e => e.ReadForVoices == voices && e.InThePlaceOf == owner)?.Name ?? styleName;
         }
 
         private static StyleSettingsPreset ShippedPresetOf(string owner) =>
@@ -462,9 +455,7 @@ namespace Zylafaun.Services.Styles
                 if (_shipped.TryGetValue(owner, out var known)) return known;
                 var values = StyleValueTree.Flatten(Filled(ShippedPresetOf(owner)), "", NotAStyleValue)
                     .Select(WithItsChoices).ToList();
-                // The writing technique's settings were fitted to Palestrina and
-                // are his style's; every style written by that technique reads
-                // them, but those that have a table of their own.
+                // The writing technique's settings, of a style that has a table of its own.
                 if (ByLengthPitchTogetherWritingSettings.HasATableOf(owner)) values.AddRange(ShippedTechniqueValues(owner));
                 return _shipped[owner] = values;
             }
@@ -510,38 +501,9 @@ namespace Zylafaun.Services.Styles
         private static readonly IReadOnlyDictionary<string, object> NoChanges =
             new Dictionary<string, object>(StringComparer.Ordinal);
 
-        /// <summary>His changes of the style that <paramref name="owner"/> started from,
-        /// at the values <paramref name="owner"/> still holds as that style ships them
-        /// (C155 tenth amendment). Empty for a style that started from no other.</summary>
-        private IReadOnlyDictionary<string, object> FollowedBy(Snapshot snapshot, string owner)
-        {
-            if (snapshot.Changes.Count == 0 || Entry(owner)?.StartsFrom is not { } from) return NoChanges;
-            // The changes in force there, those it follows itself included (C204: Gesualdo
-            // starts from Lassus, who starts from Palestrina).
-            var theirChanges = ChangesInForce(snapshot, from);
-            if (theirChanges.Count == 0) return NoChanges;
-            var own = ShippedValues(owner).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
-            var theirs = ShippedValues(from).ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
-            // The user's own figures: each style has its own weights for them (C204 twenty-second amendment); the
-            // values for another number of voices are the same style's and follow it.
-            bool ofItsOwn = Entry(owner)!.ReadForVoices is null;
-            return theirChanges
-                .Where(c => !(ofItsOwn && IsOfEnteredFigures(c.Key)))
-                .Where(c => own.TryGetValue(c.Key, out var mine) && theirs.TryGetValue(c.Key, out var their) && Equals(mine, their))
-                .ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
-        }
-
-        /// <summary>Every change in force in the style <paramref name="owner"/>: those it
-        /// follows, and over them his changes of the style itself.</summary>
-        private IReadOnlyDictionary<string, object> ChangesInForce(Snapshot snapshot, string owner)
-        {
-            var followed = FollowedBy(snapshot, owner);
-            if (!snapshot.Changes.TryGetValue(owner, out var own)) return followed;
-            if (followed.Count == 0) return own;
-            var all = followed.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
-            foreach (var (path, value) in own) all[path] = value;
-            return all;
-        }
+        /// <summary>His changes of the style <paramref name="owner"/>: those, and no others, are in force in it (ruling C223).</summary>
+        private static IReadOnlyDictionary<string, object> ChangesInForce(Snapshot snapshot, string owner) =>
+            snapshot.Changes.TryGetValue(owner, out var own) ? own : NoChanges;
 
         /// <summary>
         /// Every value of the style of that name, each with the value shipped and
@@ -553,23 +515,16 @@ namespace Zylafaun.Services.Styles
             string? owner = SettingsOwnerOf(styleName);
             if (owner is null) return Array.Empty<StyleLibraryValue>();
             var snapshot = _snapshot;
-            snapshot.Changes.TryGetValue(owner, out var changes);
-            var followed = FollowedBy(snapshot, owner);
+            var changes = ChangesInForce(snapshot, owner);
             return ShippedValues(owner)
-                .Select(v =>
-                {
-                    object start = followed.TryGetValue(v.Path, out var theirs) ? theirs : v.Value;
-                    return new StyleLibraryValue(v.Path, v.Kind, start,
-                        changes is not null && changes.TryGetValue(v.Path, out var his) ? his : start, v.Choices);
-                })
+                .Select(v => new StyleLibraryValue(v.Path, v.Kind, v.Value, changes.TryGetValue(v.Path, out var his) ? his : v.Value, v.Choices))
                 .ToList();
         }
 
         /// <summary>
         /// The values of that style that stand, as the next piece is composed, changed from
-        /// those the program ships: his changes of the style itself and those it follows from
-        /// the style it began as a copy of; each by its path, in the order of the paths. Kept
-        /// with a generated piece (D583 sixth amendment).
+        /// those the program ships: his changes of that style, each by its path, in the order of
+        /// the paths. Kept with a generated piece (D583 sixth amendment).
         /// </summary>
         public IReadOnlyList<(string Path, object Value)> ValuesChangedFromShipped(string? styleName)
         {
@@ -613,8 +568,7 @@ namespace Zylafaun.Services.Styles
                 var own = changes.TryGetValue(owner, out var held)
                     ? held.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal)
                     : new Dictionary<string, object>(StringComparer.Ordinal);
-                object start = FollowedBy(_snapshot, owner).TryGetValue(path, out var followed) ? followed : shipped;
-                if (Equals(read, start)) own.Remove(path);
+                if (Equals(read, shipped)) own.Remove(path);
                 else own[path] = read;
                 if (own.Count == 0) changes.Remove(owner);
                 else changes[owner] = own;
@@ -854,9 +808,7 @@ namespace Zylafaun.Services.Styles
                 object? value = node is JsonValue v ? PlainValue(v) : null;
                 if (known && value is not null && Read(name!, path, value, out object read, out object shipped) is null)
                 {
-                    // A value of his in a style that follows another is kept even where it is
-                    // the shipped one: there it can differ from the value that is followed.
-                    if (!Equals(read, shipped) || entry!.StartsFrom is not null) own[path] = read;
+                    if (!Equals(read, shipped)) own[path] = read;
                     continue;
                 }
                 unread[path] = node?.DeepClone();

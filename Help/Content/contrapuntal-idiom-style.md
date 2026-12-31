@@ -42,9 +42,8 @@ a second list beside it with them, and the style picked there is shown in the
 Style box. Late Renaissance polyphony is a category holding four styles:
 Palestrina, Byrd, Lassus and Gesualdo. Byrd is grey and cannot be picked, because
 it has no values yet. An agent is saved under the name of its style, Palestrina,
-Lassus or Gesualdo, and is composed with that style's values. Lassus's are
-Palestrina's, except those already fitted, provisionally, to Lassus's music;
-Gesualdo's are Lassus's, except those fitted, provisionally, to Gesualdo's music.
+Lassus or Gesualdo, and is composed with that style's values. A value changed in
+one style changes no other style.
 
 The **Style Library** button, under the wheel at the right, opens the Style
 Library window on the style shown in the Style box. That window lists the
@@ -238,7 +237,7 @@ holds the three as styles; it is an era, not a school. Jeppesen's name for the
 repertory is "classical vocal polyphony"; the program says "Late Renaissance",
 because "Classical" also names the later era of Haydn and Mozart.
 
-- **In the program — baseline live:** this entry is a name to find its styles by and has no settings of its own. Palestrina has the settings fitted to Palestrina's music, the same settings as the Roman school entry. Lassus has settings of its own: Palestrina's, except those already fitted, provisionally, to Lassus's music. Beside Palestrina, Lassus repeats a note more often, also on the weak crotchets, moves less by step, leaps more in the lowest voice, writes fewer dissonances, has more complete triads and more major ones, crosses the voices less, moves the harmony more by falling fifths, keeps all the voices sounding longer, ornaments the suspension at a cadence more often, and often repeats a closing passage. Byrd has no settings yet. A three-point control that mixes the three masters is designed and waits until Byrd's and Lassus's settings exist.
+- **In the program — baseline live:** this entry is a name to find its styles by and has no settings of its own. Palestrina has the settings fitted to Palestrina's music, the same settings as the Roman school entry. Lassus has settings of its own, those fitted to Lassus's music being provisional. Beside Palestrina, Lassus repeats a note more often, also on the weak crotchets, moves less by step, leaps more in the lowest voice, writes fewer dissonances, has more complete triads and more major ones, crosses the voices less, moves the harmony more by falling fifths, keeps all the voices sounding longer, ornaments the suspension at a cadence more often, and often repeats a closing passage. Byrd has no settings yet. A three-point control that mixes the three masters is designed and waits until Byrd's and Lassus's settings exist.
 - **Sources:** Jeppesen (1946); Jeppesen, Counterpoint (1939).
 
 ### Roman school (1550–1620)

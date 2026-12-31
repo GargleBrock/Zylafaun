@@ -149,6 +149,33 @@ public class TopVoiceHighPointsTests
         Assert.True(differ > 400, $"{differ} plans changed a second time");
     }
 
+    /// <summary>C207 third amendment: the way down from the highest note, E5 at a semibreve's end,
+    /// to D5, against one other note.</summary>
+    [Theory]
+    [InlineData(65, 65, 0, 8, false, false, true)]     // F4 held: a sixth
+    [InlineData(64, 64, 0, 8, false, false, false)]    // E4 held through: a seventh, on a strong beat
+    [InlineData(69, 69, 0, 8, false, false, true)]     // A4 held, a fourth, not under the lowest voice: allowed
+    [InlineData(69, 69, 0, 8, false, true, false)]     // the same of the lowest voice: a dissonance
+    [InlineData(69, 69, 0, 8, true, false, false)]     // the same of a note planned: refused, as the search refuses it
+    [InlineData(57, 55, 4, 8, false, false, false)]    // A3 to G3 under E5 to D5: fifths in parallel
+    [InlineData(55, 55, 0, 8, false, false, true)]     // G3 held: a sixth to a fifth
+    public void TheWayDownFromTheHighestNote_IsJudgedAgainstWhatIsKnown(int before, int now, int start, int end, bool planned, bool lowest, bool canBeSung)
+    {
+        long crotchet = (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
+        var beside = new List<JointVoiceSearchEngine.KnownNote> { new(before, now, start * crotchet, end * crotchet, planned, lowest) };
+        Assert.Equal(canBeSung, JointVoiceSearchEngine.StepCanBeSung(beside, 76, 74, 4 * crotchet));
+    }
+
+    [Fact]
+    public void ACrotchetPassingInsideAHeldNote_IsAWayDown()
+    {
+        long crotchet = (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
+        var beside = new List<JointVoiceSearchEngine.KnownNote> { new(64, 64, 0, 8 * crotchet, true, true) };   // E4 held for two semibreves
+        Assert.True(JointVoiceSearchEngine.StepCanBeSung(beside, 76, 74, 3 * crotchet));    // D5 on the fourth crotchet
+        Assert.False(JointVoiceSearchEngine.StepCanBeSung(beside, 76, 74, 2 * crotchet));   // on the third
+        Assert.False(JointVoiceSearchEngine.StepCanBeSung(beside, 76, 74, 7 * crotchet));   // the held note ends with it
+    }
+
     [Fact]
     public void ChosenAgain_WhereEveryPhraseIsKept_ThereIsNoOtherPlan()
     {

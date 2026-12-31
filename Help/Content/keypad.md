@@ -165,7 +165,8 @@ played it, in the channel's color with a white edge. These are not yet written.
 When the take ends, what you played is worked out into note values — beats
 divided in 2, 3, 4, 6 or 8, so triplets are found — and written. Notes struck
 together become one chord; a note held into the next is cut where the next
-begins. One undo removes the whole take.
+begins. A chant holds no chords, so in a chant only the highest of the notes struck
+together is written. One undo removes the whole take.
 
 The 7 8 9 row chooses what the take does to music already in the channel; one is
 always in force and lit.
@@ -364,16 +365,15 @@ grayed; until a chord is in hand, so are the position keys; and Enter stays gray
 both a quality and a position have been chosen. Each key you press stays lit, so the pad
 shows what chord is in hand.
 
-<!-- FOR-CLAUDE: 
-The column below does not format right. It's presented in a single line, and besides that, both here, and there, it is ugly.
--->
+A chant is monophonic, so it holds no chords: with a chant open in Asset mode the quality
+keys stay grayed, and a copied group that holds a chord is not pasted into it.
 
-| key | builds |
-|---|---|
-| + | major |
-| − | minor |
-| × | augmented |
-| ÷ | diminished |
+The quality keys:
+
+- **+** builds a major triad.
+- **−** builds a minor triad.
+- **×** builds an augmented triad.
+- **÷** builds a diminished triad.
 
 **Chords are built by superposition of thirds.** The first press gives a triad of that
 quality on the selected note. Every press after it stacks another third on top: it builds
@@ -390,12 +390,18 @@ figure.** One press puts the chord being built into that position — you press 
 that says **6**, not a positional index. A two-numeral figure is stacked on the key face
 the way figured bass writes it, upper numeral over lower.
 
-| face | position | | face | position |
-|---|---|---|---|---|
-| 5⁄3 | triad, root | | 6⁄5 | seventh, 1st inversion |
-| 6 | triad, 1st inversion | | 4⁄3 | seventh, 2nd inversion |
-| 6⁄4 | triad, 2nd inversion | | 4⁄2 | seventh, 3rd inversion |
-| 7 | seventh, root | | | |
+For a triad:
+
+- **5⁄3** — root position.
+- **6** — first inversion.
+- **6⁄4** — second inversion.
+
+For a seventh chord:
+
+- **7** — root position.
+- **6⁄5** — first inversion.
+- **4⁄3** — second inversion.
+- **4⁄2** — third inversion.
 
 The seven faces sit on the number keys 1 to 7 in that order — a triad's three positions,
 then a seventh chord's four — which is also where the physical numpad's digits land. A

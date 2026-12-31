@@ -45,6 +45,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // in his 30 movements, once only in 27%; the program's 7 times and 4% before, 3 and
             // 17% at 50, 3 and 26% here.
             TopCeilingRetouchPrice = 200,
+            // C207 third amendment (2026-12-31, his order): his top voice leaves its highest note by a
+            // fall of more than a third at 12% of its strikes (34 of 277; 35 pieces and 30 Mass
+            // movements); the program's at 18.8 with 25 and 0 here, 11.5 with these
+            // (235 pieces of 20 seeds in 12 modes; 11.9 with 100 for the leap, 11.2 with 150).
+            HighestNoteLeftByLeapPrice = 125,
+            HighestNoteWithoutAStepDownPrice = 100,
         };
         public static RhythmProfile Rhythm { get; } = PalestrinaCorpusProfiles.Rhythm with { };
         public static CadenceProfile Cadence { get; } = PalestrinaCorpusProfiles.Cadence with
@@ -192,7 +198,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
     {
         /// <summary>Called with the name of each of Palestrina's values as it is read;
         /// null, and so silent, outside a test.</summary>
-        internal static Action<string>? Probe;
+        [ThreadStatic] internal static Action<string>? Probe;
 
         internal static void Note(string name) => Probe?.Invoke(name);
 

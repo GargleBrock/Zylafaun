@@ -72,17 +72,13 @@ Building is separate from running, and it does use the internet:
   of files you opened, which may include your Windows account name. Read it before you
   attach it to a public issue.
 - **Other programs.** It starts Microsoft's MIDI tool (`midi.exe`, from Windows MIDI
-  Services), if installed, to see whether the Kontakt instrument is listening. It can also
-  start itself again.
+  Services), if installed, to see whether the Kontakt instrument is listening.
 - **SynfulOrchestra's setup.** When you press Install under Tools, SynfulOrchestra,
   Zylafaun starts the setup program its maker, Synful, publishes. That program may ask for
   administrator rights. It carries no digital signature, so Zylafaun first compares the file
   (SHA-256) with the one that stood on synful.com on 30 December 2026, and asks you before it
   starts any other. It keeps the mark by which Windows knows a file from the internet, so
   Windows makes its own checks too.
-- **Its own program file.** In a development (Debug) build, the "speeded-up code" setting
-  changes one mark in `Zylafaun.dll` and restarts the program. The file's checksum changes
-  when that happens.
 - **A second copy.** In a Release build, a second copy passes the name of the file it was
   given to the copy already running, and then ends. It uses a Windows named pipe for this,
   open only to your own Windows account.

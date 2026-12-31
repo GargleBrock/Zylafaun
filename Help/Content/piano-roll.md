@@ -158,6 +158,8 @@ The roll zooms by holding a letter key and turning the mouse wheel, so an accide
 - **W + wheel** — zoom the time axis (horizontal).
 - **E + wheel** — scale the row height of the lane under the pointer (vertical).
 
+A piece or an asset opens with ten measures across the roll.
+
 ## Other display aids
 
 - **While the Piano Roll tab is not showing**, its accessory windows go with it: the transport, the chord-at-the-cursor window, the keypad, the Channel View Sets dialog and an open Event Data dialog are hidden, not closed — no button changes state and nothing is lost — and they come back when the tab does.
@@ -165,6 +167,8 @@ The roll zooms by holding a letter key and turning the mouse wheel, so an accide
 - **The Transport** (the small window with the play button) is on screen while the Piano Roll tab is showing and the roll has bar lines: from the moment a composition is loaded or an asset is begun or opened. With no piece and no asset (the roll's rows and keyboard only) it is not shown. Its title bar holds the pin and the minus button, which hides it. Drag it by any part that is not a button. **Click its title bar**, off the buttons, to send it back to its first place, beside the menus at the top of the main window; a pinned transport is unpinned by this. While the roll holds nothing to play, its buttons are greyed; they come alive within half a second of the first note. Each time the program starts, the transport opens unpinned at its first place: its top even with the very top of the main window, to the right of the last menu heading. A place you drag it to, and the pin, are kept until the program is closed. Its place belongs to the main window, not to the screen: it is kept as a distance from the window's top edge and from its left or right edge, whichever the transport stands nearer. When the main window is moved, resized, maximized or restored, or goes to another screen, the transport moves with it and keeps that place. A window made too narrow for that distance pulls the transport inside its edge. The **pin** left of the minus button stops this: pinned (the pin filled in the highlight colour), the transport stays where it stands on the screen whatever the main window does; unpinned again, it goes back at once to the place it kept against the main window before it was pinned (a drag made while pinned does not change that place) and follows the main window from there. Its two read-outs:
   - **Running time** (left end) — minutes:seconds|frames since playback started; it starts again at 00:00|00 each time, wherever the playhead stands. The frame rate is set under Settings ▸ Other ▸ Playback frames / second.
   - **Measure and beat** (right end) — where the cursor is, as measure:beat, the beat counted in the measure's own beat unit (in 6/8 the beats are eighths). It follows playback, and follows the cursor when you move it by hand.
+
+  The buttons beside **Play** move the cursor eight measures: ⏪ back, ⏩ forward. In a chant they move it to the rest before or after it. The outermost two go to the start and to the end.
 
 - **Snap is on when the program opens**, set to the Snap To value shown beside it; the Snap button turns it off for the rest of the run.
 
@@ -264,6 +268,8 @@ What differs is what happens at a bar line: **nothing**. An a-metric note is nev
 The black end caps still mean what they mean, and on these channels they carry more weight. Two notes of the same pitch meeting at a bar line each take a cap; one long note running over the line takes none. Since there are no ties here to account for a join, that pair of pictures is the only thing telling one long note from two short ones.
 
 A-metric notes can be **selected** — clicking one turns it white and moves the playhead — but they cannot be dragged or stretched. Both of those quantise to a grid an a-metric channel does not have, so the pointer stays a hand over them rather than the move cursor.
+
+An a-metric asset opened in Asset mode is edited and saved like any other. Like every chant, it holds no chords (the keypad's page, The Chords palette).
 
 ## Choosing the asset-mode note colour
 

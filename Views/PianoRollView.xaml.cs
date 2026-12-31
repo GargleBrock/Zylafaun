@@ -4451,11 +4451,15 @@ namespace Zylafaun.Views
 
             var measures = GetActiveMeasures();
             if (measures == null || measures.Count == 0) return;
-            // Rewind 4 bars (fallback when no markers exist)
-            long stepSize = unchecked((long)measures[0].Duration) * 4;
-            double target = System.Math.Max(0, _playheadXTicks - stepSize);
-            SeekToTicks(target);
+            SeekToTicks(Services.Editing.MeasureSteps.Move(measures, _playheadXTicks, -TransportStepMeasures));
         }
+
+        /// <summary>
+        /// D617 (his order 2026-12-31): how many measures the transport's ⏪ and ⏩ move the
+        /// cursor. (They moved it back four and forward one, whatever their tooltips said.)
+        /// </summary>
+        internal const int TransportStepMeasures = 8;
+
         internal void Transport_AdvanceNext()
         {
             bool nextRest = ShouldAdvanceToNextRest();
@@ -4470,10 +4474,7 @@ namespace Zylafaun.Views
 
             var measures = GetActiveMeasures();
             if (measures == null || measures.Count == 0) return;
-            long stepSize = unchecked((long)measures[0].Duration);
-            long end = GetActiveTimelineEnd();
-            double target = System.Math.Min(end, _playheadXTicks + stepSize);
-            SeekToTicks(target);
+            SeekToTicks(Services.Editing.MeasureSteps.Move(measures, _playheadXTicks, TransportStepMeasures));
         }
         internal void Transport_AdvanceToEnd() { SeekToTicks(GetActiveTimelineEnd()); }
 
@@ -4638,7 +4639,7 @@ namespace Zylafaun.Views
         public string GetAdvanceNextTooltip()
             => ShouldAdvanceToNextRest()
                 ? "Advance to next rest"
-                : "Advance to next marker or +8 bars";
+                : $"Forward {TransportStepMeasures} measures";
 
         /// <summary>
         /// Tooltip for the transport's ⏪ button, reflecting the current
@@ -4647,7 +4648,7 @@ namespace Zylafaun.Views
         public string GetRewindPreviousTooltip()
             => ShouldAdvanceToNextRest()
                 ? "Rewind to previous rest"
-                : "Rewind to previous marker or -8 bars";
+                : $"Back {TransportStepMeasures} measures";
 
         internal void Transport_ToggleRunStopChecked() { if (!_suppressToggle) ToggleRunStop_Click(this, new RoutedEventArgs()); }
         internal void Transport_ToggleRunStopUnchecked() { if (!_suppressToggle) ToggleRunStop_Click(this, new RoutedEventArgs()); }
@@ -5024,6 +5025,7 @@ namespace Zylafaun.Views
             {
                 PianoKeysScrollViewer?.ScrollToVerticalOffset(TimelineScrollViewer.VerticalOffset);
             }
+            if (e.ViewportWidthChange != 0) RefitDefaultZoomToWidth();   // D617
             if (e.ViewportHeightChange != 0)
             {
                 UpdateCursorLineHeight();
@@ -6871,7 +6873,10 @@ namespace Zylafaun.Views
                     return new Services.Midi.Recording.TakeMeasure(m.StartTime, m.Duration, signature.Numerator, signature.Denominator);
                 }).ToArray();
 
-                var notes = Services.Midi.Recording.TakeAssembler.Assemble(played, takeMeasures, takeEndChronons);
+                int leftOut = 0;
+                var notes = VM?.AssetInRollIsAChant == true   // D616: a chant is monophonic
+                    ? Services.Midi.Recording.TakeAssembler.AssembleMonophonic(played, takeMeasures, takeEndChronons, out leftOut)
+                    : Services.Midi.Recording.TakeAssembler.Assemble(played, takeMeasures, takeEndChronons);
 
                 var edit = Services.Editing.UndoableEdit.Begin(
                     "Record take", target.Document, measures, channels, RepaintLanesAfterTake);
@@ -6897,6 +6902,8 @@ namespace Zylafaun.Views
                     : $"Take recorded: {written} note{(written == 1 ? "" : "s")} written to {where} ({how}).";
                 if (dropped > 0)
                     summary += $" {dropped} existing event{(dropped == 1 ? " was" : "s were")} pushed past the end and removed — Ctrl+Z brings {(dropped == 1 ? "it" : "them")} back.";
+                if (leftOut > 0)
+                    summary += $" {leftOut} note{(leftOut == 1 ? "" : "s")} struck together with a higher one {(leftOut == 1 ? "was" : "were")} left out: a chant holds no chords.";
                 if (VM != null) VM.StatusText = summary;
                 log("MidiRecord", $"{summary} {played.Count} MIDI messages received.");
             }
@@ -7989,6 +7996,7 @@ namespace Zylafaun.Views
         private void RenderComposition()
         {
             RefreshSectionStarts();
+            SetZoomForMaterial();   // D617
             UpdateOverviewMode();
             DrawLaneBars();
             UpdateZoomDisplay();

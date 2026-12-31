@@ -167,8 +167,151 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     departure += ShortOfTheHighestNoteWeighs * (height - highest);
                 else if (highest == height && ReachesItsHighestNote(slot, p) && LeftByALeap(slot, p, height, stop))
                     departure += HighestNoteLeftByALeapWeighs * _req.MelodicProfile!.HighestNoteLeftByLeapPrice;
+                // C207 third amendment: a style that looks ahead from the highest note counts such a
+                // leap in every phrase.
+                else if (LooksAheadFromTheHighestNote && highest == _req.FreeSlots[slot].Window.Highest && LeftByALeap(slot, p, highest, stop))
+                    departure += HighestNoteLeftByALeapWeighs * _req.MelodicProfile!.HighestNoteLeftByLeapPrice;
             }
             return departure;
+        }
+
+        // ── C207 third amendment (2026-12-31, his order for Lassus's style: "fix the problem with the leaps") ──
+        // The top voice left its highest note by a leap at 19% of its strikes, Lassus at 12. In two
+        // thirds of the leaps no step down could be sung: each clashed with a note already planned
+        // for another voice, or with one standing. The price on the leap comes when the highest note
+        // stands already; so the way down is looked for before the note is taken.
+
+        /// <summary>Whether the style looks for a step down before the top voice takes its highest note.</summary>
+        private bool LooksAheadFromTheHighestNote => _highestNoteWithoutAStepDownPrice > 0;
+
+        /// <summary>The style's price, under the technique By length pitch together; read once a search.</summary>
+        private double _highestNoteWithoutAStepDownPrice;
+
+        /// <summary>The highest note of a voice's range, as the plan of its high points reads it.</summary>
+        private int HighestNoteOf(int slot) => TopVoiceHighPoints.HighestNote(_req.FreeSlots[slot].Window, _req.Mode);
+
+        /// <summary>What the way down from the top voice's highest note adds to a note's price: the
+        /// highest note itself where no step down could follow it; a leap down from it (in a phrase
+        /// planned to reach it <see cref="DesignPrice"/> has that); and a note of a voice written
+        /// together with the top voice that leaves it no step down.</summary>
+        private double WayDownPrice(PhaseState st, int slot, int col, int pitch, int? ownPrev)
+        {
+            if (_registerRank[slot] != 0) return LeavesTheTopVoiceNoStepDown(st, slot, col, pitch, ownPrev) ? _highestNoteWithoutAStepDownPrice : 0;
+            int highest = HighestNoteOf(slot);
+            if (pitch == highest) return AStepDownCanFollow(st, slot, col, highest) ? 0 : _highestNoteWithoutAStepDownPrice;
+            return ownPrev == highest && highest - pitch > 2 && ContiguousWithPrev(slot, col)
+                && !(_designBySlot is not null && ReachesItsHighestNote(slot, _columns[col].Phrase))
+                ? _req.MelodicProfile!.HighestNoteLeftByLeapPrice * (highest - pitch - 2) : 0;
+        }
+
+        /// <summary>Whether the voice can go on by step from the note down, by what is known of the
+        /// other voices at the moment the note ends: their notes written, given and planned. Where
+        /// a rest follows it there is nothing to leave by leap.</summary>
+        private bool AStepDownCanFollow(PhaseState st, int slot, int col, int highest)
+        {
+            long moment = _columns[col].Start + SlotLength(slot, col);
+            int next = ColumnAt(moment);
+            if (next < 0 || _givenRemoved[slot][_columns[next].GivenIndex]) return true;
+            if (PinActive(slot, next, out int planned) || ImitationPinActive(slot, next, out planned)) return highest - planned <= 4;
+            return AStepDownFits(KnownBeside(st, slot, next, moment), highest, moment);
+        }
+
+        private bool AStepDownFits(List<KnownNote> beside, int highest, long moment)
+        {
+            for (int step = 1; step <= 2; step++)
+                if (_req.Mode.IsInMode(highest - step) && StepCanBeSung(beside, highest, highest - step, moment)) return true;
+            return false;
+        }
+
+        /// <summary>The top voice, written together with this one, stands on its highest note, and
+        /// this voice's note sounds when that note ends, the note after it not chosen yet: the top
+        /// voice, the column and the moment. Null otherwise.</summary>
+        private (int Top, int Column, long Moment)? TopNoteToGoOnFrom(PhaseState st, int slot, int col)
+        {
+            if (!LooksAheadFromTheHighestNote || st.Voices.Count < 2 || _registerRank[slot] == 0) return null;
+            int local = st.Voices.FindIndex(v => _registerRank[v] == 0);
+            if (local < 0 || st.Frontier[local] is not (> 0 and int undecided)) return null;
+            int top = st.Voices[local], last = SoundingStartOf(top, Math.Min(undecided, _columns.Length) - 1);
+            if (last < 0 || st.Assignment[local][last] != HighestNoteOf(top)) return null;
+            long moment = _columns[last].Start + SlotLength(top, last);
+            if (moment < _columns[col].Start || moment >= _columns[col].Start + SlotLength(slot, col)) return null;
+            int next = ColumnAt(moment);
+            if (next < undecided || _givenRemoved[top][_columns[next].GivenIndex] || PinActive(top, next, out _) || ImitationPinActive(top, next, out _)) return null;
+            return (top, next, moment);
+        }
+
+        /// <summary>Whether the note leaves the top voice, on its highest note, no step down, where it
+        /// had one without it.</summary>
+        private bool LeavesTheTopVoiceNoStepDown(PhaseState st, int slot, int col, int pitch, int? ownPrev)
+        {
+            if (TopNoteToGoOnFrom(st, slot, col) is not var (top, next, moment)) return false;
+            var beside = KnownBeside(st, top, next, moment, but: slot);
+            int highest = HighestNoteOf(top);
+            if (!AStepDownFits(beside, highest, moment)) return false;
+            long start = _columns[col].Start;
+            beside.Add(new KnownNote(start < moment ? pitch : ContiguousWithPrev(slot, col) ? ownPrev : null, pitch, start, start + SlotLength(slot, col),
+                OfThePlan: false, LowestVoice: _registerRank[slot] == MaxRegisterRank()));
+            return !AStepDownFits(beside, highest, moment);
+        }
+
+        /// <summary>One other voice at a moment: the pitch it leaves there, the one it sounds from there
+        /// on, with its beginning and end.</summary>
+        internal readonly record struct KnownNote(int? Before, int? Now, long Start, long End, bool OfThePlan, bool LowestVoice);
+
+        private List<KnownNote> KnownBeside(PhaseState st, int slot, int column, long moment, int but = -1)
+        {
+            var known = new List<KnownNote>();
+            int lowest = MaxRegisterRank();
+            for (int v = 0; v < _req.FreeSlots.Count; v++)
+            {
+                if (v == slot || v == but) continue;
+                int? before = null, now = null;
+                long start = 0, end = 0;
+                bool ofThePlan = false;
+                void Read(long from, long to, int pitch, bool planned)
+                {
+                    if (to == moment) before ??= pitch;
+                    else if (from < moment && to > moment) (before, now, start, end, ofThePlan) = (pitch, pitch, from, to, planned);
+                    else if (from == moment) (now, start, end, ofThePlan) = (pitch, from, to, planned);
+                }
+                foreach (int at in new[] { column > 0 ? SoundingStartOf(v, column - 1) : -1, SoundingStartOf(v, column) })
+                    if (at >= 0 && StandingPitch(st, v, at) is int sung) Read(_columns[at].Start, _columns[at].Start + SlotLength(v, at), sung, planned: false);
+                if (_committed[v] is null && now is null)
+                {
+                    foreach (var sp in _futurePinSpans[v])
+                    {
+                        if (sp.Start > moment) break;
+                        if (sp.End >= moment && !EntryGivenUp(v, sp.Phrase)) Read(sp.Start, sp.End, sp.Pitch, planned: true);
+                    }
+                    foreach (var sp in _futureCadencePinSpans[v])
+                    {
+                        if (sp.Start > moment) break;
+                        if (sp.End >= moment && !(sp.Phrase >= 0 && sp.Phrase < _planAbandoned[v].Length && _planAbandoned[v][sp.Phrase]))
+                            Read(sp.Start, sp.End, sp.Pitch, planned: true);
+                    }
+                }
+                if (before is not null || now is not null) known.Add(new KnownNote(before, now, start, end, ofThePlan, _registerRank[v] == lowest));
+            }
+            for (int f = 0; f < _req.FixedVoices.Count; f++)
+                if (_req.FixedVoices[f] is { Sounding: true, JudgePairwise: true })
+                    known.Add(new KnownNote(column > 0 ? _fixedPitch[f][column - 1] : null, _fixedPitch[f][column], moment, moment, false, true));
+            return known;
+        }
+
+        /// <summary>Whether the step from the highest note is consonant with every note known beside it,
+        /// or a passing crotchet inside one, and moves in fifths, octaves or unisons with none.</summary>
+        internal static bool StepCanBeSung(List<KnownNote> beside, int highest, int pitch, long moment)
+        {
+            long crotchet = (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4;
+            foreach (var other in beside)
+            {
+                if (other.Now is not int now) continue;
+                int apart = Math.Abs(pitch - now) % 12;
+                bool passes = moment % (2 * crotchet) != 0 && other.Start < moment && other.End > moment + crotchet;
+                if ((apart is 1 or 2 or 6 or 10 or 11 || (apart == 5 && (other.OfThePlan || other.LowestVoice))) && !passes) return false;
+                if (apart is 0 or 7 && other.Before is int before && before > now && Math.Abs(highest - before) % 12 == apart) return false;
+            }
+            return true;
         }
 
         /// <summary>Whether the phrase is to begin on its high point, at the style's share of the phrases.</summary>

@@ -110,6 +110,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
         /// unlicensed dissonance read on the same note; a suspension or a consonant
         /// fourth keeps its own name.</summary>
         CadentialTritone = 12,
+        /// <summary>Ruling C204 twenty-eighth amendment (2026-12-31): a dissonance the voice
+        /// reached by a leap, or struck after a rest, as Gesualdo's voices do
+        /// (<c>LeaptDissonanceWriting</c>).</summary>
+        LeaptOrAfterRest = 13,
     }
 
     /// <summary>Maps the treatment grammar's charge rule ids to the persisted
@@ -156,6 +160,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.NoteRoles
             DissonanceRole.Unlicensed => "unlicensed dissonance",
             DissonanceRole.ConsonantFourth => "consonant fourth",
             DissonanceRole.CadentialTritone => "tritone of the cadence",
+            DissonanceRole.LeaptOrAfterRest => "dissonance entered by a leap or after a rest",
             _ => "consonant",
         };
     }

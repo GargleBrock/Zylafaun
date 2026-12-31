@@ -616,12 +616,36 @@ namespace Zylafaun.Views
                 _ = Dispatcher.BeginInvoke(new Action(() => OpenFileAtStart(startPath)),
                     System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
+            // ISS-282: a melody asset the library holds and the program cannot read is named to
+            // the user, now and whenever the library is read again.
+            Services.MelodyAssetManager.Instance.AssetsChanged += (_, _) => NameUnreadableMelodiesSoon();
+            NameUnreadableMelodiesSoon();
+
             // D510: under the one-copy rule a later copy hands this one its start.
             if (App.OneCopyClaim is { } claim)
                 claim.Summoned += path => Dispatcher.BeginInvoke(new Action(() => AnswerLaterCopy(path)));
 
             // No scheduler - direct execution
             await Task.CompletedTask;
+        }
+
+        private readonly HashSet<string> _unreadableMelodiesNamed = new(StringComparer.Ordinal);
+
+        private void NameUnreadableMelodiesSoon() => _ = Dispatcher.BeginInvoke(
+            new Action(NameUnreadableMelodies), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+
+        /// <summary>
+        /// A message box naming each melody asset that could not be read, once in a run of the
+        /// program (ISS-282). A test copy says it in the startup log only (D417).
+        /// </summary>
+        private void NameUnreadableMelodies()
+        {
+            var names = Services.MelodyAssetManager.Instance.UnreadableAssets
+                .Select(u => u.Name).Where(_unreadableMelodiesNamed.Add).ToList();
+            if (names.Count == 0) return;
+            StartupLogger.Log("Melody assets that could not be read: " + string.Join("; ", names));
+            if (!App.IsTestCopy)
+                MessageBoxLite.Show(Services.UnreadableMelodies.Words(names), "Melody assets", this);
         }
 
         /// <summary>

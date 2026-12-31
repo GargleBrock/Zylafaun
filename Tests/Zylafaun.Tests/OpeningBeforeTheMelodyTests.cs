@@ -62,9 +62,9 @@ public class OpeningBeforeTheMelodyTests
         long at = lead * W;
         foreach (var (length, pitch) in MelodyInQuarters) { melody.Add(new VoiceEvent(at, length * Q, pitch)); at += length * Q; }
         int bars = (int)(at / W) + 5;
-        int written = 0, slow = 0, longNotes = 0;
-        foreach (long seed in seeds)
+        var pieces = SideBySide.Compose(seeds, seed =>
         {
+            int slow = 0, longNotes = 0;
             var score = SpanTechniqueTrial.ScoreWith(bars, "Dorian", 62, 1, melody, null, "Melody", emptyAbove: 2, emptyBelow: 1);
             var span = new ChrononSpan(0, (ulong)(bars * W));
             var voices = CounterpointAgentApplication.GeneratedVoicesOf(agent);
@@ -74,8 +74,7 @@ public class OpeningBeforeTheMelodyTests
             var outcome = CounterpointAgentApplication.Apply(score, span, agent, seed, melodyChannel: melodyOn,
                 timeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(60), worked => worked < System.TimeSpan.FromMinutes(5)), captureAnnotations: false,
                 voiceStaves: voices.Select((v, i) => new CounterpointAgentApplication.VoiceStaff(v, staves[i]!.Value)).ToList());
-            if (!outcome.Success) continue;
-            written++;
+            if (!outcome.Success) return (Written: 0, Slow: 0, LongNotes: 0);
             foreach (var o in offers.Where(o => o.Channel != melodyOn))
             {
                 var n = CounterpointAgentApplication.EventsIn(score, o.Channel, span);
@@ -87,8 +86,9 @@ public class OpeningBeforeTheMelodyTests
                         && n[i].Pitch - n[i + 1].Pitch is 1 or 2 && n[i + 2].Pitch == n[i].Pitch && n[i + 3].Pitch - n[i + 2].Pitch is 3 or 4)
                         slow++;
             }
-        }
-        return (written, slow, longNotes);
+            return (Written: 1, Slow: slow, LongNotes: longNotes);
+        });
+        return (pieces.Sum(p => p.Written), pieces.Sum(p => p.Slow), pieces.Sum(p => p.LongNotes));
     }
 
     [Fact]

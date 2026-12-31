@@ -109,13 +109,13 @@ public class FourNoteNamesStepByStepTests
         int written = 0, writtenWithout = 0, bad = 0, badWithout = 0;
         try
         {
-            foreach (long seed in Seeds)
-            {
-                JointVoiceSearchEngine.ProbeOpeningAndForms.Remove(Value);
-                if (PlacesAroundTheMelody(seed) is { } p) { written++; bad += p.Bad; }
-                JointVoiceSearchEngine.ProbeOpeningAndForms[Value] = 0;
-                if (PlacesAroundTheMelody(seed) is { } q) { writtenWithout++; badWithout += q.Bad; }
-            }
+            // The switch is one for all threads: every seed with the rule, then every seed without it.
+            JointVoiceSearchEngine.ProbeOpeningAndForms.Remove(Value);
+            foreach (var p in SideBySide.Compose(Seeds, PlacesAroundTheMelody))
+                if (p is not null) { written++; bad += p.Value.Bad; }
+            JointVoiceSearchEngine.ProbeOpeningAndForms[Value] = 0;
+            foreach (var q in SideBySide.Compose(Seeds, PlacesAroundTheMelody))
+                if (q is not null) { writtenWithout++; badWithout += q.Value.Bad; }
         }
         finally { JointVoiceSearchEngine.ProbeOpeningAndForms.Remove(Value); }
         _output.WriteLine($"with the rule: {written} of {Seeds.Length} written, {bad} places with three voices striking; without: {writtenWithout} of {Seeds.Length}, {badWithout}");

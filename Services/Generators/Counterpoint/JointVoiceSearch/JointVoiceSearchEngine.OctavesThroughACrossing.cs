@@ -21,7 +21,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
     {
         /// <summary>MEASUREMENT SWITCH, normally false: octaves heard through a crossing of voices
         /// may stand, as before ruling C198.</summary>
-        internal static bool ProbeOctavesThroughACrossingAllowed;
+        [ThreadStatic] internal static bool ProbeOctavesThroughACrossingAllowed;
 
         [ThreadStatic] private static List<(int Voice, int Pitch)>? _crossingBefore;
         [ThreadStatic] private static List<(int Voice, int Pitch)>? _crossingNow;

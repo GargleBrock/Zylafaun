@@ -37,11 +37,12 @@ namespace Zylafaun.Services.Composing
         {
             if (style == Styles.StyleLibrary.Lassus)
                 return LassusDegrees.TryGetValue(fittedMode, out var his) ? his : Lassus;
-            if (style == Styles.StyleLibrary.Gesualdo) return Gesualdo;
-            Generators.Counterpoint.PalestrinaValueReads.Note("cadence degrees drawn by mode");
             string family = fittedMode.StartsWith("Hypo", StringComparison.Ordinal) && fittedMode.Length > 4
                 ? char.ToUpperInvariant(fittedMode[4]) + fittedMode[5..]
                 : fittedMode;
+            if (style == Styles.StyleLibrary.Gesualdo)
+                return GesualdoDegrees.TryGetValue(family, out var counted) ? counted : Gesualdo;
+            Generators.Counterpoint.PalestrinaValueReads.Note("cadence degrees drawn by mode");
             return family switch
             {
                 "Dorian" => Dorian, "Phrygian" => Phrygian, "Lydian" => Lydian,
@@ -96,13 +97,24 @@ namespace Zylafaun.Services.Composing
             ["Ionian"] = LassusOnC, ["Hypoionian"] = LassusOnC,
         };
 
-        // Gesualdo's, every mode alike, PROVISIONAL (ruling C204, 2026-12-24): the suspension
-        // cadences of 107 five-voice madrigals (lengths doubled, Lassus's tool TechMeasure): on
-        // the final 27%, the fifth 14, the fourth 14, and on other degrees 45 (Lassus's five-voice
-        // Masses 28, Palestrina's 12). The 45 are spread over the second, third, sixth and
-        // seventh as Lassus's all-modes table spreads its own: the split was not counted, and
-        // neither Sabaino and Mangani nor Knowles gives his cadence degrees mode by mode.
-        public static readonly double[] Gesualdo = { 27.0, 13.0, 9.5, 14.0, 14.0, 9.5, 13.0 };
+        // Gesualdo's (ruling C204 twenty-ninth amendment, 2026-12-31): the suspension cadences
+        // inside his 107 five-voice madrigals (more than two semibreves before the end, lengths
+        // doubled), 473 of them, by the degree over the final they stand on, every degree counted.
+        // Until then the final, fifth and fourth alone were counted, and the rest was split as
+        // Lassus's table splits it. All modes together, for a mode no table names:
+        public static readonly double[] Gesualdo = { 23.3, 9.3, 17.3, 15.2, 14.4, 9.3, 11.2 };
+
+        // By mode, the authentic and the plagal together. In the modes with a minor third his cadences go
+        // to the third and the seventh, in those with a major third to the second and the sixth.
+        public static readonly IReadOnlyDictionary<string, double[]> GesualdoDegrees = new Dictionary<string, double[]>
+        {
+            ["Dorian"] = new[] { 23.0, 5.6, 23.8, 17.5, 15.9, 0.8, 13.5 },      // 126 cadences
+            ["Phrygian"] = new[] { 16.7, 0.0, 30.6, 11.1, 5.6, 13.9, 22.2 },    // 36
+            ["Lydian"] = new[] { 25.0, 10.5, 9.2, 11.8, 17.1, 21.1, 5.3 },      // 76
+            ["Mixolydian"] = new[] { 17.5, 22.8, 5.3, 24.6, 14.0, 8.8, 7.0 },   // 57
+            ["Aeolian"] = new[] { 24.8, 2.7, 23.0, 17.7, 13.3, 3.5, 15.0 },     // 113
+            ["Ionian"] = new[] { 30.4, 23.9, 2.2, 2.2, 15.2, 21.7, 4.4 },       // 46
+        };
 
         /// <summary>The tones a cadence may stand on where the melody has
         /// <paramref name="note"/>: the note itself; the mode's tone a third below it, where

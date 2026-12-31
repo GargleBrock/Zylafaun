@@ -49,6 +49,10 @@ public class QuickFigureWritingTests
         => QuickFigureWriting.Write(piece ?? Piece(), Array.Empty<IReadOnlyList<VoiceEvent>>(), WhiteKeys, shares, seed,
             new[] { new QuickStretch(0, Minims * 2 * Crotchet, Crotchet / 2) }, 2 * Minims);
 
+    /// <summary>The piece of every seed, written side by side.</summary>
+    private static (long Seed, List<IReadOnlyList<VoiceEvent>> Voices, List<WrittenRun> Statements)[] WriteAll(QuickFigureShares shares)
+        => SideBySide.Compose(Seeds, seed => { var (voices, stated) = Write(shares, seed); return (seed, voices, stated); });
+
     private static VoiceEvent? At(IReadOnlyList<VoiceEvent> line, long at)
         => line.Where(e => e.StartChronons <= at && at < e.StartChronons + e.LengthChronons).Select(e => (VoiceEvent?)e).FirstOrDefault();
 
@@ -58,9 +62,8 @@ public class QuickFigureWritingTests
     public void EveryStatementStandsInItsVoice_NoteForNote()
     {
         int statements = 0;
-        foreach (long seed in Seeds)
+        foreach (var (seed, voices, stated) in WriteAll(Shares))
         {
-            var (voices, stated) = Write(Shares, seed);
             foreach (var s in stated) StandsNoteForNote(voices, s, seed);
             statements += stated.Count;
             Assert.All(stated.GroupBy(s => s.Passing), p => Assert.True(p.Select(s => s.Voice).Distinct().Count() > 1));
@@ -93,10 +96,9 @@ public class QuickFigureWritingTests
     {
         var held = CounterpointNoteRole.Make(DissonanceRole.Suspension43, CadenceRole.Cantizans);
         int statements = 0;
-        foreach (long seed in Enumerable.Range(1, 24).Select(n => (long)n))
+        var piece = Piece((v, i) => v == 1 && i % 8 == 0 ? held : CounterpointNoteRole.Make());
+        foreach (var (seed, (voices, stated)) in SideBySide.Compose(Enumerable.Range(1, 24), seed => (seed, Write(Shares, seed, piece))))
         {
-            var piece = Piece((v, i) => v == 1 && i % 8 == 0 ? held : CounterpointNoteRole.Make());
-            var (voices, stated) = Write(Shares, seed, piece);
             foreach (var s in stated) StandsNoteForNote(voices, s, seed);
             for (int i = 0; i < Minims; i += 8)
             {
@@ -113,9 +115,8 @@ public class QuickFigureWritingTests
     public void TheCounterpointHolds_AndNoVoiceLeavesItsRange()
     {
         var composed = Piece();
-        foreach (long seed in Seeds)
+        foreach (var (seed, voices, stated) in WriteAll(Shares))
         {
-            var (voices, stated) = Write(Shares, seed);
             Assert.NotEmpty(stated);
             for (int v = 0; v < 4; v++)
             {
@@ -153,10 +154,9 @@ public class QuickFigureWritingTests
         var cadence = CounterpointNoteRole.Make(cadence: CadenceRole.Cantizans);
         bool Cadence(int i) => i % 16 == 15; bool Entry(int v, int i) => v == 2 && i % 16 is 0 or 1;
         int statements = 0;
-        foreach (long seed in Seeds)
+        var piece = Piece((v, i) => Cadence(i) ? cadence : Entry(v, i) ? entry : CounterpointNoteRole.Make());
+        foreach (var (seed, (voices, stated)) in SideBySide.Compose(Seeds, seed => (seed, Write(Shares, seed, piece))))
         {
-            var piece = Piece((v, i) => Cadence(i) ? cadence : Entry(v, i) ? entry : CounterpointNoteRole.Make());
-            var (voices, stated) = Write(Shares, seed, piece);
             statements += stated.Count;
             for (int v = 0; v < 4; v++)
                 foreach (var (e, i) in piece[v].Select((e, i) => (e, i)).Where(p => Cadence(p.i) || Entry(v, p.i)))
@@ -182,7 +182,7 @@ public class QuickFigureWritingTests
     [Fact]
     public void ALargerNumberOfPoints_GivesMoreOfThem()
     {
-        int Points(double asked) => Seeds.Sum(seed => Write(Shares with { PointsPer100Crotchets = asked }, seed).Statements.Select(s => s.Passing).Distinct().Count());
+        int Points(double asked) => WriteAll(Shares with { PointsPer100Crotchets = asked }).Sum(p => p.Statements.Select(s => s.Passing).Distinct().Count());
         int one = Points(1), three = Points(3), six = Points(6);
         _output.WriteLine($"points in {Seeds.Length} pieces: {one} at 1, {three} at 3, {six} at 6");
         Assert.InRange(one, Seeds.Length, 2 * Seeds.Length);   // 96 crotchets a piece
@@ -193,7 +193,7 @@ public class QuickFigureWritingTests
     public void AFigureIsSungAsManyTimes_AsSoon_AndAsFarAway_AsTheWeightsSay()
     {
         var alone = Shares with { PointsPer100Crotchets = 3, TogetherShare = 0, AfterRestShare = 0 };
-        List<List<WrittenRun>> Points(QuickFigureShares shares) => Seeds.SelectMany(seed => Write(shares, seed).Statements.GroupBy(s => s.Passing).Select(p => p.ToList())).ToList();
+        List<List<WrittenRun>> Points(QuickFigureShares shares) => WriteAll(shares).SelectMany(w => w.Statements.GroupBy(s => s.Passing).Select(p => p.ToList())).ToList();
         var twice = Points(alone with { StatementCountWeights = new double[] { 1, 0, 0, 0, 0, 0, 0 } });
         Assert.True(twice.Count > 10);
         Assert.All(twice, p => Assert.Equal(2, p.Count));
@@ -218,9 +218,8 @@ public class QuickFigureWritingTests
                 PointsPer100Crotchets = 4, TogetherShare = 0, IntervalWeights = QuickFigures.Intervals.ToDictionary(k => k, k => k == kind ? 1.0 : 0),
             };
             int pairs = 0;
-            foreach (long seed in Seeds)
+            foreach (var (_, voices, stated) in WriteAll(shares))
             {
-                var (voices, stated) = Write(shares, seed);
                 foreach (var point in stated.GroupBy(s => s.Passing).Select(p => p.ToList()))
                     foreach (var (one, other) in point.Zip(point.Skip(1)))
                     {
@@ -237,14 +236,11 @@ public class QuickFigureWritingTests
     public void ASecondVoiceSingsAlong_AndAVoiceRestsBefore_WhereTheSharesSaySo()
     {
         var shares = Shares with { PointsPer100Crotchets = 4 };
-        (int Together, int All) Together(double share) => Seeds.Select(seed => Write(shares with { TogetherShare = share }, seed).Statements)
+        (int Together, int All) Together(double share) => WriteAll(shares with { TogetherShare = share }).Select(p => p.Statements)
             .Aggregate((0, 0), (n, s) => (n.Item1 + s.GroupBy(x => (x.Passing, x.Start)).Count(g => g.Count() > 1), n.Item2 + s.Count));
         var (none, _) = Together(0); var (all, of) = Together(1);
-        double Rests(double share) => Seeds.Sum(seed =>
-        {
-            var (voices, stated) = Write(shares with { AfterRestShare = share }, seed);
-            return stated.Count(s => s.Start > 0 && At(voices[s.Voice], s.Start / Crotchet * Crotchet - 1) is null) / (double)Math.Max(1, stated.Count);
-        }) / Seeds.Length;
+        double Rests(double share) => WriteAll(shares with { AfterRestShare = share }).Sum(p =>
+            p.Statements.Count(s => s.Start > 0 && At(p.Voices[s.Voice], s.Start / Crotchet * Crotchet - 1) is null) / (double)Math.Max(1, p.Statements.Count)) / Seeds.Length;
         double without = Rests(0), with = Rests(1);
         _output.WriteLine($"together: {none} at 0, {all} of {of} at 1; after a rest: {without:0.00} at 0, {with:0.00} at 1");
         Assert.Equal(0, none);
@@ -255,9 +251,9 @@ public class QuickFigureWritingTests
     [Fact]
     public void AFigureReturns_WhereTheShareSaysSo()
     {
-        double PointsToAFigure(double share) => Seeds.Average(seed =>
+        double PointsToAFigure(double share) => WriteAll(Shares with { PointsPer100Crotchets = 5, ReturnShare = share }).Average(w =>
         {
-            var points = Write(Shares with { PointsPer100Crotchets = 5, ReturnShare = share }, seed).Statements.GroupBy(s => s.Passing).Select(p => p.First().Shape).ToList();
+            var points = w.Statements.GroupBy(s => s.Passing).Select(p => p.First().Shape).ToList();
             return points.Count / (double)points.Select(s => string.Join(' ', s.Lengths) + "/" + string.Join(' ', s.Moves)).Distinct().Count();
         });
         double never = PointsToAFigure(0), always = PointsToAFigure(1);
@@ -320,7 +316,7 @@ public class QuickFigureWritingTests
             RhythmWeights = QuickFigures.Table(QuickFigures.Rhythms, 1, 0, 0, 0), MelodyWeights = QuickFigures.Table(QuickFigures.Melodies, 1, 0, 0, 0, 0, 0),
             NoteCountWeights = new double[] { 0, 1, 0, 0, 0, 0 },
         };
-        var stated = Seeds.SelectMany(seed => Write(shares, seed).Statements).ToList();
+        var stated = WriteAll(shares).SelectMany(p => p.Statements).ToList();
         _output.WriteLine($"{stated.Count} statements of five falling quavers");
         Assert.True(stated.Count > 10);
         Assert.All(stated, s => { Assert.Equal(new[] { 2, 2, 2, 2 }, s.Shape.Lengths); Assert.All(s.Shape.Moves, m => Assert.Equal(-1, m)); });

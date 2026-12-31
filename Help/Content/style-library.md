@@ -30,18 +30,15 @@ Every style that has values, under its idiom and kind.
   Palestrina. A piece of five voices in Palestrina's style reads the first, a
   piece of six the second; a piece of any other number of voices reads
   **Palestrina**. You never pick them for an agent: pick Palestrina, and the
-  number of voices decides. Every value not fitted to his music for five or six
-  voices is the one in force in Palestrina, your changes there included, until
-  you change it there.
+  number of voices decides.
 - **Lassus** has a set of values of its own. Some are fitted to Lassus's music,
   provisionally, from thirty movements of six Masses; they are listed below,
-  under "The values fitted to Lassus". Every other value is the one in force in
-  Palestrina, your changes there included, until you change it in Lassus. A
-  value you change in Lassus is changed in Lassus alone.
+  under "The values fitted to Lassus".
 - **Gesualdo** has a set of values of its own. Some are fitted to Gesualdo's
   music, provisionally, from 107 of his five-voice madrigals; they are listed
-  below, under "The values fitted to Gesualdo". Every other value is the one in
-  force in Lassus, your changes there included, until you change it in Gesualdo.
+  below, under "The values fitted to Gesualdo".
+- **A change you make in one style changes no other style.** To have it in two
+  styles, make it in both.
 - **Roman school** reads Palestrina's values. A change made under either name
   is one and the same change.
 - **Diatonic Modality · Monophony** has no style yet. The chant styles will be
@@ -58,7 +55,7 @@ how many of them you have changed.
 
 Below that, the style's values.
 
-**In Gesualdo's style** two bars stand at the top of the list, above everything
+**In Gesualdo's style** three bars stand at the top of the list, above everything
 else. They open and close as a category's bar does:
 
 - **Slow and quick sections**: the tempo, how much of a piece is slow, how much
@@ -67,6 +64,9 @@ else. They open and close as a category's bar does:
 - **Chromatic writing**: how often triads are altered, which triads, how long
   they last, whether in slow or quick music, and how often two voices slide a
   half step together.
+- **Leaps into dissonance**: how often a voice leaps into a dissonance or enters
+  on one after a rest, by which leap, how it goes on, how long the dissonance
+  lasts, and in which chord.
 
 To hear a change:
 
@@ -151,8 +151,7 @@ The categories:
   profile**, **Form profile**, **Run profile**: Palestrina, Lassus and Gesualdo.
   These are the figures measured in their music and the prices and shares fitted
   to them. Each of the three styles has its own values. Where a value of Lassus
-  has not been measured in his music yet, it holds Palestrina's figure; where a
-  value of Gesualdo has not, it holds Lassus's.
+  has not been measured in his music yet, it holds Palestrina's figure.
 - **Florid profile**: Aquitanian polyphony and Notre Dame polyphony only.
 - **Writing technique: By length pitch together**: Palestrina, Lassus and Gesualdo. The values
   of that writing technique. Where a value differs from mode to mode it is
@@ -301,8 +300,9 @@ In both techniques:
 
 ## The values fitted to Gesualdo
 
-These differ from Lassus's as the program ships them. They are provisional: they
-were fitted to his five-voice madrigals, and the program writes four voices.
+These are Gesualdo's own: counted in 107 of his madrigals for five voices, or
+fitted until the program's pieces came near what was counted there. They are
+provisional, for the program writes four voices.
 
 In the writing technique:
 
@@ -322,17 +322,17 @@ In the writing technique:
   weights**: a minim. In Books V and VI the chord before a rest of all voices is a
   minim in 76 of 100, a semibreve in 10 and never a breve. The last chord of the
   piece is held to the end of its measure.
-- **One quaver share** 1, **Two quavers share** 1, **Repeated quaver share**
-  0.6, **Dissonant quaver share** 0.15, **Semiquaver share** 0.5: the smaller
+- **One quaver share** 1, **Two quavers share** 0.3, **Repeated quaver share**
+  0.3, **Dissonant quaver share** 0.15, **Semiquaver share** 0.3: the smaller
   groups of quick notes in the sections with quavers.
-- **Quaver runs per hundred crotchets**: 8.6. In the sections with quavers
+- **Quaver runs per hundred crotchets**: 10. In the sections with quavers
   three or more quick notes in a row are written, in the shapes of
   Gesualdo's own runs (**Quaver run shape weights**). They take the place of the
   notes composed there. **Answered run share** 0.51: about half of them are
   answered by another voice with the same shape. **Back and forth beside run weight**
   0.2: a run seldom makes G A G A with the note beside it. With all of these, 36 in 100 of
   the notes are crotchets (his 38), 18 quavers (his 22) and 6 shorter (his 4).
-- **Chromatic successions per hundred crotchets**: 7. Triads such as C major and
+- **Chromatic successions per hundred crotchets**: 16. Triads such as C major and
   E major, or D minor and D major, stand one after the other as often as in
   Gesualdo's Books V and VI, each kind by its weight (**Chromatic succession
   weights**).
@@ -346,20 +346,33 @@ In the writing technique:
   cadence's chord, 0.2 in the measure before it, 0.15 at the chord, 0.2 in the
   measure after it. Fewer chords are altered there, but not none, as in Books V
   and VI.
-- **Move prices by voice**: a third is cheaper in every voice, a larger leap
-  cheaper in the top voice, a repeated note a little dearer.
-- **Seam rest rate**: 0.6. **Voice crossing price**: 300. **Minor triad
-  price**: 500.
+- **Leaps into dissonance per hundred notes**: 0.77. **Dissonances after a rest
+  per hundred notes**: 0.34. Voices leap into a dissonance, or enter on one, as
+  often as in Books V and VI, by the same leaps (**Leap into dissonance
+  weights**), left in the same ways, as long, and in the same chords (**Leapt
+  dissonance way out weights**, **length weights**, **chord weights**).
+- **Move prices by voice**: the voices repeat a note at one move in five.
+- **Note length factors by voice**: more dotted half notes.
+- **Length over bar line factor lowest** 8, **upper** 20: more notes held over a
+  bar line.
+- **Held step down only share**: 0.5. A held note may go on by another move than a
+  step down.
+- **Incomplete triad price** 4000, **Complete triad strength** 6000, **Minor triad
+  price** 2500: complete triads, and more major than minor.
+- **Strict cadence test**: no. A section may end on any degree.
+- **Seam rest rate**: 0.6. **Voice crossing price**: 300.
 - **Inflected return refused**: no.
 
 In both techniques:
 
-- **Cadence profile**: fewer full cadences, fewer ornamented resolutions, the
-  lowest voice leaping into about half of the cadences, and the major third in
-  every last sonority.
-- **Sonority profile**: the third in the lowest voice at Palestrina's price;
+- **Cadence profile**: cadences on every degree of the mode, a quarter of them on
+  the final; many evaded; the last chord reached as in his madrigals, with the
+  major third.
+- **Melodic profile**: a phrase often begins on its highest note.
+- **Sonority profile**: the third in the lowest voice at 30 in 100 of the triads;
   the other form of a note straight after it is not refused.
-- **Imitation profile**: the opening in two pairs at 0.15.
+- **Imitation profile**: the opening in two pairs at 0.03.
+- **Voice range profile**: the ranges of his singers.
 - **Rule weight settings**: the cross relation at 25.
 
 ## Not yet in this window

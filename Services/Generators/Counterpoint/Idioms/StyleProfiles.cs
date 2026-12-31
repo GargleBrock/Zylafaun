@@ -151,9 +151,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // Lassus's and Gesualdo's pieces, which have it early and late as often as chance gives.
         bool HighestNoteEarlyAndLate = true,         // [HIS ORDER for Palestrina's style] consumers: TopVoiceHighPoints, JointVoiceSearchEngine.HighPoints
         // The price of each semitone past a whole tone that the voice falls from its highest note, in a
-        // phrase that is to reach it. Palestrina leaves it by leap at 5% of its strikes, Lassus 12,
-        // Gesualdo 22.
+        // phrase that is to reach it (in every phrase where HighestNoteWithoutAStepDownPrice is above 0).
+        // Palestrina leaves it by leap at 5% of its strikes, Lassus 12, Gesualdo 22.
         double HighestNoteLeftByLeapPrice = 25.0,    // [CORPUS-FITTED] consumer: JointVoiceSearchEngine (Designs, HighPoints)
+        // C207 third amendment (2026-12-31): the price of the highest note itself where, by what is
+        // known of the other voices, no step down could follow it. 0 = it is not looked for.
+        double HighestNoteWithoutAStepDownPrice = 0.0, // [CORPUS-FITTED for Lassus] consumer: JointVoiceSearchEngine.HighPoints
         // The share of the phrases that are to begin on their high point, where the voice comes in
         // after a rest. 0 = none is asked to; without it the program's do at 18% of them (Palestrina
         // 22, Lassus 21, Gesualdo 33).
