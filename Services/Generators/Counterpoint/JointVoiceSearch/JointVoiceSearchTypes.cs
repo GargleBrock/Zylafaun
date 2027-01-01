@@ -198,6 +198,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         // and changes no search decision, so both values solve identically —
         // false emits events whose Annotation is null, nothing else.
         bool CaptureAnnotations = true,
+        // Ruling C204 thirtieth amendment (2026-12-31): the figures of a style's OWN cadence
+        // formulas; null where the formulas are Palestrina's. Where it is given, the rules for the
+        // chords of his formula cadences are not in force, and the notes held over an
+        // arrival in the finished piece are held at the shares it names.
+        Cadences.CadenceFormulaFitting? FormulaFitting = null,
         // Ruling C68 (2026-08-26): the fill-leap limit as a DIATONIC INTERVAL
         // ordinal (3 = a third, 5 = a fifth), measured on the request's mode
         // scale. Bounds the license a cadence pin grants an upper voice's

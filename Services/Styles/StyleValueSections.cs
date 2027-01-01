@@ -182,7 +182,8 @@ namespace Zylafaun.Services.Styles
                 {
                     "FullCadenceShareOnTheFinal", "FullCadenceShareOnTheFifth", "FullCadenceShareOnOtherDegrees",
                     "SuspensionAtAFullStopShare",
-                    "RisingVoiceClosesInItsOwnRange", "LowestVoiceStepsDownUnderTheSuspensionShare",
+                    "RisingVoiceClosesInItsOwnRange", "InnerVoiceRisesToTheGoalShare", "LowerInnerVoiceRisesShare",
+                    "LowestVoiceStepsDownUnderTheSuspensionShare",
                     "VoiceAboveStepsDownOverTheSuspensionShare", "VoiceAboveStepsDownAlsoAroundAGivenMelody",
                 }),
                 ("Cadence formulas", new[]

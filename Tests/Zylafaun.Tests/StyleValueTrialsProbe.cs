@@ -10,6 +10,7 @@ using Xunit;
 using Zylafaun.Models;
 using Zylafaun.Services.Composing;
 using Zylafaun.Services.Generators.Counterpoint;
+using Zylafaun.Services.Generators.Counterpoint.Cadences;
 using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
 using Zylafaun.Services.Styles;
 
@@ -57,6 +58,8 @@ public class StyleValueTrialsProbe
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = WritingTechnique.ByLengthPitchTogether },
         };
         var report = new string[jobs.Length];
+        // STYLE_TRIALS_PALESTRINA_RULES=1: the rules fitted to Palestrina's formula cadences in force too.
+        JointVoiceSearchEngine.ProbeFormulaChordRulesInEveryStyle = Env("STYLE_TRIALS_PALESTRINA_RULES") == "1";
         var planBefore = CounterpointPlanSettings.Current;
         try
         {
@@ -67,6 +70,25 @@ public class StyleValueTrialsProbe
                 var clock = System.Diagnostics.Stopwatch.StartNew();
                 int notRead = 0;
                 string told;
+                string formulas = "";
+                // "Fitting=second,fourth,fifth,held,through,step,any,fourth held after,fifth held after": the figures a style's own formulas are drawn by.
+                CadenceFormulaPlanner.ProbeFitting = null;
+                if (values.FirstOrDefault(v => v.Key == "Fitting").Value is { } fitting)
+                {
+                    var g = fitting.Split(',').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+                    CadenceFormulaPlanner.ProbeFitting = new CadenceFormulaFitting(g[0], g[1], g[2], g[3], g[4], g[5], g[6] > 0, g[7], g[8]);
+                    values = values.Where(v => v.Key != "Fitting").ToList();
+                }
+                var noneFits = new List<string>();
+                CadenceFormulaPlanner.ProbeNoFormulaFits = noneFits.Add;
+                var plannedFormulas = new List<string>();
+                CadenceFormulaPlanner.ProbeFormulaPlanned = plannedFormulas.Add;
+                var heldNotes = new List<string>();
+                JointVoiceSearchEngine.ProbeRelief = Env("STYLE_TRIALS_HELD") == "1" ? said => heldNotes.Add("RELIEF " + string.Join(" ", said.Split('|')).Replace(";", ",")) : null;
+                JointVoiceSearchEngine.ProbeHeldOverTheArrival = Env("STYLE_TRIALS_HELD") == "1" ? said => { if (said.StartsWith("AFTER THE SEARCH", System.StringComparison.Ordinal)) heldNotes.Add(said[18..]); } : null;
+                MultiVoiceComposer.ProbeSeedIncrementTrace = Env("STYLE_TRIALS_HELD") == "1" ? said => heldNotes.Add($"{clock.Elapsed.TotalSeconds:0} s: {said}") : null;
+                MultiVoiceComposer.ProbeCadenceFormulas = t => formulas = string.Create(CultureInfo.InvariantCulture,
+                    $"cadences {t.Cadences} planned {t.Planned} three {t.PlannedWithThreeVoices} other {t.OtherKind} end {t.PieceEnd} lowest {t.LowestVoiceNotOnTheGoal} notdrawn {t.NotDrawn} held {t.AVoiceHeld} nofit {t.NoFormulaFits} moved {t.RisingVoiceMoved} kinds {string.Join('/', t.ByKind ?? Array.Empty<int>())} place {string.Join('/', t.ByPlace)} resting {t.HeldVoicesResting} entry {t.HeldVoicesSingingAnEntry} cadenceplan {t.HeldVoicesInAnotherCadencePlan}");
                 try
                 {
                     int space = name.LastIndexOf(' ');
@@ -93,7 +115,8 @@ public class StyleValueTrialsProbe
                     else told = "not finished: " + result.Message.Split('\n')[0].Trim();
                 }
                 catch (Exception ex) { told = $"FAULT {ex.GetType().Name} {ex.Message.Split('\n')[0]}"; }
-                report[i] = string.Create(CultureInfo.InvariantCulture, $"{set}|{name}|{told}|{clock.Elapsed.TotalSeconds:0.0}|{notRead}");
+                report[i] = string.Create(CultureInfo.InvariantCulture, $"{set}|{name}|{told}|{clock.Elapsed.TotalSeconds:0.0}|{notRead}|{formulas}|{string.Join(";", noneFits)}|{string.Join(";", plannedFormulas)}|{string.Join(";", heldNotes)}");
+                MultiVoiceComposer.ProbeCadenceFormulas = null;
             });
         }
         finally { CounterpointPlanSettings.Current = planBefore; }

@@ -1356,6 +1356,9 @@ namespace Zylafaun.Services.Composing
                 KeptMusic? incrementKept = null;
                 int keptBeforePhrase = -1;
                 int seedIncrements = 0;
+                // C204 thirtieth amendment: the phrases the search could not go on from with a formula of
+                // the style's own at their cadence: written again without one.
+                var phrasesWithoutAFormula = new HashSet<int>();
                 bool seedIncrementsSpent = false;
                 var incrementManner = ProbeSeedIncrementManner ?? SeedIncrementManner.NotesThenPlans;
                 int incrementLimit = ProbeSeedIncrementLimit > 0 ? ProbeSeedIncrementLimit : SeedIncrementLimit;
@@ -2232,6 +2235,10 @@ namespace Zylafaun.Services.Composing
                     // and each voice's notes fixed at the formula's moments. Read over the plans
                     // as the passes above left them; it changes the lowest voice's note under
                     // the sharpened note and gives the two other voices a part.
+                    var formulaFitting = cadenceExperiments is { OwnCadenceFormulas: true, CadenceFormulaShare: > 0 }
+                        ? Generators.Counterpoint.Cadences.CadenceFormulaPlanner.ProbeFitting
+                            ?? cadenceExperiments.CadenceFormulaFitting ?? new Generators.Counterpoint.Cadences.CadenceFormulaFitting()
+                        : null;
                     if (realization is not null && cadenceExperiments is { CadenceFormulaShare: > 0 } formulaValues
                         && composedCantus && !seamPlansDropped && cadencePlansForSearch is { Count: > 0 })
                     {
@@ -2242,8 +2249,15 @@ namespace Zylafaun.Services.Composing
                                 formulaValues.CadenceFormulaLibraries
                                     ?? Generators.Counterpoint.Cadences.PalestrinaCadenceFormulas.Libraries,
                                 formulaValues.CadenceFormulaThirdRaisedShare,
-                                RisingVoicePlaceShares: Generators.Counterpoint.Cadences.PalestrinaCadenceFormulas.RisingVoicePlaceShares,
-                                RisingVoicePlaceSharesThreeVoices: Generators.Counterpoint.Cadences.PalestrinaCadenceFormulas.RisingVoicePlaceSharesThreeVoices),
+                                // C204 thirtieth amendment: a style with formulas of its own says in its
+                                // cadence values which voice rises, at every cadence; Palestrina's shares and
+                                // the figures fitted to him act on his own formulas alone.
+                                RisingVoicePlaceShares: formulaValues.OwnCadenceFormulas ? null
+                                    : Generators.Counterpoint.Cadences.PalestrinaCadenceFormulas.RisingVoicePlaceShares,
+                                RisingVoicePlaceSharesThreeVoices: formulaValues.OwnCadenceFormulas ? null
+                                    : Generators.Counterpoint.Cadences.PalestrinaCadenceFormulas.RisingVoicePlaceSharesThreeVoices,
+                                Fitting: formulaFitting,
+                                PhrasesWithoutAFormula: phrasesWithoutAFormula),
                             imitationPlansForSearch, seamPlansForSearch, drawSeed);
                         cadencePlansForSearch = formulas.Plans;
                         if (attempt == 0)
@@ -2366,7 +2380,10 @@ namespace Zylafaun.Services.Composing
                             && (textureProfile?.OuterVoicesFoundTogetherUnderNoteByNote ?? false),
                         // Ruling C203: the notes of a soggetto still to be stated kept clear of.
                         SoggettoNotesKeptClear: imitationProfile?.SoggettoNotesKeptClear ?? false,
-                        StatementsAtOtherIntervalsShare: imitationProfile?.StatementsAtOtherIntervalsShare ?? 0.15);
+                        StatementsAtOtherIntervalsShare: imitationProfile?.StatementsAtOtherIntervalsShare ?? 0.15,
+                        // C204 thirtieth amendment: what was fitted to Palestrina's formula cadences is in
+                        // force at his formulas alone.
+                        FormulaFitting: formulaFitting);
                     ProbeRequestBuilt?.Invoke(request);
                     var outcome = engine.Solve(request);
                     // Ruling C175 (2026-12-06): the bar before a voice's rest is fixed as one
@@ -2765,6 +2782,12 @@ namespace Zylafaun.Services.Composing
                         if (chosenAgain || seedIncrements < incrementLimit)
                         {
                             if (!chosenAgain) KeepTheMusicBefore(labouredIn);
+                            // No piece is lost, or long in the making, for a formula: the cadence of the phrase
+                            // the search laboured in goes without one from here on, and where that did not
+                            // serve, the cadence before it too.
+                            if (cadenceExperiments is { CadenceFormulaShare: > 0, OwnCadenceFormulas: true }
+                                && !phrasesWithoutAFormula.Add(labouredIn) && labouredIn > 0)
+                                phrasesWithoutAFormula.Add(labouredIn - 1);
                             seedIncrements++;
                             bool nextDrawsPlans = incrementManner == SeedIncrementManner.PlansAsWell
                                 || (incrementManner == SeedIncrementManner.NotesThenPlans && seedIncrements > incrementLimit / 2);

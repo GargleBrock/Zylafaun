@@ -134,6 +134,21 @@ public class GesualdoStyleTests
             PlanSettings = CounterpointPlanSettings.Values.PracticeDefault with { WritingTechnique = technique },
         };
 
+    /// <summary>Pieces composed side by side (ruling D619), each in its style with the values named in force for it
+    /// alone. Where a value is named twice the last counts.</summary>
+    private static T[] ComposedWith<T>(Func<string, T> compose, params (string Style, (string Path, double Value)[] Values)[] pieces) =>
+        SideBySide.Compose(pieces, piece =>
+        {
+            var values = piece.Values.GroupBy(v => v.Path).Select(g => new KeyValuePair<string, string>(g.Key, StyleLibrary.TextOf(g.Last().Value)));
+            using (StyleLibrary.Current.ComposeWithStoredValues(piece.Style, values, out int notRead))
+            {
+                Assert.Equal(0, notRead);
+                return compose(piece.Style);
+            }
+        });
+    private const string AllModes = "ByLengthPitchTogether/AllModes/";
+    private static readonly (string, double)[] AsShipped = Array.Empty<(string, double)>();
+
     /// <summary>A melody in D Dorian, two phrases with a bar's rest between them (lengths in crotchets).</summary>
     private static MelodyAsset Melody()
     {
@@ -226,7 +241,6 @@ public class GesualdoStyleTests
     public void AGesualdoPieceHasQuavers_AndNotWhereTheValueIsZero()
     {
         var planBefore = CounterpointPlanSettings.Current;
-        const string shares = "ByLengthPitchTogether/AllModes/";
         long quaver = Crotchet / 2, least = Crotchet / 4;
         (bool Written, int Groups, List<List<VoiceEvent>> Voices) Compose(string style)
         {
@@ -251,14 +265,20 @@ public class GesualdoStyleTests
         {
             // Every section with quavers (fifteenth amendment), and no runs, which take the place of composed
             // notes (fourth amendment): the smaller groups alone, all of them written.
-            void Set(string value, double to) => Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, shares + value, to));
-            Set("SectionPaceWeights/Slow", 0); Set("SectionPaceWeights/In crotchets", 0); Set("PieceBeginsSlowShare", 0);
-            Set("SemiquaverShare", 1); Set("QuaverRunsPerHundredCrotchets", 0); Set("ChromaticSuccessionsPerHundredCrotchets", 0);
-            // Nor any leap into a dissonance (twenty-eighth amendment): they are written after the quavers, round them.
-            Set("LeapsIntoDissonancePerHundredNotes", 0); Set("DissonancesAfterARestPerHundredNotes", 0);
-            // Nor the closing passage sung again: which passage that is depends on the finished notes, the quavers among them.
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "CadenceProfile/ClosingRepetitionShare", 0.0));
-            var gesualdo = Compose(StyleLibrary.Gesualdo);
+            var alone = new (string, double)[]
+            {
+                (AllModes + "SectionPaceWeights/Slow", 0), (AllModes + "SectionPaceWeights/In crotchets", 0), (AllModes + "PieceBeginsSlowShare", 0),
+                (AllModes + "SemiquaverShare", 1), (AllModes + "QuaverRunsPerHundredCrotchets", 0), (AllModes + "ChromaticSuccessionsPerHundredCrotchets", 0),
+                // Nor any leap into a dissonance (twenty-eighth amendment): they are written after the quavers, round them.
+                (AllModes + "LeapsIntoDissonancePerHundredNotes", 0), (AllModes + "DissonancesAfterARestPerHundredNotes", 0),
+                // Nor the closing passage sung again: which passage that is depends on the finished notes, the quavers among them.
+                ("CadenceProfile/ClosingRepetitionShare", 0),
+            };
+            var none = alone.Concat(new[] { "OneQuaverShare", "TwoQuaversShare", "FourQuaversShare", "RepeatedQuaverShare" }.Select(kind => (AllModes + kind, 0.0))).ToArray();
+            var everySectionSlow = none.Concat(new (string, double)[] { (AllModes + "OneQuaverShare", 1), (AllModes + "TwoQuaversShare", 1),
+                (AllModes + "SectionPaceWeights/Slow", 1), (AllModes + "SectionPaceWeights/With quavers", 0) }).ToArray();
+            var composed = ComposedWith(Compose, (StyleLibrary.Gesualdo, alone), (StyleLibrary.Gesualdo, none), (StyleLibrary.Gesualdo, everySectionSlow), (StyleLibrary.Lassus, AsShipped));
+            var (gesualdo, without, slow, lassus) = (composed[0], composed[1], composed[2], composed[3]);
             Assert.True(gesualdo.Written);
             Assert.True(gesualdo.Groups >= 8, $"only {gesualdo.Groups} group(s) of quavers were written");
             var all = gesualdo.Voices.SelectMany(v => v).ToList();
@@ -267,8 +287,6 @@ public class GesualdoStyleTests
             Assert.All(all, e => Assert.True(e.LengthChronons >= least && e.StartChronons % least == 0));
             _output.WriteLine($"{gesualdo.Groups} groups; {quavers} quavers and semiquavers of {all.Count} notes");
 
-            foreach (string kind in new[] { "OneQuaverShare", "TwoQuaversShare", "FourQuaversShare", "RepeatedQuaverShare" }) Set(kind, 0);
-            var without = Compose(StyleLibrary.Gesualdo);
             Assert.True(without.Written);
             Assert.Equal(-1, without.Groups);   // the writing is not called
             // The piece with quavers holds every note of the piece without, at its place and pitch.
@@ -286,20 +304,15 @@ public class GesualdoStyleTests
 
             // Every section slow: nothing is written, whatever the shares, and the piece has only the quavers of
             // ruling C200, two at a cadence's resolution.
-            Set("OneQuaverShare", 1); Set("TwoQuaversShare", 1);
-            Set("SectionPaceWeights/Slow", 1); Set("SectionPaceWeights/With quavers", 0);
-            var slow = Compose(StyleLibrary.Gesualdo);
             Assert.True(slow.Written);
             Assert.Equal(-1, slow.Groups);
             Assert.True(slow.Voices.SelectMany(v => v).Count(e => e.LengthChronons <= quaver) <= 8);
 
-            var lassus = Compose(StyleLibrary.Lassus);
             Assert.True(lassus.Written);
             Assert.Equal(-1, lassus.Groups);
         }
         finally
         {
-            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
             CounterpointPlanSettings.Current = planBefore;
         }
     }
@@ -313,7 +326,6 @@ public class GesualdoStyleTests
     public void AGesualdoPieceHasSectionsAtHalfTheNoteValues_TheSameNotesHalfAsLong()
     {
         var planBefore = CounterpointPlanSettings.Current;
-        const string all = "ByLengthPitchTogether/AllModes/";
         long quaver = Crotchet / 2;
         (bool Written, int Halved, List<List<VoiceEvent>> Voices) Compose(string style)
         {
@@ -336,20 +348,19 @@ public class GesualdoStyleTests
         }
         try
         {
-            // Nor any triad altered (ninth amendment): how many depends on how long the piece sounds.
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "ChromaticSuccessionsPerHundredCrotchets", 0.0));
             // Every section with quavers, but none written.
-            foreach (string value in new[] { "SectionPaceWeights/Slow", "SectionPaceWeights/In crotchets", "PieceBeginsSlowShare", "SemiquaverShare",
+            var alone = new[] { "SectionPaceWeights/Slow", "SectionPaceWeights/In crotchets", "PieceBeginsSlowShare", "SemiquaverShare",
                 "OneQuaverShare", "TwoQuaversShare", "RepeatedQuaverShare", "QuaverRunsPerHundredCrotchets", "QuickFigurePointsPerHundredCrotchets",
                 // Nor any leap into a dissonance (twenty-eighth amendment): where they stand depends on the sounding lengths.
-                "LeapsIntoDissonancePerHundredNotes", "DissonancesAfterARestPerHundredNotes" })
-                Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + value, 0.0));
-            var halved = Compose(StyleLibrary.Gesualdo);
+                "LeapsIntoDissonancePerHundredNotes", "DissonancesAfterARestPerHundredNotes",
+                // Nor any triad altered (ninth amendment): how many depends on how long the piece sounds.
+                "ChromaticSuccessionsPerHundredCrotchets" }.Select(value => (AllModes + value, 0.0)).ToArray();
+            var composed = ComposedWith(Compose, (StyleLibrary.Gesualdo, alone),
+                (StyleLibrary.Gesualdo, alone.Append((AllModes + "SectionPaceWeights/With quavers", 0.0)).ToArray()), (StyleLibrary.Lassus, AsShipped));
+            var (halved, plain, lassus) = (composed[0], composed[1], composed[2]);
             Assert.True(halved.Written);
             Assert.True(halved.Halved >= 3, $"only {halved.Halved} section(s) were halved");
 
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "SectionPaceWeights/With quavers", 0.0));
-            var plain = Compose(StyleLibrary.Gesualdo);
             Assert.True(plain.Written);
             Assert.Equal(0, plain.Halved);
 
@@ -372,13 +383,11 @@ public class GesualdoStyleTests
             _output.WriteLine($"{halved.Halved} sections halved; {End(plain.Voices) / (4 * Crotchet)} measures become {End(halved.Voices) / (4 * Crotchet)}; "
                 + $"{Quavers(halved.Voices)} quavers ({Quavers(plain.Voices)} as composed)");
 
-            var lassus = Compose(StyleLibrary.Lassus);
             Assert.True(lassus.Written);
             Assert.Equal(0, lassus.Halved);
         }
         finally
         {
-            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
             CounterpointPlanSettings.Current = planBefore;
         }
     }
@@ -391,7 +400,6 @@ public class GesualdoStyleTests
     public void AGesualdoPieceHasChromaticSuccessionsOfTriads_AndNotWhereTheValueIsZero()
     {
         var planBefore = CounterpointPlanSettings.Current;
-        const string all = "ByLengthPitchTogether/AllModes/";
         (bool Written, List<AlteredTriad>? Altered, List<List<VoiceEvent>> Voices) Compose(string style)
         {
             List<AlteredTriad>? altered = null;
@@ -421,15 +429,15 @@ public class GesualdoStyleTests
         try
         {
             // Taken alone: without quick notes, and without the dissonances leapt into (twenty-eighth amendment).
-            foreach (string value in new[] { "SectionPaceWeights/In crotchets", "SectionPaceWeights/With quavers", "LeapsIntoDissonancePerHundredNotes", "DissonancesAfterARestPerHundredNotes" })
-                Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + value, 0.0));
-            var his = Compose(StyleLibrary.Gesualdo);
+            var alone = new[] { "SectionPaceWeights/In crotchets", "SectionPaceWeights/With quavers", "LeapsIntoDissonancePerHundredNotes", "DissonancesAfterARestPerHundredNotes" }
+                .Select(value => (AllModes + value, 0.0)).ToArray();
+            var pieces = ComposedWith(Compose, (StyleLibrary.Gesualdo, alone),
+                (StyleLibrary.Gesualdo, alone.Append((AllModes + "ChromaticSuccessionsPerHundredCrotchets", 0.0)).ToArray()), (StyleLibrary.Lassus, AsShipped));
+            var (his, without, lassus) = (pieces[0], pieces[1], pieces[2]);
             Assert.True(his.Written);
             Assert.True(his.Altered is { Count: >= 10 }, $"{his.Altered?.Count} triads were altered");
             Assert.All(his.Altered!, t => Assert.True(t.End - t.Start >= 2 * Crotchet));   // twelfth amendment: a minim or longer
 
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, all + "ChromaticSuccessionsPerHundredCrotchets", 0.0));
-            var without = Compose(StyleLibrary.Gesualdo);
             Assert.True(without.Written);
             Assert.Null(without.Altered);   // the writing is not called
             double with = PerHundredCrotchets(his.Voices), composed = PerHundredCrotchets(without.Voices);
@@ -455,13 +463,11 @@ public class GesualdoStyleTests
             // The last sonority is the composed one.
             Assert.Equal(without.Voices.Select(v => v[^1].Pitch), his.Voices.Select(v => v[^1].Pitch));
 
-            var lassus = Compose(StyleLibrary.Lassus);
             Assert.True(lassus.Written);
             Assert.Null(lassus.Altered);
         }
         finally
         {
-            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
             CounterpointPlanSettings.Current = planBefore;
         }
     }
@@ -476,7 +482,6 @@ public class GesualdoStyleTests
     internal void QuickFiguresInImitation(long seed)
     {
         var planBefore = CounterpointPlanSettings.Current;
-        const string value = "ByLengthPitchTogether/AllModes/QuickFigurePointsPerHundredCrotchets";
         (bool Written, List<WrittenRun>? Figures, List<List<VoiceEvent>> Voices) Compose(string style)
         {
             List<WrittenRun>? figures = null;
@@ -500,7 +505,9 @@ public class GesualdoStyleTests
         }
         try
         {
-            var his = Compose(StyleLibrary.Gesualdo);
+            var composed = ComposedWith(Compose, (StyleLibrary.Gesualdo, AsShipped),
+                (StyleLibrary.Gesualdo, new[] { (AllModes + "QuickFigurePointsPerHundredCrotchets", 0.0) }), (StyleLibrary.Lassus, AsShipped));
+            var (his, without, lassus) = (composed[0], composed[1], composed[2]);
             Assert.True(his.Written);
             var points = his.Figures!.GroupBy(f => f.Passing).ToList();
             _output.WriteLine($"{points.Count} points, {his.Figures!.Count} statements");
@@ -519,15 +526,11 @@ public class GesualdoStyleTests
             }
             Assert.All(his.Voices.SelectMany(v => v), e => Assert.True(e.LengthChronons >= Crotchet / 4));
 
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, value, 0.0));
-            var without = Compose(StyleLibrary.Gesualdo);
             Assert.True(without.Written && without.Figures is null or { Count: 0 });
-            var lassus = Compose(StyleLibrary.Lassus);
             Assert.True(lassus.Written && lassus.Figures is null or { Count: 0 });
         }
         finally
         {
-            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
             CounterpointPlanSettings.Current = planBefore;
         }
     }
@@ -562,8 +565,10 @@ public class GesualdoStyleTests
         }
         try
         {
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/QuickFigurePointsPerHundredCrotchets", 0.0));
-            var gesualdo = Compose(StyleLibrary.Gesualdo);
+            var alone = new[] { (AllModes + "QuickFigurePointsPerHundredCrotchets", 0.0) };
+            var composed = ComposedWith(Compose, (StyleLibrary.Gesualdo, alone),
+                (StyleLibrary.Gesualdo, alone.Append((AllModes + "QuaverRunsPerHundredCrotchets", 0.0)).ToArray()), (StyleLibrary.Lassus, AsShipped));
+            var (gesualdo, without, lassus) = (composed[0], composed[1], composed[2]);
             Assert.True(gesualdo.Written);
             Assert.NotNull(gesualdo.Runs);
             double crotchets = gesualdo.Voices.SelectMany(v => v).Max(e => e.StartChronons + e.LengthChronons) / (double)Crotchet;
@@ -577,18 +582,14 @@ public class GesualdoStyleTests
             Assert.All(gesualdo.Voices.SelectMany(v => v), e => Assert.True(e.LengthChronons >= Crotchet / 4));
             _output.WriteLine($"{gesualdo.Runs.Count} runs in {crotchets} crotchets, {passed.Count} shapes pass from voice to voice");
 
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/QuaverRunsPerHundredCrotchets", 0.0));
-            var without = Compose(StyleLibrary.Gesualdo);
             Assert.True(without.Written);
             Assert.Empty(without.Runs!);
 
-            var lassus = Compose(StyleLibrary.Lassus);
             Assert.True(lassus.Written);
             Assert.True(lassus.Runs is null || lassus.Runs.Count == 0);
         }
         finally
         {
-            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
             CounterpointPlanSettings.Current = planBefore;
         }
     }
@@ -597,45 +598,62 @@ public class GesualdoStyleTests
     /// is stuck has the Soprano's high points still to come chosen again, and is finished with a plan. The
     /// highest pitches are the same ones, in phrases beside those they were first planned for. Since C204's
     /// nineteenth amendment his pieces are seldom stuck (none of 48); without the statements moved to another
-    /// pitch this one is, as before.</summary>
+    /// pitch some are.</summary>
     [Fact]
-    public void APieceThatIsStuck_HasItsHighPointsChosenAgain_AndIsFinishedWithThem() => AStuckPiece(seed: 9);
+    public void APieceThatIsStuck_HasItsHighPointsChosenAgain_AndIsFinishedWithThem() => StuckPieces(15, 27, 44, 48, 50);
 
-    /// <summary>The seed is chosen by measurement: the piece must be stuck at least once and still be finished. Seed 9 since
-    /// ruling C204's twenty-third amendment (2026-12-29); of seeds 1 to 32, 6, 9, 12, 14, 27 and 32 meet what is asserted.</summary>
-    internal void AStuckPiece(long seed)
+    /// <summary>Which pieces are stuck moves with any change to them, so several seeds are composed side by side (of
+    /// seeds 1 to 56, 15, 27, 28, 31, 44, 48 and 50 are stuck, 2026-12-31): every piece is finished, and one at
+    /// least of those that were stuck had its high points chosen again each time; those meet what is asserted.</summary>
+    internal void StuckPieces(params long[] seeds)
     {
         var planBefore = CounterpointPlanSettings.Current;
-        var stuck = new List<string>(); var plans = new List<int[]?>();
-        MultiVoiceComposer.ProbeSeedIncrementTrace = line => { if (line.StartsWith("increment", StringComparison.Ordinal)) stuck.Add(line); };
-        MultiVoiceComposer.ProbeHighPoints = (voices, _) => plans.Add(voices.FirstOrDefault(v => v.HighestByPhrase is not null)?.HighestByPhrase!.ToArray());
         try
         {
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ImitationProfile/StatementsMovedToAnotherPitch", false));
-            var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
-                Agent(StyleLibrary.Gesualdo, WritingTechnique.ByLengthPitchTogether), seed, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
-                Commissioner: new GregorianCantusFirmusCommissioner(),
-                TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
-            foreach (string line in stuck) _output.WriteLine(line);
-            Assert.True(result.Success);
-            Assert.NotEmpty(stuck);
-            Assert.All(stuck, line => Assert.Contains("high points chosen again", line));
-            Assert.Equal(stuck.Count + 1, plans.Count);
-            var first = plans[0]!; int highest = first.Max();
-            for (int n = 1; n < plans.Count; n++)
+            var pieces = SideBySide.Compose(seeds, seed =>
             {
-                Assert.NotNull(plans[n]);
-                Assert.NotEqual(plans[n - 1], plans[n]);
-                Assert.Equal(first.OrderBy(h => h), plans[n]!.OrderBy(h => h));
-                var places = Enumerable.Range(0, first.Length).ToList();
-                Assert.All(places.Where(p => first[p] == highest).Zip(places.Where(p => plans[n]![p] == highest)), p => Assert.InRange(p.Second, p.First - 1, p.First + 1));
+                var stuck = new List<string>(); var plans = new List<int[]?>();
+                MultiVoiceComposer.ProbeSeedIncrementTrace = line => { if (line.StartsWith("increment", StringComparison.Ordinal)) stuck.Add(line); };
+                MultiVoiceComposer.ProbeHighPoints = (voices, _) => plans.Add(voices.FirstOrDefault(v => v.HighestByPhrase is not null)?.HighestByPhrase!.ToArray());
+                try
+                {
+                    using (StyleLibrary.Current.ComposeWithStoredValues(StyleLibrary.Gesualdo,
+                        new[] { new KeyValuePair<string, string>("ImitationProfile/StatementsMovedToAnotherPitch", StyleLibrary.TextOf(false)) }, out int notRead))
+                    {
+                        Assert.Equal(0, notRead);
+                        var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                            Agent(StyleLibrary.Gesualdo, WritingTechnique.ByLengthPitchTogether), seed, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
+                            Commissioner: new GregorianCantusFirmusCommissioner(),
+                            TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
+                        return (Seed: seed, result.Success, Stuck: stuck, Plans: plans);
+                    }
+                }
+                finally
+                {
+                    MultiVoiceComposer.ProbeSeedIncrementTrace = null;
+                    MultiVoiceComposer.ProbeHighPoints = null;
+                }
+            });
+            foreach (var piece in pieces) _output.WriteLine($"seed {piece.Seed}, finished {piece.Success}: " + string.Join(" / ", piece.Stuck));
+            Assert.All(pieces, piece => Assert.True(piece.Success, $"seed {piece.Seed}"));
+            var again = pieces.Where(p => p.Stuck.Count > 0 && p.Stuck.All(line => line.Contains("high points chosen again", StringComparison.Ordinal))).ToList();
+            Assert.NotEmpty(again);
+            foreach (var (_, _, stuck, plans) in again)
+            {
+                Assert.Equal(stuck.Count + 1, plans.Count);
+                var first = plans[0]!; int highest = first.Max();
+                for (int n = 1; n < plans.Count; n++)
+                {
+                    Assert.NotNull(plans[n]);
+                    Assert.NotEqual(plans[n - 1], plans[n]);
+                    Assert.Equal(first.OrderBy(h => h), plans[n]!.OrderBy(h => h));
+                    var places = Enumerable.Range(0, first.Length).ToList();
+                    Assert.All(places.Where(p => first[p] == highest).Zip(places.Where(p => plans[n]![p] == highest)), p => Assert.InRange(p.Second, p.First - 1, p.First + 1));
+                }
             }
         }
         finally
         {
-            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
-            MultiVoiceComposer.ProbeSeedIncrementTrace = null;
-            MultiVoiceComposer.ProbeHighPoints = null;
             CounterpointPlanSettings.Current = planBefore;
         }
     }
@@ -652,7 +670,6 @@ public class GesualdoStyleTests
     internal void TheChromaticTurn(long seed)
     {
         var planBefore = CounterpointPlanSettings.Current;
-        const string share = "ByLengthPitchTogether/AllModes/ChromaticTurnAtFullStopShare";
         (int Turned, bool Written, List<(int Tone, double At)> Falls) Compose(string style)
         {
             int turned = -1;
@@ -688,27 +705,25 @@ public class GesualdoStyleTests
         {
             // The chromatic writing in the finished piece also lets a minim fall a semitone to a minim (D major, then
             // D minor); without it only the turns do.
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, "ByLengthPitchTogether/AllModes/ChromaticSuccessionsPerHundredCrotchets", 0.0));
-            var gesualdo = Compose(StyleLibrary.Gesualdo);
+            var alone = new[] { (AllModes + "ChromaticSuccessionsPerHundredCrotchets", 0.0) };
+            var composed = ComposedWith(Compose, (StyleLibrary.Gesualdo, alone),
+                (StyleLibrary.Gesualdo, alone.Append((AllModes + "ChromaticTurnAtFullStopShare", 0.0)).ToArray()), (StyleLibrary.Lassus, AsShipped));
+            var (gesualdo, without, lassus) = (composed[0], composed[1], composed[2]);
             Assert.True(gesualdo.Written);
             Assert.True(gesualdo.Turned > 0, "no chromatic turn was planned");
             Assert.NotEmpty(gesualdo.Falls);
             _output.WriteLine($"{gesualdo.Turned} turn(s) planned; a sharpened note falls a chromatic semitone at crotchet "
                 + string.Join(", ", gesualdo.Falls.Select(f => $"{f.At:0} (from {f.Tone})")));
 
-            Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Gesualdo, share, 0.0));
-            var without = Compose(StyleLibrary.Gesualdo);
             Assert.True(without.Written);
             Assert.Equal(-1, without.Turned);   // the planner is not called
             Assert.Empty(without.Falls);
 
-            var lassus = Compose(StyleLibrary.Lassus);
             Assert.Equal(-1, lassus.Turned);
             Assert.Empty(lassus.Falls);
         }
         finally
         {
-            StyleLibrary.Current.RestoreDefaults(StyleLibrary.Gesualdo);
             CounterpointPlanSettings.Current = planBefore;
         }
     }

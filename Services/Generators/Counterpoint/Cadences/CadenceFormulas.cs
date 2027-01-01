@@ -75,10 +75,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
 
     /// <summary>A library of formulas: those of one kind of cadence with one set of voices
     /// sounding (ruling C188 fourth and fifth amendments).</summary>
+    /// <param name="ThirdRaisedShare">Where the scale's own third above the goal is minor: the share of
+    /// this library's cadences at which the formula's third is the major one. Null = the style's
+    /// "Cadence formula third raised share".</param>
     public sealed record CadenceFormulaLibrary(
         CadenceFormulaKind Kind,
         CadenceFormulaVoices Voices,
-        IReadOnlyList<CadenceFormula> Formulas);
+        IReadOnlyList<CadenceFormula> Formulas,
+        double? ThirdRaisedShare = null);
 
     /// <summary>
     /// Palestrina's libraries (ruling C188, 2026-12-13), counted from his 499 four-voice
@@ -202,6 +206,37 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
     }
 
     /// <summary>
+    /// The figures a style's formulas are drawn and held by, where they are not those fitted to
+    /// Palestrina (ruling C204 thirtieth amendment, 2026-12-31: what was fitted to one composer does not
+    /// act in another's style, C223). As they stand here nothing is added to a library's own weights
+    /// and no note is held over an arrival but the fourth a formula holds.
+    /// </summary>
+    /// <param name="LowestOnTheSecondWeightFactor">The factor on the weight of a formula whose lowest
+    /// voice comes from the second.</param>
+    /// <param name="HeldFourthWeightFactor">The same of a formula one of whose lines holds the
+    /// fourth over the arrival.</param>
+    /// <param name="FifthStaysWeightFactor">The same of a formula whose lowest voice stands on the
+    /// fifth and one of whose other lines stays on it.</param>
+    /// <param name="StepDownToTheGoalWeightFactor">The same of a formula one of whose other lines goes
+    /// from the second down to the goal.</param>
+    /// <param name="AnyPlaceWhereNoneFits">Where no formula of the rising voice's place fits, one of
+    /// another place is drawn.</param>
+    /// <param name="HeldOnOverTheArrivalShare">The share of the lines that stay on their note at which
+    /// the voice may hold it over the arrival.</param>
+    /// <param name="HeldOnThroughTheArrivalBarShare">Of those, the share held to the end of the
+    /// arrival's bar; the others last a minim into it.</param>
+    /// <param name="FourthHeldAfterTheSearchShare">In the finished piece: the share of the places where a
+    /// voice falls from the fourth to the third at an arrival at which the fourth is held a minim
+    /// longer.</param>
+    /// <param name="FifthHeldAfterTheSearchShare">The same where a voice strikes the fifth again at an
+    /// arrival: written as one held note.</param>
+    public sealed record CadenceFormulaFitting(
+        double LowestOnTheSecondWeightFactor = 1, double HeldFourthWeightFactor = 1, double FifthStaysWeightFactor = 1,
+        double HeldOnOverTheArrivalShare = 0, double HeldOnThroughTheArrivalBarShare = 0,
+        double StepDownToTheGoalWeightFactor = 1, bool AnyPlaceWhereNoneFits = false,
+        double FourthHeldAfterTheSearchShare = 0, double FifthHeldAfterTheSearchShare = 0);
+
+    /// <summary>
     /// Ruling C188 (2026-12-13, his "one whole formula from a library", and "yes, build the
     /// four-voice cadence plan as recorded"), ON A SWITCH, 0 AS SHIPPED. Until this ruling a
     /// cadence's plan fixed the rising voice's notes and the lowest voice's two notes and
@@ -224,10 +259,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
     /// <para>WHERE ONE VOICE RESTS through the bar of the sharpened note and the bar of the
     /// arrival (a rest another plan gives it), the formula is drawn from the library for
     /// three voices (fifth amendment): the lowest sounding voice and one other.</para>
+    /// <para>ALL THREE KINDS since ruling C204 thirtieth amendment (2026-12-31): a cadence takes a
+    /// formula where the style holds a library for its kind. Palestrina's hold the first kind
+    /// alone; Gesualdo's (<see cref="GesualdoCadenceFormulas"/>) hold the three.</para>
     /// <para>The rising voice's own notes stay as the plan has them, an octave or two lower
     /// where another voice takes them. NOT DONE BY THIS PASS YET (the build's later parts):
-    /// the piece's last cadence (it keeps its own procedure, rulings C143 to C150), the two
-    /// other kinds of cadence, a cadence at which a voice stops before the arrival or enters
+    /// the piece's last cadence (it keeps its own procedure, rulings C143 to C150), a rise of a
+    /// whole tone over a lowest voice that does not fall a semitone, a cadence at which a voice stops before the arrival or enters
     /// at it, one at which a point's entry or another cadence plan holds a voice's bars, and
     /// pieces of other than four generated voices.</para>
     /// <para>A pure function of the plans and the line (ruling D78).</para>
@@ -239,6 +277,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// <summary>Test switch (not per thread): the voice that rises stays the one the
         /// cadence's plan names, whatever shares the options hold.</summary>
         internal static bool ProbeRisingVoiceStays;
+
+        /// <summary>Test tap: a cadence for which no formula fits.</summary>
+        [ThreadStatic] internal static Action<string>? ProbeNoFormulaFits;
+        /// <summary>Test hook: told the arrival (in semibreves), the kind and the formula of each cadence planned.</summary>
+        [ThreadStatic] internal static Action<string>? ProbeFormulaPlanned;
+
+        /// <summary>Test switch: these figures in place of a style's own.</summary>
+        [ThreadStatic] internal static CadenceFormulaFitting? ProbeFitting;
 
         /// <summary>Test switch (not per thread): no formula for three voices; a cadence at
         /// which a voice rests is left as it was.</summary>
@@ -310,13 +356,19 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// <param name="RisingVoicePlaceSharesThreeVoices">With three voices sounding: the
         /// shares at which the rising voice is above the one other voice, and below
         /// it.</param>
+        /// <param name="Fitting">The figures the formulas are drawn and held by. Null = those
+        /// fitted to Palestrina (the switches above).</param>
+        /// <param name="PhrasesWithoutAFormula">Phrases whose cadences are given no formula (the search
+        /// could not go on there with one). Null = none.</param>
         public sealed record Options(
             double Share,
             IReadOnlyList<CadenceFormulaLibrary> Libraries,
             double ThirdRaisedShare = 0.25,
             double AlreadyOnItsNoteShare = 0.78,
             IReadOnlyList<double>? RisingVoicePlaceShares = null,
-            IReadOnlyList<double>? RisingVoicePlaceSharesThreeVoices = null);
+            IReadOnlyList<double>? RisingVoicePlaceSharesThreeVoices = null,
+            CadenceFormulaFitting? Fitting = null,
+            IReadOnlyCollection<int>? PhrasesWithoutAFormula = null);
 
         /// <summary>What the pass did, for the Inspector and the probes.</summary>
         /// <param name="Cadences">Phrases' cadence plans with a rising voice.</param>
@@ -352,13 +404,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// silent voice enters at the arrival with a point's entry.
         /// <paramref name="PlannedAgreeingWithAnEntry"/>: of the four-voice formulas, those drawn
         /// to agree with the notes a point's entry fixes for one voice.</param>
+        /// <param name="ByKind">Of <paramref name="Planned"/>: by the kind of cadence. The counts
+        /// by formula are of the first kind alone.</param>
         public sealed record Tally(
             int Cadences, int Planned, int OtherKind, int PieceEnd, int LowestVoiceNotOnTheGoal, int NotDrawn,
             int AVoiceHeld, int NoFormulaFits, int ThirdsRaised, IReadOnlyList<int> ByFormula, IReadOnlyList<int> ByPlace,
             int RisingVoiceMoved = 0, int HeldVoicesResting = 0, int HeldVoicesSingingAnEntry = 0,
             int HeldVoicesInAnotherCadencePlan = 0, IReadOnlyList<int>? CadencesByVoicesHeld = null,
             int PlannedWithThreeVoices = 0, IReadOnlyList<int>? ByFormulaThreeVoices = null,
-            int PlannedWithAVoiceEntering = 0, int PlannedAgreeingWithAnEntry = 0, int PartsForOtherVoices = 0);
+            int PlannedWithAVoiceEntering = 0, int PlannedAgreeingWithAnEntry = 0, int PartsForOtherVoices = 0,
+            IReadOnlyList<int>? ByKind = null);
 
         private static readonly Tally Nothing = new(0, 0, 0, 0, 0, 0, 0, 0, 0, Array.Empty<int>(), Array.Empty<int>());
 
@@ -381,11 +436,18 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             if (list.Count == 0 || options.Share <= 0 || freeSlots.Count != 4
                 || freeSlots.Any(s => s.Species != SpeciesLevel.Florid))
                 return (list, Nothing);
-            CadenceFormulaLibrary? LibraryFor(CadenceFormulaVoices voices) => options.Libraries.FirstOrDefault(l =>
-                l.Kind == CadenceFormulaKind.RisesFromASharpenedNote && l.Voices == voices && l.Formulas.Count > 0);
-            var forFour = LibraryFor(CadenceFormulaVoices.AllFour);
-            var forThree = ProbeFourVoicesOnly ? null : LibraryFor(CadenceFormulaVoices.ThreeThroughout);
-            if (forFour is null && forThree is null) return (list, Nothing);
+            CadenceFormulaLibrary? LibraryFor(CadenceFormulaKind kind, CadenceFormulaVoices voices) =>
+                ProbeFourVoicesOnly && voices != CadenceFormulaVoices.AllFour ? null
+                    : options.Libraries.FirstOrDefault(l => l.Kind == kind && l.Voices == voices && l.Formulas.Count > 0);
+            if (!options.Libraries.Any(l => l.Formulas.Count > 0
+                && l.Voices is CadenceFormulaVoices.AllFour or CadenceFormulaVoices.ThreeThroughout)) return (list, Nothing);
+            double lowestOnTheSecondFactor = options.Fitting?.LowestOnTheSecondWeightFactor ?? LowestOnTheSecondWeightFactor,
+                heldFourthFactor = options.Fitting?.HeldFourthWeightFactor ?? HeldFourthWeightFactor,
+                fifthStaysFactor = options.Fitting?.FifthStaysWeightFactor ?? FifthStaysWeightFactor,
+                heldOnShare = options.Fitting?.HeldOnOverTheArrivalShare ?? HeldOnOverTheArrivalShare,
+                heldThroughShare = options.Fitting?.HeldOnThroughTheArrivalBarShare ?? HeldOnThroughTheArrivalBarShare,
+                stepDownFactor = options.Fitting?.StepDownToTheGoalWeightFactor ?? 1.0;
+            bool anyPlace = options.Fitting?.AnyPlaceWhereNoneFits ?? false;
 
             double Centre(int slot) => (freeSlots[slot].Window.Lowest + freeSlots[slot].Window.Highest) / 2.0;
             var byCentre = Enumerable.Range(0, freeSlots.Count).OrderByDescending(Centre).ToList();
@@ -427,8 +489,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
 
             int cadences = 0, planned = 0, plannedThree = 0, otherKind = 0, pieceEnd = 0, noLowest = 0, notDrawn = 0, held = 0,
                 noneFits = 0, raisedCount = 0, moved = 0, heldResting = 0, heldEntry = 0, heldCadence = 0, plannedEntering = 0, plannedAgreeing = 0, otherParts = 0;
-            var byFormula = new int[forFour?.Formulas.Count ?? 0];
-            var byFormulaThree = new int[forThree?.Formulas.Count ?? 0];
+            const CadenceFormulaKind firstKind = CadenceFormulaKind.RisesFromASharpenedNote;
+            var byFormula = new int[LibraryFor(firstKind, CadenceFormulaVoices.AllFour)?.Formulas.Count ?? 0];
+            var byFormulaThree = new int[LibraryFor(firstKind, CadenceFormulaVoices.ThreeThroughout)?.Formulas.Count ?? 0];
+            var byKind = new int[3];
             var byPlace = new int[3];
             var byVoicesHeld = new int[4];
             var result = new List<CadencePlanEntry>(list.Count);
@@ -441,7 +505,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             }
             var tally = new Tally(cadences, planned, otherKind, pieceEnd, noLowest, notDrawn, held, noneFits, raisedCount,
                 byFormula, byPlace, moved, heldResting, heldEntry, heldCadence, byVoicesHeld, plannedThree, byFormulaThree,
-                plannedEntering, plannedAgreeing, otherParts);
+                plannedEntering, plannedAgreeing, otherParts, byKind);
             return (changed ? result : list, tally);
 
             CadencePlanEntry Rewrite(CadencePlanEntry entry)
@@ -456,11 +520,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 var before = rising.Pins.Where(pin => !pin.ClosingTone && pin.GivenIndex == penult).ToList();
                 if (penult < 0 || last >= given.Count || before.Count == 0) { otherKind++; return entry; }
                 var subPin = before[^1];
-                if (closePin.Pitch - subPin.Pitch != 1 || mode.IsInMode(subPin.Pitch) || !byCentre.Contains(rising.Slot)
+                CadenceFormulaKind? kindHere = (closePin.Pitch - subPin.Pitch) switch
+                {
+                    1 when !mode.IsInMode(subPin.Pitch) => CadenceFormulaKind.RisesFromASharpenedNote,
+                    1 => CadenceFormulaKind.RisesASemitoneOfTheScale,
+                    2 when mode.IsInMode(closePin.Pitch + 1) => CadenceFormulaKind.LowestVoiceFallsASemitone,
+                    _ => null,
+                };
+                var forFour = kindHere is { } ofFour ? LibraryFor(ofFour, CadenceFormulaVoices.AllFour) : null;
+                var forThree = kindHere is { } ofThree ? LibraryFor(ofThree, CadenceFormulaVoices.ThreeThroughout) : null;
+                if (kindHere is not { } kind || (forFour is null && forThree is null) || !byCentre.Contains(rising.Slot)
                     || rising.Slot == byCentre[^1])
                 { otherKind++; return entry; }
+                bool fallsASemitone = kind == CadenceFormulaKind.LowestVoiceFallsASemitone;
                 if (entry.Phrase >= lastPhrase) { pieceEnd++; return entry; }
-                if (LineEndingClosePlanner.Roll(seed, last, 0, 0x188A) >= options.Share) { notDrawn++; return entry; }
+                if (LineEndingClosePlanner.Roll(seed, last, 0, 0x188A) >= options.Share
+                    || options.PhrasesWithoutAFormula?.Contains(entry.Phrase) == true) { notDrawn++; return entry; }
 
                 // What holds each of the three other voices, as the plans stand; a voice that
                 // rests through both bars is silent at this cadence.
@@ -572,19 +647,20 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 // The third: the scale's own, raised to major at the style's share; where an
                 // entry's note at the arrival is a third above the goal, the third is that one.
                 int scaleThird = mode.IsInMode(closePin.Pitch + 4) ? 4 : 3;
-                bool raised = scaleThird == 3 && LineEndingClosePlanner.Roll(seed, last, 1, 0x188B) < options.ThirdRaisedShare;
+                bool raised = scaleThird == 3
+                    && LineEndingClosePlanner.Roll(seed, last, 1, 0x188B) < (library.ThirdRaisedShare ?? options.ThirdRaisedShare);
                 if (entryArrival is int entryTone && Pc(entryTone - closePin.Pitch) is 3 or 4)
                     raised = scaleThird == 3 && Pc(entryTone - closePin.Pitch) == 4;
                 int third = raised ? 4 : scaleThird;
                 int Offset(int degree, bool arrival) => degree switch
                 {
                     1 => 0,
-                    2 => 2,
+                    2 => fallsASemitone ? 1 : 2,
                     3 => arrival ? third : scaleThird,
                     4 => 5,
                     5 => 7,
                     6 => (arrival ? third : scaleThird) + 5,
-                    7 => 11,
+                    7 => fallsASemitone ? 10 : 11,
                     _ => -1,
                 };
                 bool Sings(int slot, int pitch, bool raisedThird) =>
@@ -617,6 +693,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                     var voices = TryPlace(place);
                     if (voices is null) continue;
                     planned++;
+                    byKind[(int)kind]++;
                     if (three) plannedThree++;
                     if (enteringSlot >= 0) plannedEntering++;
                     otherParts += voices.Count(v => v.Yielding);
@@ -695,6 +772,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         : (RisingVoicePlace)drawnPlace;
 
                     // The formulas with their arrangements for this place, in a drawn order.
+                    bool everyPlace = false;
+                drawAgain:
                     var pool = new List<(int Formula, UpperVoiceLine Upper, double Weight)>();
                     for (int f = 0; f < library.Formulas.Count; f++)
                     {
@@ -703,9 +782,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         double all = formula.Arrangements.Sum(a => a.Count);
                         // 2026-12-14, fitted: a formula with the lowest voice on the second counts
                         // for more in the draw (see LowestOnTheSecondWeightFactor).
-                        double weight = formula.Weight * (formula.Lowest.Under == 2 ? LowestOnTheSecondWeightFactor : 1.0)
-                            * (formula.Others.Any(line => line.Held) ? HeldFourthWeightFactor : 1.0)
-                            * (formula.Lowest.Under == 5 && formula.Others.Any(line => line.Under == 5 && line.Arrival == 5) ? FifthStaysWeightFactor : 1.0);
+                        double weight = formula.Weight * (formula.Lowest.Under == 2 ? lowestOnTheSecondFactor : 1.0)
+                            * (formula.Others.Any(line => line.Held) ? heldFourthFactor : 1.0)
+                            * (formula.Lowest.Under == 5 && formula.Others.Any(line => line.Under == 5 && line.Arrival == 5) ? fifthStaysFactor : 1.0)
+                            * (formula.Others.Any(line => line.Under == 2 && line.Arrival == 1) ? stepDownFactor : 1.0);
                         if (formula.Arrangements.Count == 0 || all <= 0)
                         {
                             // A formula with no counted arrangement: each way at equal shares.
@@ -714,7 +794,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                             continue;
                         }
                         foreach (var a in formula.Arrangements)
-                            if (a.Place == poolPlace && a.Count > 0)
+                            if ((everyPlace ? a.Place != poolPlace : a.Place == poolPlace) && a.Count > 0)
                                 pool.Add((f, a.Upper, a.Count * weight / all));
                     }
                     int draw = 0;
@@ -731,11 +811,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         pool.RemoveAt(k);
                         var voices = Fit(library.Formulas[f], upper);
                         if (voices is null) continue;
-                        if (three) byFormulaThree[f]++; else byFormula[f]++;
+                        if (kind == firstKind) { if (three) byFormulaThree[f]++; else byFormula[f]++; }
                         var formula = library.Formulas[f];
                         if (raised && formula.Others.Any(l => l.Arrival == 3 || l.Fall == 3 || l.Arrival == 6)) raisedCount++;
+                        ProbeFormulaPlanned?.Invoke(FormattableString.Invariant($"{given[last].StartChronons / (double)Semibreve} {(int)kind + 1} {formula.Lowest.Under}>{formula.Lowest.Arrival}{string.Concat(formula.Others.Select(l => $" {l.Under}>{(l.Held ? l.Under : l.Arrival)}"))}"));
                         return voices;
                     }
+                    if (anyPlace && !everyPlace) { everyPlace = true; goto drawAgain; }
+                    ProbeNoFormulaFits?.Invoke($"{kind} {(three ? "three" : "four")} place {place} entry {(entrySlot >= 0 ? uppers.IndexOf(entrySlot) : -1)}");
                     return null;
 
                     // The entry's parts with the formula's notes, or null where a note of it
@@ -929,6 +1012,20 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         var unders = new List<int> { underPitch };
                         for (int p = freeSlots[slot].Window.Lowest; p <= freeSlots[slot].Window.Highest; p++)
                             if (p != underPitch && Pc(p) == Pc(underPitch) && p > above && mode.IsInMode(p)) unders.Add(p);
+                        // C204 thirtieth amendment, a style's own formulas: a voice that goes from the
+                        // second down to the goal strikes the second against the held note, and is
+                        // planned as the inner step of C200 is: two notes, each its bar.
+                        if (options.Fitting is not null && line is { Under: 2, Arrival: 1 } && shaped && !struckBefore && abut
+                            && Sings(slot, underPitch - Offset(2, false), false)
+                            && underPitch - Offset(2, false) >= lowClose)
+                        {
+                            shapes.Add(new PlannedShape(penult, GivenNoteRhythm.SingleNote));
+                            shapes.Add(new PlannedShape(last, GivenNoteRhythm.SingleNote));
+                            pins.Add(new PlannedPitch(penult, 0, underPitch));
+                            pins.Add(new PlannedPitch(last, 0, underPitch - Offset(2, false), ClosingTone: true));
+                            return new CadenceVoicePlan(slot, CadenceRole.StepClose, CadenceDevice.None,
+                                shapes.OrderBy(s => s.GivenIndex).ToList(), Ordered(pins), RestGiven: existing?.RestGiven, Yielding: true);
+                        }
                         var tones = new List<RequiredTone>(2);
                         if (line.Held && (!abut || !longBars)) return null;
                         foreach (int under in unders.OrderBy(p => Math.Abs(p - underPitch)))
@@ -983,9 +1080,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                                 // the end of the arrival's bar; otherwise it is struck again at
                                 // the arrival, as before.
                                 if (arrival == under && abut && longBars
-                                    && LineEndingClosePlanner.Roll(seed, last, 20 + which, 0x188D) < HeldOnOverTheArrivalShare)
+                                    && LineEndingClosePlanner.Roll(seed, last, 20 + which, 0x188D) < heldOnShare)
                                 {
-                                    bool throughTheBar = LineEndingClosePlanner.Roll(seed, last, 30 + which, 0x188D) < HeldOnThroughTheArrivalBarShare;
+                                    bool throughTheBar = LineEndingClosePlanner.Roll(seed, last, 30 + which, 0x188D) < heldThroughShare;
                                     tones.Add(new RequiredTone(underFrom, barEnd, under, AnyOctave: true, Above: above));
                                     tones.Add(new RequiredTone(arrivalStart, arrivalStart + (throughTheBar ? Semibreve : Semibreve / 2), arrival,
                                         AnyOctave: true, Above: lowClose - 1, MayBeHeldInto: true));

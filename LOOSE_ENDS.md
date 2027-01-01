@@ -2036,44 +2036,39 @@ what matters to ISSUES.md/memory and delete the row.
    nearer to Gesualdo? (105) piece 105 beside piece 103, Aeolian, the same question. (106) piece 106, Mixolydian: a place that does
    not sound like Gesualdo? OPEN BY COUNT, not faults to look for: the list of deviations in the ruling. Remove this row at his word.
 
-0ctp54. **Two values of his Style Library are the shipped values of Palestrina's style** (built
-   2026-12-29, branch wip/counterpoint-agent-studio, ruling C180 ninth amendment; his "ship the
-   two values now, then trace the lost imitation"): "Lowest voice steps down under the
-   suspension share" 0.78 and "Entry rest ends at bar middle share" 1. Three pieces with the
-   values as shipped, in "E:\ZylaphonX\ZyComps\The two shipped values 2026-12-29", with the same
-   steps in its Guide.txt. (325) D Dorian, seed 4, measures 52 to 56: the Bass sings E through
-   measure 54, the Soprano's D is held over from measure 53 beat 3, a seventh above it, and
-   falls to C sharp at beat 3; in measure 55 the Bass steps down to D: is this the cadence he
-   expects of Palestrina? (326) the same piece, measures 12 to 16: the Soprano enters at
-   measure 13 beat 3, the Tenor at measure 15 beat 3; (327) A Aeolian, seed 1, measures 61 to
-   65: the Bass sings B through measure 63 under the Alto's held A and steps down to A in 64;
-   (328) G Mixolydian, seed 2, measures 33 to 37: the Bass sings A through measure 35 under the
-   Soprano's held G and steps down to G in 36. In the Style Library window, style Palestrina:
-   the two rows show these values as shipped; Lassus shows 0.25 and 0, Gesualdo 0.4 and 0.
-   TRACED THE SAME DAY, as he ordered: why the five values that raise the full cadences lower
-   the phrases that open in imitation (the search gives up a statement before a planned cadence
-   where both cannot stand; the report is named in the card's note of 14:15). HIS TO ANSWER:
-   whether the order is turned round and the five values shipped with it. Remove this row at
-   his word.
+0ges19. **Gesualdo's style: his own cadence formulas, and an inner voice rising to the goal** (built 2026-12-31, branch wip/gesualdo,
+   ruling C204 thirtieth amendment, in master since 2027-01-01). LISTEN, in E:\ZylaphonX\ZyComps\Gesualdo, his own cadences 2026-12-31, with
+   Guide.txt beside the pieces (they open in any copy): (107) piece 107, Aeolian, measures 51 to 52 and 54 to 55, where the Alto
+   rises, beside piece 105, the same mode and seed as they were before, measures 54 to 55 and 57 to 58: do the cadences sound more
+   like Gesualdo? (108) piece 108, Mixolydian, measures 48 to 49, 56 to 57 and 67 to 68, beside piece 106, measures 58 to 59 and
+   69 to 70: the same question. Also new: two values in the Style Library, Gesualdo, "Inner voice
+   rises to the goal share" and "Lower inner voice rises share". Remove this row at his word.
 
-0ctp55. **The five cadence values for Palestrina, to be chosen by ear** (pieces of 2026-12-30, night, composed by the night's
-   full-merge tab with this branch's code; nothing is built or shipped; the pieces open in any copy). To check: LISTEN,
-   checks 371 to 373, in E:\ZylaphonX\ZyComps\Palestrina, the five cadence values 2026-12-30, with Guide.txt beside them:
-   one seed as shipped, with the five values, and with the five and the cadence given up before a statement. Remove this row
-   when he has chosen.
-
-0ctp56. **The suspension of a second resolving to a third is almost missing in Palestrina's style** (his finding, 2026-12-30,
-   from the tables: "comes about a tenth as often as in Palestrina, in every trial. I found no work planned on it"). Counted
-   by the cadence finder in 100 semibreves: Palestrina 1.52, the program 0.13 to 0.22 in every state measured on 2026-12-29
-   and 2026-12-30 (as shipped 0.14). It is the suspension in the LOWER voice of the pair: the lower voice holds its note, the
-   upper voice moves to the second above it, and the lower voice falls a step to the third. So the voice that holds the note
-   (the cadence's rising voice) lies BELOW the voice that falls by step: a fifth of Palestrina's suspension cadences (1.52 of
-   7.55). In the program the holding voice lay above the falling voice always: the planner had no other form. BUILT
-   2026-12-31 (ruling C180 tenth amendment, stage 3 of his plan): at the style's "Voice above steps down over the suspension
-   share" the highest voice steps down and a voice under it holds the note, the lowest voice leaping. The share is 0 as
-   shipped; about 0.26 gives Palestrina's number (measured: 1.72 in 100 semibreves at 0.3); it is set for Palestrina in the
-   fitting of all the values together. To check then: LISTEN, in the pieces of the last listening folder. Remove this row
-   when he has heard it.
+0ctp61. **Palestrina's style as the program ships it since the fitting of all his values together** (built 2026-12-31,
+   rulings C208 first amendment, C180 tenth amendment, C221 and C222, in master since the full merge of that night; stage 7
+   of his plan). Four pieces as shipped and one piece around a melody, in
+   "E:\ZylaphonX\ZyComps\Palestrina as shipped 2026-12-31", with the same steps in its Guide.txt. THESE SIX CHECKS TAKE THE
+   PLACE OF 23 OLDER ONES, which showed earlier states of the values and need not be done: 276 to 281 (row 0ctp52), 313 to
+   317 (0ctp53), 325 to 328 (0ctp54), 371 to 373 (0ctp55), 448 to 452 (0ctp57); the rows 0ctp52 to 0ctp57 are gone into this
+   one. (453) menu Asset Creation, Counterpoint Agents, a new agent, the bar "Cadence & Imitation Plans": the list "Soggetto
+   tones" shows "Set by the program", its first entry, above 2 to 12 (needs a copy built 2026-12-31, night, or later). (454)
+   D Dorian, seed 4: measures 10 to 12 and 97 to 99 the new cadence (the Alto holds, the Soprano steps down to the second
+   above it, the Alto steps down and back: a second resolving to a third); measures 13 to 30 seven notes in all four voices;
+   85 to 96 eight notes in Soprano, Bass and Tenor: do the cadences sound like Palestrina's? (455) E Phrygian, seed 3: the
+   new cadence at measures 8 to 10 and 57 to 59; seven notes at 33 to 45; nine notes at 68 to 80, Alto then Bass: is a
+   soggetto of nine notes too long to follow? (456) G Mixolydian, seed 7: nine notes at 1 to 12; the new cadence at 13 to 15
+   (with a B flat in the Soprano), 56 to 58 and 83 to 85, five times in the piece: too many, too few, or right? (457) A
+   Aeolian, seed 7: eight notes at 1 to 18 and 39 to 50; the new cadence at 36 to 38, 48 to 50 and 56 to 58: which of the
+   four pieces does he prefer? (458) a melody on the third staff from measure 7, six empty measures before it: measures 1
+   to 8, the top staff alone states the melody's first six notes in notes twice as long, the second staff enters at measure
+   2 and the lowest at measure 3 with notes of their own: does the opening prepare the melody's entry, and is one statement
+   enough, or would he rather have a shorter soggetto stated by all three? WHAT THE OLDER ROWS ASKED, AND WHERE IT STANDS:
+   whether his own twelve values and the five cadence values become Palestrina's shipped values (0ctp53, 0ctp54, 0ctp55):
+   C222 fitted all the values together and shipped them; the changed order of the cadences was not needed. Whether his three
+   saved agents, which hold 4 soggetto notes, are set to 5 (0ctp52): STILL HIS TO ANSWER, now with a third choice, "Set by
+   the program" (stage 8 of his plan). One question of check 280 is kept, since no file is needed for it: in the Navigator a
+   section's blue notes are its own soggetto, but the voices may enter there with the soggetto of an earlier section: should
+   the blue notes say so? Remove this row at his word.
 
 0ctp60. **Octaves heard through a crossing are left more often since the fitted values** (found 2026-12-31 with ruling C222,
    in the search for new seeds for `OctavesThroughACrossingTests`: a piece around a melody of 17 measures in a score, a new
@@ -2098,56 +2093,6 @@ what matters to ISSUES.md/memory and delete the row.
    in 1,000 against his 109.1 (14 in 100 under; 3 under before C221). NOTHING IS BUILT OR PLANNED. Next: trace which rule keeps the voices
    between from sounding against a rising crotchet of the lowest voice, then put a plan to him. Remove this row when it is
    built or he says to leave it.
-
-0ctp57. **Where the user sets no number of soggetto notes the program sets it, section by section from 4 to 9, and a
-   section is longer for a longer soggetto** (built 2026-12-31, branch wip/counterpoint-agent-studio, ruling C208 first
-   amendment; his "the plan should lengthen the sections to fit. If the user does not set a number, the system should set a
-   number between 4 and 9"). Four pieces in "E:\ZylaphonX\ZyComps\Soggetto set by the program 2026-12-31", with the same
-   steps in its Guide.txt; they are in the fitted state of 2026-12-30, which is not shipped. (448) menu Asset Creation,
-   Counterpoint Agents, the bar "Cadence & Imitation Plans": the list "Soggetto tones" has "Set by the program" as its first
-   entry, above 2 to 12 (needs a copy built from this branch). (449) D Dorian, seed 1: measures 1 to 9, the Soprano alone D C
-   D A G A D, the Tenor the same from measure 4; measures 24 to 32, eight notes, Tenor from 24 beat 3, Bass from 28 beat 3;
-   measures 65 to 75, eight notes in Alto, Tenor and Bass: does he hear each soggetto to its last note, are the sections too
-   long. (450) E Phrygian, seed 2: measures 28 to 40 six notes in Tenor, Soprano, Alto; 39 to 48 eight notes in Bass and
-   Soprano; 58 to 61 five notes in Alto and Tenor. (451) G Mixolydian, seed 3: measures 20 to 27 and 54 to 61, six notes in
-   three voices. (452) A Aeolian, seed 4: measures 1 to 17 and 58 to 69, eight notes; which piece he prefers. NOT YET: a new
-   agent still begins with 5; it begins with "Set by the program" when the fitted state is shipped. Remove this row at his
-   word.
-
-0ctp53. **The lowest voice holds its note under a planned suspension, in every style** (built
-   2026-12-29, branch wip/counterpoint-agent-studio, ruling C180 eighth amendment; his "it
-   shouldn't be on a switch"). Three pieces in Palestrina's style with the values as shipped, in
-   "E:\ZylaphonX\ZyComps\Lowest voice under the suspension 2026-12-29", with the same steps in
-   its Guide.txt. (313) D Dorian, seed 4: play measures 52 to 56; in measure 54 the Bass sings A
-   through the whole measure, the Soprano's D is held over from measure 53 beat 3 and falls to C
-   sharp at beat 3, both arrive on D in measure 55: is the suspension heard? (314) the same
-   piece, measures 66 to 70: Bass A through measure 68, the Alto's D held from measure 67 beat
-   3, C sharp at beat 3, D in 69; (315) A Aeolian, seed 1, measures 48 to 52: Bass E through
-   measure 50, the Alto's A held from 49 beat 3, G sharp at beat 3, A in 51; (316) G
-   Mixolydian, seed 2, measures 11 to 15: Bass D through measure 13, the Soprano's G held from
-   12 beat 3, F sharp at beat 3, G in 14; (317) any of the three played through: nearly every
-   suspension cadence is a fourth over a Bass that then leaps (2.9 in 100 semibreves against
-   Palestrina's 1.4): does he hear too many of the one kind? HIS TO ANSWER: whether the other
-   twelve values of his own Style Library become the shipped values of Palestrina's style.
-   WAITS before the merge: Lassus's full-cadence shares fitted again on the Lassus thread, and
-   Gesualdo's on the Gesualdo thread. Remove this row at his word.
-
-0ctp52. **One number says how many notes a soggetto has, and the user sets it** (built
-   2026-12-27, branch wip/counterpoint-agent-studio, ruling C208; his "make that one number, but
-   make it a parameter the user can set"). Three pieces of his agent "Friday the 13th, #1", D
-   Dorian, seed 5, in "E:\ZylaphonX\ZyComps\The soggetto's length 2026-12-27", with the same
-   steps in its Guide.txt. Navigator tab in the right-hand window: (276) the file with 4 notes:
-   double-click Section 7, its first four notes are blue; play measures 42 to 46, the Tenor sings
-   them; (277) 5 notes: Section 6, five blue notes; measures 42 to 47, Alto, Tenor and Bass sing
-   five; double-click Alto 6, its first five notes are blue; (278) 7 notes: Section 5, seven blue
-   notes; measures 34 to 38, the Soprano sings seven; which of the pieces he prefers; (279) menu
-   Asset Creation, Counterpoint Agents, the bar "Cadence & Imitation Plans": the list "Soggetto
-   tones" shows 5, offers 2 to 12, and shows 4 when "Friday the 13th, #1" is loaded; (280) the
-   file with 5 notes: Section 13's blue notes are C G D E D, but at measure 94 the voices sing
-   Section 11's soggetto: should the blue notes say so? (281) "opening begun by one voice
-   alone": measures 1 to 8, the first staff alone sings D C D F G in slow notes, the others enter
-   with notes of their own; is it a good opening? HIS TO ANSWER: whether his three saved agents,
-   which hold 4, are set to 5. Remove this row at his word.
 
 0ctp50. **The Style Library's help cards are editable** (built 2026-12-19, ruling D595, at his
    "The style library's HelpCards aren't editable, and they need to be"). To check: open the

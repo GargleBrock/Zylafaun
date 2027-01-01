@@ -40,7 +40,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         /// <summary>The longest note the pieces hold: a breve.</summary>
         private const long Longest = 2 * Semibreve;
 
-        public static List<HeldNotePlace> Find(IReadOnlyList<IReadOnlyList<ScoreNote>> voices, ModeContext mode)
+        /// <param name="everyKind">C204 thirtieth amendment, for a style with its own formulas: the
+        /// cadences on a semitone of the scale too, the lowest voice falling to the goal by a fifth or
+        /// a step (or rising a fourth), and those on a whole tone over a lowest voice that falls a
+        /// semitone.</param>
+        public static List<HeldNotePlace> Find(IReadOnlyList<IReadOnlyList<ScoreNote>> voices, ModeContext mode, bool everyKind = false)
         {
             var found = new List<HeldNotePlace>();
             for (int rising = 0; rising < voices.Count; rising++)
@@ -49,9 +53,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                     var goal = voices[rising][i];
                     var sharpened = voices[rising][i - 1];
                     long arrival = goal.Start;
-                    if (arrival % Semibreve != 0 || goal.Length < Minim || goal.Pitch - sharpened.Pitch != 1
-                        || sharpened.Start + sharpened.Length != arrival
-                        || !LineRefusalRules.IsSharpenedTone(mode, sharpened.Pitch)) continue;
+                    int rise = goal.Pitch - sharpened.Pitch;
+                    if (arrival % Semibreve != 0 || goal.Length < Minim || sharpened.Start + sharpened.Length != arrival) continue;
+                    bool onASharpenedNote = rise == 1 && LineRefusalRules.IsSharpenedTone(mode, sharpened.Pitch);
+                    if (!onASharpenedNote && !(everyKind && rise is (1 or 2))) continue;
                     var at = voices.Select(v => SoundingAt(v, arrival)).ToList();
                     if (at.Count(n => n >= 0) < 4) continue;
                     int lowestThere = Enumerable.Range(0, voices.Count).Where(v => at[v] >= 0).Min(v => voices[v][at[v]].Pitch);
@@ -63,6 +68,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                     int lowest = Enumerable.Range(0, voices.Count).Where(v => before[v] >= 0 && at[v] >= 0)
                         .OrderBy(v => voices[v][before[v]].Pitch).ThenBy(v => voices[v][at[v]].Pitch).First();
                     if (lowest == rising) continue;
+                    if (!onASharpenedNote)
+                    {
+                        int fall = voices[lowest][before[lowest]].Pitch - voices[lowest][at[lowest]].Pitch;
+                        if (rise == 1 ? fall is not (1 or 2 or 7 or -5) : fall != 1) continue;
+                    }
                     for (int v = 0; v < voices.Count; v++)
                     {
                         if (v == rising || v == lowest || before[v] < 0 || at[v] != before[v] + 1) continue;

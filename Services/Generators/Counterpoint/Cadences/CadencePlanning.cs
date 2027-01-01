@@ -113,7 +113,23 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
         double VoiceAboveStepsDownOverTheSuspensionShare = 0.0,
         // Ruling C222 (2026-12-31): false = that share is read as 0 in a piece written around
         // notes that stand on the page (a melody in the score); true = there too.
-        bool VoiceAboveStepsDownAlsoAroundAGivenMelody = false);
+        bool VoiceAboveStepsDownAlsoAroundAGivenMelody = false,
+        // C204 thirtieth amendment (2026-12-31, Gesualdo's; 0 elsewhere): the share of the cadences
+        // at which an inner voice, not the highest, rises by step onto the goal, and of those the
+        // share at which it is the lower of the inner voices; where the frame is silent.
+        double InnerVoiceRisesToTheGoalShare = 0.0,
+        double LowerInnerVoiceRisesShare = 0.0,
+        // The same amendment: the figures the style's formulas are drawn and held by (null =
+        // those fitted to Palestrina).
+        CadenceFormulaFitting? CadenceFormulaFitting = null)
+    {
+        /// <summary>C204 thirtieth amendment: the formulas are the style's own, and not
+        /// Palestrina's. What was fitted to his does not act on them: the rising voice stays the
+        /// one the cadence's plan names, and the search's rules for the chords of his formula
+        /// cadences are not in force.</summary>
+        public bool OwnCadenceFormulas => CadenceFormulaLibraries is { } own
+            && !ReferenceEquals(own, PalestrinaCadenceFormulas.Libraries);
+    }
 
     /// <summary>The classical cadence role a planned voice carries.
     /// Values are persisted in the D124 note-role record (the counterpoint
@@ -848,6 +864,37 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                         }
                     if (risingTone is null && holdsTheLower) risingTone = topsGoal - 12;
                     ProbeTopVoiceYields?.Invoke(risingTone is null ? "no other voice" : topVoiceCompletes ? "an inner voice rises" : "an octave lower");
+                }
+                // C204 thirtieth amendment (2026-12-31, Gesualdo's; 0 as shipped): at the style's
+                // share of the cadences an inner voice rises to the goal, in the octave nearest the
+                // middle of its range, and the top voice completes the chord, on the goal, its third
+                // or its fifth at the style's weights (those of ruling C206). Which inner voice is
+                // drawn at the style's share of the lower one; where that one's range holds no such
+                // tone another takes it. The draws are of the place. At the piece's end too, but not
+                // in the plagal close, where no voice rises.
+                if (experiments is { InnerVoiceRisesToTheGoalShare: > 0 } && !cantusSounds && !plagal
+                    && topCompleting is null && topStep is null && !topVoiceCompletes
+                    && cantizansSlot == topSlot && freeSlots[topSlot].Above
+                    && LineEndingClosePlanner.Roll(seed, p, 0, 0x2041) < experiments.InnerVoiceRisesToTheGoalShare)
+                {
+                    var inner = byCenter.Where(s => s != topSlot && s != bottomSlot && s != thirdSlot && freeSlots[s].Above).ToList();
+                    if (LineEndingClosePlanner.Roll(seed, p, 1, 0x2041) < experiments.LowerInnerVoiceRisesShare) inner.Reverse();
+                    foreach (int s in inner)
+                    {
+                        double middle = (freeSlots[s].Window.Lowest + freeSlots[s].Window.Highest) / 2.0;
+                        int? nearest = null;
+                        for (int tone = freeSlots[s].Window.Lowest + 2; tone <= freeSlots[s].Window.Highest; tone++)
+                            if (((tone - t) % 12 + 12) % 12 == 0 && !closesTaken.Contains(tone)
+                                && (bassApproach is not int low || tone - 2 > low)
+                                && (nearest is null || Math.Abs(tone - middle) < Math.Abs(nearest.Value - middle)))
+                                nearest = tone;
+                        if (nearest is not int rises) continue;
+                        risingTone = rises;
+                        cantizansSlot = s;
+                        topVoiceCompletes = true;
+                        closesTaken.Add(rises);
+                        break;
+                    }
                 }
                 // C200 first amendment (Lassus's; 0 as shipped): where the lowest voice
                 // leaps in from the fifth, the voice that steps down onto the goal under the

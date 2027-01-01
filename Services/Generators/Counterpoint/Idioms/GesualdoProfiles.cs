@@ -126,21 +126,35 @@ namespace Zylafaun.Services.Generators.Counterpoint
             SuspensionAtAFullStopShare = 0.25,
             // Fitted once more with the twenty-ninth amendment (2026-12-31), since a section may end on any degree. Inside
             // the piece his stand on the final at 23 in 100, the second 9, the third 17, the fourth 15, the fifth 14,
-            // the sixth 9, the seventh 11; the program's at 24, 6, 19, 11, 17, 15, 8 (before: 26, 0, 27, 16, 12, 19, 0).
-            // In 100 semibreves he has 3.6, the program 3.5 (4.9).
-            FullCadenceShareOnTheFinal = 0.2,
-            FullCadenceShareOnTheFifth = 0.55,
-            FullCadenceShareOnOtherDegrees = 0.5,
+            // the sixth 9, the seventh 11; the program's at 21, 8, 20, 13, 16, 15, 8. In 100 semibreves he has 3.6, the
+            // program 3.4. (0.2, 0.55 and 0.5 until the thirtieth amendment: of the cadences at which an inner voice
+            // rises more are lost on the way.)
+            FullCadenceShareOnTheFinal = 0.3,
+            FullCadenceShareOnTheFifth = 0.7,
+            FullCadenceShareOnOtherDegrees = 0.7,
             // Evaded 69.5% of those prepared (Lassus 65). The planner's highest rate gives 42; an evasion after
             // a suspension is not planned by it, and his are of that kind too.
             EvasionRate = 1,
             // The lowest voice falls a fifth or rises a fourth at 49 in 100 of them, comes down by step at 22;
-            // the program's at 62 and 29 (before 44 and 50).
+            // the program's at 57 and 36 (thirtieth amendment; 62 and 29 before it).
             LowestVoiceStepsDownUnderTheSuspensionShare = 0.35,
             HigherInnerVoiceStepsDownShare = 1,
             // The dissonance lasts a crotchet at 6% of them (Lassus 49, Palestrina 5), and the
             // resolution is ornamented at 14% (Lassus 50, Palestrina 8; the program 6 before, 12 now).
             QuaversAtTheResolutionShare = 0.2,
+
+            // Ruling C204 thirtieth amendment (2026-12-31, his "yes, count Gesualdo's own cadence formulas and give
+            // them to his style"). At his 472 suspension cadences inside a madrigal an inner voice rises to the
+            // goal at 73 in 100, the top voice at 25 (the program until now at 8 and 91). Where five voices are
+            // made four, the lower of the two inner voices rises at a third of those.
+            InnerVoiceRisesToTheGoalShare = 0.85,
+            LowerInnerVoiceRisesShare = 0.33,
+            // The other voices sing his own formulas, at every cadence that has room for one. Where the scale's
+            // third is minor he has the major one at 86 in 100.
+            CadenceFormulaShare = 1,
+            CadenceFormulaThirdRaisedShare = 0.86,
+            FormulaLibraries = Cadences.GesualdoCadenceFormulas.Libraries,
+            FormulaFitting = Cadences.GesualdoCadenceFormulas.Fitting,
 
             // His last sonority is a complete major triad in 106 of 107 madrigals (and in the
             // examples Sabaino and Mangani print); Palestrina's shares by mode run 0.74 to 1.

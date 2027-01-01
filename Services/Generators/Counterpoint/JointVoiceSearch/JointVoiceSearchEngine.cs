@@ -2461,6 +2461,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             // voices are judged against its silence from exactly there.
             foreach (var (s, h) in halfRests)
                 starts.Add(_voiceGivenEnd[s]![h]);
+            // C204 thirtieth amendment: where a style's own cadence formulas hold a fourth
+            // over an arrival, the note it falls to is struck at the arrival's second minim:
+            // that minim is a column, also where every voice closes on one note there.
+            if (_req.FormulaFitting is { FourthHeldAfterTheSearchShare: > 0 })
+                for (int g = 0; g < cf.Count; g++)
+                    if (givenLast[g] && givenSpans[g].Length >= (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE
+                        && givenSpans[g].Start + (long)Zylafaun.Models.ChrononTime.CHRONONS_PER_WHOLE_NOTE / 2 is var second && second < _pieceEnd)
+                        starts.Add(second);
             // C124 second amendment: every attack and release of the user's own
             // notes is a column, so the voices around them are judged against
             // each of their notes.
@@ -10684,8 +10692,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             CadenceChordVerdict(st, slot, col, pitch, candStart, candEnd, others, out bool third, out bool two, out bool doubles);
             return (third ? CadenceChordTwoNamesPrice : 0)
                  + (two ? CadenceChordTwoNamesPrice : doubles ? CadenceChordTwoNamesPrice / 2 : 0)
-                 + (_chordSecondOverLowest && _formulaPhrase is not null && !ProbeFormulaChordRulesOff ? SecondOverTheLowestVoicesSecondPrice : 0);
+                 + (_chordSecondOverLowest && FormulaChordRules ? SecondOverTheLowestVoicesSecondPrice : 0);
         }
+
+        /// <summary>The rules for the chords of a cadence that holds a formula, in force for the
+        /// voices the formula does not govern. They are fitted to Palestrina's cadences and act on
+        /// his formulas alone (C204 thirtieth amendment).</summary>
+        private bool FormulaChordRules => _formulaPhrase is not null && (_req.FormulaFitting is null || ProbeFormulaChordRulesInEveryStyle) && !ProbeFormulaChordRulesOff;
+        /// <summary>Test switch (not per thread): those rules for a style's own formulas too.</summary>
+        internal static bool ProbeFormulaChordRulesInEveryStyle;
 
         /// <summary>Ruling C187, test switches for its measurement: a third voice on one pitch
         /// under a sharpened note is refused; four voices on two note names there are
@@ -12722,7 +12737,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // the sharpened note at 11.1% of the cadences, Palestrina's 0.8%): both rules
                 // are in force in a piece whose cadences hold formulas (the Style Library's
                 // "Cadence formula share" above 0), for every voice a formula does not govern.
-                bool formulaChordRules = _formulaPhrase is not null && !ProbeFormulaChordRulesOff;
+                bool formulaChordRules = FormulaChordRules;
                 if ((ThirdVoiceUnderSharpenedNoteRefused || TwoNamesUnderSharpenedNoteRefused || formulaChordRules)
                     && !pinActive && !imitationPin && !requiredHere)
                 {

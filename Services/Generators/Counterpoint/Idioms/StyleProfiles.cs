@@ -506,6 +506,21 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // (Cadences.PalestrinaCadenceFormulas.Libraries). While it is null the Style Library
         // lists nothing of it (the rows for the formulas are the build's later part).
         IReadOnlyList<Cadences.CadenceFormulaLibrary>? FormulaLibraries = null,
+        // C204 thirtieth amendment (2026-12-31): the figures a style's own formulas are drawn and
+        // held by; read only where the style has libraries of its own. Not in the Style Library,
+        // like the libraries.
+        Cadences.CadenceFormulaFitting? FormulaFitting = null,
+        // ── Ruling C204 thirtieth amendment (2026-12-31, his "yes, count Gesualdo's own cadence
+        // formulas and give them to his style") ──
+        // Where the frame is silent, the share of the cadences at which an INNER voice, and not
+        // the highest, rises by step onto the goal; the highest voice then closes on the goal,
+        // its third or its fifth by the weights of ruling C206 below. 0 = the highest voice, as
+        // before, but where it cannot (C206, C207). Gesualdo: an inner voice at 73 of 100 suspension
+        // cadences inside a madrigal, the highest at 25. Consumer: CadencePlanner.Plan.
+        double InnerVoiceRisesToTheGoalShare = 0.0,
+        // Of those, the share at which it is the lower of the inner voices. Read only while the
+        // share above is above 0. Consumer: CadencePlanner.Plan.
+        double LowerInnerVoiceRisesShare = 0.0,
         // ── Ruling C200 (2026-12-23) ──
         // The share of the pieces whose closing passage is sung again, note for note, in the
         // same voices. Lassus repeats a passage in the second half of 8 of his 21 four-voice
@@ -601,6 +616,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 CadenceFormulaShare: CadenceFormulaShare,
                 CadenceFormulaThirdRaisedShare: CadenceFormulaThirdRaisedShare,
                 CadenceFormulaLibraries: FormulaLibraries ?? Cadences.PalestrinaCadenceFormulas.Libraries,
+                CadenceFormulaFitting: FormulaFitting,
+                InnerVoiceRisesToTheGoalShare: InnerVoiceRisesToTheGoalShare,
+                LowerInnerVoiceRisesShare: LowerInnerVoiceRisesShare,
                 VoiceAboveStepsDownOverTheSuspensionShare: VoiceAboveStepsDownOverTheSuspensionShare,
                 VoiceAboveStepsDownAlsoAroundAGivenMelody: VoiceAboveStepsDownAlsoAroundAGivenMelody);
 

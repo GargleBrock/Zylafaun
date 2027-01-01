@@ -50,6 +50,27 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 if (_closesGivenUp.Add((v, phrase))) { _planAbandoned[v][phrase] = true; any = true; }
             return any;
         }
+        /// <summary>C204 thirtieth amendment, a style's own cadence formulas only: after so many goings back
+        /// near a cadence, whatever else was tried there, the other voices are released from its formula;
+        /// the voices that rise and that close below keep their plan.</summary>
+        internal static int TriesBeforeAFormulaIsLeft = 100;
+        private readonly Dictionary<int, int> _triesAtAFormula = new();
+        /// <summary>The phrase whose cadence stands within three bars after this bar, or ended with the bar
+        /// before it, and the voices still held by its formula; null where there is none.</summary>
+        private (int Phrase, int LastBar, List<int> Voices)? FormulaNear(int bar)
+        {
+            if (_req.FormulaFitting is null) return null;
+            for (int g = Math.Max(0, bar - 1); g <= Math.Min(_givenCount - 1, bar + 3); g++)
+            {
+                if (!_givenIsPhraseLast[g]) continue;
+                int phrase = _columns[_firstColumnOfGiven[g]].Phrase;
+                if (phrase < 0 || phrase >= _phraseCount) continue;
+                var held = Enumerable.Range(0, _req.FreeSlots.Count)
+                    .Where(v => _planYielding[v][phrase] && !_planAbandoned[v][phrase] && !_closesGivenUp.Contains((v, phrase))).ToList();
+                if (held.Count > 0) return (phrase, g, held);
+            }
+            return null;
+        }
         /// <summary>Measuring switch, normally false (the tracing of the lost imitation, 2026-12-29):
         /// where the voices cannot get past a place and the stuck voice has a part in a planned cadence
         /// from one semibreve before the place to three after it, that part is given up BEFORE a
@@ -185,7 +206,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             (int From, int To)? rest = null;
             // For the test tap ProbeRelief: what was done, and the statement given up.
             string did, statement = "|", stuckName = slot >= 0 && slot < _req.FreeSlots.Count ? _req.FreeSlots[slot].Name : "";
-            if (Often(Math.Min(TriesBeforeARest, TriesNow)) && RestUntilTheNextStatement(slot, bar) is { } resting)
+            if (FormulaNear(bar) is { } formula
+                && (_triesAtAFormula[formula.Phrase] = _triesAtAFormula.GetValueOrDefault(formula.Phrase) + 1) >= Math.Min(TriesBeforeAFormulaIsLeft, 2 * TriesNow)
+                && GiveUpTheClose(formula.Phrase, formula.Voices))
+            {
+                BeginCounting();
+                all = true;
+                firstBar = Math.Min(bar, formula.LastBar) - 2;
+                did = "the formula of the cadence given up";
+            }
+            else if (Often(Math.Min(TriesBeforeARest, TriesNow)) && RestUntilTheNextStatement(slot, bar) is { } resting)
             {
                 BeginCounting();
                 rest = resting;

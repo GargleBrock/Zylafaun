@@ -34,8 +34,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         /// note.</summary>
         private void HoldNotesOverArrivals()
         {
-            if (_formulaPhrase is null || !HeldOverTheArrivalAllowed
-                || (FifthHeldAfterTheSearchShare <= 0 && FourthHeldAfterTheSearchShare <= 0)) return;
+            // The shares above are fitted to Palestrina and act on his formulas alone; a style with its
+            // own formulas names its own two (C204 thirtieth amendment).
+            var fitting = _req.FormulaFitting;
+            double fifthHeld = fitting?.FifthHeldAfterTheSearchShare ?? FifthHeldAfterTheSearchShare,
+                fourthHeld = fitting?.FourthHeldAfterTheSearchShare ?? FourthHeldAfterTheSearchShare;
+            if (_formulaPhrase is null || !HeldOverTheArrivalAllowed || (fifthHeld <= 0 && fourthHeld <= 0)) return;
             var style = new RuleCheckStyle(_lowestParser, _sonority, _req.SonorityProfile, _req.MelodicProfile,
                 _req.Weights.Refused, _weakMinimRules);
 
@@ -54,7 +58,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             if (arrivals.Count == 0) return;
             var score = new FinishedScore(lines.Select(l => l.Notes).ToList(), _req.Mode, arrivals);
 
-            foreach (var left in HeldNotesAtCadences.FindFifthsLeft(score.Voices, _req.Mode))
+            if (fitting is null) foreach (var left in HeldNotesAtCadences.FindFifthsLeft(score.Voices, _req.Mode))
             {
                 int at = ColumnAt(left.Arrival);
                 if (at < 0 || left.Changes.Any(c => lines[c.Voice].Slot < 0)) continue;
@@ -77,7 +81,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 ProbeHeldOverTheArrival?.Invoke($"AFTER THE SEARCH, the fifth left for {left.What}: {outcome}");
             }
 
-            foreach (var found in HeldNotesAtCadences.Find(score.Voices, _req.Mode))
+            foreach (var found in HeldNotesAtCadences.Find(score.Voices, _req.Mode, everyKind: fitting is not null))
             {
                 int slot = lines[found.Voice].Slot;
                 string what = found.Kind switch
@@ -97,9 +101,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
                 double share = found.Kind switch
                 {
-                    HeldNoteKind.FifthStruckAgain => FifthHeldAfterTheSearchShare,
-                    HeldNoteKind.FourthFallsToTheThird => FourthHeldAfterTheSearchShare,
-                    _ => FourthInTheNextNotesPlaceShare,
+                    HeldNoteKind.FifthStruckAgain => fifthHeld,
+                    HeldNoteKind.FourthFallsToTheThird => fourthHeld,
+                    _ => fitting is null ? FourthInTheNextNotesPlaceShare : fourthHeld,
                 };
                 int before = ColumnAt(line[index].Start), at = ColumnAt(found.Arrival);
                 string outcome;
@@ -120,7 +124,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 ProbeHeldOverTheArrival?.Invoke($"AFTER THE SEARCH, {what}: {outcome}");
             }
 
-            foreach (var (voice, _, arrival, sixth) in HeldNotesAtCadences.FindSixths(score.Voices, _req.Mode))
+            if (fitting is null) foreach (var (voice, _, arrival, sixth) in HeldNotesAtCadences.FindSixths(score.Voices, _req.Mode))
             {
                 int slot = lines[voice].Slot, at = ColumnAt(arrival), index = -1;
                 for (int i = 0; i < score.Voices[voice].Count; i++) if (score.Voices[voice][i].Start == arrival) index = i;

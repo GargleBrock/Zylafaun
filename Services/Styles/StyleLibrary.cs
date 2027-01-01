@@ -415,7 +415,12 @@ namespace Zylafaun.Services.Styles
             (property.DeclaringType == typeof(StyleSettingsPreset) && property.Name == nameof(StyleSettingsPreset.StyleLabel))
             || (property.DeclaringType == typeof(Generators.Counterpoint.Cadences.LastBassWays)
                 && property.Name is nameof(Generators.Counterpoint.Cadences.LastBassWays.WayOrder)
-                    or nameof(Generators.Counterpoint.Cadences.LastBassWays.ThirdKept));
+                    or nameof(Generators.Counterpoint.Cadences.LastBassWays.ThirdKept))
+            // A style's cadence formulas and what they are drawn by: not shown yet (ruling C188, his
+            // rows for the formulas' weights are a later part).
+            || (property.DeclaringType == typeof(Generators.Counterpoint.CadenceProfile)
+                && property.Name is nameof(Generators.Counterpoint.CadenceProfile.FormulaLibraries)
+                    or nameof(Generators.Counterpoint.CadenceProfile.FormulaFitting));
 
         /// <summary>
         /// The preset with the tables it leaves unstated written out. A cadence
