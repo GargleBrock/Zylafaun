@@ -215,7 +215,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 firstBar = Math.Min(bar, formula.LastBar) - 2;
                 did = "the formula of the cadence given up";
             }
-            else if (Often(Math.Min(TriesBeforeARest, TriesNow)) && RestUntilTheNextStatement(slot, bar) is { } resting)
+            // C203 second amendment: where the style's stuck voice does not rest early, it rests only when
+            // the place has been tried as often as would have a statement given up.
+            else if (Often(_req.StuckVoiceRestsEarly ? Math.Min(TriesBeforeARest, TriesNow) : TriesNow) && RestUntilTheNextStatement(slot, bar) is { } resting)
             {
                 BeginCounting();
                 rest = resting;

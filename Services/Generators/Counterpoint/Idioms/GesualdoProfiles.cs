@@ -51,6 +51,8 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // He leaves it by leap at 22% of its strikes: no price on it.
             HighestNoteLeftByLeapPrice = 0,
             HighestNoteWithoutAStepDownPrice = 0,
+            // C203 second amendment is Lassus's: the share is his; here there is no price for it to act on.
+            HighestNoteLeftByLeapPricedShare = 1,
             // A phrase of his top voice begins on its high point in 31 of 100. The share is asked for, not found:
             // at 0.33 the program's did so at 20, at 1 at 29 (C204 twenty-ninth amendment).
             PhraseBeginsOnItsHighPointShare = 1,
@@ -177,7 +179,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
             DiminishedTriadsOffTheStrongMinim = false,
             DiminishedOverDescendingLowestPreference = 1500,
             // The first note of his lowest voice: the final in 61 of 100 madrigals, the fifth in 12, the fourth in 3,
-            // another degree in 24. The three prices are at their highest and the program has 21, 23, 8, 48.
+            // another degree in 24. These prices act only where no degree is drawn for it (VoicesFirstNoteWeights).
             OpeningLowestVoiceOtherDegreePrice = 8000,
             OpeningLowestVoiceFifthPriceShare = 0.3,
             OpeningLowestVoiceFourthPriceShare = 1,
@@ -209,6 +211,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // A statement that cannot be sung where it is planned begins on another note, after a rest.
             StatementsMovedToAnotherPitch = true,
             StatementsAfterARestShare = 1,
+            // C203 second amendment is Lassus's: every section of his is a point, and a voice of his that
+            // cannot go on rests until its next statement, as before it.
+            SectionsWithAPointShare = 1,
+            StuckVoiceRestsEarly = true,
             // The intervals between one entry and the next: octave 218, fourth 212, fifth 333, any other
             // 878 (54 in 100; Palestrina 14).
             EntryOctaveWeight = 218, EntryFourthWeight = 212, EntryFifthWeight = 333, EntryOtherIntervalWeight = 878,
@@ -259,6 +265,29 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // The opening in two pairs is Lassus's habit (0.4). Counted (C204 twenty-ninth amendment): 3 of
             // the 107 madrigals open with two voices and then two others.
             PairedOpeningShare = 0.03,
+            // C204 thirty-first amendment (2027-01-01): how many voices begin a madrigal. [CORPUS] The 107
+            // madrigals, each of the five voices left out in turn: one voice alone 50 in 100, two 6, three
+            // 17, four 27. The distances between their entries, in steps of two of
+            // his crotchets, and the place of the voice that begins alone.
+            OneVoiceBeginsThePieceShare = 0.50,
+            TwoVoicesBeginThePieceShare = 0.06,
+            ThreeVoicesBeginThePieceShare = 0.17,
+            AllVoicesBeginThePieceShare = 0.27,
+            OpeningDistances = new(
+                SecondVoice: new[] { 0, 136, 59, 21, 21, 15, 5, 6, 1, 3, 1, 1, 1 },
+                ThirdVoice: new[] { 71, 49, 25, 33, 37, 20, 6, 12, 5, 3, 3, 3, 3 },
+                LaterVoices: new[] { 50, 99, 28, 22, 22, 14, 11, 7, 5, 3, 1, 4, 4 },
+                AfterSeveralTogether: new[] { 0, 96, 20, 120, 24, 16, 8, 28, 48, 8, 16, 52, 56 }),
+            VoiceThatBeginsAloneWeights = new(HighestVoice: 27, InnerVoice: 55, LowestVoice: 18),
+            // C204 thirty-second amendment (2027-01-01): the degree each voice's first note stands on. [CORPUS] The
+            // 107 madrigals; the final is the lowest note of the last chord. His lowest voice: where it begins the
+            // piece 34, 0, 4, 0, 3, 3, 0; where it comes in later 31, 3, 9, 4, 10, 5, 1. Its final and its fifth are
+            // fitted higher, for where the others sing already they often leave no room for them.
+            VoicesFirstNoteWeights = new(
+                HighestVoice: new[] { 24, 4, 18, 1, 52, 5, 3 },
+                InnerVoice: new[] { 98, 11, 66, 9, 99, 20, 18 },
+                LowestVoiceBeginningThePiece: new[] { 100, 0, 4, 0, 5, 3, 0 },
+                LowestVoiceComingInLater: new[] { 120, 3, 9, 4, 16, 5, 1 }),
         };
         public static VoiceRangeProfile VoiceRanges { get; } = LassusProfiles.VoiceRanges with
         {

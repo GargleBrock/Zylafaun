@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Zylafaun.Models;
+using Zylafaun.Models.Spans;
 using Zylafaun.Services.Editing;
 using Zylafaun.Services.Infrastructure.StochasticChant.Core;
 using Zylafaun.Services.Notation;
@@ -347,7 +348,7 @@ namespace Zylafaun.Views
             PreviewKeyDown += OnRollEditKey;    // D562: Delete
             HookPointer();                      // D579: the crosshair; Space is PointerPlaceKeys'
 
-            PlaybackPositionFeed.Instance.PositionChanged += OnPlaybackPosition;
+            _positions.PositionChanged += OnPlaybackPosition;
             HookSpanLane();   // D566: the edit span drawn in the lanes whenever it changes
             HookClickedTreeNodes();   // D515 fifth amendment
         }
@@ -369,7 +370,7 @@ namespace Zylafaun.Views
             if (mods != ModifierKeys.None && mods != ModifierKeys.Shift) return;
             var key = e.Key;
             bool taken = false;
-            RollCall(m => taken = m.RollArrowKey(key, mods == ModifierKeys.Shift), "Handing an arrow key to the piano roll");
+            RollCall(r => taken = r.ArrowKeyFromAnotherSurface(key, mods == ModifierKeys.Shift), "Handing an arrow key to the piano roll");
             if (taken) e.Handled = true;
         }
 
@@ -414,7 +415,7 @@ namespace Zylafaun.Views
             // standing — the main window keeps it and shows it again in the next Notation
             // opened on the same piece. (Before: answered "Stop", ending the Audit.)
             ClearHotSpot();
-            PlaybackPositionFeed.Instance.PositionChanged -= OnPlaybackPosition;
+            _positions.PositionChanged -= OnPlaybackPosition;
             UnhookSpanLane();   // D566
             UnhookClickedTreeNodes();   // D515 fifth amendment
             EndZip(keepRoom: false);   // D564: lets go of the drawn-frame event a slide holds
@@ -493,9 +494,37 @@ namespace Zylafaun.Views
             if (_vm != null) { _vm.PropertyChanged -= OnVmPropertyChanged; }
             _vm = vm;
             if (_vm != null) { _vm.PropertyChanged += OnVmPropertyChanged; }
+            ListenTo(_vm?.PlaybackPositions ?? PlaybackPositionFeed.Instance, _vm?.EditSpan ?? MarkedSpans.EditSpan);
 
             BindContent();
         }
+
+        // The playback positions and the marked span of what is shown: the view model's (the program's
+        // one of each, but for a Notation on a small piece of its own, as the Figure window's is).
+        private PlaybackPositionFeed _positions = PlaybackPositionFeed.Instance;
+        private MarkedSpan _editSpan = MarkedSpans.EditSpan;
+
+        private void ListenTo(PlaybackPositionFeed positions, MarkedSpan editSpan)
+        {
+            if (!ReferenceEquals(_positions, positions))
+            {
+                _positions.PositionChanged -= OnPlaybackPosition;
+                _positions = positions;
+                _positions.PositionChanged += OnPlaybackPosition;
+            }
+            if (!ReferenceEquals(_editSpan, editSpan))
+            {
+                _editSpan.Changed -= OnEditSpanChangedForLane;
+                _editSpan = editSpan;
+                _editSpan.Changed += OnEditSpanChangedForLane;
+            }
+        }
+
+        /// <summary>
+        /// What the score shown is, for its title and the readout, where it is neither a composition nor an asset of the
+        /// user's ("Figure"). Set, no title stands over the score. Null: a composition or an asset, with its title.
+        /// </summary>
+        internal string? ShownAs { get; init; }
 
         // Points the content relay at the roll's current source (asset workspace or
         // composition) and renders it from the whole-score view.
@@ -592,7 +621,7 @@ namespace Zylafaun.Views
                 var comp = vm.Composition;
                 _measuresSnapshot = comp.Measures.ToList();
                 _channelsSnapshot = comp.GetSurfaceChannelsByScoreOrder().Select(c => c.ChannelIndex).ToList();
-                _kindSnapshot = "Composition";
+                _kindSnapshot = ShownAs ?? "Composition";
                 _titleSnapshot = TitleOf(vm);
                 _nameOfSnapshot = idx => comp.GetChannelMetadata(idx)?.Name ?? $"Voice {idx}";
             }
@@ -604,7 +633,7 @@ namespace Zylafaun.Views
                 return;
             }
 
-            var feed = PlaybackPositionFeed.Instance;
+            var feed = _positions;
             if (_pageMode && feed.IsPlaying && feed.Source == _renderedSource)
             {
                 // Edited while playing this content: repaginate, stay under the cursor.
@@ -753,7 +782,7 @@ namespace Zylafaun.Views
             settings.Notation.Elements.Set(AlphaTab.NotationElement.BarNumber, false);
             settings.Display.FirstNotationStaffPaddingTop = NotationSpanLanes.GapBelowLane / scale;
 
-            if (!withTitle)
+            if (!withTitle || ShownAs != null)
             {
                 // A page after the first is systems only: no title block.
                 var el = settings.Notation.Elements;
@@ -885,7 +914,7 @@ namespace Zylafaun.Views
         /// </summary>
         private void FollowRollCursor()
         {
-            if (_vm == null || PlaybackPositionFeed.Instance.IsPlaying) return;
+            if (_vm == null || _positions.IsPlaying) return;
             // D419 third amendment: the roll's cursor is following this view's grab; the line
             // already stands where the hand put it, and the score must not scroll under it.
             if (_cursorDragging) return;
@@ -976,8 +1005,8 @@ namespace Zylafaun.Views
             if (_vm == null || _map == null || NotationHost.Bounds == null || _pitchDrag != null) return false;
             _cursorDragging = true;
             _dragStartChronon = _cursorChronon is double c ? (ulong)Math.Max(0, Math.Round(c)) : null;
-            _dragScrubsRoll = !PlaybackPositionFeed.Instance.IsPlaying && MainWindowOf() != null;
-            if (_dragScrubsRoll) RollCall(m => m.BeginRollCursorDrag(), "Starting the piano roll's cursor drag");
+            _dragScrubsRoll = !_positions.IsPlaying && Roll() != null;
+            if (_dragScrubsRoll) RollCall(r => r.BeginCursorDrag(), "Starting the piano roll's cursor drag");
             return true;
         }
 
@@ -997,7 +1026,7 @@ namespace Zylafaun.Views
             _cursorShown = true;
             _scrollCursorIntoView = false;
             PlaceCursor();
-            if (_dragScrubsRoll) RollCall(m => m.DragRollCursorTo(abs), "Moving the piano roll's cursor with the Notation's cursor");
+            if (_dragScrubsRoll) RollCall(r => r.DragCursorTo(abs), "Moving the piano roll's cursor with the Notation's cursor");
         }
 
         /// <summary>The release (or a lost capture): the release of the roll's own drag, the
@@ -1011,7 +1040,7 @@ namespace Zylafaun.Views
             if (_dragScrubsRoll)
             {
                 _dragScrubsRoll = false;
-                RollCall(m => m.EndRollCursorDrag(), "Ending the piano roll's cursor drag");
+                RollCall(r => r.EndCursorDrag(), "Ending the piano roll's cursor drag");
                 if (_vm != null) _cursorChronon = _vm.CursorChronon;
             }
             else if (_cursorChronon is double abs)
@@ -1024,12 +1053,12 @@ namespace Zylafaun.Views
             PlaceCursor();
         }
 
-        // A call on the main window's piano roll, its failure logged rather than thrown.
-        private void RollCall(Action<MainWindow> call, string what)
+        // A call on the piano roll this view writes through (Roll), its failure logged rather than thrown.
+        private void RollCall(Action<PianoRollView> call, string what)
         {
             try
             {
-                if (MainWindowOf() is { } main) call(main);
+                if (Roll() is { } roll) call(roll);
             }
             catch (Exception ex)
             {
@@ -1745,24 +1774,13 @@ namespace Zylafaun.Views
                 : $"The rest in bar {rest.MeasureNumber} could not be changed to a note.");
         }
 
-        // D419 second amendment: the piano roll's cursor to the clicked note's start, through
-        // the main window (in the floating Notation window this view's own window is not it).
+        // D419 second amendment: the piano roll's cursor to the clicked note's start.
         private void SeekRollToNote(ChannelEvent note)
             => SeekRollTo(note.AbsoluteStartTime, "Moving the piano roll's cursor to the note");
 
         // The piano roll's cursor to a chronon, as a manual move (D419 second and third
         // amendments): notes silenced, a running playback goes on from there.
-        private void SeekRollTo(ulong chronon, string what)
-        {
-            try
-            {
-                MainWindowOf()?.SeekRollCursorTo(chronon);
-            }
-            catch (Exception ex)
-            {
-                TraceLogger.LogInspectorEvent("Notation", what + " failed: " + ex.Message);
-            }
-        }
+        private void SeekRollTo(ulong chronon, string what) => RollCall(r => r.SeekToTicks(chronon), what);
 
         // The main window holding the piano roll. In the floating Notation window (D415 first
         // amendment) the view's own window is not it, so the application's main window is asked.
@@ -1989,6 +2007,7 @@ namespace Zylafaun.Views
 
             if (_blackGround) ScheduleRender();
             else ApplyGroundBrush();
+            if (ShownAs != null) return;   // another window's staff: the score's own gray stays as it is saved
             try
             {
                 var store = new Zylafaun.Services.Settings.SharedSettingsStore();

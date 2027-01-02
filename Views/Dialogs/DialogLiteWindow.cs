@@ -949,11 +949,6 @@ public class DialogLiteWindow : Window, Zylafaun.Views.Help.HelpCard.IHelpCardHo
             // report 2026-11-29: a right-click there opened this window's OK / Cancel
             // menu, and its Cancel closed the studio with the palette unsaved).
             if (cur is Zylafaun.Views.Controls.Palettes.PaletteBase) return true;
-            // The staff a figure is written on (ruling C204 twenty-sixth amendment, the
-            // user's report 2026-12-30: "Clicking on it in a staff position doesn't do
-            // anything"): the window took the press for a drag, and a right-click for its
-            // own menu. A staff that only shows a figure is not clicked.
-            if (cur is Zylafaun.Views.Controls.FigureStaffControl { Entry: not null }) return true;
             // Popup content is in a separate visual tree - check for PopupRoot
             if (cur.GetType().Name == "PopupRoot") return true;
 

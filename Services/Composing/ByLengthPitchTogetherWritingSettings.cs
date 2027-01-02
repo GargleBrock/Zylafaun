@@ -6,6 +6,7 @@ using Zylafaun.Services.Generators.Counterpoint;
 using Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch;
 using FullStopLengths = Zylafaun.Services.Generators.Counterpoint.Figures.FullStopLengths;
 using QuickFigures = Zylafaun.Services.Generators.Counterpoint.Figures.QuickFigures;
+using SectionPace = Zylafaun.Services.Generators.Counterpoint.Figures.SectionPace;
 using SectionPaces = Zylafaun.Services.Generators.Counterpoint.Figures.SectionPaces;
 
 namespace Zylafaun.Services.Composing
@@ -104,7 +105,18 @@ namespace Zylafaun.Services.Composing
         /// (<paramref name="aMelodyInTheScore"/>), and where it does not.</summary>
         internal ChantLedPlanBuilder.SectionLengths SectionLengthsAround(bool aMelodyInTheScore) => aMelodyInTheScore
             ? SectionLengths with { MeasuresMoreForEachSoggettoTone = SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody }
-            : SectionLengths;
+            : SectionLengths with { QuickFactor = QuickSectionLengthFactor, QuickShare = QuickSectionsShare };
+
+        /// <summary>The part of a piece's time "Section pace weights" asks for in crotchets and with quavers.</summary>
+        private double QuickSectionsShare
+        {
+            get
+            {
+                double Of(int pace) => SectionPaceWeights.TryGetValue(SectionPaces.Names[pace], out double weight) ? Math.Max(0, weight) : 0;
+                double quick = Of((int)SectionPace.InCrotchets) + Of((int)SectionPace.WithQuavers), all = quick + Of((int)SectionPace.Slow);
+                return all > 0 ? quick / all : 0;
+            }
+        }
 
         internal ChantLedPlanBuilder.SoggettoLengths SoggettoLengthsUnder(Generators.Counterpoint.Imitation.ImitationPlannerOptions imitation) =>
             new(imitation.SoggettoToneCount, imitation.SoggettoTonesSetByTheProgram ? SoggettoToneWeightsWhereTheProgramSets : null);
@@ -580,6 +592,13 @@ namespace Zylafaun.Services.Composing
         /// <summary>Ruling C204 fifteenth amendment. The last measures of the piece, all of them slow.</summary>
         public int SlowMeasuresAtTheEnd { get; init; }
 
+        /// <summary>Ruling C204 thirty-seventh amendment (2027-01-01), his "the cadences [come fast and furious]. The
+        /// phrases seem too short". A section in crotchets or with quavers is sung at half the note values: planned at
+        /// the lengths of every section, it sounds half as long, its cadence with it. This many times those lengths are
+        /// planned for such sections. 1 as shipped in every style: no section is told from another. 2: they sound as long as the
+        /// slow ones. Read only where "Section pace weights" asks for such sections, and not around a given melody.</summary>
+        public double QuickSectionLengthFactor { get; init; } = 1;
+
         /// <summary>Ruling C204 second amendment. In a quick section, where a voice goes from
         /// a minim or a longer note to its next note, the share of the places at which the
         /// first note's last quaver is sung as a note of its own (a minim becomes a dotted
@@ -993,20 +1012,27 @@ namespace Zylafaun.Services.Composing
         /// other style written by this technique reads Palestrina's figures AS SHIPPED: what he
         /// changes in Palestrina is Palestrina's alone (ruling C223).</para>
         /// </summary>
-        public static ByLengthPitchTogetherWritingSettings For(PolyphonyMode mode, ModeAmbitus ambitus, string? style = null)
+        /// <remarks>Ruling C224 (2027-01-01, one style for every number of voices):
+        /// <paramref name="voices"/> is the number of voices of the passage. Where the style holds
+        /// figures for that number, they stand in the places of the figures read for every
+        /// number; 0 reads those alone.</remarks>
+        public static ByLengthPitchTogetherWritingSettings For(PolyphonyMode mode, ModeAmbitus ambitus, string? style = null, int voices = 0)
         {
             string name = ModeName(mode, ambitus);
             if (!ByMode.ContainsKey(name)) name = "Dorian";
             string? owner = style is null ? Styles.StyleLibrary.Palestrina : Styles.StyleLibrary.Current.SettingsOwnerOf(style);
             return owner is not null && HasATableOf(owner)
-                ? Styles.StyleLibrary.Current.Effective(name, ShippedFor(name, owner), owner)
+                ? Styles.StyleLibrary.Current.Effective(name, ShippedFor(name, owner, voices), owner, HasFiguresFor(owner, voices) ? voices : 0)
                 : ShippedFor(name);
         }
 
-        /// <summary>True for a style with a table of its own: Palestrina, the styles for his
-        /// pieces of five and of six voices, Lassus and Gesualdo. Every other style written by
-        /// this technique reads Palestrina's as shipped.</summary>
+        /// <summary>True for a style with a table of its own: Palestrina, Lassus and Gesualdo.
+        /// Every other style written by this technique reads Palestrina's as shipped.</summary>
         internal static bool HasATableOf(string style) => ByStyle.ContainsKey(style);
+
+        /// <summary>True where that style holds figures of this technique for that number of
+        /// voices (ruling C224): Palestrina's for five and for six.</summary>
+        internal static bool HasFiguresFor(string style, int voices) => ByStyleAndVoices.ContainsKey((style, voices));
 
         /// <summary>The same for one of the chant idiom's four modes.</summary>
         public static ByLengthPitchTogetherWritingSettings For(ChantMode mode, ModeAmbitus ambitus)
@@ -1014,9 +1040,12 @@ namespace Zylafaun.Services.Composing
 
         /// <summary>The settings of one of the <see cref="FittedModes"/> as the program
         /// ships them, whatever he changed in the style library: the library's defaults.
-        /// Those of <paramref name="style"/> where it has a table of its own, otherwise Palestrina's.</summary>
-        public static ByLengthPitchTogetherWritingSettings ShippedFor(string modeName, string? style = null)
-            => style is not null and not Styles.StyleLibrary.Palestrina && ByStyle.TryGetValue(style, out var table) ? table[modeName]
+        /// Those of <paramref name="style"/> where it has a table of its own, otherwise Palestrina's;
+        /// with the style's figures for <paramref name="voices"/> voices where it holds some (ruling C224).</summary>
+        public static ByLengthPitchTogetherWritingSettings ShippedFor(string modeName, string? style = null, int voices = 0)
+            => style is not null && ByStyleAndVoices.TryGetValue((style, voices), out var figures)
+                ? PalestrinaValueReads.Of(figures[modeName], "writing technique's settings")
+            : style is not null and not Styles.StyleLibrary.Palestrina && ByStyle.TryGetValue(style, out var table) ? table[modeName]
                 : PalestrinaValueReads.Of(ByMode[modeName], "writing technique's settings");
 
         /// <summary>The mode's name as the mode symbols spell it (D477 first amendment): the
@@ -1208,29 +1237,34 @@ namespace Zylafaun.Services.Composing
             = new Dictionary<string, IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings>>(StringComparer.Ordinal)
             {
                 [Styles.StyleLibrary.Palestrina] = ByMode,
-                [Styles.StyleLibrary.PalestrinaFiveVoices] = ByMode.ToDictionary(m => m.Key, m => FittedToFiveVoices(m.Value), StringComparer.Ordinal),
-                [Styles.StyleLibrary.PalestrinaSixVoices] = ByMode.ToDictionary(m => m.Key, m => FittedToSixVoices(m.Value), StringComparer.Ordinal),
                 [Styles.StyleLibrary.Lassus] = LassusByMode,
                 [Styles.StyleLibrary.Gesualdo] = GesualdoByMode,
             };
 
-        /// <summary>One mode's values for a piece of five voices in Palestrina's style (ruling
-        /// C209 first amendment, 2026-12-27): his values of the mode for four voices, with the
-        /// values fitted to his 477 movements for five in their places. None is fitted yet: that
-        /// is the ruling's stage 4.</summary>
+        /// <summary>Ruling C224 (2027-01-01, one style for every number of voices): the tables of
+        /// a style as they are read for a number of voices for which it holds figures of its own.
+        /// A value that holds one figure stands in them as it stands in the style's own table.</summary>
+        private static readonly IReadOnlyDictionary<(string Style, int Voices), IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings>> ByStyleAndVoices
+            = new Dictionary<(string, int), IReadOnlyDictionary<string, ByLengthPitchTogetherWritingSettings>>
+            {
+                [(Styles.StyleLibrary.Palestrina, 5)] = ByMode.ToDictionary(m => m.Key, m => FittedToFiveVoices(m.Value), StringComparer.Ordinal),
+                [(Styles.StyleLibrary.Palestrina, 6)] = ByMode.ToDictionary(m => m.Key, m => FittedToSixVoices(m.Value), StringComparer.Ordinal),
+            };
+
+        /// <summary>One mode's values for a passage of five voices in Palestrina's style: his
+        /// values of the mode, with the figures fitted to his 477 movements for five voices in
+        /// their places. None is fitted yet.</summary>
         private static ByLengthPitchTogetherWritingSettings FittedToFiveVoices(ByLengthPitchTogetherWritingSettings palestrinas)
-            => BeforeTheFittingForFourVoices(palestrinas) with { FittedStyle = Styles.StyleLibrary.PalestrinaFiveVoices };
+            => BeforeTheFittingForFourVoices(palestrinas);
 
-        /// <summary>The same for six voices, his 215 movements for six. None is fitted yet: that
-        /// is the ruling's stage 6.</summary>
+        /// <summary>The same for six voices, his 215 movements for six. None is fitted yet.</summary>
         private static ByLengthPitchTogetherWritingSettings FittedToSixVoices(ByLengthPitchTogetherWritingSettings palestrinas)
-            => BeforeTheFittingForFourVoices(palestrinas) with { FittedStyle = Styles.StyleLibrary.PalestrinaSixVoices };
+            => BeforeTheFittingForFourVoices(palestrinas);
 
-        /// <summary>Ruling C223 (no style changes another), at the merge of ruling C222
-        /// (2026-12-31): the values that C208's first amendment, C180's tenth, C221 and C222
-        /// made or fitted again for Palestrina's four voices, as the styles for five and for six
-        /// voices shipped them before. They keep these until they are fitted themselves
-        /// (C209's stages 4 and 6).</summary>
+        /// <summary>The values that C208's first amendment, C180's tenth, C221 and C222 (2026-12-31)
+        /// made or fitted again for Palestrina's four voices, as they stood for five and for six
+        /// voices before: their figures for five and for six voices until those are fitted
+        /// themselves.</summary>
         private static ByLengthPitchTogetherWritingSettings BeforeTheFittingForFourVoices(ByLengthPitchTogetherWritingSettings palestrinas)
             => palestrinas with
             {

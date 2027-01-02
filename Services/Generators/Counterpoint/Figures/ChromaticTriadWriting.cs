@@ -147,7 +147,7 @@ public static class ChromaticTriadWriting
     private static readonly int[] MajorSteps = { 0, 2, 4, 5, 7, 9, 11 };
 
     /// <summary>The tonic of the major scale whose seven tones the mode holds, or -1.</summary>
-    private static int CollectionTonic(IReadOnlyCollection<int> mode)
+    internal static int CollectionTonic(IReadOnlyCollection<int> mode)
     {
         for (int t = 0; t < 12; t++) if (MajorSteps.All(s => mode.Contains((t + s) % 12))) return t;
         return -1;

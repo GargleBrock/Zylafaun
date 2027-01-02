@@ -334,6 +334,20 @@ public sealed class LullyOuterVoiceWriter
                         sum += _tables.ChordUnderANote[(_meter.Strength(line.Chords[c].On) <= 1 ? 0 : 4) + Math.Min(3, line.Chords[c - 1].Chord.SharedWith(line.Chords[c].Chord))];
             return sum;
         }
+        // the beats the dessus would make with the basse, which strikes wherever a chord begins (ruling D608 ninth amendment)
+        double Together(LullyRhythmNote[] notes)
+        {
+            if (!_dance.Together.Counts) return 0;
+            double cost = 0;
+            for (long beat = from; beat < from + _meter.Measure; beat += LullyBeatRhythms.Beat)
+            {
+                int dessus = 0, chords = 0;
+                foreach (var note in notes) if (!note.Rest && !note.FromBefore) dessus |= LullyBeatRhythms.At(from + note.On, beat);
+                for (int c = line.ChordAt(from); c < line.Chords.Count && line.Chords[c].On < beat + LullyBeatRhythms.Beat; c++) chords |= LullyBeatRhythms.At(line.Chords[c].On, beat);
+                cost += _dance.Together.Cost(0, dessus) >= LullyBeatRhythms.Nowhere ? LullyBeatRhythms.Nowhere : _dance.Together.Cost(dessus, chords);
+            }
+            return cost;
+        }
         var table = _dance.DessusRhythms[place];
         double all = table.Values.Sum();
         var names = new List<string>(); var scores = new List<double>();
@@ -343,7 +357,7 @@ public sealed class LullyOuterVoiceWriter
             if (notes[0].FromBefore != held) continue;
             if (notes[^1].IntoNext && place is LullyPlace.Close or LullyPlace.StrainClose && notes[^1].IntoNext) continue;
             if (place == LullyPlace.StrainClose && notes[^1].On > _meter.Upbeat) continue;
-            double score = Math.Log(count / all) + Arriving(notes);
+            double score = Math.Log(count / all) + Arriving(notes) - Together(notes);
             for (int b = 0; b < Back.Length; b++)
             {
                 int there = measure - Back[b];
@@ -359,7 +373,7 @@ public sealed class LullyOuterVoiceWriter
                 var notes = LullyRhythm.Parse(name);
                 if (notes[0].Rest || (notes[^1].IntoNext && place is LullyPlace.Close or LullyPlace.StrainClose && notes[^1].IntoNext)) continue;
                 if (place == LullyPlace.StrainClose && notes[^1].On > _meter.Upbeat) continue;
-                names.Add(held ? "~" + name : name.TrimStart('~')); scores.Add(Math.Log(count / all) + Arriving(LullyRhythm.Parse(names[^1])));
+                names.Add(held ? "~" + name : name.TrimStart('~')); scores.Add(Math.Log(count / all) + Arriving(LullyRhythm.Parse(names[^1])) - Together(LullyRhythm.Parse(names[^1])));
             }
         }
         if (names.Count == 0) return null;

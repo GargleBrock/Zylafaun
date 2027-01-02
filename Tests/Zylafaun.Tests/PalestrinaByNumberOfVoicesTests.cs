@@ -12,64 +12,76 @@ using Zylafaun.Services.Styles;
 namespace Zylafaun.Tests;
 
 /// <summary>
-/// Ruling C209 first amendment (2026-12-27, his "2b"): three Palestrina styles, one for each
-/// number of voices. A piece in the style Palestrina reads the one for its number of voices. A
-/// change made in one of the three is in force in that one alone (ruling C223, 2026-12-31).
+/// Ruling C224 (2027-01-01, his words: "I don't think a style for every number of voices is
+/// necessarily the right way to go. ... Would it be simpler to parameterize the Palestrina style in
+/// such a way that it adapts to the number of voices it's writing?"): ONE Palestrina style. A value
+/// holds one figure, read for every number of voices, or beside it a figure for five voices and for
+/// six. It takes the place of ruling C209 first amendment (three Palestrina styles).
 /// </summary>
 public class PalestrinaByNumberOfVoicesTests
 {
-    private const string Five = StyleLibrary.PalestrinaFiveVoices, Six = StyleLibrary.PalestrinaSixVoices;
+    private const string Palestrina = StyleLibrary.Palestrina;
     private const string Peak = "MelodicProfile/PeakRetouchPrice", Triad = "ByLengthPitchTogether/AllModes/IncompleteTriadPrice";
+    private const string Fifth = "CadenceProfile/FullCadenceShareOnTheFifth", Strict = "ByLengthPitchTogether/AllModes/StrictCadenceTest";
 
-    private static CounterpointStyleAgentDefinition Agent(int above, int below, string style = StyleLibrary.Palestrina) =>
+    private static CounterpointStyleAgentDefinition Agent(int above, int below, string style = Palestrina) =>
         CounterpointStyleAgentDefinition.CreateNew("Number of voices agent",
             new List<TextureUnitEntry> { new("cf-free-above-below", 1.0, FreeVoicesAbove: above, FreeVoicesBelow: below) })
         with { StyleLabel = style, StyleYear = 1575, UsesStylePresets = true };
 
     [Fact]
-    public void TheTwoStyles_StandUnderPalestrina_AndNoListOffersThemToBePicked()
+    public void ThereIsOnePalestrinaStyle_AndItHoldsFiguresForFiveAndForSixVoices()
     {
         var library = new StyleLibrary();
-        var names = library.Index.Select(e => e.Name).ToList();
-        int palestrina = names.IndexOf(StyleLibrary.Palestrina);
-        Assert.Equal(new[] { Five, Six }, names.Skip(palestrina + 1).Take(2));
-        foreach (var (name, voices) in new[] { (Five, 5), (Six, 6) })
-        {
-            var entry = library.Entry(name)!;
-            Assert.Equal((voices, StyleLibrary.Palestrina, true), (entry.ReadForVoices, entry.InThePlaceOf, entry.HasSettings));
-            // The lists styles are picked from hold the styles held by a collection, and the wheel's labels.
-            Assert.Null(entry.HeldBy);
-            Assert.DoesNotContain(name, StyleSettingsPresets.PresetLabels);
-            Assert.Equal(name, StyleSettingsPresets.ShippedFor(name)!.StyleLabel);
-        }
+        Assert.DoesNotContain(library.Index, e => e.Name.Contains("voices", StringComparison.OrdinalIgnoreCase));
+        Assert.Null(library.Entry("Palestrina, five voices"));
+        Assert.Null(StyleSettingsPresets.ShippedFor("Palestrina, five voices"));
+        Assert.Equal(new[] { 5, 6 }, library.VoicesWithFiguresOf(Palestrina));
+        Assert.Equal(new[] { 5, 6 }, library.VoicesWithFiguresOf("Roman school"));
+        Assert.Empty(library.VoicesWithFiguresOf(StyleLibrary.Lassus));
+        Assert.Empty(library.VoicesWithFiguresOf(StyleLibrary.Gesualdo));
+        Assert.Empty(library.VoicesWithFiguresOf(null));
+
+        // A figure for a number of voices is a value of the style, under the path of its value.
+        Assert.Equal("ForVoices/5/" + Fifth, StyleLibrary.VoicesPath(5, Fifth));
+        Assert.True(StyleLibrary.IsVoicesPath(StyleLibrary.VoicesPath(6, Triad), out int voices, out string path));
+        Assert.Equal((6, Triad), (voices, path));
+        Assert.False(StyleLibrary.IsVoicesPath(Fifth, out voices, out path));
+        Assert.Equal((0, Fifth), (voices, path));
     }
 
     [Theory]
-    [InlineData(StyleLibrary.Palestrina, 5, Five)]
-    [InlineData(StyleLibrary.Palestrina, 6, Six)]
-    [InlineData("Roman school", 5, Five)]
-    [InlineData("Roman school", 4, "Roman school")]
-    [InlineData(StyleLibrary.Palestrina, 2, StyleLibrary.Palestrina)]
-    [InlineData(StyleLibrary.Palestrina, 4, StyleLibrary.Palestrina)]
-    [InlineData(StyleLibrary.Palestrina, 7, StyleLibrary.Palestrina)]
-    [InlineData(StyleLibrary.Lassus, 5, StyleLibrary.Lassus)]
-    [InlineData("Josquin", 5, "Josquin")]
-    [InlineData(null, 5, null)]
-    public void TheNumberOfVoices_DecidesWhichStyleIsRead(string? style, int voices, string? read)
-        => Assert.Equal(read, new StyleLibrary().NameForVoices(style, voices));
+    [InlineData(Palestrina, 5, 5, Palestrina)]
+    [InlineData(Palestrina, 6, 6, Palestrina)]
+    [InlineData("Roman school", 5, 5, Palestrina)]
+    [InlineData("Roman school", 4, null, "Roman school")]
+    [InlineData(Palestrina, 2, null, Palestrina)]
+    [InlineData(Palestrina, 4, null, Palestrina)]
+    [InlineData(Palestrina, 7, null, Palestrina)]
+    [InlineData(StyleLibrary.Lassus, 5, null, StyleLibrary.Lassus)]
+    [InlineData("Josquin", 5, null, "Josquin")]
+    public void TheNumberOfVoices_DecidesWhichFiguresAreRead(string style, int voices, int? figuresFor, string named)
+    {
+        var read = StyleSettingsPresets.ShippedFor(style, null, voices)!;
+        Assert.Equal((figuresFor, named), (read.FiguresForVoices, read.StyleLabel));
+        if (figuresFor is null) Assert.Same(StyleSettingsPresets.ShippedFor(style), read);
+    }
 
     [Fact]
-    public void AValueNotFittedToTheNumberOfVoices_IsPalestrinasOwn_NotACopy()
+    public void AStyleThatIsNotThere_HasNoValuesForAnyNumberOfVoices() =>
+        Assert.Null(StyleSettingsPresets.ShippedFor(null, null, 5));
+
+    [Fact]
+    public void AValueThatHoldsOneFigure_IsOneValue_NotACopy()
     {
-        var palestrinas = StyleSettingsPresets.ShippedFor(StyleLibrary.Palestrina)!;
-        foreach (string name in new[] { Five, Six })
+        var palestrinas = StyleSettingsPresets.ShippedFor(Palestrina)!;
+        foreach (int voices in new[] { 5, 6 })
         {
-            var his = StyleSettingsPresets.ShippedFor(name)!;
+            var his = StyleSettingsPresets.ShippedFor(Palestrina, null, voices)!;
             Assert.Same(palestrinas.RuleWeightSettings, his.RuleWeightSettings);
             Assert.Same(palestrinas.MelodicProfile, his.MelodicProfile);
-            // Ruling C223 at the merge of ruling C222 (2026-12-31): the five values of the cadences
-            // that C222 fitted again for four voices keep their former figures here; every other
-            // value of the cadences is Palestrina's.
+            // The five values of the cadences that C222 fitted again for four voices keep their
+            // former figures for five and for six; every other value of the cadences is the one figure.
             Assert.Equal(palestrinas.CadenceProfile! with
             {
                 SuspensionCadencesOnOtherDegrees = false,
@@ -82,65 +94,109 @@ public class PalestrinaByNumberOfVoicesTests
             Assert.Same(palestrinas.VoiceRangeProfile!.RangesByMode, his.VoiceRangeProfile!.RangesByMode);
         }
 
-        // The values the five-voice style holds of its own are the ranges by place; it does not
-        // hold the ranges they replace, nor how many voices the style has.
+        // In the library the style's values are its one figures, then the figures for five voices,
+        // then those for six. No figure for a number of voices repeats the one figure of its value.
         var library = new StyleLibrary();
-        var four = library.ValuesOf(StyleLibrary.Palestrina).ToDictionary(v => v.Path, v => v.Shipped);
-        var five = library.ValuesOf(Five).ToDictionary(v => v.Path, v => v.Shipped);
-        Assert.All(five.Keys.Except(four.Keys), p => Assert.StartsWith("VoiceRangeProfile/RangesByPlace/", p));
-        Assert.Equal(4 * 3 * 9, five.Keys.Except(four.Keys).Count());
-        Assert.Equal(5 * 3 * 9, library.ValuesOf(Six).Select(v => v.Path).Except(four.Keys).Count());
-        Assert.All(four.Keys.Except(five.Keys), p => Assert.True(
-            p is "FreeVoicesAbove" or "FreeVoicesBelow" || p.StartsWith("VoiceRangeProfile/", StringComparison.Ordinal), p));
-        Assert.Contains("VoiceRangeProfile/Spans/Tenor/1", five.Keys);
-        Assert.Contains("VoiceRangeProfile/RangesByPlace/SecondVoiceFromTheTop/Span/9", five.Keys);
+        var values = library.ValuesOf(Palestrina);
+        var one = values.Where(v => !StyleLibrary.IsVoicesPath(v.Path, out _, out _)).ToDictionary(v => v.Path, v => v.Shipped);
+        foreach (int voices in new[] { 5, 6 })
+        {
+            var figures = values.Select(v => (v, Is: StyleLibrary.IsVoicesPath(v.Path, out int of, out string path), of, path))
+                .Where(x => x.Is && x.of == voices).ToDictionary(x => x.path, x => x.v.Shipped);
+            Assert.All(figures, f => Assert.False(one.TryGetValue(f.Key, out object? same) && Equals(same, f.Value), f.Key));
+            // The ranges by place, which no other number of voices reads.
+            var ranges = figures.Keys.Where(p => p.StartsWith("VoiceRangeProfile/RangesByPlace/", StringComparison.Ordinal)).ToList();
+            Assert.Equal((voices - 1) * 3 * 9, ranges.Count);
+            Assert.All(figures.Keys.Except(one.Keys), p => Assert.StartsWith("VoiceRangeProfile/RangesByPlace/", p));
+            Assert.Contains("VoiceRangeProfile/RangesByPlace/SecondVoiceFromTheTop/Span/9", figures.Keys);
+            // The cadences' five, and the writing technique's.
+            Assert.Equal(1.0, figures[Fifth]);
+            Assert.Equal(0.9, one[Fifth]);
+            Assert.Equal(5, figures.Keys.Count(p => p.StartsWith("CadenceProfile/", StringComparison.Ordinal)));
+            Assert.Equal(true, figures[Strict]);
+            Assert.Equal(false, one[Strict]);
+            // A value with one figure has no figure for a number of voices.
+            Assert.DoesNotContain(Peak, figures.Keys);
+            Assert.DoesNotContain(Triad, figures.Keys);
+        }
     }
 
     [Fact]
-    public void AChangeMadeInOneOfTheThree_IsInForceInThatOneAlone()
+    public void AChangeOfAOneFigureValue_IsReadForEveryNumberOfVoices_AndAChangeOfAFigureForFive_ForFiveAlone()
     {
         var library = new StyleLibrary();
-        double PeakOf(string label) => library.Effective(StyleSettingsPresets.ShippedFor(label)!).MelodicProfile!.PeakRetouchPrice;
-        double TriadOf(string style) => library.Effective("Dorian", ByLengthPitchTogetherWritingSettings.ShippedFor("Dorian", style), style).IncompleteTriadPrice;
-        double peak = PeakOf(StyleLibrary.Palestrina), triad = TriadOf(StyleLibrary.Palestrina);
+        StyleSettingsPreset Read(int voices) => library.Effective(StyleSettingsPresets.ShippedFor(Palestrina, null, voices)!);
+        ByLengthPitchTogetherWritingSettings Technique(int voices) => library.Effective("Dorian",
+            ByLengthPitchTogetherWritingSettings.ShippedFor("Dorian", Palestrina, voices), Palestrina, voices is 5 or 6 ? voices : 0);
+        double PeakOf(int voices) => Read(voices).MelodicProfile!.PeakRetouchPrice;
+        double FifthOf(int voices) => Read(voices).CadenceProfile!.FullCadenceShareOnTheFifth;
+        double TriadOf(int voices) => Technique(voices).IncompleteTriadPrice;
+        bool StrictOf(int voices) => Technique(voices).StrictCadenceTest;
+        int[] numbers = { 3, 4, 5, 6, 7 };
+        double peak = PeakOf(4), triad = TriadOf(4);
+        Assert.Equal(new[] { 0.9, 0.9, 1.0, 1.0, 0.9 }, numbers.Select(FifthOf));
+        Assert.Equal(new[] { false, false, true, true, false }, numbers.Select(StrictOf));
 
-        Assert.Null(library.Change(StyleLibrary.Palestrina, Peak, peak + 15));
-        Assert.Null(library.Change(StyleLibrary.Palestrina, Triad, triad + 100));
-        Assert.Equal((peak + 15, triad + 100), (PeakOf(StyleLibrary.Palestrina), TriadOf(StyleLibrary.Palestrina)));
-        foreach (string style in new[] { Five, Six })
-            Assert.Equal((peak, triad), (PeakOf(style), TriadOf(style)));
-        Assert.Equal((2, 0, 0), (library.ChangedCount(StyleLibrary.Palestrina), library.ChangedCount(Five), library.ChangedCount(Six)));
+        // One figure: one change, read for every number of voices.
+        Assert.Null(library.Change(Palestrina, Peak, peak + 15));
+        Assert.Null(library.Change(Palestrina, Triad, triad + 100));
+        Assert.All(numbers, n => Assert.Equal((peak + 15, triad + 100), (PeakOf(n), TriadOf(n))));
+        Assert.Equal(2, library.ChangedCount(Palestrina));
 
-        Assert.Null(library.Change(Five, Triad, triad + 400));
-        Assert.Equal((triad + 100, triad + 400, triad), (TriadOf(StyleLibrary.Palestrina), TriadOf(Five), TriadOf(Six)));
+        // A figure for five voices: read for five alone.
+        Assert.Null(library.Change(Palestrina, StyleLibrary.VoicesPath(5, Fifth), 0.5));
+        Assert.Null(library.Change(Palestrina, StyleLibrary.VoicesPath(5, Strict), false));
+        Assert.Equal(new[] { 0.9, 0.9, 0.5, 1.0, 0.9 }, numbers.Select(FifthOf));
+        Assert.Equal(new[] { false, false, false, true, false }, numbers.Select(StrictOf));
 
-        // Restore Defaults of one leaves the others as they stand.
-        Assert.Equal(1, library.RestoreDefaults(Five));
-        Assert.Equal((triad + 100, triad), (TriadOf(StyleLibrary.Palestrina), TriadOf(Five)));
+        // The one figure of a value that holds a figure for five and for six: not read by those.
+        Assert.Null(library.Change(Palestrina, Fifth, 0.7));
+        Assert.Null(library.Change(Palestrina, Strict, true));
+        Assert.Equal(new[] { 0.7, 0.7, 0.5, 1.0, 0.7 }, numbers.Select(FifthOf));
+        Assert.Equal(new[] { true, true, false, true, true }, numbers.Select(StrictOf));
+        Assert.Equal(6, library.ChangedCount(Palestrina));
+
+        // No other style reads any of it (ruling C223), Lassus's pieces of five voices neither.
+        var lassus = StyleSettingsPresets.ShippedFor(StyleLibrary.Lassus, null, 5)!;
+        Assert.Same(lassus, library.Effective(lassus));
+
+        // A figure for a number of voices is restored like any other value.
+        Assert.Equal(1, library.RestoreDefaults(Palestrina, new[] { StyleLibrary.VoicesPath(5, Fifth) }));
+        Assert.Equal(new[] { 0.7, 0.7, 1.0, 1.0, 0.7 }, numbers.Select(FifthOf));
+        Assert.Equal(5, library.RestoreDefaults(Palestrina));
+        Assert.All(numbers, n => Assert.Equal((peak, triad), (PeakOf(n), TriadOf(n))));
+        Assert.All(new[] { 5, 6 }, n => Assert.Same(StyleSettingsPresets.ShippedFor(Palestrina, null, n), Read(n)));
+
+        // A figure for a number of voices the style holds none for, or of a value that has none, is refused.
+        Assert.NotNull(library.Change(Palestrina, StyleLibrary.VoicesPath(7, Fifth), 0.5));
+        Assert.NotNull(library.Change(Palestrina, StyleLibrary.VoicesPath(5, Peak), 1.0));
+        Assert.NotNull(library.Change(StyleLibrary.Lassus, StyleLibrary.VoicesPath(5, Fifth), 0.5));
     }
 
     [Fact]
-    public void AnAgentInPalestrinasStyle_ReadsTheStyleForItsNumberOfVoices_AndKeepsTheNamePalestrina()
+    public void AnAgentInPalestrinasStyle_ReadsTheFiguresForItsNumberOfVoices_AndItsStyleIsPalestrina()
     {
-        Assert.Equal((4, StyleLibrary.Palestrina), (Agent(2, 1).NumberOfVoices, Agent(2, 1).ResolvedStylePreset!.StyleLabel));
-        Assert.Equal((5, Five), (Agent(3, 1).NumberOfVoices, Agent(3, 1).ResolvedStylePreset!.StyleLabel));
-        Assert.Equal((5, Five), (Agent(2, 2).NumberOfVoices, Agent(2, 2).ResolvedStylePreset!.StyleLabel));
-        // Until stage 6 an agent composes five voices at most (FreeVoiceLimits), whatever it asks for.
-        Assert.Equal((5, Five), (Agent(4, 1).NumberOfVoices, Agent(4, 1).ResolvedStylePreset!.StyleLabel));
-        Assert.Equal(Six, (Agent(4, 1) with { VoicesGivenByTheSystem = 6 }).ResolvedStylePreset!.StyleLabel);
-        Assert.Equal((5, Five), (Agent(3, 1, "Roman school").NumberOfVoices, Agent(3, 1, "Roman school").ResolvedStylePreset!.StyleLabel));
-        Assert.Equal(StyleLibrary.Lassus, Agent(3, 1, StyleLibrary.Lassus).ResolvedStylePreset!.StyleLabel);
+        static (int Voices, int? FiguresFor, string? Style) Of(CounterpointStyleAgentDefinition agent) =>
+            (agent.NumberOfVoices, agent.ResolvedStylePreset?.FiguresForVoices, agent.ResolvedStylePreset?.StyleLabel);
+        Assert.Equal((4, null, Palestrina), Of(Agent(2, 1)));
+        Assert.Equal((5, 5, Palestrina), Of(Agent(3, 1)));
+        Assert.Equal((5, 5, Palestrina), Of(Agent(2, 2)));
+        // An agent composes five voices at most (FreeVoiceLimits), whatever it asks for.
+        Assert.Equal((5, 5, Palestrina), Of(Agent(4, 1)));
+        Assert.Equal((6, 6, Palestrina), Of(Agent(4, 1) with { VoicesGivenByTheSystem = 6 }));
+        Assert.Equal((5, 5, Palestrina), Of(Agent(3, 1, "Roman school")));
+        Assert.Equal((5, null, StyleLibrary.Lassus), Of(Agent(3, 1, StyleLibrary.Lassus)));
 
-        // The style the agent is judged by, where it may be applied, is Palestrina.
-        Assert.Equal(StyleLibrary.Palestrina, AgentStyleRule.StyleOf(Agent(3, 1)));
-        Assert.Equal(Five, StoredStyleValues.StyleReadBy(Agent(3, 1)));
+        // One style, whatever the number of voices: where it may be applied, and whose values a piece keeps.
+        Assert.Equal(Palestrina, AgentStyleRule.StyleOf(Agent(3, 1)));
+        Assert.Equal(Palestrina, StoredStyleValues.StyleReadBy(Agent(3, 1)));
         // An agent that sets no number of voices has the style's own four.
         var unset = Agent(0, 0) with { TextureSection = new List<TextureUnitEntry> { new("cf-free-above-below", 1.0) } };
-        Assert.Equal((4, StyleLibrary.Palestrina), (unset.NumberOfVoices, unset.ResolvedStylePreset!.StyleLabel));
-        // An agent saved with no style reads the technique's values of Palestrina, by the number of voices.
+        Assert.Equal((4, null, Palestrina), Of(unset));
+        // An agent saved with no style reads the technique's values of Palestrina.
         var none = Agent(3, 1) with { StyleLabel = null, UsesStylePresets = null };
         Assert.Null(none.ResolvedStylePreset);
-        Assert.Equal((Five, Five), (StoredStyleValues.TechniqueStyleOf(none), StoredStyleValues.StyleReadBy(none)));
+        Assert.Equal((Palestrina, Palestrina), (StoredStyleValues.TechniqueStyleOf(none), StoredStyleValues.StyleReadBy(none)));
     }
 
     // ── The piece ────────────────────────────────────────────────────
@@ -154,7 +210,7 @@ public class PalestrinaByNumberOfVoicesTests
         var record = score.Idioms[0];
         record.Name = "Modal";
         record.Idiom = IdiomDefaults.DefaultCMajorLike();
-        record.StyleName = StyleLibrary.Palestrina;
+        record.StyleName = Palestrina;
         var attribute = new ZyAttribute { Name = "Mode", AttributeType = AttributeType.Idiomatic };
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Mode, ValueType = "Symbol", Value = "Dorian" });
         attribute.Atoms.Add(new Atom { Symbol = ZySymbol.Tonic, ValueType = "int64", Value = "50" });
@@ -178,10 +234,12 @@ public class PalestrinaByNumberOfVoicesTests
             .Select(n => $"{m.StartTime + n.StartTime}:{n.MidiNoteNum}:{n.MetricChronons}")))));
 
     [Fact]
-    public void AValueSetForFiveVoices_ChangesAPieceOfFive_AndNotAPieceOfFour_AndThePieceKeepsIt()
+    public void AFigureChangedForFiveVoices_ChangesAPieceOfFive_AndNotAPieceOfFour_AndThePieceKeepsIt()
     {
         var library = StyleLibrary.Current;
-        const string path = "ByLengthPitchTogether/AllModes/CompleteTriadStrength";
+        // The weight of a crotchet at a bar's start: 11 in the value's one figure, 8 in its figure for five voices.
+        string path = StyleLibrary.VoicesPath(5, "ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/1/Weight");
+        Assert.Contains(library.ValuesOf(Palestrina), v => v.Path == path);
 
         (string Notes, GeneratorRecord Record) Compose(int above)
         {
@@ -198,12 +256,14 @@ public class PalestrinaByNumberOfVoicesTests
 
         var four = Compose(2);
         var five = Compose(3);
-        Assert.Equal((StyleLibrary.Palestrina, StyleLibrary.Palestrina), (four.Record.Style, five.Record.Style));
-        Assert.DoesNotContain(four.Record.StyleValues!.Keys, p => p.StartsWith("VoiceRangeProfile/RangesByPlace/", StringComparison.Ordinal));
-        Assert.Contains("VoiceRangeProfile/RangesByPlace/HighestVoice/Span/1", five.Record.StyleValues!.Keys);
+        Assert.Equal((Palestrina, Palestrina), (four.Record.Style, five.Record.Style));
+        // A piece keeps every value of its style, the figures for each number of voices among them.
+        Assert.Equal(four.Record.StyleValues!.Keys.OrderBy(k => k, StringComparer.Ordinal), five.Record.StyleValues!.Keys.OrderBy(k => k, StringComparer.Ordinal));
+        Assert.Contains(StyleLibrary.VoicesPath(5, "VoiceRangeProfile/RangesByPlace/HighestVoice/Span/1"), five.Record.StyleValues!.Keys);
+        Assert.Contains(path, five.Record.StyleValues!.Keys);
         try
         {
-            Assert.Null(library.Change(Five, path, 3000));
+            Assert.Null(library.Change(Palestrina, path, 300));
             var changed = Compose(3);
             Assert.NotEqual(five.Notes, changed.Notes);
             Assert.Equal(new[] { path }, changed.Record.StyleValuesChanged.Select(v => v.Path));
@@ -211,7 +271,7 @@ public class PalestrinaByNumberOfVoicesTests
         }
         finally
         {
-            library.RestoreDefaults(Five);
+            library.RestoreDefaults(Palestrina);
         }
     }
 }

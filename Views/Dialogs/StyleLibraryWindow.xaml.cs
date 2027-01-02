@@ -155,8 +155,7 @@ namespace Zylafaun.Views.Dialogs
 
         private ListBoxItem EntryItem(StyleLibraryEntry entry)
         {
-            // A style read for a number of voices stands under the style it is of (C209).
-            double indent = entry.ReadForVoices is not null ? 46 : entry.HeldBy is null ? 14 : 30;
+            double indent = entry.HeldBy is null ? 14 : 30;
             // The entry that holds other styles, and a style with no values yet, are
             // shown and cannot be chosen (D546: Byrd shows but cannot be picked).
             if (entry.HoldsStyles)
@@ -247,7 +246,7 @@ namespace Zylafaun.Views.Dialogs
                 ParametersPanel.Children.Clear();
                 _rows.Clear();
                 var entry = _library.Entry(_style);
-                var values = _library.ValuesOf(_style);
+                var values = InRowOrder(_library.ValuesOf(_style));
                 WriteHeading(entry, values);
                 if (entry is null || values.Count == 0) return;
 
@@ -257,8 +256,8 @@ namespace Zylafaun.Views.Dialogs
                     foreach (string section in sections)
                     {
                         var held = InSections(StyleLibrary.TechniquePrefix,
-                            values.Where(v => v.Path.StartsWith(StyleLibrary.TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal)).ToList(),
-                            v => SettingOf(v.Path).Split(StyleValueTree.Separator)[0]).FirstOrDefault(s => s.Section == section).Values;
+                            values.Where(v => ValuePath(v).StartsWith(StyleLibrary.TechniquePrefix + StyleValueTree.Separator, StringComparison.Ordinal)).ToList(),
+                            v => SettingOf(ValuePath(v)).Split(StyleValueTree.Separator)[0]).FirstOrDefault(s => s.Section == section).Values;
                         if (held is null) continue;
                         AddGroup(SectionKey(StyleLibrary.TechniquePrefix, section), held);
                         withTheirOwnBars.UnionWith(held);
@@ -266,17 +265,18 @@ namespace Zylafaun.Views.Dialogs
                 }
                 AddSectionBars(StyleValueSections.AtTheTopIn(_style));
                 bool first = withTheirOwnBars.Count > 0;
-                foreach (var value in values.Where(v => !v.Path.Contains(StyleValueTree.Separator)))
+                foreach (var value in values.Where(v => !ValuePath(v).Contains(StyleValueTree.Separator)))
                 {
-                    var row = ValueRow(value, Words(value.Path), Words(value.Path), indent: 0);
+                    string name = Words(ValuePath(value)) + ForVoicesWords(value);
+                    var row = ValueRow(value, name, name, indent: 0);
                     row.Tag = OwnValuesCategory;
                     if (first) row.Margin = new Thickness(0, 12, 0, 2);
                     first = false;
                     ParametersPanel.Children.Add(row);
                 }
                 AddSectionBars(StyleValueSections.BelowTheOwnValues);
-                foreach (var group in values.Where(v => v.Path.Contains(StyleValueTree.Separator) && !withTheirOwnBars.Contains(v))
-                             .GroupBy(v => v.Path.Substring(0, v.Path.IndexOf(StyleValueTree.Separator))))
+                foreach (var group in values.Where(v => ValuePath(v).Contains(StyleValueTree.Separator) && !withTheirOwnBars.Contains(v))
+                             .GroupBy(v => ValuePath(v).Substring(0, ValuePath(v).IndexOf(StyleValueTree.Separator))))
                     AddGroup(group.Key, group.ToList());
             }
             finally
@@ -288,6 +288,82 @@ namespace Zylafaun.Views.Dialogs
             if (keepPlace)
                 Dispatcher.BeginInvoke(new Action(() => ParametersScroll.ScrollToVerticalOffset(place)), DispatcherPriority.Loaded);
             UpdateCategoryLane();
+        }
+
+        // ── A value's figure for a number of voices (ruling C224, 2027-01-01) ────
+        //
+        // One style for every number of voices: a value's figure for five or for six voices is a
+        // row of its own, directly under the row of the value, named as the value with the number
+        // of voices after it. It stands in the category and the section of its value.
+
+        /// <summary>The path of the value a row belongs to: of a figure for a number of voices,
+        /// the path of its value.</summary>
+        private static string ValuePath(StyleLibraryValue value) => ValuePath(value.Path);
+
+        private static string ValuePath(string path)
+        {
+            StyleLibrary.IsVoicesPath(path, out _, out string valuePath);
+            return valuePath;
+        }
+
+        /// <summary>The number of voices a row's figure is for; 0 for a value's one figure.</summary>
+        private static int VoicesOf(StyleLibraryValue value)
+        {
+            StyleLibrary.IsVoicesPath(value.Path, out int voices, out _);
+            return voices;
+        }
+
+        /// <summary>A number of voices in words: "five voices".</summary>
+        internal static string VoicesInWords(int voices) => voices switch
+        {
+            2 => "two", 3 => "three", 4 => "four", 5 => "five", 6 => "six", 7 => "seven", 8 => "eight",
+            _ => voices.ToString(CultureInfo.InvariantCulture),
+        } + " voices";
+
+        /// <summary>What follows a value's name in the row of its figure for a number of voices;
+        /// nothing in the row of its one figure.</summary>
+        private static string ForVoicesWords(StyleLibraryValue value)
+        {
+            int voices = VoicesOf(value);
+            return voices > 0 ? " · " + VoicesInWords(voices) : "";
+        }
+
+        /// <summary>The values in the order of their rows: each figure for a number of voices
+        /// directly after its value's one figure; where the value has none (a table read for that
+        /// number of voices only), after the last value of the same name, or of the same
+        /// category.</summary>
+        private static List<StyleLibraryValue> InRowOrder(IReadOnlyList<StyleLibraryValue> values)
+        {
+            var one = values.Where(v => VoicesOf(v) == 0).ToList();
+            if (one.Count == values.Count) return one;
+
+            static string Category(string path) => path.Split(StyleValueTree.Separator)[0];
+            static string Name(string path)
+            {
+                string[] parts = path.Split(StyleValueTree.Separator);
+                return parts[0] == StyleLibrary.TechniquePrefix && parts.Length > 2 ? parts[0] + StyleValueTree.Separator + parts[2]
+                    : parts.Length > 1 ? parts[0] + StyleValueTree.Separator + parts[1] : parts[0];
+            }
+            var at = new Dictionary<string, int>(StringComparer.Ordinal);
+            var lastOfName = new Dictionary<string, int>(StringComparer.Ordinal);
+            var lastOfCategory = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int i = 0; i < one.Count; i++)
+            {
+                at[one[i].Path] = i;
+                lastOfName[Name(one[i].Path)] = i;
+                lastOfCategory[Category(one[i].Path)] = i;
+            }
+            int After(StyleLibraryValue value)
+            {
+                string path = ValuePath(value);
+                return at.TryGetValue(path, out int same) ? same
+                    : lastOfName.TryGetValue(Name(path), out int named) ? named
+                    : lastOfCategory.TryGetValue(Category(path), out int held) ? held
+                    : int.MaxValue;
+            }
+            return values.Select((v, i) => (Value: v, Index: i))
+                .OrderBy(x => After(x.Value)).ThenBy(x => VoicesOf(x.Value)).ThenBy(x => x.Index)
+                .Select(x => x.Value).ToList();
         }
 
         private void WriteHeading(StyleLibraryEntry? entry, IReadOnlyList<StyleLibraryValue> values)
@@ -308,9 +384,8 @@ namespace Zylafaun.Views.Dialogs
                     entry.SameSettingsAs is { } owner
                         ? $"{entry.Name} reads {owner}'s values: a change made here is a change of {owner}'s."
                     : entry.Name == StyleLibrary.Palestrina
-                        ? "Read for four voices and fewer. Roman school reads these values too. A change made here changes no other style."
-                    : entry.ReadForVoices is { } voices
-                        ? $"Read for pieces of {(voices == 5 ? "five" : "six")} voices in the style {entry.InThePlaceOf}. A change made here changes no other style, and no other style changes these values."
+                        ? "Read for every number of voices. " + FiguresForVoicesNote(_library.VoicesWithFiguresOf(entry.Name))
+                          + "Roman school reads these values too. A change made here changes no other style."
                     : entry.HeldBy is not null
                         ? $"Some values here are fitted to {entry.Name}'s music, provisionally. A change made here changes no other style, and no other style changes these values."
                         : "";
@@ -327,6 +402,12 @@ namespace Zylafaun.Views.Dialogs
                 file += $" {_library.UnreadCount} value(s) in that file name a style or a value this copy does not have; they are left in the file.";
             FileNoteText.Text = file;
         }
+
+        /// <summary>The sentence of a style's note that says how its figures for a number of
+        /// voices are shown; nothing for a style that has none.</summary>
+        internal static string FiguresForVoicesNote(IReadOnlyList<int> voices) => voices.Count == 0 ? ""
+            : "A value with a row marked " + string.Join(" or ", voices.Select(v => "\"" + VoicesInWords(v) + "\""))
+              + " under it is read with that figure in a passage of that many voices. ";
 
         /// <summary>One group of values under a bar that opens and closes it. The rows
         /// are made when the bar is first opened.</summary>
@@ -514,7 +595,7 @@ namespace Zylafaun.Views.Dialogs
                 string? heading = null;
                 foreach (var value in rows)
                 {
-                    string[] parts = value.Path.Substring(name.Length + 1).Split(StyleValueTree.Separator);
+                    string[] parts = ValuePath(value).Substring(name.Length + 1).Split(StyleValueTree.Separator);
                     AddRowUnderItsHeading(into, value, parts, GroupName(name), ref heading);
                 }
             }
@@ -525,7 +606,7 @@ namespace Zylafaun.Views.Dialogs
                 return;
             }
             foreach (var (section, sectionValues) in InSections(name, values,
-                         v => v.Path.Substring(name.Length + 1).Split(StyleValueTree.Separator)[0]))
+                         v => ValuePath(v).Substring(name.Length + 1).Split(StyleValueTree.Separator)[0]))
                 Rows(AddSection(body, name, section, sectionValues), sectionValues);
         }
 
@@ -657,8 +738,8 @@ namespace Zylafaun.Views.Dialogs
         internal Button? RestoreButtonOf(string key) => Within(ParametersPanel).FirstOrDefault(b => (string?)b.Tag == RestoreTag + key);
 
         internal void RestoreUnder(string category, string section) => RestoreValues(
-            InSections(category, _library.ValuesOf(_style).Where(v => v.Path.StartsWith(category + StyleValueTree.Separator, StringComparison.Ordinal)).ToList(),
-                v => category == StyleLibrary.TechniquePrefix ? SettingOf(v.Path).Split(StyleValueTree.Separator)[0] : v.Path.Split(StyleValueTree.Separator)[1])
+            InSections(category, _library.ValuesOf(_style).Where(v => ValuePath(v).StartsWith(category + StyleValueTree.Separator, StringComparison.Ordinal)).ToList(),
+                v => category == StyleLibrary.TechniquePrefix ? SettingOf(ValuePath(v)).Split(StyleValueTree.Separator)[0] : ValuePath(v).Split(StyleValueTree.Separator)[1])
                 .Single(s => s.Section == section).Values);
 
         private static IEnumerable<Button> Within(Panel panel) =>
@@ -696,11 +777,13 @@ namespace Zylafaun.Views.Dialogs
         private void AddRowUnderItsHeading(StackPanel body, StyleLibraryValue value, string[] parts, string groupName, ref string? heading)
         {
             string[] words = PartsAsWords(parts);
-            string whole = groupName + " · " + string.Join(" · ", words);
+            // The figure for a number of voices is named as its value, with the number of voices after it.
+            string voices = ForVoicesWords(value);
+            string whole = groupName + " · " + string.Join(" · ", words) + voices;
             if (parts.Length == 1)
             {
                 heading = null;
-                body.Children.Add(ValueRow(value, words[0], whole, indent: 0));
+                body.Children.Add(ValueRow(value, words[0] + voices, whole, indent: 0));
                 return;
             }
             if (parts[0] != heading)
@@ -708,7 +791,7 @@ namespace Zylafaun.Views.Dialogs
                 heading = parts[0];
                 body.Children.Add(SmallHeading(words[0]));
             }
-            body.Children.Add(ValueRow(value, string.Join(" · ", words.Skip(1)), whole, indent: 14));
+            body.Children.Add(ValueRow(value, string.Join(" · ", words.Skip(1)) + voices, whole, indent: 14));
         }
 
         private static readonly string[] VoicePlaces = { "Top voice", "Inner voices", "Bottom voice" };
@@ -765,6 +848,18 @@ namespace Zylafaun.Views.Dialogs
             {
                 Array.Empty<string>(),
                 Enumerable.Range(1, 24).Select(k => k == 1 ? "A rest of 1 minim" : k == 24 ? "A rest of 24 minims or more" : $"A rest of {k} minims").ToArray(),
+            },
+            // Ruling C204 thirty-first amendment: the first weight is for no time at all.
+            ["OpeningDistances"] = new[]
+            {
+                Array.Empty<string>(),
+                Enumerable.Range(0, 13).Select(k => k == 0 ? "Together with the voice before it" : k == 12 ? "24 crotchets after it or more"
+                    : $"{2 * k} crotchets after it").ToArray(),
+            },
+            ["VoicesFirstNoteWeights"] = new[]
+            {
+                Array.Empty<string>(),
+                new[] { "On the final", "On the second degree", "On the third degree", "On the fourth degree", "On the fifth degree", "On the sixth degree", "On the seventh degree" },
             },
             ["PeakPositionShares"] = new[] { Tenths("of the phrase") },
             ["HighestPhraseFirstShares"] = new[] { Tenths("of the phrases") },
@@ -823,7 +918,7 @@ namespace Zylafaun.Views.Dialogs
         private void FillTechnique(StackPanel body, List<StyleLibraryValue> values)
         {
             foreach (var (section, sectionValues) in InSections(StyleLibrary.TechniquePrefix, values,
-                         v => SettingOf(v.Path).Split(StyleValueTree.Separator)[0]))
+                         v => SettingOf(ValuePath(v)).Split(StyleValueTree.Separator)[0]))
                 FillTechniqueRows(AddSection(body, StyleLibrary.TechniquePrefix, section, sectionValues), sectionValues);
         }
 
@@ -831,22 +926,24 @@ namespace Zylafaun.Views.Dialogs
         {
             string groupName = GroupName(StyleLibrary.TechniquePrefix);
             string? heading = null;
-            foreach (var setting in values.GroupBy(v => SettingOf(v.Path)))
+            // A setting's figures for a number of voices are a setting's rows of their own, after it.
+            foreach (var setting in values.GroupBy(v => (Setting: SettingOf(ValuePath(v)), Voices: VoicesOf(v))))
             {
-                string[] parts = setting.Key.Split(StyleValueTree.Separator);
+                string[] parts = setting.Key.Setting.Split(StyleValueTree.Separator);
                 var all = setting.ToList();
-                if (all.Count == 1 && ModeOf(all[0].Path) == StyleLibrary.AllModes)
+                if (all.Count == 1 && ModeOf(ValuePath(all[0])) == StyleLibrary.AllModes)
                 {
                     AddRowUnderItsHeading(body, all[0], parts, groupName, ref heading);
                     continue;
                 }
 
                 string[] words = PartsAsWords(parts);
+                string voices = ForVoicesWords(all[0]);
                 string label;
                 if (parts.Length == 1)
                 {
                     heading = null;
-                    label = words[0];
+                    label = words[0] + voices;
                 }
                 else
                 {
@@ -855,9 +952,9 @@ namespace Zylafaun.Views.Dialogs
                         heading = parts[0];
                         body.Children.Add(SmallHeading(words[0]));
                     }
-                    label = string.Join(" · ", words.Skip(1));
+                    label = string.Join(" · ", words.Skip(1)) + voices;
                 }
-                string whole = groupName + " · " + string.Join(" · ", words);
+                string whole = groupName + " · " + string.Join(" · ", words) + voices;
                 var settingName = new TextBlock
                 {
                     Text = label + "  (one value for each mode)",
@@ -870,7 +967,7 @@ namespace Zylafaun.Views.Dialogs
                 var cells = new UniformGrid { Columns = 4, Margin = new Thickness(parts.Length == 1 ? 0 : 14, 0, 0, 4) };
                 foreach (string mode in ByLengthPitchTogetherWritingSettings.FittedModes)
                 {
-                    var value = all.FirstOrDefault(v => ModeOf(v.Path) == mode);
+                    var value = all.FirstOrDefault(v => ModeOf(ValuePath(v)) == mode);
                     if (value is null) continue;
                     var cell = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2) };
                     cell.Children.Add(new TextBlock
@@ -931,7 +1028,7 @@ namespace Zylafaun.Views.Dialogs
                 var row = FigureRow();
                 Put(row, new FigureStaffControl
                 {
-                    Space = 4.2, ShowsClef = false, Width = PictureWidth - 10, Height = 58, HorizontalAlignment = HorizontalAlignment.Left, Notes = FigureEntry.NotesOf(figure),
+                    Space = 4.2, Width = PictureWidth - 10, Height = 58, HorizontalAlignment = HorizontalAlignment.Left, Figure = figure,
                 }, 0);
                 Put(row, new TextBlock { Text = figure.Name, Foreground = LightText, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) }, 1);
                 void Weight(string path, string words, int column)
@@ -1162,6 +1259,8 @@ namespace Zylafaun.Views.Dialogs
         /// <summary>A value's name carries a card that says what the value means.</summary>
         private static void GiveMeaningCard(FrameworkElement name, string path, string wholeName)
         {
+            // A figure for a number of voices means what its value means.
+            path = ValuePath(path);
             HelpCard.SetTitle(name, wholeName);
             HelpCard.SetParts(name, () => MeaningOf(path));
             HelpCard.SetSuppressionKey(name, "StyleLibrary.Meaning." + StyleValueMeanings.KeyOf(path));

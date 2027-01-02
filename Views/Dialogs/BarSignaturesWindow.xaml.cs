@@ -53,6 +53,9 @@ namespace Zylafaun.Views.Dialogs
         /// <summary>How many lanes the window shows before its scroll bar appears (D398 fifth amendment).</summary>
         public const int LanesBeforeScrolling = 16;
 
+        /// <summary>The span marked on what this window shows: the program's edit span, unless the piano roll it was opened from has its own.</summary>
+        internal Models.Spans.MarkedSpan? EditSpan { get; init; }
+
         public BarSignaturesWindow()
         {
             InitializeComponent();
@@ -274,7 +277,7 @@ namespace Zylafaun.Views.Dialogs
             var meter = edit.Meter
                 ?? composition.Meters.Values.FirstOrDefault(m => m.Signature.Equals(signature))
                 ?? new ZyMeter(signature);
-            var asked = MeterChangeChoiceDialog.Ask(this, composition, first, last, meter);
+            var asked = MeterChangeChoiceDialog.Ask(this, composition, first, last, meter, editSpan: EditSpan);
             if (asked.Cancelled || asked.Request == null) return (true, null);
 
             var done = Services.Editing.MeterRewrite.Apply(composition, asked.Request, afterUndoRedo);

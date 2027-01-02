@@ -17,17 +17,16 @@ namespace Zylafaun.Services.Composing
     public static class StoredStyleValues
     {
         /// <summary>The style whose values an agent reads: its own style, or Palestrina's where it
-        /// was saved with none (the writing technique's values are his); of a style that has values
-        /// for the number of voices the agent composes, those (ruling C209 first amendment).</summary>
+        /// was saved with none (the writing technique's values are his). One style, whatever the
+        /// number of voices the agent composes (ruling C224): the style holds the figures for
+        /// each number.</summary>
         public static string StyleReadBy(CounterpointStyleAgentDefinition agent) =>
-            StyleLibrary.Current.NameForVoices(AgentStyleRule.StyleOf(agent) ?? StyleLibrary.Palestrina, agent.NumberOfVoices)!;
+            AgentStyleRule.StyleOf(agent) ?? StyleLibrary.Palestrina;
 
         /// <summary>The style whose values of the writing technique By length pitch together an
-        /// agent reads: that of its preset, or Palestrina's, by the number of voices, where it has
-        /// none.</summary>
+        /// agent reads: that of its preset, or Palestrina's where it has none.</summary>
         internal static string TechniqueStyleOf(CounterpointStyleAgentDefinition agent) =>
-            agent.ResolvedStylePreset?.StyleLabel
-            ?? StyleLibrary.Current.NameForVoices(StyleLibrary.Palestrina, agent.NumberOfVoices)!;
+            agent.ResolvedStylePreset?.StyleLabel ?? StyleLibrary.Palestrina;
 
         /// <summary>
         /// The agent a piece's generator record holds, as it is applied again: the agent itself,

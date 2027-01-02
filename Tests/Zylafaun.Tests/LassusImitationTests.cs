@@ -51,7 +51,9 @@ public class LassusImitationTests
 
     private static List<VoiceEvent> Bars() => Line.Select((pitch, i) => new VoiceEvent(i * W, W, pitch)).ToList();
 
-    private static readonly ImitationProfile His = LassusProfiles.Imitation;
+    /// <summary>Lassus's figures with every section a point of imitation, so that each test below has a
+    /// point to look at in every section; the share he ships (C203 second amendment) has its own test.</summary>
+    private static readonly ImitationProfile His = LassusProfiles.Imitation with { SectionsWithAPointShare = 1 };
 
     /// <summary>At each section's end a cadence of the highest and the lowest voice; the two between are free.</summary>
     private static List<CadencePlanEntry> Cadences() => Enumerable.Range(0, Line.Length / SectionBars).Select(p =>
@@ -135,6 +137,42 @@ public class LassusImitationTests
             Assert.Equal(AsText(plan), AsText(Plan(unread, seed)));
             Assert.DoesNotContain(plan.SelectMany(p => p.Entries), e => e.EntryAtBarMiddle);
         }
+    }
+
+    [Fact]
+    public void OnlyAShareOfTheSectionsIsAPoint_AndTheOthersKeepTheirRestsAndEntries()
+    {
+        // C203 second amendment: as shipped, 0.56 of the sections after the first; Palestrina and Gesualdo, every one.
+        Assert.Equal((true, 0.56, false), (LassusProfiles.Imitation.StatementsMovedToAnotherPitch,
+            LassusProfiles.Imitation.SectionsWithAPointShare, LassusProfiles.Imitation.StuckVoiceRestsEarly));
+        Assert.Equal((1.0, true), (PalestrinaCorpusProfiles.Imitation.SectionsWithAPointShare, PalestrinaCorpusProfiles.Imitation.StuckVoiceRestsEarly));
+        Assert.Equal((1.0, true), (GesualdoProfiles.Imitation.SectionsWithAPointShare, GesualdoProfiles.Imitation.StuckVoiceRestsEarly));
+
+        int later = 0, withAPoint = 0;
+        foreach (long seed in Seeds)
+        {
+            var every = Plan(His, seed);
+            var shipped = Plan(LassusProfiles.Imitation, seed);
+            // The same sections, the same voices entering at the same places after the same rests.
+            Assert.Equal(every.Select(p => (p.Phrase, p.FirstGivenIndex)), shipped.Select(p => (p.Phrase, p.FirstGivenIndex)));
+            foreach (var (all, his) in every.Zip(shipped))
+            {
+                Assert.Equal(all.Entries.Select(e => (e.Slot, e.EntryGivenIndex, e.RestMinims, e.EntryAtBarMiddle)),
+                    his.Entries.Select(e => (e.Slot, e.EntryGivenIndex, e.RestMinims, e.EntryAtBarMiddle)));
+                bool stated = his.Entries.Any(e => e.Pins.Count > 0);
+                if (his.FirstGivenIndex == 0) { Assert.Equal(AsText(new[] { all }), AsText(new[] { his })); continue; }
+                later++;
+                if (stated) { withAPoint++; Assert.Equal(AsText(new[] { all }), AsText(new[] { his })); }
+                else
+                    // No statement, no other pitch for one; a voice that enters at the middle of its bar still rests its first half.
+                    Assert.All(his.Entries, e => Assert.True(e.Pins.Count == 0 && e.BreathTones.Count == 0 && e.OtherPitches is null
+                        && (e.EntryAtBarMiddle
+                            ? e.Shapes.Count == 1 && e.Shapes[0].GivenIndex == e.EntryGivenIndex && e.Shapes[0].Shape == GivenNoteRhythm.RestThenNote
+                            : e.Shapes.Count == 0)));
+            }
+        }
+        _output.WriteLine($"{withAPoint} of {later} later sections are points of imitation");
+        Assert.InRange(withAPoint / (double)later, 0.46, 0.66);
     }
 
     [Fact]

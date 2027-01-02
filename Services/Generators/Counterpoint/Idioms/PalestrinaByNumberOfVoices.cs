@@ -4,41 +4,40 @@ using System.Collections.Generic;
 namespace Zylafaun.Services.Generators.Counterpoint
 {
     /// <summary>
-    /// Palestrina's styles for a piece of five and of six voices (ruling C209 first amendment,
-    /// 2026-12-27, his "2b": three Palestrina styles, one for each number of voices). The style
-    /// Palestrina is the one for four voices and fewer; its values are fitted to his 499
-    /// four-voice movements. The two here are fitted to his 477 movements for five voices and
-    /// his 215 for six.
-    /// <para>Each is the style Palestrina with the values named here in the place of
-    /// Palestrina's. Every other value is NOT a copy but Palestrina's own, the same object, so a
-    /// value fitted again for four voices would reach these two by itself: since ruling C223
-    /// (2026-12-31, no style changes another) the session that fits a value for four voices
-    /// writes its former figure here, and the lists of shipped values fail until it has. Which of the three a
-    /// piece reads follows from its number of voices
-    /// (<see cref="Styles.StyleLibrary.NameForVoices"/>); an agent is saved under the name
-    /// Palestrina.</para>
-    /// <para>The values of the writing technique By length pitch together are in its own file,
+    /// The figures of Palestrina's style for a passage of five and of six voices (ruling C224,
+    /// 2027-01-01: ONE Palestrina style whose values adapt to the number of voices; it takes the
+    /// place of ruling C209 first amendment, three Palestrina styles). A value of the style holds
+    /// one figure, read for every number of voices, or beside it a figure for five voices, for six,
+    /// or for both. The figure a value has alone is fitted to his 499 four-voice movements; the
+    /// figures here are fitted to his 477 movements for five voices and his 215 for six.
+    /// <para>The style's values for a number of voices are the style's own with the figures named
+    /// here in their places. Every other value is NOT a copy but the style's own, the same object:
+    /// a value that holds one figure is one value. A figure fitted again for four voices where the
+    /// value is to keep what it had for five and six is written here as their figure.</para>
+    /// <para>The figures of the writing technique By length pitch together are in its own file,
     /// <c>ByLengthPitchTogetherWritingSettings.FittedToFiveVoices</c> and
     /// <c>FittedToSixVoices</c>.</para>
     /// </summary>
     public static class PalestrinaByNumberOfVoices
     {
-        /// <summary>The preset of the style for that number of voices (five or six), made from
-        /// Palestrina's. The number of free voices is left unstated: a style for five voices is
-        /// read because the piece has five.</summary>
-        internal static StyleSettingsPreset Preset(StyleSettingsPreset palestrinas, string name, int voices) => palestrinas with
+        /// <summary>The numbers of voices that have figures of their own.</summary>
+        public static IReadOnlyList<int> Voices { get; } = new[] { 5, 6 };
+
+        /// <summary>Palestrina's values as they are read for that number of voices (five or six).
+        /// The number of free voices is left unstated: these figures are read because the passage
+        /// has that many voices.</summary>
+        internal static StyleSettingsPreset Preset(StyleSettingsPreset palestrinas, int voices) => palestrinas with
         {
-            StyleLabel = name,
+            FiguresForVoices = voices,
             FreeVoicesAbove = null,
             FreeVoicesBelow = null,
             VoiceRangeProfile = VoiceRangesFor(voices),
             CadenceProfile = CadenceBeforeTheFittingForFourVoices(palestrinas.CadenceProfile),
         };
 
-        /// <summary>Ruling C223 (no style changes another), at the merge of ruling C222
-        /// (2026-12-31): C222 fitted five values of the cadences again for Palestrina's four
-        /// voices. The styles for five and for six voices keep the figures they shipped until
-        /// they are fitted themselves.</summary>
+        /// <summary>Ruling C222 (2026-12-31) fitted five values of the cadences again for
+        /// Palestrina's four voices. For five and for six voices they keep the figures they had
+        /// before, until they are fitted themselves.</summary>
         private static CadenceProfile? CadenceBeforeTheFittingForFourVoices(CadenceProfile? palestrinas) => palestrinas is null ? null : palestrinas with
         {
             SuspensionCadencesOnOtherDegrees = false,

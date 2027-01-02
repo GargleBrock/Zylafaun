@@ -82,12 +82,13 @@ namespace Zylafaun.Views
 
         // A choice made in the list: applied at once and kept in the shared settings
         // (load-modify-save, as the Gray slider does).
-        private void OnAdvanceChosen()
+        internal void OnAdvanceChosen()
         {
             if (_seedingAdvance) return;
             var chosen = AdvanceList.SelectedItem as string == ZipEntry ? NotationAdvance.Zip : NotationAdvance.PageTurn;
             if (chosen == _advance) return;
             SetAdvance(chosen);
+            if (ShownAs != null) return;   // another window's staff: the score's own choice stays as it is saved
             try
             {
                 var store = new SharedSettingsStore();
@@ -119,7 +120,7 @@ namespace Zylafaun.Views
             if (advance == NotationAdvance.Zip)
             {
                 LeavePageForZip();
-                var feed = PlaybackPositionFeed.Instance;
+                var feed = _positions;
                 if (feed.IsPlaying && _renderedSource != null && feed.Source == _renderedSource)
                 {
                     _zipPlaying = true;

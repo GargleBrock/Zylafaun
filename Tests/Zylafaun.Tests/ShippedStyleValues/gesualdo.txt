@@ -3,7 +3,7 @@ IntervalTableId=renaissance
 RuleWeightSettings: passing-tone=10 | neighbor-tone=20 | suspension-7-6=10 | suspension-4-3=10 | suspension-2-3=15 | suspension-9-8=15 | cambiata=60 | anticipation=85 | escape-tone=85 | unlicensed-dissonance=95 | suspension-preparation=90 | resolution-down-by-step=90 | resolution-immediacy=85 | no-parallel-fifths=100 | no-parallel-octaves=100 | prefer-contrary-motion=60 | begin-perfect=80 | end-perfect=95 | stepwise-cadence-approach=85 | mode-membership=90 | stepwise-preference=70 | leap-recovery=80 | avoid-harmonic-tritone=70 | mi-contra-fa=70 | hidden-perfects=60 | close-on-final=85 | cadence-semitone-arrival=50 | cross-relation=25 | weak-beat-struck-dissonance=90 | interval-by-value=100 | successive-leap-limit=80 | single-climax=70 | no-outlined-dissonance=80 | dissonance-density=70 | suspension-chains=40 | consonant-fourth=0 | passing-crotchet-on-weak-minim=0 | ascending-passing-minim=60
 FreeVoicesAbove=2
 FreeVoicesBelow=1
-MelodicProfile: BassFourthLeapCost=0.1 | BassFifthLeapCost=0.12 | BassOctaveLeapCost=0.3 | OctaveDescentCost=0.55 | BassOrnamentCostScale=3 | PeakUniqueShare=0.58 | PeakMedianPosition=0.28 | PeakLeftByStepShare=0.77 | HeldStepDownPreferenceTop=-800 | HeldStepDownPreferenceInner=100 | HeldStepDownPreferenceBottom=100 | CrotchetRunPreference=0 | PeakDepartureStepPreference=0 | PeakRetouchPrice=30 | ThirdSkipPrice=0 | TopVoiceCeilingStrength=100 | TopVoiceCeilingOnceShare=0.23 | HighestNoteEarlyAndLate=False | HighestNoteLeftByLeapPrice=0 | HighestNoteWithoutAStepDownPrice=0 | PhraseBeginsOnItsHighPointShare=1 | BassFloorRetouchPrice=1200 | TopCeilingRetouchPrice=100 | CrotchetPairAtBarStartBetweenMinimsRefused=False
+MelodicProfile: BassFourthLeapCost=0.1 | BassFifthLeapCost=0.12 | BassOctaveLeapCost=0.3 | OctaveDescentCost=0.55 | BassOrnamentCostScale=3 | PeakUniqueShare=0.58 | PeakMedianPosition=0.28 | PeakLeftByStepShare=0.77 | HeldStepDownPreferenceTop=-800 | HeldStepDownPreferenceInner=100 | HeldStepDownPreferenceBottom=100 | CrotchetRunPreference=0 | PeakDepartureStepPreference=0 | PeakRetouchPrice=30 | ThirdSkipPrice=0 | TopVoiceCeilingStrength=100 | TopVoiceCeilingOnceShare=0.23 | HighestNoteEarlyAndLate=False | HighestNoteLeftByLeapPrice=0 | HighestNoteWithoutAStepDownPrice=0 | HighestNoteLeftByLeapPricedShare=1 | PhraseBeginsOnItsHighPointShare=1 | BassFloorRetouchPrice=1200 | TopCeilingRetouchPrice=100 | CrotchetPairAtBarStartBetweenMinimsRefused=False
 MelodicProfile/PeakPositionShares: 1=37.7 | 2=11.5 | 3=7.4 | 4=8.4 | 5=7.7 | 6=8.5 | 7=5.2 | 8=5.8 | 9=2.4 | 10=5.3
 MelodicProfile/HighestPhraseFirstShares: 1=43.7 | 2=7.3 | 3=8.7 | 4=6.4 | 5=3.5 | 6=9 | 7=4.7 | 8=2.2 | 9=2.7 | 10=11.8
 MelodicProfile/HighestPhraseLastShares: 1=7.1 | 2=1.4 | 3=3.1 | 4=3.3 | 5=2.1 | 6=6.5 | 7=7.1 | 8=6.4 | 9=8.4 | 10=54.7
@@ -63,9 +63,18 @@ ImitationProfile/RestBeforeEntryWeights/ThreeVoices: 1=37 | 2=2 | 3=4 | 4=3 | 5=
 ImitationProfile/RestBeforeEntryWeights/FourVoices: 1=2700 | 2=1566 | 3=952 | 4=768 | 5=6140 | 6=3960 | 7=3930 | 8=2720 | 9=1590 | 10=940 | 11=1190 | 12=1260 | 13=710 | 14=980 | 15=340 | 16=510 | 17=300 | 18=330 | 19=270 | 20=430 | 21=0 | 22=180 | 23=0 | 24=280
 ImitationProfile/RestBeforeEntryWeights/FiveVoices: 1=778 | 2=453 | 3=268 | 4=218 | 5=1730 | 6=1130 | 7=1070 | 8=760 | 9=450 | 10=270 | 11=350 | 12=350 | 13=210 | 14=280 | 15=100 | 16=150 | 17=80 | 18=100 | 19=80 | 20=120 | 21=0 | 22=50 | 23=0 | 24=80
 ImitationProfile/RestBeforeEntryWeights/SixVoices: 1=48 | 2=9 | 3=17 | 4=5 | 5=16 | 6=3 | 7=3 | 8=7 | 9=3 | 10=2 | 11=3 | 12=2 | 13=1 | 14=1 | 15=1 | 16=0 | 17=0 | 18=0 | 19=0 | 20=1 | 21=2 | 22=0 | 23=0 | 24=0
-ImitationProfile: SoggettoNotesKeptClear=True | StatementsMovedToAnotherPitch=True | StatementsAtOtherIntervalsShare=0.54 | StatementsRunPastTheCadence=True | RoomForASecondStatement=True | SoggettoCarriedOnShare=0.4 | PointEntersAtBarMiddleShare=0.51 | StatementsAfterARestShare=1
+ImitationProfile: SoggettoNotesKeptClear=True | StatementsMovedToAnotherPitch=True | StatementsAtOtherIntervalsShare=0.54 | StatementsRunPastTheCadence=True | RoomForASecondStatement=True | SoggettoCarriedOnShare=0.4 | PointEntersAtBarMiddleShare=0.51 | StatementsAfterARestShare=1 | SectionsWithAPointShare=1 | StuckVoiceRestsEarly=True
 ImitationProfile/EntryHalfLagWeights: 1=900 | 2=20 | 3=20 | 4=10 | 5=10 | 6=10
-ImitationProfile: EntryDistanceDrawnForEachAnswer=True | SoggettoDesignsTried=40 | EntryOtherIntervalWeight=878 | AnswerFirstNoteChangedShare=0.08
+ImitationProfile: EntryDistanceDrawnForEachAnswer=True | SoggettoDesignsTried=40 | EntryOtherIntervalWeight=878 | AnswerFirstNoteChangedShare=0.08 | OneVoiceBeginsThePieceShare=0.5 | TwoVoicesBeginThePieceShare=0.06 | ThreeVoicesBeginThePieceShare=0.17 | AllVoicesBeginThePieceShare=0.27
+ImitationProfile/OpeningDistances/SecondVoice: 1=0 | 2=136 | 3=59 | 4=21 | 5=21 | 6=15 | 7=5 | 8=6 | 9=1 | 10=3 | 11=1 | 12=1 | 13=1
+ImitationProfile/OpeningDistances/ThirdVoice: 1=71 | 2=49 | 3=25 | 4=33 | 5=37 | 6=20 | 7=6 | 8=12 | 9=5 | 10=3 | 11=3 | 12=3 | 13=3
+ImitationProfile/OpeningDistances/LaterVoices: 1=50 | 2=99 | 3=28 | 4=22 | 5=22 | 6=14 | 7=11 | 8=7 | 9=5 | 10=3 | 11=1 | 12=4 | 13=4
+ImitationProfile/OpeningDistances/AfterSeveralTogether: 1=0 | 2=96 | 3=20 | 4=120 | 5=24 | 6=16 | 7=8 | 8=28 | 9=48 | 10=8 | 11=16 | 12=52 | 13=56
+ImitationProfile/VoiceThatBeginsAloneWeights: HighestVoice=27 | InnerVoice=55 | LowestVoice=18
+ImitationProfile/VoicesFirstNoteWeights/HighestVoice: 1=24 | 2=4 | 3=18 | 4=1 | 5=52 | 6=5 | 7=3
+ImitationProfile/VoicesFirstNoteWeights/InnerVoice: 1=98 | 2=11 | 3=66 | 4=9 | 5=99 | 6=20 | 7=18
+ImitationProfile/VoicesFirstNoteWeights/LowestVoiceBeginningThePiece: 1=100 | 2=0 | 3=4 | 4=0 | 5=5 | 6=3 | 7=0
+ImitationProfile/VoicesFirstNoteWeights/LowestVoiceComingInLater: 1=120 | 2=3 | 3=9 | 4=4 | 5=16 | 6=5 | 7=1
 VoiceRangeProfile: LowestNote=38 | HighestNote=81 | TenorMedianLowestNote=52 | TenorLowestNoteOctaveFrom=48
 VoiceRangeProfile/RangesByMode/Dorian/HighestVoice: LowestNote=17 | HighestNote=32 | LowestNoteAt10th=7 | HighestNoteAt90th=36
 VoiceRangeProfile/RangesByMode/Dorian/InnerVoiceAboveTheTenor: LowestNote=9 | HighestNote=26 | LowestNoteAt10th=0 | HighestNoteAt90th=31
@@ -551,7 +560,7 @@ ByLengthPitchTogether/AllModes/FullStopLengthWeights: A minim=0 | A semibreve=1 
 ByLengthPitchTogether/AllModes/RestAfterFullStopWeights: A minim=1 | A semibreve=0
 ByLengthPitchTogether/AllModes: Tempo=90
 ByLengthPitchTogether/AllModes/SectionPaceWeights: Slow=35 | In crotchets=29 | With quavers=36
-ByLengthPitchTogether/AllModes: PaceChangeShare=0.6 | PieceBeginsSlowShare=0.8 | SlowMeasuresAtTheEnd=4 | OneQuaverShare=1 | TwoQuaversShare=0.3 | FourQuaversShare=0 | RepeatedQuaverShare=0.3 | DissonantQuaverShare=0.15 | SemiquaverShare=0.3 | QuaverRunsPerHundredCrotchets=10 | AnsweredRunShare=0.51 | RunAnswersTogetherShare=0.6
+ByLengthPitchTogether/AllModes: PaceChangeShare=0.6 | PieceBeginsSlowShare=0.8 | SlowMeasuresAtTheEnd=4 | QuickSectionLengthFactor=1 | OneQuaverShare=1 | TwoQuaversShare=0.3 | FourQuaversShare=0 | RepeatedQuaverShare=0.3 | DissonantQuaverShare=0.15 | SemiquaverShare=0.3 | QuaverRunsPerHundredCrotchets=10 | AnsweredRunShare=0.51 | RunAnswersTogetherShare=0.6
 ByLengthPitchTogether/AllModes/RunAnswerCountWeights: 1=172 | 2=73 | 3=59 | 4=28 | 5=27 | 6=33
 ByLengthPitchTogether/AllModes/RunAnswerDelayWeights: 1=11 | 2=33 | 3=4 | 4=9 | 5=3 | 6=4 | 7=2 | 8=3
 ByLengthPitchTogether/AllModes: BackAndForthBesideRunWeight=0.2

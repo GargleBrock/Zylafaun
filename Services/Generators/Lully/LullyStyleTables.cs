@@ -75,6 +75,14 @@ public sealed class LullyDanceTables
     /// <summary>What the bass does while one chord lasts: by the chord's length and the move to the next bass note.</summary>
     public Dictionary<string, Dictionary<string, double>> BassFigures { get; set; } = new();
     public LullyAdjustments Adjustments { get; set; } = new();
+    /// <summary>Which sixteenths of a beat all parts together strike in Lully's own pieces of the kind, and how often (<see cref="LullyBeatRhythms"/>);
+    /// counted for the canarie only, empty for every other kind.</summary>
+    public Dictionary<string, double> BeatRhythms { get; set; } = new();
+    /// <summary>The same for the basse by itself.</summary>
+    public Dictionary<string, double> BassBeatRhythms { get; set; } = new();
+    private LullyBeatRhythms? _together, _ofTheBasse;
+    [JsonIgnore] public LullyBeatRhythms Together => _together ??= new LullyBeatRhythms(BeatRhythms);
+    [JsonIgnore] public LullyBeatRhythms OfTheBasse => _ofTheBasse ??= new LullyBeatRhythms(BassBeatRhythms);
     [JsonIgnore] public LullyMeter Meter => new(Beats, BeatValue, Upbeat);
 }
 

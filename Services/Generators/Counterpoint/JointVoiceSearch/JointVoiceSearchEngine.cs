@@ -1121,6 +1121,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
 
         public JointVoiceSearchResult Solve(JointVoiceSearchRequest request)
         {
+            // Ruling C224 stage 2 (2027-01-01): where the number of voices engaged changes along
+            // the piece (rests the user set hold voices silent), the search reads the technique's
+            // values for the number engaged at the given note it is at (RunPhaseLoop). It begins
+            // and ends with the values for all the piece's voices in force.
+            _voicesWhoseValuesAreRead = EngagedVoices.VoicesOfThePiece;
+            if (EngagedVoices.ValuesForVoices is null) return SolveWithItsValues(request);
+            EngagedVoices.ValuesForVoices(_voicesWhoseValuesAreRead);
+            try { return SolveWithItsValues(request); }
+            finally { EngagedVoices.ValuesForVoices?.Invoke(EngagedVoices.VoicesOfThePiece); }
+        }
+
+        /// <summary>The number of voices whose values the search has in force (C224 stage 2).</summary>
+        private int _voicesWhoseValuesAreRead;
+
+        private JointVoiceSearchResult SolveWithItsValues(JointVoiceSearchRequest request)
+        {
             _req = request ?? throw new ArgumentNullException(nameof(request));
             _notesStandOnThePage = request.FixedVoices.Skip(1).Any(f => f.Sounding && f.JudgePairwise && f.Events.Count > 0);
             if (request.FixedVoices.Count == 0 || request.FixedVoices[0].Events.Count == 0)
@@ -4204,6 +4220,17 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 // Phase solved: every voice past the end — or past the stop
                 // column of a C124 stretch, where the phase ends the same way.
                 if (col >= n || col >= _stopColumn || col >= _windowStop) break;
+
+                // Ruling C224 stage 2: the values for the number of voices engaged at this given note.
+                if (EngagedVoices.ValuesForVoices is { } valuesFor)
+                {
+                    int voicesHere = EngagedVoices.CountAt(_columns[col].GivenIndex);
+                    if (voicesHere != _voicesWhoseValuesAreRead)
+                    {
+                        _voicesWhoseValuesAreRead = voicesHere;
+                        valuesFor(voicesHere);
+                    }
+                }
 
                 Decision decision;
                 int local;
@@ -13268,6 +13295,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     rank += CadenceSemitoneArrival(slot, pitch, col, others, ownPrev, violations: null);
                     rank += CrossRelation(pitch, others, violations: null);
                     rank += OpeningLowestVoicePrice(st, slot, col, pitch);
+                    if (ownPrev is null && BeginsOnAnotherDegree(slot, col, pitch)) rank += OtherFirstNotePrice;
+                    rank += NoPlaceForAFirstNote(st, slot, pitch, candStart, candEnd);
                     rank += RunDiscipline(slot, pitch, col, runCtx, ownPrev, ownPrevPrev, violations: null);
                 }
                 else
@@ -13294,6 +13323,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                     Term(CadenceSemitoneArrival(slot, pitch, col, others, ownPrev, violations: null), "engine: cadence-semitone-arrival");
                     Term(CrossRelation(pitch, others, violations: null), "engine: cross-relation");
                     Term(OpeningLowestVoicePrice(st, slot, col, pitch), "style: the lowest voice begins on another degree");
+                    Term(ownPrev is null && BeginsOnAnotherDegree(slot, col, pitch) ? OtherFirstNotePrice : 0, "style: the voice's first note on another degree than the one drawn");
+                    Term(NoPlaceForAFirstNote(st, slot, pitch, candStart, candEnd), "style: no place for the first note of a voice that comes in");
                     Term(RunDiscipline(slot, pitch, col, runCtx, ownPrev, ownPrevPrev, violations: null), "engine: run-discipline");
                     parts.Add((0, $"#judged-pairs={judged.Count}"));
                     if (PairProbeLabel(slot, col, pitch, others) is string pairLabel)

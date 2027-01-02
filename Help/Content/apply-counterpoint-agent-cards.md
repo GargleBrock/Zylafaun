@@ -19,3 +19,5 @@ The staff this voice is written into, over the span only. Each voice needs a sta
 The staff must stand in the agent's own style over the whole span.
 
 **(notes in the span)** marks a staff that has notes there. Apply asks before writing over them.
+
+Measures of this staff that you filled with rests stay silent: the voice is not written there, and your rests are kept.

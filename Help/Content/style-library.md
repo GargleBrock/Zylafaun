@@ -13,8 +13,7 @@ brings the shipped values back.
 **Where it opens from:** the **Style Library** button in the Counterpoint Agent
 Studio (menu Asset Creation, Counterpoint Agents), in the drawer of the second
 bar, "Idiom/Style", under the style wheel at the right. It opens on the style
-picked in that drawer's Style list; for Palestrina, on the one for the number
-of voices set in the Studio.
+picked in that drawer's Style list.
 
 ## The Styles list (left side)
 
@@ -26,11 +25,9 @@ Every style that has values, under its idiom and kind.
   values are the ones fitted to his
   music. Byrd is grey and cannot be chosen: it has no values yet. Late
   Renaissance polyphony itself has no values.
-- **Palestrina, five voices** and **Palestrina, six voices** stand under
-  Palestrina. A piece of five voices in Palestrina's style reads the first, a
-  piece of six the second; a piece of any other number of voices reads
-  **Palestrina**. You never pick them for an agent: pick Palestrina, and the
-  number of voices decides.
+- **Palestrina** is one style for every number of voices. Some of its values
+  hold a figure of their own for five voices and for six: see "A value's figure
+  for five or six voices", below.
 - **Lassus** has a set of values of its own. Some are fitted to Lassus's music,
   provisionally, from thirty movements of six Masses; they are listed below,
   under "The values fitted to Lassus".
@@ -214,15 +211,26 @@ values.
 The values under that bar take their shipped values again. Your other changes in
 the style stay.
 
-### Changing a value for one number of voices only
+### A value's figure for five or six voices
 
-1. Click **Palestrina, five voices** or **Palestrina, six voices** in the Styles
-   list.
-2. Change the value there and press **Apply**.
+Most of Palestrina's values hold one figure. It is read for every number of
+voices.
 
-The change holds for pieces of that many voices. A value changed in
-**Palestrina** itself holds for all three, except where one of the two has a
-value of its own.
+Some values hold further figures. Each has a row of its own, directly under the
+row of the value, with the same name and **five voices** or **six voices** after
+it. In a passage of five voices the row marked **five voices** is read; in a
+passage of six, the row marked **six voices**. For every other number of voices
+the first row is read.
+
+To change a value for five voices only:
+
+1. Click **Palestrina** in the Styles list.
+2. Open the bar that holds the value.
+3. Find the row with the value's name and **five voices** after it.
+4. Change the figure there and press **Apply**.
+
+A value with no such row cannot be changed for one number of voices: its one
+figure holds for all.
 
 ## What a change reaches
 

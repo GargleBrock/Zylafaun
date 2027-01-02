@@ -31,30 +31,34 @@ public static class QuickFigureWriting
 {
     /// <summary>The voices with the points written, and every statement: its voice, the place of its first note and of its last,
     /// its rhythm and moves, and which point it belongs to. <paramref name="soundingCrotchets"/>: the length of the piece as it will sound.
-    /// <paramref name="before"/>: the statements of figures written into these voices already, which stay.</summary>
+    /// <paramref name="before"/>: the statements of figures written into these voices already, which stay.
+    /// <paramref name="then"/>: the stretches taken for the points that find no place in the first ones (ruling C204, thirty-seventh amendment).</summary>
     public static (List<IReadOnlyList<VoiceEvent>> Voices, List<WrittenRun> Statements) Write(
         IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
         IReadOnlyCollection<int> modePitchClasses, QuickFigureShares shares, long seed, IReadOnlyList<QuickStretch> stretches,
-        double soundingCrotchets, IReadOnlyList<WrittenRun>? before = null)
+        double soundingCrotchets, IReadOnlyList<WrittenRun>? before = null, IReadOnlyList<QuickStretch>? then = null)
     {
         var statements = new List<WrittenRun>();
-        stretches = QuaverRunWriting.Joined(stretches);
-        if (!shares.Any || modePitchClasses.Count == 0 || stretches.Count == 0 || voices.Count(v => v.Count > 0) < 2) return (voices.ToList(), statements);
+        var grounds = new[] { stretches, then ?? Array.Empty<QuickStretch>() }.Select(QuaverRunWriting.Joined).Where(g => g.Count > 0).ToList();
+        if (!shares.Any || modePitchClasses.Count == 0 || grounds.Count == 0 || voices.Count(v => v.Count > 0) < 2) return (voices.ToList(), statements);
         var writer = new Writer(voices, alsoSounding, modePitchClasses, shares, seed);
-        foreach (var s in before ?? Array.Empty<WrittenRun>()) writer.Keep(s, 2 * stretches.FirstOrDefault(t => s.Start < t.End).Quaver);
+        foreach (var s in before ?? Array.Empty<WrittenRun>()) writer.Keep(s, 2 * grounds[0].FirstOrDefault(t => s.Start < t.End).Quaver);
         // The number of points: the whole ones, and one more at the share that is left.
         double wanted = shares.PointsPer100Crotchets * soundingCrotchets / 100;
         int points = (int)wanted + (writer.Draw() < wanted - (int)wanted ? 1 : 0);
         var figures = new List<QuickFigure>();
-        for (int point = 0, turn = 0; point < points && turn < 2 * points; turn++)
-        {
-            QuickFigure? again = figures.Count > 0 && writer.Draw() < shares.ReturnShare ? figures[^1] : null;
-            if (writer.Point(stretches, again) is not { } written) continue;
-            figures.Add(written.Figure);
-            var shape = new RunShape("", written.Figure.Lengths, written.Figure.Moves[..^1]);
-            statements.AddRange(written.Sung.Select(s => new WrittenRun(s.Voice, s.Start, s.End, shape, point)));
-            point++;
-        }
+        int point = 0;
+        foreach (var ground in grounds)
+            for (int turn = 0; point < points && turn < 2 * points; turn++)
+            {
+                QuickFigure? again = figures.Count > 0 && writer.Draw() < shares.ReturnShare ? figures[^1] : null;
+                if (writer.Point(ground, again) is not { } written) continue;
+                figures.Add(written.Figure);
+                int[] lengths = written.Figure.BeforeTheBeat;
+                var shape = new RunShape("", lengths, written.Figure.Moves[..(lengths.Length - 1)]);
+                int of = point++;
+                statements.AddRange(written.Sung.Select(s => new WrittenRun(s.Voice, s.Start, s.End, shape, of) { LastNoteEnds = written.Figure.LastLength is not null }));
+            }
         return (writer.Lines, statements);
     }
 
@@ -92,16 +96,18 @@ public static class QuickFigureWriting
         private readonly HashSet<int>[] _scales;
         private readonly (int Low, int High)[] _ranges;
         private readonly List<(int Voice, long Start, long End)> _stated = new();   // the statements written, their last notes with them
+        private readonly HashSet<(int Voice, long At)> _ends = new();   // where the last note of a statement ends and is not held on
         private readonly int _flat, _voices;
         private readonly int[] _rank, _order;   // the voices from the highest: each one's place, and the voice at each place
         private readonly bool[] _inside;   // the voices past the first crotchet of a statement
+        private readonly bool[] _ended;    // those whose last note of a statement has just ended, and is not held on
         private ulong _state;
         private (int Pitch, int Away)[] _goals = Array.Empty<(int, int)>();   // of the crotchet in hand
         private int _leaves;   // the ways tried to go on from one beginning of a passage
 
         public Writer(IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> also, IReadOnlyCollection<int> mode, QuickFigureShares shares, long seed)
         {
-            Lines = voices.ToList(); _composed = voices; _also = also; _shares = shares; _voices = voices.Count; _inside = new bool[voices.Count];
+            Lines = voices.ToList(); _composed = voices; _also = also; _shares = shares; _voices = voices.Count; _inside = new bool[voices.Count]; _ended = new bool[voices.Count];
             _mode = mode.Select(Mod12).ToHashSet();
             // A scale that holds a degree in both its forms (B flat and B) is two scales here: a point keeps to one form.
             _flat = _mode.Where(p => _mode.Contains(Mod12(p + 1)) && _mode.Contains(Mod12(p - 1)) && _mode.Contains(Mod12(p + 2))).DefaultIfEmpty(-1).First();
@@ -117,7 +123,11 @@ public static class QuickFigureWriting
         }
 
         /// <summary>A statement written before stays as it is, with the first crotchet of the note it leads to.</summary>
-        public void Keep(WrittenRun statement, long crotchet) => _stated.Add((statement.Voice, statement.Start, statement.End + crotchet));
+        public void Keep(WrittenRun statement, long crotchet)
+        {
+            _stated.Add((statement.Voice, statement.Start, statement.End + crotchet));
+            if (statement.LastNoteEnds) _ends.Add((statement.Voice, statement.End));
+        }
 
         public double Draw()
         {
@@ -345,8 +355,8 @@ public static class QuickFigureWriting
         }
 
         /// <summary>A passage as it was composed: for every crotchet from the one before the passage to the one after it, each voice's
-        /// notes; and which of them must stay.</summary>
-        private sealed record Composed(Cell[][] Cells, bool[][] Stays, Cell[][] Also, int Crotchets, int[] ReachedBy);
+        /// notes; which of them must stay; and where the last note of a statement has just ended and is not held on.</summary>
+        private sealed record Composed(Cell[][] Cells, bool[][] Stays, Cell[][] Also, int Crotchets, int[] ReachedBy, bool[][] Ended);
 
         // How a voice goes from the passage into the composed note after it: any way that is sung, by step (into a passing note), or by holding its note (into a suspension).
         private const int AnyWay = 0, ByStep = 1, Held = 2;
@@ -354,7 +364,7 @@ public static class QuickFigureWriting
         private Composed? Passage(QuickStretch stretch, long from, int crotchets)
         {
             long crotchet = 2 * stretch.Quaver;
-            var cells = new Cell[crotchets + 2][]; var stays = new bool[crotchets + 2][]; var also = new Cell[crotchets + 2][]; var reached = new int[_voices];
+            var cells = new Cell[crotchets + 2][]; var stays = new bool[crotchets + 2][]; var also = new Cell[crotchets + 2][]; var ended = new bool[crotchets + 2][]; var reached = new int[_voices];
             long to = from + crotchets * crotchet;
             for (int c = 0; c < crotchets + 2; c++)
             {
@@ -385,12 +395,13 @@ public static class QuickFigureWriting
                     cells[c][v] = Read(Lines[v], at, stretch.Quaver / 2);
                 }
                 also[c] = _also.Select(l => Read(l, at, stretch.Quaver / 2)).ToArray();
+                ended[c] = Enumerable.Range(0, _voices).Select(v => _ends.Contains((v, at))).ToArray();
             }
             // No note that stays is cut by the passage's edges, and none that is cut there is left shorter than a crotchet.
             for (int v = 0; v < _voices; v++)
                 foreach (long edge in new[] { from, from + crotchets * crotchet })
                     if (Sounding(Lines[v], edge) is { } e && e.StartChronons < edge && (edge == from ? edge - e.StartChronons : e.StartChronons + e.LengthChronons - edge) < crotchet) return null;
-            return new Composed(cells, stays, also, crotchets, reached);
+            return new Composed(cells, stays, also, crotchets, reached, ended);
         }
 
         private static bool Suspended(DissonanceRole role) => role is DissonanceRole.Suspension76 or DissonanceRole.Suspension43 or DissonanceRole.Suspension23 or DissonanceRole.Suspension98;
@@ -458,19 +469,20 @@ public static class QuickFigureWriting
                 {
                     var composed = passage.Cells[c + 1][v];
                     int held = state.Cells[v].P3;
+                    _ended[v] = passage.Ended[c + 1][v] || figure.LastLength is not null && plan.Any(p => p.Voice == v && c == p.At + figure.Crotchets);
                     int stated = plan.FindIndex(p => p.Voice == v && c >= p.At && c < p.At + figure.Crotchets);
                     // A statement is sung whole or not at all: never half of it with a composed note that stays in the place of the rest.
                     if (stated >= 0 && !after && passage.Stays[c + 1][v]) { possible = false; break; }
                     if (after || passage.Stays[c + 1][v])
                     {
-                        if (after && (passage.ReachedBy[v] == ByStep && Math.Abs(composed.P0 - held) is not (1 or 2) || passage.ReachedBy[v] == Held && composed.P0 != held)) { possible = false; break; }
+                        if (after && (passage.ReachedBy[v] == ByStep && Math.Abs(composed.P0 - held) is not (1 or 2) || passage.ReachedBy[v] == Held && (composed.P0 != held || _ended[v]))) { possible = false; break; }
                         // The composed notes: struck here where the note before them is another one now.
-                        if (composed.P0 > 0 && !composed.StruckAt(0) && held != composed.P0) composed = composed with { Struck = composed.Struck | 1 };
+                        if (composed.P0 > 0 && !composed.StruckAt(0) && (held != composed.P0 || _ended[v])) composed = composed with { Struck = composed.Struck | 1 };
                         cells[v] = composed;
                     }
                     else if (stated >= 0)
                     {
-                        if (OfTheFigure(figure, plan[stated].Pitch, c - plan[stated].At, plan[stated].Rest > 0 ? 0 : held, scale) is not { } sung) { possible = false; break; }
+                        if (OfTheFigure(figure, plan[stated].Pitch, c - plan[stated].At, plan[stated].Rest > 0 || _ended[v] ? 0 : held, scale) is not { } sung) { possible = false; break; }
                         cells[v] = sung;
                         _inside[v] = c > plan[stated].At;
                     }
@@ -528,7 +540,7 @@ public static class QuickFigureWriting
                 .OrderBy(p => Math.Abs(p - (held0 > 0 ? held0 : composedHere)) - (p == composedHere ? 3 : 0)))
             {
                 if (_goals[voice] is { Pitch: > 0, Away: 1 } goal && !Sung(pitch, goal.Pitch)) continue;
-                cells[voice] = Cell.Held(pitch, pitch != held0 || passage.Stays[c][voice]);   // a note that stays is not made longer
+                cells[voice] = Cell.Held(pitch, pitch != held0 || passage.Stays[c][voice] || _ended[voice]);   // a note that stays is not made longer
                 if (!Agrees(cells, state, voice, there, passage, c)) continue;
                 Fill(cells, free, at + 1, there | 1 << voice, state, c, passage, pitches, next);
             }
@@ -717,9 +729,10 @@ public static class QuickFigureWriting
                 made[v] = written;
             }
             Lines = made;
-            long length = figure.Lengths.Sum() * semiquaver;
+            long length = figure.BeforeTheBeat.Sum() * semiquaver;
             var sung = plan.Select(p => (p.Voice, Start: from + p.At * crotchet + figure.Offset * semiquaver, End: from + p.At * crotchet + figure.Offset * semiquaver + length)).ToList();
             _stated.AddRange(sung.Select(s => (s.Voice, s.Start, s.End + crotchet)));
+            if (figure.LastLength is not null) _ends.UnionWith(sung.Select(s => (s.Voice, s.End)));
             return new WrittenPoint(figure, sung);
         }
     }

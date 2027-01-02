@@ -145,14 +145,8 @@ namespace Zylafaun.Services.Composing
                 int tones = 1 << Mod12(note.MidiNoteNum);
                 foreach (var o in sounding)
                     if (o.Start <= note.AbsoluteStartTime && note.AbsoluteStartTime < o.End) tones |= 1 << Mod12(o.Pitch);
-                for (int root = 0; root < 12; root++)
-                    foreach (int third in new[] { 4, 3 })
-                    {
-                        int triad = (1 << root) | (1 << (root + third) % 12) | (1 << (root + 7) % 12);
-                        if ((tones & triad) == triad && (triad & (1 << Mod12(note.MidiNoteNum))) != 0)
-                            return (third == 4 ? Mod12(root - tonic) is 3 or 8 or 10 : Mod12(root - tonic) is 0 or 5 or 7 or 10) ? Accidental.Flat : Accidental.Sharp;
-                    }
-                return null;
+                return Generators.Counterpoint.Figures.AlteredNoteForms.InATriad(Mod12(note.MidiNoteNum), tones, tonic) is { } flat
+                    ? flat ? Accidental.Flat : Accidental.Sharp : null;
             }
 
             static bool Repeats(ZyNote one, ZyNote two)

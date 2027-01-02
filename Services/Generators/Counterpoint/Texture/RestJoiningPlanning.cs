@@ -180,12 +180,15 @@ namespace Zylafaun.Services.Generators.Counterpoint.Texture
                         {
                             if (vp.Slot != slot) continue;
                             bool pass = cadence.LineEnding && vp.Pins.Count == 0;
+                            // C204 thirty-first amendment: a voice silent from the piece's beginning stays so until its place.
+                            bool opens = pass && (vp.RestGiven?.Contains(0) == true || vp.Shapes.Any(sh => sh.GivenIndex == 0));
+                            if (opens) pass = false;
                             if (vp.RestGiven is { } silent)
-                                Bars(silent, pass ? Maker.LeadingEntryAtACadence : Maker.Standing, cadence);
+                                Bars(silent, pass ? Maker.LeadingEntryAtACadence : Maker.Standing, cadence, mayJoin: !opens);
                             foreach (var sh in vp.Shapes)
                                 if (sh.Shape == GivenNoteRhythm.RestThenNote && sh.GivenIndex >= 0 && sh.GivenIndex < n)
                                     rests.Add(new Rest(StartOf(sh.GivenIndex), StartOf(sh.GivenIndex) + minim,
-                                        pass ? Maker.MinimAfterAnArrival : Maker.Standing, cadence));
+                                        pass ? Maker.MinimAfterAnArrival : Maker.Standing, cadence, !opens));
                         }
                 if (userRestGiven is not null && slot < userRestGiven.Count && userRestGiven[slot] is { } owned)
                     Bars(owned, Maker.Standing, null, mayJoin: false);

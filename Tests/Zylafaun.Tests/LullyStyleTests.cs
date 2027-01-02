@@ -643,6 +643,51 @@ public class LullyStyleTests
         finally { File.Delete(path); }
     }
 
+    // ── D608 ninth amendment ────────────────────────────────────────────────
+
+    /// <summary>The user's report of 2027-01-01 on the canarie in G minor, 360615: "The runs of sixteenths are essentially unintelligible. And the
+    /// surfeit of notes obscures the rhythm". Lully's three canaries have no beat with all six sixteenths struck and no quick sixteenth in the
+    /// basse; dotted and even eighths meet in 26 of 100 of his beats, and met in 50 of the program's.</summary>
+    [Fact]
+    public void ACanarie_KeepsItsDottedBeat()
+    {
+        int beats = 0, mixed = 0;
+        foreach (var piece in SideBySide.Compose(Enumerable.Range(1, 11).Select(i => (long)i).Append(360615), seed => LullyStyleComposer.Compose(new LullyStyleRequest("Canarie", seed))))
+            foreach (var strain in piece.Music.Strains)
+                for (long beat = -strain.Meter.Upbeat; beat + LullyBeatRhythms.Beat <= strain.End; beat += LullyBeatRhythms.Beat)
+                {
+                    int all = strain.Parts.Aggregate(0, (places, part) => places | LullyBeatRhythms.Struck(part, beat)), basse = LullyBeatRhythms.Struck(strain.Parts[4], beat);
+                    beats++;
+                    Assert.NotEqual("xxxxxx", LullyBeatRhythms.Write(all));
+                    Assert.Equal(0, basse & LullyBeatRhythms.Read(".x...x"));
+                    if ((all & LullyBeatRhythms.Read("..xx..")) == LullyBeatRhythms.Read("..xx..")) mixed++;
+                }
+        Assert.True(beats > 300);
+        Assert.True(mixed * 100 < 36 * beats, $"{mixed} of {beats}");
+    }
+
+    /// <summary>His word of 2027-01-01 on pieces 363 and 364, one canarie at 150 and at 106 quarter notes a minute: "106 is right, make that the default."</summary>
+    [Fact]
+    public void ACanarie_IsAt106QuartersAMinute() => Assert.Equal(106, LullyStyleComposer.TempoOf("Canarie"));
+
+    [Fact]
+    public void ABeat_CostsTheMoreTheSeldomerLullyHasIt_AndOnlyInTheCanarie()
+    {
+        var dances = LullyStyleTables.InProgram.Dances;
+        Assert.All(dances.Where(d => d.Key != "Canarie"), d => { Assert.False(d.Value.Together.Counts); Assert.Equal(0, d.Value.Together.Cost(0, 63)); Assert.False(d.Value.OfTheBasse.HasNot(63)); });
+        var together = dances["Canarie"].Together;
+        int P(string places) => LullyBeatRhythms.Read(places);
+        Assert.Equal(96, dances["Canarie"].BeatRhythms.Values.Sum());
+        Assert.Equal(0, together.Cost(P("x..xx."), P("x.....")));                           // struck already
+        Assert.InRange(together.Cost(P("x..xx."), P("..x...")), 0.5, 2);                    // an even eighth against the dotted beat
+        Assert.True(together.Cost(P("x..xx."), P(".....x")) > 0);
+        Assert.Equal(LullyBeatRhythms.Nowhere, together.Cost(P("x.xxxx"), P(".x....")));    // all six
+        Assert.True(dances["Canarie"].OfTheBasse.HasNot(P("....xx")));
+        Assert.False(dances["Canarie"].OfTheBasse.HasNot(P("x..xx.")));
+        Assert.Equal(-LullyBeatRhythms.Beat, LullyBeatRhythms.BeatOf(-1));
+        Assert.Equal("..x...", LullyBeatRhythms.Write(LullyBeatRhythms.At(LullyNote.Quarter / 2, 0)));
+    }
+
     // ── D608 eighth amendment ───────────────────────────────────────────────
 
     /// <summary>The user's report of 2026-12-30: "the annotation lane does not show the harmonic tension values."</summary>
@@ -838,6 +883,9 @@ public class LullyStyleTests
         Generated("352 chaconne in G major, the second", new LullyStyleRequest("Chaconne", 2, false, 1, new[] { 57 }));
         // The piece in which he heard the sevenths over the bass (ruling D608 seventh amendment): the number composes another piece since.
         Generated("354 Chaconne in F major", new LullyStyleRequest("Chaconne", 354805));
+        // The canarie whose sixteenths he could not follow (ruling D608 ninth amendment), at the tempo it had then and at the one he chose, the kind's own since.
+        Generated("363 Canarie in G minor", new LullyStyleRequest("Canarie", 360615, QuartersPerMinute: 150));
+        Generated("364 the canarie of 363, slower", new LullyStyleRequest("Canarie", 360615));
         Parallel.ForEach(pieces, new ParallelOptions { MaxDegreeOfParallelism = 16 }, piece =>
         {
             var score = piece.Make().Composition;

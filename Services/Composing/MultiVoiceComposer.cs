@@ -213,7 +213,10 @@ namespace Zylafaun.Services.Composing
             IReadOnlyList<bool>? notesWithAddedVoices = null,
             // Early organum (ruling C218): the interval of each added voice; the counts of voices
             // above and below are theirs. Null = the style's interval, doubled at the octave.
-            IReadOnlyList<ParallelInterval>? parallelIntervals = null)
+            IReadOnlyList<ParallelInterval>? parallelIntervals = null,
+            // Ruling C224 stage 2 (2027-01-01): the stretches in which a free voice stays silent,
+            // because the user set rests there in its staff; times as the melody's. Null = none.
+            IReadOnlyList<VoiceSilence>? voicesSilent = null)
         {
             if (cfAsset is null) throw new ArgumentNullException(nameof(cfAsset));
 
@@ -222,6 +225,8 @@ namespace Zylafaun.Services.Composing
             GrammarParser.JudgedStrikePlace = 0;
             // C222: no notes on the page are left over from a piece composed before on this thread.
             Generators.Counterpoint.Cadences.CadencePlanner.NotesOnThePage = null;
+            // C224 stage 2: nor a voice held silent.
+            EngagedVoices.SilentGivens = null;
 
             // Ruling C12: an imported modal chant CF is normalized to semibreves.
             // Idempotent — a deployment seam that already normalized costs nothing.
@@ -1163,6 +1168,15 @@ namespace Zylafaun.Services.Composing
                 // scaffold note's number and every close's tone stay, so the
                 // windows, the run chains, the vocabulary and the register
                 // check of the closes above need no revision.
+                // Ruling C224 stage 2 (2027-01-01): the given notes at which each free voice is held
+                // silent by rests the user set in its staff, for the planners of this piece
+                // (EngagedVoices). Null where no voice is held silent: everything plans as before.
+                if (voicesSilent is { Count: > 0 })
+                {
+                    var silentBySlot = freeSlots.Select(slot => SilentGivens(voicesSilent, slot.Above, slot.StackIndex, cfEvents))
+                        .Select(silent => silent.Count > 0 ? (IReadOnlySet<int>)new HashSet<int>(silent) : null).ToList();
+                    EngagedVoices.SilentGivens = silentBySlot.Any(s => s is not null) ? silentBySlot : null;
+                }
                 bool clearInnerCadences = intentFormPlan is not null && pointLayout is not null
                     && (ProbeFormOptions ?? Generators.Counterpoint.Form.FormPlannerOptions.PracticeDefault)
                         .ClearInnerCadencesOfSoggetto
@@ -1277,6 +1291,16 @@ namespace Zylafaun.Services.Composing
                     ProbePairedOpeningTold?.Invoke(opening is { } o
                         ? $"laid: duo {o.DuoBars} bars, entries {o.EntryBars} apart, interval {o.Interval}, close {o.CloseTone}, leader {freeSlots[o.Upper[0]].Name}" : $"none laid; soggetto {string.Join(" ", soggetto)}, close {firstSection[^1].Pitch}, ranges {string.Join(" ", freeSlots.Select(f => f.Window.Lowest + "-" + f.Window.Highest))}");
                 }
+                // C204 thirty-first amendment (Gesualdo's; 0 in every other style): how many voices begin
+                // the piece, drawn once for it; only a whole piece composed at one go from its own plan.
+                // The distances are those of the piece as it sounds: a section sung at half the note values has twice as many bars for them.
+                var openingPlaces = opening is null && realization is not null && ByLengthPitchTogetherWriting.InForce is not null && composedCantus
+                    && soundingChant is null && drone is null && standingMaterial is not { Count: > 0 } && continueAfterChange is null
+                    && freeFabricTotal is not null && pointLayout is null && plannedRunIntents is null && phraseTuples.Count > 1
+                    ? Generators.Counterpoint.Imitation.PieceOpening.Drawn(baseSeed, pointsStyle, freeSlots,
+                        slow: Generators.Counterpoint.Figures.SectionPaces.BeginsSlow(ByLengthPitchTogetherWriting.SectionPaceShares, baseSeed), mode: mode)
+                    : null;
+                IReadOnlyList<int?>? voicesFirstNotes = null;   // C204 thirty-second amendment: the degrees drawn for the voices' first notes
                 // Ruling C207: the top voice's high points, chosen before the cadences and the
                 // statements of the soggetto, which are laid under them.
                 // C207 second amendment (2026-12-27): the voice they were chosen for, the plan as first
@@ -1411,6 +1435,20 @@ namespace Zylafaun.Services.Composing
                                 + string.Join(", ", owned.OrderBy(g => g).Select(g => g + 1))
                                 + $" ({events.Count} note(s)); the other voices are written around it.");
                         }
+                    // Ruling C224 stage 2 (2027-01-01): where the user set rests in a voice's
+                    // staff the voice is silent. Each given note that lies wholly inside such
+                    // a stretch is a rest of that voice, as a given note the user owns is,
+                    // with no notes of his there.
+                    if (voicesSilent is { Count: > 0 })
+                        for (int slot = 0; slot < freeSlots.Count; slot++)
+                        {
+                            var silent = SilentGivens(voicesSilent, freeSlots[slot].Above, freeSlots[slot].StackIndex, workingCf);
+                            if (silent.Count == 0) continue;
+                            userOwned[slot] = userOwned[slot] is { } already ? already.Union(silent).ToList() : silent;
+                            TraceLogger.LogInspectorEvent("CounterpointAgents",
+                                $"C224: {freeSlots[slot].Name} is silent at given note(s) "
+                                + string.Join(", ", silent.OrderBy(g => g).Select(g => g + 1)) + ", where rests are set in its staff.");
+                        }
                     // C126 step 3: the material standing in the span of the score the
                     // agent is applied to — heard and judged by every voice, taking no
                     // register rank (as the user's own notes are), never written.
@@ -1531,7 +1569,8 @@ namespace Zylafaun.Services.Composing
                             cadencePlans: cadencePlans,
                             pointLayout: pointLayout, cantusSideFree: cantusSideFree,
                             style: pointsStyle,
-                            statementsRunPastTheCadence: ownLayout is not null, soggetti: soggetti)
+                            statementsRunPastTheCadence: ownLayout is not null, soggetti: soggetti,
+                            openingPlaces: openingPlaces)
                         : null;
                     // Ruling C169 first amendment (2026-12-05, his "the use of blocks should be
                     // at the discretion of the user"): where he chose a chordal block at a phrase
@@ -1540,6 +1579,9 @@ namespace Zylafaun.Services.Composing
                     // reads the points is drawn.
                     // C201: and so do its entries.
                     if (opening is not null && imitationPlans is not null) imitationPlans = opening.Points(imitationPlans);
+                    // C204 thirty-first amendment: a piece every voice begins has no first point.
+                    if (openingPlaces is not null && imitationPlans is not null)
+                        imitationPlans = Generators.Counterpoint.Imitation.PieceOpening.PointsFor(openingPlaces, imitationPlans);
                     var blockOpenings = realization is not null ? ChosenBlockOpenings(workingCf, phraseTuples) : null;
                     if (imitationPlans is { Count: > 0 } && blockOpenings is { Count: > 0 })
                         imitationPlans = imitationPlans.Where(pt => blockOpenings.All(o => o.Phrase != pt.Phrase)).ToList();
@@ -2145,6 +2187,24 @@ namespace Zylafaun.Services.Composing
                                     : ""));
                         }
                     }
+                    // C204 thirty-first amendment: the voices that do not begin the piece are silent until their places.
+                    if (openingPlaces is not null)
+                    {
+                        var opens = Generators.Counterpoint.Imitation.PieceOpening.WithItsSilences(
+                            workingCf, phraseTuples, freeSlots, cadencePlansWithRests, imitationPlansForSearch, suspensionFigures, chordalBlocks,
+                            openingPlaces, baseSeed);
+                        cadencePlansWithRests = opens.CadencePlans;
+                        imitationPlansForSearch = opens.ImitationPlans;
+                        recordedImitation = opens.ImitationPlans;
+                        suspensionFigures = opens.SuspensionFigures;
+                        voicesFirstNotes = opens.Tally.FirstNotes;
+                        if (attempt == 0)
+                        {
+                            ProbePieceOpening?.Invoke(opens.Tally);
+                            TraceLogger.LogInspectorEvent("CounterpointAgents", "Minims each voice is silent at the piece's beginning: "
+                                + string.Join(", ", freeSlots.Select((f, i) => $"{f.Name} {opens.Tally.Waits[i]}")) + ".");
+                        }
+                    }
                     // Ruling C184 (2026-12-13): the plans that silence a voice do not read one
                     // another; where two rests of a voice leave fewer than five minims to sing
                     // between them, they are made one rest, or one of them is taken away.
@@ -2381,6 +2441,8 @@ namespace Zylafaun.Services.Composing
                         // Ruling C203: the notes of a soggetto still to be stated kept clear of.
                         SoggettoNotesKeptClear: imitationProfile?.SoggettoNotesKeptClear ?? false,
                         StatementsAtOtherIntervalsShare: imitationProfile?.StatementsAtOtherIntervalsShare ?? 0.15,
+                        StuckVoiceRestsEarly: imitationProfile?.StuckVoiceRestsEarly ?? true,
+                        FirstNotes: voicesFirstNotes,
                         // C204 thirtieth amendment: what was fitted to Palestrina's formula cadences is in
                         // force at his formulas alone.
                         FormulaFitting: formulaFitting);
@@ -3054,16 +3116,20 @@ namespace Zylafaun.Services.Composing
                     }
 
                     // Ruling C204 twenty-second amendment: then the user's own figures taken up from voice to voice. They stand in the sections
-                    // with quavers; in a style that asks for none, in every section at its own pace.
+                    // with quavers; in a style that asks for none, in every section at its own pace. Thirty-seventh amendment (2027-01-01): where the
+                    // sections with quavers have no more places, in the other sections too, until the piece has as many as the user asks for.
                     double SoundingCrotchets() => Generators.Counterpoint.Figures.SoundingTime.Mapped(composedLines.SelectMany(l => l).Max(e => e.StartChronons + e.LengthChronons), SoundingParts()) / (whole / 4.0);
                     var enteredFigures = new List<Generators.Counterpoint.Figures.WrittenRun>();
                     var enteredStretches = enteredShares is null ? new() : ByLengthPitchTogetherWriting.SectionPaceShares.WithQuavers > 0
                         ? Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(quickHalved, quickSections, whole, halvedSections.Concat(fullStops.Select(f => (f.Chord, f.Next))).ToList())
                         : Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(halvedSections, pieceSections, whole, halvedSections.Concat(fullStops.Select(f => (f.Chord, f.Next))).ToList());
+                    var enteredThen = enteredShares is null || ByLengthPitchTogetherWriting.SectionPaceShares.WithQuavers <= 0 ? new()
+                        : Generators.Counterpoint.Figures.QuaverRunWriting.Stretches(halvedSections.Except(quickHalved).ToList(), pieceSections, whole,
+                            halvedSections.Concat(quickSections).Concat(fullStops.Select(f => (f.Chord, f.Next))).ToList());
                     if (enteredShares is { AnyTakenUp: true } && ByLengthPitchTogetherWriting.ImitationOfEnteredFigures(enteredShares) is { } imitationShares)
                     {
                         (var withEntered, enteredFigures) = Generators.Counterpoint.Figures.QuickFigureWriting.Write(composedLines, alsoSounding, modePitches,
-                            imitationShares, unchecked(baseSeed + 0x0E47), enteredStretches, SoundingCrotchets());
+                            imitationShares, unchecked(baseSeed + 0x0E47), enteredStretches, SoundingCrotchets(), then: enteredThen);
                         if (enteredFigures.Count > 0)
                         {
                             composedLines = withEntered;
@@ -3114,7 +3180,7 @@ namespace Zylafaun.Services.Composing
                     if (enteredShares is { AnyOrnament: true })
                     {
                         var (withOrnaments, ornaments) = Generators.Counterpoint.Figures.QuaverRunWriting.WriteOrnaments(composedLines, alsoSounding, modePitches,
-                            enteredShares.Ornaments, enteredShares.OrnamentsPer100Crotchets, baseSeed, enteredStretches, SoundingCrotchets(), quickFigures);
+                            enteredShares.Ornaments, enteredShares.OrnamentsPer100Crotchets, baseSeed, enteredStretches, SoundingCrotchets(), quickFigures, enteredThen);
                         if (ornaments.Count > 0)
                         {
                             composedLines = withOrnaments;
@@ -3985,6 +4051,9 @@ namespace Zylafaun.Services.Composing
         /// <summary>Test tap (ruling C201), normally null: the same in words, each duo tried among them.</summary>
         [ThreadStatic] internal static Action<string>? ProbePairedOpeningTold;
 
+        /// <summary>Test tap (C204 thirty-first amendment), normally null: how the piece was drawn to open.</summary>
+        [ThreadStatic] internal static Action<Generators.Counterpoint.Imitation.PieceOpening.Tally>? ProbePieceOpening;
+
         /// <summary>Test tap (ruling C184), normally null: the first attempt's account of the
         /// rests of one voice that stood too close together.</summary>
         [ThreadStatic] internal static Action<Generators.Counterpoint.Texture.RestJoiningPlanner.Tally>? ProbeRestsJoined;
@@ -4354,6 +4423,27 @@ namespace Zylafaun.Services.Composing
         /// clashing tone is the statement's first — per thread. Null in
         /// production.</summary>
         [ThreadStatic] internal static Action<int, int>? ProbeStatementsEnded;
+
+        /// <summary>
+        /// Ruling C224 stage 2: the given notes at which the free voice on that side and at that
+        /// place is silent: those that lie wholly inside one of its silences. A given note is the
+        /// time from its start (the first: from the piece's start) to the next given note's start
+        /// (the last: to its own end).
+        /// </summary>
+        internal static IReadOnlyCollection<int> SilentGivens(
+            IReadOnlyList<VoiceSilence> silences, bool above, int stackIndex, IReadOnlyList<VoiceEvent> given)
+        {
+            var silent = new SortedSet<int>();
+            var mine = silences.Where(s => s.Above == above && s.StackIndex == stackIndex).ToList();
+            if (mine.Count == 0) return silent;
+            for (int g = 0; g < given.Count; g++)
+            {
+                long from = g == 0 ? Math.Min(0, given[0].StartChronons) : given[g].StartChronons;
+                long to = g + 1 < given.Count ? given[g + 1].StartChronons : given[g].StartChronons + Math.Max(1, given[g].LengthChronons);
+                if (mine.Any(s => s.Start <= from && to <= s.End)) silent.Add(g);
+            }
+            return silent;
+        }
 
         /// <summary>
         /// Ruling C124 second amendment (2026-11-08): the given notes a user's changes

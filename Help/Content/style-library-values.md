@@ -544,12 +544,17 @@ Yes: where two phrases or more reach the top voice's highest note, one of them s
 ### Highest note left by leap price
 `MelodicProfile/HighestNoteLeftByLeapPrice`
 
-The price, for each semitone past a whole tone, of falling from the top voice's highest note. Larger: the voice leaves that note by step more often. Read only when "Top voice ceiling strength" is above 0. As shipped: 25 for Palestrina, 125 for Lassus, 0 for Gesualdo, who leaves it by leap at 22% of its strikes (Palestrina 5%, Lassus 12%).
+The price, for each semitone past a whole tone, of falling from the top voice's highest note. Larger: the voice leaves that note by step more often. Read only when "Top voice ceiling strength" is above 0. As shipped: 25 for Palestrina and Lassus, 0 for Gesualdo, who leaves it by leap at 22% of its strikes (Palestrina 5%, Lassus 12%).
+
+### Highest note left by leap priced share
+`MelodicProfile/HighestNoteLeftByLeapPricedShare`
+
+The share of the phrases in which "Highest note left by leap price" is in force. 1: in every phrase. Lower: the top voice leaves its highest note by leap more often. As shipped: 1 for Palestrina and Gesualdo, 0.4 for Lassus.
 
 ### Highest note without a step down price
 `MelodicProfile/HighestNoteWithoutAStepDownPrice`
 
-The price of the top voice's highest note where the other voices leave it no step down afterwards. Larger: the voice takes that note there more seldom, and so leaves it by leap more seldom. As shipped: 100 for Lassus, 0 for Palestrina and Gesualdo.
+The price of the top voice's highest note where the other voices leave it no step down afterwards. Larger: the voice takes that note there more seldom, and so leaves it by leap more seldom. As shipped: 0 in every style.
 
 ### Phrase begins on its high point share
 `MelodicProfile/PhraseBeginsOnItsHighPointShare`
@@ -1542,7 +1547,17 @@ The share of the statements of a soggetto that have a rest before them, so that 
 ### Statements moved to another pitch
 `ImitationProfile/StatementsMovedToAnotherPitch`
 
-Yes, as shipped: a statement that cannot be sung on the note planned for it begins on another note, and the voices go back a few measures and try other notes before a statement is given up. No, as in Lassus: the voice enters with other notes than the soggetto's. With Yes about 63 of 100 phrases in Palestrina begin in imitation, with No about 42; his own four-voice music has 66. In Gesualdo, Yes. Not read where a given melody is heard with the voices.
+Yes, as shipped in every style: a statement that cannot be sung on the note planned for it begins on another note, and the voices go back a few measures and try other notes before a statement is given up. No: the voice enters with other notes than the soggetto's. With Yes about 63 of 100 phrases in Palestrina begin in imitation, with No about 42; his own four-voice music has 66. Not read where a given melody is heard with the voices.
+
+### Sections with a point share
+`ImitationProfile/SectionsWithAPointShare`
+
+The share of the sections after a piece's first that are a point of imitation. In the other sections the voices rest and enter at the same places, each with notes of its own. 1, as in Palestrina and Gesualdo: every section with room for a point is one. 0.56 in Lassus, who has fewer points of imitation. Not read where a given melody is heard with the voices.
+
+### Stuck voice rests early
+`ImitationProfile/StuckVoiceRestsEarly`
+
+Yes, as in Palestrina and Gesualdo: a voice that finds no note to go on with, at a place where nothing is planned for it, soon rests until its next statement of a soggetto. No, as in Lassus: it rests so only where a statement would otherwise be given up, and his four voices sing together more of the time. Read only where "Statements moved to another pitch" is Yes.
 
 ### Statements at other intervals share
 `ImitationProfile/StatementsAtOtherIntervalsShare`
@@ -1604,6 +1619,41 @@ The share of movements that open with a point of imitation: 24 of 37 in the samp
 
 The share of the pieces that open in paired imitation. The two upper voices begin alone, one a fifth or a fourth from the other, with the same soggetto, and come to a cadence after seven to nine measures. Where that cadence arrives the two lower voices enter and sing the same music an octave lower, while the upper voices go on. The opening takes the place of the first section. 0, as shipped for Palestrina: never. 0.4 as shipped for Lassus: about four in ten of his four-voice works open so (Andreas Pfisterer's count). 0.03 for Gesualdo. Read with the writing technique By length pitch together only, in a new piece for four voices without a given melody that is heard. Where no such opening can be written, the piece opens as it otherwise would.
 
+### One voice begins the piece share
+`ImitationProfile/OneVoiceBeginsThePieceShare`
+
+The share of the pieces that one voice begins alone; the others come in one after another. 0.5 as shipped for Gesualdo: 55 of his 107 madrigals begin so. 0 for every other style: there a piece opens as its first point of imitation is planned. This value and the five after it are read with the writing technique By length pitch together only, in a new piece without a given melody that is heard.
+
+### Two voices begin the piece share
+`ImitationProfile/TwoVoicesBeginThePieceShare`
+
+The share of the pieces that two voices begin together, before the others. 0.06 as shipped for Gesualdo, 0 for every other style.
+
+### Three voices begin the piece share
+`ImitationProfile/ThreeVoicesBeginThePieceShare`
+
+The share of the pieces that three voices begin together, before the others. 0.17 as shipped for Gesualdo, 0 for every other style. In his madrigals, which have five voices, it is most often four voices and then the fifth.
+
+### All voices begin the piece share
+`ImitationProfile/AllVoicesBeginThePieceShare`
+
+The share of the pieces that every voice begins at once. The first section of such a piece has no point of imitation. 0.27 as shipped for Gesualdo, 0 for every other style. Where the four shares make less than 1, the rest of the pieces open as their first point of imitation is planned.
+
+### Opening distances
+`ImitationProfile/OpeningDistances`
+
+How long a voice that does not begin the piece waits after the voice before it: a weight for each distance, from none at all to 24 crotchets or more, in steps of two crotchets. There is a list for the second voice, one for the third and one for the later voices, and one for the first voice that comes in after two or three have begun together. Only the proportions matter. Counted in Gesualdo's madrigals: his second voice comes in after two crotchets in half of the pieces that one voice begins. All 0 for every other style.
+
+### Voice that begins alone weights
+`ImitationProfile/VoiceThatBeginsAloneWeights`
+
+Which voice begins a piece alone: the highest, an inner voice or the lowest. Only the proportions matter. Where the voice drawn cannot sing the first soggetto, another begins. 27, 55 and 18 as shipped for Gesualdo, counted in his madrigals. All 0 for every other style.
+
+### Voices' first note weights
+`ImitationProfile/VoicesFirstNoteWeights`
+
+On which degree of the mode a voice sings its first note: a weight for each of the seven degrees, from the final up. There is a list for the highest voice and one for the inner voices, and two for the lowest voice: one for where it begins the piece, one for where it comes in later. Only the proportions matter. Voices that begin together sing the notes of one triad, with its root in the lowest voice. Where the degree drawn cannot be sung, the voice begins on another. Counted in Gesualdo's madrigals, where the lowest voice begins on the final in 61 of 100; its final and fifth are fitted higher, by measurement. Used only in the pieces whose opening the four shares above decide. All 0 for every other style: no degree is preferred.
+
 ## Voice range profile
 `VoiceRangeProfile`
 
@@ -1657,7 +1707,7 @@ Read where a given melody is the tenor. The middle of each voice's range against
 ### Ranges by place
 `VoiceRangeProfile/RangesByPlace`
 
-The range of each voice in a piece of five or six voices, by the voice's place from the top. The tenor is the voice second from the bottom. Nine figures each, from the smallest to the largest; the program draws one between the first and the last.
+The range of each voice in a passage of five or six voices, by the voice's place from the top. The rows are marked "five voices" and "six voices"; no other number of voices reads them. The tenor is the voice second from the bottom. Nine figures each, from the smallest to the largest; the program draws one between the first and the last.
 
   **Lowest note against the tenors:** the voice's lowest note, in semitones from the tenor's lowest note.
   **Span:** from the voice's lowest note to its highest, in semitones.
@@ -2294,6 +2344,11 @@ The share of the pieces that begin slow. 1: every piece. 0: none. With 0.8 the f
 
 How many measures at the end of a piece are always slow.
 
+### Quick section length factor
+`ByLengthPitchTogether/QuickSectionLengthFactor`
+
+A section in crotchets or with quavers is twice as fast, so its phrase is over in half the time. This value makes such sections longer. 1: they last about half as long as the slow ones. 2: about as long as the slow ones, and a piece has fewer sections. Not used where the piece is composed around a given melody.
+
 ### One quaver share
 `ByLengthPitchTogether/OneQuaverShare`
 
@@ -2412,12 +2467,12 @@ Read only where "Quick figure points per hundred crotchets" is above 0. The melo
 ### Entered ornaments per hundred crotchets
 `ByLengthPitchTogether/EnteredOrnamentsPerHundredCrotchets`
 
-How many of your figures the program writes as ornaments in 100 crotchets of a piece. An ornament is sung by one voice. 0: none. The number does nothing while every ornament weight is 0.
+How many of your figures the program writes as ornaments in 100 crotchets of a piece. An ornament is sung by one voice. 0: none. Where the sections with quavers are full, the other sections take the rest. The number does nothing while every ornament weight is 0.
 
 ### Entered voice to voice passages per hundred crotchets
 `ByLengthPitchTogether/EnteredVoiceToVoicePassagesPerHundredCrotchets`
 
-How many times, in 100 crotchets of a piece, the voices sing one of your figures one after another. 0: never. The number does nothing while every voice to voice weight is 0.
+How many times, in 100 crotchets of a piece, the voices sing one of your figures one after another. 0: never. Where the sections with quavers are full, the other sections take the rest. The number does nothing while every voice to voice weight is 0.
 
 ### Entered ornament weights
 `ByLengthPitchTogether/EnteredOrnamentWeights`

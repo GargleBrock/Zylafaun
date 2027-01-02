@@ -90,6 +90,14 @@ public sealed class LullyBassFigureWriter
                     int step = root + note.Offset;
                     if (step is < LullyOuterVoiceChoices.LowestBass or > LullyOuterVoiceChoices.HighestBass) faults += 12;
                     long at = span.On + note.On;
+                    // no note where the dessus and the basse's own notes before leave the beat free, but as Lully has it (ruling D608 ninth amendment)
+                    if (_dance.Together.Counts && !note.FromBefore)
+                    {
+                        long beat = LullyBeatRhythms.BeatOf(at);
+                        int own = LullyBeatRhythms.Struck(notes, beat), now = LullyBeatRhythms.At(at, beat);
+                        foreach (var earlier in figure) if (earlier.On < note.On && !earlier.FromBefore) own |= LullyBeatRhythms.At(span.On + earlier.On, beat);
+                        faults += _dance.OfTheBasse.HasNot(own | now) ? LullyBeatRhythms.Nowhere : _dance.Together.Cost(LullyBeatRhythms.Struck(dessus, beat) | own, now);
+                    }
                     // against the dessus: a figure note must not run in octaves or fifths with it, nor clash on a beat
                     int above = Sounding(dessus, at), aboveBefore = Sounding(dessus, at - 1);
                     int below = notes.Count > 0 && note.On == 0 ? notes[^1].Pitch!.Value.Step : note.On > 0 ? root + LullyBassFigure.Parse(name).Last(n => n.On < note.On).Offset : -1;

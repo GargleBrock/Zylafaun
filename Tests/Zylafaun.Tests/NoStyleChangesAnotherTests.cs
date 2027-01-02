@@ -99,9 +99,12 @@ public sealed class NoStyleChangesAnotherTests
             Assert.Null(StyleLibrary.Current.Change(StyleLibrary.Lassus, "ByLengthPitchTogether/AllModes/Tempo", 77));
             foreach (string? palestrinas in new[] { null, StyleLibrary.Palestrina, StyleSettingsPresets.RomanSchool })
                 Assert.Equal((450, 132), ((int)Of(palestrinas).RockingPrice, (int)Of(palestrinas).Tempo));
-            foreach (string other in new[] { StyleSettingsPresets.Josquin, StyleLibrary.Lassus, StyleLibrary.Gesualdo,
-                StyleLibrary.PalestrinaFiveVoices, StyleLibrary.PalestrinaSixVoices })
+            foreach (string other in new[] { StyleSettingsPresets.Josquin, StyleLibrary.Lassus, StyleLibrary.Gesualdo })
                 Assert.Equal(600, (int)Of(other).RockingPrice);
+            // Ruling C224: Palestrina is one style for every number of voices, so a value of his that holds one
+            // figure is changed for his passages of five and of six voices too.
+            foreach (int voices in new[] { 5, 6 })
+                Assert.Equal(450, (int)ByLengthPitchTogetherWritingSettings.For(PolyphonyMode.Dorian, ModeAmbitus.Authentic, StyleLibrary.Palestrina, voices).RockingPrice);
             Assert.Equal((77, 90), ((int)Of(StyleLibrary.Lassus).Tempo, (int)Of(StyleLibrary.Gesualdo).Tempo));
         }
         finally

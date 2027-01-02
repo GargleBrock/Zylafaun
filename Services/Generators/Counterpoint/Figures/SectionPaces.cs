@@ -46,6 +46,10 @@ public readonly record struct SectionPaceShares(double Slow, double InCrotchets,
 {
     public bool Any => InCrotchets > 0 || WithQuavers > 0;
 
+    /// <summary>From which composed length, in measures, a section was cut longer because it is to be sung at half the note
+    /// values (ruling C204, thirty-seventh amendment). 0: no section was.</summary>
+    public double QuickFromMeasures { get; init; }
+
     internal double Of(SectionPace pace) => Math.Max(0, pace switch { SectionPace.Slow => Slow, SectionPace.InCrotchets => InCrotchets, _ => WithQuavers });
 }
 
@@ -150,6 +154,10 @@ public static class SectionPaces
             }
             double whole = time.Sum(), off = count > 1 ? 0.5 * Math.Abs(changes / (count - 1.0) - shares.ChangeShare) : 0;
             foreach (var pace in all) off += Math.Abs(time[(int)pace] / whole - shares.Of(pace) / sum);
+            // The sections cut longer are the ones sung at half the note values, the others are not; the first is as drawn.
+            if (shares.QuickFromMeasures > 0)
+                for (int i = 1; i < count; i++)
+                    if (parts[i] is not null && plan[i] != SectionPace.Slow != (sections[i].End - sections[i].Start >= shares.QuickFromMeasures * semibreve)) off += measures[i][(int)plan[i]].Sum() / whole;
             return off;
         }
         SectionPace[]? best = null;
@@ -172,6 +180,13 @@ public static class SectionPaces
             if (off < least) { least = off; best = plan; }
         }
         return sections.Select((s, i) => new PacedSection(s.Start, s.End, best![i], best[i] == SectionPace.Slow ? null : parts[i])).ToList();
+    }
+
+    /// <summary>Whether the seed's piece begins slow: the first draw <see cref="Choose"/> makes, known before a note is composed.</summary>
+    public static bool BeginsSlow(SectionPaceShares shares, long seed)
+    {
+        ulong state = unchecked(Mixed(unchecked((ulong)seed * 0x9E3779B97F4A7C15UL + 0x204F1UL)) + 0x9E3779B97F4A7C15UL);
+        return !shares.Any || (Mixed(state) >> 11) / (double)(1UL << 53) < shares.BeginsSlowShare;
     }
 
     private static double[] Shorter(double[] measures, double less) => new[] { Math.Max(0, measures[0] - less), measures[1], measures[2] };

@@ -333,7 +333,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         bool SoggettoNotesKeptClear = false,
         // C204 nineteenth amendment: the share of the statements that may begin at another interval than
         // a fourth, a fifth or an octave from the statement before (ImitationProfile.StatementsAtOtherIntervalsShare).
-        double StatementsAtOtherIntervalsShare = 0.15);
+        double StatementsAtOtherIntervalsShare = 0.15,
+        // C203 second amendment: a voice that cannot go on where nothing is planned for it rests until its
+        // next statement after a few tries at the place (ImitationProfile.StuckVoiceRestsEarly). False = only
+        // when the place has been tried as often as would have a statement given up.
+        bool StuckVoiceRestsEarly = true,
+        // Ruling C204 thirty-second amendment (2027-01-01): the pitch class each free voice's first note of the piece is to
+        // stand on where it can be sung there, by slot; null (or a null for a voice) = none is sought.
+        IReadOnlyList<int?>? FirstNotes = null);
 
     /// <summary>Ruling C123: one free voice's music as it stood at a dead end —
     /// its notes (the partial emission's, what the user saw) and the rhythm

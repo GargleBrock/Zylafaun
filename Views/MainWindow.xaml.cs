@@ -1463,30 +1463,6 @@ namespace Zylafaun.Views
         // brought forward where it stands.
         private void ViewNotation_Click(object sender, RoutedEventArgs e) => ShowNotationWhereItStands();
 
-        /// <summary>
-        /// D419 second amendment (2026-11-08): a note clicked in the Notation moves the piano
-        /// roll's cursor to its start, exactly as a click on the note in the roll does (a
-        /// manual move; a running playback goes on from there).
-        /// </summary>
-        internal void SeekRollCursorTo(ulong chronon)
-            => pianoRollView?.SeekToTicks(chronon);
-
-        /// <summary>
-        /// D419 third amendment (2026-11-25): the Notation's cursor grab runs the piano roll's
-        /// own cursor drag — press, moves (the notes crossed sounding) and release — so the
-        /// cursor behaves alike in both windows.
-        /// </summary>
-        internal void BeginRollCursorDrag() => pianoRollView?.BeginCursorDrag();
-        internal void DragRollCursorTo(double chronon) => pianoRollView?.DragCursorTo(chronon);
-        internal void EndRollCursorDrag() => pianoRollView?.EndCursorDrag();
-        /// <summary>
-        /// D539 second amendment (his report 2026-11-28: "Nor does a selected note in the
-        /// notation window respond to the arrow keys in the same manner as the piano roll"):
-        /// an arrow key pressed in the Notation acts on the roll's selection as the same key
-        /// in the roll does. True when the roll took it.
-        /// </summary>
-        internal bool RollArrowKey(System.Windows.Input.Key key, bool shift)
-            => pianoRollView?.ArrowKeyFromAnotherSurface(key, shift) == true;
         /// <summary>D419 third amendment item 7: the keypad the Notation answers K for.</summary>
         internal Controls.IKeypadHost? RollKeypadHost => pianoRollView;
         /// <summary>D562: the piano roll whose operations the Notation offers (PianoRollView.FromAnotherSurface).</summary>

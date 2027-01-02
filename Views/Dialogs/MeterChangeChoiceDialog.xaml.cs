@@ -66,10 +66,10 @@ public partial class MeterChangeChoiceDialog : DialogLiteWindow
     /// signatures window and by the Sketch's Write to the Score.
     /// </summary>
     public static (bool Cancelled, MeterRewriteRequest? Request) Ask(Window? owner, Models.Composition composition,
-        int first, int last, Models.ZyMeter meter, string? heading = null)
+        int first, int last, Models.ZyMeter meter, string? heading = null, Models.Spans.MarkedSpan? editSpan = null)
     {
         List<(int Channel, string Name, bool Ticked)>? voices = null;
-        var span = Models.Spans.MarkedSpans.EditSpan;
+        var span = editSpan ?? Models.Spans.MarkedSpans.EditSpan;
         if (span.IsSet)
         {
             var withMusic = MeterRewrite.ChannelsWithMusicBetween(composition, span.Start!.Value, span.End!.Value).ToHashSet();

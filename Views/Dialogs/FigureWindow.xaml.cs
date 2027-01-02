@@ -1,17 +1,15 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using System.Threading;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Threading;
 using Zylafaun.Models;
+using Zylafaun.Services;
+using Zylafaun.Services.Editing;
 using Zylafaun.Services.Generators.Counterpoint.Figures;
 using Zylafaun.Services.Notation;
-using Zylafaun.Services.Playback;
 using Zylafaun.Services.Styles;
 using Zylafaun.ViewModels;
 using Zylafaun.Views.Controls;
@@ -20,27 +18,25 @@ using Zylafaun.Views.Help;
 namespace Zylafaun.Views.Dialogs
 {
     /// <summary>
-    /// The figure window (ruling C204, twenty-second amendment, 2026-12-30): a name, one staff, the keypad, Play, Save, Cancel. A
-    /// figure of the user's own is written here for the one list every style reads (<see cref="EnteredFigureLibrary"/>). The
-    /// notes and what is done to them are a <see cref="FigureEntry"/>; this class passes the mouse, the keys and the keypad on.
+    /// The figure window (ruling C204, twenty-second, thirty-fourth and thirty-fifth amendments): a name, the place against
+    /// the beat, one staff, the keypad, Play, Save, Cancel.
+    /// A figure of the user's own is written here for the one list every style reads (<see cref="EnteredFigureLibrary"/>). The staff
+    /// is the program's Notation on a small piece of one staff (<see cref="FigureOnStaff.PieceOf"/>), so that writing a figure is
+    /// writing in a score. As in the main window the Notation writes through a piano roll; this one's stands behind it and is never
+    /// shown. Its player is the main window's; its playback positions, its marked span and its undo history are its own, and the open
+    /// composition's are as they were when the window closes.
     /// </summary>
     public partial class FigureWindow : DialogLiteWindow, IKeypadHost
     {
         private const string CardPage = "figure-window-cards.md";
 
-        /// <summary>The keypad's lengths, in semiquavers: the house layout's sixteenth, eighth, quarter and half.</summary>
-        private static readonly (KeypadKey Key, int BaseNote, int Semiquavers, string Name)[] Lengths =
-        {
-            (KeypadKey.Num9, 16, 1, "semiquaver"), (KeypadKey.Num8, 8, 2, "quaver"), (KeypadKey.Num4, 4, 4, "crotchet"), (KeypadKey.Num2, 2, 8, "minim"),
-        };
-
-        private const int CrotchetMilliseconds = 60000 / 72, Channel = 15, Velocity = 90;
-
         private readonly EnteredFigureLibrary _figures;
         private readonly string? _inPlaceOf;
-        private readonly IReadOnlyList<FigureEntry.Note> _notesAtFirst;
-        private readonly string _nameAtFirst;
-        private CancellationTokenSource? _playing;
+        private readonly string _nameAtFirst, _writtenAtFirst;
+        private readonly FigurePlacement _placementAtFirst;
+        private readonly PianoRollView _roll;
+        private readonly CompositionChangeRelay _changes;
+        private IDisposable? _openScoresHistory;
         private bool _mayClose;
 
         public FigureWindow() : this(EnteredFigureLibrary.Current, null) { }
@@ -51,165 +47,105 @@ namespace Zylafaun.Views.Dialogs
             InitializeComponent();
             _figures = figures;
             _inPlaceOf = figure?.Name;
-            Entry = FigureEntry.Of(figure);
-            _notesAtFirst = Entry.Notes;
             NameBox.Text = _nameAtFirst = figure?.Name ?? "";
-            Staff.Entry = Entry;
-            Entry.Changed += (_, _) => ShowTheState();
-            Pad.CurrentMode = Keys();
-            ShowTheState();
+            PlacementList.ItemsSource = EnteredFigure.Placements.Select(p => p.Words).ToList();
+            Placement = _placementAtFirst = figure?.Placement ?? FigurePlacement.LastNoteFallsOnABeat;
+            Piece = FigureOnStaff.PieceOf(figure);
+            _writtenAtFirst = FigureOnStaff.WrittenOn(Piece);
+
+            _roll = new PianoRollView(new PianoRollViewModel(MainWindowOfTheProgram?.SharedSoundfontPlayer) { Composition = Piece, SnapEnabled = false })
+            {
+                Visibility = Visibility.Hidden,
+            };
+            Notation = new NotationView
+            {
+                RollSource = () => _roll, RollKeypadSource = () => this, ShownAs = "Figure",
+                Tag = "Interactive",   // a press on the staff is the staff's, not a drag of the window
+            };
+            StaffPlace.Children.Add(_roll);
+            StaffPlace.Children.Add(Notation);
+            Pad = _roll.KeypadForItsWindow();
+            KeypadPlace.Child = Pad;
+
+            _changes = new CompositionChangeRelay(Piece.Measures, Piece);
+            _changes.ContentChanged += (_, _) => ShowWhetherThereIsSomethingToPlay();
+            ShowWhetherThereIsSomethingToPlay();
             HelpPageCardWords.GiveCard(NameBox, "Name", CardPage, "Name");
-            HelpPageCardWords.GiveCard(Staff, "The staff", CardPage, "Staff");
-            Staff.MouseRightButtonUp += Staff_MouseRightButtonUp;
-            Loaded += (_, _) => { if (NameBox.Text.Length == 0) NameBox.Focus(); };
-            Closed += (_, _) => StopPlaying();
+            HelpPageCardWords.GiveCard(PlacementList, "Place against the beat", CardPage, "Placement");
+
+            Loaded += (_, _) =>
+            {
+                Notation.LoadFromPianoRoll(RollOfTheFigure);
+                if (NameBox.Text.Length == 0) NameBox.Focus(); else Keyboard.Focus(Notation);
+            };
+            Activated += (_, _) => { if (!IsKeyboardFocusWithin) Keyboard.Focus(Notation); };
         }
 
-        /// <summary>The notes being written.</summary>
-        public FigureEntry Entry { get; }
+        /// <summary>The piece of one staff the figure is written in.</summary>
+        internal Composition Piece { get; }
+
+        /// <summary>Where the figure stands against the beat when it is sung: the list beside the name.</summary>
+        internal FigurePlacement Placement
+        {
+            get => EnteredFigure.Placements[PlacementList.SelectedIndex].Placement;
+            set => PlacementList.SelectedIndex = EnteredFigure.Placements.ToList().FindIndex(p => p.Placement == value);
+        }
+
+        /// <summary>The staff.</summary>
+        internal NotationView Notation { get; }
+
+        /// <summary>The piano roll's keypad, which stands in this window.</summary>
+        internal KeypadControl Pad { get; }
+
+        internal PianoRollViewModel RollOfTheFigure => (PianoRollViewModel)_roll.DataContext;
 
         protected override void OnHelpRequested() => HelpService.Show("figure-window", this);
 
-        private void ShowTheState()
+        private static MainWindow? MainWindowOfTheProgram
+            => Application.Current is { } app && app.Dispatcher.CheckAccess() ? app.MainWindow as MainWindow : null;
+
+        protected override void OnSourceInitialized(EventArgs e)
         {
-            PlayButton.IsEnabled = Entry.Notes.Count > 0;
-            Pad.RefreshKeyStates();
+            base.OnSourceInitialized(e);
+            _openScoresHistory ??= EditHistory.SetAside();
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            base.OnClosed(e);
+            _changes.Dispose();
+            _roll.ReleaseBehindItsWindow();
+            Notation.Shutdown();
+            _openScoresHistory?.Dispose();
+            _openScoresHistory = null;
+            if (MainWindowOfTheProgram?.PianoRollForNotation?.DataContext is not PianoRollViewModel main) return;
+            main.SoundInTuningOfWhatIsShown();   // the player sounds in the tuning of what the main window's roll shows again
+            main.ShowStreamListEntryInForce();   // the list at the keypad's foot is one choice for both keypads
         }
 
         // ── The keypad ───────────────────────────────────────────────────────────
 
-        private KeypadModeDefinition Keys()
-        {
-            var mode = new KeypadModeDefinition { Name = "FIGURE · NOTES", HasLane = false };
-            foreach (var (key, baseNote, semiquavers, name) in Lengths)
-                mode.KeyDefinitions[key] = new KeypadButtonDefinition
-                {
-                    Content = Glyph(KeypadDurationLayout.Notes.First(n => n.BaseNote == baseNote).Glyph),
-                    ToolTip = $"The highlighted note, or the notes written next: a {name}.",
-                    Command = new RelayCommand(_ => Entry.SetLength(semiquavers)),
-                };
-            mode.KeyDefinitions[KeypadKey.Decimal] = new KeypadButtonDefinition
-            {
-                Content = Glyph("·"),
-                ToolTip = "A dot on that length; again takes it off.",
-                Command = new RelayCommand(_ => Entry.ToggleDot(), _ => Entry.LengthWithoutDot > 1),
-            };
-            mode.LitKeys = () => Lengths.Where(l => l.Semiquavers == Entry.LengthWithoutDot).Select(l => l.Key)
-                .Concat(Entry.Dotted ? new[] { KeypadKey.Decimal } : Array.Empty<KeypadKey>());
-            return mode;
-        }
-
-        private static TextBlock Glyph(string text) => new()
-        {
-            Text = text, FontSize = 28, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-        };
-
-        // The numeric keypad's keys press the pad's from anywhere in the window but the name box (D175). The pad always
-        // stands in the window: K has nothing to open or to close.
+        // The pad always stands in the window: K has nothing to open or to close. Its keys are pressed from anywhere in the window
+        // but the name box (D175).
         public bool IsKeypadAvailable => true;
         public bool IsKeypadOpen => true;
         public void OpenKeypad() { }
         public void CloseKeypad() { }
         public void SetKeypadAsideForHandoff() { }
         public Popup? HostedKeypadPopup => null;
-
-        public bool TryExecuteKeypadKey(KeypadKey key)
-        {
-            if (Pad.CurrentMode?.KeyDefinitions.ContainsKey(key) != true) return false;
-            Pad.ExecuteKey(key);
-            return true;
-        }
-
-        // ── The keys and the menu ────────────────────────────────────────────────
-
-        protected override void OnPreviewKeyDown(KeyEventArgs e)
-        {
-            base.OnPreviewKeyDown(e);
-            if (e.Handled || Keyboard.FocusedElement is TextBoxBase) return;
-            e.Handled = DoKey(e.Key, Keyboard.Modifiers);
-        }
-
-        /// <summary>What a key does to the notes; false for a key that does nothing here.</summary>
-        internal bool DoKey(Key key, ModifierKeys modifiers)
-        {
-            if (key == Key.Z && modifiers.HasFlag(ModifierKeys.Control))
-            {
-                if (modifiers.HasFlag(ModifierKeys.Shift)) Entry.Redo(); else Entry.Undo();
-                return true;
-            }
-            if (modifiers != ModifierKeys.None) return false;
-            switch (key)
-            {
-                case Key.Up: return Entry.Step(1);
-                case Key.Down: return Entry.Step(-1);
-                case Key.Left or Key.Right when Entry.Highlighted is { } at:
-                    Entry.Highlight(Math.Clamp(at + (key == Key.Left ? -1 : 1), 0, Entry.Notes.Count - 1));
-                    return true;
-                case Key.Delete or Key.Back: return Entry.Delete();
-                default: return false;
-            }
-        }
-
-        private void Staff_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            e.Handled = true;
-            if (Staff.NoteAt(e.GetPosition(Staff)) is { } note) Entry.Highlight(note);
-            var menu = DarkContextMenu.Create();
-            void Add(string header, bool enabled, Action act)
-            {
-                var item = new MenuItem { Header = header, IsEnabled = enabled };
-                item.Click += (_, _) => act();
-                menu.Items.Add(item);
-            }
-            Add("Delete Note", Entry.Highlighted is not null, () => Entry.Delete());
-            Add("Undo", Entry.CanUndo, Entry.Undo);
-            Add("Redo", Entry.CanRedo, Entry.Redo);
-            menu.PlacementTarget = Staff;
-            menu.IsOpen = true;
-        }
+        public bool TryExecuteKeypadKey(KeypadKey key) => _roll.TryExecuteKeypadKey(key);
+        public bool TryOpenKeypadMenu(Key key) => _roll.TryOpenKeypadMenu(key);
 
         // ── Play ─────────────────────────────────────────────────────────────────
 
-        /// <summary>The notes as they sound: the staff's natural notes, 72 crotchets to the minute, the last one a crotchet.</summary>
-        internal static List<ScheduledNote> Sounding(IReadOnlyList<FigureEntry.Note> notes)
-        {
-            var sounding = new List<ScheduledNote>();
-            int at = 0;
-            for (int i = 0; i < notes.Count; i++)
-            {
-                int length = i < notes.Count - 1 ? notes[i].Semiquavers : 4;
-                sounding.Add(new ScheduledNote(Channel, StaffPitchGeometry.DiatonicToMidi(StaffPitchGeometry.Diatonic(4, 2) + notes[i].Place), Velocity,
-                    System.TimeSpan.FromMilliseconds(at * CrotchetMilliseconds / 4.0), System.TimeSpan.FromMilliseconds(length * CrotchetMilliseconds / 4.0)));
-                at += length;
-            }
-            return sounding;
-        }
+        private ZyNote? FirstNote => NoteTies.OrderedNotesOnChannel(Piece.Measures, FigureOnStaff.StaffOf(Piece)).FirstOrDefault();
 
-        private async void Play_Click(object sender, RoutedEventArgs e)
-        {
-            StopPlaying();
-            if (Entry.Notes.Count == 0 || Application.Current?.MainWindow is not MainWindow main) return;
-            var cancellation = _playing = new CancellationTokenSource();
-            try
-            {
-                await main.SharedSoundfontPlayer.PlayScheduledAsync(Sounding(Entry.Notes), cancellation.Token, i => Staff.Playing = i);
-            }
-            catch (OperationCanceledException) { }
-            finally
-            {
-                if (ReferenceEquals(_playing, cancellation)) { _playing = null; Staff.Playing = null; }
-                cancellation.Dispose();
-            }
-        }
+        private void ShowWhetherThereIsSomethingToPlay() => PlayButton.IsEnabled = FirstNote is not null;
 
-        private void StopPlaying()
+        private void Play_Click(object sender, RoutedEventArgs e)
         {
-            var running = _playing;
-            _playing = null;
-            Staff.Playing = null;
-            if (running is null) return;
-            try { running.Cancel(); } catch (ObjectDisposedException) { }
-            (Application.Current?.MainWindow as MainWindow)?.SharedSoundfontPlayer.AllNotesOff();
+            if (!_roll.IsPlayingNow && FirstNote is { } first) _roll.SeekToTicks(first.AbsoluteStartTime);
+            _roll.ToggleRunStopFromAnotherSurface();
         }
 
         // ── Save and Cancel ──────────────────────────────────────────────────────
@@ -225,13 +161,14 @@ namespace Zylafaun.Views.Dialogs
         /// <summary>Saves the figure in the list. Null when done; otherwise why not, in plain words.</summary>
         internal string? Save()
         {
-            if (_figures.Save(Entry.ToFigure(NameBox.Text), _inPlaceOf) is { } refusal) return refusal;
+            var (figure, wrong) = FigureOnStaff.Read(Piece, NameBox.Text, Placement);
+            if ((figure is null ? wrong : _figures.Save(figure, _inPlaceOf)) is { } refusal) return refusal;
             _mayClose = true;
             return null;
         }
 
         /// <summary>Whether there is something here that is not saved.</summary>
-        internal bool HasUnsaved => !_mayClose && (NameBox.Text.Trim() != _nameAtFirst || !Entry.Notes.SequenceEqual(_notesAtFirst));
+        internal bool HasUnsaved => !_mayClose && (NameBox.Text.Trim() != _nameAtFirst || Placement != _placementAtFirst || FigureOnStaff.WrittenOn(Piece) != _writtenAtFirst);
 
         /// <summary>For the tests: closes without the question.</summary>
         internal void CloseWithoutAsking() { _mayClose = true; Close(); }

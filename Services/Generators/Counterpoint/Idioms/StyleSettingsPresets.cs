@@ -83,7 +83,14 @@ namespace Zylafaun.Services.Generators.Counterpoint
         OrganumProfile? OrganumProfile = null,
         // Ruling C211 (2026-12-28): the style is the chant over a drone, and how the drone is
         // sung. Null = the style is not that.
-        DroneProfile? DroneProfile = null);
+        DroneProfile? DroneProfile = null)
+    {
+        /// <summary>Ruling C224 (2027-01-01, one style for every number of voices): the number of
+        /// voices whose figures these values hold, where the style has figures for that number;
+        /// null in the style's own values, which are read for every other number of voices. Not a
+        /// value of the style, and not public, so the Style Library does not list it.</summary>
+        internal int? FiguresForVoices { get; init; }
+    }
 
     /// <summary>
     /// The style-preset registry over the diatonic-modality timeline labels.
@@ -128,13 +135,6 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public const string Palestrina = "Palestrina";
         public const string RomanSchool = "Roman school";
 
-        /// <summary>Palestrina's styles for a piece of five and of six voices (ruling C209 first
-        /// amendment). No list offers them to be picked and no agent is saved under them: a piece
-        /// in the style Palestrina reads the one for its number of voices
-        /// (<see cref="PalestrinaByNumberOfVoices"/>).</summary>
-        public const string PalestrinaFiveVoices = "Palestrina, five voices";
-        public const string PalestrinaSixVoices = "Palestrina, six voices";
-
         /// <summary>Lassus (C155 tenth amendment, 2026-12-22): a style of the category
         /// Late Renaissance polyphony, with a preset of its own. It is no label of the
         /// wheel: it is reached through its category, and an agent written in it is saved
@@ -167,14 +167,39 @@ namespace Zylafaun.Services.Generators.Counterpoint
             return shipped is null ? null : Styles.StyleLibrary.Current.Effective(shipped);
         }
 
-        /// <summary>The preset in force for a piece of <paramref name="voices"/> voices in that
-        /// style (ruling C209 first amendment): that of the style for its number of voices where
-        /// there is one, otherwise the style's one preset.</summary>
+        /// <summary>The values in force for a passage of <paramref name="voices"/> voices in that
+        /// style (ruling C224, 2027-01-01): the style's own, with the figures it holds for that
+        /// number of voices in their places.</summary>
         public static StyleSettingsPreset? For(string? styleLabel, int? styleYear, int voices)
         {
-            string? name = Styles.StyleLibrary.Current.NameForVoices(ShippedFor(styleLabel, styleYear)?.StyleLabel, voices);
-            return name is null ? null : For(name);
+            var shipped = ShippedFor(styleLabel, styleYear, voices);
+            return shipped is null ? null : Styles.StyleLibrary.Current.Effective(shipped);
         }
+
+        /// <summary>The numbers of voices for which the style of that name holds figures of its
+        /// own beside the figure read for every number: five and six in Palestrina's, none in any
+        /// other yet. <paramref name="owner"/> is the style that holds the values (Roman school
+        /// reads Palestrina's).</summary>
+        public static IReadOnlyList<int> VoicesWithFiguresOf(string? owner) =>
+            owner == Palestrina ? PalestrinaByNumberOfVoices.Voices : Array.Empty<int>();
+
+        /// <summary>The style's values as the program ships them for a passage of that many
+        /// voices: its own preset, or, where the style holds figures for that number, the preset
+        /// with those figures in their places. It keeps the style's name.</summary>
+        public static StyleSettingsPreset? ShippedFor(string? styleLabel, int? styleYear, int voices)
+        {
+            var shipped = ShippedFor(styleLabel, styleYear);
+            if (shipped is null) return null;
+            string owner = shipped.StyleLabel == RomanSchool ? Palestrina : shipped.StyleLabel;
+            return FiguresByVoices.Value.TryGetValue((owner, voices), out var figures)
+                ? PalestrinaValueReads.Of(figures, "style preset") : shipped;
+        }
+
+        // Made on first use: the registry below is built by a static initializer.
+        private static readonly Lazy<IReadOnlyDictionary<(string Style, int Voices), StyleSettingsPreset>> FiguresByVoices = new(() =>
+            System.Linq.Enumerable.ToDictionary(PalestrinaByNumberOfVoices.Voices,
+                voices => (Palestrina, voices),
+                voices => PalestrinaByNumberOfVoices.Preset(ByLabel[Palestrina], voices)));
 
         /// <summary>
         /// The preset as the program ships it, whatever he changed in the style
@@ -194,7 +219,7 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 };
             }
             if (!ByLabel.TryGetValue(styleLabel, out var preset)) return null;
-            return styleLabel is Palestrina or RomanSchool or PalestrinaFiveVoices or PalestrinaSixVoices
+            return styleLabel is Palestrina or RomanSchool
                 ? PalestrinaValueReads.Of(preset, "style preset") : preset;
         }
 
@@ -533,10 +558,6 @@ namespace Zylafaun.Services.Generators.Counterpoint
                 RunProfile: PalestrinaCorpusProfiles.Run,
                 RefusedDevices: PalestrinaRefusedDevices));
 
-            // Palestrina in five and in six voices (C209 first amendment, 2026-12-27).
-            Add(PalestrinaByNumberOfVoices.Preset(presets[Palestrina], PalestrinaFiveVoices, 5));
-            Add(PalestrinaByNumberOfVoices.Preset(presets[Palestrina], PalestrinaSixVoices, 6));
-
             // Lassus (C155 tenth amendment, 2026-12-22): every value stated, in objects
             // of his own (LassusProfiles): copies of Palestrina's, with the values
             // fitted to Lassus so far. A value measured on Lassus replaces its copy
@@ -616,10 +637,9 @@ namespace Zylafaun.Services.Generators.Counterpoint
 
         /// <summary>Every label of the wheel that is a style with a preset (umbrella excluded — it
         /// resolves to a generation rather than carrying its own; Palestrina, Lassus and Gesualdo
-        /// excluded — they are reached through their category, not labels of the wheel; and
-        /// Palestrina's for five and six voices, read by the number of voices).</summary>
+        /// excluded — they are reached through their category, not labels of the wheel).</summary>
         public static IReadOnlyCollection<string> PresetLabels { get; } =
             new List<string>(System.Linq.Enumerable.Where(ByLabel.Keys, label => label is not
-                (Palestrina or PalestrinaFiveVoices or PalestrinaSixVoices or Lassus or Gesualdo)));
+                (Palestrina or Lassus or Gesualdo)));
     }
 }

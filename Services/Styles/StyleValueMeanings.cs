@@ -250,6 +250,8 @@ namespace Zylafaun.Services.Styles
         /// </summary>
         public static string KeyOf(string path)
         {
+            // A value's figure for a number of voices means what the value means (ruling C224).
+            StyleLibrary.IsVoicesPath(path, out _, out path);
             var names = new List<string>();
             foreach (string name in path.Split(StyleValueTree.Separator))
             {

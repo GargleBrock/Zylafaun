@@ -845,7 +845,7 @@ namespace Zylafaun.Views
 
         private void PersistNoteRowHeightFromVerticalScale(double verticalScale)
         {
-            if (_suppressPersistedNoteRowHeightSave)
+            if (_suppressPersistedNoteRowHeightSave || _behindAnotherWindow)
                 return;
 
             try
@@ -868,8 +868,21 @@ namespace Zylafaun.Views
             catch { }
         }
 
-        public PianoRollView()
+        public PianoRollView() : this(new PianoRollViewModel(), behindAnotherWindow: false) { }
+
+        /// <summary>
+        /// A piano roll that stands, not shown, behind a window whose Notation writes through it (ruling C204,
+        /// thirty-fourth amendment: the Figure window). It takes nothing from the MIDI input, opens no window of its
+        /// own, takes the keypad from no other window and saves no setting of the main window's roll.
+        /// </summary>
+        public PianoRollView(PianoRollViewModel viewModel) : this(viewModel, behindAnotherWindow: true) { }
+
+        /// <summary>True for a roll that stands behind another window and is never shown.</summary>
+        private readonly bool _behindAnotherWindow;
+
+        private PianoRollView(PianoRollViewModel viewModel, bool behindAnotherWindow)
         {
+            _behindAnotherWindow = behindAnotherWindow;
             InitializeComponent();
             HelpCardsHidden = Services.Settings.HelpCardVisibility.IsHiddenFor(HelpCardSettingKey);
             ApplyHelpCardsButtonState();
@@ -901,7 +914,7 @@ namespace Zylafaun.Views
             }
             catch { }
 
-            DataContext = new PianoRollViewModel();
+            DataContext = viewModel;
             if (VM != null && !_vmEventsHooked)
             {
                 VM.PropertyChanged += OnViewModelPropertyChanged;
@@ -922,7 +935,8 @@ namespace Zylafaun.Views
                 // transport, and what arrives on the MIDI input is collected during a take.
                 VM.RecordTakeToggleRequested += (_, __) => ToggleTake();
                 VM.RecordChannelListRequested += (_, __) => OpenRecordChannelList();
-                Services.Midi.MidiInputService.Instance.NoteReceived += _takeCapture.OnNoteReceived;
+                if (!behindAnotherWindow)
+                    Services.Midi.MidiInputService.Instance.NoteReceived += _takeCapture.OnNoteReceived;
                 VM.SelectedNoteLengthChangeRequested += Vm_SelectedNoteLengthChangeRequested;
                 VM.SelectedChordLengthChangeRequested += Vm_SelectedChordLengthChangeRequested;
                 VM.SelectedChordReplaceRequested += Vm_SelectedChordReplaceRequested;
@@ -964,7 +978,7 @@ namespace Zylafaun.Views
                     KeyPadPopup.VerticalOffset = 0;
                 };
             // D392: one keypad at a time, program-wide; this one joins the rule.
-            Controls.KeypadCoordinator.Register(this);
+            if (!behindAnotherWindow) Controls.KeypadCoordinator.Register(this);
 
             Loaded += PianoRollView_Loaded;
             MouseDown += (_, e) => FocusScrubTarget(e.OriginalSource as DependencyObject);
@@ -2183,7 +2197,7 @@ namespace Zylafaun.Views
             // opening the window needs the owning Window and the view model, and both
             // exist only once the view is loaded. Re-entry on later Loaded events is
             // harmless: the stored value then equals the toggle's current state.
-            LoadCursorChordOpenSetting();
+            if (!_behindAnotherWindow) LoadCursorChordOpenSetting();
         }
 
         private void UpdateCursorLineHeight()
@@ -2271,7 +2285,7 @@ namespace Zylafaun.Views
             try
             {
                 if (KeyPadToggle == null || KeyPadPopup == null) return;
-                if (KeyPadPopup.IsOpen) return;
+                if (IsKeypadOpen) return;
                 KeyPadToggle.IsChecked = true;
             }
             catch { }
@@ -2293,7 +2307,39 @@ namespace Zylafaun.Views
         }
 
         /// <inheritdoc/>
-        public bool IsKeypadOpen => KeyPadPopup?.IsOpen == true;
+        public bool IsKeypadOpen => _keypadStandsInItsWindow || KeyPadPopup?.IsOpen == true;
+
+        // True once the window this roll stands behind has the keypad in it (ruling C204, thirty-fourth amendment).
+        private bool _keypadStandsInItsWindow;
+
+        /// <summary>
+        /// The keypad, taken out of its popup for the window this roll stands behind, where it is always open. It stays this
+        /// roll's: its keys, its pages and its lit keys act and show as in the piano roll.
+        /// </summary>
+        internal Controls.KeypadControl KeypadForItsWindow()
+        {
+            if (!_keypadStandsInItsWindow)
+            {
+                if (PianoKeypad.Parent is System.Windows.Controls.Border frame) frame.Child = null;
+                PianoKeypad.DataContext = VM;
+                _keypadStandsInItsWindow = true;
+            }
+            return PianoKeypad;
+        }
+
+        /// <summary>
+        /// For the window this roll stands behind, as it closes: the playback stops, and the player, which the main window's roll
+        /// plays through too, is silent. (The windows the roll opened are owned by that window and close with it.)
+        /// </summary>
+        internal void ReleaseBehindItsWindow()
+        {
+            if (_isRunning) StopPlayback();
+            _scrubSound?.Silence();
+            SfPlayer?.AllNotesOff();
+        }
+
+        /// <summary>Whether this roll is playing.</summary>
+        internal bool IsPlayingNow => _isRunning;
 
         /// <inheritdoc/>
         public System.Windows.Controls.Primitives.Popup? HostedKeypadPopup => KeyPadPopup;
@@ -3496,7 +3542,7 @@ namespace Zylafaun.Views
         /// </summary>
         private void ExecuteKeypadKey(KeypadKey key)
         {
-            if (KeyPadPopup?.IsOpen == true && PianoKeypad != null)
+            if (IsKeypadOpen && PianoKeypad != null)
             {
                 PianoKeypad.ExecuteKey(key);
                 return;
@@ -5309,11 +5355,15 @@ namespace Zylafaun.Views
             PlaybackRunStateChanged?.Invoke(this, true);
         }
 
+        /// <summary>Where this roll's playback positions are sent: its view model's feed.</summary>
+        private Services.Playback.PlaybackPositionFeed PlaybackPositions
+            => VM?.PlaybackPositions ?? Services.Playback.PlaybackPositionFeed.Instance;
+
         private void StopPlayback()
         {
             _playTimer?.Stop();
             _playWatch?.Stop();
-            Services.Playback.PlaybackPositionFeed.Instance.PublishStopped();
+            PlaybackPositions.PublishStopped();
             if (_renderingHooked)
             {
                 System.Windows.Media.CompositionTarget.Rendering -= OnPlaybackFrameRendering;
@@ -6069,7 +6119,7 @@ namespace Zylafaun.Views
             // Publish the same frame-smoothed position app-wide (plan M2/OD2 under
             // D298): listeners (the notation window's cursor) read this feed, never
             // this view's scheduler. Chronons, same clock as the playhead above.
-            Services.Playback.PlaybackPositionFeed.Instance.Publish(
+            PlaybackPositions.Publish(
                 _playheadXTicks,
                 IsWorkspaceTimelineActive
                     ? Services.Playback.PlaybackContentSource.AssetWorkspace

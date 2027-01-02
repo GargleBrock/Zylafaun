@@ -83,6 +83,8 @@ public class StyleValueTrialsProbe
                 CadenceFormulaPlanner.ProbeNoFormulaFits = noneFits.Add;
                 var plannedFormulas = new List<string>();
                 CadenceFormulaPlanner.ProbeFormulaPlanned = plannedFormulas.Add;
+                string opens = "";
+                MultiVoiceComposer.ProbePieceOpening = t => opens = $"opens {t.Manner} {string.Join('/', t.Waits)} led {(t.LedByThePoint ? 1 : 0)} notkept {t.NotKept} first {string.Join('/', (t.FirstNotes ?? System.Array.Empty<int?>()).Select(n => n?.ToString() ?? "-"))} stated {string.Join('/', (t.Stated ?? System.Array.Empty<int?>()).Select(n => n?.ToString() ?? "-"))}";
                 var heldNotes = new List<string>();
                 JointVoiceSearchEngine.ProbeRelief = Env("STYLE_TRIALS_HELD") == "1" ? said => heldNotes.Add("RELIEF " + string.Join(" ", said.Split('|')).Replace(";", ",")) : null;
                 JointVoiceSearchEngine.ProbeHeldOverTheArrival = Env("STYLE_TRIALS_HELD") == "1" ? said => { if (said.StartsWith("AFTER THE SEARCH", System.StringComparison.Ordinal)) heldNotes.Add(said[18..]); } : null;
@@ -115,7 +117,8 @@ public class StyleValueTrialsProbe
                     else told = "not finished: " + result.Message.Split('\n')[0].Trim();
                 }
                 catch (Exception ex) { told = $"FAULT {ex.GetType().Name} {ex.Message.Split('\n')[0]}"; }
-                report[i] = string.Create(CultureInfo.InvariantCulture, $"{set}|{name}|{told}|{clock.Elapsed.TotalSeconds:0.0}|{notRead}|{formulas}|{string.Join(";", noneFits)}|{string.Join(";", plannedFormulas)}|{string.Join(";", heldNotes)}");
+                report[i] = string.Create(CultureInfo.InvariantCulture, $"{set}|{name}|{told}|{clock.Elapsed.TotalSeconds:0.0}|{notRead}|{formulas}|{string.Join(";", noneFits)}|{string.Join(";", plannedFormulas)}|{string.Join(";", heldNotes)}|{opens}");
+                MultiVoiceComposer.ProbePieceOpening = null;
                 MultiVoiceComposer.ProbeCadenceFormulas = null;
             });
         }

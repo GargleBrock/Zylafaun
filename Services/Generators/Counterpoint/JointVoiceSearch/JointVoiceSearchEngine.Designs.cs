@@ -305,7 +305,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                         inWindow = !sung && f >= Math.Min(g.PeakFraction, LatestStartOfTheRise) - VoiceDesignPlanner.PeakWindowHalfWidth;
                         afterWindow = sung;
                         // The highest note is left by step rather than by leap.
-                        if (ownPrev == g.PeakPitch && g.PeakPitch - pitch > 2 && ContiguousWithPrev(slot, col))
+                        if (ownPrev == g.PeakPitch && g.PeakPitch - pitch > 2 && ContiguousWithPrev(slot, col) && LeapFromTheHighestNoteIsPriced(phrase))
                             total += _req.MelodicProfile!.HighestNoteLeftByLeapPrice * (g.PeakPitch - pitch - 2);
                     }
                     // C207 first amendment: a phrase that is to begin on its high point, the voice

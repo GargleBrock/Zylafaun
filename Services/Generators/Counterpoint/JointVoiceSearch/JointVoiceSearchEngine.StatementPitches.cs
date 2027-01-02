@@ -141,6 +141,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             for (int k = 0; k < s.Pitches.Length; k++)
             {
                 double cost = ClashesOf(s, s.Pitches[k], beside) + 0.02 * k;
+                if (BeginsOnAnotherDegree(s.Slot, s.Cols[0], s.Pitches[k][0])) cost += OtherFirstNoteCost;
                 if (before is not null && Math.Abs(s.Pitches[k][0] - before.Now[0]) % 12 is not (0 or 5 or 7)) cost += OtherIntervalCost;
                 if (after is not null && Math.Abs(s.Pitches[k][0] - after.Now[0]) % 12 is not (0 or 5 or 7)) cost += OtherIntervalCost;
                 int phrase = _columns[s.Cols[0]].Phrase, highest = s.Pitches[k].Max();

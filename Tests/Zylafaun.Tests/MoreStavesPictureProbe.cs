@@ -111,7 +111,7 @@ public class MoreStavesPictureProbe
     }
 
     [Fact]
-    public void StyleLibraryWithAStyleForFiveVoices()
+    public void StyleLibraryWithFiguresForFiveAndSixVoices()
     {
         if (Folder is null) return;
         NotationSpanLaneTests.RunOnStaThread(() =>
@@ -123,13 +123,19 @@ public class MoreStavesPictureProbe
             window.Show();
             try
             {
-                window.ShowStyle(Zylafaun.Services.Styles.StyleLibrary.PalestrinaFiveVoices);
+                window.ShowStyle(Zylafaun.Services.Styles.StyleLibrary.Palestrina);
                 NotationSpanLaneTests.PumpUntil(() => false, 400);
+                // Ruling C224: a value's figures for five and for six voices stand directly under it.
+                window.OpenGroup("CadenceProfile");
+                NotationSpanLaneTests.PumpUntil(() => false, 400);
+                window.OpenSection("CadenceProfile", "Full cadences inside a piece");
+                NotationSpanLaneTests.PumpUntil(() => false, 700);
+                Save((FrameworkElement)window.Content, "style-library", 1.6);
                 window.OpenGroup("VoiceRangeProfile");
                 NotationSpanLaneTests.PumpUntil(() => false, 400);
                 window.OpenSection("VoiceRangeProfile", "Each voice by its place from the top");
                 NotationSpanLaneTests.PumpUntil(() => false, 700);
-                Save((FrameworkElement)window.Content, "style-library", 1.6);
+                Save((FrameworkElement)window.Content, "style-library-ranges", 1.6);
             }
             finally { window.Close(); }
         });

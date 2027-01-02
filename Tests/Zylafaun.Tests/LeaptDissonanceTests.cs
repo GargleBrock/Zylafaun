@@ -133,6 +133,41 @@ public class LeaptDissonanceTests
         Assert.Equal(Last(piece), Last(made));
     }
 
+    /// <summary>C204 thirty-third amendment (2027-01-01), on his "117, measure 10, first beat, anonymous non-triadic chord it's very wrong": F, A flat, A.</summary>
+    [Fact]
+    public void AgainstAnAlteredNote_TheOtherFormOfItsDegreeIsNeverSung()
+    {
+        // F minor, F major, F minor, C major: the A flat was taken for a G sharp, and the top voice sang A against it.
+        int[][] chords = { new[] { 72, 68, 60, 53 }, new[] { 81, 65, 60, 53 }, new[] { 77, 68, 60, 53 }, new[] { 79, 67, 60, 48 } };
+        var voices = Enumerable.Range(0, 4).Select(_ => new List<VoiceEvent>()).ToArray();
+        for (int k = 0; k < 256; k++) for (int v = 0; v < 4; v++) if (k % 16 != 4 * v + 3) voices[v].Add(new VoiceEvent(k * 2 * Crotchet, 2 * Crotchet, chords[k % 4][v], default));
+        int found = 0;
+        foreach (long seed in new long[] { 1, 2, 3, 4, 5, 6, 7, 8 })
+        {
+            var (made, written) = Write(voices, Shares(5, 3), seed);
+            found += written.Count;
+            foreach (var w in written)
+                Assert.DoesNotContain(Enumerable.Range(0, 4).Where(o => o != w.Voice), o => Sounding(made[o], w.Start) is >= 0 and var other && other % 12 == 8 && w.Pitch % 12 == 9);
+        }
+        Assert.True(found > 20, $"{found} written");
+    }
+
+    [Theory]
+    [InlineData(8, new[] { 5, 0 }, false, 9)]      // A flat of F, A flat, C: a form of A
+    [InlineData(8, new[] { 5, 9 }, false, 9)]      // with F and A, without a fifth
+    [InlineData(8, new[] { 4, 11 }, false, 7)]     // G sharp of E, G sharp, B: a form of G
+    [InlineData(8, new int[0], false, 7)]
+    [InlineData(3, new[] { 0, 7 }, false, 4)]      // E flat of C, E flat, G
+    [InlineData(3, new[] { 11, 6 }, false, 2)]     // D sharp of B, D sharp, F sharp
+    [InlineData(3, new[] { 11 }, false, 2)]
+    [InlineData(3, new int[0], true, 2)]           // rising to E
+    [InlineData(10, new[] { 2, 7 }, false, 11)]    // B flat of G, B flat, D
+    [InlineData(10, new[] { 6, 1 }, false, 9)]     // A sharp of F sharp, A sharp, C sharp
+    [InlineData(1, new[] { 9, 4 }, false, 0)]      // C sharp of A, C sharp, E
+    [InlineData(1, new[] { 10, 5 }, false, 2)]     // D flat of B flat, D flat, F
+    public void AnAlteredNoteIsAFormOfTheDegreeItsChordNamesItFrom(int altered, int[] others, bool rises, int degree)
+        => Assert.Equal(degree, AlteredNoteForms.Unaltered(altered, others.Aggregate(1 << altered, (held, o) => held | 1 << o), rises, 0));
+
     [Fact]
     public void OnlyGesualdosStyleHasThem()
     {

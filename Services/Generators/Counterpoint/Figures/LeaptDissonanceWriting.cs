@@ -29,6 +29,10 @@ namespace Zylafaun.Services.Generators.Counterpoint.Figures;
 // and after it; an altered note; and every note that sounds with a cadence or a suspension. Refused: fifths or octaves in one
 // direction, a crossing the piece did not have, a note outside the voice's range or the mode, two forms of one
 // degree within a crotchet, a tritone outlined, and two leaps in one direction that do not add up to a fifth, a sixth or an octave.
+//
+// Thirty-third amendment (2027-01-01), on his "117, measure 10, first beat, anonymous non-triadic chord it's very wrong": F, A flat, A.
+// The altered note is named from its chord (A flat with F, G sharp with E; it was a G sharp everywhere), and the chord
+// the new note makes is one that such a note of Gesualdo's makes in two madrigals or more (ChordsFound).
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// <summary>How often voices leap into a dissonance or enter on one, and of which kinds.</summary>
@@ -128,7 +132,7 @@ public static class LeaptDissonanceWriting
         private readonly int _own;
         private readonly LeaptDissonanceShares _shares;
         private readonly HashSet<int> _mode;
-        private readonly int _flat;
+        private readonly int _flat, _tonic;
         private readonly (int Low, int High)[] _ranges;
         private readonly int[] _heights;   // 0 the top voice, 1 an inner one, 2 the lowest
         private readonly long _semibreve, _end;
@@ -144,6 +148,7 @@ public static class LeaptDissonanceWriting
             _lines = voices.Concat(also).Select(l => l.Select(e => new Note(e.StartChronons, End(e), e.Pitch, e, CounterpointNoteRole.Read(e.Role), false)).ToList()).ToArray();
             _end = _lines.SelectMany(l => l).Select(n => n.End).DefaultIfEmpty(0).Max();
             _mode = mode.Select(Mod12).ToHashSet();
+            _tonic = Math.Max(0, ChromaticTriadWriting.CollectionTonic(_mode));
             // A scale that holds a degree in both its forms (B flat and B).
             _flat = _mode.Where(p => _mode.Contains(Mod12(p + 1)) && _mode.Contains(Mod12(p - 1)) && _mode.Contains(Mod12(p + 2))).DefaultIfEmpty(-1).First();
             _ranges = voices.Select(v => v.Count == 0 ? (0, 0) : (v.Min(e => e.Pitch), v.Max(e => e.Pitch))).ToArray();
@@ -310,6 +315,7 @@ public static class LeaptDissonanceWriting
                 if (pitch < _ranges[v].Low || pitch > _ranges[v].High || !_mode.Contains(Mod12(pitch))) return;
                 if (to is { } goal && !Sung(goal - pitch)) return;
                 if (!Melodic(line, i, form, from, pitch, to)) return;
+                if (to is not null && TwoForms(v, form == Form.Earlier ? i : i + 1, pitch)) return;
                 if (Judged(v, form == Form.Earlier ? at : note.Start, at, end, from, pitch, to, note.Pitch, form != Form.Earlier, form == Form.Rested) is not { } heard) return;
                 int wayOut = to is not { } last ? 5 : (last - pitch) switch { 0 => 2, -1 or -2 => 0, 1 or 2 => 1, < 0 => 3, _ => 4 };
                 double place = InTheBar(at);
@@ -373,7 +379,6 @@ public static class LeaptDissonanceWriting
                 sung.Add(goal);
                 for (int taken = 1; taken < 3 && k + 1 < line.Count && line[k].End == line[k + 1].Start; taken++) sung.Add(line[++k].Pitch);
             }
-            for (int k = Math.Max(0, here - 1); k <= Math.Min(sung.Count - 1, here + 1); k++) if (k != here && TwoForms(Mod12(sung[k]), Mod12(pitch))) return false;
             for (int k = 2; k < sung.Count; k++)
             {
                 int one = sung[k - 1] - sung[k - 2], two = sung[k] - sung[k - 1];
@@ -406,6 +411,7 @@ public static class LeaptDissonanceWriting
             int lowest = at.Aggregate(pitch, (low, o) => Math.Min(low, _lines[o.Voice][o.Index].Pitch));
             var clashes = at.Where(o => Clash(pitch, _lines[o.Voice][o.Index].Pitch, lowest)).ToList();
             if (clashes.Count is 0 or > 2 || !Dissonant(clashes, pitch) || AgainstASuspension(clashes, start)) return null;
+            if (!ChordsFound[Mod12(pitch - lowest)].Contains(at.Aggregate(1 << Mod12(pitch - lowest), (held, o) => held | 1 << Mod12(_lines[o.Voice][o.Index].Pitch - lowest)))) return null;
             foreach (var o in clashes) if (_lines[o.Voice][o.Index] is var struck && struck.Role is { Dissonance: not DissonanceRole.None }) return null;
 
             long crotchet = CrotchetAt(start);
@@ -418,7 +424,7 @@ public static class LeaptDissonanceWriting
                 {
                     var note = line[k];
                     // Another voice's altered form of this note within a crotchet of it.
-                    if (TwoForms(Mod12(note.Pitch), Mod12(pitch))) return null;
+                    if (TwoForms(o, k, pitch)) return null;
                     if (note.End <= changedFrom || note.Start >= end) continue;
                     if (note.Written) return null;   // what a dissonance written before clashes with stays as it is
                     if (note.Role is { } role && (role.Cadence is not null || role.Dissonance is DissonanceRole.Suspension76 or DissonanceRole.Suspension43 or DissonanceRole.Suspension23
@@ -463,6 +469,25 @@ public static class LeaptDissonanceWriting
                 (itself, down, up) switch { (true, true, _) => 2, (true, _, true) => 4, (true, _, _) => 0, (_, true, _) => 1, (_, _, true) => 5, _ => 3 }, clashes.Any(o => Math.Abs(GoesOn(o)) > 2) ? 1 : 0);
         }
 
+        // The chords in which such a note stands in two of his 107 madrigals or more, by a leap or after a rest, his five voices read with every choice of
+        // fewer voices that leaves the note, the lowest voice and one clash. First the chords with the new note lowest, then those with it a semitone over the lowest, and
+        // so on (an octave more or less counts alike); in each the other tones in semitones over the lowest. Two madrigals whose printed parts do not fit together are left out.
+        private static readonly HashSet<int>[] ChordsFound = new[]
+        {
+            "1, 2, 1 3, 2 3, 2 4, 5, 1 5, 2 5, 3 5, 1 3 5, 2 3 5, 6, 2 6, 4 6, 1 7, 2 7, 2 3 7, 2 4 7, 5 7, 1 8, 2 8, 1 3 8, 2 3 8, 5 8, 1 5 8, 2 9, 2 4 9, 5 9, 2 5 9, 6 9, 2 6 9, 10, 2 10, 3 10, 2 3 10, 4 10, 5 10, 7 10, 2 7 10, 3 7 10, 4 7 10, 5 7 10, 8 10, 3 8 10, 4 8 10, 5 8 10, 7 8 10, 3 7 8 10, 11, 2 11, 4 11, 2 4 11, 6 11, 4 6 11, 7 11, 4 7 11, 9 11, 4 9 11",
+            "1, 1 3, 1 5, 1 8, 1 3 8, 1 5 8, 1 10, 1 5 10",
+            "2, 2 3, 2 4, 2 5, 2 6, 2 7, 2 3 7, 2 4 7, 2 8, 2 9, 2 5 9, 2 6 9, 2 7 9, 2 10, 2 3 10, 2 5 10, 2 7 10, 2 11, 2 4 11, 2 6 11, 2 7 11, 2 4 7 11",
+            "1 3, 2 3, 3 5, 1 3 5, 2 3 5, 1 3 7, 2 3 7, 3 5 7, 1 3 8, 2 3 8, 3 5 8, 2 3 10",
+            "2 4, 4 5, 4 6, 2 4 7, 4 5 7, 2 4 9, 4 5 9, 4 6 9, 2 4 11, 4 6 11",
+            "5, 1 5, 2 5, 3 5, 4 5, 5 7, 2 5 7, 5 8, 1 5 8, 3 5 8, 5 9, 2 5 9, 4 5 9, 5 7 9, 5 10, 1 5 10, 3 5 10",
+            "6, 2 6, 3 6, 6 7, 6 8, 3 6 8, 6 11, 2 6 11",
+            "5 7, 2 5 7, 3 5 7, 4 5 7, 6 7, 4 6 7, 7 8, 3 7 8, 5 7 8, 7 9, 3 7 9, 4 7 9, 5 7 10",
+            "6 8, 3 6 8, 7 8, 3 7 8, 5 7 8, 8 10, 2 8 10, 3 8 10, 5 8 10, 7 8 10, 3 7 8 10",
+            "7 9, 4 7 9, 5 7 9, 9 10, 2 9 10, 7 9 10",
+            "10, 1 10, 2 10, 3 10, 2 3 10, 4 10, 5 10, 1 5 10, 2 5 10, 3 5 10, 7 10, 2 7 10, 3 7 10, 8 10",
+            "11, 2 11, 4 11, 2 4 11, 6 11, 4 6 11, 7 11, 2 7 11, 4 7 11, 2 4 7 11",
+        }.Select(row => row.Split(',').Select(chord => chord.Split(' ', StringSplitOptions.RemoveEmptyEntries).Aggregate(1, (held, tone) => held | 1 << int.Parse(tone))).ToHashSet()).ToArray();
+
         private static readonly int[] SeventhChords = { Tones(0, 4, 7, 10), Tones(0, 3, 7, 10), Tones(0, 4, 7, 11), Tones(0, 3, 7, 11), Tones(0, 3, 6, 10), Tones(0, 3, 6, 9), Tones(0, 4, 10), Tones(0, 3, 10), Tones(0, 4, 11) };
         private static int Tones(params int[] above) => above.Aggregate(0, (held, a) => held | 1 << a);
 
@@ -491,11 +516,16 @@ public static class LeaptDissonanceWriting
 
         private bool OnACrotchet(long at) => InTheBar(at) % 1 == 0;
 
-        /// <summary>Two forms of one degree: C sharp and C, F sharp and F, G sharp and G, E flat and E, B flat and B.</summary>
-        private bool TwoForms(int other, int pitch)
+        /// <summary>That note of a voice and the pitch are two forms of one degree: C sharp and C, E flat and E, B flat and B; G sharp and G, or A flat and A,
+        /// as the chord it is struck in names it.</summary>
+        private bool TwoForms(int voice, int index, int pitch)
         {
-            if (_mode.Contains(other)) return _flat >= 0 && (other, pitch) is var p && (p == (_flat, _flat + 1) || p == (_flat + 1, _flat));
-            return pitch == other switch { 1 => 0, 6 => 5, 8 => 7, 3 => 4, 4 => 3, 10 => 11, 11 => 10, _ => -1 };
+            var note = _lines[voice][index];
+            int other = Mod12(note.Pitch), own = Mod12(pitch);
+            if (_mode.Contains(other)) return _flat >= 0 && (other, own) is var p && (p == (_flat, _flat + 1) || p == (_flat + 1, _flat));
+            int tones = _lines.Aggregate(0, (held, line) => IndexAt(line, note.Start) is >= 0 and var k ? held | 1 << Mod12(line[k].Pitch) : held);
+            bool rises = index + 1 < _lines[voice].Count && _lines[voice][index + 1] is var next && next.Start == note.End && next.Pitch == note.Pitch + 1;
+            return own == AlteredNoteForms.Unaltered(other, tones, rises, _tonic);
         }
 
         public List<IReadOnlyList<VoiceEvent>> Lines()

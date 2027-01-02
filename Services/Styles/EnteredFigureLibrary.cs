@@ -69,7 +69,7 @@ namespace Zylafaun.Services.Styles
                         foreach (var figure in JsonSerializer.Deserialize<InFile>(File.ReadAllText(filePath))?.Figures ?? new())
                         {
                             string? wrong = figure.Lengths is null || figure.Moves is null ? "it holds no notes" : WhatIsWrongWithTheName(figure.Name, read, null)
-                                ?? EnteredFigure.WhatIsWrong(figure.Lengths, figure.Moves);
+                                ?? EnteredFigure.WhatIsWrong(figure.Lengths, figure.Moves, figure.LastLength);
                             if (wrong is not null) throw new JsonException($"\"{figure.Name}\" is no figure: {wrong}");
                             read.Add(figure);
                         }
@@ -104,7 +104,7 @@ namespace Zylafaun.Services.Styles
             lock (_gate)
             {
                 figure = figure with { Name = figure.Name.Trim() };
-                if ((WhatIsWrongWithTheName(figure.Name, _figures, inPlaceOf) ?? EnteredFigure.WhatIsWrong(figure.Lengths, figure.Moves)) is { } wrong) return wrong;
+                if ((WhatIsWrongWithTheName(figure.Name, _figures, inPlaceOf) ?? EnteredFigure.WhatIsWrong(figure.Lengths, figure.Moves, figure.LastLength)) is { } wrong) return wrong;
                 var figures = _figures.ToList();
                 int at = inPlaceOf is null ? -1 : figures.FindIndex(f => Same(f.Name, inPlaceOf));
                 if (at < 0) figures.Add(figure); else { before = figures[at].Name; figures[at] = figure; }

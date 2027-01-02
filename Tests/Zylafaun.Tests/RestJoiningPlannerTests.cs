@@ -106,6 +106,25 @@ public class RestJoiningPlannerTests
         Assert.Single(result.ImitationPlans!.Single().Entries);
     }
 
+    /// <summary>C204 thirty-first amendment: a voice silent from the piece's beginning stays so until its
+    /// place, and it is the rest after it that goes; the same rest further on may be taken away.</summary>
+    [Fact]
+    public void ASilenceFromThePiecesBeginning_StandsAsPlanned()
+    {
+        var opening = PassRest(1, 0, 1, 2);
+        var result = Plan(cadences: new[] { opening }, seams: new[] { Seam(1, 4, 6) });
+        Assert.Equal(1, result.Tally.TooClose);
+        Assert.Same(opening, result.CadencePlans!.Single());
+        Assert.Empty(result.SeamPlans!.Single().RestingSlots);
+
+        result = Plan(cadences: new[] { MinimAfterAnArrival(1, 0) }, seams: new[] { Seam(1, 2, 4) });
+        Assert.Single(result.CadencePlans!);
+        Assert.Empty(result.SeamPlans!.Single().RestingSlots);
+
+        result = Plan(cadences: new[] { PassRest(1, 1, 2, 3) }, seams: new[] { Seam(1, 5, 7) });
+        Assert.Equal(1, result.Tally.Joined + result.Tally.TakenAway);
+    }
+
     [Fact]
     public void AnEntryThatStatesNothing_GoesIntoTheLongRest()
     {

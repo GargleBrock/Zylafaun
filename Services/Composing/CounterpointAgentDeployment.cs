@@ -323,7 +323,8 @@ namespace Zylafaun.Services.Composing
                 standingMaterial: request.StandingMaterial,
                 spanChronons: request.Span is { } sp && sp.Duration > 0 ? sp.Duration : null,
                 followsOtherMusic: request.FollowsOtherMusic,
-                notesWithAddedVoices: passages.Notes);
+                notesWithAddedVoices: passages.Notes,
+                voicesSilent: request.VoicesSilent);
 
             board.RegisterAbstraction(host);
             try

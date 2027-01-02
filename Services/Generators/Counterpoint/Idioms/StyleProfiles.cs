@@ -157,6 +157,11 @@ namespace Zylafaun.Services.Generators.Counterpoint
         // C207 third amendment (2026-12-31): the price of the highest note itself where, by what is
         // known of the other voices, no step down could follow it. 0 = it is not looked for.
         double HighestNoteWithoutAStepDownPrice = 0.0, // [CORPUS-FITTED for Lassus] consumer: JointVoiceSearchEngine.HighPoints
+        // C203 second amendment (2027-01-01): the share of the phrases in which HighestNoteLeftByLeapPrice is
+        // in force. Any price above 0 has the top voice written again until no such leap is left, so the
+        // price alone gives two rates only (Lassus's style: 6 leaps in 100 strikes with a price, 17 with
+        // none; he has 12); the share gives those between. 1 = in every phrase, as before.
+        double HighestNoteLeftByLeapPricedShare = 1.0, // [CORPUS-FITTED for Lassus] consumer: JointVoiceSearchEngine (Designs, HighPoints)
         // The share of the phrases that are to begin on their high point, where the voice comes in
         // after a rest. 0 = none is asked to; without it the program's do at 18% of them (Palestrina
         // 22, Lassus 21, Gesualdo 33).
@@ -1401,6 +1406,25 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// is not sung. Consumer: ImitationPlanner.</summary>
         public double StatementsAfterARestShare { get; init; } = 1;
 
+        /// <summary>Ruling C203 second amendment (2027-01-01): the share of the sections after the
+        /// piece's first that are a point of imitation; in the others the voices rest and enter
+        /// where a point would have them, each with notes of its own, and no soggetto is stated.
+        /// 1 = every section that has room for a point is one (Palestrina, Gesualdo). Lassus has
+        /// fewer points than the program plans: 3.0 in 100 measures of his sacred four-voice pieces
+        /// and 4.3 in his Masses, against 5.4 where every section is one and the statements are
+        /// moved. Read where no given melody sounds. Consumer: ImitationPlanner.</summary>
+        public double SectionsWithAPointShare { get; init; } = 1;
+
+        /// <summary>Ruling C203 second amendment (2027-01-01): where the search has tried a place a
+        /// few times and a voice has nothing planned there, that voice rests until its next
+        /// statement, as Palestrina's voices do. False: it rests so only when the place has been
+        /// tried as often as would have a statement given up; the other ways past the place come
+        /// first. With true Lassus's pieces had all four voices sounding 67% of the time, with
+        /// false 71%; his four-voice pieces 76%. (Never resting gave 71% too, but a piece whose
+        /// ranges are narrow then lost every statement.) Read where
+        /// <see cref="StatementsMovedToAnotherPitch"/> is true. Consumer: JointVoiceSearchEngine.</summary>
+        public bool StuckVoiceRestsEarly { get; init; } = true;
+
         /// <summary>Ruling C203: weights of the distances of half a semibreve, of one and a half
         /// and so on to five and a half, beside <see cref="EntryLagWeights"/> (the whole ones);
         /// all 0 = entries stand whole semibreves apart. Read where
@@ -1434,6 +1458,39 @@ namespace Zylafaun.Services.Generators.Counterpoint
         /// above 0. Consumer: ImitationPlanner.</summary>
         public double AnswerFirstNoteChangedShare { get; init; } = 0.16;
 
+        // Ruling C204 thirty-first amendment (2027-01-01): how many voices begin a piece. All 0 = it opens
+        // as its first point of imitation is planned. Under the technique By length pitch together, for a
+        // whole piece composed from its own plan. Consumer: PieceOpening (through MultiVoiceComposer).
+
+        /// <summary>The share of the pieces one voice begins alone; the others are silent until they
+        /// come in, at distances drawn from <see cref="OpeningDistances"/>.</summary>
+        public double OneVoiceBeginsThePieceShare { get; init; }
+
+        /// <summary>The share of the pieces two voices begin together.</summary>
+        public double TwoVoicesBeginThePieceShare { get; init; }
+
+        /// <summary>The share of the pieces three voices begin together.</summary>
+        public double ThreeVoicesBeginThePieceShare { get; init; }
+
+        /// <summary>The share of the pieces every voice begins at once; their first section has no point
+        /// of imitation.</summary>
+        public double AllVoicesBeginThePieceShare { get; init; }
+
+        /// <summary>How long after the voice before it each voice comes in that does not begin the piece,
+        /// in steps of two crotchets as the piece sounds. Where every weight is 0: two crotchets.</summary>
+        public OpeningDistanceWeights OpeningDistances { get; init; } = NoOpeningDistances;
+
+        /// <summary>Which voice begins alone: the one drawn states the first soggetto, where it can; where it
+        /// cannot, another does. The inner voices share their weight. Where all three are 0: the voice the
+        /// planner of the points finds first.</summary>
+        public VoicePlaceWeights VoiceThatBeginsAloneWeights { get; init; } = new(0, 0, 0);
+
+        /// <summary>C204 thirty-second amendment: the degree of the mode each voice's first note stands on, in
+        /// a piece whose opening is drawn by the shares above. All 0 = no degree is sought.</summary>
+        public FirstNoteWeights VoicesFirstNoteWeights { get; init; } = NoFirstNoteWeights;
+
+        private static readonly FirstNoteWeights NoFirstNoteWeights = new(new int[7], new int[7], new int[7], new int[7]);
+        private static readonly OpeningDistanceWeights NoOpeningDistances = new(new int[13], new int[13], new int[13], new int[13]);
         private static readonly int[] PalestrinasEntryLags = { 2826, 2330, 2195, 2053, 1301, 1256 };
         private static readonly int[] PalestrinasEntryHalfLags = { 492, 675, 610, 607, 523, 375 };
         private static readonly SoggettoHeadRhythmWeights PalestrinasHeadRhythms = new();
@@ -1471,6 +1528,30 @@ namespace Zylafaun.Services.Generators.Counterpoint
         public WeightsByVoices Copy() =>
             new(ThreeVoices.ToArray(), FourVoices.ToArray(), FiveVoices.ToArray(), SixVoices.ToArray());
     }
+
+    /// <summary>Ruling C204 thirty-first amendment: how long after the voice before it a voice comes in that
+    /// does not begin the piece: the second voice, the third and each later one; and the first to come in
+    /// where two or three voices begin together. The first weight is for no time at all (together with the
+    /// voice before it), then two crotchets, and so on to twenty-four or more.</summary>
+    public sealed record OpeningDistanceWeights(IReadOnlyList<int> SecondVoice, IReadOnlyList<int> ThirdVoice, IReadOnlyList<int> LaterVoices,
+        IReadOnlyList<int> AfterSeveralTogether)
+    {
+        /// <summary>The same weights in lists of their own.</summary>
+        public OpeningDistanceWeights Copy() => new(SecondVoice.ToArray(), ThirdVoice.ToArray(), LaterVoices.ToArray(), AfterSeveralTogether.ToArray());
+    }
+
+    /// <summary>Ruling C204 thirty-second amendment: on which degree of the mode a voice's first note stands:
+    /// seven weights each, from the final to the seventh above it.</summary>
+    public sealed record FirstNoteWeights(IReadOnlyList<int> HighestVoice, IReadOnlyList<int> InnerVoice,
+        IReadOnlyList<int> LowestVoiceBeginningThePiece, IReadOnlyList<int> LowestVoiceComingInLater)
+    {
+        /// <summary>The same weights in lists of their own.</summary>
+        public FirstNoteWeights Copy() => new(HighestVoice.ToArray(), InnerVoice.ToArray(), LowestVoiceBeginningThePiece.ToArray(), LowestVoiceComingInLater.ToArray());
+    }
+
+    /// <summary>Ruling C204 thirty-first amendment: which voice begins a piece alone. The inner voices
+    /// share their weight.</summary>
+    public sealed record VoicePlaceWeights(int HighestVoice, int InnerVoice, int LowestVoice);
 
     /// <summary>Ruling C202: the rhythms a soggetto's first four notes may have, each with its
     /// weight. [CORPUS] The 9,998 phrases of his 497 four-voice movements that are in imitation (a

@@ -56,7 +56,8 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.Equal(StyleLibrary.Palestrina, (string)((ListBoxItem)window.IndexList.SelectedItem).Tag);
                 Assert.Equal("Palestrina · Roman school", window.StyleNameText.Text);
-                Assert.StartsWith("Diatonic Modality · Polyphony · 1795 values, all as shipped", window.StyleKeyText.Text);
+                // 1886 values with one figure each; 291 figures for five and for six voices (ruling C224).
+                Assert.StartsWith("Diatonic Modality · Polyphony · 2177 values, all as shipped", window.StyleKeyText.Text);
             });
         }
 
@@ -106,6 +107,56 @@ namespace Zylafaun.Tests
                 Pump();
                 Assert.Equal("30", ((TextBox)window.EditorOf("MelodicProfile/PeakRetouchPrice")!).Text);
                 Assert.False(window.RestoreDefaultsButton.IsEnabled);
+            });
+        }
+
+        /// <summary>Ruling C224 (2027-01-01): one Palestrina style for every number of voices. A value's figure
+        /// for five voices and its figure for six are rows of their own, directly under the row of the value,
+        /// named as the value with the number of voices after it; each is changed by itself.</summary>
+        [Fact]
+        public void AValuesFiguresForFiveAndSixVoices_StandDirectlyUnderIt_AndEachIsChangedByItself()
+        {
+            OnTheWindow(new StyleLibrary(), (window, library) =>
+            {
+                const string fifth = "CadenceProfile/FullCadenceShareOnTheFifth";
+                string five = StyleLibrary.VoicesPath(5, fifth), six = StyleLibrary.VoicesPath(6, fifth);
+                window.ShowStyle(StyleLibrary.Palestrina);
+                Pump();
+                Assert.StartsWith("Read for every number of voices. A value with a row marked \"five voices\" or \"six voices\" under it "
+                    + "is read with that figure in a passage of that many voices.", window.StyleNoteText.Text);
+                // No category of their own: the figures stand with their values.
+                Assert.DoesNotContain(window.ParametersPanel.Children.OfType<ToggleButton>(), b => ((string)b.Tag).StartsWith(StyleLibrary.VoicesPrefix, StringComparison.Ordinal));
+
+                window.OpenGroup("CadenceProfile");
+                Pump();
+                window.OpenSection("CadenceProfile", "Full cadences inside a piece");
+                Pump();
+                var rows = new[] { fifth, five, six }.Select(p => (Grid)Assert.IsType<TextBox>(window.EditorOf(p)).Parent).ToList();
+                var body = (Panel)rows[0].Parent;
+                int at = body.Children.IndexOf(rows[0]);
+                Assert.Equal(new[] { at, at + 1, at + 2 }, rows.Select(r => body.Children.IndexOf(r)));
+                Assert.Equal(new[] { "Full cadence share on the fifth", "Full cadence share on the fifth · five voices", "Full cadence share on the fifth · six voices" },
+                    rows.Select(r => r.Children.OfType<TextBlock>().First().Text));
+                Assert.Equal(new[] { "0.9", "1", "1" }, rows.Select(r => r.Children.OfType<TextBox>().Single().Text));
+
+                ((TextBox)window.EditorOf(five)!).Text = "0.5";
+                window.ApplyButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Equal(1, library.ChangedCount(StyleLibrary.Palestrina));
+                double Read(int voices) => library.Effective(StyleSettingsPresets.ShippedFor(StyleLibrary.Palestrina, null, voices)!).CadenceProfile!.FullCadenceShareOnTheFifth;
+                Assert.Equal((0.9, 0.5, 1.0), (Read(4), Read(5), Read(6)));
+                Assert.Equal("shipped: 1", window.NoteOf(five));
+                Assert.Equal("", window.NoteOf(fifth));
+                Assert.Equal("", window.NoteOf(six));
+
+                // The ranges by place are read for five and for six voices only: they stand in their section, each marked.
+                window.OpenGroup("VoiceRangeProfile");
+                Pump();
+                window.OpenSection("VoiceRangeProfile", "Each voice by its place from the top");
+                Pump();
+                Assert.NotNull(window.EditorOf(StyleLibrary.VoicesPath(5, "VoiceRangeProfile/RangesByPlace/HighestVoice/Span/1")));
+                Assert.NotNull(window.EditorOf(StyleLibrary.VoicesPath(6, "VoiceRangeProfile/RangesByPlace/FourthVoiceFromTheTop/Span/9")));
+                Assert.Null(window.EditorOf("VoiceRangeProfile/RangesByPlace/HighestVoice/Span/1"));
             });
         }
 
@@ -400,17 +451,22 @@ namespace Zylafaun.Tests
         [Fact]
         public void EveryValueOfALargeCategory_StandsInANamedSection_AndEverySectionNamesValuesThatExist()
         {
-            // The styles for five and six voices hold the ranges by place, which Palestrina does not. The weights
-            // of the user's own figures are there once there is a figure.
+            // Palestrina's figures for five and six voices hold the ranges by place, which no other number of
+            // voices reads (ruling C224: each stands in the section of its value). The weights of the user's own
+            // figures are there once there is a figure.
             var figures = new EnteredFigureLibrary();
             Assert.Null(figures.Save(new("Turn", new[] { 1, 1, 1, 1 }, new[] { 1, -1, -1, 1 })));
             var library = new StyleLibrary(figures);
-            var values = new[] { StyleLibrary.Palestrina, StyleLibrary.PalestrinaFiveVoices, StyleLibrary.PalestrinaSixVoices }
-                .SelectMany(library.ValuesOf).ToList();
+            var values = library.ValuesOf(StyleLibrary.Palestrina).Select(v =>
+            {
+                StyleLibrary.IsVoicesPath(v.Path, out _, out string path);
+                return path;
+            }).ToList();
+            Assert.Contains("VoiceRangeProfile/RangesByPlace/HighestVoice/Span/1", values);
             foreach (string category in StyleValueSections.Categories)
             {
-                var names = values.Where(v => v.Path.StartsWith(category + StyleValueTree.Separator, StringComparison.Ordinal))
-                    .Select(v => v.Path.Split(StyleValueTree.Separator)[category == StyleLibrary.TechniquePrefix ? 2 : 1])
+                var names = values.Where(p => p.StartsWith(category + StyleValueTree.Separator, StringComparison.Ordinal))
+                    .Select(p => p.Split(StyleValueTree.Separator)[category == StyleLibrary.TechniquePrefix ? 2 : 1])
                     .Distinct().ToList();
                 Assert.NotEmpty(names);
                 var unnamed = names.Where(n => StyleValueSections.SectionOf(category, n) == StyleValueSections.Other).ToList();

@@ -9,6 +9,18 @@ using Zylafaun.Services.Generators.Counterpoint;
 namespace Zylafaun.Services.Composing
 {
     /// <summary>
+    /// Ruling C224 stage 2 (2027-01-01, his words: "an agent may be applied over a long span. That
+    /// span might include areas where different numbers of voices are engaged at different times
+    /// within the span, so it must be able to adapt on the fly", and before: the user holds a voice
+    /// silent "by placing rests in the voices they want to hold silent and artifacts in the voices
+    /// they want written"). One stretch in which one generated voice stays silent: the voice by its
+    /// side of the melody and its place on that side (as <c>GeneratedVoice</c> and the composer's
+    /// free voices name it), and the stretch from <paramref name="Start"/> to <paramref name="End"/>
+    /// in chronons from the span's start. It holds whole measures of the score.
+    /// </summary>
+    public sealed record VoiceSilence(bool Above, int StackIndex, long Start, long End);
+
+    /// <summary>
     /// The ONE request the counterpoint deployment takes (ruling C126, 2026-11-09): what the
     /// agent is to write, gathered by whoever calls it. Two callers build it — the Counterpoint
     /// Agent Studio's Audit (the TEST shape: a seed, the mode asked for whole, a chant picked
@@ -96,7 +108,11 @@ namespace Zylafaun.Services.Composing
         IReadOnlyList<long>? ChordalBlockOpenings = null,
         // Ruling C190 (2026-12-16): music sounds in the score in the bar before the span, so the
         // passage is no opening and the style's rules for one are not applied.
-        bool FollowsOtherMusic = false)
+        bool FollowsOtherMusic = false,
+        // Ruling C224 stage 2 (2027-01-01): the stretches of the span in which a generated voice
+        // is to stay silent, because the user set rests there in the staff chosen for it. Null
+        // or empty = every voice is written over the whole span.
+        IReadOnlyList<VoiceSilence>? VoicesSilent = null)
     {
         /// <summary>The default modal home, D Dorian on D4, asked for when no caller names a mode.</summary>
         public static ModeContext DefaultModalHome { get; } = new(

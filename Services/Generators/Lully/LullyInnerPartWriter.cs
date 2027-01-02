@@ -9,8 +9,9 @@ public sealed class LullyInnerPartWriter
 {
     private readonly LullyStyleTables _tables;
     private readonly LullyWeights _choices;
+    private readonly LullyBeatRhythms _together;
     private readonly Random _random;
-    public LullyInnerPartWriter(LullyStyleTables tables, LullyDanceTables dance, Random random) { _tables = tables; _choices = tables.ChoicesFor(dance); _random = random; }
+    public LullyInnerPartWriter(LullyStyleTables tables, LullyDanceTables dance, Random random) { _tables = tables; _choices = tables.ChoicesFor(dance); _together = dance.Together; _random = random; }
 
     /// <summary>How many partial solutions are carried along.</summary>
     public int Width { get; init; } = 40;
@@ -78,6 +79,13 @@ public sealed class LullyInnerPartWriter
             ulong inDessus = whole ? LullySonority.Bit(context.BassPitch, context.DessusPitch) : 0;
             var newInDessus = NotesBetween(dessus, bass, t, unit);
             bool closing = t >= (line.Phrases[^1].LastMeasure * meter.Measure);
+            // a part that takes another note here strikes this place of the beat, which the outer parts may leave free
+            double strikes = 0;
+            if (_together.Counts && i > 0)
+            {
+                long beat = LullyBeatRhythms.BeatOf(t);
+                strikes = _together.Cost(LullyBeatRhythms.Struck(dessus, beat) | LullyBeatRhythms.Struck(bass, beat), LullyBeatRhythms.At(t, beat));
+            }
             var next = new Dictionary<(int, int, int), Path>();
             var starts = i == 0 ? new List<Path?> { null } : front.Cast<Path?>().ToList();
             object gate = new();
@@ -118,6 +126,7 @@ public sealed class LullyInnerPartWriter
                             LullyInnerChoices.Chord(c, a, b, q, ref f);
                             double score = (from?.Score ?? 0) + weights.Sum(f.Features) - Forbidden(c, a, b, q, sounding, many) - costs[0][ka] - costs[1][kb] - costs[2][kq];
                             if (whole) score -= _tables.SonorityCost(inDessus | sonority[0][ka] | sonority[1][kb] | sonority[2][kq]);
+                            if (strikes > 0 && from != null && (a != from.Beat.HauteContre || b != from.Beat.Taille || q != from.Beat.Quinte)) score -= strikes;
                             if (Chance > 0) score += Chance * Gumbel(i, a, b, q);
                             var key = (a, b, q);
                             if (next.TryGetValue(key, out var there) && there.Score >= score) continue;
@@ -289,6 +298,19 @@ public sealed class LullyInnerPartWriter
                 if (_tables.InnerFigures.TryGetValue(Place(line.Meter, move), out var table))
                     Collect(table, c, same, line, i, beats, v, t, candidates, scores, weights, dessus, bass, result, notes.Count > 0 ? notes[^1] : null, v == 0 && InTrio(t));
                 if (candidates.Count == 0) { candidates.Add(new[] { new LullyFigureNote(0, unit, 0, same) }); scores.Add(0); }
+                if (_together.Counts)
+                {
+                    // what this part may strike with the others in this beat (ruling D608 ninth amendment)
+                    long beat = LullyBeatRhythms.BeatOf(t);
+                    int struck = LullyBeatRhythms.Struck(dessus, beat) | LullyBeatRhythms.Struck(bass, beat) | LullyBeatRhythms.Struck(notes, beat);
+                    foreach (var above in result) struck |= LullyBeatRhythms.Struck(above, beat);
+                    for (int k = 0; k < candidates.Count; k++)
+                    {
+                        int added = 0;
+                        foreach (var note in candidates[k]) if (!note.FromBefore) added |= LullyBeatRhythms.At(t + note.On, beat);
+                        scores[k] -= _together.Cost(struck, added);
+                    }
+                }
                 var chosen = candidates[LullyDraw.ByScore(scores.ToArray(), _random, out _)];
                 kinds[v][i] = LullyInnerChoices.RhythmKind(chosen);
                 foreach (var note in chosen)

@@ -50,7 +50,7 @@ namespace Zylafaun.Views
         private void OnClickedTreeNodesChanged(object? sender, EventArgs e)
         {
             // While the piece plays the playback places the view.
-            _scrollTreeNodeIntoView = ClickedTreeNodes.Tree != null && !PlaybackPositionFeed.Instance.IsPlaying;
+            _scrollTreeNodeIntoView = ClickedTreeNodes.Tree != null && !_positions.IsPlaying;
             DrawClickedTreeNodes();
         }
 

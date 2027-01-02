@@ -30,7 +30,12 @@ namespace Zylafaun.Tests
             var figures = new EnteredFigureLibrary();
             Assert.Null(figures.Save(new("Turn", new[] { 1, 1, 1, 1 }, new[] { 1, -1, -1, 1 })));
             var library = new StyleLibrary(figures);
-            return library.Index.SelectMany(e => library.ValuesOf(e.Name)).Select(v => v.Path).Distinct(StringComparer.Ordinal);
+            // A value's figure for a number of voices stands under the value's own path (ruling C224).
+            return library.Index.SelectMany(e => library.ValuesOf(e.Name)).Select(v =>
+            {
+                StyleLibrary.IsVoicesPath(v.Path, out _, out string path);
+                return path;
+            }).Distinct(StringComparer.Ordinal);
         }
 
         [Fact]

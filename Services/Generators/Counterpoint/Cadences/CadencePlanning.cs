@@ -480,11 +480,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             // The voice roles by register: the bottommost free slot is the
             // bass; the topmost is the cantizans candidate; anything between
             // completes the sonority.
-            var byCenter = Enumerable.Range(0, freeSlots.Count)
+            var everyVoiceByCenter = Enumerable.Range(0, freeSlots.Count)
                 .OrderByDescending(i => (freeSlots[i].Window.Lowest + freeSlots[i].Window.Highest) / 2.0)
                 .ToList();
-            int topSlot = byCenter[0];
-            int bottomSlot = byCenter[^1];
 
             // Ruling C97: the completing voices' closing tones are drawn
             // where the chant does not sound — a stream of its own off the
@@ -533,6 +531,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
             double thirdVoiceRoll = thirdFirst ? MixedStream(seed, 0x150C).NextDouble() : 0;
 
             var plans = new List<CadencePlanEntry>(phraseCount);
+            // C224 stage 2: the piece's own cadence values, which a cadence of all its voices reads.
+            var styleOfThePiece = style;
+            var experimentsOfThePiece = experiments;
             for (int p = 0; p < phraseCount; p++)
             {
                 int last = lastOf[p];
@@ -540,6 +541,23 @@ namespace Zylafaun.Services.Generators.Counterpoint.Cadences
                 int penult = last - 1 >= 0 && phraseOf[last - 1] == p ? last - 1 : -1;
                 if (penult < 0) continue;   // a one-note phrase takes no plan
                 int antepenult = penult - 1 >= 0 && phraseOf[penult - 1] == p ? penult - 1 : -1;
+                // Ruling C224 stage 2: the cadence is made by the voices ENGAGED at it. A voice
+                // held silent at the phrase's last two given notes has no part; the highest and
+                // the lowest of the others are its top and its lowest voice. With no voice held
+                // silent these are all the voices, as before.
+                var byCenter = EngagedVoices.SilentGivens is null ? everyVoiceByCenter
+                    : everyVoiceByCenter.Where(s => !EngagedVoices.IsSilentIn(s, penult, last)).ToList();
+                if (byCenter.Count == 0) continue;
+                int topSlot = byCenter[0];
+                int bottomSlot = byCenter[^1];
+                // And it is planned with the style's values for the number of voices engaged at it,
+                // where the style holds figures for that number (EngagedVoices.CadenceProfileFor).
+                if (EngagedVoices.SilentGivens is not null && EngagedVoices.CadenceProfileFor is { } valuesFor)
+                {
+                    var here = byCenter.Count == everyVoiceByCenter.Count ? null : valuesFor(EngagedVoices.CountAt(last));
+                    style = here ?? styleOfThePiece;
+                    experiments = here is null || experimentsOfThePiece is null ? experimentsOfThePiece : here.ExperimentSwitches();
+                }
 
                 int t = cf[last].Pitch;
                 int chantPenult = cf[penult].Pitch;

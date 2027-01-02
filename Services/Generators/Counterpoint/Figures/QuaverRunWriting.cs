@@ -117,7 +117,11 @@ public readonly record struct QuickStretch(long Start, long End, long Quaver);
 
 /// <summary>A run as written: the voice, the place of its first note and of the note it leads
 /// to, its shape, and which passing of the shape from voice to voice it belongs to.</summary>
-public sealed record WrittenRun(int Voice, long Start, long End, RunShape Shape, int Passing);
+public sealed record WrittenRun(int Voice, long Start, long End, RunShape Shape, int Passing)
+{
+    /// <summary>The last note ends at <see cref="End"/> and is not held on (<see cref="QuickFigure.LastLength"/>).</summary>
+    public bool LastNoteEnds { get; init; }
+}
 
 /// <summary>Writes runs of quick notes into a finished piece, each shape answered by other
 /// voices at the share asked for.</summary>
@@ -177,25 +181,29 @@ public static class QuaverRunWriting
     public static (List<IReadOnlyList<VoiceEvent>> Voices, List<WrittenRun> Ornaments) WriteOrnaments(
         IReadOnlyList<IReadOnlyList<VoiceEvent>> voices, IReadOnlyList<IReadOnlyList<VoiceEvent>> alsoSounding,
         IReadOnlyCollection<int> modePitchClasses, IReadOnlyList<(EnteredFigure Figure, double Weight)> ornaments, double per100Crotchets, long seed,
-        IReadOnlyList<QuickStretch> stretches, double soundingCrotchets, IReadOnlyList<WrittenRun> figures)
+        IReadOnlyList<QuickStretch> stretches, double soundingCrotchets, IReadOnlyList<WrittenRun> figures, IReadOnlyList<QuickStretch>? then = null)
     {
         var written = new List<WrittenRun>();
+        then ??= Array.Empty<QuickStretch>();
         var shapes = ornaments.Where(o => o.Weight > 0 && o.Figure.CanBeAnOrnament).Select(o => (Shape: o.Figure.AsRunShape(), o.Weight)).ToList();
-        if (shapes.Count == 0 || per100Crotchets <= 0 || modePitchClasses.Count == 0 || stretches.Count == 0) return (voices.ToList(), written);
-        var writer = new Writer(voices, alsoSounding, modePitchClasses, OneVoiceAlone, unchecked(seed + 0x0E47), written, stretches, figures) { AsEntered = true };
+        if (shapes.Count == 0 || per100Crotchets <= 0 || modePitchClasses.Count == 0 || stretches.Count + then.Count == 0) return (voices.ToList(), written);
+        var writer = new Writer(voices, alsoSounding, modePitchClasses, OneVoiceAlone, unchecked(seed + 0x0E47), written, then.Count == 0 ? stretches : stretches.Concat(then).OrderBy(s => s.Start).ToList(), figures) { AsEntered = true };
         double share = per100Crotchets * soundingCrotchets / 100;
         int wanted = (int)share + (writer.Draw() < share - (int)share ? 1 : 0);
-        // Every stretch in turn, in an order drawn, one ornament each, until the piece has them all or no stretch takes another.
-        var order = Enumerable.Range(0, stretches.Count).OrderBy(_ => writer.Draw()).ToList();
-        for (bool any = true; any && written.Count < wanted;)
+        // Every stretch in turn, in an order drawn, one ornament each, until the piece has them all or no stretch takes another; then the other stretches so.
+        foreach (var ground in new[] { stretches, then })
         {
-            any = false;
-            foreach (int at in order)
+            var order = Enumerable.Range(0, ground.Count).OrderBy(_ => writer.Draw()).ToList();
+            for (bool any = true; any && written.Count < wanted;)
             {
-                if (written.Count >= wanted) break;
-                var tried = shapes.OrderBy(s => -Math.Log(1 - writer.Draw()) / s.Weight).Select(s => s.Shape).ToList();
-                if (writer.Pass(stretches[at], tried, 1, written.Count) is not { } one) continue;
-                written.AddRange(one); any = true;
+                any = false;
+                foreach (int at in order)
+                {
+                    if (written.Count >= wanted) break;
+                    var tried = shapes.OrderBy(s => -Math.Log(1 - writer.Draw()) / s.Weight).Select(s => s.Shape).ToList();
+                    if (writer.Pass(ground[at], tried, 1, written.Count) is not { } one) continue;
+                    written.AddRange(one); any = true;
+                }
             }
         }
         return (writer.Lines, written);

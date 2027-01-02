@@ -109,14 +109,14 @@ namespace Zylafaun.Views
 
         private void HookSpanLane()
         {
-            MarkedSpans.EditSpan.Changed += OnEditSpanChangedForLane;
+            _editSpan.Changed += OnEditSpanChangedForLane;
             BarNumbering.Changed += OnEditSpanChangedForLane;   // D568: the Settings window's OK
             AltoClefChoice.Changed += OnAltoClefChoiceChanged;   // D552 sixth amendment: the same OK
         }
 
         private void UnhookSpanLane()
         {
-            MarkedSpans.EditSpan.Changed -= OnEditSpanChangedForLane;
+            _editSpan.Changed -= OnEditSpanChangedForLane;
             BarNumbering.Changed -= OnEditSpanChangedForLane;
             AltoClefChoice.Changed -= OnAltoClefChoiceChanged;
         }
@@ -217,7 +217,7 @@ namespace Zylafaun.Views
                 SpanLaneOverlay.Children.Add(ground);
             }
 
-            var span = MarkedSpans.EditSpan;
+            var span = _editSpan;
             double origin = RenderStartChronon;
             var bounds = NotationHost.Bounds;
 
@@ -430,7 +430,7 @@ namespace Zylafaun.Views
         {
             ulong? best = null;
             double bestDistance = SpanEndReach;
-            foreach (var (end, isEnd) in SpanEnds(MarkedSpans.EditSpan))
+            foreach (var (end, isEnd) in SpanEnds(_editSpan))
             {
                 if (!TryPlaceSpanEnd(end - RenderStartChronon, isEnd, out int onLane, out _, out double x)) continue;
                 if (onLane != laneIndex) continue;

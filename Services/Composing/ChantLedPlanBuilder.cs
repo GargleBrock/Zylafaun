@@ -42,6 +42,27 @@ public static class ChantLedPlanBuilder
     {
         public SectionLengths() : this(7, 4, 12) { }
 
+        /// <summary>Ruling C204, thirty-seventh amendment (2027-01-01, his "The phrases seem too short"): the sections that
+        /// are to be sung at half the note values are cut this many times as long. 1 or less: no section is told from
+        /// another.</summary>
+        public double QuickFactor { get; init; } = 1;
+
+        /// <summary>The part of the piece's time, as it sounds, those sections are to have.</summary>
+        public double QuickShare { get; init; }
+
+        internal bool SomeCutLonger => QuickFactor > 1 && QuickShare > 0;
+
+        /// <summary>The three lengths for a section that is to be sung at half the note values.</summary>
+        internal SectionLengths ForAQuickSection => this with
+        {
+            AimedAtMeasures = Math.Max(1, (int)Math.Round(AimedAtMeasures * QuickFactor, MidpointRounding.AwayFromZero)),
+            ShortestMeasures = Math.Max(1, (int)Math.Round(ShortestMeasures * QuickFactor, MidpointRounding.AwayFromZero)),
+            LongestMeasures = Math.Max(1, (int)Math.Round(LongestMeasures * QuickFactor, MidpointRounding.AwayFromZero)),
+        };
+
+        /// <summary>The composed length, in measures, from which a section counts as one cut longer.</summary>
+        internal double LongFromMeasures => AimedAtMeasures * Math.Sqrt(QuickFactor);
+
         /// <summary>Ruling C208 first amendment (2026-12-31): the number of soggetto notes the three
         /// lengths are for. A section whose soggetto has more is longer.</summary>
         public const int SoggettoTonesTheLengthsAreFor = 5;
@@ -161,6 +182,13 @@ public static class ChantLedPlanBuilder
     /// plan ends with the melody's last note and the next begins with the first note after it.</summary>
     [ThreadStatic] internal static long? SecondPartFrom;
 
+    /// <summary>Ruling C224 stage 2 (2027-01-01), per thread; null in every other case: the
+    /// moments, in order, at which a voice that the user's rests held silent comes in again. No
+    /// section of the plan runs across such a moment: a section ends with the last note of the
+    /// line before it and the next begins with the first note at or after it, so that a voice
+    /// that comes in does so where a section begins, with its soggetto.</summary>
+    [ThreadStatic] internal static IReadOnlyList<long>? SectionsAlsoBeginAt;
+
     /// <summary><see cref="BuildFree"/>'s work. <paramref name="cutNotes"/>, where given,
     /// takes for each section the pitch of the melody's note it closes on (-1 for the
     /// piece's last section and for a section with no usable cadence note);
@@ -177,6 +205,10 @@ public static class ChantLedPlanBuilder
         long lengthSeed = 29;
         if (soggettoLengths.Drawn)
             foreach (var e in notes) lengthSeed = unchecked(lengthSeed * 41 + e.Pitch + e.StartChronons / (w / 4));
+        long paceSeed = 31;
+        double quickTime = 0, slowTime = 0;
+        if (lengths.SomeCutLonger)
+            foreach (var e in notes) paceSeed = unchecked(paceSeed * 43 + e.Pitch + e.StartChronons / (w / 4));
         long End(int i) => notes[i].StartChronons + notes[i].LengthChronons;
         int Pc(int p) => ((p % 12) + 12) % 12;
         int final = Pc(mode.Finalis);
@@ -223,10 +255,29 @@ public static class ChantLedPlanBuilder
                 int k = notes.FindIndex(first, n => n.StartChronons >= secondFrom);
                 if (k > first) partEnd = k;
             }
+            // Ruling C224 stage 2: nor across a moment at which a voice held silent comes in again.
+            if (SectionsAlsoBeginAt is { Count: > 0 } changes)
+                foreach (long change in changes)
+                {
+                    if (change <= s) continue;
+                    int k = notes.FindIndex(first, n => n.StartChronons >= change);
+                    if (k > first && k < partEnd) partEnd = k;
+                    break;
+                }
             // C208 first amendment: this section's number of soggetto notes, and the lengths a
             // section with so many is cut to (ruling C202: the technique's values).
             int soggettoTones = soggettoLengths.Of(lengthSeed, points.Count);
             var own = lengths.For(soggettoTones);
+            // C204 thirty-seventh amendment: the sections that are to be sung at half the note values are longer. Which
+            // ones is drawn section by section, so that they have their part of the piece's time as it sounds; the first
+            // section is cut as the lengths say.
+            if (lengths.SomeCutLonger)
+            {
+                double slowLasts = own.AimedAtMeasures, quickLasts = own.ForAQuickSection.AimedAtMeasures / 2.0, share = lengths.QuickShare;
+                double ofSections = share / quickLasts / (share / quickLasts + (1 - share) / slowLasts);
+                bool quick = points.Count > 0 && Roll(paceSeed, points.Count, 0x204) < ofSections + (share * (quickTime + slowTime) - quickTime) / slowLasts;
+                if (quick) { own = own.ForAQuickSection; quickTime += quickLasts; } else slowTime += slowLasts;
+            }
             long aimedAt = own.AimedAtMeasures * w;
             long shortest = Math.Max(1, own.ShortestMeasures) * w, longest = Math.Max(own.ShortestMeasures, own.LongestMeasures) * w;
             int tones = Math.Min(soggettoTones, partEnd - first);
@@ -353,6 +404,16 @@ public static class ChantLedPlanBuilder
         var firstBar = new List<long>();
         for (int k = 0; k < free.Phrases.Count; k++)
             firstBar.Add(k == 0 ? 0 : ((long)free.Phrases[k].Start + w - 1) / w);
+        // Ruling C224 stage 2: where a voice held silent comes in at a bar line and the melody
+        // holds a note across it, the melody's next note begins the section a little later; the
+        // section's bars begin with the bar the voice comes in at.
+        if (SectionsAlsoBeginAt is { Count: > 0 } comeIn)
+            for (int k = 1; k < firstBar.Count; k++)
+            {
+                long start = (long)free.Phrases[k].Start;
+                foreach (long at in comeIn)
+                    if (at % w == 0 && at <= start && start - at < w && at / w > firstBar[k - 1]) { firstBar[k] = at / w; break; }
+            }
         // The sections that have bars of their own, in order.
         var own = new List<(int K, long From, long To)>();
         for (int k = 0; k < free.Phrases.Count; k++)

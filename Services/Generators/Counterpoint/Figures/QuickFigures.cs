@@ -37,12 +37,19 @@ public sealed record QuickFigureShares(double PointsPer100Crotchets, IReadOnlyLi
 }
 
 /// <summary>A figure: the place of its first note after a crotchet's place and the lengths of all its notes but the last, in
-/// semiquavers, and the moves between its notes in degrees of the scale. Its last note stands on a crotchet's place and lasts a crotchet or longer.</summary>
+/// semiquavers, and the moves between its notes in degrees of the scale. The last note of a style's figure stands on a crotchet's place and lasts a crotchet or
+/// longer; that of a figure of the user's may stand elsewhere (ruling C204, thirty-fifth amendment), and then lasts to the end of its crotchet at the least.</summary>
 public sealed record QuickFigure(int Offset, int[] Lengths, int[] Moves)
 {
     public int NoteCount => Lengths.Length + 1;
-    /// <summary>The crotchets from the one the figure begins in to the one its last note stands on, that one counted.</summary>
-    public int Crotchets => (Offset + Lengths.Sum()) / 4 + 1;
+    /// <summary>The length of the last note, in semiquavers, where the figure says it: that note ends with a crotchet, and the voice strikes its next note, or
+    /// rests, at the crotchet after it. Null: the composing code's.</summary>
+    public int? LastLength { get; init; }
+    /// <summary>The crotchets from the one the figure begins in to the one its last note stands on, or ends with where the figure says its length, that one counted.</summary>
+    public int Crotchets => (Offset + Lengths.Sum() + (LastLength ?? 1) - 1) / 4 + 1;
+    /// <summary>The lengths of the notes before the beat the figure leads to: the last note is one of them where it does not stand on that beat.</summary>
+    public int[] BeforeTheBeat => LastLength is { } last ? Lengths.Append(last).ToArray()
+        : (Offset + Lengths.Sum()) % 4 is > 0 and var into ? Lengths.Append(4 - into).ToArray() : Lengths;
 }
 
 /// <summary>

@@ -8,9 +8,16 @@ is the name the card finds its words by; leave it as it is when editing this pag
 
 The figure's name in the list under Entered figures. No two figures have the same name.
 
-## The staff
-`Staff`
+## Place against the beat
+`Placement`
 
-A click writes a note of the length lit on the keypad. Click a note to change it, by dragging, with the arrow keys or with the keypad.
+Where the program puts the figure when it is sung. A beat is a crotchet.
 
-The last note is the one the figure leads to. It stands on a beat, and the program gives it its length.
+**The last note falls on a beat**
+  The program gives the last note its length.
+
+**The last note ends immediately before a beat**
+  The last note keeps the length you wrote. The voice's next note begins on the beat.
+
+**The first note starts on a beat, the last note can land anywhere**
+  The program gives the last note its length, up to the next beat at the least.

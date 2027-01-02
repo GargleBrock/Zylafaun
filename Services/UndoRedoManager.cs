@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Zylafaun.Services
 {
@@ -32,6 +33,20 @@ namespace Zylafaun.Services
  {
  _undoStack.Clear();
  _redoStack.Clear();
+ }
+
+ /// <summary>Takes every step out, and gives back what puts them in again in place of whatever was recorded since.</summary>
+ internal Action SetAside()
+ {
+ var undo = _undoStack.Reverse().ToList();
+ var redo = _redoStack.Reverse().ToList();
+ Clear();
+ return () =>
+ {
+ Clear();
+ foreach (var step in undo) _undoStack.Push(step);
+ foreach (var step in redo) _redoStack.Push(step);
+ };
  }
 
  /// <summary>The step the next undo takes back, or null when there is none.</summary>

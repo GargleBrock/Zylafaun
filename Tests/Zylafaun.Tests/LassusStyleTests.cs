@@ -106,9 +106,10 @@ public class LassusStyleTests
             [all + "LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare"] = 0,
             [all + "LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare"] = 0,
             [all + "LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare"] = 0,
-            // Fitted again by its second amendment, since C180's eighth (the lowest voice held under the suspension).
-            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.6,
-            ["CadenceProfile/FullCadenceShareOnOtherDegrees"] = 0.46,
+            // Fitted again by its second amendment, since C180's eighth (the lowest voice held under the suspension), and by
+            // C203 second amendment, since fewer planned cadences are lost.
+            ["CadenceProfile/FullCadenceShareOnTheFinal"] = 0.53,
+            ["CadenceProfile/FullCadenceShareOnOtherDegrees"] = 0.41,
             ["CadenceProfile/EvasionRate"] = 0.5,
             ["CadenceProfile/LowestVoiceStepsDownUnderTheSuspensionShare"] = 0.25,
             ["CadenceProfile/QuaversAtTheResolutionShare"] = 0.55,
@@ -121,9 +122,9 @@ public class LassusStyleTests
             // C207 first amendment: his high points.
             ["MelodicProfile/TopVoiceCeilingOnceShare"] = 0.42,
             ["MelodicProfile/HighestNoteEarlyAndLate"] = 0,
-            // C207 third amendment: he leaves the highest note by leap at 12% of its strikes.
-            ["MelodicProfile/HighestNoteLeftByLeapPrice"] = 125,
-            ["MelodicProfile/HighestNoteWithoutAStepDownPrice"] = 100,
+            // C207 third amendment, fitted again by C203 second amendment: he leaves the highest note by leap at
+            // 12% of its strikes; the two prices are Palestrina's again, in force in a share of the phrases.
+            ["MelodicProfile/HighestNoteLeftByLeapPricedShare"] = 0.4,
             ["MelodicProfile/PhraseBeginsOnItsHighPointShare"] = 0.21,
             ["CadenceProfile/TopVoiceClosesOnItsHighestNoteShare"] = 0.07,
             ["CadenceProfile/TopVoiceRisesToTheLowerOctaveShare"] = 0.12,
@@ -136,7 +137,10 @@ public class LassusStyleTests
             [all + "LeadingEntryRestsThroughTheCadenceShare"] = 1,
             [all + "LeadingEntryBeginsAtBarMiddleShare"] = 1,
             [all + "CadenceVoiceRestsAMinimAfterTheArrivalShare"] = 0,
-            ["ImitationProfile/StatementsMovedToAnotherPitch"] = 0,
+            // C203 second amendment: his statements are moved as Palestrina's are (no difference any more),
+            // and only a share of his sections is a point of imitation.
+            ["ImitationProfile/SectionsWithAPointShare"] = 0.56,
+            ["ImitationProfile/StuckVoiceRestsEarly"] = 0,
             ["ImitationProfile/StatementsAfterARestShare"] = 0,
             ["ImitationProfile/EntryOctaveWeight"] = 195,
             ["ImitationProfile/EntryFourthWeight"] = 65,
@@ -200,8 +204,11 @@ public class LassusStyleTests
     public void LassusHoldsEveryValuePalestrinaHolds_InObjectsOfHisOwn_AndDiffersInTheFittedOnesOnly()
     {
         var library = new StyleLibrary();
-        var palestrinas = library.ValuesOf(StyleLibrary.Palestrina);
+        // Palestrina's values with one figure each: his figures for five and for six voices (ruling C224) are
+        // his alone, and Lassus has none yet.
+        var palestrinas = library.ValuesOf(StyleLibrary.Palestrina).Where(v => !StyleLibrary.IsVoicesPath(v.Path, out _, out _)).ToList();
         var his = library.ValuesOf(StyleLibrary.Lassus);
+        Assert.DoesNotContain(his, v => StyleLibrary.IsVoicesPath(v.Path, out _, out _));
         Assert.Equal(palestrinas.Select(v => (v.Path, v.Kind)), his.Select(v => (v.Path, v.Kind)));
         Assert.Equal(
             FittedToLassus().OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => (v.Key, v.Value)),
@@ -430,6 +437,60 @@ public class LassusStyleTests
             Assert.True(lassus.Written, lassus.Piece);
             Assert.NotEqual(palestrina.Piece, lassus.Piece);
             Assert.Empty(lassus.PalestrinasRead);
+        }
+        finally
+        {
+            CounterpointPlanSettings.Current = planBefore;
+        }
+    }
+
+    /// <summary>C203 second amendment (2027-01-01). Seed 2 draws an alto and a tenor of a minor seventh each, a
+    /// tone apart, in every mode (one seed of 300 does). Until his statements were moved to another pitch, and
+    /// the voices went back where they could not go on, the piece was not finished within two minutes in these
+    /// four modes; each now takes 11 to 24 seconds beside 29 others.</summary>
+    [Fact]
+    public void TheSeedWithTwoNarrowInnerRangesATonesApart_IsFinishedInTheModesItWasLostIn()
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        try
+        {
+            var modes = new[]
+            {
+                new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
+                new PolyphonyModeSignature(2, 0, PolyphonyMode.Phrygian, ModeAmbitus.Plagal),
+                new PolyphonyModeSignature(4, 0, PolyphonyMode.Mixolydian, ModeAmbitus.Authentic),
+                new PolyphonyModeSignature(4, 0, PolyphonyMode.Mixolydian, ModeAmbitus.Plagal),
+            };
+            var pieces = SideBySide.Compose(modes, mode =>
+            {
+                var ranges = new List<(string Name, int Lowest, int Highest)>();
+                MultiVoiceComposer.ProbeHighPoints = (voices, _) =>
+                {
+                    if (ranges.Count == 0) ranges.AddRange(voices.Select(v => (v.Name, v.Window.Lowest, v.Window.Highest)));
+                };
+                try
+                {
+                    var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                        Agent(StyleLibrary.Lassus, WritingTechnique.ByLengthPitchTogether), 2, Mode: mode,
+                        Commissioner: new GregorianCantusFirmusCommissioner(),
+                        TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(120), _ => false), CaptureAnnotations: false));
+                    return (result.Success, result.Message, Ranges: ranges);
+                }
+                finally
+                {
+                    MultiVoiceComposer.ProbeHighPoints = null;
+                }
+            });
+            foreach (var (mode, piece) in modes.Zip(pieces))
+            {
+                // What makes the seed hard: the two inner voices, second and third from the top.
+                var inner = piece.Ranges.OrderByDescending(r => r.Lowest + r.Highest).Skip(1).Take(2).ToList();
+                _output.WriteLine($"{mode.Mode} {mode.Ambitus}: " + string.Join("; ", piece.Ranges.Select(r => $"{r.Name} {r.Lowest}-{r.Highest}")));
+                Assert.Equal(2, inner.Count);
+                Assert.All(inner, r => Assert.Equal(10, r.Highest - r.Lowest));
+                Assert.Equal(2, inner[0].Lowest - inner[1].Lowest);
+                Assert.True(piece.Success, $"{mode.Mode} {mode.Ambitus}: {piece.Message}");
+            }
         }
         finally
         {

@@ -354,7 +354,9 @@ public class GesualdoStyleTests
                 // Nor any leap into a dissonance (twenty-eighth amendment): where they stand depends on the sounding lengths.
                 "LeapsIntoDissonancePerHundredNotes", "DissonancesAfterARestPerHundredNotes",
                 // Nor any triad altered (ninth amendment): how many depends on how long the piece sounds.
-                "ChromaticSuccessionsPerHundredCrotchets" }.Select(value => (AllModes + value, 0.0)).ToArray();
+                "ChromaticSuccessionsPerHundredCrotchets" }.Select(value => (AllModes + value, 0.0))
+                // Nor the opening drawn (thirty-first amendment): the voices come in at distances of the sounding piece.
+                .Concat(new[] { "OneVoice", "TwoVoices", "ThreeVoices", "AllVoices" }.Select(how => ($"ImitationProfile/{how}" + (how == "OneVoice" ? "Begins" : "Begin") + "ThePieceShare", 0.0))).ToArray();
             var composed = ComposedWith(Compose, (StyleLibrary.Gesualdo, alone),
                 (StyleLibrary.Gesualdo, alone.Append((AllModes + "SectionPaceWeights/With quavers", 0.0)).ToArray()), (StyleLibrary.Lassus, AsShipped));
             var (halved, plain, lassus) = (composed[0], composed[1], composed[2]);
@@ -390,6 +392,50 @@ public class GesualdoStyleTests
         {
             CounterpointPlanSettings.Current = planBefore;
         }
+    }
+
+    /// <summary>Ruling C204, thirty-seventh amendment (2027-01-01), his "The phrases seem too short": with "Quick section length
+    /// factor" at 2 a Gesualdo piece has fewer sections, and those sung at half the note values sound longer; a style that
+    /// has no such sections composes the same piece at any factor.</summary>
+    [Fact]
+    public void WithTheQuickSectionsPlannedLonger_APieceHasFewerSections_AndTheQuickOnesSoundLonger()
+    {
+        var planBefore = CounterpointPlanSettings.Current;
+        (List<PacedSection> Sections, string Notes) Compose(string style, long seed)
+        {
+            List<PacedSection> sections = new();
+            MultiVoiceComposer.ProbeSectionPaces = s => sections = s.ToList();
+            try
+            {
+                var result = CounterpointAgentDeployment.Deploy(new InMemoryBlackboard(), new CounterpointRequest(
+                    Agent(style, WritingTechnique.ByLengthPitchTogether), seed, Mode: new PolyphonyModeSignature(1, 0, PolyphonyMode.Dorian, ModeAmbitus.Authentic),
+                    Commissioner: new GregorianCantusFirmusCommissioner(),
+                    TimeGovernor: new SearchTimeGovernor(System.TimeSpan.FromSeconds(180), _ => false), CaptureAnnotations: false));
+                Assert.True(result.Success);
+                return (sections, string.Join(" ", result.Piece!.Voices.SelectMany(v => v.Events).Select(e => $"{e.StartChronons}:{e.LengthChronons}:{e.Pitch}")));
+            }
+            finally { MultiVoiceComposer.ProbeSectionPaces = null; }
+        }
+        try
+        {
+            var asked = (from seed in new long[] { 1, 2, 3 } from factor in new[] { 1.0, 2.0 } select (Style: StyleLibrary.Gesualdo, Seed: seed, Factor: factor))
+                .Concat(new[] { (Style: StyleLibrary.Lassus, Seed: 1L, Factor: 1.0), (Style: StyleLibrary.Lassus, Seed: 1L, Factor: 2.0) }).ToArray();
+            var pieces = SideBySide.Compose(asked, p =>
+            {
+                using var values = StyleLibrary.Current.ComposeWithStoredValues(p.Style,
+                    new Dictionary<string, string> { [AllModes + "QuickSectionLengthFactor"] = StyleLibrary.TextOf(p.Factor) }, out int notRead);
+                Assert.Equal(0, notRead);
+                return (Asked: p, Made: Compose(p.Style, p.Seed));
+            });
+            double Measures(double factor) => pieces.Where(p => p.Asked.Style == StyleLibrary.Gesualdo && p.Asked.Factor == factor)
+                .SelectMany(p => p.Made.Sections).Where(s => s.Pace != SectionPace.Slow).Average(s => (s.End - s.Start) / (8.0 * Crotchet));
+            int Sections(double factor) => pieces.Where(p => p.Asked.Style == StyleLibrary.Gesualdo && p.Asked.Factor == factor).Sum(p => p.Made.Sections.Count);
+            _output.WriteLine($"quick sections sound {Measures(1):0.0} and {Measures(2):0.0} measures; sections {Sections(1)} and {Sections(2)}");
+            Assert.True(Measures(2) > 1.4 * Measures(1));
+            Assert.True(Sections(2) < 0.8 * Sections(1));
+            Assert.Equal(pieces[^2].Made.Notes, pieces[^1].Made.Notes);
+        }
+        finally { CounterpointPlanSettings.Current = planBefore; }
     }
 
     /// <summary>Ruling C204 ninth amendment: CHROMATIC SUCCESSIONS OF TRIADS. A Gesualdo piece in D Dorian

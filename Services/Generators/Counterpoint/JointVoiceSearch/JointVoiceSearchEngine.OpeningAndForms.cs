@@ -268,11 +268,52 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             return true;
         }
 
+        // ── the first note of each voice (ruling C204 thirty-second amendment) ──
+
+        /// <summary>[DESIGNER] What a voice's first note pays on another degree than the one drawn for it: it is
+        /// written there only where the degree drawn cannot be sung.</summary>
+        private const double OtherFirstNotePrice = 20000;
+
+        /// <summary>What a statement that is its voice's first music weighs against a clash (1) where it begins on
+        /// another degree than the one drawn: it goes there only where it would clash.</summary>
+        private const double OtherFirstNoteCost = 0.99;
+
+        private int? FirstNoteSought(int slot) => _req.FirstNotes is { } sought && slot < sought.Count ? sought[slot] : null;
+
+        /// <summary>Whether the voice's first note of the piece, if it is at this column, stands on another degree
+        /// than the one drawn for it.</summary>
+        private bool BeginsOnAnotherDegree(int slot, int col, int pitch)
+            => FirstNoteSought(slot) is int sought && PcOf(pitch) != sought && NextWork(slot, -1).Col == col;
+
+        /// <summary>[DESIGNER] What a note pays that sounds while another voice is to come in, and leaves no place
+        /// there for the degree drawn for that voice's first note.</summary>
+        private const double NoPlaceForAFirstNotePrice = 6000;
+
+        /// <summary>The price of a note of <paramref name="slot"/> sounding from <paramref name="start"/> to
+        /// <paramref name="end"/> for each voice that comes in meanwhile, its first note not written yet, whose
+        /// drawn degree would stand dissonant against it. A statement's planned notes are kept clear of already.</summary>
+        private double NoPlaceForAFirstNote(PhaseState st, int slot, int pitch, long start, long end)
+        {
+            if (_req.FirstNotes is null) return 0;
+            double total = 0;
+            for (int v = 0; v < _req.FreeSlots.Count; v++)
+            {
+                if (v == slot || _committed[v] is not null || FirstNoteSought(v) is not int sought) continue;
+                int first = NextWork(v, -1).Col;
+                if (first <= 0 || first >= _columns.Length || _columns[first].Start < start || _columns[first].Start >= end
+                    || _imitationPinnedPitch[v][first] is not null || _pinnedPitch[v][first] is not null || WrittenPitchAt(st, v, first) is not null) continue;
+                int lower = _registerRank[v] > _registerRank[slot] ? sought : PcOf(pitch), upper = lower == sought ? PcOf(pitch) : sought;
+                bool lowestVoice = Math.Max(_registerRank[v], _registerRank[slot]) == MaxRegisterRank();
+                if (PcOf(upper - lower) is 1 or 2 or 6 or 10 or 11 || (lowestVoice && PcOf(upper - lower) == 5)) total += NoPlaceForAFirstNotePrice;
+            }
+            return total;
+        }
+
         /// <summary>The ranking's amount for the lowest voice's first note on another degree
         /// than the final, the fourth or the fifth, where three or more voices begin
         /// together.</summary>
         private double OpeningLowestVoicePrice(PhaseState st, int slot, int col, int pitch)
-            => _openingLowestPrice > 0 && col == 0 && _registerRank[slot] == MaxRegisterRank() && VoicesBeginTogether(st) >= 3
+            => FirstNoteSought(slot) is null && _openingLowestPrice > 0 && col == 0 && _registerRank[slot] == MaxRegisterRank() && VoicesBeginTogether(st) >= 3
                 ? _openingLowestPrice * (PcOf(pitch - _req.Mode.Finalis) switch { 0 => 0, 7 => _openingLowestFifthShare, 5 => _openingLowestFourthShare, _ => 1 }) : 0;
     }
 }

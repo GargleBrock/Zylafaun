@@ -38,6 +38,8 @@ namespace Zylafaun.Tests;
 ///   LASSUS_FIT_AGENT_NAME  the name the pieces record for their agent, for a piece handed over (default Lassus fit agent)
 ///   LASSUS_FIT_TRACE    a folder for the search's decisions, one file a piece, one line a decision
 ///   LASSUS_FIT_TRACE_ONLY  highest: of them only those that could take the top voice's highest note, or follow it
+///   LASSUS_FIT_TRACE_CROTCHETS  of them only those whose note begins before this many crotchets of the piece
+///   LASSUS_FIT_WINDOWS  1: on each piece's line of the report, each generated voice's range as first drawn
 ///   LASSUS_FIT_TRIADS   name=value;name=value, other costs of the look ahead for complete triads
 ///   LASSUS_FIT_ENTRIES  a file: what each piece's planned entries came to, one line a piece
 ///   LASSUS_FIT_PLANNED  1: beside each piece a file of its planned entries of imitation
@@ -258,9 +260,12 @@ public class LassusFitProbe
                     JointVoiceSearchEngine.ProbeCadencePlanOutcome = cadenceOutcomes.Add;
                     MultiVoiceComposer.ProbeSeamPlans = planned => seamsPlanned = planned;
                 }
-                string highestName = "?";
+                string highestName = "?", windowsTold = "";
                 MultiVoiceComposer.ProbeHighPoints = (voices, phrases) =>
                 {
+                    // LASSUS_FIT_WINDOWS: on the piece's line of the report, each generated voice's range as first drawn.
+                    if (windowsTold.Length == 0 && Env("LASSUS_FIT_WINDOWS").Length > 0)
+                        windowsTold = " | ranges: " + string.Join("; ", voices.Select(v => $"{v.Name} {v.Window.Lowest}-{v.Window.Highest}"));
                     var planned = voices.FirstOrDefault(v => v.HighestByPhrase is not null);
                     if (planned is not null) highestName = PitchName(planned.Window.Highest);
                     heights = planned is null ? "" : string.Join(Environment.NewLine, phrases.Select((p, k) => string.Create(CultureInfo.InvariantCulture,
@@ -276,7 +281,9 @@ public class LassusFitProbe
                 if (trace is not null)
                 {
                     JointVoiceSearchEngine.ProbeDecisionTraceFrom = 0;
-                    JointVoiceSearchEngine.ProbeDecisionTraceTo = long.MaxValue;
+                    // LASSUS_FIT_TRACE_CROTCHETS: only the decisions whose note begins before this many crotchets.
+                    JointVoiceSearchEngine.ProbeDecisionTraceTo = long.TryParse(Env("LASSUS_FIT_TRACE_CROTCHETS"), out long traceCrotchets)
+                        ? traceCrotchets * (long)(ChrononTime.CHRONONS_PER_WHOLE_NOTE / 4) : long.MaxValue;
                     JointVoiceSearchEngine.ProbeDecisionTrace = line =>
                     {
                         if (!ofTheHighest || line.Contains($", after {highestName} ", StringComparison.Ordinal) || line.Contains($", after {highestName},", StringComparison.Ordinal)
@@ -346,6 +353,7 @@ public class LassusFitProbe
                 }
                 finally
                 {
+                    lines[i] += windowsTold;
                     if (openingTold.Count > 0) lines[i] += " | opening: " + string.Join("; ", openingTold);
                     Services.Generators.Counterpoint.Cadences.CadencePlanner.ProbeTopVoiceYields = null;
                     if (yields.Count > 0) lines[i] += " | top voice below: " + string.Join(", ", yields.GroupBy(y => y).Select(g => $"{g.Key} {g.Count()}"));

@@ -49,8 +49,15 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // fall of more than a third at 12% of its strikes (34 of 277; 35 pieces and 30 Mass
             // movements); the program's at 18.8 with 25 and 0 here, 11.5 with these
             // (235 pieces of 20 seeds in 12 modes; 11.9 with 100 for the leap, 11.2 with 150).
-            HighestNoteLeftByLeapPrice = 125,
-            HighestNoteWithoutAStepDownPrice = 100,
+            // C203 second amendment (2027-01-01): since his statements are moved and the voices go back
+            // where they cannot go on, the top voice finds its step down without being made to look for
+            // one: with these two figures it left the highest note by a leap at 3 strikes in 100. They
+            // stand at Palestrina's again (25 and 0), and the price on the leap is in force in a share of
+            // the phrases: in all of them 6 leaps in 100 strikes, in none 17, in half 10.6, in 0.35 of
+            // them 12.2 (192 pieces each); his 12.3, and "better 10% under than 10% over".
+            HighestNoteLeftByLeapPrice = 25,
+            HighestNoteWithoutAStepDownPrice = 0,
+            HighestNoteLeftByLeapPricedShare = 0.4,
         };
         public static RhythmProfile Rhythm { get; } = PalestrinaCorpusProfiles.Rhythm with { };
         public static CadenceProfile Cadence { get; } = PalestrinaCorpusProfiles.Cadence with
@@ -74,8 +81,12 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // at 0.7 and 0.75, the values before, 7.5 in 100 semibreves; now 6.0, his 5.9. By
             // degree, his and now: the final 2.7 and 2.7, the fifth 1.6 and 1.7, the fourth 0.6
             // and 0.6, the others 1.0 and 1.1 (186 pieces).
-            FullCadenceShareOnTheFinal = 0.6,
-            FullCadenceShareOnOtherDegrees = 0.46,
+            // And again 2027-01-01 (C203 second amendment), since his statements are moved and the
+            // voices go back where they cannot go on, so that fewer planned cadences are lost: at
+            // 0.6 and 0.46 the pieces had 6.6 suspension cadences in 100 measures by the count of
+            // the techniques (his 5.9; 5.6 before that amendment); now 6.0 (192 pieces).
+            FullCadenceShareOnTheFinal = 0.53,
+            FullCadenceShareOnOtherDegrees = 0.41,
             // Ruling C222 (2026-12-31) fitted these two again to Palestrina; Lassus keeps the
             // values he was fitted with (Gesualdo's profile, made from this one, has them too).
             FullCadenceShareOnTheFifth = 1.0,
@@ -162,8 +173,21 @@ namespace Zylafaun.Services.Generators.Counterpoint
             // How the statements are planned and kept (C203). 41% of his four-voice phrases begin in
             // imitation; the program's before, without the paired opening, 4 to 5 in 100, now 39.
             SoggettoNotesKeptClear = true,
-            // His rate of imitation is reached without it (C203 first amendment).
-            StatementsMovedToAnotherPitch = false,
+            // C203 second amendment (2027-01-01, his "1."): a statement that cannot be sung where it is
+            // planned begins on another note, and the voices go back a bar or two where they cannot go
+            // on, as in Palestrina's style. Without it one seed in 300 (seed 2: an alto and a tenor of a
+            // seventh each, a tone apart) was not finished in four modes of twelve. With it every
+            // statement is kept that can be, and the pieces had 5.4 points of imitation in 100 measures
+            // and 60 phrases of 100 answered by another voice; his sacred four-voice pieces have 3.0 and
+            // 36.5, his Masses 4.3 and 35. So only this share of the sections after the first is a
+            // point; in the others the voices rest and enter with notes of their own. Fitted on
+            // 192 pieces, all finished (the figures stand in the ruling).
+            StatementsMovedToAnotherPitch = true,
+            SectionsWithAPointShare = 0.56,
+            // And a voice that cannot go on rests until its next statement only as the last way before a
+            // statement is given up: resting early, all four voices sounded 67% of the time, so 71; his
+            // four-voice pieces 76. (Never resting: 71 too, but seed 2 in Mixolydian lost every statement.)
+            StuckVoiceRestsEarly = false,
             StatementsAfterARestShare = 0,
             StatementsRunPastTheCadence = true,
             RoomForASecondStatement = true,
@@ -173,6 +197,10 @@ namespace Zylafaun.Services.Generators.Counterpoint
             PointEntersAtBarMiddleShare = 0.75,
             // C201: the opening in two pairs, 0.39 of the four-voice works Pfisterer counted.
             PairedOpeningShare = 0.4,
+            // C204 thirty-first amendment: not used; objects of his own.
+            OpeningDistances = PalestrinaCorpusProfiles.Imitation.OpeningDistances.Copy(),
+            VoiceThatBeginsAloneWeights = PalestrinaCorpusProfiles.Imitation.VoiceThatBeginsAloneWeights with { },
+            VoicesFirstNoteWeights = PalestrinaCorpusProfiles.Imitation.VoicesFirstNoteWeights.Copy(),
         };
         /// <summary>C202: Palestrina's, in objects of his own. In the measured four-voice pieces
         /// his ranges showed no steady difference from Palestrina's.</summary>

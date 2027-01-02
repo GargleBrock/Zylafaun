@@ -104,12 +104,28 @@ namespace Zylafaun.Services.Composing
             var reading = ReadForTheSearch(request, melody, overASpan: true, standing);
             if (reading.Failure is not null) return Array.Empty<(PhraseOpeningInLongEvenNotes, long, long)>();
             long Page(long search) => reading.PageMap?.ToPage(search * reading.LengthenedBy) ?? search * reading.LengthenedBy;
-            return OpeningsOf(reading, SoggettoTonesOf(request, reading.Settings), aMelodyInTheScore: true).Select(o => (o, Page(o.MelodyStart), Page(o.BlockStart))).ToList();
+            return OpeningsOf(reading, SoggettoTonesOf(request, reading.Settings), aMelodyInTheScore: true, VoicesComeInAt(request, reading)).Select(o => (o, Page(o.MelodyStart), Page(o.BlockStart))).ToList();
+        }
+
+        /// <summary>Ruling C224 stage 2: the moments, in the search's time and in order, at which a
+        /// voice that rests set by the user held silent comes in again; null where there is none.
+        /// A section of the plan begins at each (<see cref="ChantLedPlanBuilder.SectionsAlsoBeginAt"/>).
+        /// (Where a voice LEAVES no section begins: tried 2027-01-01, it cut sections of four
+        /// measures, too short for any entry; a voice leaves inside a section as it does for a
+        /// rest of the plan's own.)</summary>
+        private static IReadOnlyList<long>? VoicesComeInAt(CounterpointRequest request, SearchReading reading)
+        {
+            if (request.VoicesSilent is not { Count: > 0 } silent) return null;
+            long ToSearch(long page) => (reading.NewRoute && reading.PageMap is not null ? reading.PageMap.ToSearch(page) : page) / reading.LengthenedBy;
+            long end = ToSearch((long)(request.Span?.Duration ?? 0UL));
+            var moments = silent.Select(s => ToSearch(s.End)).Where(t => t > 0 && (end <= 0 || t < end)).Distinct().OrderBy(t => t).ToList();
+            return moments.Count > 0 ? moments : null;
         }
 
         /// <summary>C169 first amendment: the openings in long even notes of a reading, with the
         /// mode and the plan's line the composer itself reads from the reading's melody.</summary>
-        private static IReadOnlyList<PhraseOpeningInLongEvenNotes> OpeningsOf(SearchReading reading, ChantLedPlanBuilder.SoggettoLengths soggettoTones, bool aMelodyInTheScore)
+        private static IReadOnlyList<PhraseOpeningInLongEvenNotes> OpeningsOf(SearchReading reading, ChantLedPlanBuilder.SoggettoLengths soggettoTones, bool aMelodyInTheScore,
+            IReadOnlyList<long>? voicesComeInAt = null)
         {
             var fallback = new ModeContext(
                 Finalis: reading.Source.FinalisMidi ?? 0,
@@ -120,12 +136,18 @@ namespace Zylafaun.Services.Composing
             // C194: the plan cut as the composer cuts it, the melody and what follows it apart.
             var secondPartBefore = ChantLedPlanBuilder.SecondPartFrom;
             ChantLedPlanBuilder.SecondPartFrom = reading.SecondPartFrom;
+            var sectionStartsBefore = ChantLedPlanBuilder.SectionsAlsoBeginAt;
+            ChantLedPlanBuilder.SectionsAlsoBeginAt = voicesComeInAt;
             try
             {
                 return PhraseOpeningsInLongEvenNotes.Find(heard, reading.Struck, reading.StruckAt, context,
                     reading.Settings.StrictCadenceTest, soggettoTones, reading.Settings.FullStopAtSectionEndShare, reading.Settings.SectionLengthsAround(aMelodyInTheScore));
             }
-            finally { ChantLedPlanBuilder.SecondPartFrom = secondPartBefore; }
+            finally
+            {
+                ChantLedPlanBuilder.SecondPartFrom = secondPartBefore;
+                ChantLedPlanBuilder.SectionsAlsoBeginAt = sectionStartsBefore;
+            }
         }
 
         /// <summary>Ruling C208 and its first amendment: how many notes each section's soggetto has
@@ -489,7 +511,7 @@ namespace Zylafaun.Services.Composing
             // C169 first amendment: the openings at which the user chose a chordal block, found
             // again from this reading (the question was put from the same reading).
             var blockOpenings = chantSounds && request.ChordalBlockOpenings is { Count: > 0 } chosenOpenings
-                ? OpeningsOf(reading, SoggettoTonesOf(request, reading.Settings), overASpan).Where(o => chosenOpenings.Contains(o.MelodyStart)).ToList()
+                ? OpeningsOf(reading, SoggettoTonesOf(request, reading.Settings), overASpan, VoicesComeInAt(request, reading)).Where(o => chosenOpenings.Contains(o.MelodyStart)).ToList()
                 : null;
 
             // Ruling C171 (2026-12-05, amanuensis mode under the technique): what a caller hands
@@ -535,6 +557,10 @@ namespace Zylafaun.Services.Composing
                 GivenMelodyStandsInTheScore = false,
                 Scouting = null,
                 ContinueAfterChange = continuation,
+                // C224 stage 2: the silences the user's rests mark, in the search's time.
+                VoicesSilent = request.VoicesSilent is { } silent && timesDiffer
+                    ? silent.Select(s => s with { Start = ToSearch(s.Start), End = ToSearch(s.End) }).ToList()
+                    : request.VoicesSilent,
             };
             TraceLogger.LogInspectorEvent("CounterpointAgents",
                 $"C154: agent '{request.Agent.Name}' writes note by note in "
@@ -569,6 +595,41 @@ namespace Zylafaun.Services.Composing
             var openingsBefore = _blockOpenings;
             var secondPartBefore = ChantLedPlanBuilder.SecondPartFrom;
             ChantLedPlanBuilder.SecondPartFrom = reading.SecondPartFrom;
+            // C224 stage 2: a section of the plan begins wherever a voice that was held silent comes
+            // in, so that it can come in with the section's soggetto.
+            var sectionStartsBefore = ChantLedPlanBuilder.SectionsAlsoBeginAt;
+            ChantLedPlanBuilder.SectionsAlsoBeginAt = VoicesComeInAt(request, reading);
+            // C224 stage 2: where rests of the user's hold voices silent, the number of voices
+            // engaged changes along the span, and a value that holds a figure for a number of
+            // voices is read with the figure for the number engaged at the place: each cadence's
+            // values by the voices at the cadence, and the values the search reads while it writes
+            // by the given note it is at. Only where the style's values do differ with the number.
+            int voicesOfThePieceBefore = Generators.Counterpoint.EngagedVoices.VoicesOfThePiece;
+            var cadenceValuesBefore = Generators.Counterpoint.EngagedVoices.CadenceProfileFor;
+            var valuesForVoicesBefore = Generators.Counterpoint.EngagedVoices.ValuesForVoices;
+            Generators.Counterpoint.EngagedVoices.VoicesOfThePiece = request.Agent.NumberOfVoices;
+            Generators.Counterpoint.EngagedVoices.CadenceProfileFor = null;
+            Generators.Counterpoint.EngagedVoices.ValuesForVoices = null;
+            if (request.VoicesSilent is { Count: > 0 })
+            {
+                var agent = request.Agent;
+                int all = agent.NumberOfVoices;
+                if (agent.UsesStylePresets == true)
+                    Generators.Counterpoint.EngagedVoices.CadenceProfileFor = voices =>
+                        voices == all ? null : StyleSettingsPresets.For(agent.StyleLabel, agent.StyleYear, voices)?.CadenceProfile;
+                string techniqueStyle = StoredStyleValues.TechniqueStyleOf(agent);
+                var byVoices = new Dictionary<int, ByLengthPitchTogetherWritingSettings> { [all] = settings };
+                ByLengthPitchTogetherWritingSettings ValuesFor(int voices) => byVoices.TryGetValue(voices, out var known) ? known
+                    : byVoices[voices] = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus, techniqueStyle, voices);
+                // The fewest voices engaged anywhere: the piece's, less the voices that can be silent.
+                int fewest = Math.Max(1, all - request.VoicesSilent.Select(s => (s.Above, s.StackIndex)).Distinct().Count());
+                if (Enumerable.Range(fewest, all - fewest).Any(voices => !ReferenceEquals(ValuesFor(voices), settings) && !ValuesFor(voices).Equals(settings)))
+                    Generators.Counterpoint.EngagedVoices.ValuesForVoices = voices =>
+                    {
+                        HandTheSearchItsValues(ValuesFor(voices));
+                        Generators.Counterpoint.EngagedVoices.ProbeTrace?.Invoke($"the search reads the values for {voices} voices");
+                    };
+            }
             // C194 second part: over a span of a score, entries state the soggetto in the melody's own rhythm.
             bool ownRhythmBefore = _soggettiInTheMelodysRhythm;
             _soggettiInTheMelodysRhythm = overASpan && !ProbeSoggettiNotInTheMelodysRhythm;
@@ -636,6 +697,10 @@ namespace Zylafaun.Services.Composing
                 _soundingGivenAttacks = attacksBefore;
                 _blockOpenings = openingsBefore;
                 ChantLedPlanBuilder.SecondPartFrom = secondPartBefore;
+                ChantLedPlanBuilder.SectionsAlsoBeginAt = sectionStartsBefore;
+                Generators.Counterpoint.EngagedVoices.VoicesOfThePiece = voicesOfThePieceBefore;
+                Generators.Counterpoint.EngagedVoices.CadenceProfileFor = cadenceValuesBefore;
+                Generators.Counterpoint.EngagedVoices.ValuesForVoices = valuesForVoicesBefore;
                 _soggettiInTheMelodysRhythm = ownRhythmBefore;
                 _melodyStandsInTheScore = inTheScoreBefore;
                 _openingWay = openingWayBefore;
@@ -767,7 +832,7 @@ namespace Zylafaun.Services.Composing
 
                 // The mode: the melody's own church mode and final, else the mode asked for.
                 mode = ModeOf(kept, events, request.Mode);
-                settings = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus, StoredStyleValues.TechniqueStyleOf(request.Agent));
+                settings = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus, StoredStyleValues.TechniqueStyleOf(request.Agent), request.Agent.NumberOfVoices);
                 total = kept.TotalChronons;
                 // (Its repeated notes not joined: each of them is struck.)
                 struck = ReadMelody(events, total, settings with { RepeatedMelodyNotesJoined = false }).Events;
@@ -786,7 +851,7 @@ namespace Zylafaun.Services.Composing
                 // generated voices hold through them (the session's choice, named in the build).
                 kept = melody;
                 mode = ModeOf(melody, asGiven, request.Mode);
-                settings = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus, StoredStyleValues.TechniqueStyleOf(request.Agent));
+                settings = ByLengthPitchTogetherWritingSettings.For(mode.Mode, mode.Ambitus, StoredStyleValues.TechniqueStyleOf(request.Agent), request.Agent.NumberOfVoices);
                 pageMap = PassageTimeMap.From(scouting!.Stretches);
                 var givenInSearchTime = InSearchTime(asGiven, pageMap);
                 struck = givenInSearchTime;
@@ -1126,6 +1191,20 @@ namespace Zylafaun.Services.Composing
                 return (even.Plan, even.Source);
             };
 
+            HandTheSearchItsValues(settings);
+            return new Scope();
+        }
+
+        /// <summary>
+        /// The values of <paramref name="settings"/> that the search reads while it writes, handed
+        /// to it on this thread. Called when the settings are put in force, and (ruling C224
+        /// stage 2) by the search itself through <see cref="Generators.Counterpoint.EngagedVoices.ValuesForVoices"/>
+        /// when it comes to a place where another number of voices is engaged: the values then are
+        /// the style's as a passage of that many voices reads them. The plan's own values (how the
+        /// sections are cut, the shares applied to the finished piece) stay the piece's.
+        /// </summary>
+        private static void HandTheSearchItsValues(ByLengthPitchTogetherWritingSettings settings)
+        {
             // Rhythm: the style's bar rhythms, and the notes' lengths note by note.
             JointVoiceSearchEngine.ProbeBarRhythms = ByLengthPitchTogetherWritingSettings.BarRhythmsOf(settings.FittedStyle);
             var lengths = settings.NoteLengthWeightsByPlace;
@@ -1209,8 +1288,6 @@ namespace Zylafaun.Services.Composing
             for (int k = 0; k < dissonances.Length && k < settings.StruckOverHeldLowestNotLeftDownPrices.Count; k++)
                 notDown[dissonances[k]] = settings.StruckOverHeldLowestNotLeftDownPrices[k];
             JointVoiceSearchEngine.ProbeStruckOverHeldNotDownPrice = notDown;
-
-            return new Scope();
         }
 
         /// <summary>The seam planner's options under the technique in force on this thread
@@ -1253,6 +1330,9 @@ namespace Zylafaun.Services.Composing
         /// in force on this thread; none (the piece as composed) where none is.</summary>
         internal static Generators.Counterpoint.Figures.SectionPaceShares SectionPaceShares => _inForce is { } s
             ? new(PaceOf(s, 0), PaceOf(s, 1), PaceOf(s, 2), s.PaceChangeShare, s.PieceBeginsSlowShare, s.SlowMeasuresAtTheEnd)
+            {
+                QuickFromMeasures = s.SectionLengthsAround(_melodyStandsInTheScore) is { SomeCutLonger: true } lengths ? lengths.LongFromMeasures : 0,
+            }
             : default;
 
         private static double PaceOf(ByLengthPitchTogetherWritingSettings s, int pace)

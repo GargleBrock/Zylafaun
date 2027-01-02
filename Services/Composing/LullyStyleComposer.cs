@@ -40,11 +40,11 @@ namespace Zylafaun.Services.Composing
     public static class LullyStyleComposer
     {
         /// <summary>The kinds of piece, in the order the window lists them, with their tempo in quarter notes a minute. The tempos
-        /// follow Jerold's reading of the pendulum figures of Sauveur, L'Affilard and Choquel; the canarie, which
-        /// Muffat wants as fast as possible, the older reading.</summary>
+        /// follow Jerold's reading of the pendulum figures of Sauveur, L'Affilard and Choquel; the canarie, in the same
+        /// reading, Feuillet's figure: 71 beats of a dotted quarter a minute, which is 106 quarter notes.</summary>
         private static readonly (string Name, int QuartersPerMinute)[] Known =
         {
-            ("Menuet", 150), ("Sarabande", 58), ("Gavotte", 120), ("Bourrée", 132), ("Marche", 140), ("Entrée", 88), ("Canarie", 150),
+            ("Menuet", 150), ("Sarabande", 58), ("Gavotte", 120), ("Bourrée", 132), ("Marche", 140), ("Entrée", 88), ("Canarie", 106),
             (LullyChaconneWriter.Chaconne, 78), (LullyChaconneWriter.Passacaille, 60), (LullyOvertureWriter.Slow, SlowStrainTempo),
         };
 

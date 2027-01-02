@@ -598,7 +598,12 @@ namespace Zylafaun.Services.Composing
                 GivenMelodyStandsInTheScore: byLengthPitchTogether,
                 Scouting: scouting,
                 FollowsOtherMusic: span.Start > 0 && score.GetSurfaceChannelsByScoreOrder().Any(c => NoteSoundsIn(score, c.ChannelIndex,
-                    span.Start - Math.Min(span.Start, (ulong)ChrononTime.CHRONONS_PER_WHOLE_NOTE), span.Start)));
+                    span.Start - Math.Min(span.Start, (ulong)ChrononTime.CHRONONS_PER_WHOLE_NOTE), span.Start)),
+                VoicesSilent: voiceStaves is null ? null : SilencesMarkedIn(score, span, voiceStaves) is { Count: > 0 } silences ? silences : null);
+            if (request.VoicesSilent is { } marked)
+                TraceLogger.LogInspectorEvent("CounterpointAgents",
+                    "C224: the rests you set hold these staves silent, and nothing is written there: "
+                    + string.Join("; ", marked.Select(s => SilenceInWords(score, span, voiceStaves!, s))) + ".");
             // Ruling C169 first amendment (2026-12-05, his "the use of blocks should be at the
             // discretion of the user"): where the melody opens a phrase in long even notes, he is
             // asked here, once, on the caller's thread, phrase by phrase, whether a chordal block
@@ -621,6 +626,106 @@ namespace Zylafaun.Services.Composing
                 + $"{standing.Count} channel(s) of standing material.");
             return new Preparation(request, "", mode, melodyOn, standingOn.Select(x => x.Channel).ToList(),
                 voiceStaves, blockOpeningAnswers);
+        }
+
+        // ── Ruling C224 stage 2 (2027-01-01): the staves say where each voice is engaged ──
+        //
+        // His words: the user holds a voice silent "by placing rests in the voices they want to
+        // hold silent and artifacts in the voices they want written over a given passage
+        // assigned to the agent", and "an agent may be applied over a long span. That span might
+        // include areas where different numbers of voices are engaged at different times within
+        // the span, so it must be able to adapt on the fly." So inside the span each staff chosen
+        // for a generated voice says for itself where its voice is written and where it is silent.
+        // THE SESSION'S CHOICES, named to him: (a) a REST HE SET marks silence; undefined time
+        // (an artifact), and a rest the program itself wrote (its own filler, or the rests of a
+        // voice generated there before), mean "write here", so that an agent applied a second
+        // time over its own music writes all of it again; (b) silence is counted in WHOLE
+        // MEASURES: a measure is silent where his rests fill it; a shorter rest of his is written
+        // over as before; (c) notes standing in a chosen staff are written over as before (the
+        // Apply box asks first).
+
+        /// <summary>
+        /// The stretches of the span in which the staves chosen for the generated voices are to
+        /// stay silent: for each staff, the whole measures inside the span that rests set by the
+        /// user fill, neighbouring measures joined. The voice generated in the melody's place
+        /// has none.
+        /// </summary>
+        public static IReadOnlyList<VoiceSilence> SilencesMarkedIn(
+            Composition score, ChrononSpan span, IReadOnlyList<VoiceStaff> voiceStaves)
+        {
+            if (score is null) throw new ArgumentNullException(nameof(score));
+            var found = new List<VoiceSilence>();
+            if (voiceStaves is null || span.Duration == 0) return found;
+            ulong end = span.Start + span.Duration;
+            foreach (var staff in voiceStaves.Where(v => !v.Voice.IsCantusVoice))
+            {
+                ulong? from = null;
+                ulong to = 0;
+                void Close()
+                {
+                    if (from is ulong f)
+                        found.Add(new VoiceSilence(staff.Voice.Above, staff.Voice.StackIndex, (long)(f - span.Start), (long)(to - span.Start)));
+                    from = null;
+                }
+                foreach (var measure in score.Measures.OrderBy(m => m.StartTime))
+                {
+                    ulong m0 = measure.StartTime, m1 = m0 + measure.Duration;
+                    bool silent = m0 >= span.Start && m1 <= end && measure.Duration > 0
+                        && measure.GetChannelBar(staff.Channel) is { } bar && FilledByRestsTheUserSet(bar, measure.Duration);
+                    if (!silent) { Close(); continue; }
+                    if (from is not null && to != m0) Close();
+                    from ??= m0;
+                    to = m1;
+                }
+                Close();
+            }
+            return found;
+        }
+
+        /// <summary>True where the bar holds nothing but rests the user set, and they fill it.</summary>
+        internal static bool FilledByRestsTheUserSet(ChannelBar bar, ulong duration)
+        {
+            ulong covered = 0;
+            foreach (var e in bar.Events)
+            {
+                if (e is ZyNote or ZyArtifact or ZyAMArtifact) return false;
+                if (e is not ZyRest rest) continue;
+                if (!Editing.UserSetMark.IsSetByUser(rest)) return false;
+                covered += rest.MetricChronons ?? 0UL;
+            }
+            return covered >= duration;
+        }
+
+        /// <summary>One silence in words, for the Inspector: the staff's name and its measures.</summary>
+        private static string SilenceInWords(Composition score, ChrononSpan span, IReadOnlyList<VoiceStaff> voiceStaves, VoiceSilence silence)
+        {
+            int channel = voiceStaves.First(v => !v.Voice.IsCantusVoice && v.Voice.Above == silence.Above && v.Voice.StackIndex == silence.StackIndex).Channel;
+            string name = score.GetChannelMetadata(channel)?.Name is { Length: > 0 } n ? n : $"Channel {channel}";
+            int first = score.Measures.Last(m => m.StartTime <= span.Start + (ulong)silence.Start).MeasureNumber;
+            int last = score.Measures.Last(m => m.StartTime < span.Start + (ulong)silence.End).MeasureNumber;
+            return first == last ? $"{name} in measure {first}" : $"{name} in measures {first} to {last}";
+        }
+
+        /// <summary>
+        /// The stretches of [<paramref name="start"/>, <paramref name="end"/>) (the score's time)
+        /// in which the voice on <paramref name="staff"/> is written: all of it but the silences
+        /// marked for that voice.
+        /// </summary>
+        internal static IReadOnlyList<(ulong Start, ulong End)> WrittenStretches(
+            VoiceStaff staff, IReadOnlyList<VoiceSilence>? silences, ChrononSpan span, ulong start, ulong end)
+        {
+            var written = new List<(ulong Start, ulong End)>();
+            ulong at = start;
+            if (silences is not null && !staff.Voice.IsCantusVoice)
+                foreach (var s in silences.Where(s => s.Above == staff.Voice.Above && s.StackIndex == staff.Voice.StackIndex).OrderBy(s => s.Start))
+                {
+                    ulong s0 = span.Start + (ulong)Math.Max(0L, s.Start), s1 = span.Start + (ulong)Math.Max(0L, s.End);
+                    if (s1 <= at || s0 >= end) continue;
+                    if (s0 > at) written.Add((at, s0));
+                    at = Math.Max(at, s1);
+                }
+            if (at < end) written.Add((at, end));
+            return written;
         }
 
         /// <summary>
@@ -1161,10 +1266,15 @@ namespace Zylafaun.Services.Composing
                 // voice rests there.
                 foreach (var s in chosen.Where(s => into.All(x => x.Channel != s.Channel)))
                     into.Add((s.Channel, Array.Empty<VoiceEvent>()));
+                // C224 stage 2: where the user's rests hold a staff silent, nothing is written, and
+                // his rests stand as he set them.
+                var silences = prepared.Request?.VoicesSilent;
                 foreach (var (channel, events) in into)
-                    PieceAssembler.WriteOverSpan(score, channel,
-                        events.Select(e => e with { StartChronons = e.StartChronons + (long)span.Start }).ToList(),
-                        span.Start, writeEnd);
+                {
+                    var inTheScore = events.Select(e => e with { StartChronons = e.StartChronons + (long)span.Start }).ToList();
+                    foreach (var (from, to) in WrittenStretches(chosen.First(s => s.Channel == channel), silences, span, span.Start, writeEnd))
+                        PieceAssembler.WriteOverSpan(score, channel, inTheScore, from, to);
+                }
                 var writtenHere = into.Select(x => x.Channel).ToList();
                 // D581: each branch of the tree takes the name of the staff its voice went to.
                 var branchStaves = result.Piece!.Voices

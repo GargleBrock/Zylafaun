@@ -65,6 +65,7 @@ namespace Zylafaun.Services.Composing
         private readonly ulong? _spanChronons;
         private readonly bool _followsOtherMusic;
         private readonly IReadOnlyList<bool>? _notesWithAddedVoices;
+        private readonly IReadOnlyList<VoiceSilence>? _voicesSilent;
 
         /// <param name="countsOverride">The COMPOSITION SYSTEM's free-voice count
         /// authority (ISS-089): when set, it overrides the texture unit's user-set
@@ -104,9 +105,12 @@ namespace Zylafaun.Services.Composing
             bool followsOtherMusic = false,
             // Rulings C216 and C218: for each note of the chant, whether the added voices are
             // heard with it (ChoirPassages). Null = with all.
-            IReadOnlyList<bool>? notesWithAddedVoices = null)
+            IReadOnlyList<bool>? notesWithAddedVoices = null,
+            // Ruling C224 stage 2: the stretches in which a generated voice stays silent.
+            IReadOnlyList<VoiceSilence>? voicesSilent = null)
             : base(id, dimension, treeId)
         {
+            _voicesSilent = voicesSilent;
             _notesWithAddedVoices = notesWithAddedVoices;
             _melodyPhrases = melodyPhrases;
             _standingMaterial = standingMaterial;
@@ -312,7 +316,8 @@ namespace Zylafaun.Services.Composing
                     droneProfile: _agent.DroneInForce,
                     // C216 and C218: where the added voices are heard, and at what intervals.
                     notesWithAddedVoices: _notesWithAddedVoices,
-                    parallelIntervals: _agent.ParallelIntervalsInForce);
+                    parallelIntervals: _agent.ParallelIntervalsInForce,
+                    voicesSilent: _voicesSilent);
             }
             catch (Generators.Counterpoint.JointVoiceSearch.CounterpointDeadEndException)
             {

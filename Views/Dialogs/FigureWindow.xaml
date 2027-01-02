@@ -12,9 +12,11 @@
  DialogTitle="Figure">
     <!-- THE FIGURE WINDOW (ruling C204, twenty-second amendment, 2026-12-30). His words: "Can we use our notation
          system to produce a tiny little notation window for entering things like flourishes and ornaments?" A name,
-         one treble staff, the keypad, Play, Save, Cancel. What a click or a key does to the notes is in FigureEntry;
-         the list the figure is saved in is EnteredFigureLibrary. Only the Save button saves: no button here takes
-         the keyboard, so Enter does nothing. -->
+         the list of places against the beat (thirty-fifth amendment), the staff, the keypad, Play, Save, Cancel. The staff is the program's own Notation on a small piece of one
+         staff, and the keypad the piano roll's own (thirty-fourth amendment, 2027-01-01: "a single staff in a notation
+         window so that creating a figure is no different from working in the score directly"); the code puts both in,
+         with the piano roll they write through, which is never shown. The list the figure is saved in is
+         EnteredFigureLibrary. Only the Save button saves: no button here takes the keyboard, so Enter does nothing. -->
     <dialogs:DialogLiteWindow.Resources>
         <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkHalfWidthScrollBar}" />
         <Style TargetType="Button">
@@ -56,17 +58,18 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8" Grid.ColumnSpan="2">
                 <TextBlock Text="Name" Foreground="#FFE8E8E8" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <TextBox x:Name="NameBox" Width="260" Height="24" MaxLength="40" Background="#FF1E1E1E" Foreground="#FFE6E6E6" CaretBrush="#FFE6E6E6"
                          BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1" Padding="4,1" VerticalContentAlignment="Center" />
+                <controls:DropList x:Name="PlacementList" Width="400" Height="24" Margin="12,0,0,0" />
             </StackPanel>
             <Border Grid.Row="1" BorderBrush="{StaticResource ZyPassiveOutline}" BorderThickness="1" VerticalAlignment="Stretch">
-                <controls:FigureStaffControl x:Name="Staff" Width="600" MinHeight="216" Space="12" />
+                <Grid x:Name="StaffPlace" Width="760" Height="330" ClipToBounds="True" />
             </Border>
-            <controls:KeypadControl x:Name="Pad" Grid.Row="1" Grid.Column="1" Width="200" Margin="8,0,0,0" VerticalAlignment="Top" />
+            <Border x:Name="KeypadPlace" Grid.Row="1" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" />
             <Button x:Name="PlayButton" Grid.Row="2" Content="Play" HorizontalAlignment="Left" Margin="0,10,0,0" Click="Play_Click"
-                    ToolTip="Plays the notes on the staff." />
+                    ToolTip="Plays the notes on the staff from the first one; again stops." />
             <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                 <Button x:Name="SaveButton" Content="Save" Click="Save_Click" ToolTip="Saves the figure in the list under Entered figures." />
                 <Button x:Name="CancelButton" Content="Cancel" Margin="8,0,0,0" Click="Cancel_Click" ToolTip="Closes the window. The list stays as it is." />

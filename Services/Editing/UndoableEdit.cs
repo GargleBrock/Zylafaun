@@ -278,6 +278,36 @@ namespace Zylafaun.Services.Editing
             }
         }
 
+        /// <summary>
+        /// Sets the history of the open document aside while a window over the program edits a small piece of its own (ruling
+        /// C204, thirty-fourth amendment: the Figure window), which begins with no history. Disposed, as that window closes, it
+        /// puts the open document and its history back as they were; what was recorded in between is gone.
+        /// </summary>
+        public static IDisposable SetAside()
+        {
+            lock (Gate)
+            {
+                var document = _document;
+                var putBack = UndoRedoManager.Instance.SetAside();
+                _document = null;
+                return new Aside(() =>
+                {
+                    lock (Gate)
+                    {
+                        putBack();
+                        _document = document;
+                    }
+                });
+            }
+        }
+
+        private sealed class Aside : IDisposable
+        {
+            private Action? _putBack;
+            public Aside(Action putBack) => _putBack = putBack;
+            public void Dispose() { _putBack?.Invoke(); _putBack = null; }
+        }
+
         /// <summary>Forgets the current document and empties the history.</summary>
         public static void Reset()
         {

@@ -1868,12 +1868,20 @@ what matters to ISSUES.md/memory and delete the row.
    2026-12-29" is in the Recycle Bin of drive E, checks 88 and 89 (Gesualdo, row 0ges14) with it. He named no preference;
    the new shares stand as built. Remove this row at his word.
 
-0las23. **Lassus's style: the Soprano leaves its highest note by a leap as seldom as Lassus** (built 2026-12-31, branch
-   wip/lassus, ruling C207 third amendment). To check: LISTEN: folder E:\ZylaphonX\ZyComps\Lassus, the Soprano steps down
-   from its highest note 2026-12-31, checks 454 and 456 of its Guide.txt. 453 and 454 are one piece before and now, measures
-   76 to 80: after E5 the Soprano fell an octave, now it steps down to D5. 455 and 456 the same, measures 53 to 56 and
-   69 to 73. Any copy opens them; to compose such pieces himself he needs a copy built from this tree. Remove this row at
-   his word.
+0las24. **Lassus's style: no piece lost to a hard place, and imitation in about half of the sections** (built 2027-01-01,
+   branch wip/lassus, ruling C203 second amendment; the pieces open in any copy). Row 0las23 (checks 454 and 456, the
+   Soprano's leaps from its highest note) is closed by his word of 2027-01-01, "I am uncertain. So just go with whatever
+   fits Lassus's style more closely", and its two prices are fitted again by this ruling. To check: (1) LISTEN: five pieces
+   in E:\ZylaphonX\ZyComps\Lassus, statements moved and fewer points 2027-01-01, checks 459, 461 and 463 of its Guide.txt,
+   which names the measures. 459 is seed 2 in Mixolydian, which could not be finished before (its Alto has A3 to G4, its
+   Tenor G3 to F4): does it sound right. 460 and 461 are one piece in Dorian before and now, 462 and 463 one in Phrygian:
+   which of each pair is nearer to Lassus. (2) In a copy built from this tree, Style Library, Lassus in the list of styles:
+   in the imitation profile, the bar "Where the statements find room" holds "Statements moved to another pitch" (Yes now) and the
+   new "Sections with a point share" (0.56) and "Stuck voice rests early" (No); in the melodic profile, the bar "The top voice's
+   highest note" holds the new "Highest note left by leap priced share" (0.4); each with its card. Set one, press Apply,
+   compose. NOT REACHED, told to him: a point of Lassus's has 3.1 to 3.3 statements, the program's 2.7; all four voices
+   sound 70% of the time (he 76; 74 before this ruling); in a piece whose inner ranges are as narrow as seed 2's fewer
+   statements can be sung (33 phrases in 100 answered, against 37 in all pieces). Remove this row at his word.
 
 0mv1. **Pieces for five voices: names and ranges** (built 2026-12-27, branch wip/more-voices, ruling C209 stages 1 to 3;
    the pieces open in any copy). To check: LISTEN: three pieces in E:\ZylaphonX\ZyComps\Five voices 2026-12-27, checks
@@ -1881,10 +1889,52 @@ what matters to ISSUES.md/memory and delete the row.
    melody. NOT YET FITTED, told in the guide: all five voices sound 12% of the time (Palestrina 36), neighbours stand
    on one pitch 15% (he 6). Remove this row at his word.
 
-0mv2. **Palestrina's styles for five and for six voices** (built 2026-12-27, branch wip/more-voices, ruling C209
-   first amendment; needs a copy built from this tree). To check: menu Asset Creation, Counterpoint Agents, the bar
-   "Idiom/Style", the button Style Library under the style wheel. In the list at the left, under Palestrina, stand
-   "Palestrina, five voices" and "Palestrina, six voices". Remove this row at his word.
+0ctp62. **One Palestrina style for every number of voices** (built 2027-01-01, branch wip/counterpoint-agent-studio,
+   ruling C224, stage 1 of his plan of seven; needs a copy built from this tree on 2027-01-01 or later; it takes the
+   place of row 0mv2, whose two styles are gone). To check, in the Style Library (menu Asset Creation, Counterpoint
+   Agents, the bar "Idiom/Style", the button Style Library under the style wheel): (459) the Styles list at the left
+   shows Palestrina once; "Palestrina, five voices" and "Palestrina, six voices" are no longer there. (460) click
+   Palestrina: the grey note under the style's name, at the top of the right side, begins "Read for every number of
+   voices." (461) open the bar "Cadence profile", then the bar "Full cadences inside a piece": under the row "Full
+   cadence share on the fifth" (0.9) stand two rows of the same name ending "· five voices" and "· six voices" (1 and
+   1). Is one row below the other what he wants, or the three boxes side by side on one row? (462) type 0.5 into the
+   row ending "· five voices", press Apply: only that row shows "shipped: 1"; then press "Restore These Defaults" at
+   the top right of those values. Remove this row at his word.
+
+0ctp63. **A voice is silent where rests are set in its staff, inside one span** (built 2027-01-01, branch
+   wip/counterpoint-agent-studio, ruling C224 stage 2, its first part; the pieces open in any copy, making one needs a
+   copy built from this tree on 2027-01-01 or later). To check: LISTEN: four pieces in
+   "E:\ZylaphonX\ZyComps\Voices held silent by rests 2027-01-01", with the same steps in its Guide.txt; D Dorian, one
+   melody in the Tenor, one agent applied once over measures 1 to 16, seed 3. (463) no rests set: all four voices
+   throughout, the piece the others are compared with. (464) rests set in the Soprano staff in measures 5 to 8: the
+   Soprano is silent there and comes in again at measure 9. (465) the same, and the Bass silent in measures 11 to 13,
+   in again at 14. (466) Soprano and Alto silent in measures 9 to 12, Tenor and Bass alone there, both in again at 13.
+   To hear: how each voice leaves before its rests, how it comes in again, and whether the voices that go on sound right.
+   Those four were made before the plan knew about the rests. THE SAME THREE SETTINGS WITH THE PLAN FOLLOWING THE
+   VOICES (later the same morning; a section begins where a voice comes in, that voice states first, each cadence is made
+   by the voices present): (467) compare with 464: the Soprano, coming in at measure 9, has the section's first
+   statement: is the return better? (468) compare with 465: the Soprano in at 9 with the first statement, the Alto
+   answers at measure 10; the Bass comes in at 14 with notes of its own, three measures being too few for an entry.
+   (469) compare with 466: both upper voices come in at 13 with notes of their own, four measures being too few.
+   FIVE VOICES, seed 5, the values read by the number of voices at the place (not fitted yet, told in the guide): (470)
+   five voices throughout; (471) the Soprano silent in measures 5 to 8, in again at 9, where Tenor 1, not the Soprano,
+   has the first statement: do the four-voice measures sound different in kind from the five-voice ones around them?
+   Measured beside them, seeds 1 to 7: five voices throughout 5 of 7 pieces written, with the Soprano silent 3 of 7.
+   NOT BUILT, told in the guide: where only three or four measures follow the moment a voice comes in it gets no entry
+   with the soggetto; silence counts in whole measures only. Remove this row at his word.
+
+0ctp64. **Two choirs answer each other inside one span** (built 2027-01-01, evening, branch wip/counterpoint-agent-studio,
+   ruling C224 stage 3; the pieces open in any copy; NO WINDOW OFFERS THE COMMAND YET, so he cannot make one himself). To
+   check: LISTEN: two pieces in "E:\ZylaphonX\ZyComps\Voices held silent by rests 2027-01-01", the FOURTH PART of its
+   Guide.txt; eight staves, D Dorian, a melody of his in Tenor 1 in the first stretch, undefined time where a choir
+   sings, rests where it is silent, the agent applied once. (472) stretches of five measures, the choirs sharing
+   measures 5, 9, 13 and 17: in 5 to 9 Tenor 2 sings Tenor 1's melody; in 9 to 13 Bass 1 repeats Bass 2's line; in 13
+   to 17 Tenor 2 sings Tenor 1's line a third higher, closing on F; in 17 to 21 Bass 1 repeats Bass 2's line a third
+   higher and closes on D. Do the answers sound like answers, and can the repeated bass be heard? (473) stretches of
+   eight measures, sharing measures 8, 15, 22 and 29: the tenor melody passes from choir to choir at the same pitch.
+   Is eight measures too long for an exchange? NOT BUILT, told in the guide: the command in a window; every stretch
+   closes like a piece's end; no passage for all eight voices; the first stretch needs his melody; only two kinds of
+   answer. Remove this row at his word.
 
 0spd2. **The settings in the Inspector are remembered from run to run** (built 2026-12-31, branch wip/test-speed, ruling
    D619; needs a copy built since the full merge of 2026-12-31, evening). To check: (1) Inspector, under "Annotations": click "Store derived
@@ -2011,8 +2061,7 @@ what matters to ISSUES.md/memory and delete the row.
 
 0ges15. **The figure window, and the bar "Entered figures" in the Style Library** (built 2026-12-30, branch wip/gesualdo,
    ruling C204 twenty-fifth amendment; seen in pictures drawn off screen, not on his screen). To check in Gesualdo's style only
-   (his words of 2026-12-31: "It should only audit Gesualdo"): 92, write a figure in the window (Style Library, Gesualdo, bar
-   "Entered figures", New Figure); 93, raise the figure's ornament weight in that list, Apply, compose a piece in Gesualdo's style.
+   (his words of 2026-12-31: "It should only audit Gesualdo"): write a figure (check 122 of row 0ges23, which takes the place of 92); 93, raise the figure's ornament weight in that list, Apply, compose a piece in Gesualdo's style.
    LISTEN, 97 to 99, with Guide.txt in E:\ZylaphonX\ZyComps\Gesualdo, entered figures 2026-12-31: one seed in Gesualdo's style,
    without entered figures, with a turn as an ornament, with a flourish from voice to voice. They take the place of 94 to 96,
    which were in Palestrina's style and are withdrawn. Remove this row at his word.
@@ -2020,7 +2069,6 @@ what matters to ISSUES.md/memory and delete the row.
 0ges16. **"Entered figures" below the style's own values, and the click in the figure window** (his words of 2026-12-30, night;
    built on wip/lully, ruling C204 twenty-sixth amendment; seen in pictures drawn off screen). To check, in any copy built since the full merge of 2026-12-31, morning:
    (361) Style Library, Gesualdo: the bar "Entered figures" stands under Refused devices.
-   (362) New Figure in that bar; click on the staff: a note is written where the grey one was. Then check 92 of row 0ges15.
    Remove this row at his word.
 
 0ges17. **Gesualdo: voices leap into dissonances, and enter on them after a rest, as often as in Books V and VI** (built 2026-12-31,
@@ -2043,6 +2091,45 @@ what matters to ISSUES.md/memory and delete the row.
    like Gesualdo? (108) piece 108, Mixolydian, measures 48 to 49, 56 to 57 and 67 to 68, beside piece 106, measures 58 to 59 and
    69 to 70: the same question. Also new: two values in the Style Library, Gesualdo, "Inner voice
    rises to the goal share" and "Lower inner voice rises share". Remove this row at his word.
+
+0ges20. **Gesualdo's style: how the pieces begin** (built 2027-01-01, branch wip/gesualdo, ruling C204 thirty-first amendment).
+   LISTEN, in E:\ZylaphonX\ZyComps\Gesualdo, how the pieces begin 2027-01-01, with Guide.txt beside the pieces (they open in any
+   copy): (117) piece 117, Mixolydian, measures 1 to 8, where the Soprano begins alone and the others follow within two measures,
+   beside piece 108, measures 1 to 13, as it was before: does it begin more like Gesualdo? (118) piece 118, Aeolian, measures 1 to
+   8, where all four voices begin at once, beside piece 107, measures 1 to 8: the same question. Also new: six values in the Style
+   Library, Gesualdo, Imitation profile, "The opening". Remove this row at his word.
+
+0ges21. **Gesualdo's style: the lowest voice begins on the final** (built 2027-01-01, branch wip/gesualdo, ruling C204
+   thirty-second amendment). LISTEN, in E:\ZylaphonX\ZyComps\Gesualdo, the lowest voice begins on the final 2027-01-01, with
+   Guide.txt beside the pieces (they open in any copy): (119) piece 119, Aeolian, measures 1 to 8, where all four voices begin on a
+   chord on A, beside piece 118 in E:\ZylaphonX\ZyComps\Gesualdo, how the pieces begin 2027-01-01, measures 1 to 8, as it was
+   before, a chord on G: does it begin more like Gesualdo? (120) piece 120, Mixolydian, measures 1 to 8, where the Bass enters in
+   measure 4 on G, beside the piece "120, before", where it enters on F: the same question. Also new: the table "Voices' first
+   note weights" in the Style Library, Gesualdo, Imitation profile, "The opening". Remove this row at his word.
+
+0ges22. **Gesualdo's style: the chords where a voice leaps into a dissonance** (mended 2027-01-01, branch wip/gesualdo, ruling C204
+   thirty-third amendment, on his "117, measure 10, first beat ... it's very wrong"). LISTEN, in E:\ZylaphonX\ZyComps\Gesualdo, chords of the
+   leaps corrected 2027-01-01, with Guide.txt beside the piece (it opens in any copy): (121) piece 121, which is piece 117 composed again,
+   measures 9 to 12, then whole: is measure 10 right now, and does any other chord sound wrong? Remove this row at his word.
+
+0ges23. **The Figure window holds a staff of the Notation itself** (built 2027-01-01, branch wip/gesualdo, ruling C204 thirty-fourth
+   amendment, on his "creating a figure is no different from working in the score directly"; seen in pictures drawn off screen, not on his
+   screen). (122) menu Asset Creation, Counterpoint Agents; second bar, "Idiom/Style"; button Style Library; style Gesualdo; bar "Entered
+   figures"; New Figure: write a figure with Ctrl+click and the keypad as in the score, Play, Save. Is it the same as writing in the score? It takes the place of checks 92 and 362, which speak of
+   the former window. Remove this row at his word.
+
+0ges24. **The place of a figure against the beat** (built 2027-01-01, branch wip/gesualdo, ruling C204 thirty-fifth amendment, on his
+   "provide a drop list that chooses among ..."; seen in pictures drawn off screen, not on his screen). (123) menu Asset Creation,
+   Counterpoint Agents; second bar, "Idiom/Style"; button Style Library; style Gesualdo; bar "Entered figures"; New Figure: write a figure,
+   choose its place in the list to the right of the name, Save. In the same bar raise its voice to voice weight (Gesualdo ships 3
+   passages in a hundred crotchets), Apply, compose a piece: does the figure stand against the beat as chosen? Remove this row at his word.
+
+0ges25. **Longer quick sections, and the user's figure as often as asked** (built 2027-01-01, branch wip/gesualdo, ruling C204 thirty-seventh
+   amendment, on his "The phrases seem too short" and "raise the ceiling"). (128) one Gesualdo piece, Aeolian seed 1, composed twice: as shipped (16 cadence
+   markers) and with "Quick section length factor" at 2 (10 markers), in "E:\ZylaphonX\ZyComps\Gesualdo, longer quick sections 2027-01-01" with
+   the steps in its Guide.txt: are the phrases long enough in the second? (129) menu Asset Creation, Counterpoint Agents; second bar,
+   "Idiom/Style"; button Style Library; style Gesualdo; bar "Entered figures": "Entered voice to voice passages per hundred crotchets" 12, his
+   figure's voice to voice weight above 0, Apply, compose: is the figure there about 18 times? Remove this row at his word.
 
 0ctp61. **Palestrina's style as the program ships it since the fitting of all his values together** (built 2026-12-31,
    rulings C208 first amendment, C180 tenth amendment, C221 and C222, in master since the full merge of that night; stage 7
@@ -2787,6 +2874,13 @@ what matters to ISSUES.md/memory and delete the row.
    (357) In the same piece, the Annotations lane at the bottom: a bar of tension wherever a note is struck.
    The notes of 329 to 354 are others again (Lully's own six are not). 355 is the merge tab's copy of his older 354 without
    vibrato. Remove this row when he confirms.
+
+0lu7. **Lully's style: the canarie keeps its dotted beat** (his words of 2027-01-01 on a canarie in G minor, 360615; built the same morning,
+   branch wip/lully, ruling D608 ninth amendment). To check, in any copy of the program, for the notes stand in the files:
+   (363) File, Open, folder `E:\ZylaphonX\ZyComps\Pieces in the style of Lully 2026-12-30`: 363 Canarie in G minor, his number 360615 with the
+   correction, at 150; 364, the same notes at 106. Is there a clear beat now? Can the sixteenths be followed?
+   The tempo is answered: "106 is right, make that the default" (2027-01-01), and the window gives a canarie 106 since.
+   336 Canarie in F major was made again too, at 106; the one before is kept beside the measurements. Remove this row when he confirms.
 
 0kf. **The window Drone and Early Organum, and its button Audax** (built 2026-12-29, branch
    wip/organum; rulings C218 and D605). His words: "yes, that's the list, build the window"; "This

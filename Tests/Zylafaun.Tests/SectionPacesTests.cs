@@ -68,6 +68,36 @@ public class SectionPacesTests
         Assert.Equal(Chosen(shares, 9), Chosen(shares, 9));
     }
 
+    /// <summary>Thirty-seventh amendment (2027-01-01): where some sections were cut longer because they are to be sung at half the
+    /// note values, those are the ones given a quick pace, and the others stay slow; the piece's time is divided as before.</summary>
+    [Fact]
+    public void TheSectionsCutLonger_AreTheOnesSungAtHalfTheNoteValues()
+    {
+        bool[] longer = { false, true, false, true, true, false, true, false, true, true, false, true, false };
+        var sections = new List<(long Start, long End)>();
+        foreach (bool l in longer) { long at = sections.Count == 0 ? 0 : sections[^1].End; sections.Add((at, at + (l ? 12 : 6) * Bar)); }
+        long end = sections[^1].End;
+        (double Right, double Slow) Of(double quickFrom)
+        {
+            int right = 0; double slow = 0, all = 0;
+            for (long seed = 1; seed <= 40; seed++)
+            {
+                var paces = SectionPaces.Choose(Minims((int)(end / Bar)), sections, Plain,
+                    new SectionPaceShares(35, 29, 36, 0.6, 0.61, 4) { QuickFromMeasures = quickFrom }, seed, Bar, end, true);
+                right += Enumerable.Range(1, longer.Length - 1).Count(i => paces[i].Pace != SectionPace.Slow == longer[i]);
+                foreach (var p in paces)
+                {
+                    double sounds = (p.End - p.Start) / (double)Bar / (p.Halved is null ? 1 : 2);
+                    all += sounds; if (p.Pace == SectionPace.Slow) slow += sounds;
+                }
+            }
+            return (right / (40.0 * (longer.Length - 1)), slow / all);
+        }
+        var (told, toldSlow) = Of(6 * Math.Sqrt(2)); var (untold, _) = Of(0);
+        Assert.True(told > 0.85 && untold < 0.75, $"{told:0.00} of the sections as they were cut, {untold:0.00} where none is told from another");
+        Assert.InRange(toldSlow, 0.25, 0.55);
+    }
+
     [Fact]
     public void SlowAlone_LeavesThePieceAsComposed_AndAPaceAtNoShareIsNotChosen()
     {

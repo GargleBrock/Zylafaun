@@ -135,6 +135,28 @@ public class SoggettoLengthTests
         Assert.Equal(new ChantLedPlanBuilder.SectionLengths(8, 5, 13, 0.5), new ChantLedPlanBuilder.SectionLengths(7, 4, 12, 0.5).For(7));
     }
 
+    /// <summary>Ruling C204, thirty-seventh amendment (2027-01-01, his "The phrases seem too short"): the sections that are to be sung
+    /// at half the note values are cut as many times as long as the factor says, as many of them as their part of the piece's time
+    /// asks; at 1, and where no such section is asked for, the cuts are the ones made before.</summary>
+    [Fact]
+    public void TheSectionsSungAtHalfTheNoteValues_AreCutLonger_ByTheFactor()
+    {
+        var melody = Melody(2400);
+        var plain = new ChantLedPlanBuilder.SectionLengths(6, 5, 9, 0);
+        List<double> Cut(ChantLedPlanBuilder.SectionLengths lengths) =>
+            ChantLedPlanBuilder.BuildFree(melody, Dorian, strict: false, 5, lengths: lengths).Phrases.Select(p => (p.End - p.Start) / (double)W).SkipLast(1).ToList();
+        Assert.Equal(Cut(plain), Cut(plain with { QuickFactor = 1, QuickShare = 0.65 }));
+        Assert.Equal(Cut(plain), Cut(plain with { QuickFactor = 2, QuickShare = 0 }));
+        foreach (double factor in new[] { 2.0, 3.0 })
+        {
+            var cut = Cut(plain with { QuickFactor = factor, QuickShare = 0.65 });
+            Assert.InRange(cut[0], 5, 9);
+            var longer = cut.Where(b => b >= 6 * Math.Sqrt(factor)).ToList(); var others = cut.Where(b => b < 6 * Math.Sqrt(factor)).ToList();
+            Assert.InRange(longer.Average() / others.Average(), factor * 0.75, factor * 1.25);
+            Assert.InRange(longer.Sum() / 2 / (longer.Sum() / 2 + others.Sum()), 0.55, 0.75);   // their part of the time, as it sounds
+        }
+    }
+
     [Fact]
     public void TheAgentsSettingAndTheStylesWeightsTogetherSayHowManyNotes()
     {

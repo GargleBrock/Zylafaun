@@ -79,7 +79,7 @@ namespace Zylafaun.Services.Styles
                 }),
                 (SlowAndQuickSections, new[]
                 {
-                    "Tempo", "SectionPaceWeights", "PaceChangeShare", "PieceBeginsSlowShare", "SlowMeasuresAtTheEnd",
+                    "Tempo", "SectionPaceWeights", "PaceChangeShare", "PieceBeginsSlowShare", "SlowMeasuresAtTheEnd", "QuickSectionLengthFactor",
                     "FullStopLengthWeights", "RestAfterFullStopWeights",
                 }),
                 ("Quavers", new[]
@@ -347,8 +347,8 @@ namespace Zylafaun.Services.Styles
                     "TopVoiceCeilingStrength", "TopVoiceCeilingOnceShare", "TopCeilingRetouchPrice",
                     "PeakPositionShares", "HighestPhraseFirstShares", "HighestPhraseLastShares",
                     "OtherPhrasesStepsBelowTheHighestShares", "HighestNoteInMorePhrasesShares",
-                    "HighestNoteEarlyAndLate", "HighestNoteLeftByLeapPrice", "HighestNoteWithoutAStepDownPrice",
-                    "PhraseBeginsOnItsHighPointShare",
+                    "HighestNoteEarlyAndLate", "HighestNoteLeftByLeapPrice", "HighestNoteLeftByLeapPricedShare",
+                    "HighestNoteWithoutAStepDownPrice", "PhraseBeginsOnItsHighPointShare",
                 }),
                 ("Steps, skips and leaps", new[]
                 {
@@ -393,6 +393,7 @@ namespace Zylafaun.Services.Styles
                 {
                     "RoomForASecondStatement", "StatementsRunPastTheCadence", "SoggettoNotesKeptClear",
                     "StatementsMovedToAnotherPitch", "StatementsAtOtherIntervalsShare", "StatementsAfterARestShare",
+                    "SectionsWithAPointShare", "StuckVoiceRestsEarly",
                 }),
                 ("The soggetto", new[]
                 {
@@ -400,7 +401,9 @@ namespace Zylafaun.Services.Styles
                 }),
                 ("The opening", new[]
                 {
-                    "PairedOpeningShare",
+                    "PairedOpeningShare", "OneVoiceBeginsThePieceShare", "TwoVoicesBeginThePieceShare", "ThreeVoicesBeginThePieceShare",
+                    "AllVoicesBeginThePieceShare", "OpeningDistances", "VoiceThatBeginsAloneWeights",
+                    "VoicesFirstNoteWeights",
                 }),
                 ("Measured, not read yet", new[]
                 {

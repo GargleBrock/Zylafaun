@@ -851,21 +851,11 @@ public partial class ContrapuntalStylesWindow : DialogLiteWindow
 
     /// <summary>Ruling C155 first amendment: the Style Library button under the
     /// style wheel opens the library's window on the style the Style box shows (ninth
-    /// amendment: Palestrina, where it was picked in Late Renaissance polyphony's list); of a
-    /// style that has values for the number of voices the texture timeline sets, on those
-    /// (ruling C209 first amendment).</summary>
+    /// amendment: Palestrina, where it was picked in Late Renaissance polyphony's list). One
+    /// style whatever the number of voices the texture timeline sets (ruling C224): the style
+    /// holds the figures for each number.</summary>
     private void StyleLibraryButton_Click(object sender, RoutedEventArgs e) =>
-        StyleLibraryWindow.ShowFor(StyleReadForTheVoicesSet());
-
-    /// <summary>The style whose values a piece composed with the settings shown here reads: the
-    /// style of the Style box, by the number of voices the texture timeline sets.</summary>
-    internal string? StyleReadForTheVoicesSet()
-    {
-        string? style = StyleShown ?? StyleLabel;
-        int voices = (CounterpointStyleAgentDefinition.CreateNew("", TexturePanel.GetTextureSection())
-            with { StyleLabel = style, StyleYear = (int)Math.Round(StyleTimeline.CurrentYear), UsesStylePresets = true }).NumberOfVoices;
-        return Services.Styles.StyleLibrary.Current.NameForVoices(style, voices);
-    }
+        StyleLibraryWindow.ShowFor(StyleShown ?? StyleLabel);
 
     /// <summary>
     /// Ruling C155: a value of the style picked here was changed in the style

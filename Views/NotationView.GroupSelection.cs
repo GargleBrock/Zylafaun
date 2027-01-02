@@ -130,7 +130,7 @@ namespace Zylafaun.Views
             // view. One made here is in view already.
             if (!madeHere && selected.Count > 0) _scrollSelectionIntoView = true;
 
-            bool playing = PlaybackPositionFeed.Instance.IsPlaying;
+            bool playing = _positions.IsPlaying;
 
             // A stop leaves the last playback page standing; a selection made in the roll may
             // lie outside it, and a page can only be turned by playback. Return to the

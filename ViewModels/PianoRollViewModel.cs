@@ -133,6 +133,28 @@ namespace Zylafaun.ViewModels
             InitializeKeypadModes();
         }
 
+        /// <summary>
+        /// The view model of a piano roll that stands behind a window holding its own small piece
+        /// (ruling C204, thirty-fourth amendment: the Figure window). It sounds through
+        /// <paramref name="player"/>, a synthesizer already open, or not at all, and opens none. Its
+        /// playback positions and its marked span are its own, so neither that window nor the main
+        /// window's piano roll and Notation moves the other's cursor or marks the other's music.
+        /// </summary>
+        public PianoRollViewModel(SoundfontPlayer? player)
+        {
+            PlaybackPositions = new PlaybackPositionFeed();
+            EditSpan = new Models.Spans.MarkedSpan(Models.Spans.MarkedSpans.EditSpanName);
+            InitializeDefaultChannelSets();
+            SoundfontPlayer = player;
+            InitializeKeypadModes();
+        }
+
+        /// <summary>Where the positions of this roll's playback are sent and read: the program's one feed, unless the roll stands behind a window.</summary>
+        public PlaybackPositionFeed PlaybackPositions { get; } = PlaybackPositionFeed.Instance;
+
+        /// <summary>The span marked on this roll's material: the program's one edit span, unless the roll stands behind a window.</summary>
+        public Models.Spans.MarkedSpan EditSpan { get; } = Models.Spans.MarkedSpans.EditSpan;
+
         private void InitializeAudio()
         {
             try
@@ -307,6 +329,17 @@ namespace Zylafaun.ViewModels
                     "Keypad", $"Keypad list: {entry}.");
             };
             return list;
+        }
+
+        /// <summary>
+        /// Shows the entry in force in the list at the keypad's foot, after it was chosen on another keypad
+        /// that has the same list (the Figure window's).
+        /// </summary>
+        internal void ShowStreamListEntryInForce()
+        {
+            if (KeypadMode is not { LaneList: { Selected: { } shown } list } mode) return;
+            string inForce = Services.Settings.RowStreamModeSetting.NameOf(Services.Settings.PianoRollStreamModeSetting.Read());
+            if (shown != inForce && list.Entries.Contains(inForce)) SetKeypadMode(mode.Name);
         }
 
         private void SetKeypadMode(string modeName)

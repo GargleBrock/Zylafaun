@@ -43,14 +43,17 @@ namespace Zylafaun.Views
 
         private static Brush Freeze(Brush brush) { brush.Freeze(); return brush; }
 
+        /// <summary>The span this roll marks: its view model's.</summary>
+        private MarkedSpan EditSpan => VM?.EditSpan ?? MarkedSpans.EditSpan;
+
         private void HookEditSpan()
         {
-            MarkedSpans.EditSpan.Changed -= OnEditSpanChanged;
-            MarkedSpans.EditSpan.Changed += OnEditSpanChanged;
+            EditSpan.Changed -= OnEditSpanChanged;
+            EditSpan.Changed += OnEditSpanChanged;
             HookEditSpanDrag();
         }
 
-        private void UnhookEditSpan() => MarkedSpans.EditSpan.Changed -= OnEditSpanChanged;
+        private void UnhookEditSpan() => EditSpan.Changed -= OnEditSpanChanged;
 
         private void OnEditSpanChanged(object? sender, EventArgs e)
         {
@@ -58,7 +61,7 @@ namespace Zylafaun.Views
         }
 
         /// <summary>The span belongs to the material shown: new material clears it.</summary>
-        private void ClearEditSpanForNewMaterial() => MarkedSpans.EditSpan.Clear();
+        private void ClearEditSpanForNewMaterial() => EditSpan.Clear();
 
         /// <summary>
         /// The place a span end takes for <paramref name="ticks"/>, held inside the timeline.
@@ -119,7 +122,7 @@ namespace Zylafaun.Views
         /// <summary>The span end (its chronon) within reach of timeline x, or null.</summary>
         internal ulong? EditSpanEndNear(double contentX)
         {
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             ulong? best = null;
             double bestDistance = EditSpanGrabPixels;
             foreach (var end in new[] { span.Start, span.End })
@@ -138,7 +141,7 @@ namespace Zylafaun.Views
         private bool TryBeginEditSpanDrag(MouseButtonEventArgs e)
         {
             if (MarkerLaneCanvas == null) return false;
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             if (!span.HasStart && !span.HasEnd) return false;
             double x = MarkerLaneContentX(e);
             // D480 sixth amendment: the one end of a span still being marked drags too.
@@ -163,7 +166,7 @@ namespace Zylafaun.Views
         /// <summary>The lone end moved to the snapped place for <paramref name="ticks"/>; true when it moved.</summary>
         private bool MoveLoneEditSpanEndToTicks(double ticks)
         {
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             if (span.IsSet || span.Start is not ulong was || span.HasEnd) return false;
             ulong moving = EditSpanChrononAt(ticks);
             if (moving == was) return false;
@@ -215,7 +218,7 @@ namespace Zylafaun.Views
         private void MoveDraggedSpanEndToTicks(ulong fixedEnd, double ticks)
         {
             ulong moving = EditSpanChrononAt(ticks);
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             if (moving != fixedEnd && (span.Start != Math.Min(moving, fixedEnd) || span.End != Math.Max(moving, fixedEnd)))
             {
                 span.Set(fixedEnd, moving);
@@ -237,7 +240,7 @@ namespace Zylafaun.Views
         /// </summary>
         internal bool BeginEditSpanEndDragFromAnotherSurface(ulong heldEnd)
         {
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             if (span.Start != heldEnd && span.End != heldEnd) return false;
             _spanBeforeDrag = span.Capture();
             if (span.IsSet)
@@ -279,7 +282,7 @@ namespace Zylafaun.Views
         /// </summary>
         internal void MarkEditSpanEndAt(double ticks)
         {
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             ulong at = EditSpanChrononAt(ticks);
             var before = span.Capture();
             if (!span.HasStart || span.IsSet || (span.HasStart && span.HasEnd))
@@ -315,7 +318,7 @@ namespace Zylafaun.Views
         /// </summary>
         private void RecordEditSpanChange(string description, MarkedSpan.State before)
         {
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             var after = span.Capture();
             if (after.SameAs(before)) return;
             var document = EditSpanDocument;
@@ -338,7 +341,7 @@ namespace Zylafaun.Views
                     $"'{description}' was not {verb.ToLowerInvariant()}: it belongs to material that is no longer open.");
                 return;
             }
-            MarkedSpans.EditSpan.Restore(state);
+            EditSpan.Restore(state);
             AnnounceEditSpan();
             if (VM != null) VM.StatusText = $"{verb}: {description}. " + VM.StatusText;
             Services.Infrastructure.StochasticChant.Core.TraceLogger.LogInspectorEvent("EditHistory", $"{verb}: {description}.");
@@ -349,7 +352,7 @@ namespace Zylafaun.Views
         {
             if (_spanBeforeDrag is not MarkedSpan.State before) return;
             _spanBeforeDrag = null;
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             string where = span.IsSet
                 ? $"{DescribeSpanPlace(span.Start!.Value)} to {DescribeSpanPlace(span.End!.Value)}"
                 : span.Start is ulong lone ? DescribeSpanPlace(lone) : "";
@@ -358,7 +361,7 @@ namespace Zylafaun.Views
 
         private void AnnounceEditSpan()
         {
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             if (VM == null) return;
             string channels = span.AppliesToAllChannels ? "all channels" : DescribeSpanChannels(span);
             if (span.IsSet)
@@ -447,7 +450,7 @@ namespace Zylafaun.Views
             var measures = GetActiveMeasures();
             if (measures == null || measures.Count == 0) return null;
 
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
 
             var menu = Controls.DarkContextMenu.Create();
 
@@ -564,7 +567,7 @@ namespace Zylafaun.Views
         private void DrawEditSpanBackground(double markerOriginPx, double laneHeight)
         {
             if (MarkerBarsCanvas == null) return;
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             if (!span.HasStart && !span.HasEnd) return;
 
             double? xs = span.Start.HasValue ? ConvertPositionToPixels(unchecked((long)span.Start.Value)) - markerOriginPx : null;
@@ -625,7 +628,7 @@ namespace Zylafaun.Views
         private void DrawEditSpanChevron(double markerOriginPx)
         {
             if (MarkerTrianglesCanvas == null) return;
-            var span = MarkedSpans.EditSpan;
+            var span = EditSpan;
             if (span.IsSet || !(span.Start ?? span.End).HasValue) return;
             double x = ConvertPositionToPixels(unchecked((long)(span.Start ?? span.End)!.Value)) - markerOriginPx;
             // His correction the same day ("Chevron was wrong"): not an open V but a filled

@@ -3,7 +3,7 @@ IntervalTableId=renaissance
 RuleWeightSettings: passing-tone=10 | neighbor-tone=20 | suspension-7-6=10 | suspension-4-3=10 | suspension-2-3=15 | suspension-9-8=15 | cambiata=60 | anticipation=85 | escape-tone=85 | unlicensed-dissonance=95 | suspension-preparation=90 | resolution-down-by-step=90 | resolution-immediacy=85 | no-parallel-fifths=100 | no-parallel-octaves=100 | prefer-contrary-motion=60 | begin-perfect=80 | end-perfect=95 | stepwise-cadence-approach=85 | mode-membership=90 | stepwise-preference=70 | leap-recovery=80 | avoid-harmonic-tritone=70 | mi-contra-fa=70 | hidden-perfects=60 | close-on-final=85 | cadence-semitone-arrival=50 | cross-relation=85 | weak-beat-struck-dissonance=90 | interval-by-value=100 | successive-leap-limit=80 | single-climax=70 | no-outlined-dissonance=80 | dissonance-density=70 | suspension-chains=40 | consonant-fourth=0 | passing-crotchet-on-weak-minim=0 | ascending-passing-minim=60
 FreeVoicesAbove=2
 FreeVoicesBelow=1
-MelodicProfile: BassFourthLeapCost=0.1 | BassFifthLeapCost=0.12 | BassOctaveLeapCost=0.3 | OctaveDescentCost=0.55 | BassOrnamentCostScale=3 | PeakUniqueShare=0.58 | PeakMedianPosition=0.28 | PeakLeftByStepShare=0.77 | HeldStepDownPreferenceTop=100 | HeldStepDownPreferenceInner=100 | HeldStepDownPreferenceBottom=100 | CrotchetRunPreference=0 | PeakDepartureStepPreference=0 | PeakRetouchPrice=30 | ThirdSkipPrice=0 | TopVoiceCeilingStrength=100 | TopVoiceCeilingOnceShare=0.2 | HighestNoteEarlyAndLate=True | HighestNoteLeftByLeapPrice=25 | HighestNoteWithoutAStepDownPrice=0 | PhraseBeginsOnItsHighPointShare=0 | BassFloorRetouchPrice=0 | TopCeilingRetouchPrice=300 | CrotchetPairAtBarStartBetweenMinimsRefused=True
+MelodicProfile: BassFourthLeapCost=0.1 | BassFifthLeapCost=0.12 | BassOctaveLeapCost=0.3 | OctaveDescentCost=0.55 | BassOrnamentCostScale=3 | PeakUniqueShare=0.58 | PeakMedianPosition=0.28 | PeakLeftByStepShare=0.77 | HeldStepDownPreferenceTop=100 | HeldStepDownPreferenceInner=100 | HeldStepDownPreferenceBottom=100 | CrotchetRunPreference=0 | PeakDepartureStepPreference=0 | PeakRetouchPrice=30 | ThirdSkipPrice=0 | TopVoiceCeilingStrength=100 | TopVoiceCeilingOnceShare=0.2 | HighestNoteEarlyAndLate=True | HighestNoteLeftByLeapPrice=25 | HighestNoteWithoutAStepDownPrice=0 | HighestNoteLeftByLeapPricedShare=1 | PhraseBeginsOnItsHighPointShare=0 | BassFloorRetouchPrice=0 | TopCeilingRetouchPrice=300 | CrotchetPairAtBarStartBetweenMinimsRefused=True
 MelodicProfile/PeakPositionShares: 1=27.4 | 2=11.3 | 3=12.8 | 4=9.9 | 5=9.2 | 6=9 | 7=7.7 | 8=5.7 | 9=3.4 | 10=3.6
 MelodicProfile/HighestPhraseFirstShares: 1=43.7 | 2=7.3 | 3=8.7 | 4=6.4 | 5=3.5 | 6=9 | 7=4.7 | 8=2.2 | 9=2.7 | 10=11.8
 MelodicProfile/HighestPhraseLastShares: 1=7.1 | 2=1.4 | 3=3.1 | 4=3.3 | 5=2.1 | 6=6.5 | 7=7.1 | 8=6.4 | 9=8.4 | 10=54.7
@@ -62,9 +62,18 @@ ImitationProfile/RestBeforeEntryWeights/ThreeVoices: 1=522 | 2=85 | 3=103 | 4=38
 ImitationProfile/RestBeforeEntryWeights/FourVoices: 1=3403 | 2=621 | 3=1074 | 4=385 | 5=865 | 6=264 | 7=571 | 8=211 | 9=361 | 10=140 | 11=223 | 12=93 | 13=132 | 14=51 | 15=72 | 16=30 | 17=26 | 18=15 | 19=11 | 20=14 | 21=7 | 22=8 | 23=6 | 24=22
 ImitationProfile/RestBeforeEntryWeights/FiveVoices: 1=2194 | 2=490 | 3=771 | 4=329 | 5=625 | 6=299 | 7=523 | 8=280 | 9=404 | 10=166 | 11=252 | 12=130 | 13=158 | 14=59 | 15=80 | 16=32 | 17=42 | 18=29 | 19=10 | 20=17 | 21=6 | 22=11 | 23=5 | 24=41
 ImitationProfile/RestBeforeEntryWeights/SixVoices: 1=1382 | 2=283 | 3=433 | 4=157 | 5=358 | 6=141 | 7=355 | 8=125 | 9=268 | 10=102 | 11=208 | 12=98 | 13=192 | 14=64 | 15=129 | 16=38 | 17=51 | 18=23 | 19=21 | 20=12 | 21=6 | 22=8 | 23=13 | 24=33
-ImitationProfile: SoggettoNotesKeptClear=True | StatementsMovedToAnotherPitch=True | StatementsAtOtherIntervalsShare=0.15 | StatementsRunPastTheCadence=True | RoomForASecondStatement=True | SoggettoCarriedOnShare=0.4 | PointEntersAtBarMiddleShare=0.75 | StatementsAfterARestShare=1
+ImitationProfile: SoggettoNotesKeptClear=True | StatementsMovedToAnotherPitch=True | StatementsAtOtherIntervalsShare=0.15 | StatementsRunPastTheCadence=True | RoomForASecondStatement=True | SoggettoCarriedOnShare=0.4 | PointEntersAtBarMiddleShare=0.75 | StatementsAfterARestShare=1 | SectionsWithAPointShare=1 | StuckVoiceRestsEarly=True
 ImitationProfile/EntryHalfLagWeights: 1=492 | 2=675 | 3=610 | 4=607 | 5=523 | 6=375
-ImitationProfile: EntryDistanceDrawnForEachAnswer=False | SoggettoDesignsTried=1 | EntryOtherIntervalWeight=143 | AnswerFirstNoteChangedShare=0.16
+ImitationProfile: EntryDistanceDrawnForEachAnswer=False | SoggettoDesignsTried=1 | EntryOtherIntervalWeight=143 | AnswerFirstNoteChangedShare=0.16 | OneVoiceBeginsThePieceShare=0 | TwoVoicesBeginThePieceShare=0 | ThreeVoicesBeginThePieceShare=0 | AllVoicesBeginThePieceShare=0
+ImitationProfile/OpeningDistances/SecondVoice: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0 | 8=0 | 9=0 | 10=0 | 11=0 | 12=0 | 13=0
+ImitationProfile/OpeningDistances/ThirdVoice: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0 | 8=0 | 9=0 | 10=0 | 11=0 | 12=0 | 13=0
+ImitationProfile/OpeningDistances/LaterVoices: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0 | 8=0 | 9=0 | 10=0 | 11=0 | 12=0 | 13=0
+ImitationProfile/OpeningDistances/AfterSeveralTogether: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0 | 8=0 | 9=0 | 10=0 | 11=0 | 12=0 | 13=0
+ImitationProfile/VoiceThatBeginsAloneWeights: HighestVoice=0 | InnerVoice=0 | LowestVoice=0
+ImitationProfile/VoicesFirstNoteWeights/HighestVoice: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0
+ImitationProfile/VoicesFirstNoteWeights/InnerVoice: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0
+ImitationProfile/VoicesFirstNoteWeights/LowestVoiceBeginningThePiece: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0
+ImitationProfile/VoicesFirstNoteWeights/LowestVoiceComingInLater: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0
 VoiceRangeProfile: LowestNote=40 | HighestNote=79 | TenorMedianLowestNote=53 | TenorLowestNoteOctaveFrom=48
 VoiceRangeProfile/RangesByMode/Dorian/HighestVoice: LowestNote=10 | HighestNote=24 | LowestNoteAt10th=5 | HighestNoteAt90th=29
 VoiceRangeProfile/RangesByMode/Dorian/InnerVoiceAboveTheTenor: LowestNote=3 | HighestNote=17 | LowestNoteAt10th=-2 | HighestNoteAt90th=22
@@ -550,7 +559,7 @@ ByLengthPitchTogether/AllModes/FullStopLengthWeights: A minim=0 | A semibreve=0 
 ByLengthPitchTogether/AllModes/RestAfterFullStopWeights: A minim=0 | A semibreve=1
 ByLengthPitchTogether/AllModes: Tempo=132
 ByLengthPitchTogether/AllModes/SectionPaceWeights: Slow=1 | In crotchets=0 | With quavers=0
-ByLengthPitchTogether/AllModes: PaceChangeShare=0 | PieceBeginsSlowShare=0 | SlowMeasuresAtTheEnd=0 | OneQuaverShare=0 | TwoQuaversShare=0 | FourQuaversShare=0 | RepeatedQuaverShare=0 | DissonantQuaverShare=0 | SemiquaverShare=0 | QuaverRunsPerHundredCrotchets=0 | AnsweredRunShare=0 | RunAnswersTogetherShare=0
+ByLengthPitchTogether/AllModes: PaceChangeShare=0 | PieceBeginsSlowShare=0 | SlowMeasuresAtTheEnd=0 | QuickSectionLengthFactor=1 | OneQuaverShare=0 | TwoQuaversShare=0 | FourQuaversShare=0 | RepeatedQuaverShare=0 | DissonantQuaverShare=0 | SemiquaverShare=0 | QuaverRunsPerHundredCrotchets=0 | AnsweredRunShare=0 | RunAnswersTogetherShare=0
 ByLengthPitchTogether/AllModes/RunAnswerCountWeights: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0
 ByLengthPitchTogether/AllModes/RunAnswerDelayWeights: 1=0 | 2=0 | 3=0 | 4=0 | 5=0 | 6=0 | 7=0 | 8=0
 ByLengthPitchTogether/AllModes: BackAndForthBesideRunWeight=0
@@ -678,3 +687,42 @@ ByLengthPitchTogether/Aeolian: AscendingPassingMinimWeight=62
 ByLengthPitchTogether/Hypoaeolian: AscendingPassingMinimWeight=94
 ByLengthPitchTogether/Ionian: AscendingPassingMinimWeight=86
 ByLengthPitchTogether/Hypoionian: AscendingPassingMinimWeight=47
+ForVoices/5/CadenceProfile: SuspensionCadencesOnOtherDegrees=False | RisingVoiceClosesInItsOwnRange=False | FullCadenceShareOnTheFifth=1 | LowestVoiceStepsDownUnderTheSuspensionShare=0.78 | VoiceAboveStepsDownOverTheSuspensionShare=0
+ForVoices/5/VoiceRangeProfile/RangesByPlace/HighestVoice/LowestNoteAgainstTheTenors: 1=9 | 2=10 | 3=11 | 4=12 | 5=12 | 6=12 | 7=12 | 8=14 | 9=14
+ForVoices/5/VoiceRangeProfile/RangesByPlace/HighestVoice/Span: 1=9 | 2=10 | 3=12 | 4=12 | 5=12 | 6=12 | 7=14 | 8=14 | 9=15
+ForVoices/5/VoiceRangeProfile/RangesByPlace/HighestVoice/MiddleAgainstTheTenorsHalfSemitones: 1=19 | 2=20 | 3=21 | 4=22 | 5=22 | 6=23 | 7=24 | 8=24 | 9=26
+ForVoices/5/VoiceRangeProfile/RangesByPlace/SecondVoiceFromTheTop/LowestNoteAgainstTheTenors: 1=2 | 2=2 | 3=3 | 4=5 | 5=5 | 6=5 | 7=7 | 8=7 | 9=9
+ForVoices/5/VoiceRangeProfile/RangesByPlace/SecondVoiceFromTheTop/Span: 1=10 | 2=10 | 3=12 | 4=12 | 5=13 | 6=14 | 7=15 | 8=16 | 9=17
+ForVoices/5/VoiceRangeProfile/RangesByPlace/SecondVoiceFromTheTop/MiddleAgainstTheTenorsHalfSemitones: 1=5 | 2=6 | 3=7 | 4=9 | 5=10 | 6=10 | 7=12 | 8=13 | 9=16
+ForVoices/5/VoiceRangeProfile/RangesByPlace/ThirdVoiceFromTheTop/LowestNoteAgainstTheTenors: 1=-1 | 2=0 | 3=0 | 4=0 | 5=0 | 6=2 | 7=2 | 8=2 | 9=5
+ForVoices/5/VoiceRangeProfile/RangesByPlace/ThirdVoiceFromTheTop/Span: 1=10 | 2=12 | 3=13 | 4=14 | 5=14 | 6=14 | 7=15 | 8=16 | 9=16
+ForVoices/5/VoiceRangeProfile/RangesByPlace/ThirdVoiceFromTheTop/MiddleAgainstTheTenorsHalfSemitones: 1=0 | 2=0 | 3=0 | 4=2 | 5=2 | 6=3 | 7=4 | 8=6 | 9=8
+ForVoices/5/VoiceRangeProfile/RangesByPlace/LowestVoice/LowestNoteAgainstTheTenors: 1=-9 | 2=-7 | 3=-7 | 4=-7 | 5=-7 | 6=-7 | 7=-5 | 8=-5 | 9=-5
+ForVoices/5/VoiceRangeProfile/RangesByPlace/LowestVoice/Span: 1=12 | 2=12 | 3=12 | 4=14 | 5=14 | 6=14 | 7=15 | 8=16 | 9=16
+ForVoices/5/VoiceRangeProfile/RangesByPlace/LowestVoice/MiddleAgainstTheTenorsHalfSemitones: 1=-16 | 2=-14 | 3=-14 | 4=-14 | 5=-13 | 6=-12 | 7=-12 | 8=-10 | 9=-9
+ForVoices/5/ByLengthPitchTogether/AllModes: StrictCadenceTest=True | SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody=2
+ForVoices/5/ByLengthPitchTogether/AllModes/SoggettoToneWeightsWhereTheProgramSets: 1=0 | 2=1 | 3=0 | 4=0 | 5=0 | 6=0
+ForVoices/5/ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/1: Weight=8
+ForVoices/5/ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/3/1: Weight=18
+ForVoices/5/ByLengthPitchTogether/AllModes: CrotchetAfterCrotchetFactor=1 | LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare=0 | LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare=0 | LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare=0 | LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare=0 | EntryOnAMinimAtBarStartBeginsAMinimEarlierShare=0 | EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare=0 | ShortLastNoteBeforeARestHeldABarLongerShare=0 | CadenceDegreeDrawnByMode=False
+ForVoices/6/CadenceProfile: SuspensionCadencesOnOtherDegrees=False | RisingVoiceClosesInItsOwnRange=False | FullCadenceShareOnTheFifth=1 | LowestVoiceStepsDownUnderTheSuspensionShare=0.78 | VoiceAboveStepsDownOverTheSuspensionShare=0
+ForVoices/6/VoiceRangeProfile/RangesByPlace/HighestVoice/LowestNoteAgainstTheTenors: 1=11 | 2=12 | 3=12 | 4=12 | 5=14 | 6=14 | 7=14 | 8=17 | 9=19
+ForVoices/6/VoiceRangeProfile/RangesByPlace/HighestVoice/Span: 1=10 | 2=12 | 3=12 | 4=12 | 5=12 | 6=14 | 7=14 | 8=14 | 9=15
+ForVoices/6/VoiceRangeProfile/RangesByPlace/HighestVoice/MiddleAgainstTheTenorsHalfSemitones: 1=21 | 2=22 | 3=24 | 4=24 | 5=25 | 6=26 | 7=28 | 8=31 | 9=34
+ForVoices/6/VoiceRangeProfile/RangesByPlace/SecondVoiceFromTheTop/LowestNoteAgainstTheTenors: 1=4 | 2=7 | 3=7 | 4=9 | 5=11 | 6=12 | 7=12 | 8=12 | 9=14
+ForVoices/6/VoiceRangeProfile/RangesByPlace/SecondVoiceFromTheTop/Span: 1=10 | 2=11 | 3=12 | 4=12 | 5=13 | 6=14 | 7=14 | 8=15 | 9=17
+ForVoices/6/VoiceRangeProfile/RangesByPlace/SecondVoiceFromTheTop/MiddleAgainstTheTenorsHalfSemitones: 1=9 | 2=12 | 3=16 | 4=18 | 5=19 | 6=21 | 7=22 | 8=24 | 9=25
+ForVoices/6/VoiceRangeProfile/RangesByPlace/ThirdVoiceFromTheTop/LowestNoteAgainstTheTenors: 1=2 | 2=2 | 3=4 | 4=4 | 5=5 | 6=6 | 7=7 | 8=7 | 9=9
+ForVoices/6/VoiceRangeProfile/RangesByPlace/ThirdVoiceFromTheTop/Span: 1=10 | 2=12 | 3=12 | 4=14 | 5=14 | 6=15 | 7=16 | 8=17 | 9=17
+ForVoices/6/VoiceRangeProfile/RangesByPlace/ThirdVoiceFromTheTop/MiddleAgainstTheTenorsHalfSemitones: 1=5 | 2=7 | 3=7 | 4=8 | 5=10 | 6=10 | 7=12 | 8=14 | 9=17
+ForVoices/6/VoiceRangeProfile/RangesByPlace/FourthVoiceFromTheTop/LowestNoteAgainstTheTenors: 1=0 | 2=0 | 3=0 | 4=0 | 5=2 | 6=2 | 7=2 | 8=5 | 9=7
+ForVoices/6/VoiceRangeProfile/RangesByPlace/FourthVoiceFromTheTop/Span: 1=12 | 2=14 | 3=14 | 4=14 | 5=14 | 6=14 | 7=16 | 8=16 | 9=16
+ForVoices/6/VoiceRangeProfile/RangesByPlace/FourthVoiceFromTheTop/MiddleAgainstTheTenorsHalfSemitones: 1=0 | 2=0 | 3=0 | 4=2 | 5=2 | 6=4 | 7=6 | 8=10 | 9=14
+ForVoices/6/VoiceRangeProfile/RangesByPlace/LowestVoice/LowestNoteAgainstTheTenors: 1=-8 | 2=-7 | 3=-7 | 4=-7 | 5=-5 | 6=-5 | 7=-5 | 8=-3 | 9=0
+ForVoices/6/VoiceRangeProfile/RangesByPlace/LowestVoice/Span: 1=12 | 2=12 | 3=14 | 4=14 | 5=14 | 6=14 | 7=15 | 8=16 | 9=17
+ForVoices/6/VoiceRangeProfile/RangesByPlace/LowestVoice/MiddleAgainstTheTenorsHalfSemitones: 1=-15 | 2=-14 | 3=-14 | 4=-12 | 5=-12 | 6=-11 | 7=-8 | 8=-5 | 9=-2
+ForVoices/6/ByLengthPitchTogether/AllModes: StrictCadenceTest=True | SectionMeasuresMoreForEachSoggettoToneAroundAGivenMelody=2
+ForVoices/6/ByLengthPitchTogether/AllModes/SoggettoToneWeightsWhereTheProgramSets: 1=0 | 2=1 | 3=0 | 4=0 | 5=0 | 6=0
+ForVoices/6/ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/1/1: Weight=8
+ForVoices/6/ByLengthPitchTogether/AllModes/NoteLengthWeightsByPlace/3/1: Weight=18
+ForVoices/6/ByLengthPitchTogether/AllModes: CrotchetAfterCrotchetFactor=1 | LowestFallingCrotchetDissonantWithAllOnTheSecondWithheldShare=0 | LowestFallingCrotchetDissonantWithAllOnTheFourthWithheldShare=0 | LowestStepIntoUnisonAfterTheSecondCrotchetWithheldShare=0 | LowestStepIntoUnisonAfterTheFourthCrotchetWithheldShare=0 | EntryOnAMinimAtBarStartBeginsAMinimEarlierShare=0 | EntryOnAMinimAtBarMiddleBeginsAMinimEarlierShare=0 | ShortLastNoteBeforeARestHeldABarLongerShare=0 | CadenceDegreeDrawnByMode=False

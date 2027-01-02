@@ -167,7 +167,7 @@ namespace Zylafaun.Views
             var window = _barSignaturesWindow;
             if (window == null)
             {
-                window = new Views.Dialogs.BarSignaturesWindow();
+                window = new Views.Dialogs.BarSignaturesWindow { EditSpan = EditSpan };
                 try { window.Owner = Window.GetWindow(this); } catch { }
                 window.Closed += BarSignaturesWindow_Closed;
                 window.SignaturesEdited += BarSignaturesWindow_SignaturesEdited;

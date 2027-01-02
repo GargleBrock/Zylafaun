@@ -999,7 +999,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             // (null, or no entry for a phrase: its first given notes, as many as the options say).
             // The given line of a plan holds one note a bar, and past a soggetto cut shorter only
             // the mode's final: the soggetto is not read from it.
-            IReadOnlyList<IReadOnlyList<int>?>? soggetti = null)
+            IReadOnlyList<IReadOnlyList<int>?>? soggetti = null,
+            // Ruling C204 thirty-first amendment: how many voices begin the piece, and when the others come in.
+            PieceOpening.Places? openingPlaces = null)
         {
             if (cf is null) throw new ArgumentNullException(nameof(cf));
             if (phrases is null) throw new ArgumentNullException(nameof(phrases));
@@ -1101,8 +1103,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 int pointIndex = pointLayout is not null && p < pointLayout.PointOfPhrase.Count
                     ? pointLayout.PointOfPhrase[p] : p;
                 if (!options.EveryPhrase && pointIndex % 2 == 1) return false;
-                if (gFirstP < 0) return false;
-                int given = gLastP - gFirstP + 1;
+                if (gFirstP < 0) return false;                int given = gLastP - gFirstP + 1;
                 if (gFirstP > 0)
                 {
                     long gap = cf[gFirstP].StartChronons
@@ -1215,6 +1216,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 OpeningJudgesEveryTone = false;
                 if (!TryPrepare(p, out int gFirst, out int gLast,
                     out bool breath, out bool elide, out var soggetto))
+                    continue;
+                // Ruling C224 stage 2: a section in which every voice that could state is held silent has no point.
+                if (EngagedVoices.SilentGivens is not null && floridSlots.All(s => EngagedVoices.IsSilentIn(s, gFirst, Math.Min(gLast, gFirst + 3))))
                     continue;
                 int givenCount = gLast - gFirst + 1;
                 soggetto = carriedOn[p] ?? soggetto;
@@ -1359,6 +1363,23 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     pointOrder.RemoveAll(busyUntil.ContainsKey);
                     pointOrder.AddRange(stillStating);
                 }
+                // Ruling C224 stage 2: a voice held silent where this section's entries stand (its
+                // first four given notes) states nothing in it; the order of the entries is that
+                // of the engaged voices, and a voice that comes in with the section, after rests
+                // the user set, states first.
+                int voicesComingIn = 0;
+                if (EngagedVoices.SilentGivens is not null)
+                {
+                    pointOrder.RemoveAll(s => EngagedVoices.IsSilentIn(s, gFirst, Math.Min(gLast, gFirst + 3)));
+                    var comingIn = pointOrder.Where(s => gFirst > 0 && EngagedVoices.IsSilent(s, gFirst - 1)).ToList();
+                    if (comingIn.Count > 0)
+                    {
+                        pointOrder.RemoveAll(comingIn.Contains);
+                        pointOrder.InsertRange(0, comingIn);
+                        voicesComingIn = comingIn.Count;
+                    }
+                    EngagedVoices.ProbeTrace?.Invoke($"section {p + 1}: given notes {gFirst} to {gLast}, order of the engaged voices {string.Join(",", pointOrder)}, coming in {voicesComingIn}");
+                }
 
                 // C72: the eliding voice sings ON through the previous
                 // point's cadence — the practice's RESTRUCK close: it strikes
@@ -1423,6 +1444,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         .Select(x => x.Slot)
                         .ToList();
                     if (elideCandidates.Count == 0) elide = false;
+                    // C224 stage 2: nor can a voice that is held silent at that close: it comes in
+                    // with the section and has no tone there to leave.
+                    if (EngagedVoices.SilentGivens is not null)
+                    {
+                        elideCandidates.RemoveAll(s => EngagedVoices.IsSilent(s, gFirst - 1));
+                        if (elideCandidates.Count == 0) elide = false;
+                    }
                     // C109: a voice still stating the previous soggetto cannot
                     // elide into its close.
                     if (busyUntil.Count > 0)
@@ -1463,13 +1491,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 // freely. With the retained cantus (Stage 1) the chant's own
                 // statement is one of them.
                 int voicesStating = options.CorpusEntryCount
-                    ? Math.Max(1, EntryCounts.Draw(seed, p, freeSlots.Count + (cantusSounds ? 1 : 0),
+                    // (C224 stage 2: of the voices engaged in the section.)
+                    ? Math.Max(1, EntryCounts.Draw(seed, p, EngagedVoices.CountIn(freeSlots.Count, gFirst, Math.Min(gLast, gFirst + 3)) + (cantusSounds ? 1 : 0),
                           pointOrder.Count + (cantusSounds ? 1 : 0), style) - (cantusSounds ? 1 : 0))
                     : pointOrder.Count;
                 // C109: the form drew the number with the point's length.
                 if (layoutPoint >= 0 && layoutPoint < pointLayout!.VoicesStating.Count
                     && pointLayout.VoicesStating[layoutPoint] > 0)
                     voicesStating = Math.Min(pointOrder.Count, pointLayout.VoicesStating[layoutPoint]);
+                // C224 stage 2: every voice that comes in with the section is among those that state.
+                if (voicesComingIn > voicesStating) voicesStating = voicesComingIn;
                 // C203 first amendment: every voice opens the piece with the soggetto, as in half of
                 // Palestrina's 499 four-voice movements (a voice's first phrase is in imitation at
                 // 69 in 100); the voices that make the section's cadence state it first, the
@@ -1481,6 +1512,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     var makeTheCadence = pointOrder.Where(s => PartInTheCadence(s) > 1).ToList();
                     pointOrder.RemoveAll(makeTheCadence.Contains);
                     pointOrder.InsertRange(0, makeTheCadence);
+                    // C204 thirty-first amendment: the voice drawn to begin the piece alone is tried first; no
+                    // more voices answer than come in later.
+                    if (openingPlaces is not null)
+                    {
+                        if (pointOrder.Remove(openingPlaces.FirstVoice)) pointOrder.Insert(0, openingPlaces.FirstVoice);
+                        voicesStating = Math.Min(pointOrder.Count, 1 + openingPlaces.Minims.Count);
+                    }
                 }
                 // Ruling C195 (2026-12-20, his "use that voice, moving slowly, as a preparation
                 // for something ... as other voices come in"; then "yes, build the opening that
@@ -1585,6 +1623,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 lastFollowerEntry = -1;
                 int? lastFirstNote = null;
                 int lastPlace = 0;   // C203: the last statement's place, in minims from the section's start
+                int openingPlacesUsed = 0;
                 int skippedStating = 0;
                 bool elidesThisPass = elide && elideCandidate < elideCandidates.Count;
                 if (elidesThisPass)
@@ -1628,6 +1667,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         // last statement of the section before.
                         // C204 nineteenth amendment: where none can at the section's start, up to four bars later.
                         for (int later = 0; later <= (triesDesigns ? 4 : 0) && laid is null; later++)
+                        // C204 thirty-second amendment: a voice that begins the piece, on the degree drawn for it first.
                         foreach (int? interval in carriedOn[p] is not null && lastNoteBefore is not null
                             ? IntervalsInTurn(seed, gFirst, 0, style).Select(iv => (int?)iv).Append(null).ToArray() : new int?[] { null })
                             for (int k = 0; k < pointOrder.Count && laid is null; k++)
@@ -1635,12 +1675,14 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                 int voice = pointOrder[k];
                                 if (busyUntil.TryGetValue(voice, out int statingTo) && (later == 0 || gFirst + later <= statingTo)) continue;
                                 if (later > 0 && gFirst + later + SoggettoImitationDesign.BarsNeeded(headRhythm, soggetto.Count, atBarMiddle) > FreeUntil(voice)) continue;
-                                var trial = BuildEntry(
+                                ImitationEntry? Trial(int? firstPitchClass) => BuildEntry(
                                     cf, freeSlots[voice].In(p), voice, soggetto, headRhythm, soggettoScale, gFirst, gLastExt,
                                     gFirst + later, leads: false, cantusSounds, earlierPins,
                                     preferredInterval: design.EntryIntervalSemitones,
                                     cantusSideFree: cantusSideFree, atBarMiddle: atBarMiddle, sourceFirst: soggettoSource,
-                                    answering: interval is null ? null : lastNoteBefore, interval: interval ?? 0, heldOver: held);
+                                    answering: interval is null ? null : lastNoteBefore, interval: interval ?? 0, heldOver: held, firstPitchClass: firstPitchClass);
+                                var trial = opensThePiece && openingPlaces?.FirstNotes?.Of(voice, begins: later == 0) is int sought ? Trial(sought) : null;
+                                if (trial is null || trial.Pins.Count < soggetto.Count) trial = Trial(null);
                                 if (trial is null || trial.Pins.Count < soggetto.Count) continue;
                                 laid = trial;
                                 pointOrder.RemoveAt(k);
@@ -1657,6 +1699,12 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         IReadOnlyList<int> distances = style.EntryDistanceDrawnForEachAnswer && !opensThePiece
                             // With the first half of the designs the drawn distance is kept to.
                             ? DistancesInTurn(seed, gFirst, i, style).Take(2 * designTried < style.SoggettoDesignsTried - 1 ? 1 : int.MaxValue).ToArray()
+                            // C204 thirty-first amendment: the answers of a piece drawn to open so, at the places drawn
+                            // for it in turn, or as near them as a third of the time; a voice that can answer at none
+                            // comes in without the soggetto.
+                            : opensThePiece && openingPlaces is { } drawn
+                                ? drawn.Minims.Skip(openingPlacesUsed).SelectMany(place => PlacesTried.Where(moved => 3 * Math.Abs(moved) <= place).Select(moved => place + moved - lastPlace))
+                                    .Where(after => after > 0).Distinct().ToArray()
                             : (opensThePiece ? PlacesTriedAtTheOpening : PlacesTried).Select(moved => Math.Max(1, design.LagMinims) + moved).ToArray();
                         foreach (bool change in changedFirst ? ChangedThenNot : NotChanged)
                         {
@@ -1667,6 +1715,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                             // first note changed, from the place the soggetto did not begin at.
                             if (held) (onlyOdd, onlyEven) = (change && !fromBarMiddle, change && fromBarMiddle);
                             foreach (int distance in distances)
+                            // C204 thirty-second amendment: at each place, first by a voice that can begin on the degree drawn for it.
+                            foreach (bool onItsDegree in opensThePiece && openingPlaces?.FirstNotes is not null ? OnItsDegreeThenNot : NotChanged)
                             foreach (int interval in IntervalsInTurn(seed, gFirst, i, style))
                             {
                                 int at = lastPlace + distance;
@@ -1683,6 +1733,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                     if (busyUntil.TryGetValue(voice, out int statingTo) && bar <= statingTo) continue;
                                     int freeUntil = FreeUntil(voice);
                                     if (bar + needed > freeUntil) continue;
+                                    int? firstPitchClass = onItsDegree ? openingPlaces!.FirstNotes!.Of(voice, begins: false) : null;
+                                    if (onItsDegree && firstPitchClass is null) continue;
                                     var trial = BuildEntry(
                                         cf, freeSlots[voice].In(p), voice, soggetto, answerRhythm, soggettoScale, gFirst, freeUntil + 2,
                                         bar, leads: false, cantusSounds,
@@ -1690,13 +1742,16 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                                             ? earlierPins.Concat(CadenceSpansOf(ownCadence, voice, cf, cadenceZoneStart, gLast)).ToList() : earlierPins,
                                         preferredInterval: design.EntryIntervalSemitones,
                                         cantusSideFree: cantusSideFree, atBarMiddle: middle, sourceFirst: soggettoSource,
-                                        answering: lastFirstNote, interval: interval, heldOver: held);
+                                        answering: lastFirstNote, interval: interval, heldOver: held, firstPitchClass: firstPitchClass);
                                     if (trial is null || trial.Pins.Count < soggetto.Count) continue;
                                     laid = trial;
                                     lastPlace = at;
                                     lastFirstNote = FirstNoteOf(trial);
                                     pointOrder.RemoveAt(k);
                                     pointOrder.Insert(i, voice);
+                                    if (opensThePiece && openingPlaces is not null)
+                                        openingPlacesUsed = 1 + Enumerable.Range(openingPlacesUsed, openingPlaces.Minims.Count - openingPlacesUsed)
+                                            .OrderBy(n => Math.Abs(openingPlaces.Minims[n] - at)).First();
                                 }
                             }
                         }
@@ -1939,7 +1994,8 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                         if (style.StatementsAfterARestShare > 0 && gFirst > 0 && !cantusSounds
                             && LineEndingClosePlanner.Roll(seed, gFirst, slot, 0x203C) < style.StatementsAfterARestShare)
                             entry = AfterARest(entry, p, cf, cadencePlans,
-                                plans.Append(new ImitationPlanEntry(p, gFirst, entries)).ToList(), seed, freeSlots.Count, style);
+                                plans.Append(new ImitationPlanEntry(p, gFirst, entries)).ToList(), seed, freeSlots.Count, style,
+                                silentFromTheBeginning: openingPlaces is null);
                         if (style.StatementsMovedToAnotherPitch && !cantusSounds && entry.BreathTones.Count == 0 && entry.Pins.Count >= 2)
                             entry = entry with
                             {
@@ -1975,6 +2031,21 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 }
                 (designTried, bestDesign, mostStating, designSettled) = (0, 0, -1, false);
                 lastNoteBefore = nextNoteBefore;
+                // C203 second amendment: at the style's share only, a section after the first is a point of
+                // imitation. In the others the voices rest and enter where the point had them, each with
+                // notes of its own: the entries stand, their statements do not (as the opening's of C208).
+                if (style.SectionsWithAPointShare < 1 && !cantusSounds && gFirst > 0 && openingBars is null
+                    && LineEndingClosePlanner.Roll(seed, gFirst, 2, 0x203) >= style.SectionsWithAPointShare)
+                    for (int e = 0; e < entries.Count; e++)
+                        entries[e] = entries[e] with
+                        {
+                            BreathTones = Array.Empty<BreathTone>(),
+                            Shapes = entries[e].EntryAtBarMiddle
+                                ? new[] { new PlannedShape(entries[e].EntryGivenIndex, GivenNoteRhythm.RestThenNote) }
+                                : Array.Empty<PlannedShape>(),
+                            Pins = Array.Empty<PlannedPitch>(),
+                            OtherPitches = null,
+                        };
                 if (entries.Count > 0)
                     plans.Add(new ImitationPlanEntry(p, gFirst, entries));
                 // C109: the statements this point's last entries carry past
@@ -2038,7 +2109,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         internal static ImitationEntry AfterARest(
             ImitationEntry entry, int phrase, IReadOnlyList<VoiceEvent> cf,
             IReadOnlyList<CadencePlanEntry>? cadencePlans, IReadOnlyList<ImitationPlanEntry> earlier,
-            long seed, int voiceCount, ImitationProfile style)
+            long seed, int voiceCount, ImitationProfile style, bool silentFromTheBeginning = true)
         {
             if (entry.PreStatement || entry.BreathTones.Count > 0 || entry.Pins.Count == 0) return entry;
             int first = entry.Pins.Min(pin => pin.GivenIndex);
@@ -2084,8 +2155,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                 if (other.RestMinims != 0 && other.EntryGivenIndex < first) sungFrom = Math.Max(sungFrom, other.EntryGivenIndex);
             }
             // A voice that has stated nothing yet and has no part in a cadence before is silent from
-            // the piece's beginning: it enters with this statement.
-            if (stated.Count == 0 && first <= MostBarsBeforeAStatement
+            // the piece's beginning: it enters with this statement. (Not in a piece whose opening is drawn,
+            // C204 thirty-first amendment: there it is known when each voice comes in, PieceOpening.)
+            if (silentFromTheBeginning && stated.Count == 0 && first <= MostBarsBeforeAStatement
                 && Enumerable.Range(0, first).All(g => !InACadence(g) && resting.GetValueOrDefault(g) < voiceCount - 1))
                 return entry with { RestMinims = 2 * first + (middle ? 1 : 0), RestReachesBeforeThePoint = true };
             bool Free(int g) => WholeBar(g) && Abuts(g) && !InACadence(g) && !stated.Contains(g)
@@ -2220,7 +2292,9 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
             int? answering = null, int interval = 0,
             // C205: the soggetto's notes are laid as they are, one of them over a bar line where its
             // rhythm has it so.
-            bool heldOver = false)
+            bool heldOver = false,
+            // C204 thirty-second amendment: the statement begins on this pitch class, or has no notes.
+            int? firstPitchClass = null)
         {
             if (sourceFirst < 0) sourceFirst = gFirst;
             // The cadence plan owns the phrase's last three given notes; a
@@ -2336,12 +2410,22 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
                     if (interval >= 0 ? apart == interval : apart is not (0 or 5 or 6 or 7)) offsets.Add(d);
                 }
             }
+            if (firstPitchClass is int soughtClass)
+            {
+                if (answering is null)
+                {
+                    offsets.Clear();
+                    for (int d = -3 * s; d <= 3 * s; d++) offsets.Add(d);
+                }
+                offsets.RemoveAll(d => PitchOfDegree(baseDeg + d, scale) is var first
+                    && (((first % 12) + 12) % 12 != soughtClass || first < spec.Window.Lowest || first > spec.Window.Highest));
+            }
             if (offsets.Count == 0) return EntranceOnly();
 
             double center = (spec.Window.Lowest + spec.Window.Highest) / 2.0;
             (int Count, double Dist, int[] Tones)? best = null;
             foreach (int d0 in offsets)
-                foreach (int shift in answering is null ? OctaveShifts : NoOctaveShift)
+                foreach (int shift in answering is null && firstPitchClass is null ? OctaveShifts : NoOctaveShift)
                 {
                     int d = d0 + shift * s;
                     var tones = new int[keep];
@@ -2682,6 +2766,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.Imitation
         private static readonly int[] PlacesTriedAtTheOpening = { 0, 1, -1, 2, -2, 3, 4, 5, 6, 7, 8, 9, 10, 12 };
         private static readonly bool[] ChangedThenNot = { true, false };
         private static readonly bool[] NotChanged = { false };
+        private static readonly bool[] OnItsDegreeThenNot = { true, false };
         private static readonly int[] OctaveShifts = { 0, -1, 1 };
         private static readonly int[] NoOctaveShift = { 0 };
 

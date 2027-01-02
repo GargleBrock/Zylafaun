@@ -165,11 +165,11 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
                 else if (highest < height && ReachesItsHighestNote(slot, p) && (to < stop
                     || _columns[stop - 1].Start - _columns[from].Start >= PhraseWrittenEnough * (_columns[to].Start - _columns[from].Start)))
                     departure += ShortOfTheHighestNoteWeighs * (height - highest);
-                else if (highest == height && ReachesItsHighestNote(slot, p) && LeftByALeap(slot, p, height, stop))
+                else if (highest == height && ReachesItsHighestNote(slot, p) && LeapFromTheHighestNoteIsPriced(p) && LeftByALeap(slot, p, height, stop))
                     departure += HighestNoteLeftByALeapWeighs * _req.MelodicProfile!.HighestNoteLeftByLeapPrice;
                 // C207 third amendment: a style that looks ahead from the highest note counts such a
                 // leap in every phrase.
-                else if (LooksAheadFromTheHighestNote && highest == _req.FreeSlots[slot].Window.Highest && LeftByALeap(slot, p, highest, stop))
+                else if (LooksAheadFromTheHighestNote && highest == _req.FreeSlots[slot].Window.Highest && LeapFromTheHighestNoteIsPriced(p) && LeftByALeap(slot, p, highest, stop))
                     departure += HighestNoteLeftByALeapWeighs * _req.MelodicProfile!.HighestNoteLeftByLeapPrice;
             }
             return departure;
@@ -180,6 +180,13 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
         // thirds of the leaps no step down could be sung: each clashed with a note already planned
         // for another voice, or with one standing. The price on the leap comes when the highest note
         // stands already; so the way down is looked for before the note is taken.
+
+        /// <summary>C203 second amendment: whether the price on a leap from the highest note is in force in
+        /// the phrase: in the style's share of the phrases (HighestNoteLeftByLeapPricedShare), drawn from the
+        /// seed and the phrase alone.</summary>
+        private bool LeapFromTheHighestNoteIsPriced(int phrase)
+            => _req.MelodicProfile is not { HighestNoteLeftByLeapPricedShare: < 1 } style
+                || (phrase >= 0 && TopVoiceHighPoints.Roll(_req.Seed, phrase, 9) < style.HighestNoteLeftByLeapPricedShare);
 
         /// <summary>Whether the style looks for a step down before the top voice takes its highest note.</summary>
         private bool LooksAheadFromTheHighestNote => _highestNoteWithoutAStepDownPrice > 0;
@@ -200,6 +207,7 @@ namespace Zylafaun.Services.Generators.Counterpoint.JointVoiceSearch
             int highest = HighestNoteOf(slot);
             if (pitch == highest) return AStepDownCanFollow(st, slot, col, highest) ? 0 : _highestNoteWithoutAStepDownPrice;
             return ownPrev == highest && highest - pitch > 2 && ContiguousWithPrev(slot, col)
+                && LeapFromTheHighestNoteIsPriced(_columns[col].Phrase)
                 && !(_designBySlot is not null && ReachesItsHighestNote(slot, _columns[col].Phrase))
                 ? _req.MelodicProfile!.HighestNoteLeftByLeapPrice * (highest - pitch - 2) : 0;
         }

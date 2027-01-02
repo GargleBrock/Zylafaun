@@ -63,18 +63,18 @@ namespace Zylafaun.Services.Styles
     /// <paramref name="HasSettings"/> is false for such an entry and for a style
     /// that has none yet (Byrd). <paramref name="SameSettingsAs"/> names
     /// the style whose one set of settings this entry reads (Roman school reads
-    /// Palestrina's). <paramref name="ReadForVoices"/> is the number of voices for which this
-    /// style is read in the place of the style <paramref name="InThePlaceOf"/> (Palestrina,
-    /// five voices; ruling C209 first amendment). Such a style is picked nowhere: a piece in the
-    /// other reads it when it has that many voices. Both null for every other style.
+    /// Palestrina's).
     /// <para>NO STYLE TAKES A VALUE FROM ANOTHER (ruling C223, 2026-12-31): a change made in one
     /// is in force in that one alone.</para>
+    /// <para>ONE STYLE FOR EVERY NUMBER OF VOICES (ruling C224, 2027-01-01): a style is one entry,
+    /// whatever the number of voices. A value of it holds one figure, read for every number of
+    /// voices, or beside it a figure for a number of voices
+    /// (<see cref="StyleLibrary.VoicesPath"/>).</para>
     /// </summary>
     public sealed record StyleLibraryEntry(
         string Name, string Idiom, StyleVoiceKind Kind,
         string? HeldBy = null, bool HoldsStyles = false, bool HasSettings = true,
-        string? School = null, string? SameSettingsAs = null, string? InThePlaceOf = null,
-        int? ReadForVoices = null);
+        string? School = null, string? SameSettingsAs = null);
 
     /// <summary>One value of a style as the library holds it: the value shipped
     /// with the program and the value in force (his, where he changed it).</summary>
@@ -106,8 +106,6 @@ namespace Zylafaun.Services.Styles
 
         public const string DiatonicModality = "Diatonic Modality";
         public const string Palestrina = StyleSettingsPresets.Palestrina;
-        public const string PalestrinaFiveVoices = StyleSettingsPresets.PalestrinaFiveVoices;
-        public const string PalestrinaSixVoices = StyleSettingsPresets.PalestrinaSixVoices;
         public const string Byrd = "Byrd";
         public const string Lassus = StyleSettingsPresets.Lassus;
         public const string Gesualdo = StyleSettingsPresets.Gesualdo;
@@ -117,6 +115,44 @@ namespace Zylafaun.Services.Styles
         /// stands for all its modes together.</summary>
         public const string TechniquePrefix = "ByLengthPitchTogether";
         public const string AllModes = "AllModes";
+
+        // ── A value's figure for a number of voices (ruling C224, 2027-01-01) ────
+        //
+        // His words: "I don't think a style for every number of voices is necessarily the right
+        // way to go. ... Would it be simpler to parameterize the Palestrina style in such a way
+        // that it adapts to the number of voices it's writing?" So a style is ONE set of values.
+        // A value holds one figure, read for every number of voices. Where the music differs with
+        // the number of voices, the value holds beside it a figure for five voices, for six, and
+        // so on; that figure is read for a passage of that many voices, and the first figure for
+        // every other number. A figure for a number of voices is a value of the style like any
+        // other: it stands under the path of its value with VoicesPrefix and the number before
+        // it, he changes it and restores it like any other, and a piece keeps it.
+
+        /// <summary>The first name of the path of a value's figure for a number of voices; the
+        /// number follows it, then the path of the value.</summary>
+        public const string VoicesPrefix = "ForVoices";
+
+        /// <summary>The path of the figure that the value at <paramref name="path"/> holds for
+        /// <paramref name="voices"/> voices.</summary>
+        public static string VoicesPath(int voices, string path) =>
+            VoicesPrefix + StyleValueTree.Separator + voices.ToString(CultureInfo.InvariantCulture) + StyleValueTree.Separator + path;
+
+        /// <summary>True for the path of a figure for a number of voices; then that number and the
+        /// path of the value it belongs to. Otherwise 0 and the path itself.</summary>
+        public static bool IsVoicesPath(string path, out int voices, out string valuePath)
+        {
+            voices = 0;
+            valuePath = path;
+            if (!path.StartsWith(VoicesPrefix + StyleValueTree.Separator, StringComparison.Ordinal)) return false;
+            int from = VoicesPrefix.Length + 1, to = path.IndexOf(StyleValueTree.Separator, from);
+            if (to < 0 || !int.TryParse(path.AsSpan(from, to - from), NumberStyles.None, CultureInfo.InvariantCulture, out voices)) return false;
+            valuePath = path[(to + 1)..];
+            return true;
+        }
+
+        /// <summary>The numbers of voices for which that style holds figures of their own.</summary>
+        public IReadOnlyList<int> VoicesWithFiguresOf(string? styleName) =>
+            StyleSettingsPresets.VoicesWithFiguresOf(SettingsOwnerOf(styleName));
 
         private const string MethodPath = nameof(StyleSettingsPreset.DissonanceMethodId);
         private const string TablePath = nameof(StyleSettingsPreset.IntervalTableId);
@@ -210,7 +246,7 @@ namespace Zylafaun.Services.Styles
                 = new Dictionary<string, IReadOnlyDictionary<string, object>>(StringComparer.Ordinal);
             public ConcurrentDictionary<StyleSettingsPreset, StyleSettingsPreset> Presets { get; }
                 = new(ReferenceEqualityComparer.Instance);
-            public ConcurrentDictionary<(string Style, string Mode), ByLengthPitchTogetherWritingSettings> Technique { get; }
+            public ConcurrentDictionary<(string Style, int Voices, string Mode), ByLengthPitchTogetherWritingSettings> Technique { get; }
                 = new();
         }
 
@@ -350,11 +386,6 @@ namespace Zylafaun.Services.Styles
                     const string collection = StyleSettingsPresets.LateRenaissancePolyphony;
                     entries.Add(new(collection, DiatonicModality, StyleVoiceKind.Polyphony, HoldsStyles: true, HasSettings: false));
                     entries.Add(new(Palestrina, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Roman school"));
-                    // His pieces for five and for six voices (ruling C209 first amendment): read
-                    // by the number of voices, so held by no entry of the lists styles are
-                    // picked from.
-                    entries.Add(new(PalestrinaFiveVoices, DiatonicModality, StyleVoiceKind.Polyphony, InThePlaceOf: Palestrina, ReadForVoices: 5));
-                    entries.Add(new(PalestrinaSixVoices, DiatonicModality, StyleVoiceKind.Polyphony, InThePlaceOf: Palestrina, ReadForVoices: 6));
                     entries.Add(new(Byrd, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, HasSettings: false, School: "English school"));
                     entries.Add(new(Lassus, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Franco-Flemish school"));
                     entries.Add(new(Gesualdo, DiatonicModality, StyleVoiceKind.Polyphony, HeldBy: collection, School: "Neapolitan school"));
@@ -389,21 +420,8 @@ namespace Zylafaun.Services.Styles
             return entry.HasSettings ? entry.Name : null;
         }
 
-        /// <summary>
-        /// The style whose values a piece of <paramref name="voices"/> voices in that style reads
-        /// (ruling C209 first amendment): "Palestrina, five voices" for a piece of five voices in
-        /// the style Palestrina or in Roman school, which reads Palestrina's values. The name
-        /// itself where the library has no style for that number of voices.
-        /// </summary>
-        public string? NameForVoices(string? styleName, int voices)
-        {
-            string? owner = SettingsOwnerOf(styleName);
-            return owner is null ? styleName
-                : Index.FirstOrDefault(e => e.ReadForVoices == voices && e.InThePlaceOf == owner)?.Name ?? styleName;
-        }
-
-        private static StyleSettingsPreset ShippedPresetOf(string owner) =>
-            StyleSettingsPresets.ShippedFor(owner)
+        private static StyleSettingsPreset ShippedPresetOf(string owner, int voices = 0) =>
+            StyleSettingsPresets.ShippedFor(owner, null, voices)
             ?? throw new InvalidOperationException($"No settings are shipped for the style \"{owner}\".");
 
         // ── A style's values ─────────────────────────────────────────────────────
@@ -458,11 +476,70 @@ namespace Zylafaun.Services.Styles
             lock (_gate)
             {
                 if (_shipped.TryGetValue(owner, out var known)) return known;
-                var values = StyleValueTree.Flatten(Filled(ShippedPresetOf(owner)), "", NotAStyleValue)
-                    .Select(WithItsChoices).ToList();
-                // The writing technique's settings, of a style that has a table of its own.
-                if (ByLengthPitchTogetherWritingSettings.HasATableOf(owner)) values.AddRange(ShippedTechniqueValues(owner));
+                var values = ReadForVoices(owner, 0);
+                // The figures the style holds for a number of voices (ruling C224): of the values
+                // as they are read for that number, those that are not the style's one figure.
+                var own = values.ToDictionary(v => v.Path, v => v.Value, StringComparer.Ordinal);
+                foreach (int voices in StyleSettingsPresets.VoicesWithFiguresOf(owner))
+                    values.AddRange(ReadForVoices(owner, voices)
+                        .Where(v => !own.TryGetValue(v.Path, out object? one) || !Equals(one, v.Value))
+                        .Select(v => v with { Path = VoicesPath(voices, v.Path) }));
                 return _shipped[owner] = values;
+            }
+        }
+
+        /// <summary>Every value of the style as the program ships it and as a passage of that many
+        /// voices reads it, each under the path of the value; 0 = the figures read for every
+        /// number of voices.</summary>
+        private static List<StyleValue> ReadForVoices(string owner, int voices)
+        {
+            var values = StyleValueTree.Flatten(Filled(ShippedPresetOf(owner, voices)), "", NotAStyleValue)
+                .Select(WithItsChoices).ToList();
+            // The writing technique's settings, of a style that has a table of its own.
+            if (ByLengthPitchTogetherWritingSettings.HasATableOf(owner)) values.AddRange(ShippedTechniqueValues(owner, voices));
+            return values;
+        }
+
+        /// <summary>
+        /// The paths of the values that a passage of <paramref name="voices"/> voices reads in the
+        /// style's ONE figure: the value stands there as it stands for every number of voices. A
+        /// change of such a value is a change for that number of voices too; a value that holds a
+        /// figure for that number is changed there by that figure alone.
+        /// </summary>
+        private IReadOnlySet<string> ReadInOneFigureBy(string owner, int voices)
+        {
+            lock (_gate)
+            {
+                if (_oneFigure.TryGetValue((owner, voices), out var known)) return known;
+                var shipped = ShippedByTheProgram(owner).Select(v => v.Path).ToHashSet(StringComparer.Ordinal);
+                var one = ReadForVoices(owner, voices).Select(v => v.Path)
+                    .Where(p => shipped.Contains(p) && !shipped.Contains(VoicesPath(voices, p)))
+                    .ToHashSet(StringComparer.Ordinal);
+                return _oneFigure[(owner, voices)] = one;
+            }
+        }
+
+        private readonly Dictionary<(string Owner, int Voices), IReadOnlySet<string>> _oneFigure = new();
+
+        /// <summary>
+        /// His changes of the style as a passage of <paramref name="voices"/> voices reads them,
+        /// each under the path of its value (ruling C224): of a value that holds a figure for that
+        /// number of voices, his change of that figure; of every other value, his change of its
+        /// one figure. 0 = no figures of a number of voices.
+        /// </summary>
+        private IEnumerable<KeyValuePair<string, object>> ChangesReadBy(Snapshot snapshot, string owner, int voices)
+        {
+            var changes = ChangesInForce(snapshot, owner);
+            if (changes.Count == 0) yield break;
+            var oneFigure = voices == 0 ? null : ReadInOneFigureBy(owner, voices);
+            foreach (var change in changes.OrderBy(c => c.Key, StringComparer.Ordinal))
+            {
+                if (IsVoicesPath(change.Key, out int of, out string path))
+                {
+                    if (of == voices) yield return new(path, change.Value);
+                }
+                else if (oneFigure is null || oneFigure.Contains(path) || IsFigureWeight(path))
+                    yield return change;
             }
         }
 
@@ -476,14 +553,14 @@ namespace Zylafaun.Services.Styles
         /// <summary>The technique's values in the table of <paramref name="owner"/>: one
         /// value for all modes where the fitted modes agree, and a value a mode where
         /// they differ.</summary>
-        private static IEnumerable<StyleValue> ShippedTechniqueValues(string owner)
+        private static IEnumerable<StyleValue> ShippedTechniqueValues(string owner, int voices = 0)
         {
             var modes = ByLengthPitchTogetherWritingSettings.FittedModes;
             var byMode = modes.ToDictionary(
                 m => m,
-                m => StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(m, owner)).ToDictionary(v => v.Path, StringComparer.Ordinal),
+                m => StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(m, owner, voices)).ToDictionary(v => v.Path, StringComparer.Ordinal),
                 StringComparer.Ordinal);
-            foreach (var value in StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(modes[0], owner)))
+            foreach (var value in StyleValueTree.Flatten(ByLengthPitchTogetherWritingSettings.ShippedFor(modes[0], owner, voices)))
             {
                 bool alike = modes.All(m => byMode[m].TryGetValue(value.Path, out var other) && Equals(other.Value, value.Value));
                 if (alike)
@@ -593,6 +670,8 @@ namespace Zylafaun.Services.Styles
             var known = ShippedValues(owner).FirstOrDefault(v => v.Path == path);
             if (known is null) return $"The style \"{owner}\" holds no value named \"{path}\".";
             shipped = known.Value;
+            // A figure for a number of voices is tried on the data that number of voices reads.
+            IsVoicesPath(path, out int voices, out path);
             try
             {
                 read = StyleValueTree.ReadAs(value, known.Value.GetType(), path);
@@ -613,11 +692,11 @@ namespace Zylafaun.Services.Styles
                     string mode = SplitTechniquePath(path).Mode;
                     if (IsFigureWeight(path) && read is < 0.0) return "A weight cannot be below 0.";
                     WithValue(ByLengthPitchTogetherWritingSettings.ShippedFor(
-                        mode == AllModes ? ByLengthPitchTogetherWritingSettings.FittedModes[0] : mode, owner), path, read);
+                        mode == AllModes ? ByLengthPitchTogetherWritingSettings.FittedModes[0] : mode, owner, voices), path, read);
                 }
                 else
                 {
-                    StyleValueTree.With(Filled(ShippedPresetOf(owner)), path, read);
+                    StyleValueTree.With(Filled(ShippedPresetOf(owner, voices)), path, read);
                 }
                 return null;
             }
@@ -696,8 +775,8 @@ namespace Zylafaun.Services.Styles
             return snapshot.Presets.GetOrAdd(shipped, preset =>
             {
                 string owner = preset.StyleLabel == StyleSettingsPresets.RomanSchool ? Palestrina : preset.StyleLabel;
-                var own = ChangesInForce(snapshot, owner)
-                    .Where(c => !IsTechniquePath(c.Key)).OrderBy(c => c.Key, StringComparer.Ordinal).ToList();
+                var own = ChangesReadBy(snapshot, owner, preset.FiguresForVoices ?? 0)
+                    .Where(c => !IsTechniquePath(c.Key)).ToList();
                 if (own.Count == 0) return preset;
                 object data = Filled(preset);
                 foreach (var (path, value) in own) data = StyleValueTree.With(data, path, value);
@@ -711,18 +790,19 @@ namespace Zylafaun.Services.Styles
         /// otherwise a copy that holds his values, those for all modes and those
         /// for this mode. Read by <see cref="ByLengthPitchTogetherWritingSettings.For"/>.
         /// <paramref name="owner"/> is the style whose table <paramref name="shipped"/>
-        /// stands in.
+        /// stands in, and <paramref name="voices"/> the number of voices whose figures it holds
+        /// (ruling C224; 0 = the figures read for every number of voices).
         /// </summary>
         public ByLengthPitchTogetherWritingSettings Effective(
-            string modeName, ByLengthPitchTogetherWritingSettings shipped, string owner = Palestrina)
+            string modeName, ByLengthPitchTogetherWritingSettings shipped, string owner = Palestrina, int voices = 0)
         {
             var snapshot = InForce;
             if (snapshot.Changes.Count == 0) return shipped;
-            return snapshot.Technique.GetOrAdd((owner, modeName), key =>
+            return snapshot.Technique.GetOrAdd((owner, voices, modeName), key =>
             {
                 object data = shipped;
                 bool any = false;
-                foreach (var (path, value) in ChangesInForce(snapshot, key.Style).OrderBy(c => c.Key, StringComparer.Ordinal))
+                foreach (var (path, value) in ChangesReadBy(snapshot, key.Style, key.Voices))
                 {
                     if (!IsTechniquePath(path)) continue;
                     string named = SplitTechniquePath(path).Mode;
